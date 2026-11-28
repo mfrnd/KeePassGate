@@ -219,7 +219,8 @@
     crdt_model.LEDGER and read.LEDGER on and keeps every alphabet as it was. Output in
     `out\seal-ledger\`, compared with `recorded-seal-ledger\`; databases in `work\sl-*`; then
     `compare_seal_ledger.py` holds each part to the record it was run for before the ledger
-    (`against.txt`):
+    (`against.txt`), and the files of vectors `vectors.py --seal-ledger --writes --split` writes go
+    into `out\seal-ledger\vectors\`, held to `recorded-families\vectors\` in `vectors-compare.txt`:
 
       every part of -Restates, under the same names
       seal-<part>          every part of -Seal: exhaustive-4, cells, edits, search-3, search-2, seal-two,
@@ -738,9 +739,16 @@ if ($Compaction -and $Parts.Count -eq $all.Count) {     # ADDED (compaction): th
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
-if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records
+if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_seal_ledger.py') against $out |
         Set-Content -Encoding UTF8 (Join-Path $out 'against.txt')
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_seal_ledger.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_seal_ledger.py') families $vectors (Join-Path $family 'recorded-families\vectors') |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_families.py') $vectors (Join-Path $out 'StoreWriteVectors.json') |
+        Set-Content -Encoding UTF8 (Join-Path $out 'families-compare.txt')
 }
 if ($config) {     # ADDED (two readings)
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare.py') "--$config"

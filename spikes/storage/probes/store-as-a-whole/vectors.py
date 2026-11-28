@@ -195,11 +195,22 @@ ARGS = sys.argv[1:]
 # family of sequences into DIR, `StoreWrite<Family>Vectors.json`, each in the form `--writes` prints and
 # holding every sequence of its family member for member, and prints nothing; the families are those the
 # `about` names (`write_families`, at the end).
+# ADDED (seal's ledger): `--seal-ledger` is `--compaction` with Seal again writing its ledger in every
+# sequence of the writes that holds it: R1 to R21 and R3s under the names of the seal's family, the
+# sequences of measured-seal-restates, and those of measured-started-again that hold Seal again, each made
+# with crdt_model.LEDGER and read.LEDGER on while it is made, and the compaction's family without the
+# seal's sequences it printed again under its own names, so that each sequence is in a single family;
+# every other vector is as `--compaction` prints it.
 SPLIT = None
 if '--split' in ARGS:
     at = ARGS.index('--split')
     SPLIT = ARGS[at + 1]
     del ARGS[at:at + 2]
+LEDGERING = '--seal-ledger' in ARGS     # ADDED (seal's ledger)
+if LEDGERING:
+    ARGS.remove('--seal-ledger')
+    if '--compaction' not in ARGS:
+        ARGS.append('--compaction')
 COMPACTING = '--compaction' in ARGS
 if COMPACTING:
     ARGS.remove('--compaction')
@@ -2079,6 +2090,31 @@ def seal_command(op):
             'renewcert': 'Renew', 'del': 'Delete by hand', 'lose': 'Lose version'}[op[0]]
 
 
+def ledger_on(started=False):
+    """ADDED (seal's ledger): crdt_model.LEDGER and read.LEDGER on and the kind replaced among the kinds
+    the file holds, the kinds of a store started again as well where `started`, as compaction_vectors
+    sets them; returns what ledger_back puts back."""
+    saved = (M.LEDGER, R.LEDGER, S.KINDS)
+    extra = (S.STARTED if started else ()) + (S.LEDGER_KIND,)
+    S.KINDS = S.KINDS + tuple(k for k in extra if k not in S.KINDS)
+    M.LEDGER = R.LEDGER = True
+    return saved
+
+
+def ledger_back(saved):
+    """ADDED (seal's ledger)."""
+    M.LEDGER, R.LEDGER, S.KINDS = saved
+
+
+# ADDED (seal's ledger): what Seal again writes beside its summary entry, in the about of every family
+# whose sequences play it with the ledger on
+SEAL_LEDGER_ABOUT = (
+    'Seal again writes a ledger of replaced entries as well, as measured-compaction measured it (crdt_model.LEDGER '
+    'and read.LEDGER on, the kind replaced among the kinds the file holds): a ledger naming everything its summary '
+    'entry would have named, every deletion record of a ledger that nothing answers among it, and every damaged '
+    'summary entry and ledger it deletes, so that its summary entry names nothing in after')
+
+
 if SEALING:
     import seal as SL       # noqa: E402
     seal_stores()
@@ -2095,6 +2131,17 @@ if SEALING:
         x.pop('losses', None)
     sys.stderr.write('A7 played with SEAL on: %s\n' % (
         'the same as printed' if again == out['writes']['sequences'][a7_name] else 'DIFFERS'))
+    if LEDGERING:   # ADDED (seal's ledger): A7 with the seal's ledger as well, held to the answers printed
+        saved = ledger_on(started=True)
+        again = play(2, [(answer_command(op), op) for op in AN_A7[2] + [INTO_0, INTO_1] + AN.bound(AN_A7[3], 0)])
+        ledger_back(saved)
+
+        def answered(seq):
+            return [(x['command'], x['played'], x['answer'].get('renewals')) for x in seq['steps']]
+        sys.stderr.write('A7 played with SEAL and the ledger on: %s\n' % (
+            'every step played and answered as printed' if answered(again) == answered(
+                out['writes']['sequences'][a7_name]) else 'ANSWERS DIFFER'))
+    sealed_saved = ledger_on(started=True) if LEDGERING else None     # ADDED (seal's ledger)
     for label, what, ops, then in SL.histories(rows=True):
         made_seq = play(2, [(seal_command(op), op) for op in ops + [INTO_0, INTO_1] + SL.bound(then, 0)])
         made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2')}
@@ -2102,22 +2149,33 @@ if SEALING:
         if label in SL.ACCEPTED:
             made_seq['accepted'] = SL.ACCEPTED[label]
         out['writes']['sequences']['seal, %s: %s' % (label, what)] = made_seq
+    if sealed_saved is not None:
+        ledger_back(sealed_saved)
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = False
+    # ADDED (seal's ledger): with the ledger, what the seal names in after goes into its ledger
+    SEAL_HEAD_ABOUT = (
+        'a summary entry over everything that passes and is in force, naming nothing in after, and every entry '
+        'that is damage deleted with a deletion record' if LEDGERING else
+        'a summary entry over everything that passes and is in force, every entry that is damage deleted with a '
+        'deletion record, and every summary entry present, told of or damaged named in its after')
     out['writes']['about'] += (
         ' The sequences whose names begin with seal and a comma are R1 to R21 of measured-seal, Seal again, '
-        'played by the model with its answers and Seal again on (crdt_model.ANSWERS and SEAL) and read by '
+        'played by the model with its answers and Seal again on (crdt_model.ANSWERS'
+        + (', SEAL and LEDGER' if LEDGERING else ' and SEAL') + ') and read by '     # ADDED (seal's ledger): LEDGER
         'read.py with its readings of answers and of what a stopped store lost on: each sequence\'s acts, then '
         'a Synchronize of copy 1 into copy 0 and of copy 0 into copy 1, then the acts that follow in copy 0. '
         'R3s, a lost version of the switch, is played with rows alone, and the rule of N is played on pf\'s '
         'row: Set rows with none empties every row at N. Every step adds damaged, each entry of the copy '
         'edited past the history limit, written with its content followed by a space and no history, and '
-        'losses, read.py\'s listing as the meanings file gives it. The further commands: Show seal is the '
+        'losses, read.py\'s listing as the meanings file gives it'
+        + (', and ledgerRead, read.py\'s ledger as the meanings file gives it' if LEDGERING else '') +    # ADDED (seal's ledger)
+        '. The further commands: Show seal is the '
         'model\'s sealsee, the seal\'s dialog, applying only on a stopped store; Seal again its reseal: for '
         'each object a lost version makes refuse, a version granting nothing, naming in after the versions of '
         'the object in force and what they name there and in lost what was lost and what those name there; '
-        'then a summary entry over everything that passes and is in force, every entry that is damage '
-        'deleted with a deletion record, and every summary entry present, told of or damaged named in its '
-        'after; refused where it would leave no entry holding the store key. Seal again with an act is its '
+        'then ' + SEAL_HEAD_ABOUT + '; refused where it would leave no entry holding the store key. '     # ADDED (seal's ledger): SEAL_HEAD_ABOUT
+        + (SEAL_LEDGER_ABOUT + '. ' if LEDGERING else '') +     # ADDED (seal's ledger)
+        'Seal again with an act is its '
         'reseal+: the seal and the act in a single write with one summary entry, the act composed over the '
         'sealed store. Edit past the limit is its edit; Delete, Create and Recreate the commands on the '
         'authority, Create refused on a stopped store while a store key stands; Add name and Remove name its '
@@ -2246,7 +2304,11 @@ def starts_vectors():
         return named[op[0]]
     for label, what, ops, then in RS.histories():
         steps = [RS.model_op(op) for op in ops + [INTO_0, INTO_1] + RS.bound(then, 0)]
+        # ADDED (seal's ledger): a sequence that holds Seal again played with the seal's ledger
+        saved = ledger_on() if LEDGERING and any(op[0] == 'reseal' for op in steps) else None
         made_seq = play(2, [(command(op), m) for op, m in zip(ops + [INTO_0, INTO_1] + RS.bound(then, 0), steps)])
+        if saved is not None:
+            ledger_back(saved)
         made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2', 'c3')}
         made_seq['keys'] = {x: S.keybytes(x).hex() for x in sorted(set(
             M_key for s_ in made_seq['steps'] + [made_seq['start']] for M_key in s_['keysRead']['found']))}
@@ -2265,6 +2327,11 @@ def starts_vectors():
         'stop names and the stop in after. Edit past the limit is the model\'s edit, which the files of these '
         'sequences write as the content followed by a space with no history; Raise the format is its newer, a '
         'version record of format 2 under the store key.')
+    if LEDGERING:   # ADDED (seal's ledger)
+        out['writes']['about'] += (
+            ' In the sequences that hold Seal again, T13, T14 and T15, ' + SEAL_LEDGER_ABOUT
+            + '; each of their steps adds ledgerRead, read.py\'s ledger as the meanings file gives it, and every '
+            'other sequence is played with the ledger off.')
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.STARTS = R.STARTS = False
     S.KINDS = kinds
 
@@ -2282,6 +2349,7 @@ def restates_vectors():
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = True
     form = M.SEAL_RESTATES
     M.SEAL_RESTATES = 'hashes'
+    saved = ledger_on() if LEDGERING else None     # ADDED (seal's ledger): every sequence holds Seal again
     hist = dict((h[0], h) for h in SL.histories(rows=True) + RT.FINDINGS)
     cells = [('nothing', ('merge', 'kp_other', 1, 0)), ('nothing', ('merge', 'xc', 1, 0)),
              ('cleared', ('merge', 'kp_other', 0, 1)), ('cleared', ('merge', 'xc', 0, 1)),
@@ -2303,6 +2371,8 @@ def restates_vectors():
             name = 'restates, %s, %s, %s into %d: %s' % (
                 label, 'deletion records cleared' if pre == 'cleared' else 'as sealed', merged[merge[1]], d, what)
             out['writes']['sequences'][name] = made_seq
+    if saved is not None:
+        ledger_back(saved)
     M.SEAL_RESTATES = form
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = False
     out['writes']['about'] += (
@@ -2324,6 +2394,10 @@ def restates_vectors():
         'each tells its decision of every subject the file names whose keyed hash under the key is the one it '
         'holds. Clear deletion records removes every deletion record of the copy, as Database Maintenance '
         'does.')
+    if LEDGERING:   # ADDED (seal's ledger)
+        out['writes']['about'] += (
+            ' In every sequence here ' + SEAL_LEDGER_ABOUT + '; every step adds ledgerRead, read.py\'s ledger as '
+            'the meanings file gives it.')
 
 
 if RESTATING:
@@ -2453,7 +2527,8 @@ def compaction_vectors():
         out['writes']['sequences']['compaction, %s: %s' % (label, what)] = made_seq
     M.STARTS = R.STARTS = False
     M.SEAL_RESTATES = 'all'     # the form the seal's sequences were printed in
-    for label, what, ops, then in SL.histories(rows=True):
+    # ADDED (seal's ledger): with --seal-ledger the seal's sequences are those of the seal's family alone
+    for label, what, ops, then in ([] if LEDGERING else SL.histories(rows=True)):
         made_seq = play(2, [(seal_command(op), op) for op in ops + [INTO_0, INTO_1] + SL.bound(then, 0)])
         made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2')}
         made_seq['clock'] = list(M.CLOCK)
@@ -2465,10 +2540,14 @@ def compaction_vectors():
         'of replaced entries: C1 to C16 played by the model with its answers, Seal again, the keys of STORE.md '
         '649 and the ledger on (crdt_model.ANSWERS, SEAL, STARTS and LEDGER, what a summary entry restates in the '
         'form hashes) and read by read.py with the same readings on, each sequence\'s acts, then a Synchronize of '
-        'copy 1 into copy 0 and of copy 0 into copy 1, then the acts that follow in copy 0; and, under the seal\'s '
-        'ledger, R1 to R21 and R3s of the sequences whose names begin with seal and a comma, played as they were '
-        'with the ledger on as well, so that Seal again writes a ledger naming every summary entry its summary '
-        'entry named before and that summary entry names nothing. Every step adds ledgerRead, read.py\'s ledger as '
+        'copy 1 into copy 0 and of copy 0 into copy 1, then the acts that follow in copy 0'
+        + ('. Seal again writes its ledger here as in the sequences of the seal, of a store started again and of '
+           'what the seal restates that hold it' if LEDGERING else      # ADDED (seal's ledger)
+           '; and, under the seal\'s '
+           'ledger, R1 to R21 and R3s of the sequences whose names begin with seal and a comma, played as they were '
+           'with the ledger on as well, so that Seal again writes a ledger naming every summary entry its summary '
+           'entry named before and that summary entry names nothing') +
+        '. Every step adds ledgerRead, read.py\'s ledger as '
         'the meanings file gives it. Compact store is the model\'s compact: a ledger naming every summary entry a '
         'deletion record tells of, every summary entry present and what each names, every name of the ledgers in '
         'force and every ledger present, then a write of the plugin\'s own that deletes every summary entry and '
