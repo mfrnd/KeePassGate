@@ -2603,6 +2603,31 @@ Create at a file where a copied retirement leaves nothing served; a head's items
 and `verb`; a merge of copies under KeePassDX's reading; the growth of the list of acknowledged
 copies in a head; and everything sections 4.16 and 4.17 list as not run.
 
+### 4.19 The ledger of replaced entries
+
+`store-as-a-whole`, run with its switch `-Compaction`; its record is `recorded-compaction\` and its
+report `papers\ground\measured-compaction.md`. The compaction's first step: a record of kind
+`replaced` that names every summary entry a write of the plugin's own replaced, written once by
+Compact store and by Seal again, so that every later summary entry names only what came after it.
+Measured in the model, over the files the model's writes make, and on files made and changed by
+KeePassLib 2.62 and merged by KeePassLib or `keepassxc-cli`; nothing ran in a window or on a phone.
+Every part ran twice, the second run printing every output of the first line for line but the
+running times.
+
+**The measured warning holds under the ledger.** A copy 70 writes ahead that compacted, merged by
+Synchronize with a copy from before whose revocation and summary entry were deleted by hand, ends
+stopped in both copies, as the store with no compaction does; under the design paper's cut of 64,
+the control, both copies are served, and wider than every decision wherever the decision's own
+record left no deletion record. **No history of any search is a counterexample**: no compaction
+leaves its store stopped or changes an answer, no copy serves while a deletion record of a summary
+entry or a ledger is unanswered, no cell on files is beyond its own ideal outside the accepted
+classes, and no cell is wider, or served where the store with no compaction stops. The ledger lost
+and sealed over, the class accepted for it, was met in thousands of histories and never beyond an
+ideal. Two rules of the write came of the runs: a write with a ledger in it composes its summary
+entry over the reading before the ledger, and a compaction is refused where it would leave no entry
+holding the store key. With a compaction every 500 writes, the summary entry's `after` is empty
+after each and the items grow as before, 2,257 after 10,000 writes, which the drop is for.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
