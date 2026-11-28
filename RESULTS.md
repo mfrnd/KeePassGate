@@ -2628,6 +2628,21 @@ entry over the reading before the ledger, and a compaction is refused where it w
 holding the store key. With a compaction every 500 writes, the summary entry's `after` is empty
 after each and the items grow as before, 2,257 after 10,000 writes, which the drop is for.
 
+### 4.20 The seal's families again, with the ledger
+
+`store-as-a-whole`, run with its switch `-SealLedger`; its record is `recorded-seal-ledger\` and its
+report section 13 of `papers\ground\measured-compaction.md`. Seal again writes the ledger, so the
+configurations measured before it, Seal again, a store started again and what the seal restates,
+were run again with the seal writing it, over the histories they ran before, 81 parts, twice with
+the same outputs. **Every verdict stands**: every count of every search, exhaustive alphabet, random
+part and set of cells is its record's, and no history is beyond its ideal outside the accepted
+classes. What moved is the names of authorities, R11 and R12 under the control that leaves a damaged
+summary entry unnamed, which the seal's ledger names, and the bridges at the steps where the model's
+seal writes a ledger naming nothing, which read.py reads as damage and the product does not write.
+The families of the writes were printed as the product plays them: the seal's family, what the seal
+restates and T13 to T15 of a store started again with the seal's ledger, and the compaction's family
+without the seal's sequences it held; every sequence with no seal in it is the same bytes.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

@@ -336,3 +336,65 @@ never beyond an ideal.
   `StoreReadingCostTests`** (plan 4.6): the product's tiers.
 - **A clock moved under the ledger**: the reading of the ledger reads none, by construction.
 - **Three copies on files, the slow key derivation, a phone, the product.**
+
+## 13. The seal's families again, with the ledger
+
+Seal again writes a ledger (section 2), and the configurations measured before the ledger, Seal
+again's (`measured-seal`), a store started again's (`measured-started-again`) and what the seal
+restates (`measured-seal-restates`), had run and printed their sequences with a seal that names in
+its summary entry's `after` what it replaces. Section 8 printed R1 to R21 and R3s again with the
+seal's ledger, in the compaction's family; the 45 sequences of what the seal restates and T13, T14
+and T15 of a store started again were left as printed. They were run again on 2026-11-28 with the
+seal writing its ledger, as `run.ps1 -SealLedger`, whose record is `recorded-seal-ledger\`; the
+family's `RUN.md`, section "The seal's ledger in the configurations before it", has the commands,
+both runs' times and the comparisons.
+
+**What ran.** Every part of `run.ps1 -Restates`, every part of `run.ps1 -Seal`, and T1 to T16, the
+random histories on files and the seal's dialog of `run.ps1 -Starts`, 81 parts, each over the
+histories it ran before: `crdt_model.LEDGER` on for every act and reading, and every alphabet as
+it stood before the ledger (no Compact store, no ledger deleted or edited by hand). Each part is
+held to its record before the ledger, line for line. Both runs printed the same outputs, and so
+did the part added after them, which reads the bridges' files without the ledgers below.
+
+**The verdicts stand.** Every count of every search, random part, exhaustive alphabet and set of
+cells on files is its record's: no history is beyond its ideal outside the accepted classes, no form
+of what the seal restates differs from the control where it did not, and `hashes` differs from it
+nowhere. What moved:
+
+| Part | What differs from the record before the ledger | Why |
+| --- | --- | --- |
+| the cells on files under every form, Seal again's cells, the hand sequences of what the seal restates | the names of authorities alone | the ledger is an element of the model, so an authority made after a seal takes a later number |
+| Seal again's `hand` under every form | R11 and R12 with the damaged summary entry left unnamed (the control `SEAL_NAME_DAMAGED` off) serve where they stopped | the seal's ledger names every damaged summary entry it deletes, whatever the switch |
+| the bridges of Seal again's alphabet and of a store started again | 18 steps of 9,700 and 4 of 11,021 read by read.py as stopped and by the model as whole | the model's seal writes a ledger naming nothing where it has nothing to name (below) |
+| `room` of a store started again | two lines of the recorded disagreement carry the ledger's counts | the comparison holds the ledgers too |
+
+**A ledger naming nothing.** The model's seal writes a ledger even where it names nothing, a store
+whose only summary entry was deleted with no deletion record among them (`del 0 (head new) 0 ;
+reseal 0`, two steps); the model holds it in force naming nothing, read.py takes a ledger with no
+strings for damage and stops the store, and the product's seal writes no ledger where it names
+nothing. At every step where a bridge differs such a ledger is present, and both bridges played
+again with every such ledger left out of the file read.py reads, as the product would have written
+it, differ at no step (`empty-ledger`, 26 readings with a ledger left out). It is inert in the model, since nothing in these alphabets deletes
+or edits a ledger and it names nothing a write would delete; no vector holds one. Reported, not
+fixed: the measured verdicts are the model's, whose store with that ledger reads as the product's
+with none.
+
+**The vectors as the product plays them.** `vectors.py --seal-ledger` prints every family of the
+writes with the seal writing its ledger. Every sequence with no seal in it is the same bytes as
+before; every sequence that changed holds Seal again, gains `ledgerRead` and `losses.ledger` in
+every step and differs otherwise from the step of the seal on, in its file, summary entries and
+records present; no answer differs but in the names of authorities (R15, R17, F6r).
+
+| File | Sequences | Changed | Bytes before | Bytes |
+| --- | --- | --- | --- | --- |
+| `StoreWriteSealVectors.json` | 22 | all: R1 to R21 and R3s as section 8 printed them, under the seal's own names | 6,043,107 | 6,201,786 |
+| `StoreWriteRestatesVectors.json` | 45 | all | 6,308,603 | 6,523,361 |
+| `StoreWriteStartsVectors.json` | 16 | T13, T14, T15 | 2,333,719 | 2,352,475 |
+| `StoreWriteCompactionVectors.json` | 19 | none; the 22 sequences `compaction, the seal's ledger,` taken out | 16,966,204 | 10,771,666 |
+
+The other five families, the records and the meanings are the bytes they were; A7 of the answers,
+which holds a seal, is the same bytes and gives every answer as printed when played with the seal
+and the ledger on. Each `about` that changed tells of the seal's ledger and of `ledgerRead`. **So
+the product has to play** R1 to R21 and R3s of the seal's family, the sequences of what the seal
+restates and T13 to T15 by shape and by answer with its seal's ledger, in the place of section 11's
+"R1 to R21 and R3s again with the seal's ledger".
