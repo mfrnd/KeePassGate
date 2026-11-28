@@ -1488,7 +1488,7 @@ class World:
         if kind == 'reseal+':   # ADDED (seal again): ('reseal+', gate, act), the seal and an act in one write
             return self.seal_with(i, op[2])
         if kind == 'compact':   # ADDED (compaction): ('compact', gate), Compact store at OK
-            return self.compact_write(i, rep, v)
+            return self.key_guard(i, lambda: self.compact_write(i, rep, v))
         if kind == 'compactsee':    # ADDED (compaction): ('compactsee', gate), the press, which shows the store
             if not LEDGER or v['status'] != 'ok':
                 return False
@@ -1496,7 +1496,7 @@ class World:
             self.compactshown[i] = (rep.clone(), v)
             return True
         if kind == 'compact+':      # ADDED (compaction): ('compact+', gate, act, ...), one write at OK
-            return self.compact_with(i, op[2:])
+            return self.key_guard(i, lambda: self.compact_with(i, op[2:]))
         if kind == 'reseal':
             if v['status'] != 'incomplete' or not v['ents']:
                 return False
@@ -1543,6 +1543,26 @@ class World:
             names |= set(u for u, (eid, mt, ok) in rep.entries.items()
                          if u == eid and not ok and EL[eid].kind in ('head', 'led') and EL[eid].key in held)
         return frozenset(names)
+
+    def key_guard(self, i, write):
+        """ADDED (compaction): a compaction whose write would leave no entry holding the store key is
+        refused, as every write of the product is (StoreWrite.Plan) and as the seal is here: played, and
+        put back, counted as `compact-refused-for-the-store-key`."""
+        rep = self.reps[i]
+        snap = (rep.clone(), set(self.K[i]), set(self.Kever[i]),
+                set(self.Kdisk[i]) if self.Kdisk[i] is not None else None)
+        was = (self.n, self.t, getattr(self, 'wkey', 'K'), set(self.EL))
+        if not write():
+            return False
+        if self.fold(rep)['held']:
+            return True
+        rep.__dict__.update(snap[0].__dict__)
+        self.K[i], self.Kever[i], self.Kdisk[i] = snap[1:]
+        self.n, self.t, self.wkey = was[:3]
+        for x in set(self.EL) - was[3]:
+            del self.EL[x]
+        self.stats['compact-refused-for-the-store-key'] = self.stats.get('compact-refused-for-the-store-key', 0) + 1
+        return False
 
     def compact_gives(self, rep, v):
         """ADDED (compaction): whether a compaction gives room back: the next write's `after` would name
@@ -2840,6 +2860,11 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                     and 'info:seal-refused-for-the-store-key' not in seen:
                 seen.add('info:seal-refused-for-the-store-key')
                 fails.append(('info:seal-refused-for-the-store-key', k, 'file %d' % op[1]))
+            # ADDED (compaction): a compaction refused for the same reason, counted
+            if W.stats.get('compact-refused-for-the-store-key', 0) != stats0.get('compact-refused-for-the-store-key', 0) \
+                    and 'info:compact-refused-for-the-store-key' not in seen:
+                seen.add('info:compact-refused-for-the-store-key')
+                fails.append(('info:compact-refused-for-the-store-key', k, 'file %d' % op[1]))
             continue
         if sealing is not None:     # ADDED (seal again): what the seal has to leave
             i = op[1]
