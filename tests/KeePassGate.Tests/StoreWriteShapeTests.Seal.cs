@@ -59,7 +59,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static IEnumerable<TestCaseData> SealSequences()
         {
-            return ((JObject)Vectors()["sequences"]).Properties()
+            return ((JObject)Vectors("Seal", "Restates")["sequences"]).Properties()
                 .Select(sequence => sequence.Name)
                 .Where(name => name.StartsWith("seal, ", StringComparison.Ordinal) || name.StartsWith("restates, ", StringComparison.Ordinal))
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
@@ -68,7 +68,7 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(SealSequences))]
         public void A_sequence_of_Seal_again_writes_and_reads_what_the_model_did(string name)
         {
-            var sequence = (JObject)VectorsAsText()["sequences"][name];
+            var sequence = (JObject)VectorsAsText(Family(name))["sequences"][name];
             var moment = DateTimeOffset.Parse((string)sequence["clock"][0], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
             using (var clients = new Clients())
             {

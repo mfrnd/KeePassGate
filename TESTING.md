@@ -173,11 +173,11 @@ the measured reading's own words for a store's status, and `StoreInForceTests` n
 holds each to, while `ProfileNamesTests` holds the names the product reads in each store to the
 names the measured reading found, and `StoredRulesTests` holds what the product's walk gives at
 each node of each store of rules to what the model gave. `tests/Shared/StoreRecordVectors.json`,
-records composed by the measured
-code, and `tests/Shared/StoreWriteVectors.json`, the file after each act of sequences the measured
-model played, are the same script's output with `--records` and `--writes`, byte for byte, the
-first at `53579025` and the second at `e90c3ca4`. `StoreRecordTests` composes every record of the
-first through the product, the versions of a profile's rule and of a node's switch and a summary
+records composed by the measured code, and the writes, the file after each act of sequences the
+measured model played, kept as `tests/Shared/StoreWrite*Vectors.json` (below), are the same
+script's output with `--records` and `--writes`, byte for byte, the first at `53579025` and the
+second at `e90c3ca4`. `StoreRecordTests` composes every record of the first through the
+product, the versions of a profile's rule and of a node's switch and a summary
 entry restating them among them, and holds the content, the check, the identifier and every
 string to it, `ProfileActsTests` holds the members of the additions and removals the product's
 acts compose to it, and `RuleActsTests` holds the versions the product's acts at a node compose
@@ -224,6 +224,14 @@ subject, hold an item by the subject the product's file names nowhere, the produ
 with no subject for it instead, `STORE.md` §611.
 `SealFormTests` holds every string of the seal's window and its room at each scaling, a hundred
 rows of the longest texts among them, with nothing scrolling sideways.
+
+**The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
+family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
+and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
+`answers`, `seal`, `starts` or `restates` and a comma. They are what the same script writes with
+`--restates --writes --split` at its commit `dc0ef020`, into its record `recorded-families`, and
+`compare_families.py` there holds each sequence to be the same bytes as in the single file
+`--writes` prints. Each file's `about` is the text every family shares and the family's own part.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before

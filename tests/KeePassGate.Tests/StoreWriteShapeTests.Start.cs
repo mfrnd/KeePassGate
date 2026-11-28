@@ -49,7 +49,7 @@ namespace KeePassGate.Tests
         /// <summary>The sequences of a store started again, by name.</summary>
         private static IEnumerable<TestCaseData> StartSequences()
         {
-            return ((JObject)Vectors()["sequences"]).Properties()
+            return ((JObject)Vectors("Starts")["sequences"]).Properties()
                 .Select(sequence => sequence.Name)
                 .Where(name => name.StartsWith("starts, ", StringComparison.Ordinal))
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
@@ -58,7 +58,7 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(StartSequences))]
         public void A_sequence_of_a_store_started_again_writes_and_reads_what_the_model_did(string name)
         {
-            var sequence = (JObject)VectorsAsText()["sequences"][name];
+            var sequence = (JObject)VectorsAsText(Family(name))["sequences"][name];
             var steps = (JArray)sequence["steps"];
             var moment = DateTimeOffset.Parse((string)steps[0]["clock"], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
             var shortName = name.Substring(0, name.IndexOf(':'));
