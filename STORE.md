@@ -6914,7 +6914,9 @@ C3 stopping the compacted copy a synchronize brings the lost summary entry into,
 the compacted copy each reading the union in the other, a ledger lost with a deletion record or
 with none sealed beside a copy that kept it, no cell wider with the deletion records cleared, and a
 ledger under a key set aside passed over. A hold beside a ledger of 30,000 names costs about what
-the 30,000 deletion records it answers cost, `FINDINGS.md`.
+the 30,000 deletion records it answers cost, `FINDINGS.md`. In a real KeePass the page, the dialog
+and the press are run by the end to end tier's `LiveCompactTests`, over a store seeded past half
+its room, a client served throughout.
 
 **What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
 `measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends
