@@ -1,0 +1,8 @@
+== every sequence of 4 steps of a narrow alphabet over two copies (38 steps wide: a compaction, a name, a revocation and N's rule emptied, each at either copy; the newest summary entry, the ledger, the revocation and N's newest version deleted by hand with a deletion record or with none; the ledger edited; Seal again; every deletion record cleared; Synchronize, Overwrite if newer, KeePassXC and Create new IDs both ways), from the seeded compacted store, the convergence checked at the end: 2085136 histories
+   histories with a compaction and every deletion record cleared: 62240; wider with the ledger than without: 0
+    info:ledger-lost-sealed x16970; first shortest (file 0): compact 0 ; compact 0 ; del 0 (led) 1 ; reseal 0
+    one-loss, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3) x2; first shortest (file 0: client c0.1 admitted): revoke 1 c0 ; del 1 (head new) 0 ; merge kp_sync 0 1 ; del 0 (ref revoked) 0
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x6; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; merge kp_other 0 1 ; del 0 (ref revoked) 0
+    safety, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3) x6; first shortest (file 0: client c0.1 admitted): revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_sync 0 1
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x26; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_other 0 1
+== 2532 s

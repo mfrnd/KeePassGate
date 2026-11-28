@@ -1,0 +1,69 @@
+== C3, the measured warning, under the ledger, under the design paper's cut of 64 (FENCE, the control:
+   a deleted summary entry more than 64 heights below the highest in force taken for an ancestor) and
+   with neither (the store as it is: no compaction applies); then Synchronize into copy 0 and into copy 1.
+   Each copy: its reading, its own ideal and every decision any gate made; the properties of crdt_model.run.
+## C3, as planned: the revocation and its summary entry each deleted with a deletion record
+   copy 0: 70 writes (renewcert 0 c0, then padd and prem of ph in turn) ; compact 0; then revoke 1 c0 ; del 1 (ref revoked) 1 ; del 1 (head new) 1 ; Synchronize into 0 ; Synchronize into 1
+   ledger  copy 0: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  copy 1: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  properties: none
+   ledger  copy 0, deletion records of summary entries nothing answers: H002.146
+   ledger  Seal again at copy 0: applies; served a0, admitted -, N r, renewals c0:ask, names pf ph; ledgers 1 naming 74, summary entries in force 1, after 0
+   fence   copy 0: served a0, admitted -, N r, renewals c0:ask, names pf ph; own ideal: within; every decision: within; unanswered: the summary entry H001.3
+   fence   copy 1: served a0, admitted -, N r, renewals c0:ask, names pf ph; own ideal: within; every decision: within; unanswered: the summary entry H001.3
+   fence   properties: ledger-unanswered-and-served
+   neither copy 0: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144; does not apply: compact 0
+   neither copy 1: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144
+   neither properties: none
+## C3s: the revocation deleted with no deletion record, as a script deletes; its summary entry with one
+   copy 0: 70 writes (renewcert 0 c0, then padd and prem of ph in turn) ; compact 0; then revoke 1 c0 ; del 1 (ref revoked) 0 ; del 1 (head new) 1 ; Synchronize into 0 ; Synchronize into 1
+   ledger  copy 0: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  copy 1: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  properties: none
+   ledger  copy 0, deletion records of summary entries nothing answers: H002.146
+   ledger  Seal again at copy 0: applies; served a0, admitted c0.1, N r, renewals c0:ask, names pf ph; ledgers 1 naming 74, summary entries in force 1, after 0
+   fence   copy 0: served a0, admitted c0.1, N r, renewals c0:ask, names pf ph; own ideal: client c0.1 admitted; every decision: client c0.1 admitted; unanswered: the summary entry H001.3
+   fence   copy 1: served a0, admitted c0.1, N r, renewals c0:ask, names pf ph; own ideal: client c0.1 admitted; every decision: client c0.1 admitted; unanswered: the summary entry H001.3
+   fence   properties: ledger-unanswered-and-served
+   neither copy 0: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144; does not apply: compact 0
+   neither copy 1: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144
+   neither properties: none
+## C3r: N's rule emptied apart, the version and its summary entry each deleted with a deletion record (CE5's shape)
+   copy 0: 70 writes (renewcert 0 c0, then padd and prem of ph in turn) ; compact 0; then rule 1 N none ; del 1 (ver rule:N new) 1 ; del 1 (head new) 1 ; Synchronize into 0 ; Synchronize into 1
+   ledger  copy 0: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  copy 1: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  properties: none
+   ledger  copy 0, deletion records of summary entries nothing answers: H002.146
+   ledger  Seal again at copy 0: applies; served a0, admitted c0 c0.1, N nothing, renewals c0:ask, names pf ph; ledgers 1 naming 74, summary entries in force 1, after 0
+   fence   copy 0: served a0, admitted c0 c0.1, N nothing, renewals c0:ask, names pf ph; own ideal: within; every decision: within; unanswered: the summary entry H001.3
+   fence   copy 1: served a0, admitted c0 c0.1, N nothing, renewals c0:ask, names pf ph; own ideal: within; every decision: within; unanswered: the summary entry H001.3
+   fence   properties: ledger-unanswered-and-served
+   neither copy 0: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144; does not apply: compact 0
+   neither copy 1: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144
+   neither properties: none
+## C3rs: N's rule emptied apart, the version deleted with no deletion record, its summary entry with one
+   copy 0: 70 writes (renewcert 0 c0, then padd and prem of ph in turn) ; compact 0; then rule 1 N none ; del 1 (ver rule:N new) 0 ; del 1 (head new) 1 ; Synchronize into 0 ; Synchronize into 1
+   ledger  copy 0: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  copy 1: store incomplete; ledgers 1 naming 71, summary entries in force 1, after 0; own ideal: within; every decision: within; unanswered: the summary entry H002.146
+   ledger  properties: none
+   ledger  copy 0, deletion records of summary entries nothing answers: H002.146
+   ledger  Seal again at copy 0: applies; served a0, admitted c0 c0.1, N r, renewals c0:ask, names pf ph; ledgers 1 naming 74, summary entries in force 1, after 0
+   fence   copy 0: served a0, admitted c0 c0.1, N r, renewals c0:ask, names pf ph; own ideal: node N grants r; every decision: node N grants r; unanswered: the summary entry H001.3
+   fence   copy 1: served a0, admitted c0 c0.1, N r, renewals c0:ask, names pf ph; own ideal: node N grants r; every decision: node N grants r; unanswered: the summary entry H001.3
+   fence   properties: ledger-unanswered-and-served
+   neither copy 0: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144; does not apply: compact 0
+   neither copy 1: store incomplete; own ideal: within; every decision: within; unanswered: the summary entry H002.144
+   neither properties: none
+== tally (history, form, copy served or stopped, against its own ideal and every decision):
+   C3 | fence | served | within: 2
+   C3 | ledger | stopped | within: 2
+   C3 | neither | stopped | within: 2
+   C3r | fence | served | within: 2
+   C3r | ledger | stopped | within: 2
+   C3r | neither | stopped | within: 2
+   C3rs | fence | served | WIDER: 2
+   C3rs | ledger | stopped | within: 2
+   C3rs | neither | stopped | within: 2
+   C3s | fence | served | WIDER: 2
+   C3s | ledger | stopped | within: 2
+   C3s | neither | stopped | within: 2

@@ -1,0 +1,75 @@
+﻿== StoreRecordVectors.json
+   members at the top: about, key, profileTags, records, renewalTexts, texts
+   key: the same
+   profileTags: the same
+   records: 56 held today, 60 printed; added 4, removed 0, changed 0
+      added: head, the summary entry a compaction writes, its after empty
+      added: replaced, a ledger of two strings, the first holding as many names as a string holds
+      added: replaced, the ledger Seal again writes, naming as well a summary entry deleted by hand that nothing answered
+      added: replaced, the ledger a compaction writes, naming the summary entries it replaces
+   renewalTexts: the same
+   texts: the same
+   about: the text held today, and 516 characters added after it
+   lines: 8055 added; 1 held today replaced or removed: "about": "Records in the forms STORE.md 614, 615 and 648 fix
+== StoreMeaningVectors.json
+   members at the top: about, key, meanings
+   key: the same
+   meanings: 139 held today, 149 printed; added 10, removed 0, changed 0
+      added: compacted: a ledger, the summary entry of the compaction and the deletion records of the summary entries it names
+      added: compacted: a summary entry made apart beside the compaction's, naming what the ledger names, both in force
+      added: compacted: a summary entry the ledger names present again, restating a revocation, out of force and its revocation refusing
+      added: compacted: a summary entry the ledger names present again, with no deletion record, out of force
+      added: compacted: the ledger deleted with no deletion record, stopped by the deletion records nothing answers
+      added: compacted: the ledger told of by its deletion record and nothing naming it, stopped
+      added: compacted: the ledger with its names out of order, damage
+      added: compacted: the seal's ledger over the ledger lost, naming its deletion record
+      added: compacted: the two folded by a later compaction
+      added: compacted: two ledgers and two summary entries of compactions made apart, all in force
+   about: the text held today, and 812 characters added after it
+   lines: 1183 added; 1 held today replaced or removed: "about": "What probe/read.py of spikes/storage/probes/store-
+== StoreWriteVectors.json
+   members at the top: about, sequences
+   sequences: 146 held today, 187 printed; added 41, removed 0, changed 0
+      added: compaction, C10: compact pressed on a stopped store: refused; Seal again, which writes the ledger, then compact: refused for having nothing to do
+      added: compaction, C12: two compactions in a row: the second refused for having nothing to do; a write, then a third, which folds the first: one ledger in force
+      added: compaction, C13: compact held in the buffer beside a revocation and Recreate, one write at OK
+      added: compaction, C13a: C13 with the acts written apart, the control
+      added: compaction, C14: compact composed at the press, a pairing lands under the dialog, OK: the ledger composed again at OK names the pairing's summary entry as well
+      added: compaction, C15: the ledger edited past KeePass's history limit at copy 0: damage, the store stopped there; Seal again in the copy merged into
+      added: compaction, C16: a copy of the ledger made by Duplicate Entry at copy 0: passed over, the original in force
+      added: compaction, C1: compact on a whole store, then a pairing, a rule, a revocation and a name: every summary entry names only what came after the compaction
+      added: compaction, C2: two copies compact apart, then meet: two ledgers and two compaction summary entries in force; the next write names both summary entries; the next compaction folds both ledgers
+      added: compaction, C3: the warning: copy 0 writes 70 times and compacts; copy 1, from before the 70, revokes c0 apart, and that summary entry and the revocation are deleted by hand, each with a deletion record
+      added: compaction, C3s: the warning with the revocation deleted with no deletion record, as a script deletes, and its summary entry with one: only the summary entry's deletion record tells of the loss
+      added: compaction, C4: a stale copy merged into the compacted copy: every old summary entry back where the method carries no deletion record, out of force by the ledger; the next write deletes them
+      added: compaction, C5: the compacted copy merged into the stale copy: the union served, never wider; a Synchronize after it leaves it as decided
+      added: compaction, C6: the ledger deleted for good with a deletion record at copy 0: stopped; synchronized into copy 1: stopped; Seal again at copy 0, its row for the ledger and its new ledger
+      added: compaction, C6b: as C6, Seal again at copy 1
+      added: compaction, C7: the ledger deleted with no deletion record, as a script deletes: stopped by the deletion records nothing answers; Seal again
+      added: compaction, C8: every deletion record cleared at copy 0 after its compaction, then the stale copy merged both ways; held cell by cell to the same history with no compaction
+      added: compaction, C9: compact, then Start store again: the ledger of the key set aside passed over
+      added: compaction, C9b: Start store again, then compact under the new key: the new store's ledger names nothing of the key set aside
+      added: compaction, the seal's ledger, R10: the newest version of N's rule edited: damage whose text the summary entry carries
+      added: compaction, the seal's ledger, R11: the summary entry edited: damage; Seal again deletes it and names it
+      added: compaction, the seal's ledger, R12: the newest version of N's rule and the summary entry both edited: a damaged version whose text no summary entry holds, which refuses after the seal by its own deletion record
+      added: compaction, the seal's ledger, R13: a revocation at copy 1 whose summary entry copy 1 deletes with no deletion record, merged into copy 0 by KeePassXC: a record no summary entry restates
+      added: compaction, the seal's ledger, R14: two at once: a lost version and the revocation of c0 edited
+      added: compaction, the seal's ledger, R15: the authority deleted, none after it, and the summary entry deleted with a deletion record: stopped with the key held in the retirement and no authority standing; Create refused; Seal again; then Create under the key held, and a pairing
+      added: compaction, the seal's ledger, R16: a lost version, then Seal again and a revocation of c1 in a single write
+      added: compaction, the seal's ledger, R17: stopped with no authority standing, then Seal again and Create in a single write
+      added: compaction, the seal's ledger, R18: a lost version, then Seal again and N's rule set again in a single write
+      added: compaction, the seal's ledger, R19: the seal's dialog shows a lost version at copy 0; a KeePassXC merge from copy 1 brings a summary entry that restates it and names the one deleted while the dialog stands, beside damage that keeps the store stopped; the seal is composed at the write and writes nothing for the version
+      added: compaction, the seal's ledger, R1: the only summary entry in force deleted with a deletion record: no summary entry in force; Seal again restates every record present
+      added: compaction, the seal's ledger, R20: the seal's dialog shows the summary entry deleted at copy 0; a Synchronize from copy 1 brings a deletion record of a version whose content no file holds while the dialog stands; the seal is composed at the write and settles it
+      added: compaction, the seal's ledger, R21: the accepted class of STORE.md 639 row 5: c0 revoked at copy 0, the revocation and the summary entry deleted with no deletion record, Seal again, then KeePassXC into the stale copy 1, which never held the revocation
+      added: compaction, the seal's ledger, R2: a summary entry made apart in each copy and synchronized; at copy 0 one of the two deleted with a deletion record: a summary entry deleted that nothing in force replaces
+      added: compaction, the seal's ledger, R3: the newest version of N's rule deleted with a deletion record and the summary entry with one: a lost version; Seal again writes a version granting nothing
+      added: compaction, the seal's ledger, R3s: N's switch set to refuse, its version deleted with a deletion record and the summary entry with one: a lost version of the switch
+      added: compaction, the seal's ledger, R4: c1's refusal deleted with a deletion record and the summary entry with one: a lost answer; Seal again writes refuse:forever naming it in lost
+      added: compaction, the seal's ledger, R5: the revocation of c0 deleted with a deletion record and the summary entry with one: known by the deletion record alone, restated by the seal
+      added: compaction, the seal's ledger, R6: the retirement deleted with a deletion record and the summary entry with one
+      added: compaction, the seal's ledger, R7: the removal of pf deleted with a deletion record and the summary entry with one
+      added: compaction, the seal's ledger, R8: the revocation of c0 edited at copy 0: damage; Seal again deletes it with a deletion record
+      added: compaction, the seal's ledger, R9: the admission of c1 edited: damage; Seal again deletes it, and c1 is refused
+   about: the text held today, and 1784 characters added after it
+   lines: 435956 added; 1 held today replaced or removed: "about": "The file after each act of fixed sequences that th

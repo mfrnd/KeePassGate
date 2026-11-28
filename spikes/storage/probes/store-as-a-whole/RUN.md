@@ -83,6 +83,14 @@ and merged by KeePassLib and `keepassxc-cli`. Its record is `recorded-restates\`
 it prints in `recorded-restates\vectors\`. The section "What a summary entry restates of a decision
 told by deletion alone" at the end holds it.
 
+**A further configuration, the ledger of replaced entries**, was added on 2026-11-28 for the report
+`measured-compaction.md`: `run.ps1 -Compaction`, the record of kind `replaced` that Compact store and
+Seal again write, naming every summary entry a write of the plugin's own replaced, over the
+configuration of a store started again: in the model, over the files `store.py` writes of it, and
+on real files made by KeePassLib and merged by KeePassLib and `keepassxc-cli`. Its record is
+`recorded-compaction\`, with the vectors it prints in `recorded-compaction\vectors\`. The section
+"The ledger of replaced entries" at the end holds it.
+
 | Path | What it is |
 | --- | --- |
 | `model\crdt_model.py` | a copy of `spikes\storage\model\crdt_model.py` with the switches of section "What was added" below; every new switch at its default is the design's model |
@@ -116,6 +124,8 @@ told by deletion alone" at the end holds it.
 | `model\restart_runs.py`, `probe\restart.py`, `compare_starts.py` | the parts of a store started again in the model and on real files (section "A store started again"), and the comparisons of the vectors |
 | `model\restates_runs.py`, `probe\restates.py`, `compare_restates.py` | the parts of what a summary entry restates of a decision told by deletion alone, in the model and on real files (section "What a summary entry restates of a decision told by deletion alone"), and the comparisons of the forms, of the parts run under a form and of the vectors |
 | `recorded-restates\` | the output of those parts, which `measured-seal-restates.md` quotes; `recorded-restates\vectors\` the three files of vectors `vectors.py --restates` prints |
+| `model\compact_runs.py`, `probe\compact.py`, `compare_compaction.py` | the parts of the ledger of replaced entries in the model and on real files (section "The ledger of replaced entries"), and the comparisons of the earlier parts and of the vectors |
+| `recorded-compaction\` | the output of those parts, which `measured-compaction.md` quotes; `recorded-compaction\vectors\` the three files of vectors `vectors.py --compaction` prints |
 | `recorded-seal\` | the output of those parts, which `measured-seal.md` quotes; `recorded-seal\vectors\` the three files of vectors `vectors.py --seal` prints |
 
 **Everything ran twice**, on 2026-11-16, on a machine other measurements were sharing. Every
@@ -2693,3 +2703,180 @@ Reported, not fixed.
 
 - The product's dialog over a store that holds such an item, a key past the ceiling on keys, a
   second gate over a socket, a window, a phone, the slow key derivation, the product.
+
+## The ledger of replaced entries
+
+Added on 2026-11-28 for `papers\ground\measured-compaction.md`. The compaction gives the store its
+room back without starting it again; its first step is the **ledger**, a record of kind `replaced`
+that names every summary entry a write of the plugin's own replaced, written once, so that every
+later summary entry names only what came after it (the compaction's plan, sections 2.1, 3, 4.1 and
+4.2). `run.ps1 -Compaction` runs it; its record is `recorded-compaction\`, with the vectors it prints
+in `recorded-compaction\vectors\`.
+
+### What it runs
+
+`run.ps1 -Compaction` runs these parts, each into `out\compaction\<part>.txt`, held to
+`recorded-compaction\` by `compare.py --compaction`; after them `compare_compaction.py earlier` holds
+each part named `earlier-` to the record of the configuration it belongs to in `earlier.txt`,
+`compare_compaction.py print` writes the three files of vectors `vectors.py --compaction` prints into
+`out\compaction\vectors\`, with `vectors-print.txt`, and `compare_compaction.py vectors` holds them to
+`recorded-restates\vectors\`, the files as they stand, in `vectors-compare.txt`.
+
+| Part | What it is |
+| --- | --- |
+| `warning` | `model\compact_runs.py warning`: C3, the measured warning, and three variants of it (the revocation deleted with no deletion record; N's rule emptied apart, its version deleted with a record and with none), each under the ledger, under the design paper's cut of 64 (`FENCE`, the control) and with neither, every copy held to its own ideal and every decision |
+| `hand` | `model\compact_runs.py hand`: C1 to C16 in the model but C11, every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs, each cell held to its own ideal, every decision, both copies just before and, where the history touches no ledger by hand, the same cell of the same history with no compaction; C13 beside the acts written apart; C14 composed over what the press showed, the control |
+| `cells` | `probe\compact.py cells`: C1 to C16 but C11 on real files, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, held as `hand` holds them |
+| `ceiling` | `probe\compact.py ceiling`: C11, a whole store whose summary entry names as many summary entries as still leaves room for a write, compacted, then compacted again past a string of the ledger; and a store the last write that fits left with no room, which Compact store does not lift and Seal again's ledger does |
+| `growth` | `probe\compact.py growth 10000 500`: the growth run of `measured-store-as-a-whole` 3.8, one gate, with a compaction every 500 writes, to 10,000 writes |
+| `big` | `probe\compact.py big 30000`: read.py over a store whose ledger names 30,000 summary entries, and the same deletion records with no compaction |
+| `search-2`, `search-3` | `model\compact_runs.py search`: the design's twelve configurations over two and three files, 20,000 histories each with the design's seeds, compact and every deletion record cleared in the alphabet and a ledger among what a person deletes and edits, from the design's start and from the seeded compacted store |
+| `compact-two`, `-three`, `-long`, `-seeded`, `-seeded-three` | `model\compact_runs.py compact`: random histories of the compaction's alphabet, 200,000 over two copies, 100,000 over three, 100,000 of 8 to 16 steps, and from the seeded start 200,000 over two and 100,000 over three |
+| `exhaustive-4` | `model\compact_runs.py exhaustive 4`: every sequence of 4 steps of a narrow alphabet of 38 over two copies from the seeded compacted store |
+| `bridge` | `model\compact_runs.py bridge`: 2,000 random histories of the compaction's alphabet, every file the Encoder writes read by read.py and held to the model's fold |
+| `earlier-<part>` | parts of earlier configurations run again with the ledger's switches off: `crdt_model.py full`, `store_runs.py scenarios` and `section6`, `answer_runs.py hand`, `seal_runs.py hand` and `bridge`, `seal.py cells`, `restart_runs.py hand` and `bridge hand`, `restart.py cells`, `restates_runs.py hand` |
+
+**The store.** The configuration of a store started again (`crdt_model.STORE` with no repair, the
+answers on, the reading of lost versions, `SEAL` and `STARTS` on), with `crdt_model.LEDGER` on and
+what a summary entry restates in the form the product reads, `hashes`; on files `read.STARTS`,
+`read.ROOM` and `read.LEDGER`, and the kind `replaced` among the kinds the file holds
+(`bridge.compaction()`). The parts on files write every act at once. **The seeded start**: copy 0
+after the warning's 70 writes (a renewal of c0, then a name added and removed in turn) and a
+compaction, every other copy from before them.
+
+**What a history is held to.** `crdt_model.run`, with the compaction's properties beside its own:
+`compact-left-stopped`, a copy not whole after its own compaction or with a summary entry in force
+naming anything; `compact-changed-an-answer`, a copy whose reading differs before and after its own
+compaction; `ledger-unanswered-and-served`, a copy that serves while it holds a deletion record of a
+summary entry or a ledger that nothing in force answers, read apart from `fold`; and counted, a seal
+over a store whose ledger was lost (`info:ledger-lost-sealed`). A history holding a compaction and
+every deletion record cleared is played again with every compaction left out, and a copy wider than
+its own ideal with the ledger and not without is counted. A failing history is shrunk and classed:
+the ledger lost and sealed over (accepted, the maintainer's answer 4), else the classes of
+`restart_runs.py` and `seal_runs.py`, or `OTHER`, printed with every step as a counterexample.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Compaction -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --compaction
+```
+
+A run of every part empties `out\compaction\` and the databases `work\cp-*` and nothing of the other
+configurations' but the databases of the parts named `earlier-`, which those parts empty
+themselves as they always have. Each model part draws on four processes of its own. Nothing shows a
+window.
+
+**How long**, in seconds, four parts at once on twelve logical processors, each model part on four
+processes of its own:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-4` | 2,533 | 2,512 |
+| `growth` | 1,263 | 1,258 |
+| `search-2` | 872 | 898 |
+| `earlier-design-full` | 893 | 897 |
+| `search-3` | 807 | 812 |
+| `compact-seeded` | 633 | 642 |
+| `compact-seeded-three` | 411 | 406 |
+| `cells` | 316 | 321 |
+| `earlier-seal-cells` | 212 | 216 |
+| `compact-two` | 160 | 161 |
+| `compact-long` | 150 | 146 |
+| `compact-three` | 130 | 125 |
+| `earlier-starts-cells` | run apart | 110 |
+| `big` | 10 | 10 |
+| `bridge` | 5 | 5 |
+| `ceiling` | 5 | 5 |
+| `warning` | 5 | 5 |
+| `hand` | 5 | 5 |
+| `earlier-store-scenarios` | 5 | 5 |
+| `earlier-store-section6` | 5 | 5 |
+| `earlier-answers-hand` | 5 | 5 |
+| `earlier-seal-hand` | 5 | 5 |
+| `earlier-seal-bridge` | 5 | 5 |
+| `earlier-starts-hand` | run apart | 5 |
+| `earlier-starts-bridge-hand` | run apart | 5 |
+| `earlier-restates-hand` | run apart | 5 |
+
+**How the runs were made.** Two starts of run 1 were not kept. The first found, in its search, a
+compaction that changed an answer: its summary entry was composed over the reading with its own
+ledger in it, which took the replaced summary entries out of force and with them every version only
+they restated; the compaction, Seal again's ledger and both single writes then composed over the
+reading before the ledger. The second found a compaction that left a store of no key, the prune
+taking the last authority that held it; the compaction was then refused there, as every write of the
+product is. Both starts were stopped once found, and their outputs were not kept. In run 1 as
+recorded, four parts named `earlier-` could not start, a path of the table of parts having lost its
+backslash; the table was mended and the four parts run once more into `out\compaction\` with the same
+command lines before the comparisons at the end of the run read them. Run 1's outputs are
+`recorded-compaction\`, but the empty `.err` files and `times.txt`. Run 2 was `run.ps1 -Compaction
+-Parallel 4` with every part.
+
+**Compared.** Every output of run 2 is the same as `recorded-compaction\` line for line, with the masks of "Running it": 29 files, `earlier.txt` and the two listings of the vectors among them; and the three files of vectors printed into `out\compaction\vectors\` are the same bytes as those of `recorded-compaction\vectors\` but the line ends.
+
+| Figure | Recorded | Second run | Reproduced |
+| --- | --- | --- | --- |
+| `warning`: C3 and its three variants, under the ledger; under the cut of 64; with neither | every copy stopped; every copy served, C3s and C3rs beyond their own ideal and every decision; every copy stopped | the same | yes |
+| `cells`, 342 cells: beyond both copies; beyond the own ideal, of them outside the accepted classes; held to the store with no compaction, wider with the ledger, served where it stops; steps where file and model disagree | 0; 14, 0; 252, 0, 0; 2, entries of C15 after Overwrite existing and Keep existing, the read the same | the same | yes |
+| `hand`, 152 cells: beyond the own ideal outside the accepted classes; held to the store with no compaction, wider with the ledger; C13 against the acts apart; C14 composed as shown | 0; 112, 0; the same but for the summary entries; `compact-left-stopped` | the same | yes |
+| `ceiling`: the whole store's ledger; after a second compaction; the store with no room | 1 string, 7,941 names; 2 strings, 8,944 names; Compact store refused, Seal again's ledger 7,942 names | the same | yes |
+| `growth`: after 1,000 and 10,000 writes, the summary entry's bytes, `after`, items; the ledger | 53,730, 0, 248; 505,569, 0, 2,257; 1 string of 37,223 characters and 1,128 names; 2 strings, 365,539 characters, 11,077 names | the same | yes |
+| `big`: the store whole, the ledger in force naming | 30,008 | the same | yes |
+| `search-2`, `search-3`: counterexamples; histories with a compaction; with every deletion record cleared too, wider with the ledger | none; 31,522 and 31,072; 3,150 and 3,140, none | the same | yes |
+| `compact-two`, `-three`, `-long`, `-seeded`, `-seeded-three`: counterexamples; `safety`; a compaction refused for the store key; a seal over a lost ledger | none; 33, 6, 49, 32, 6; 15, 3, 16, 12, 2; 3, 1, 6, 303, 83 | the same | yes |
+| `exhaustive-4`: histories; failing a property, by class; a seal over a lost ledger | 2,085,136; `safety` 32 and `one-loss` 8, rows 2 and 3 and row 3; 16,970 | the same | yes |
+| `bridge`: steps compared; differing | 9,901; 0 | the same | yes |
+| `earlier`: the parts of earlier configurations, the same as their records | 11 of 11 | the same | yes |
+| vectors: records, stores, sequences added; members changed or removed; `--restates` against `recorded-restates\vectors\` | 4, 10, 41; 0; the same but the line ends | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (compaction)".
+
+- `crdt_model.py`: `LEDGER`, `FENCE`, `FENCE_CUT`, `COMPACT_COMPOSE` and `head_height`; in `fold`, the
+  ledgers in force and `replaced`, a summary entry they name out of force, a deletion record they
+  name passing, a ledger's deletion record nothing answers stopping the store, the cut of `FENCE`;
+  in `write_head`, `after` less what a ledger names, an entry a ledger names deleted, the cut of
+  `FENCE`, and `pre`, the reading the summary entry restates; `ledger_names`, `compact_gives`,
+  `key_guard`, `compact_write` and `compact_with`; the acts `compact`, `compactsee` and `compact+`,
+  the seal's ledger, Duplicate Entry (`dupel`); in the design's alphabet, Compact store, a ledger
+  among what a person deletes and edits, and every deletion record cleared; in `run`,
+  `compact-left-stopped`, `compact-changed-an-answer`, `ledger-unanswered-and-served` (with
+  `unanswered`), and the counts of a seal over a lost ledger and a compaction refused for the key.
+- `store.py`: the kind `replaced` (`LEDGER_KIND`, `LEDGER_STRING`, `LEDGER_PER`, `ledger_strings`),
+  subject `store`, written by the Encoder.
+- `read.py`: `LEDGER` and `ledger_names`; the ledgers, those in force and their names; a summary
+  entry they name out of force; a deletion record under the tag of `replaced` nothing answers
+  stopping the store; a ledger that does not read a single way damage; the room less the names; the
+  answer's `ledger`, and `losses.ledger`.
+- `bridge.py`: `compaction()`, and the ledgers in the comparison of the read. `growth.py`:
+  `compacted_growth`.
+- `vectors.py`: `--compaction` and `compaction_vectors`; every step's `ledgerRead` under `LEDGER`.
+- `model\compact_runs.py`, `probe\compact.py`, `compare_compaction.py`: new.
+- `run.ps1`: `-Compaction`. `compare.py`: `--compaction`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The model holds no ceiling**: the room is read.py's, so the store with no room of `ceiling` reads
+  whole in the model and stopped in read.py (C names the read), and its seal is played as the seal's
+  write, since the model's seal applies only where the model stops the store.
+- **The model merges Overwrite existing and Keep existing as Overwrite if newer**: where the two
+  copies hold the ledger with different content (C15), the file keeps the other version in 2 cells;
+  the read is the same.
+- **Duplicate Entry in the vectors**: the Encoder writes each record under its own identifier alone,
+  so the copy C16 makes is not in the file of a step; on real files it is, and is passed over.
+- **The reading of a clock**: the ledger's reading reads none, so no part moves a clock under it.
+- **The ledger lost and sealed over widened nothing in any part**: the class is counted, not
+  measured as widening; a history reaching it needs a summary entry and its decision deleted by hand
+  in a stale copy after the ledger went, with the decision's own record lost too.
+- **The read is timed in Python**, in a console, not in the plugin's C# on KeePass's thread.
+
+### Not run in this configuration
+
+- The drop and the versions' lists (the compaction's plan, 4.3 and 4.4); the frozen store; the page,
+  the dialog and the press in a window; three copies on files; the slow key derivation; the product.

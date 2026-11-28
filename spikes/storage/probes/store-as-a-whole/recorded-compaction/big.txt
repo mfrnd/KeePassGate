@@ -1,0 +1,5 @@
+== read.py over a store whose ledger names 30,000 summary entries, each with its deletion record, composed in the probe and read from a dump (no KeePass): the read, and its time, the median of 21 after a first
+   records 11, deletion records 30009; the ledger: 4 strings, 990,260 characters; read: ok, ledgers in force 1 naming 30,008; the model: ok, naming 30,008
+   the read: 156.4 ms at the median of 21 after a first, 137.3 ms to 261.5 ms
+   the same deletion records with no compaction, the summary entry naming them all, past the plugin's ceiling: incomplete, stopped for want of room; the read 112.6 ms at the median
+== 8 s
