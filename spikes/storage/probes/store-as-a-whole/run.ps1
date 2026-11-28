@@ -545,7 +545,11 @@ if ($Restates -or $SealLedger) {     # ADDED (seal's ledger): -SealLedger runs e
     }
     # every part run under ids, under hashes as well, after every other part
     foreach ($p in @($all.Keys)) {
-        if ($p.EndsWith('-ids')) { $all[$p.Substring(0, $p.Length - 4) + '-hashes'] = $all[$p] }
+        # ADDED (seal's ledger): never over a part the table names already: cells-hashes was else run as
+        # `restates.py cells ids`, beside cells-ids and in its databases
+        if ($p.EndsWith('-ids') -and -not $all.Contains($p.Substring(0, $p.Length - 4) + '-hashes')) {
+            $all[$p.Substring(0, $p.Length - 4) + '-hashes'] = $all[$p]
+        }
     }
     foreach ($p in $all.Keys) {
         foreach ($form in 'named', 'ids', 'hashes') {
