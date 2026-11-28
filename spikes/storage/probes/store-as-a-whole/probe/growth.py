@@ -133,3 +133,50 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+# ADDED (compaction): the growth run again with a compaction every `every` writes, under the configuration
+# of bridge.compaction(): the same population and seed, an answer to a renewal given or lifted where the
+# run above allowed one, every compaction a write of its own beside the writes counted
+def compacted_growth(host, tag, total, every):
+    rng = random.Random(20261116)
+    t0 = time.time()
+    W = setup()
+    work = os.path.join(B.WORK, B.PREFIX + tag)
+    os.makedirs(work, exist_ok=True)
+    for x in os.listdir(work):
+        os.remove(os.path.join(work, x))
+
+    def write(W, rng):
+        v = W.fold(W.reps[0])
+        if M.ANSWERS and 0.60 <= rng.random() < 0.75:
+            c = rng.choice(sorted(M.ckey(c) for c in v['adm']))
+            return W.step(('renew', 0, c, rng.choice(['forever', 'ask'])))
+        return one_write(W, rng)
+
+    def ledger_line(path):
+        d = host.dump(path, history=B.DECIDED)
+        leds = [e for e in d['entries'].values() if e['strings'].get('KPG.Kind') == S.LEDGER_KIND]
+        strs = [v for e in leds for k, v in e['strings'].items() if k.startswith('KPG.S.')]
+        r = RD.read(d, history=B.DECIDED)
+        return ('             ledger: %d record, %d strings, %s characters, %s names; room: the next summary entry names %d'
+                ' in %s characters of content, %d items' % (
+                    len(leds), len(strs), '{:,}'.format(sum(len(x) for x in strs)),
+                    '{:,}'.format(sum(len(x.split()) for x in strs)), r['keys']['room']['named'],
+                    '{:,}'.format(r['keys']['room']['content']), r['keys']['room']['items']))
+
+    print('   writes drawn with seed 20261116; a compaction after every %d writes' % every)
+    print(measure(host, W, 'start', os.path.join(work, 'g0.kdbx')))
+    done, compactions = 0, 0
+    marks = [m for m in (10, 100, 1000, 10000) if m <= total]
+    for target in marks:
+        while done < target:
+            if write(W, rng):
+                done += 1
+                if done % every == 0:
+                    assert W.step(('compact', 0))
+                    compactions += 1
+        p = os.path.join(work, 'g%d.kdbx' % target)
+        print(measure(host, W, '%d writes' % target, p))
+        print(ledger_line(p))
+        print('             compactions so far %d, %.0f s' % (compactions, time.time() - t0))

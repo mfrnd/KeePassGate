@@ -195,6 +195,20 @@ def starts():
     PREFIX = 'sa-' + restates_dir()
 
 
+def compaction():
+    """ADDED (compaction): the configuration of starts() with the ledger of replaced entries of PLAN 2.1 of
+    the compaction (crdt_model.LEDGER, read.LEDGER), the record of kind `replaced` among the kinds the
+    file holds, and what a summary entry restates in the form the product reads, `hashes`, unless the
+    environment names another in SEAL_RESTATES."""
+    global PREFIX
+    starts()
+    M.LEDGER = RD.LEDGER = True
+    M.SEAL_RESTATES = os.environ.get('SEAL_RESTATES', 'hashes')
+    if S.LEDGER_KIND not in S.KINDS:
+        S.KINDS = S.KINDS + (S.LEDGER_KIND,)
+    PREFIX = 'cp-' + ('' if M.SEAL_RESTATES == 'hashes' else M.SEAL_RESTATES + '-')
+
+
 def use(form):
     """ADDED (rules per profile): 'rows', the configuration's form, or 'whole', a version of a node's
     whole rule as every configuration before, with the words per profile kept on, so that a part
@@ -398,6 +412,9 @@ class Bridge:
         if M.STARTS:    # ADDED (started again): the keys that stand and the keys set aside
             mine += (sorted(v['held']), sorted(v['aside']))
             theirs += (r['keys']['standing'], r['keys']['aside'])
+        if M.LEDGER:    # ADDED (compaction): the ledgers in force and how many names they hold
+            mine += (len(v['ledgers']), len(v['replaced']))
+            theirs += (r['ledger']['inforce'], r['ledger']['names'])
         if mine != theirs:
             self.readdiff.append((step, i, 'model %r; read.py %r' % (mine, theirs)))
         return r

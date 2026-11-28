@@ -105,7 +105,27 @@ def subject_of(kind, d):
         return 'key:' + d['key']
     if kind == 'format':    # ADDED (started again)
         return 'format:' + d['format']
+    if kind == 'replaced':  # ADDED (compaction): the ledger tells of this store and nothing more
+        return 'store'
     raise ValueError(kind)
+
+
+# ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, a kind of its own read only
+# where the configuration adds it to KINDS. `KPG.Data` holds `v` and `nonce`; its strings `KPG.S.nnnn`,
+# numbered from `KPG.S.0001`, each hold identifiers ascending by ordinal across the whole record, separated
+# by single spaces, at most LEDGER_STRING characters a string.
+LEDGER_KIND = 'replaced'
+LEDGER_STRING = 262144
+LEDGER_PER = (LEDGER_STRING + 1) // 33      # identifiers a string holds: 7,943
+
+
+def ledger_strings(ids):
+    """ADDED (compaction): a ledger's strings over its identifiers."""
+    ids = sorted(ids)
+    out = {}
+    for k in range(0, len(ids), LEDGER_PER):
+        out['KPG.S.%04d' % (k // LEDGER_PER + 1)] = ' '.join(ids[k:k + LEDGER_PER])
+    return out
 
 
 PROFS = ('pf', 'pg')    # ADDED (copies extended): the profiles a rule may name
@@ -341,6 +361,9 @@ class Encoder:
         elif e.kind == 'fmt':       # ADDED (started again): a version record
             kind, d = 'format', {'v': '2', 'format': str(e.data), 'plugin': PLUGIN[e.data], 'nonce': nonce}
             height = e.data
+        elif e.kind == 'led':       # ADDED (compaction): a ledger, its names in strings of their own
+            kind, d = LEDGER_KIND, {'v': '2', 'nonce': nonce}
+            extra = ledger_strings(self.u(x) for x in e.after)
         else:
             raise ValueError(e.kind)
         data = dumps(d)

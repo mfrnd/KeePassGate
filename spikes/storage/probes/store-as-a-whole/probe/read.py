@@ -128,6 +128,41 @@ SEAL = False
 STARTS = False
 ROOM = False
 MAX_WRITTEN, MAX_ITEMS = 262144, 9999
+# ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, read here as the product
+# would read it and by nothing of the model. With LEDGER, a record of kind `replaced` holds identifiers in
+# its strings `KPG.S.nnnn`, numbered from 0001 with no gap, each a list of 32 lowercase hexadecimal
+# characters ascending by ordinal across the whole record, separated by single spaces, at most 262,144
+# characters a string; a ledger that does not read so is damage. A ledger is in force where no deletion
+# record names it and no other ledger present names it; the names of the ledgers in force are a union.
+# A summary entry present that a ledger in force names is out of force; a deletion record under the tag
+# of `head` passes where a ledger in force names it; a deletion record under the tag of `replaced` that no
+# ledger in force names stops the store; the room counts the next summary entry's `after` less the names.
+# The answer holds `ledger`: the ledgers present and in force, their names, and the longest `after` of a
+# summary entry in force; with SEAL, `losses` holds whether a ledger was lost and how many deletion records
+# of summary entries the seal would take as the plugin's own.
+LEDGER = False
+
+
+def ledger_names(c):
+    """ADDED (compaction): the identifiers a ledger's strings hold, or None where they do not read a single
+    way."""
+    keys = sorted(c.extra)
+    if not keys or keys != ['KPG.S.%04d' % (k + 1) for k in range(len(keys))]:
+        return None
+    ids = []
+    for k in keys:
+        s = c.extra[k]
+        if not s or len(s) > 262144:
+            return None
+        part = s.split(' ')
+        if any(len(x) != 32 or x != x.lower() or any(ch not in '0123456789abcdef' for ch in x) for x in part):
+            return None
+        ids += part
+    if any(a >= b for a, b in zip(ids, ids[1:])):
+        return None
+    if set(c.d) not in ({'v', 'nonce'}, {'nonce'}):     # the measured code's member v, or none, as STORE.md S1 reads
+        return None
+    return frozenset(ids)
 
 
 def mark_keys(keys, rels):
@@ -325,7 +360,8 @@ class Cand:
     # ADDED (decided store): `versions`, every version of the entry the reading may count, the
     # current first and then the history items newest first; `by_history`, counted by a history item
     __slots__ = ('u', 'kind', 'data', 'd', 'mac', 'extra', 'key', 'place', 'versions', 'by_history',
-                 'hidx', 'copy')     # ADDED (two readings): the history item counted; the copy read
+                 'hidx', 'copy',     # ADDED (two readings): the history item counted; the copy read
+                 'names')            # ADDED (compaction): what a ledger names
 
 
 def version(s):
@@ -571,6 +607,21 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
 
     heads = by.get('head', [])
     heads_live = [h for h in heads if h.u not in named]
+    # ADDED (compaction): the ledgers, those in force and their names; a summary entry they name is out of force
+    leds, led_inforce, replaced = [], [], frozenset()
+    if LEDGER:
+        for c in by.get('replaced', []):
+            c.names = ledger_names(c)
+            if c.names is None:     # a ledger that does not read a single way is damage
+                damage += 1
+                damaged.append((c.u, 'replaced', dump['entries'][c.u].get('title', '')))
+            else:
+                leds.append(c)
+        for c in leds:
+            if c.u not in named and not any(c.u in o.names for o in leds if o is not c):
+                led_inforce.append(c)
+        replaced = frozenset().union(*[c.names for c in led_inforce]) if led_inforce else frozenset()
+        heads_live = [h for h in heads_live if h.u not in replaced]
     refusals, prem = set(), set()
     for c in by.get('revoked', []):
         refusals.add(('revoked', c.d['client']))
@@ -814,8 +865,13 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         known = set(h.u for h in heads_live)
         for h in heads_live:
             known |= set(h.d['after'].split())
+        known |= replaced       # ADDED (compaction): a summary entry a ledger in force names
         if any(tagged(u, 'head') and u not in known for u in dels):
             status = 'incomplete'
+    # ADDED (compaction): a ledger told of by a deletion record that no ledger in force names
+    lost_ledgers = sorted(u for u in dels if tagged(u, S.LEDGER_KIND) and u not in replaced) if LEDGER else []
+    if lost_ledgers and status == 'ok':
+        status = 'incomplete'
     if status == 'ok' and damage:
         status = 'incomplete'
     if status == 'ok':
@@ -878,6 +934,7 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             for h in heads:
                 nxt.add(h.u)
                 nxt |= set(h.d['after'].split())
+            nxt -= replaced     # ADDED (compaction): what a ledger in force names is not named again
             height = max([int(h.d['height']) for h in heads] + [0]) + 1
             standing_vers = 0
             for V in vers.values():
@@ -1065,9 +1122,12 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             known_h = set(h.u for h in heads_live)
             for h in heads_live:
                 known_h |= set(h.d['after'].split())
+            known_h |= replaced     # ADDED (compaction)
             told_heads = sorted(u for u in dels if tagged(u, 'head') and u not in known_h)
             if told_heads:
                 reasons.append('a summary entry was deleted that nothing in force replaces')
+        if lost_ledgers:        # ADDED (compaction)
+            reasons.append('the ledger of replaced entries was deleted')
         if damaged:
             reasons.append('entries of the store have no version that passes')
         n_ref, n_prem, n_regs = set(), set(), set()
@@ -1125,6 +1185,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             'notRestated': not_restated, 'byDeletion': by_deletion,
             'lost': {o: sorted(ids) for o, ids in sorted(lost.items())},
             'refusesAfter': sorted(after_damage - set(lost)), 'seal': seal}
+        if LEDGER:      # ADDED (compaction): the seal's row for a lost ledger
+            gone = bool(lost_ledgers) or any(kind == S.LEDGER_KIND for (u, kind, title) in damaged)
+            extra['losses']['ledger'] = {'lost': gone, 'deletions': lost_ledgers,
+                                         'takenAsOwn': len(told_heads) if gone else 0}
     if STARTS:      # ADDED (started again): the keys by the model's labels, and the room
         def label(k):
             return S.KEYLABEL.get(k, k.hex()[:8])
@@ -1145,6 +1209,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                     L['reasons'].append('a record no summary entry restates')
                 if status == 'incomplete' and held:
                     L['seal'] = L['seal'] + [{'kind': 'kept', 'key': c.d.get('key'), 'after': [c.u]} for c in by_start]
+    if LEDGER:      # ADDED (compaction): the ledgers and what they name
+        extra['ledger'] = dict(present=len(leds), inforce=len(led_inforce), names=len(replaced),
+                               after=max([len(h.d['after'].split()) for h in heads_live] + [0]),
+                               lost=lost_ledgers)
     return dict(**extra,status=status, served=served, auths=auths, adm=adm if serve else {}, valid=valid,
                 names=sorted(on), words={n: (w if serve else frozenset()) for n, w in raw.items()},
                 words_raw=raw, renew=renew, refusals=refusals, counts=counts,
