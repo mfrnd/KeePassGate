@@ -14,10 +14,11 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The sequences of Seal again, R1 to R21 and R3s, and those of what its summary entry restates
-    /// of a decision a deletion record alone tells of, R5 to R7 and F5 to F7r with their merges,
-    /// played through the product's acts and held to what the measured model wrote and read after
-    /// each step, `STORE.md` §625 and §611.
+    /// The sequences of Seal again, R1 to R21 and R3s, those of what its summary entry restates of
+    /// a decision a deletion record alone tells of, R5 to R7 and F5 to F7r with their merges, and
+    /// those of the ledger of replaced entries over a single store key, played through the
+    /// product's acts and held to what the measured model wrote and read after each step,
+    /// `STORE.md` §625, §611 and §643.
     /// </summary>
     /// <remarks>
     /// **Every act is the product's**: the commands on the authority are `AuthorityService`'s, a
@@ -38,13 +39,14 @@ namespace KeePassGate.Tests
     public sealed partial class StoreWriteShapeTests
     {
         /// <summary>The kinds held by count, present and as deletion records: every kind the sequences write but the version record.</summary>
-        private static readonly string[] SealKinds = { "authority", "client", "head", "profile", "removed", "retired", "revoked", "version" };
+        private static readonly string[] SealKinds = { "authority", "client", "head", "profile", "removed", "replaced", "retired", "revoked", "version" };
 
         /// <summary>The model's reasons for a stop, and the conditions the product names them.</summary>
         private static readonly Dictionary<string, StoreStop> Stops = new Dictionary<string, StoreStop>(StringComparer.Ordinal)
         {
             { "no summary entry of the store is in force", StoreStop.NoSummaryEntry },
             { "a summary entry was deleted that nothing in force replaces", StoreStop.SummaryEntryDeleted },
+            { "the ledger of replaced entries was deleted", StoreStop.LedgerDeleted },
             { "entries of the store have no version that passes", StoreStop.Damage },
             { "a record no summary entry restates", StoreStop.NotRestated },
         };
@@ -53,15 +55,17 @@ namespace KeePassGate.Tests
         private static readonly string Carried = new string('0', (StoreFormat.TagLength + StoreFormat.SubjectLength) * 2);
 
         /// <summary>
-        /// The sequences of Seal again, by name, and those of what its summary entry restates of a
-        /// decision a deletion record alone tells of, R5 to R7 and F5 to F7r, each followed by its
-        /// merges with and without the deletion records cleared.
+        /// The sequences of Seal again, R1 to R21 and R3s, those of what its summary entry restates
+        /// of a decision a deletion record alone tells of, R5 to R7 and F5 to F7r, each followed by
+        /// its merges with and without the deletion records cleared, and those of the ledger of
+        /// replaced entries over a single store key, C1 to C16 but the two that start the store
+        /// again, by name.
         /// </summary>
         private static IEnumerable<TestCaseData> SealSequences()
         {
-            return ((JObject)Vectors("Seal", "Restates")["sequences"]).Properties()
+            return ((JObject)Vectors("Seal", "Restates", "Compaction")["sequences"]).Properties()
+                .Where(sequence => !((JArray)sequence.Value["steps"]).Any(step => (string)step["command"] == "Start again"))
                 .Select(sequence => sequence.Name)
-                .Where(name => name.StartsWith("seal, ", StringComparison.Ordinal) || name.StartsWith("restates, ", StringComparison.Ordinal))
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
         }
 
@@ -91,10 +95,18 @@ namespace KeePassGate.Tests
                 var authorities = new Dictionary<string, string>(StringComparer.Ordinal);
                 Authorities(sequence["start"], first, authorities);
 
+                // The model's ledgers by their identifiers, each taken for the product's ledger
+                // that the same step brought into the copy.
+                var ledgers = new Dictionary<string, string>(StringComparer.Ordinal);
+
                 // The KPG tab's buffer of each copy, holding the seal from the press on its dialog
                 // to the settings dialog's OK, as the seal's dialog is shown and the seal written.
                 var buffers = new PendingRecords[2];
-                AssertSealed(sequence["start"], sequence, first, clients, labels, authorities, name.Substring(0, name.IndexOf(':')) + ", the start");
+
+                // The entries each copy edited past the limit, which a Synchronize takes from it as
+                // the entry modified last, as KeePass's does.
+                var edited = new[] { new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal) };
+                AssertSealed(sequence["start"], sequence, first, clients, labels, authorities, ledgers, name.Substring(0, name.IndexOf(':')) + ", the start");
 
                 foreach (var step in (JArray)sequence["steps"])
                 {
@@ -103,7 +115,7 @@ namespace KeePassGate.Tests
                     var store = copies[copy];
                     var where = name.Substring(0, name.IndexOf(':')) + ", step " + ((JArray)sequence["steps"]).IndexOf(step) + ", " + command;
 
-                    var played = PlayedSealing(store, copies, buffers, sequence, step, clients, labels, gives[copy], moment, where);
+                    var played = PlayedSealing(store, copies, buffers, edited, sequence, step, clients, labels, gives[copy], moment, where);
                     Assert.That(played, Is.EqualTo((bool)step["played"]), where + ": played where the model's copy played it");
                     if (command == "Pair")
                     {
@@ -116,8 +128,18 @@ namespace KeePassGate.Tests
                         }
                     }
 
+                    if (command == "Renew" && played)
+                    {
+                        // The model's renewal admits a key of its own, the product's renewal the
+                        // client's own key under a new certificate, named for its client.
+                        foreach (var renewed in ((JObject)step["answer"]["adm"]).Properties().Select(client => client.Name).Where(key => !labels.ContainsKey(key)))
+                        {
+                            labels[renewed] = (string)step["act"][2] + ".1";
+                        }
+                    }
+
                     Authorities(step, store, authorities);
-                    AssertSealed(step, sequence, store, clients, labels, authorities, where);
+                    AssertSealed(step, sequence, store, clients, labels, authorities, ledgers, where);
                     gives[copy] = (JObject)step["answer"]["rules"]["gives"];
                 }
 
@@ -146,6 +168,7 @@ namespace KeePassGate.Tests
             MemoryStore store,
             MemoryStore[] copies,
             PendingRecords[] buffers,
+            HashSet<string>[] edited,
             JObject sequence,
             JToken step,
             Clients clients,
@@ -161,6 +184,14 @@ namespace KeePassGate.Tests
             {
                 case "Synchronize":
                     store.Synchronize(copies[(int)act[3]]);
+                    foreach (var hex in edited[(int)act[3]].Where(hex => store.Candidates.Any(candidate => candidate.Hex == hex)))
+                    {
+                        var newer = copies[(int)act[3]].Candidates.Single(candidate => candidate.Hex == hex);
+                        store.Drop(hex);
+                        store.Put(newer.Identifier, Strings(newer));
+                        edited[copy].Add(hex);
+                    }
+
                     return true;
                 case "Merge by KeePassXC":
                     store.MergeWithoutDeletions(copies[(int)act[3]]);
@@ -171,6 +202,23 @@ namespace KeePassGate.Tests
                 case "Clear deletion records":
                     store.ClearDeletions();
                     return true;
+                case "Show compaction":
+                    buffers[copy] = new PendingRecords(() => store);
+                    var compacting = Service(buffers[copy]).Compact();
+                    Assert.That(compacting.Succeeded, Is.True, where + ": " + compacting.Message);
+                    return true;
+                case "Compact store":
+                    if (buffers[copy] == null)
+                    {
+                        return Compacted(store, where);
+                    }
+
+                    return Ok(store, ref buffers[copy], 1, where);
+                case "Duplicate Entry":
+                    Duplicated(store, step, clients, labels, where);
+                    return true;
+                case "Refuse renewals":
+                    return PlayedOver(store, sequence, step, act, "Refuse forever", clients, gives, now, where);
                 case "Show seal":
                     using (var reading = store.Read())
                     {
@@ -193,7 +241,7 @@ namespace KeePassGate.Tests
 
                     return Ok(store, ref buffers[copy], 1, where);
                 case "Edit past the limit":
-                    Edited(store, step, clients, labels, where);
+                    edited[copy].Add(Edited(store, step, clients, labels, where));
                     return true;
                 case "Delete by hand":
                     DeletedForGood(store, step, (int)act[3] == 1, clients, labels, where);
@@ -202,6 +250,23 @@ namespace KeePassGate.Tests
                     LostVersion(store, sequence, (string)act[2]);
                     return true;
                 default:
+                    if (command.StartsWith("Compact store with ", StringComparison.Ordinal))
+                    {
+                        // The compaction pressed, then each act pressed over the store it leaves,
+                        // all held in the buffer and written at OK in a single write.
+                        buffers[copy] = new PendingRecords(() => store);
+                        var compacted = Service(buffers[copy]).Compact();
+                        Assert.That(compacted.Succeeded, Is.True, where + ": " + compacted.Message);
+                        var acts = act.Skip(2).Cast<JArray>().ToList();
+                        var commands = command.Substring("Compact store with ".Length).Split(new[] { ", " }, StringSplitOptions.None);
+                        for (var at = 0; at < acts.Count; at++)
+                        {
+                            Assert.That(PlayedOver(buffers[copy], sequence, step, acts[at], commands[at], clients, gives, now, where), Is.True, where + ": " + commands[at] + " over the compacted store");
+                        }
+
+                        return Ok(store, ref buffers[copy], 1 + acts.Count, where);
+                    }
+
                     if (command.StartsWith("Seal again with ", StringComparison.Ordinal))
                     {
                         if (buffers[copy] == null)
@@ -284,6 +349,43 @@ namespace KeePassGate.Tests
             }
         }
 
+        /// <summary>The compaction alone, composed over the store as it stands, written; whether it was.</summary>
+        private static bool Compacted(MemoryStore store, string where)
+        {
+            StoreAct compaction;
+            using (var reading = store.Read())
+            {
+                string refused;
+                compaction = CompactActs.Compact(reading, out refused);
+                if (compaction == null)
+                {
+                    return false;
+                }
+            }
+
+            try
+            {
+                var done = store.Write(new[] { compaction });
+                Assert.That(done.Taken, Is.True, where + ": " + done.Reason);
+                return true;
+            }
+            finally
+            {
+                compaction.Forget();
+            }
+        }
+
+        /// <summary>
+        /// A copy of an entry under another identifier, as KeePass's Duplicate Entry makes it: every
+        /// string of the store as the entry holds them.
+        /// </summary>
+        private static void Duplicated(MemoryStore store, JToken step, Clients clients, Dictionary<string, string> labels, string where)
+        {
+            var touched = new JObject { ["kind"] = (string)((JArray)step["act"])[2][0] == "led" ? "replaced" : (string)((JArray)step["act"])[2][0] };
+            var hex = Target(store, touched, clients, labels, where);
+            store.Put(Guid.NewGuid().ToByteArray(), Strings(store.Candidates.Single(candidate => candidate.Hex == hex)));
+        }
+
         /// <summary>The seal's act alone, composed over the store as it stands, written; whether it was.</summary>
         private static bool Sealed(MemoryStore store, string where)
         {
@@ -327,7 +429,7 @@ namespace KeePassGate.Tests
                     return false;
                 }
 
-                Assert.That(composed[0].Seals, Is.True, where + ": the seal first");
+                Assert.That(composed[0].Seals || composed[0].Compacts, Is.True, where + ": the seal or the compaction first");
                 var done = store.Write(composed);
                 Assert.That(done.Taken, Is.True, where + ": " + done.Reason);
                 Assert.That(done.Acts, Has.Count.EqualTo(acts), where + ": every act held, in a single write");
@@ -404,15 +506,22 @@ namespace KeePassGate.Tests
         /// An entry of the store edited past the history limit: its content followed by a space and
         /// no history, so that no version of it passes, as the model writes it.
         /// </summary>
-        private static void Edited(MemoryStore store, JToken step, Clients clients, Dictionary<string, string> labels, string where)
+        private static string Edited(MemoryStore store, JToken step, Clients clients, Dictionary<string, string> labels, string where)
         {
             var hex = Target(store, Touched(step), clients, labels, where);
             var entry = store.Candidates.Single(candidate => candidate.Hex == hex);
-            var strings = entry.Versions[0].Names
-                .Select((stringName, at) => new KeyValuePair<string, string>(stringName, entry.Versions[0].Strings.Read(entry.Versions[0].Values[at])))
-                .ToDictionary(pair => pair.Key, pair => pair.Key == StoreComposer.Data ? pair.Value + " " : pair.Value, StringComparer.Ordinal);
+            var strings = Strings(entry).ToDictionary(pair => pair.Key, pair => pair.Key == StoreComposer.Data ? pair.Value + " " : pair.Value, StringComparer.Ordinal);
             store.Drop(hex);
             store.Put(entry.Identifier, strings);
+            return hex;
+        }
+
+        /// <summary>The strings of an entry's current version, by name.</summary>
+        private static Dictionary<string, string> Strings(StoreCandidate entry)
+        {
+            return entry.Versions[0].Names
+                .Select((stringName, at) => new KeyValuePair<string, string>(stringName, entry.Versions[0].Strings.Read(entry.Versions[0].Values[at])))
+                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         }
 
         /// <summary>An entry of the store deleted for good, with a deletion record or with none.</summary>
@@ -507,6 +616,9 @@ namespace KeePassGate.Tests
                     case "client":
                         var admitted = clients.Admission(labels[subject.Substring("client:".Length)]).ClientKey;
                         return inForce.Admissions.Single(record => record.Form.Member(StoreKinds.ClientMember) == admitted).Hex;
+                    case "replaced":
+                        Assert.That(inForce.Ledger.Present, Has.Count.EqualTo(1), where + ": a single ledger");
+                        return inForce.Ledger.Present[0].Hex;
                     default:
                         throw new ArgumentOutOfRangeException(nameof(touched), (string)touched["kind"], "a kind this test does not touch");
                 }
@@ -714,8 +826,20 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>A step of a sequence of Seal again, held to the model's file and answer after it.</summary>
+        /// <param name="ledgers">
+        /// The product's ledger for each of the model's, by the model's identifier, taken as each
+        /// step brings a ledger into a copy: a single ledger at a step, in every sequence played
+        /// here.
+        /// </param>
         private static void AssertSealed(
-            JToken step, JObject sequence, MemoryStore store, Clients clients, Dictionary<string, string> labels, Dictionary<string, string> authorities, string where)
+            JToken step,
+            JObject sequence,
+            MemoryStore store,
+            Clients clients,
+            Dictionary<string, string> labels,
+            Dictionary<string, string> authorities,
+            Dictionary<string, string> ledgers,
+            string where)
         {
             using (var reading = store.Read())
             {
@@ -734,6 +858,32 @@ namespace KeePassGate.Tests
                     Is.EqualTo(((JArray)step["present"]).Where(item => (string)item["kind"] == "version").Select(item => Product((string)item["object"], clients, labels)).OrderBy(text => text, StringComparer.Ordinal)),
                     where + ": the versions present by object");
 
+                // The ledgers, `STORE.md` §611: present, in force, how many identifiers those name,
+                // the longest `after` of a summary entry in force, and how many deletion records of
+                // a ledger nothing answers.
+                var ledger = (JObject)step["ledgerRead"];
+                Assert.That(
+                    new[] { inForce.Ledger.Present.Count, StoreLedgers.InForce(inForce).Count, StoreLedgers.Named(inForce), inForce.HeadsInForce.Select(head => Count(head.Form.Member("after"))).DefaultIfEmpty(0).Max() },
+                    Is.EqualTo(new[] { (int)ledger["present"], (int)ledger["inforce"], (int)ledger["names"], (int)ledger["after"] }),
+                    where + ": the ledgers present and in force, their names, and the longest after in force");
+
+                // The ledger a step brought into the copy taken for the model's, and the ledgers
+                // deleted that nothing answers by their identifiers.
+                var modelNew = ((JArray)step["present"]).Where(item => (string)item["kind"] == StoreKinds.Replaced)
+                    .Select(item => (string)item["id"]).Where(id => !ledgers.ContainsKey(id)).ToList();
+                var productNew = inForce.Ledger.Present.Select(present => present.Hex).Where(hex => !ledgers.ContainsValue(hex)).ToList();
+                Assert.That(productNew.Count, Is.EqualTo(modelNew.Count), where + ": the ledgers the step brought");
+                Assert.That(modelNew.Count, Is.LessThanOrEqualTo(1), where + ": a single ledger the step brought, which is what tells the model's ledger from the product's");
+                if (modelNew.Count == 1)
+                {
+                    ledgers[modelNew[0]] = productNew[0];
+                }
+
+                Assert.That(
+                    inForce.LostLedgers,
+                    Is.EquivalentTo(((JArray)ledger["lost"]).Select(id => ledgers.TryGetValue((string)id, out var hex) ? hex : "the model's ledger " + (string)id)),
+                    where + ": the ledgers deleted that nothing answers");
+
                 // The deletion records by the kind their tag names.
                 var tags = StoreKinds.All.ToDictionary(kind => inForce.Key.TagOf(kind), kind => kind.Name);
                 Assert.That(
@@ -743,8 +893,14 @@ namespace KeePassGate.Tests
 
                 // Each summary entry's height and names, and its items: of every kind but those that
                 // take away the same number, and of those every value the reading can name.
-                var heads = inForce.Heads.OrderBy(head => head.Form.Number).ThenBy(head => Count(head.Form.Member("after"))).ToList();
-                var modelHeads = ((JArray)step["heads"]).OrderBy(head => (int)head["height"]).ThenBy(head => (int)head["after"]).ToList();
+                // Two summary entries of a height and a count of names, as two compactions made
+                // apart write them, are told apart by the names their removals hold.
+                var heads = inForce.Heads.OrderBy(head => head.Form.Number).ThenBy(head => Count(head.Form.Member("after")))
+                    .ThenBy(head => string.Join(" ", head.Form.Items.Where(item => item.Kind == StoreKinds.Removed).Select(item => item.Member(StoreKinds.NameMember)).OrderBy(name => name, StringComparer.Ordinal)), StringComparer.Ordinal)
+                    .ToList();
+                var modelHeads = ((JArray)step["heads"]).OrderBy(head => (int)head["height"]).ThenBy(head => (int)head["after"])
+                    .ThenBy(head => string.Join(" ", ((JArray)head["items"]).Where(item => (string)item["kind"] == StoreKinds.Removed).Select(item => (string)item["name"]).OrderBy(name => name, StringComparer.Ordinal)), StringComparer.Ordinal)
+                    .ToList();
                 Assert.That(
                     heads.Select(head => head.Form.Number + " " + Count(head.Form.Member("after"))),
                     Is.EqualTo(modelHeads.Select(head => (int)head["height"] + " " + (int)head["after"])),
@@ -798,16 +954,30 @@ namespace KeePassGate.Tests
                 Assert.That(reading.Answering.Count, Is.EqualTo(((JArray)answer["auths"]).Count), where + ": the authorities standing");
                 var names = KeePassGate.Acl.ProfileNames.Of(reading).Names;
                 Assert.That(names, Is.EqualTo(((JArray)answer["names"]).Select(profile => (string)profile)), where + ": the names on the list");
-                var admitted = labels.Values.Where(label => label.IndexOf('.') < 0 && Known(clients, label))
+                // Each certificate admitted by the name the model gives it: a client's first, and a
+                // renewal's, its client's name with `.1`.
+                var admitted = labels.Values.Distinct(StringComparer.Ordinal).Where(label => Known(clients, label))
                     .Select(label => (Label: label, Admitted: StoreAdmissions.Admitted(reading, clients.Admission(label).AdmissionKey)))
                     .Where(pair => pair.Admitted != null)
-                    .ToDictionary(pair => clients.Admission(pair.Label).ClientKey, pair => string.Join(" ", pair.Admitted.Profiles.Where(names.Contains).OrderBy(profile => profile, StringComparer.Ordinal)));
-                Assert.That(
-                    admitted,
-                    Is.EquivalentTo(((JObject)answer["adm"]).Properties().ToDictionary(
-                        client => clients.Admission(labels[client.Name]).ClientKey,
-                        client => string.Join(" ", ((JArray)client.Value).Select(profile => (string)profile).OrderBy(profile => profile, StringComparer.Ordinal)))),
-                    where + ": the clients admitted, with their names");
+                    .ToDictionary(pair => pair.Label, pair => string.Join(" ", pair.Admitted.Profiles.Where(names.Contains).OrderBy(profile => profile, StringComparer.Ordinal)));
+                // The model holds no origin of a renewal, `STORE.md` §648, so a renewal whose origin's
+                // admission a revocation's write deleted is admitted by the model and refused by the
+                // product's rule 5, which is narrower: held as refused where that rule alone refuses
+                // it, the renewal's own admission counting and its origin neither admitted nor
+                // taken away.
+                var modelAdmitted = ((JObject)answer["adm"]).Properties().ToDictionary(
+                    client => labels[client.Name],
+                    client => string.Join(" ", ((JArray)client.Value).Select(profile => (string)profile).OrderBy(profile => profile, StringComparer.Ordinal)));
+                foreach (var renewal in modelAdmitted.Keys.Where(label => label.IndexOf('.') > 0 && !admitted.ContainsKey(label)).ToList())
+                {
+                    var origin = clients.Admission(renewal.Substring(0, renewal.IndexOf('.'))).AdmissionKey;
+                    if (OriginNowhere(reading, clients.Admission(renewal).AdmissionKey, origin))
+                    {
+                        modelAdmitted.Remove(renewal);
+                    }
+                }
+
+                Assert.That(admitted, Is.EquivalentTo(modelAdmitted), where + ": the clients admitted, with their names");
 
                 // What every node gives every profile, and each client's answer to a renewal.
                 var nodes = Tree((JObject)sequence["tree"], KeePassGate.Acl.StoredRules.Of(reading));
@@ -845,6 +1015,10 @@ namespace KeePassGate.Tests
                 }
 
                 Assert.That(losses.Stops, Is.EqualTo(((JArray)expected["reasons"]).Select(reason => Stops[(string)reason])), where + ": every condition that holds");
+                Assert.That(
+                    new object[] { losses.LedgerLost, losses.LedgerDeletions.Count, losses.TakenAsOwn },
+                    Is.EqualTo(new object[] { (bool)expected["ledger"]["lost"], ((JArray)expected["ledger"]["deletions"]).Count, (int)expected["ledger"]["takenAsOwn"] }),
+                    where + ": the seal's row for a ledger lost");
                 Assert.That(
                     losses.Damaged.Select(damaged => damaged.Kind).OrderBy(kind => kind, StringComparer.Ordinal),
                     Is.EqualTo(((JArray)expected["damaged"]).Select(damaged => (string)damaged["kind"]).OrderBy(kind => kind, StringComparer.Ordinal)),
@@ -899,6 +1073,35 @@ namespace KeePassGate.Tests
                                                                        + " " + ((JArray)seal["after"]).Count + " " + ((JArray)seal["lost"]).Count)),
                     where + ": what the seal writes");
             }
+        }
+
+        /// <summary>
+        /// Whether `STORE.md` §648 rule 5 alone refuses this renewal: its certificate has a single
+        /// admission in force that reads, renewed from the origin, under the authority served and
+        /// refused by no revocation, certificate taken away or retirement, and the origin has no
+        /// admission in force and was not taken away.
+        /// </summary>
+        private static bool OriginNowhere(StoreReading reading, string renewal, string origin)
+        {
+            var inForce = reading.InForce;
+            var own = inForce.Admissions
+                .Where(record => record.InForce && record.Form.Member(StoreKinds.Certificate) == renewal)
+                .Select(record => AdmissionRecord.Read(record.Hex, record.Form.Members))
+                .ToList();
+            if (own.Count != 1 || own[0] == null)
+            {
+                return false;
+            }
+
+            var admission = own[0];
+            return admission.From == origin
+                   && admission.Issuer == StoreAuthorities.Served(reading)
+                   && !inForce.Taken(StoreKinds.Revoked).Contains(admission.ClientKey)
+                   && !inForce.Taken(StoreKinds.Withdrawn).Contains(renewal)
+                   && !inForce.Taken(StoreKinds.Retired).Contains(admission.Issuer)
+                   && !inForce.Admissions.Any(record => record.InForce && record.Form.Member(StoreKinds.Certificate) == origin)
+                   && !inForce.Taken(StoreKinds.Withdrawn).Contains(origin)
+                   && inForce.StatementsOf(origin).Count == 0;
         }
 
         /// <summary>Bytes 9 and 10 of an identifier written as text: a summary entry's height.</summary>

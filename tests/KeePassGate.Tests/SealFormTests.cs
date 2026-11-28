@@ -34,6 +34,63 @@ namespace KeePassGate.Tests
         private static readonly string Node = new string('1', 32);
 
         [Test]
+        public void A_ledger_lost_by_its_deletion_record_is_a_row_above_the_summary_entries_it_answered()
+        {
+            // `STORE.md` §625: the ledger named the summary entry before the compaction's, and is
+            // deleted for good with a deletion record; deleted with none, there is no row for it.
+            var store = new ComposedStore(One);
+            var before = store.Head;
+            store.Drop(before);
+            store.Delete(before);
+            store.Add(Head(One, 2, string.Empty));
+            var ledger = StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { before.Hex });
+            var rowsOf = new System.Func<IReadOnlyList<SealRow>>(() =>
+            {
+                using (var reading = store.Read())
+                {
+                    return SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => null, client => null);
+                }
+            });
+
+            Assert.That(rowsOf().Select(row => row.Kind + " | " + row.After), Is.EqualTo(new[] { "Summary entry | named as replaced" }), "no row for a ledger nothing tells of");
+
+            store.Deleted.Add(ledger.Identifier);
+            var rows = rowsOf();
+            Assert.That(
+                rows.Select(row => row.Kind + " | " + row.Of + " | " + row.After),
+                Is.EqualTo(new[] { "Ledger of replaced entries | lost | 1 deletion record is taken as the plugin's own", "Summary entry | height 1 | named as replaced" }));
+            Assert.That(rows[0].Tip, Does.Contain(ledger.Hex));
+            Assert.That(rows[0].Tip, Does.EndWith(
+                "Every summary entry deleted that nothing answers is taken as replaced by the plugin. "
+                + "A summary entry deleted by hand in another copy since cannot be told apart from those."));
+        }
+
+        [Test]
+        public void The_row_of_a_ledger_lost_counts_the_deletion_records_taken_as_the_plugin_s_own_for_any_number()
+        {
+            // `STORE.md` §625: two summary entries the ledger named, each deleted with a deletion
+            // record, and the ledger deleted for good with its own.
+            var store = new ComposedStore(One);
+            var first = store.Head;
+            store.Drop(first);
+            store.Delete(first);
+            var second = store.Add(Head(One, 2, string.Empty));
+            store.Drop(second);
+            store.Delete(second);
+            store.Add(Head(One, 3, string.Empty));
+            var ledger = StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { first.Hex, second.Hex });
+            store.Deleted.Add(ledger.Identifier);
+
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assume.That(losses.TakenAsOwn, Is.EqualTo(2));
+                var rows = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
+                Assert.That(rows[0].Kind + " | " + rows[0].After, Is.EqualTo("Ledger of replaced entries | 2 deletion records are taken as the plugin's own"));
+            }
+        }
+
+        [Test]
         public void Each_kind_of_loss_is_a_row_of_its_kind_what_it_is_about_and_what_the_seal_makes_of_it()
         {
             var store = Stopped(out var revokedApart, out var damaged);

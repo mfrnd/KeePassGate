@@ -55,6 +55,10 @@ namespace KeePassGate.Store
         /// asked of the store its write is planned over, for what the write tells of itself; null
         /// for every other act.
         /// </param>
+        /// <param name="compacts">
+        /// Whether the act compacts the store, `STORE.md` §643: its record is a ledger of replaced
+        /// entries, written first in its write over a store that is whole.
+        /// </param>
         internal StoreAct(
             string name,
             byte[] key,
@@ -65,7 +69,8 @@ namespace KeePassGate.Store
             bool seals = false,
             IReadOnlyList<string> leftOut = null,
             bool starts = false,
-            Func<StoreReading, int> admitted = null)
+            Func<StoreReading, int> admitted = null,
+            bool compacts = false)
         {
             if (key == null)
             {
@@ -91,6 +96,7 @@ namespace KeePassGate.Store
             Again = again;
             Seals = seals;
             Starts = starts;
+            Compacts = compacts;
             Admitted = admitted;
             LeftOut = (leftOut ?? Array.Empty<string>()).ToList();
         }
@@ -107,6 +113,12 @@ namespace KeePassGate.Store
         /// found aside.
         /// </summary>
         internal bool Starts { get; private set; }
+
+        /// <summary>
+        /// Whether the act compacts the store, `STORE.md` §643: taken over a store that is whole,
+        /// and only as the first act of its write.
+        /// </summary>
+        internal bool Compacts { get; private set; }
 
         /// <summary>
         /// How many clients a reading of the store admits, for an act that starts the store again:

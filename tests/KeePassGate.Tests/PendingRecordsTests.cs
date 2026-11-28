@@ -1049,44 +1049,36 @@ namespace KeePassGate.Tests
         [Test]
         public void A_seal_whose_store_would_still_be_stopped_is_refused_at_the_press_with_nothing_held()
         {
-            // No summary entry, and deletion records of as many summary entries as the seal's
-            // summary entry can name: the seal fits, and leaves no room for the write after it,
-            // which stops the store again, `STORE.md` §643.
+            // A store a start stopped, whose summary entry holds all but a single item of those it
+            // has names for: the seal's keep record takes that item, so its write fits and leaves
+            // no item for the write after it, which stops the store again, `STORE.md` §643. The
+            // seal's ledger takes names and no item, so nothing it writes gives the item back.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
             using (var reading = live.Store.Read())
             {
-                var key = reading.InForce.Key.Bytes;
+                var key = (byte[])reading.InForce.Key.Bytes.Clone();
                 live.Records.Drop(reading.InForce.Heads.Single().Hex);
-                for (var at = 0; at < 7941; at++)
-                {
-                    live.Records.Delete(StoreComposer.IdentifierOf(key, "head", "store", 2, at.ToString("x12", CultureInfo.InvariantCulture) + new string('0', 52)));
-                }
+                live.Records.Put(StoreRecords.Head(key, 1, string.Empty, RetiredItems(0, StoreFormat.MaxItems - 3)));
+                var named = StoreComposer.KeyName(StoreFormat.NewKey());
+                live.Records.Put(StoreComposer.Record(key, "kept", "key:" + named, StoreComposer.Content(("after", string.Empty), ("key", named))));
+                Array.Clear(key, 0, key.Length);
             }
 
             using (var reading = live.Store.Read())
             {
-                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped));
-                Assume.That(reading.InForce.Room.HasRoom, Is.True, reading.InForce.Room.Reason);
-                string refused;
-                var seal = SealActs.Seal(reading, out refused);
-                Assume.That(seal, Is.Not.Null, refused);
-                var write = StoreWrite.Plan(reading, new[] { seal }, GateVersion.Current);
-                Assume.That(write.Refused, Is.Null, "the seal's own write fits");
-                var applied = write.Applied(reading.Candidates, reading.Deletions);
-                using (var sealedStore = StoreReading.Afresh(applied.Key, applied.Value))
-                {
-                    Assume.That(sealedStore.State, Is.EqualTo(StoreState.Stopped), "and leaves no room");
-                }
-
-                seal.Forget();
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                Assert.That(reading.InForce.Room.ItemsLeft, Is.EqualTo(1), "an item left for the seal's keep record");
             }
 
-            var pending = new PendingDatabase(live, NullGateLog.Instance);
-            var pressed = Service(pending).Seal();
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            var pressed = new AuthorityService(pending.Store, log).Seal();
 
             Assert.That(pressed.Succeeded, Is.False);
+            Assert.That(pressed.Message, Does.Contain("the sealed store would still be stopped: the store has no room for its next write: its summary entry would hold " + StoreFormat.MaxItems.ToString(CultureInfo.InvariantCulture) + " items"));
             Assert.That(Held(pending), Is.Empty, "nothing waits for OK");
+            Assert.That(log.Entries.Select(entry => entry.Message), Has.Some.StartsWith("the store was not sealed again: the sealed store would still be stopped: "));
             using (var reading = live.Store.Read())
             {
                 Assert.That(SealActs.Unsealable(reading), Does.StartWith("the sealed store would still be stopped: "), "the page offers no seal");
@@ -1123,11 +1115,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_seal_over_a_store_left_with_no_room_under_the_dialog_writes_nothing_and_the_log_names_the_state()
+        public void A_seal_over_a_store_left_with_no_room_under_the_dialog_is_written_at_OK_its_ledger_taking_every_name()
         {
             // The summary entry dropped, and the seal pressed; then a merge brings in deletion
-            // records of so many summary entries that the store has no room, which no seal lifts,
-            // `STORE.md` §643: still stopped, and the line names that.
+            // records of so many summary entries that the store has no room for its `after`. The
+            // seal composed again at OK writes a ledger naming them all, `STORE.md` §625 and §643,
+            // and the store is whole.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
             byte[] key;
@@ -1152,16 +1145,16 @@ namespace KeePassGate.Tests
                 Assume.That(reading.InForce.Room.HasRoom, Is.False);
             }
 
-            var writes = live.Records.Writes;
+            Assert.That(pending.Apply(), Is.True);
 
-            Assert.That(pending.Apply(), Is.False);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.GreaterThanOrEqualTo(7998), "every summary entry told of");
+                Assert.That(reading.InForce.Room.HasRoom, Is.True);
+            }
 
-            Assert.That(live.Records.Writes, Is.EqualTo(writes), "nothing was written");
-            Assert.That(
-                log.Entries.Select(entry => entry.Message),
-                Has.Some.StartsWith("Seal again: not written at OK, the store being stopped: the store has no room for its next write: "));
-            Assert.That(log.Entries.Select(entry => entry.Message), Has.None.Contains("the store being whole"));
-            Assert.That(pending.Sealed, Is.Null);
+            Assert.That(pending.Sealed, Is.Not.Null);
         }
 
         // Starting the store again on the tab, `STORE.md` §632.

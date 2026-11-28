@@ -489,11 +489,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_Delete_that_takes_the_last_of_the_room_leaves_Start_store_again_offered_as_the_way_out()
+        public void A_Delete_that_takes_the_last_of_the_room_leaves_Seal_store_again_offered_as_the_way_out()
         {
             // Room for a single write more: the Delete pressed takes it, and the store as OK would
-            // leave it has no room for its next write, which stops it. The seal does not lift a
-            // stop for want of room; a start does, and the page offers it.
+            // leave it has no room for its next write, which stops it. The seal's ledger takes what
+            // its summary entry would name, so the seal lifts it, and the page offers it beside a
+            // start, `STORE.md` §625.
             StoreRecords.NearlyFull(_database.Records, 1);
 
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
@@ -501,10 +502,10 @@ namespace KeePassGate.Tests
                 panel.DeleteAuthority();
 
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
-                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.False, "no seal lifts a stop for want of room");
+                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.True, "the seal lifts a stop for want of room in after");
+                Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True);
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.True);
-                Assert.That(Button(panel, GateTab.StartAgainButtonName).Enabled, Is.True);
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.StartLine));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
             }
         }
 

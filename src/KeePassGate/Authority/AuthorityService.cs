@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using KeePassGate.Diagnostics;
@@ -351,6 +352,66 @@ namespace KeePassGate.Authority
             if (!waits)
             {
                 _log.Info("the store was sealed again");
+            }
+
+            return AuthorityChange.Done();
+        }
+
+        /// <summary>
+        /// Compacts the store, `STORE.md` §643: a ledger of replaced entries naming every summary
+        /// entry the next summary entry would name, everything the ledgers in force name and every
+        /// ledger present, every summary entry and ledger present deleted with a deletion record,
+        /// and a summary entry naming nothing over everything in force, in a single write. Refused
+        /// on a store that is not whole and on a store with nothing to compact.
+        /// </summary>
+        /// <remarks>
+        /// **Composed over the store as it stands at the write**, `CompactActs`: on the KPG tab the
+        /// act is composed again over the store at OK, so a summary entry that lands under the
+        /// dialog is named by the ledger written there.
+        /// </remarks>
+        public AuthorityChange Compact()
+        {
+            var waits = false;
+            int named;
+            using (var reading = _store.Read())
+            {
+                if (reading.State != StoreState.Whole)
+                {
+                    return HeldBack(reading)
+                           ?? AuthorityChange.Refused("The store of this database is not whole, so it is not compacted.");
+                }
+
+                string refused;
+                var act = CompactActs.Compact(reading, out refused);
+                if (act == null)
+                {
+                    return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                }
+
+                // Asked of the store as the compaction's write would leave it, before the act is
+                // written or held, as the seal's is.
+                using (var compacted = CompactActs.Compacted(reading, act, out refused))
+                {
+                    if (compacted == null)
+                    {
+                        act.Forget();
+                        _log.Warn("the store was not compacted: " + refused);
+                        return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                    }
+                }
+
+                named = CompactActs.Names(reading.InForce).Count;
+                var written = Write(act, out waits);
+                if (written != null)
+                {
+                    _log.Warn("the store could not be compacted: " + written);
+                    return AuthorityChange.Refused("The store could not be compacted: " + written);
+                }
+            }
+
+            if (!waits)
+            {
+                _log.Info("the store was compacted: " + named.ToString(CultureInfo.InvariantCulture) + " names moved into the ledger");
             }
 
             return AuthorityChange.Done();

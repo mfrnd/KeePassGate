@@ -196,6 +196,31 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void Every_sequence_of_every_family_of_the_writes_is_played_once()
+        {
+            // Every file of the writes that `tests/Shared/` holds is a family read here, and every
+            // sequence in it is played: the fixed sequences of `Acts` by the tests above, each of
+            // the others by a single source of cases.
+            var fixedSequences = new[]
+            {
+                "one copy",
+                "two copies",
+                "two copies, revoked in the first and renewed in the second",
+                "two copies, a name removed in each and added again in the first, another added in each",
+            };
+            var families = FamiliesHeld();
+            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" }), "the families of the writes");
+
+            var held = ((JObject)Vectors(families)["sequences"]).Properties().Select(sequence => sequence.Name).ToList();
+            var played = fixedSequences
+                .Concat(RuleSequences().Concat(AnswerSequences()).Concat(SealSequences()).Concat(StartSequences()).Select(data => (string)data.Arguments[0]))
+                .ToList();
+            Assert.That(played, Is.Unique, "no sequence played twice");
+            Assert.That(played, Is.EquivalentTo(held), "every sequence held, and nothing else, played");
+            Assert.That(held.Where(name => Family(name) == "Acts"), Is.EquivalentTo(fixedSequences), "the fixed sequences, each in the file of Acts");
+        }
+
         [TestCaseSource(nameof(RuleSequences))]
         public void A_sequence_of_rules_at_single_nodes_writes_and_reads_what_the_model_did(string name)
         {
@@ -1600,7 +1625,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static string Family(string name)
         {
-            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates" })
+            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" })
             {
                 if (name.StartsWith(family.ToLowerInvariant() + ", ", StringComparison.Ordinal))
                 {
@@ -1627,17 +1652,31 @@ namespace KeePassGate.Tests
 
         private static string VectorsFile(string family)
         {
-            var name = "StoreWrite" + family + "Vectors.json";
+            return Paths.Join(SharedDirectory(), "StoreWrite" + family + "Vectors.json");
+        }
+
+        /// <summary>The families of the writes, by the files `tests/Shared/` holds.</summary>
+        private static string[] FamiliesHeld()
+        {
+            return Directory.GetFiles(SharedDirectory(), "StoreWrite*Vectors.json")
+                .Select(Path.GetFileName)
+                .Select(file => file.Substring("StoreWrite".Length, file.Length - "StoreWrite".Length - "Vectors.json".Length))
+                .OrderBy(family => family, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        private static string SharedDirectory()
+        {
             for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
             {
-                var path = Paths.Join(at.FullName, "tests", "Shared", name);
-                if (File.Exists(path))
+                var path = Paths.Join(at.FullName, "tests", "Shared");
+                if (File.Exists(Paths.Join(path, "StoreWriteActsVectors.json")))
                 {
                     return path;
                 }
             }
 
-            throw new FileNotFoundException("tests/Shared/" + name + " is not above the test's directory");
+            throw new DirectoryNotFoundException("tests/Shared/ with the write vectors is not above the test's directory");
         }
 
         /// <summary>

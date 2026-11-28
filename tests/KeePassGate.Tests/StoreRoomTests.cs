@@ -311,7 +311,9 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §625 and §643: a store stopped by a summary entry deleted that nothing
             // replaces, whose next summary entry names as many as a string holds, is sealed; a
-            // summary entry more, and it has no room, which the seal does not lift.
+            // summary entry more, and it has no room, which the seal lifts, its ledger taking every
+            // name its summary entry would have named; and a store with no item left is not
+            // sealed.
             var fits = Stopped(7941);
             Assert.That(fits.State, Is.EqualTo(StoreState.Stopped));
             Assert.That(fits.Room.Named, Is.EqualTo(7941));
@@ -324,10 +326,18 @@ namespace KeePassGate.Tests
 
             var over = Stopped(7942);
             Assert.That(over.Room.HasRoom, Is.False);
-            Assert.That(KeePassGate.Authority.SealActs.Seal(over, out refused), Is.Null);
-            Assert.That(refused, Does.Contain("no room"));
-            Assert.That(StoreWrite.Plan(over, new[] { seal }, "0.3.0").NoRoom, Is.True);
+            var lifting = KeePassGate.Authority.SealActs.Seal(over, out refused);
+            Assert.That(lifting, Is.Not.Null, refused);
+            var lifted = StoreWrite.Plan(over, new[] { lifting }, "0.3.0");
+            Assert.That(lifted.Refused, Is.Null);
+            Assert.That(lifted.Add[lifted.Add.Count - 1].Member("after"), Is.Empty, "the seal's summary entry names nothing");
+            Assert.That(lifted.Add.Single(record => record.Kind == "replaced").Strings.Values.Max(value => value.Length), Is.LessThanOrEqualTo(StoreFormat.MaxWritten));
             seal.Forget();
+            lifting.Forget();
+
+            var full = Carrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
+            Assume.That(full.Room.HasRoom, Is.False);
+            Assert.That(KeePassGate.Authority.SealActs.Seal(full, out refused), Is.Null, "no item left");
         }
 
         /// <summary>

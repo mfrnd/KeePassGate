@@ -228,10 +228,15 @@ rows of the longest texts among them, with nothing scrolling sideways.
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
 and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
-`answers`, `seal`, `starts` or `restates` and a comma. They are what the same script writes with
-`--restates --writes --split` at its commit `dc0ef020`, into its record `recorded-families`, and
-`compare_families.py` there holds each sequence to be the same bytes as in the single file
-`--writes` prints. Each file's `about` is the text every family shares and the family's own part.
+`answers`, `seal`, `starts`, `restates` or `compaction` and a comma. They are what the same script
+writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and answers
+as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`, where
+`compare_families.py` holds each sequence to be the same bytes as in the single file `--writes`
+prints; the families of the seal, of a store started again, of what the seal restates and of the
+compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
+`recorded-seal-ledger`. Each file's `about` is the text every family shares and the family's own
+part. `StoreWriteShapeTests` plays every sequence of every file of the writes `tests/Shared/`
+holds, and fails where a file holds a sequence no case plays or a case plays a sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
@@ -253,7 +258,22 @@ the seal write and the compaction's summary entry among the records, and the sto
 begin `compacted:` with the ledgers `probe/read.py` found and the seal's row for a ledger lost.
 `StoreRecordTests` composes every ledger through the product, `StoreInForceTests` holds the reading
 of each store and its ledgers to them, and `StoreLossesTests` the listing of each stopped store, the
-seal's row among it.
+seal's row among it. The writes of the family are `tests/Shared/StoreWriteCompactionVectors.json`:
+C1 to C16, which `StoreWriteShapeTests` plays as it plays a seal, the compaction pressed on the KPG
+tab's buffer where the model shows it, every step held besides to the ledgers the model's reading
+found, the ledgers deleted that nothing answers by their identifiers, each of the model's ledgers
+taken for the product's ledger the same step brings into the copy; C9 and C9b, which start the
+store again, are played as the sequences of a store started again are, the compaction pressed on
+the KPG tab's buffer and the ledgers held under the key that stands, the model's keys taken as its
+steps find them. **The sequences that hold Seal again are printed with the seal writing its
+ledger**, as the product's seal writes it, `measured-compaction.md` section 13: R1 to R21 and R3s
+in the seal's family, every sequence of what the seal restates, and T13 to T15 of a store started
+again, each step holding the ledgers the model read, and `StoreWriteShapeTests` holds every step of
+them to those. Where a renewal's origin was deleted by a revocation's write, the model, which holds
+no origin of a renewal, admits the renewal and the product refuses it, which is narrower and held
+as such where the fifth rule of `STORE.md` §648 alone refuses it: the renewal's own admission
+counting, and its origin neither admitted nor taken away. A renewal the product refuses for any
+other reason fails.
 
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the

@@ -3437,13 +3437,14 @@ step, and planned over the seal where the seal is the first act of the write.
 store key found (§632), several store keys (§649), and a plugin that is held back, by a store
 raised above it or by a record of a kind it does not know (§652, §621).
 
-**A store with no room for its next write is answered as a stopped store, and the press does
-not lift it** (a later decision, §643). The gate serves nothing for that database and answers
-`stopped`, until the store is started again (§632). It is no condition of the list above: such
-a store can be whole, and what it lacks is room. The reading judges it at every hold, after
-every condition above, so a store that is stopped for another reason as well is named for that
-reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests` and
-`StoreInRealDatabaseTests`.
+**A store with no room for its next write is answered as a stopped store** (a later decision, §643).
+The gate serves nothing for that database and answers `stopped`. The seal's ledger takes what its
+summary entry would name (§625), so a store with no room in `after` is lifted by the seal, and a
+store with no item left is lifted by nothing but a store started again (§632). It is no condition of
+the list above: such a store can be whole, and what it lacks is room. The reading judges it at every
+hold, after every condition above, so a store that is stopped for another reason as well is named
+for that reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests`
+and `StoreInRealDatabaseTests`.
 
 **What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
 cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
@@ -3458,10 +3459,19 @@ tab it is applied at the settings dialog's OK (the design paper 5.4).
 
 **What it writes**, as measured in `model/crdt_model.py`: for every object that refuses because a
 deletion record tells of a version whose text is nowhere, a version that grants nothing, naming in
-`after` the versions of that object in force and what they name there, and in `lost` what was
-lost and what those versions name there (§617); then a write as §627 has it, which deletes
-every entry that is damage with a deletion record and adds a summary entry over everything that
-passes and is in force. The
+`after` the versions of that object in force and what they name there, and in `lost` what was lost
+and what those versions name there (§617); then a write as §627 has it, which deletes every entry
+that is damage with a deletion record and adds a summary entry over everything that passes and is in
+force. **It writes a ledger of replaced entries as well** (§611; built, as measured in
+`papers/ground/measured-compaction.md`): every summary entry its summary entry would name, the
+damaged summary entries it deletes among them, every name of the ledgers in force, every ledger
+present or damaged, and every deletion record of a ledger that no ledger in force names, so that its
+summary entry names nothing. Where the ledger was lost, by its deletion record or by damage, the
+seal's dialog has a row for it, counting every deletion record of a summary entry that nothing
+answers, each taken as the plugin's own: a summary entry deleted by hand in a stale copy after the
+ledger went cannot be told from a summary entry the plugin replaced long ago, the class of §639 row
+5. A ledger deleted with no deletion record has no row: what shows is the summary entries it
+answered, deleted that nothing in force replaces. The
 press writes no version below anew: the row or the switch it writes for refused already while
 its version was lost, so nothing that arrives below changes with the press (§617, as run).
 
@@ -3539,10 +3549,11 @@ is not offered. The way out there is the command that starts the store again (§
 
 **What is built.** The seal is an act of the store, `SealActs`, the only act a stopped store takes,
 and only as the first act of its write (`StoreAct.Seals`); it is refused where the store has no
-room, which the seal does not lift, wherever the plan refuses it, and where its own write would
-leave the store stopped, as a summary entry naming as many as a string holds leaves no room for the
-write after it (§643): asked of the store as the write would leave it, before the act is written or
-held, so that a press refused holds nothing for OK. **Its versions** are those of the listing above,
+item left, which the seal does not lift, wherever the plan refuses it, and where its own write would
+leave the store stopped, as versions and keep records taking the last of the items its summary
+entry has names for leave no item for the write after it (§643), its ledger taking names and no
+item: asked of the store as the write would leave it, before the act is written or held, so that a
+press refused holds nothing for OK. **Its versions** are those of the listing above,
 each composed by its type's own text, an empty rule for a profile's row, the switch refusing for a
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
@@ -6808,17 +6819,43 @@ gives the old certificate up after it (§648), so ten clients that renew every w
 writes a year and reach 7,943 in over seven years, and fifty such clients make 5,200 and reach
 it in about a year and a half. A database that busy needs the compaction before then.
 
-**Deferred to after 0.3.0: a compaction by hand when the store is sealed again.** The press would
-then also write the store fresh and drop the lists, and a copy that is behind would refuse until
-it is synchronized. That compaction is neither designed nor measured. What it would have to
-guarantee (reasoning, evaluation 8): a copy that is further behind than the compacted store
-reaches ends refusing until it is synchronized, and never wider; it needs no knowledge of which
-copies exist or of what each has seen, since the file holds no memory of a single copy and
-nothing is kept outside it; it does not depend on a clock; it holds with several gates compacting
-apart; and it leaves a store that Database Maintenance has cleared of deletion records no worse
-than before. The design paper's cut of the lists to 64 is the measured warning: for a copy 65
-writes behind, a deletion record far below the list was taken for that of a replaced summary
-entry, and the copy ended wider in the model.
+**Compact store, the ledger of replaced entries** (built; as measured in
+`papers/ground/measured-compaction.md` on `spikes/storage-survival`, before anything of it was
+built). The compaction is a write of the plugin's own whose first act is a ledger (§611) naming
+every summary entry the next summary entry would name, everything the ledgers in force name and
+every ledger present. Its write deletes every summary entry and every ledger present with a
+deletion record, writes no deletion record of step 5 for an identifier the ledger names, and adds
+a summary entry that names nothing, its height one more than the highest seen and its items
+everything in force. **What it restates is the store's before the ledger**: composed over the
+store with its own ledger in it, every summary entry the ledger names would be out of force, and
+a version only such a summary entry restated would be dropped and its deletion record would make
+its object refuse, which the measured search found as a compaction changing an answer. It is
+refused on a store that is not whole, after another act of its write, where its write would leave
+no entry holding the store key, as every write is, and where there is nothing to compact: the
+next summary entry would name no more than the summary entries in force, and at most a single
+ledger is present, as right after a compaction or a seal. A second compaction folds the ledger of
+the first. On the KPG tab it is composed again over the store at OK, so a summary entry that lands
+under the dialog is named by the ledger written there. **Every write after a ledger** names in
+`after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
+names. The seal writes a ledger as well (§625), so a store stopped for want of room in `after` is
+lifted by the seal; a store with no item left is not, until the drop of the certificates that
+expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
+and `StoreWriteShapeTests`, C1 to C16 of `tests/Shared/StoreWriteCompactionVectors.json`, C9
+and C9b, which start the store again, among the sequences of a store started again, and every
+sequence that holds Seal again printed with the seal's ledger: R1 to R21 and R3s of
+`tests/Shared/StoreWriteSealVectors.json`, those of what the seal restates, and T13 to T15 of a
+store started again.
+
+**What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
+`measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends
+refusing until it is synchronized, and never wider; it needs no knowledge of which copies exist or
+of what each has seen, since the file holds no memory of a single copy and nothing is kept outside
+it; it does not depend on a clock; it holds with several gates compacting apart; and it leaves a
+store that Database Maintenance has cleared of deletion records no worse than before. The design
+paper's cut of the lists to 64 is the measured warning: for a copy 65 writes behind, a deletion
+record far below the list was taken for that of a replaced summary entry, and the copy ended wider
+in the model. The ledger names identifiers and no height, and under it the copy of the warning ends
+stopped in every variant measured.
 
 ---
 
