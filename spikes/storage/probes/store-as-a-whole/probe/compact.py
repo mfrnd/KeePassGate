@@ -189,7 +189,34 @@ def step(b, k, op):
     alone; every other step bridge.Bridge.step."""
     if op[0] == 'compactsee':
         return b.W.step(op)
+    if op[0] == 'edit11' and op[2] == LEDGER_SEL:
+        return edit_ledger(b, k, op)
     return R.step(b, k, op)
+
+
+def edit_ledger(b, k, op):
+    """A ledger edited past KeePass's history limit, as restart.py edits an authority: the dialog edit
+    of the first character of its nonce, then ten edits of its title."""
+    b.W.maxclients = R.MAXCLIENTS
+    W = b.W
+    i = op[1]
+    u = W.pick(W.reps[i], op[2])
+    if not u:
+        return False
+    P = W.clone()
+    P.step(('edit', i, op[2]))
+    t = W.t + 10
+    for e in R.EDITS:
+        b.h.run('history-edit', b.files[i], b.uid(u), t, e, 'nonce')
+        t += 60
+    P.t = t + 10
+    b.W = P
+    b.enc.W = P
+    ents, loc, dels, d = b.real(i)
+    b.adopt_real(i, ents, loc, dels)
+    b.readcheck(i, d, k)
+    b.log.append('%2d %s' % (k, seq([op])))
+    return True
 
 
 def run_ops(host, nrep, tag, ops):

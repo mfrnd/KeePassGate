@@ -142,6 +142,7 @@ def compacted_growth(host, tag, total, every):
     rng = random.Random(20261116)
     t0 = time.time()
     W = setup()
+    W.maxclients = 10 ** 6     # a revocation and a pairing in its place, as often as the run draws them
     work = os.path.join(B.WORK, B.PREFIX + tag)
     os.makedirs(work, exist_ok=True)
     for x in os.listdir(work):
