@@ -186,6 +186,16 @@ ARGS = sys.argv[1:]
 # restates of a decision a deletion record alone tells of: the sequences of measured-seal-restates,
 # each made with crdt_model.SEAL_RESTATES 'hashes' and SEAL on while it is made, and off for everything
 # else, so that every other vector is as `--starts` prints it.
+# ADDED (compaction): `--compaction` is `--restates` with the ledger of replaced entries added: the ledger's
+# records, the stores of the family compacted: with read.py's reading of the ledger, C1 to C16 of
+# measured-compaction and R1 to R21 and R3s of measured-seal printed again with the seal's ledger, each made
+# with crdt_model.LEDGER and read.LEDGER on while it is made, and off for everything else, so that every other
+# vector is as `--restates` prints it.
+COMPACTING = '--compaction' in ARGS
+if COMPACTING:
+    ARGS.remove('--compaction')
+    if '--restates' not in ARGS:
+        ARGS.append('--restates')
 RESTATING = '--restates' in ARGS
 if RESTATING:
     ARGS.remove('--restates')
@@ -1467,6 +1477,8 @@ def state(W, enc, i, tree):
     more = {}
     if M.STARTS:    # ADDED (started again): the keys read.py finds, that stand and that it sets aside
         more['keysRead'] = {k: r['keys'][k] for k in ('found', 'standing', 'aside')}
+    if M.LEDGER:    # ADDED (compaction): the ledgers read.py reads
+        more['ledgerRead'] = r['ledger']
     if M.SEAL:      # ADDED (seal again): the entries edited past the limit, and read.py's listing
         more['damaged'] = sorted((described(enc, eid) for u, (eid, mt, ok) in rep.entries.items()
                                   if u == eid and not ok), key=by_record)
@@ -2307,6 +2319,164 @@ def restates_vectors():
 
 if RESTATING:
     restates_vectors()
+
+
+def compaction_vectors():
+    """ADDED (compaction): the ledger's records, the stores of the family compacted:, C1 to C16 played by the
+    model, and R1 to R21 and R3s of measured-seal printed again with the seal's ledger, with LEDGER on while
+    they are made."""
+    import compact as CP    # noqa: E402
+    import seal as SL       # noqa: E402
+    kinds, form = S.KINDS, M.SEAL_RESTATES
+    S.KINDS = S.KINDS + tuple(k for k in S.STARTED + (S.LEDGER_KIND,) if k not in S.KINDS)
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = True
+
+    def ledger(key, names, nonce=NONCE):
+        """A ledger as the product composes it: nonce alone in its content, its names in its strings."""
+        d = {'nonce': nonce}
+        u, s = rec(key, S.LEDGER_KIND, d, S.ledger_strings(names))
+        return {'key': key.hex(), 'kind': S.LEDGER_KIND, 'members': d, 'content': s['KPG.Data'],
+                'check': s['KPG.Mac'], 'subject': 'store', 'number': 0, 'id': u, 'names': sorted(names),
+                'strings': dict(sorted(s.items()))}
+
+    def head(height, after=(), items=(), nonce=NONCE):
+        return rec(ONE, 'head', {'after': ' '.join(sorted(after)), 'height': str(height), 'nonce': nonce},
+                   numbered([FORMAT] + list(items)), height) + ([],)
+
+    def as_entry(r):
+        return (r['id'], r['strings'], [])
+
+    # the records
+    many = sorted(invented('ledger/%d' % k, 16).hex() for k in range(S.LEDGER_PER + 2))
+    root_items = [restates(ROOT_PF), restates(ROOT_PG)]
+    h1 = head(1, (), root_items)
+    h2 = head(2, [h1[0]], root_items)
+    lost = invented('summary entry lost by hand', 16).hex()
+    led = ledger(ONE, [h1[0], h2[0]])
+    hc = head(3, (), root_items)
+    sealed = ledger(ONE, [h1[0], h2[0], lost], NONCE2)
+    hs = head(3, (), root_items, NONCE2)
+    hc_members = json.loads(hc[1]['KPG.Data'])
+    out['records']['records'].update({
+        'replaced, a ledger of two strings, the first holding as many names as a string holds': ledger(ONE, many),
+        'replaced, the ledger a compaction writes, naming the summary entries it replaces': led,
+        'head, the summary entry a compaction writes, its after empty': {
+            'key': ONE.hex(), 'kind': 'head', 'members': hc_members, 'content': hc[1]['KPG.Data'],
+            'check': hc[1]['KPG.Mac'], 'subject': 'store', 'number': 3, 'id': hc[0],
+            'items': [FORMAT] + root_items, 'strings': dict(sorted(hc[1].items()))},
+        'replaced, the ledger Seal again writes, naming as well a summary entry deleted by hand that nothing answered':
+            sealed})
+    out['records']['about'] += (
+        ' The records whose names begin with replaced are the ledgers of replaced entries of measured-compaction: '
+        'kind replaced, about store, with 0 in bytes 9 and 10, its content holding nonce alone, and its names, '
+        'given beside it, in strings KPG.S.0001 onward, each a list of identifiers ascending by ordinal across the '
+        'whole record, separated by single spaces, at most 262,144 characters a string, so that a string holds '
+        '7,943 names and the next string the rest. The summary entry of the compaction names nothing in after.')
+
+    # the stores
+    base = [AUTH1, PROFILE, ADMITTED, ROOT_PF, ROOT_PG]
+    hc2 = head(3, (), root_items, NONCE3)
+    led2 = ledger(ONE, [h1[0], h2[0]], NONCE3)
+    apart = head(3, [h1[0], h2[0]], root_items, NONCE2)
+    stale_rev = head(2, [h1[0]], root_items + [REVOKING], NONCE2)
+    folded = ledger(ONE, [h1[0], h2[0], hc[0], hc2[0], led['id'], led2['id']], NONCE2)
+    hf = head(4, (), root_items, NONCE2)
+    jumbled = dict(led['strings'])
+    jumbled['KPG.S.0001'] = ' '.join(reversed(led['names']))
+    jumbled['KPG.Mac'] = S.mac(ONE, S.LEDGER_KIND, led['content'], {'KPG.S.0001': jumbled['KPG.S.0001']})
+    jumbled_u = S.ident(ONE, S.LEDGER_KIND, 'store', 0, jumbled['KPG.Mac'])
+    seal_led = ledger(ONE, [h1[0], h2[0], hc[0], led['id']], NONCE3)
+    stores = {
+        'compacted: a ledger, the summary entry of the compaction and the deletion records of the summary entries it '
+        'names': dump(base + [as_entry(led), hc], [h1[0], h2[0]]),
+        'compacted: a summary entry the ledger names present again, with no deletion record, out of force':
+            dump(base + [as_entry(led), hc, h2]),
+        'compacted: a summary entry the ledger names present again, restating a revocation, out of force and its '
+        'revocation refusing': dump(base + [as_entry(led), hc, stale_rev], [h1[0], h2[0]]),
+        'compacted: a summary entry made apart beside the compaction\'s, naming what the ledger names, both in force':
+            dump(base + [as_entry(led), hc, apart], [h1[0], h2[0]]),
+        'compacted: two ledgers and two summary entries of compactions made apart, all in force':
+            dump(base + [as_entry(led), as_entry(led2), hc, hc2], [h1[0], h2[0]]),
+        'compacted: the two folded by a later compaction': dump(
+            base + [as_entry(folded), hf], [h1[0], h2[0], hc[0], hc2[0], led['id'], led2['id']]),
+        'compacted: the ledger told of by its deletion record and nothing naming it, stopped': dump(
+            base + [hc], [h1[0], h2[0], led['id']]),
+        'compacted: the ledger deleted with no deletion record, stopped by the deletion records nothing answers':
+            dump(base + [hc], [h1[0], h2[0]]),
+        'compacted: the ledger with its names out of order, damage': dump(
+            base + [(jumbled_u, jumbled, []), hc], [h1[0], h2[0]]),
+        'compacted: the seal\'s ledger over the ledger lost, naming its deletion record': dump(
+            base + [as_entry(seal_led), hs], [h1[0], h2[0], hc[0], led['id']]),
+    }
+    for name, d in sorted(stores.items()):
+        r = R.read(d, history=True)
+        out['meanings']['meanings'][name] = dict(files(d), **answer(r), ledger=r['ledger'], losses=r['losses'])
+    out['meanings']['about'] += (
+        ' The stores whose names begin with compacted: hold the ledgers of the records file whose names begin with '
+        'replaced and summary entries restating the root\'s rows and the format, read by read.py with its reading '
+        'of the ledger on (read.LEDGER) and its listing of what a stopped store lost. ledger holds present, the '
+        'ledgers present that read a single way; inforce, those no deletion record and no other ledger present '
+        'names; names, how many identifiers those name; after, the longest after of a summary entry in force; and '
+        'lost, each deletion record under the tag of replaced that no ledger in force names. losses holds ledger: '
+        'whether a ledger was lost, by such a deletion record or by damage, its deletion records, and takenAsOwn, '
+        'how many deletion records of summary entries Seal again takes as the plugin\'s own.')
+
+    # the sequences
+    names = {'compact': 'Compact store', 'compactsee': 'Show compaction', 'dupel': 'Duplicate Entry',
+             'clear': 'Clear deletion records', 'restart': 'Start again', 'edit11': 'Edit past the limit',
+             'edit': 'Edit past the limit', 'reseal': 'Seal again', 'renewcert': 'Renew', 'padd': 'Add name',
+             'prem': 'Remove name', 'pair': 'Pair', 'revoke': 'Revoke', 'recreate': 'Recreate', 'rule': 'Set rows',
+             'renew': 'Refuse renewals', 'del': 'Delete by hand', 'import': 'Create new IDs'}
+
+    def command(op):
+        if op[0] == 'merge':
+            return {'kp_sync': 'Synchronize', 'kp_other': 'Overwrite if newer', 'xc': 'Merge by KeePassXC'}[op[1]]
+        if op[0] == 'compact+':
+            return 'Compact store with ' + ', '.join(command(x) for x in op[2:])
+        return names[op[0]]
+    M.STARTS = R.STARTS = True
+    M.SEAL_RESTATES = 'hashes'
+    for label, what, ops, then in CP.histories():
+        seq = ops + [INTO_0, INTO_1] + CP.bound(then, 0)
+        made_seq = play(2, [(command(op), CP.model_op(op)) for op in seq])
+        made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2', 'c3')}
+        made_seq['clock'] = list(M.CLOCK)
+        out['writes']['sequences']['compaction, %s: %s' % (label, what)] = made_seq
+    M.STARTS = R.STARTS = False
+    M.SEAL_RESTATES = 'all'     # the form the seal's sequences were printed in
+    for label, what, ops, then in SL.histories(rows=True):
+        made_seq = play(2, [(seal_command(op), op) for op in ops + [INTO_0, INTO_1] + SL.bound(then, 0)])
+        made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2')}
+        made_seq['clock'] = list(M.CLOCK)
+        if label in SL.ACCEPTED:
+            made_seq['accepted'] = SL.ACCEPTED[label]
+        out['writes']['sequences']['compaction, the seal\'s ledger, %s: %s' % (label, what)] = made_seq
+    out['writes']['about'] += (
+        ' The sequences whose names begin with compaction and a comma are those of measured-compaction, the ledger '
+        'of replaced entries: C1 to C16 played by the model with its answers, Seal again, the keys of STORE.md '
+        '649 and the ledger on (crdt_model.ANSWERS, SEAL, STARTS and LEDGER, what a summary entry restates in the '
+        'form hashes) and read by read.py with the same readings on, each sequence\'s acts, then a Synchronize of '
+        'copy 1 into copy 0 and of copy 0 into copy 1, then the acts that follow in copy 0; and, under the seal\'s '
+        'ledger, R1 to R21 and R3s of the sequences whose names begin with seal and a comma, played as they were '
+        'with the ledger on as well, so that Seal again writes a ledger naming every summary entry its summary '
+        'entry named before and that summary entry names nothing. Every step adds ledgerRead, read.py\'s ledger as '
+        'the meanings file gives it. Compact store is the model\'s compact: a ledger naming every summary entry a '
+        'deletion record tells of, every summary entry present and what each names, every name of the ledgers in '
+        'force and every ledger present, then a write of the plugin\'s own that deletes every summary entry and '
+        'every ledger present with a deletion record and writes a summary entry naming nothing; refused on a store '
+        'that is not whole and where the next summary entry would name no more than the summary entries in force. '
+        'Show compaction is the press, which writes nothing; Compact store with acts is the compaction and the acts '
+        'in a single write with one summary entry, each composed over the store the one before leaves. Duplicate '
+        'Entry makes a copy under another identifier, which the file of a step does not hold, since the Encoder '
+        'writes each record under its own identifier alone; Clear deletion records removes every deletion record '
+        'of the copy.')
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = False
+    M.SEAL_RESTATES = form
+    S.KINDS = kinds
+
+
+if COMPACTING:
+    compaction_vectors()
 
 
 def product(readings):
