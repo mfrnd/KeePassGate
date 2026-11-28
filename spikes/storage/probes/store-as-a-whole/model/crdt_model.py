@@ -1353,14 +1353,18 @@ class World:
         return self.fold(r, IDEAL)      # ADDED (store-as-a-whole): IDEAL for FULL
 
     # --------------------------------------------------------- the write path
-    def write_head(self, rep, new_ids, reseal=False):
+    def write_head(self, rep, new_ids, reseal=False, pre=None):
         t = self.t
         v = self.fold(rep)
         self.wkey = sorted(v['held'])[0] if v['held'] else 'K'     # ADDED (store-as-a-whole)
+        # ADDED (compaction): `pre`, the reading before the write's own ledger was added: what the summary
+        # entry restates is composed over it, so that a version only a summary entry the ledger takes out of
+        # force restated is restated by the new summary entry still
+        vi = pre if pre is not None else v
         ents = v['ents']
         # prune: what a present element replaces goes, with the deletion record KeePass leaves
         dead = set()
-        for obj, V in v['vers'].items():
+        for obj, V in vi['vers'].items():
             for e in V.values():
                 dead |= e.after
         for e in ents.values():
@@ -1408,20 +1412,20 @@ class World:
             top = 1 + max(hs + [0])
             anc = set(u for u in anc if u[0] != 'H' or head_height(u) > top - 1 - FENCE_CUT)
         regs = set()
-        for obj, V in v['vers'].items():
+        for obj, V in vi['vers'].items():     # ADDED (compaction): vi for v
             dd = set()
             for e in V.values():
                 dd |= e.after
             regs |= set(i for i in V if i not in dd)
         h = self.mk('head', 'store', after=anc, height=1 + max(hs + [0]),
-                    data={'ref': frozenset(v['refusals']), 'prem': frozenset(v['prem']),
+                    data={'ref': frozenset(vi['refusals']), 'prem': frozenset(vi['prem']),     # ADDED (compaction): vi
                           'regs': frozenset(regs)})
         # ADDED (copies extended): the copies a Seal again acknowledged are carried by every later
         # summary entry; no item where there is none, so that every other head is as it was
         ack = frozenset(x for o in old_heads for x in o.data.get('ack', ()))
         if ack:
             h.data['ack'] = ack
-        refid, refsub = self.seal_carried(rep, v)     # ADDED (seal restates): no item where there is none
+        refid, refsub = self.seal_carried(rep, vi)     # ADDED (seal restates): no item where there is none; (compaction): vi
         if refid:
             h.data['refid'] = refid
         if refsub:
@@ -1572,7 +1576,7 @@ class World:
             e = self.mk('led', 'store', after=self.ledger_names(srep, sv))
             rep.entries[e.id] = [e.id, t, True]
             self.K[i].add(e.id)
-        self.K[i].add(self.write_head(rep, set()))
+        self.K[i].add(self.write_head(rep, set(), pre=v if LEDGER else None))
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
             self.flush(i)
@@ -1606,9 +1610,15 @@ class World:
             self.Kdisk[i] = set(K0)
         t = self.now()
         for u in sorted(new):
-            rep.entries[u] = [u, t, True]
-            self.K[i].add(u)
-        self.K[i].add(self.write_head(rep, new))
+            if self.EL[u].kind != 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        pre = self.fold(rep)    # the reading the summary entry restates, before the ledger
+        for u in sorted(new):
+            if self.EL[u].kind == 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        self.K[i].add(self.write_head(rep, new, pre=pre))
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
             self.flush(i)
@@ -1654,11 +1664,13 @@ class World:
                     e = self.mk('kept', self.EL[x].obj, after={x})
                     rep.entries[e.id] = [e.id, t, True]
                     self.K[i].add(e.id)
+            pre = None
             if LEDGER:      # ADDED (compaction): the seal writes a ledger too, its summary entry naming nothing
-                e = self.mk('led', 'store', after=self.ledger_names(rep, self.fold(rep), seal=True))
+                pre = self.fold(rep)
+                e = self.mk('led', 'store', after=self.ledger_names(rep, pre, seal=True))
                 rep.entries[e.id] = [e.id, t, True]
                 self.K[i].add(e.id)
-            self.K[i].add(self.write_head(rep, set()))
+            self.K[i].add(self.write_head(rep, set(), pre=pre))
             self.Kever[i] |= self.K[i]
 
     def act_rest(self, i, op, rep, v, kind):
@@ -1913,9 +1925,15 @@ class World:
             self.Kdisk[i] = set(K0)
         t = self.now()
         for u in sorted(new):
-            rep.entries[u] = [u, t, True]
-            self.K[i].add(u)
-        self.K[i].add(self.write_head(rep, new))
+            if self.EL[u].kind != 'led':    # ADDED (compaction): the seal's ledger after the reading it restates
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        pre = self.fold(rep) if LEDGER else None     # ADDED (compaction)
+        for u in sorted(new):
+            if self.EL[u].kind == 'led':    # ADDED (compaction)
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        self.K[i].add(self.write_head(rep, new, pre=pre))     # ADDED (compaction): pre
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
             self.flush(i)
