@@ -227,6 +227,8 @@
                            seal-three, seal-long, damage, bridge, hand
       starts-<part>        the parts of -Starts that play Seal again on files and T1 to T16 in the
                            model: cells, random, dialog, model-hand
+      empty-ledger         seal_ledger_runs.py empty: the bridges of Seal again and of a store started
+                           again read with and without the ledgers that name nothing
 
 .PARAMETER Parts
     Which parts to run; every part by default.
@@ -587,6 +589,7 @@ if ($SealLedger) {
         'starts-random'   = @("$probe\restart.py", 'random', '300', '81')
         'starts-dialog'   = @("$probe\restart.py", 'dialog')
         'starts-model-hand' = @("$model\restart_runs.py", 'hand')
+        'empty-ledger'    = @("$model\seal_ledger_runs.py", 'empty')
     }
     foreach ($p in $more.Keys) { $all[$p] = $more[$p] }
 }
