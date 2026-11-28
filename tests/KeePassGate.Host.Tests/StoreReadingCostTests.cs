@@ -26,8 +26,9 @@ namespace KeePassGate.Host.Tests
     /// vault, `STORE.md` §620 and §644, with the admission of a connection read by meaning,
     /// §615 and §648, and the names read beside it, §616, and what a write of the operator's and
     /// a pairing's write into it hold the thread for, §627, recorded in `FINDINGS.md` section 22,
-    /// an OK above versions that follow among them, §617 and §643, and what the standing answers
-    /// to a renewal cost a connection's hold, their write and the store, §618 and §643.
+    /// an OK above versions that follow among them, §617 and §643, what the standing answers to
+    /// a renewal cost a connection's hold, their write and the store, §618 and §643, and what a
+    /// ledger of replaced entries costs a hold and a compaction's write holds the thread for, §643.
     /// </summary>
     /// <remarks>
     /// **A measurement to read, and not a gate to pass**, since a time on a shared machine is no
@@ -167,6 +168,65 @@ namespace KeePassGate.Host.Tests
                 Assert.That(hold.Hold(() => store.Now()).Room.HasRoom, Is.True);
                 Report("the store's word at the plugin's ceilings", hold, () => hold.Hold(() => store.WordFor(Authority)), false);
             }
+        }
+
+        [TestCase(30000)]
+        [TestCase(300000)]
+        public void What_a_hold_costs_beside_a_ledger_of_this_many_names(int names)
+        {
+            // `STORE.md` §611 and §643: a ledger of replaced entries naming this many summary
+            // entries, each deleted with a deletion record the ledger answers, beside a summary
+            // entry naming nothing and 10,000 entries. The first hold reads the ledger's names
+            // from its strings; every later hold finds them kept with the checked form.
+            using (var database = TemporaryDatabase.New())
+            {
+                Fill(database.Database, 0);
+                WithALedger(database.Database, names);
+
+                var hold = new Timed();
+                var store = new StoreReadings(database.Database, hold, null);
+                var reading = hold.Hold(() => store.Now());
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(names));
+                Report("the store's word beside a ledger of " + names + " names, each a deletion record it answers", hold, () => hold.Hold(() => store.WordFor(Authority)), true);
+            }
+        }
+
+        [Test]
+        public void What_a_compaction_s_write_at_the_most_names_a_summary_entry_holds_holds_the_thread_for()
+        {
+            // `STORE.md` §643, C11 of the measured code: a summary entry naming as many summary
+            // entries as leave the store room for its next write, each deleted with a deletion
+            // record, beside 10,000 entries; the compaction's write timed on the thread that makes
+            // it: the reading in the writer's turn, the act composed, the plan and the
+            // application. Each run is a database of its own.
+            var writes = new List<double>();
+            var named = 0;
+            for (var run = 0; run <= SealRuns; run++)
+            {
+                using (var database = TemporaryDatabase.New())
+                {
+                    Fill(database.Database, 0);
+                    var plain = new KdbxStore(database.Database, GateVersion.Current, null, entry => null);
+                    named = Fullest(database.Database, plain);
+
+                    var clock = Stopwatch.StartNew();
+                    var written = plain.Write(reading =>
+                    {
+                        string refused;
+                        return CompactActs.Compact(reading, out refused);
+                    });
+                    writes.Add(clock.Elapsed.TotalMilliseconds);
+                    Assert.That(written.Taken, Is.True, written.Reason);
+                    using (var reading = plain.Read())
+                    {
+                        Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                        Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named));
+                    }
+                }
+            }
+
+            Print("the compaction's write naming " + named + " summary entries", writes);
         }
 
         [TestCase(0, 1)]
@@ -1521,6 +1581,77 @@ namespace KeePassGate.Host.Tests
                 StoreComposer.Content(("after", string.Join(" ", after)), ("height", (Named + 1).ToString(CultureInfo.InvariantCulture))),
                 Named + 1,
                 items)), true);
+        }
+
+        /// <summary>
+        /// An authority, a ledger of replaced entries naming this many summary entries, each of
+        /// them deleted with a deletion record, and a summary entry naming nothing, as a
+        /// compaction leaves a store, `STORE.md` §611.
+        /// </summary>
+        private static void WithALedger(PwDatabase database, int count)
+        {
+            var key = StoreComposer.Key("ceilings");
+            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            database.RootGroup.AddGroup(group, true);
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "authority", "authority:" + new string('a', 64),
+                StoreComposer.Content(("id", new string('a', 64)), ("storeKey", StoreComposer.HexOf(key))))), true);
+
+            var names = new List<string>();
+            for (var index = 0; index < count; index++)
+            {
+                var replaced = StoreComposer.IdentifierOf(key, "head", "store", 1 + (index % (StoreFormat.MaxNumber - 1)), index.ToString("x12", CultureInfo.InvariantCulture));
+                database.DeletedObjects.Add(new PwDeletedObject(new PwUuid(replaced), DateTime.UtcNow));
+                names.Add(StoreComposer.HexOf(replaced));
+            }
+
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(key, "replaced", "store", StoreComposer.Content(), 0, StoreRecord.Lists(names))), true);
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "head", "store",
+                StoreComposer.Content(("after", string.Empty), ("height", StoreFormat.MaxNumber.ToString(CultureInfo.InvariantCulture))),
+                StoreFormat.MaxNumber,
+                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) })), true);
+        }
+
+        /// <summary>
+        /// An authority, and a summary entry naming as many summary entries as leave the store
+        /// room for its next write, each of them deleted with a deletion record, `StoreRoom`;
+        /// answers how many identifiers the next summary entry names, which a compaction names.
+        /// </summary>
+        private static int Fullest(PwDatabase database, IGateStore store)
+        {
+            var key = StoreComposer.Key("ceilings");
+            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            database.RootGroup.AddGroup(group, true);
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "authority", "authority:" + new string('a', 64),
+                StoreComposer.Content(("id", new string('a', 64)), ("storeKey", StoreComposer.HexOf(key))))), true);
+
+            // The most the content of the next summary entry holds within the plugin's ceiling
+            // for a string, its height and nonce beside the names.
+            var named = 7940;
+            var after = new List<string>();
+            for (var height = 1; height < named; height++)
+            {
+                var replaced = StoreComposer.IdentifierOf(key, "head", "store", height, height.ToString("x64", CultureInfo.InvariantCulture));
+                database.DeletedObjects.Add(new PwDeletedObject(new PwUuid(replaced), DateTime.UtcNow));
+                after.Add(StoreComposer.HexOf(replaced));
+            }
+
+            after.Sort(StringComparer.Ordinal);
+            var head = StoreEntries.Of(StoreComposer.Record(
+                key, "head", "store",
+                StoreComposer.Content(("after", string.Join(" ", after)), ("height", named.ToString(CultureInfo.InvariantCulture))),
+                named,
+                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }));
+            group.AddEntry(head, true);
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Named, Is.EqualTo(named));
+            }
+
+            return named;
         }
 
         /// <summary>A hold with a stamp of its own, timing each outermost hold.</summary>

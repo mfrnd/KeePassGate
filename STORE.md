@@ -6903,7 +6903,18 @@ ledger took in all and the ledgers it folded, from the write itself; where it ca
 `nothing was left to compact at OK` where a compaction landed under the dialog, and otherwise the
 state of the store that left it out. The audit holds a `compacted` line with the count of names the
 ledger took, `named`. *Held by* `StorePanelTests`,
-`CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`.
+`CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`. **Over real databases**
+`CompactInRealDatabaseTests` compacts a store of a thousand writes at OK through the real writer,
+saved and reopened, the ledger naming every summary entry replaced, and holds the seal's ledger and
+a ledger deleted for good, which the seal's row takes as the plugin's own;
+`StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it back;
+and `StoreCompactionMergeTests` plays C2 to C9 by each of KeePass's five merge methods in both
+directions: two ledgers made apart in force together and folded by the next compaction, the warning
+C3 stopping the compacted copy a synchronize brings the lost summary entry into, a stale copy and
+the compacted copy each reading the union in the other, a ledger lost with a deletion record or
+with none sealed beside a copy that kept it, no cell wider with the deletion records cleared, and a
+ledger under a key set aside passed over. A hold beside a ledger of 30,000 names costs about what
+the 30,000 deletion records it answers cost, `FINDINGS.md`.
 
 **What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
 `measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends

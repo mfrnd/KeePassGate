@@ -416,6 +416,71 @@ namespace KeePassGate.Host.Tests
             Assert.That(KeyNow(), Is.Not.EqualTo(earlier), "and the same start goes through once the window has gone");
         }
 
+        [TestCase("summary entry")]
+        [TestCase("maintenance")]
+        [TestCase("tan wizard")]
+        public void A_compaction_is_refused_whole_under_a_window_that_would_take_it_back_and_written_once_it_has_gone(string window)
+        {
+            // `STORE.md` §643 and §626: the compaction deletes the summary entry in force, and goes
+            // through the writer's guard as every other write of the settings dialog's OK does, so
+            // an entry dialog holding that summary entry, which would put it back, and a window
+            // that writes the database back or adds under it as the compaction saves, refuse it
+            // whole.
+            StoreSeeds.Authority(Store());
+            StoreSeeds.Revoke(Store(), new string('c', 64));
+            Assume.That(StateNow(), Is.EqualTo(StoreState.Whole));
+
+            using (var entryDialog = new PwEntryForm())
+            using (var maintenance = new DatabaseOperationsForm())
+            using (var wizard = new TanWizardForm())
+            {
+                Form form;
+                string refused;
+                switch (window)
+                {
+                    case "summary entry":
+                        entryDialog.InitEx(Entry("head"), PwEditMode.EditExistingEntry, _database.Database, _icons, false, false);
+                        form = entryDialog;
+                        refused = "an entry dialog is open on the entry this would be written to";
+                        break;
+                    case "maintenance":
+                        maintenance.InitEx(_database.Database);
+                        form = maintenance;
+                        refused = "the database maintenance dialog is open on this database";
+                        break;
+                    default:
+                        wizard.InitEx(_database.Database, _database.RootGroup);
+                        form = wizard;
+                        refused = "the TAN wizard dialog is open on this database";
+                        break;
+                }
+
+                GlobalWindowManager.AddWindow(form);
+                try
+                {
+                    var compacted = Service().Compact();
+                    Assert.That(compacted.Succeeded, Is.False);
+                    Assert.That(compacted.Message, Does.Contain(refused));
+                    using (var reading = Store().Read())
+                    {
+                        Assert.That(reading.InForce.Ledger.Present, Is.Empty, "nothing was written");
+                    }
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+
+            var compactedAfter = Service().Compact();
+            Assert.That(compactedAfter.Succeeded, Is.True, compactedAfter.Message);
+            using (var reading = Store().Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1), "and the same compaction goes through once the window has gone");
+            }
+        }
+
         [Test]
         public void A_start_touches_no_entry_so_an_entry_dialog_on_the_earlier_authority_does_not_refuse_it()
         {

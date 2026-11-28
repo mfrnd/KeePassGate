@@ -312,6 +312,19 @@ in both directions, a copy merged into by new identifiers held to how it read, a
 `OpenDatabaseTargetsTests` refuses the handshake of a client of the earlier authority.
 `StoreReadingCostTests` holds, explicitly, a reading beside the entries of three earlier stores.
 
+**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on
+the KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the
+real writer, then saves and reopens the file: the ledger names every summary entry replaced, the
+summary entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger,
+a ledger deleted for good that the seal's row takes as the plugin's own, and a compaction never
+saved. `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it
+back, and `StoreCompactionMergeTests` plays C2 to C9 of `measured-compaction` over real databases
+by each of KeePass's five merge methods in both directions: the warning C3 under the ledger alone,
+the compacted copy a synchronize brings the stale copy's lost summary entry into stopped and its
+seal listing it, and with the deletion records cleared no cell wider with the ledger than without
+it. `StoreReadingCostTests` holds, explicitly, a hold beside a ledger of 30,000 and of 300,000
+names and the compaction's write at the most names a summary entry holds.
+
 **Who a store admits is held in both tiers.** In the unit tier `StoreAdmissionsTests` reads stores
 the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds what
 an admission, a revocation and a certificate taken away are composed of. In this tier
