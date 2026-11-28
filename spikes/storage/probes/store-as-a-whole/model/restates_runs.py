@@ -494,6 +494,7 @@ def bridge_seqs(seqs, flags, clients):
     import read as RD
     import store as S
     RD.ANSWERS, RD.JUDGE, RD.SEAL, S.HEX = True, 'lost', True, True
+    SR.ledger_read(RD, S)      # ADDED (seal's ledger)
     compared, differ, sealcmp, sealdiff, items = 0, [], 0, [], 0
     nodes = {'root': 'aa' * 16, 'N': 'bb' * 16}
     for ops in seqs:

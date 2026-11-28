@@ -214,6 +214,19 @@
       starts-<part>-ids    every part of -Starts under the form ids
       <part>-hashes        every part above whose name ends in -ids, under the form hashes
 
+    With -SealLedger (ADDED, seal's ledger), Seal again writing the ledger of replaced entries of the
+    compaction in the configurations measured before it: every part with SEAL_LEDGER set, which turns
+    crdt_model.LEDGER and read.LEDGER on and keeps every alphabet as it was. Output in
+    `out\seal-ledger\`, compared with `recorded-seal-ledger\`; databases in `work\sl-*`; then
+    `compare_seal_ledger.py` holds each part to the record it was run for before the ledger
+    (`against.txt`):
+
+      every part of -Restates, under the same names
+      seal-<part>          every part of -Seal: exhaustive-4, cells, edits, search-3, search-2, seal-two,
+                           seal-three, seal-long, damage, bridge, hand
+      starts-<part>        the parts of -Starts that play Seal again on files and T1 to T16 in the
+                           model: cells, random, dialog, model-hand
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -248,9 +261,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Seal,     # ADDED (seal again)
     [switch] $Starts,   # ADDED (started again)
     [switch] $Restates, # ADDED (seal restates)
-    [switch] $Compaction)   # ADDED (compaction)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again)
+    [switch] $Compaction,   # ADDED (compaction)
+    [switch] $SealLedger)   # ADDED (seal's ledger)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -482,7 +496,7 @@ if ($Starts) {
 # on four processes of its own. A part in $formOf runs with SEAL_RESTATES set to its form, which
 # setup() of seal_runs.py, restart_runs.py and bridge.py reads.
 $formOf = @{}
-if ($Restates) {
+if ($Restates -or $SealLedger) {     # ADDED (seal's ledger): -SealLedger runs every part of -Restates
     $config = 'restates'
     $all = [ordered]@{
         'exhaustive-seal-4' = @("$model\restates_runs.py", 'exhaustive', '4', 'seal', '4')
@@ -538,6 +552,39 @@ if ($Restates) {
         }
     }
 }
+# ADDED (seal's ledger): every part of -Restates, and the parts of -Seal and the sequences, the dialog and
+# the random histories on files of -Starts, run with SEAL_LEDGER set, so that Seal again writes its ledger
+# and every alphabet stays as it was; the longest parts first. compare_seal_ledger.py holds each to the
+# record it was run for before the ledger.
+if ($SealLedger) {
+    $config = 'seal-ledger'
+    $restatesParts = $all
+    $all = [ordered]@{
+        'exhaustive-seal-4'          = $restatesParts['exhaustive-seal-4']
+        'starts-exhaustive-5-ids'    = $restatesParts['starts-exhaustive-5-ids']
+        'starts-exhaustive-5-hashes' = $restatesParts['starts-exhaustive-5-hashes']
+        'exhaustive-told-4'          = $restatesParts['exhaustive-told-4']
+        'seal-exhaustive-4'          = @("$model\seal_runs.py", 'exhaustive', '4', '4')
+        'seal-cells'                 = @("$probe\seal.py", 'cells')
+    }
+    foreach ($p in $restatesParts.Keys) { if (-not $all.Contains($p)) { $all[$p] = $restatesParts[$p] } }
+    $more = [ordered]@{
+        'seal-edits'      = @("$probe\seal.py", 'edits')
+        'seal-search-3'   = @("$model\seal_runs.py", 'search', '3', '20000', '4')
+        'seal-search-2'   = @("$model\seal_runs.py", 'search', '2', '20000', '4')
+        'seal-seal-two'   = @("$model\seal_runs.py", 'seal', 'two', '200000', '61', '4', '12', '4')
+        'seal-seal-three' = @("$model\seal_runs.py", 'seal', 'three', '100000', '62', '4', '12', '4')
+        'seal-seal-long'  = @("$model\seal_runs.py", 'seal', 'two', '100000', '63', '8', '16', '4')
+        'seal-damage'     = @("$model\seal_runs.py", 'damage', '20000', '4')
+        'seal-bridge'     = @("$model\seal_runs.py", 'bridge', 'two', '2000', '71', '4')
+        'seal-hand'       = @("$model\seal_runs.py", 'hand')
+        'starts-cells'    = @("$probe\restart.py", 'cells')
+        'starts-random'   = @("$probe\restart.py", 'random', '300', '81')
+        'starts-dialog'   = @("$probe\restart.py", 'dialog')
+        'starts-model-hand' = @("$model\restart_runs.py", 'hand')
+    }
+    foreach ($p in $more.Keys) { $all[$p] = $more[$p] }
+}
 # ADDED (compaction): the ledger of replaced entries, the longest parts first; each model part draws on four
 # processes of its own. The parts named earlier- are parts of earlier configurations run again with the
 # ledger's switches off, which compare_compaction.py holds to their records.
@@ -585,7 +632,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -616,6 +663,7 @@ foreach ($p in $Parts) {
     }
 }
 
+if ($SealLedger) { $env:SEAL_LEDGER = '1' }     # ADDED (seal's ledger): every part, and every worker it starts
 $running = @{}
 $times = New-Object System.Collections.Generic.List[string]
 $queue = New-Object System.Collections.Queue
@@ -688,6 +736,11 @@ if ($Compaction -and $Parts.Count -eq $all.Count) {     # ADDED (compaction): th
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_compaction.py') vectors $vectors (Join-Path $family 'recorded-restates\vectors') |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
+if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_seal_ledger.py') against $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'against.txt')
 }
 if ($config) {     # ADDED (two readings)
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare.py') "--$config"

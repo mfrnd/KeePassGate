@@ -55,6 +55,7 @@ def setup():
     # ADDED (seal restates): the form these parts were run in, the control, unless the environment
     # names another in SEAL_RESTATES (which reaches every worker a part starts)
     M.SEAL_RESTATES = os.environ.get('SEAL_RESTATES', 'all')
+    M.seal_ledger()     # ADDED (seal's ledger): the seal writing its ledger where SEAL_LEDGER is set
 
 
 def fmt(op):
@@ -514,6 +515,10 @@ def bridge_chunk(args):
     RD.STARTS = RD.ROOM = RD.SEAL = True
     if 'kept' not in S.KINDS:
         S.KINDS = S.KINDS + S.STARTED
+    if M.LEDGER:    # ADDED (seal's ledger): read.py reading the ledger where the model writes it
+        RD.LEDGER = True
+        if S.LEDGER_KIND not in S.KINDS:
+            S.KINDS = S.KINDS + (S.LEDGER_KIND,)
     rng = random.Random(seed)
     acts, merges = start_alphabet(2, config)
     compared, differs, states = 0, [], {}

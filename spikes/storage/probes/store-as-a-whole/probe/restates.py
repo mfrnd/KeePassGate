@@ -69,7 +69,7 @@ def histories():
 def setup(form):
     B.seal()
     M.SEAL_RESTATES = form
-    B.PREFIX = 'rs-'
+    B.PREFIX = B.ledger_dir() + 'rs-'   # ADDED (seal's ledger): ledger_dir
 
 
 def part_cells(host, form, hist):

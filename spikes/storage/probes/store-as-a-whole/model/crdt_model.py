@@ -14,6 +14,7 @@ its output to the design's record. The recommended store is the preset STORE bel
 import copy
 import datetime     # ADDED (renewal answers)
 import itertools
+import os           # ADDED (seal's ledger)
 import random
 import sys
 import time
@@ -497,6 +498,21 @@ LEDGER = False
 FENCE = False
 FENCE_CUT = 64
 COMPACT_COMPOSE = 'write'
+# ADDED (seal's ledger): Seal again writing its ledger in a configuration measured before the ledger.
+# LEDGER_ALPHABET False keeps every alphabet as it stood before the ledger (no Compact store, no ledger
+# among what a person deletes and edits, no deletion records cleared beyond what the configuration
+# clears), so that a part plays the histories it played before, with LEDGER on in every act and every
+# reading. `seal_ledger` sets both from the environment: SEAL_LEDGER set, LEDGER on and LEDGER_ALPHABET
+# off; unset, nothing changes.
+LEDGER_ALPHABET = True
+
+
+def seal_ledger():
+    """ADDED (seal's ledger): LEDGER on and the alphabets as before, where SEAL_LEDGER is set."""
+    global LEDGER, LEDGER_ALPHABET
+    if os.environ.get('SEAL_LEDGER'):
+        LEDGER, LEDGER_ALPHABET = True, False
+    return LEDGER
 
 
 def head_height(u):
@@ -3026,7 +3042,7 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
             acts += [('quit', r)]
         if STARTS:      # ADDED (started again): the store started again, and a plugin of a later format
             acts += [('restart', r), ('newer', r)]
-        if LEDGER or FENCE:     # ADDED (compaction): Compact store
+        if (LEDGER and LEDGER_ALPHABET) or FENCE:     # ADDED (compaction): Compact store; (seal's ledger): LEDGER_ALPHABET
             acts += [('compact', r)]
     progs =['kp_sync', 'k2a'] if 'synconly' in cfg else ['kp_sync', 'kp_other', 'xc', 'k2a', 'dx']
     merges = [('merge', p, d, s) for p in progs for d in R for s in R if d != s]
@@ -3037,9 +3053,9 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
         sels += [('ver', 'renew:c0', 'old'), ('ver', 'renew:c1', 'new')]
     if STARTS:      # ADDED (started again): a keep record, and the first authority by its name
         sels += [('kept',), ('auth', 'a0')]
-    if LEDGER:      # ADDED (compaction): a ledger
+    if LEDGER and LEDGER_ALPHABET:      # ADDED (compaction): a ledger; (seal's ledger): LEDGER_ALPHABET
         sels += [('led',)]
-    if (LEDGER or FENCE) and 'clear' not in cfg:     # ADDED (compaction): every deletion record cleared
+    if ((LEDGER and LEDGER_ALPHABET) or FENCE) and 'clear' not in cfg:     # ADDED (compaction): every deletion record cleared; (seal's ledger): LEDGER_ALPHABET
         faults += [('clear', r) for r in R]
     if ANSWERS and 'foreign' in cfg:     # ADDED (renewal answers): a text out of form, by a key holder
         faults += [('unreadable', r, c) for r in R for c in ('c0', 'c1')]

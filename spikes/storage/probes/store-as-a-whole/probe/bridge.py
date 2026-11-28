@@ -175,6 +175,19 @@ def seal():
     # names another in SEAL_RESTATES (which reaches every worker a part starts)
     M.SEAL_RESTATES = os.environ.get('SEAL_RESTATES', 'all')
     PREFIX = 'se-' + restates_dir()
+    # ADDED (seal's ledger): where SEAL_LEDGER is set, the seal writes its ledger, read.py reads it, and
+    # the databases go into directories of their own
+    if M.seal_ledger():
+        RD.LEDGER = True
+        if S.LEDGER_KIND not in S.KINDS:
+            S.KINDS = S.KINDS + (S.LEDGER_KIND,)
+    PREFIX = ledger_dir() + PREFIX
+
+
+def ledger_dir():
+    """ADDED (seal's ledger): `sl-` where SEAL_LEDGER is set, else nothing, before a configuration's
+    directories under work."""
+    return 'sl-' if os.environ.get('SEAL_LEDGER') else ''
 
 
 def restates_dir():
@@ -192,7 +205,7 @@ def starts():
     M.STARTS = RD.STARTS = RD.ROOM = True
     if 'kept' not in S.KINDS:
         S.KINDS = S.KINDS + S.STARTED
-    PREFIX = 'sa-' + restates_dir()
+    PREFIX = ledger_dir() + 'sa-' + restates_dir()     # ADDED (seal's ledger): ledger_dir
 
 
 def compaction():
