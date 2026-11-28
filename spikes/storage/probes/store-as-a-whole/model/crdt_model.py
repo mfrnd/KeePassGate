@@ -468,6 +468,41 @@ STARTS = False
 # the start as first measured.
 START_STOPS = True
 
+# ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, played before anything of
+# it is built in the product. LEDGER False: every act and every reading as before. With it on:
+#   - a ledger is an element of kind `led` under a key, its object `store`, its `after` the identifiers it
+#     names; it is in force where it is a record, no deletion record names it and no other ledger present
+#     names it; the names of every ledger in force are `replaced`, a union;
+#   - a summary entry present that a ledger in force names is out of force, as one beside its deletion
+#     record is; its items are still united for what takes access away, as every summary entry present's are;
+#   - a deletion record of a summary entry passes where a ledger in force names it, as where a summary entry
+#     in force names it in `after`; a deletion record of a ledger that no ledger in force names stops the
+#     store ("the ledger of replaced entries was deleted");
+#   - a write names in a summary entry's `after` only what no ledger in force names, writes no deletion record
+#     for an identifier a ledger names, and deletes an entry present whose identifier a ledger names;
+#   - the act `compact` (gate) writes a ledger naming every summary entry present, everything those name,
+#     every summary entry a deletion record tells of, every name of the ledgers in force and every ledger
+#     present, so that the write deletes every summary entry and every ledger present and its own summary
+#     entry names nothing; refused on a store that is not whole and on one where it has nothing to do;
+#   - Seal again writes a ledger too, naming everything its summary entry named until now, the deletion
+#     records of ledgers that nothing answers among it, so that its summary entry's `after` is empty.
+# FENCE, the control: the design paper's cut. A deleted summary entry more than 64 heights below the highest
+# summary entry in force is taken for an ancestor, each summary entry's `after` names its 64 nearest
+# ancestors, and `compact` is a write with nothing new. Kept only to replay the measured warning against it.
+# The act `compactsee` (gate) fixes what the press showed; `compact+` (gate, act, ...) writes the compaction and
+# the acts after it in a single write, each composed over the store the one before leaves, with one summary
+# entry, as the settings dialog's OK writes what its buffer holds. COMPACT_COMPOSE 'write' composes the
+# compaction over the reading at the write (StoreAct.Again); 'shown', the control, over what the press showed.
+LEDGER = False
+FENCE = False
+FENCE_CUT = 64
+COMPACT_COMPOSE = 'write'
+
+
+def head_height(u):
+    """ADDED (compaction): a summary entry's height, read off its identifier, for any number of digits."""
+    return int(u[1:u.index('.')])
+
 
 def marked(keys, rels):
     """ADDED (started again): the keys that stand and the keys set aside, as the product's reading marks
@@ -733,7 +768,8 @@ GATE_ACTS = ('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'ado
              'settle', 'plain',                  # ADDED (lost settled)
              'see', 'clock',                     # ADDED (renewal answers): with ANSWERS only
              'sealsee', 'reseal+',               # ADDED (seal again): with SEAL only
-             'restart', 'newer')                 # ADDED (started again): with STARTS only
+             'restart', 'newer',                 # ADDED (started again): with STARTS only
+             'compact', 'compactsee', 'compact+')     # ADDED (compaction): with LEDGER or FENCE only
 
 
 class World:
@@ -846,6 +882,16 @@ class World:
         named = set(rep.dels) if fl.recrule else set()
         heads = [e for e in ents.values() if e.kind == 'head']
         heads_live = [h for h in heads if h.id not in named]
+        # ADDED (compaction): the ledgers in force and what they name; a summary entry they name is out of force
+        replaced, ledgers = frozenset(), []
+        if LEDGER:
+            leds = [e for e in ents.values() if e.kind == 'led']
+            byothers = set()
+            for e in leds:
+                byothers |= e.after - {e.id}
+            ledgers = [e for e in leds if e.id not in named and e.id not in byothers]
+            replaced = frozenset().union(*[e.after for e in ledgers]) if ledgers else frozenset()
+            heads_live = [h for h in heads_live if h.id not in replaced]
         refusals, prem = set(), set()
         for e in ents.values():
             if e.kind == 'ref':
@@ -963,9 +1009,17 @@ class World:
             known = set(h.id for h in heads_live)
             for h in heads_live:
                 known |= h.after
+            known |= replaced       # ADDED (compaction): a summary entry a ledger in force names
+            if FENCE:       # ADDED (compaction): the control, a deleted summary entry far below taken for an ancestor
+                top = max(h.height for h in heads_live)
+                known |= set(u for u in rep.dels if u[0] == 'H' and head_height(u) < top - FENCE_CUT)
             # ADDED (store-as-a-whole): a head's record is read by its keyed tag, so only under a
             # key held; under the design's alphabet every head is under the one key held
             if any(u[0] == 'H' and u not in known and EL[u].key in held for u in rep.dels):
+                status = 'incomplete'
+            # ADDED (compaction): a ledger told of by a deletion record that no ledger in force names
+            if LEDGER and any(u in EL and EL[u].kind == 'led' and EL[u].key in held and u not in replaced
+                              for u in rep.dels):
                 status = 'incomplete'
         if status == 'ok' and fl.cover:
             # an entry of the store that does not verify: damage is never passed over
@@ -1160,6 +1214,12 @@ class World:
             out.update(keys)
         if sk is not None:      # ADDED (seal restates)
             out.update(seal_known=sk, refids=frozenset(refids), refsubs=frozenset(refsubs))
+        if LEDGER:      # ADDED (compaction): the ledgers in force, their names, and a ledger lost
+            out.update(replaced=replaced, ledgers=tuple(sorted(e.id for e in ledgers)),
+                       ledger_lost=any(u in EL and EL[u].kind == 'led' and EL[u].key in held and u not in replaced
+                                       for u in rep.dels)
+                       or any(not ok and EL[eid].kind == 'led' and EL[eid].key in held
+                              for u, (eid, mt, ok) in rep.entries.items() if u == eid))
         return out
 
     def seal_carried(self, rep, v):
@@ -1320,6 +1380,10 @@ class World:
         for h in old_heads:
             anc.add(h.id)
             anc |= h.after
+        if LEDGER:      # ADDED (compaction): what a ledger in force names is neither named nor recorded
+            # again, and an entry present that a ledger names goes, with the record KeePass leaves
+            anc -= v['replaced']
+            dead |= set(u for u in v['replaced'] if u in rep.entries and rep.entries[u][0] == u)
         dead |= anc
         for u, (eid, mt, ok) in list(rep.entries.items()):
             if u == eid and not ok:      # damage goes with the write that seals over it
@@ -1328,7 +1392,8 @@ class World:
                 del rep.entries[u]
                 rep.dels[u] = t
                 # ADDED (seal again): a damaged summary entry deleted here is named by the new one
-                if SEAL and SEAL_NAME_DAMAGED and self.EL[u].kind == 'head' and own(self.EL[u].key):
+                if SEAL and SEAL_NAME_DAMAGED and self.EL[u].kind == 'head' and own(self.EL[u].key) \
+                        and not (LEDGER and u in v['replaced']):    # ADDED (compaction): what a ledger names is not named again
                     anc.add(u)
         for d in dead:
             if d in rep.entries and rep.entries[d][0] == d:
@@ -1337,8 +1402,11 @@ class World:
         if self.flags.witness:      # ADDED (store-as-a-whole): the witness can be left out
             for (rk, subj) in v['refusals']:
                 rep.dels['T|%s|%s' % (rk, subj)] = t
-        hs = [h.height for h in old_heads] + [int(u[1:4]) for u in rep.dels if u[0] == 'H'
+        hs = [h.height for h in old_heads] + [head_height(u) for u in rep.dels if u[0] == 'H'     # ADDED (compaction): head_height
                                               and (not STARTS or self.EL[u].key in v['held'])]     # ADDED (started again)
+        if FENCE:       # ADDED (compaction): the control, `after` cut to the 64 nearest ancestors
+            top = 1 + max(hs + [0])
+            anc = set(u for u in anc if u[0] != 'H' or head_height(u) > top - 1 - FENCE_CUT)
         regs = set()
         for obj, V in v['vers'].items():
             dd = set()
@@ -1415,6 +1483,16 @@ class World:
             return True
         if kind == 'reseal+':   # ADDED (seal again): ('reseal+', gate, act), the seal and an act in one write
             return self.seal_with(i, op[2])
+        if kind == 'compact':   # ADDED (compaction): ('compact', gate), Compact store at OK
+            return self.compact_write(i, rep, v)
+        if kind == 'compactsee':    # ADDED (compaction): ('compactsee', gate), the press, which shows the store
+            if not LEDGER or v['status'] != 'ok':
+                return False
+            self.compactshown = dict(getattr(self, 'compactshown', {}))
+            self.compactshown[i] = (rep.clone(), v)
+            return True
+        if kind == 'compact+':      # ADDED (compaction): ('compact+', gate, act, ...), one write at OK
+            return self.compact_with(i, op[2:])
         if kind == 'reseal':
             if v['status'] != 'incomplete' or not v['ents']:
                 return False
@@ -1443,6 +1521,98 @@ class World:
                 self.flush(i)       # ADDED (store-as-a-whole): a write of the plugin's own is saved
             return True
         return self.act_rest(i, op, rep, v, kind)
+
+    def ledger_names(self, rep, v, seal=False):
+        """ADDED (compaction): what a ledger written over the reading `v` names: every summary entry a
+        deletion record under the key held tells of, every summary entry present and everything those
+        name, every name of the ledgers in force and every ledger present; for the seal, every ledger a
+        deletion record tells of and every damaged summary entry and ledger as well."""
+        EL, held = self.EL, v['held']
+        names = set(u for u in rep.dels if u[0] == 'H' and u in EL and EL[u].key in held)
+        for h in v['heads']:
+            names.add(h.id)
+            names |= h.after
+        names |= v['replaced']
+        names |= set(u for u, e in v['ents'].items() if e.kind == 'led')
+        if seal:
+            names |= set(u for u in rep.dels if u in EL and EL[u].kind == 'led' and EL[u].key in held)
+            names |= set(u for u, (eid, mt, ok) in rep.entries.items()
+                         if u == eid and not ok and EL[eid].kind in ('head', 'led') and EL[eid].key in held)
+        return frozenset(names)
+
+    def compact_gives(self, rep, v):
+        """ADDED (compaction): whether a compaction gives room back: the next write's `after` would name
+        more than the summary entries in force, or more than one ledger is present to fold."""
+        EL, held = self.EL, v['held']
+        anc = set(u for u in rep.dels if u[0] == 'H' and u in EL and EL[u].key in held)
+        for h in v['heads']:
+            anc.add(h.id)
+            anc |= h.after
+        anc -= v['replaced']
+        anc -= set(h.id for h in v['heads_live'])
+        return bool(anc) or len([e for e in v['ents'].values() if e.kind == 'led']) > 1
+
+    def compact_write(self, i, rep, v):
+        """ADDED (compaction): Compact store, written at OK: a ledger naming everything the next summary
+        entry would name and every ledger present, then a write of the plugin's own, which deletes every
+        summary entry and ledger present and names nothing in its summary entry's `after`. Under FENCE, the
+        control, a write with nothing new. Refused on a store that is not whole and where nothing is to do."""
+        if not (LEDGER or FENCE) or v['status'] != 'ok':
+            return False
+        if LEDGER and not self.compact_gives(rep, v):
+            return False
+        if self.flags.pending and rep.disk is None:     # written into the open database, kept by the next save
+            rep.disk = rep.clone()
+            self.Kdisk[i] = set(self.K[i])
+        t = self.now()
+        if LEDGER:
+            srep, sv = rep, v
+            if COMPACT_COMPOSE == 'shown' and i in getattr(self, 'compactshown', {}):
+                srep, sv = self.compactshown[i]      # the control: over what the press showed
+            e = self.mk('led', 'store', after=self.ledger_names(srep, sv))
+            rep.entries[e.id] = [e.id, t, True]
+            self.K[i].add(e.id)
+        self.K[i].add(self.write_head(rep, set()))
+        self.Kever[i] |= self.K[i]
+        if not self.flags.pending:
+            self.flush(i)
+        return True
+
+    def compact_with(self, i, ops):
+        """ADDED (compaction): the compaction and the acts `ops` at gate i in a single write, as seal_with
+        writes the seal and an act: each played alone over what the one before leaves, then the file put
+        back and every element those writes made, every summary entry left out, written in one write of
+        its own. An act that does not apply is left out."""
+        if not LEDGER:
+            return False
+        rep = self.reps[i]
+        snap = rep.clone()
+        K0, Kever0 = set(self.K[i]), set(self.Kever[i])
+        Kdisk0 = set(self.Kdisk[i]) if self.Kdisk[i] is not None else None
+        if not self.act(i, ('compact', i)):
+            return False
+        for op in ops:
+            if op[1] == i:
+                self.act(i, op)
+        new = set(u for u in rep.entries if u not in snap.entries and self.EL[u].kind != 'head')
+        rep.entries = {u: list(x) for u, x in snap.entries.items()}
+        rep.dels = dict(snap.dels)
+        rep.disk = snap.disk.clone() if snap.disk is not None else None
+        self.K[i], self.Kever[i] = set(K0), set(Kever0)
+        self.Kdisk[i] = set(Kdisk0) if Kdisk0 is not None else None
+        if self.flags.pending and rep.disk is None:
+            rep.disk = snap.clone()
+            rep.disk.disk = None
+            self.Kdisk[i] = set(K0)
+        t = self.now()
+        for u in sorted(new):
+            rep.entries[u] = [u, t, True]
+            self.K[i].add(u)
+        self.K[i].add(self.write_head(rep, new))
+        self.Kever[i] |= self.K[i]
+        if not self.flags.pending:
+            self.flush(i)
+        return True
 
     def seal_write(self, i, v):
         """The press's write over the reading `v` of copy i, as it stood in `act` (ADDED (seal again):
@@ -1484,6 +1654,10 @@ class World:
                     e = self.mk('kept', self.EL[x].obj, after={x})
                     rep.entries[e.id] = [e.id, t, True]
                     self.K[i].add(e.id)
+            if LEDGER:      # ADDED (compaction): the seal writes a ledger too, its summary entry naming nothing
+                e = self.mk('led', 'store', after=self.ledger_names(rep, self.fold(rep), seal=True))
+                rep.entries[e.id] = [e.id, t, True]
+                self.K[i].add(e.id)
             self.K[i].add(self.write_head(rep, set()))
             self.Kever[i] |= self.K[i]
 
@@ -2246,6 +2420,14 @@ class World:
             if op[2][0] == 'ver':   # ADDED (lost settled): a version deleted by hand is a loss
                 self.loses = getattr(self, 'loses', frozenset()) | {u}
             return True
+        if k == 'dupel':    # ADDED (compaction): Duplicate Entry, the same strings under another identifier
+            rep = reps[op[1]]
+            u = self.pick(rep, op[2])
+            if not u:
+                return False
+            self.n += 1
+            rep.entries['X%d' % self.n] = [u, self.now(), rep.entries[u][2]]
+            return True
         if k == 'clear':    # Database Maintenance: remove deleted objects information
             if not reps[op[1]].dels:
                 return False
@@ -2538,6 +2720,29 @@ def seal_with_differs(W, X, i):
     return None
 
 
+def unanswered(W, rep, A):
+    """ADDED (compaction): the first deletion record of a summary entry or of a ledger under the key held
+    that nothing in force answers, read apart from `fold`: no summary entry in force is it or names it in
+    `after`, and no ledger in force names it; None where every one is answered."""
+    EL, held = W.EL, A['held']
+    present = [EL[eid] for u, (eid, mt, ok) in rep.entries.items() if ok and u == eid and EL[eid].key in held]
+    leds = [e for e in present if e.kind == 'led'] if LEDGER else []
+    inforce = [e for e in leds if e.id not in rep.dels and not any(e.id in o.after for o in leds if o is not e)]
+    names = set()
+    for e in inforce:
+        names |= e.after
+    heads = [e for e in present if e.kind == 'head' and e.id not in rep.dels and e.id not in names]
+    ok = set(names)
+    for h in heads:
+        ok.add(h.id)
+        ok |= h.after
+    for u in sorted(rep.dels):
+        e = EL.get(u)
+        if e is not None and e.key in held and e.kind in ('head', 'led') and u not in ok:
+            return '%s %s' % ('the ledger' if e.kind == 'led' else 'the summary entry', u)
+    return None
+
+
 def summary(v):
     return (v['status'], v['served'], tuple(sorted((c, tuple(sorted(p))) for c, p in v['adm'].items())),
             tuple(sorted((n, ''.join(sorted(w))) for n, w in v['words'].items())),
@@ -2593,6 +2798,9 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
         renewal = None
         if ANSWERS and op[0] == 'renewcert' and op[1] < len(W.reps):
             renewal = (W.ideal(op[1]), CLOCK[W.clock[op[1]]])
+        compacting = None       # ADDED (compaction): the copy's reading before its own compaction
+        if (LEDGER or FENCE) and op[0] == 'compact' and op[1] < len(W.reps):
+            compacting = W.fold(W.reps[op[1]])
         stats0 = dict(W.stats)      # ADDED (store-as-a-whole)
         # ADDED (seal again): the copy before a seal, its damaged versions, and the seal and the act
         # written apart, for the single write of `reseal+`
@@ -2639,6 +2847,20 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                         fails.append(('info:seal-with-keeps-other-records', k, 'file %d: %s' % (i, w[5:])))
                 elif w:
                     fails.append(('seal-with-reads-otherwise', k, 'file %d: %s' % (i, w)))
+        if sealing is not None and LEDGER and sealing[0].get('ledger_lost') and 'info:ledger-lost-sealed' not in seen:
+            seen.add('info:ledger-lost-sealed')     # ADDED (compaction): a seal over a lost ledger, counted
+            fails.append(('info:ledger-lost-sealed', k, 'file %d' % op[1]))
+        if compacting is not None:      # ADDED (compaction): what a compaction has to leave
+            i = op[1]
+            A = W.fold(W.reps[i])
+            if A['status'] != 'ok':
+                fails.append(('compact-left-stopped', k, 'file %d: store %s after the compaction' % (i, A['status'])))
+            elif LEDGER and any(h.after for h in A['heads_live']):
+                fails.append(('compact-left-stopped', k, 'file %d: a summary entry in force names %d after the compaction'
+                              % (i, max(len(h.after) for h in A['heads_live']))))
+            if summary(A) != summary(compacting) or A['regval'] != compacting['regval'] or A['lost'] != compacting['lost']:
+                fails.append(('compact-changed-an-answer', k, 'file %d: %r before, %r after' % (
+                    i, summary(compacting), summary(A))))
         if renewal is not None and answer_refuses(renewal[0]['renew'].get(op[2], ASK), renewal[1]):
             fails.append(('safety', k, 'file %d: renewal of %s issued where its ideal is %s' % (
                 op[1], op[2], answer_label(renewal[0]['renew'].get(op[2], ASK)))))
@@ -2651,6 +2873,10 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
         sealed = sealed or op[0] in ('reseal', 'reseal+')    # ADDED (seal again): reseal+
         for i in range(nrep):
             A = W.fold(W.reps[i])
+            if (LEDGER or FENCE) and A['status'] == 'ok':     # ADDED (compaction): the first guarantee
+                u = unanswered(W, W.reps[i], A)
+                if u:
+                    fails.append(('ledger-unanswered-and-served', k, 'file %d: %s' % (i, u)))
             w = narrower(A, W.ideal(i), W.reps[i].nodes)
             if w:
                 fails.append(('sealed-after-a-loss' if sealed else 'safety', k, 'file %d: %s' % (i, w)))
@@ -2757,6 +2983,8 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
             acts += [('quit', r)]
         if STARTS:      # ADDED (started again): the store started again, and a plugin of a later format
             acts += [('restart', r), ('newer', r)]
+        if LEDGER or FENCE:     # ADDED (compaction): Compact store
+            acts += [('compact', r)]
     progs =['kp_sync', 'k2a'] if 'synconly' in cfg else ['kp_sync', 'kp_other', 'xc', 'k2a', 'dx']
     merges = [('merge', p, d, s) for p in progs for d in R for s in R if d != s]
     sels = [('head', 'new'), ('head', 'old'), ('ref', 'revoked'), ('ref', 'retired'),
@@ -2766,6 +2994,10 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
         sels += [('ver', 'renew:c0', 'old'), ('ver', 'renew:c1', 'new')]
     if STARTS:      # ADDED (started again): a keep record, and the first authority by its name
         sels += [('kept',), ('auth', 'a0')]
+    if LEDGER:      # ADDED (compaction): a ledger
+        sels += [('led',)]
+    if (LEDGER or FENCE) and 'clear' not in cfg:     # ADDED (compaction): every deletion record cleared
+        faults += [('clear', r) for r in R]
     if ANSWERS and 'foreign' in cfg:     # ADDED (renewal answers): a text out of form, by a key holder
         faults += [('unreadable', r, c) for r in R for c in ('c0', 'c1')]
     if 'rec' in cfg:
