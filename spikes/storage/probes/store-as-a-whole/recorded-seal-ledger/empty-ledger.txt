@@ -1,0 +1,10 @@
+== the bridges of Seal again and of a store started again, 2000 histories each, with Seal again writing its ledger: the files as the Encoder writes them, then with every ledger that names nothing left out of the file read.py reads
+   the files as written:
+      Seal again, two copies, seed 71: steps compared 9700, steps that differ 18
+         first: del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0
+      a store started again, hand, seed 72: steps compared 11021, steps that differ 4
+         first: del 1 (head new) 0 ; reseal 1 ; merge xc 1 0 ; merge kp_sync 0 1 ; renewcert 1 c0 ; merge kp_other 0 1 ; merge kp_sync 1 0 ; del 1 (kept) 1 ; del 1 (kept) 0 ; edit 1 (auth a0) ; merge kp_other 0 1 ; create 0, at renewcert 1 c0
+   every ledger naming nothing left out, in 26 readings:
+      Seal again, two copies, seed 71: steps compared 9700, steps that differ 0
+      a store started again, hand, seed 72: steps compared 11021, steps that differ 0
+== 20 s

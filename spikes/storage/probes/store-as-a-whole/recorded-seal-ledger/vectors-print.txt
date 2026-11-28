@@ -1,0 +1,20 @@
+﻿   vectors.py --seal-ledger: A7 played with SEAL on: the same as printed
+   vectors.py --seal-ledger: A7 played with SEAL and the ledger on: every step played and answered as printed
+   vectors.py --seal-ledger: A7 played with SEAL on: the same as printed
+   vectors.py --seal-ledger: A7 played with SEAL and the ledger on: every step played and answered as printed
+   vectors.py --seal-ledger: A7 played with SEAL on: the same as printed
+   vectors.py --seal-ledger: A7 played with SEAL and the ledger on: every step played and answered as printed
+StoreRecordVectors.json with --seal-ledger: the same bytes as recorded-compaction\vectors but the line ends
+   vectors.py --seal-ledger: A7 played with SEAL on: the same as printed
+   vectors.py --seal-ledger: A7 played with SEAL and the ledger on: every step played and answered as printed
+StoreMeaningVectors.json with --seal-ledger: the same bytes as recorded-compaction\vectors but the line ends
+   vectors.py --compaction: A7 played with SEAL on: the same as printed
+StoreWriteActsVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteAnswersVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteCompactionVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteFormVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteLostVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteRestatesVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteRulesVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteSealVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends
+StoreWriteStartsVectors.json with --compaction --writes --split: the same bytes as recorded-families\vectors but the line ends

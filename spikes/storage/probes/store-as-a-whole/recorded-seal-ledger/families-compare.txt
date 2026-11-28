@@ -1,0 +1,12 @@
+﻿files: StoreWriteActsVectors.json, StoreWriteAnswersVectors.json, StoreWriteCompactionVectors.json, StoreWriteFormVectors.json, StoreWriteLostVectors.json, StoreWriteRestatesVectors.json, StoreWriteRulesVectors.json, StoreWriteSealVectors.json, StoreWriteStartsVectors.json
+StoreWriteActsVectors.json: 4 sequences, each the same bytes as in the single file
+StoreWriteAnswersVectors.json: 14 sequences, each the same bytes as in the single file
+StoreWriteCompactionVectors.json: 19 sequences, each the same bytes as in the single file
+StoreWriteFormVectors.json: 12 sequences, each the same bytes as in the single file
+StoreWriteLostVectors.json: 14 sequences, each the same bytes as in the single file
+StoreWriteRestatesVectors.json: 45 sequences, each the same bytes as in the single file
+StoreWriteRulesVectors.json: 19 sequences, each the same bytes as in the single file
+StoreWriteSealVectors.json: 22 sequences, each the same bytes as in the single file
+StoreWriteStartsVectors.json: 16 sequences, each the same bytes as in the single file
+about: the shared text and the families' parts, joined in their order, are the single file's
+165 sequences in 9 files; nothing differs
