@@ -92,6 +92,9 @@ namespace KeePassGate.Audit
         /// <summary>The decision of the line of the operator's store started again, `STORE.md` §632.</summary>
         public const string Started = "started";
 
+        /// <summary>The decision of the line of the operator's compaction of the store, `STORE.md` §643.</summary>
+        public const string Compacted = "compacted";
+
         public AuditEntry(
             DateTimeOffset at,
             string databaseId,
@@ -354,6 +357,12 @@ namespace KeePassGate.Audit
         public int? Clients { get; private set; }
 
         /// <summary>
+        /// How many identifiers the ledger of the operator's compaction names, or null on every
+        /// other line, which then leaves the member out.
+        /// </summary>
+        public int? Named { get; private set; }
+
+        /// <summary>
         /// A line about the store as a whole rather than a request or an admission: the operator's
         /// seal of a stopped store, `STORE.md` §625, about no certificate, client, operation or node.
         /// </summary>
@@ -385,6 +394,18 @@ namespace KeePassGate.Audit
                 StoreKey = key,
                 SetAside = setAside,
                 Clients = clients,
+            };
+        }
+
+        /// <summary>
+        /// The line of the operator's compaction of the store, `STORE.md` §643: how many identifiers
+        /// its ledger of replaced entries names.
+        /// </summary>
+        internal static AuditEntry Compaction(DateTimeOffset at, string databaseId, string reason, int named)
+        {
+            return new AuditEntry(at, databaseId, null, null, null, null, null, Compacted, reason, null, null, null)
+            {
+                Named = named,
             };
         }
 
@@ -468,6 +489,12 @@ namespace KeePassGate.Audit
                 {
                     json.WritePropertyName("clients");
                     json.WriteValue(Clients.Value);
+                }
+
+                if (Named.HasValue)
+                {
+                    json.WritePropertyName("named");
+                    json.WriteValue(Named.Value);
                 }
 
                 json.WriteEndObject();

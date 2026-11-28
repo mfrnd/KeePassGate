@@ -308,6 +308,21 @@ namespace KeePassGate.Ui
         /// <param name="letGo">Where the acts taken out are put, for the caller to let go once the press is held.</param>
         private static StoreAct Fold(List<StoreAct> buffer, StoreAct act, ICollection<StoreAct> letGo)
         {
+            // A compaction is written first, `STORE.md` §643, after a seal or a start only, which
+            // leave it out: the acts pressed before it are composed again over the store it
+            // leaves, as they are at OK. A second press takes the place of the first.
+            if (act.Compacts)
+            {
+                foreach (var earlier in buffer.Where(held => held.Compacts).ToList())
+                {
+                    buffer.Remove(earlier);
+                    letGo.Add(earlier);
+                }
+
+                buffer.Insert(buffer.TakeWhile(held => held.Seals || held.Starts).Count(), act);
+                return act;
+            }
+
             // The operator's last press about a name, and no earlier press about it.
             var profile = ProfileActs.About(act);
             if (profile != null)

@@ -313,6 +313,70 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_compaction_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
+        {
+            // `STORE.md` §643 and `docs/audit.md`: the line names the database the store serves
+            // and how many identifiers the ledger of replaced entries names, and the log names the
+            // act with its count.
+            var audit = new RecordingAudit();
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+            StoreSeeds.Name(_database.Store, "pf");
+            StoreSeeds.Name(_database.Store, "pg");
+            string databaseId;
+            int named;
+            int replaced;
+            using (var reading = _database.Store.Read())
+            {
+                databaseId = StoreAuthorities.Served(reading);
+                named = CompactActs.Names(reading.InForce).Count;
+                Assume.That(named, Is.GreaterThan(1));
+                Assume.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
+                replaced = reading.InForce.After.Count - 1;
+            }
+
+            var factory = new AuthorityPanelFactory(
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+
+            foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
+            {
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    panel.AskToCompact = (before, after, moved) => true;
+                    panel.CompactStore();
+                    form.DialogResult = answer;
+                    form.RaiseClosed();
+                }
+
+                if (answer == DialogResult.Cancel)
+                {
+                    Assert.That(audit.Entries, Is.Empty, "a Cancel took it away again");
+                    Assert.That(_database.Store.Read().InForce.Ledger.Present, Is.Empty);
+                }
+            }
+
+            var line = audit.Entries.Single();
+            using (var reading = _database.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1));
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named));
+            }
+
+            Assert.That(line.Decision, Is.EqualTo(AuditEntry.Compacted));
+            Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.CompactedReason));
+            Assert.That(line.DatabaseId, Is.EqualTo(databaseId));
+            Assert.That(line.Named, Is.EqualTo(named));
+            Assert.That(line.AdmissionKey, Is.Null);
+            Assert.That(line.ClientKey, Is.Null);
+            Assert.That(line.Line(), Does.Contain("\"decision\":\"compacted\"").And.Contain("\"reason\":\"store compacted\"").And.Contain("\"named\":" + named));
+            Assert.That(
+                _log.Entries.Select(entry => entry.Message),
+                Has.Some.EqualTo(CompactActs.Name + ": the names of " + replaced + " summary entries replaced moved into the ledger of replaced entries, which names "
+                                 + named + " identifiers; ledgers folded none"));
+        }
+
+        [Test]
         public void The_factory_the_plugin_builds_cannot_be_given_no_audit()
         {
             // A factory given none wrote nothing down and said nothing, so whether the operator's

@@ -46,7 +46,7 @@ namespace KeePassGate.Tests.Gallery
         public const string Category = "Gallery";
 
         /// <summary>
-        /// The database settings tab as KeePass gives it, which is what the three pages have to fit.
+        /// The database settings tab as KeePass gives it, which is what the pages have to fit.
         /// </summary>
         /// <remarks>
         /// Measured against the real dialog by `GateTabFitsTests`, which is where the number is

@@ -41,6 +41,20 @@ namespace KeePassGate.Ui
         /// replaces or deletes an authority: what the clients page names as waiting then.
         /// </summary>
         bool SealWaiting { get; }
+
+        /// <summary>
+        /// The store a press of Compact store would be composed over at OK, read for the caller to
+        /// let go, or null where a press would write nothing at OK, `STORE.md` §643.
+        /// </summary>
+        /// <remarks>
+        /// **The database's own store, and not the store as the acts held leave it**: a
+        /// compaction is written before every act held, `PendingRecords`, and composed again at OK
+        /// over the store as it stands then. Read with the acts beside it, the summary entry their
+        /// write would add names the live summary entry as replaced, which the write at OK never
+        /// makes. **None where a compaction, a seal or a start waits**: a second compaction takes
+        /// the place of the first, and the seal's write and the start's leave a compaction out.
+        /// </remarks>
+        StoreReading ReadCompactionGround();
     }
 
     /// <summary>
@@ -166,6 +180,15 @@ namespace KeePassGate.Ui
             get { return _records.Acts.Any(act => act.Starts); }
         }
 
+        /// <summary>
+        /// The database's own store, or null where a compaction, a seal or a start waits, as
+        /// <see cref="IPendingChanges.ReadCompactionGround"/> has it.
+        /// </summary>
+        public StoreReading ReadCompactionGround()
+        {
+            return _records.Acts.Any(act => act.Compacts || act.Seals || act.Starts) ? null : _database.Store.Read();
+        }
+
         /// <summary>Whether an act of this name is waiting on the plugin's store.</summary>
         public bool ActWaiting(string name)
         {
@@ -190,6 +213,12 @@ namespace KeePassGate.Ui
         /// audit's line, or null where it wrote no start, `STORE.md` §632.
         /// </summary>
         public StoreStarted Started { get; private set; }
+
+        /// <summary>
+        /// What the compaction the last <see cref="Apply"/> wrote named, for the audit's line, or
+        /// null where it wrote no compaction, `STORE.md` §643.
+        /// </summary>
+        public StoreCompacted Compacted { get; private set; }
 
         /// <summary>
         /// The names of the Adds held that OK would leave out now, because a removal of the name
@@ -255,6 +284,7 @@ namespace KeePassGate.Ui
             Landed = Array.Empty<StoreAct>();
             Sealed = null;
             Started = null;
+            Compacted = null;
             if (!_database.IsOpen)
             {
                 // The database went away while the dialog was open, which is a locked or closed
@@ -307,6 +337,10 @@ namespace KeePassGate.Ui
                                 {
                                     CameToNothing(live);
                                 }
+                                else if (held[at].Compacts)
+                                {
+                                    CompactionCameToNothing(live);
+                                }
                                 else if (RenewalActs.About(held[at]) != null)
                                 {
                                     _log.Warn(Described(held[at]) + ": not written at OK, since every answer to the "
@@ -337,6 +371,7 @@ namespace KeePassGate.Ui
                                       + string.Join(", ", Landed.Select(Described)));
                             Seal(Landed.FirstOrDefault(act => act.Seals), written.Sealed);
                             Start(Landed.FirstOrDefault(act => act.Starts), written.Started);
+                            Compact(Landed.FirstOrDefault(act => act.Compacts), written.Compacted);
                             StillRefused(Landed);
                         }
                     }
@@ -424,9 +459,31 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>
+        /// Logs the compaction that landed, and keeps it for the audit's line: how many summary
+        /// entries replaced its ledger took the names of, the count the dialog showed where nothing
+        /// changed under it, how many names its ledger took in all, and each ledger it folded by
+        /// the first characters of its identifier, `STORE.md` §643. All are the write's own, so a
+        /// merge between the buffer's last reading and the write changes nothing of what the line
+        /// names.
+        /// </summary>
+        private void Compact(StoreAct compaction, StoreCompacted compacted)
+        {
+            if (compaction == null || compacted == null)
+            {
+                return;
+            }
+
+            Compacted = compacted;
+            _log.Info(CompactActs.Name + ": the names of " + compacted.Replaced.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                      + " summary entries replaced moved into the ledger of replaced entries, which names "
+                      + compacted.Named.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                      + " identifiers; ledgers folded " + Listed(compacted.Folded.Select(CertificateDigest.Shorten)));
+        }
+
+        /// <summary>
         /// Logs a seal held that came to nothing at OK, naming the state the store is in: a store
         /// that is whole has nothing to seal, and any other is named by its word and why, a store
-        /// with no room by its room, which no seal lifts, `STORE.md` §643.
+        /// with no item left by its room, which no seal lifts, `STORE.md` §643.
         /// </summary>
         private void CameToNothing(StoreReading live)
         {
@@ -440,6 +497,30 @@ namespace KeePassGate.Ui
             var why = losses != null && losses.Stops.Contains(StoreStop.NoRoom) ? live.InForce.Room.Reason : live.Reason;
             _log.Warn(SealActs.Name + ": not written at OK, the store being "
                       + (StoreWords.Of(live.State) ?? "without a store key") + (why == null ? string.Empty : ": " + why));
+        }
+
+        /// <summary>
+        /// Logs a compaction held that came to nothing at OK, naming why, as the compaction is
+        /// refused over the store as it stands: nothing left to compact, as after a compaction
+        /// merged in from another copy under the dialog, or a store that is not whole, which only
+        /// the seal writes into, `STORE.md` §643.
+        /// </summary>
+        private void CompactionCameToNothing(StoreReading live)
+        {
+            string refused;
+            var act = CompactActs.Compact(live, out refused);
+            if (act != null)
+            {
+                act.Forget();
+            }
+
+            if (refused == null || refused == CompactActs.Nothing)
+            {
+                _log.Info(CompactActs.Name + ": nothing was left to compact at OK");
+                return;
+            }
+
+            _log.Warn(CompactActs.Name + ": not written at OK, since " + refused);
         }
 
         /// <summary>A list for the log, or `none`.</summary>

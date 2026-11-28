@@ -223,7 +223,12 @@ records; where R1 to R21, printed with the model's form that restates such a dec
 subject, hold an item by the subject the product's file names nowhere, the product holds an item
 with no subject for it instead, `STORE.md` §611.
 `SealFormTests` holds every string of the seal's window and its room at each scaling, a hundred
-rows of the longest texts among them, with nothing scrolling sideways.
+rows of the longest texts among them, with nothing scrolling sideways. `StorePanelTests` holds
+every string of the KPG tab's Store page, state by state, Compact store on and off, the press
+holding the compaction for OK with the room before and after it, and Cancel dropping it;
+`CompactFormTests` every string of the compaction's window and its room at each scaling; and
+`PendingRecordsTests` the compaction held first in the buffer, written with every other press in
+a single write, composed again at OK, and the press that comes to nothing there.
 
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts

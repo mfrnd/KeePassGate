@@ -22,7 +22,10 @@ namespace KeePassGate.Store
         /// <summary>A record is present that no summary entry restates.</summary>
         NotRestated,
 
-        /// <summary>The store has no room for its next write, which no seal lifts, `STORE.md` §643.</summary>
+        /// <summary>
+        /// The store has no room for its next write, `STORE.md` §643: lifted by the seal, whose
+        /// ledger takes the names of its summary entry, where no item is missing.
+        /// </summary>
         NoRoom,
     }
 

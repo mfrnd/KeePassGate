@@ -208,6 +208,20 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
+        /// How many summary entries <see cref="After"/> names that are out of force: those replaced,
+        /// which every write names again until a ledger of replaced entries takes their names,
+        /// `STORE.md` §611 and §643.
+        /// </summary>
+        public int HeadsReplaced
+        {
+            get
+            {
+                var heads = new HashSet<string>(HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+                return _after.Count(identifier => !heads.Contains(identifier));
+            }
+        }
+
+        /// <summary>
         /// Every record under the key, in the order the entries were walked: each with the version
         /// that passes, whether it counts by its history and whether a deletion record names it.
         /// </summary>

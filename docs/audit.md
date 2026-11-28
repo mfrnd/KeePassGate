@@ -258,6 +258,16 @@ and `clients`, how many clients the earlier store admitted, counted as the Clien
 question Start store again asks count them: each client with an admission that gets in, none of
 whom the new store admits.
 
+## Compacting the store
+
+**A compaction of the store is written down as well**, when the settings dialog's **OK** puts it
+into the database, and never on **Cancel**. It changes nothing a client reaches; it is here so that
+an operator reading this file sees when the store got its room back. The line has `decision`
+`compacted`, `reason` `store compacted`, and `admissionKey`, `clientKey`, `operation`, `node` and
+`decidedAt` as `null`; its `database` is the authority the store serves, or `null` where it serves
+none. One member of its own follows: `named`, how many identifiers the ledger of replaced entries
+the compaction wrote names, those of every earlier ledger it folded among them.
+
 **Not everything that changes who is admitted is here yet.** Recreating or deleting the authority
 takes every record away and is not written down, and neither is a change to the rules or to the
 profiles. Those wait for a design of audit levels.

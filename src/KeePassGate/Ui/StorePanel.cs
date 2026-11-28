@@ -1,0 +1,441 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+using KeePassGate.Authority;
+using KeePassGate.Store;
+
+namespace KeePassGate.Ui
+{
+    /// <summary>
+    /// The Store page of the KPG tab, `STORE.md` §636 and §643: how much room the store of the
+    /// database has, what it holds, and Compact store.
+    /// </summary>
+    /// <remarks>
+    /// **A headline, a table and the button, as the Certificate Authority page is drawn**, and
+    /// every explanation in a tooltip: the headline names the state and nothing else, but over a
+    /// store past half its room what a full store costs; the table counts the changes left and
+    /// what the store holds; and the button's tooltip states what Compact store does. A line
+    /// under the table appears only where the press is off, since a button that is off shows no
+    /// tooltip, and under a stopped store whose seal the Certificate Authority page offers. A
+    /// store that takes no write shows no table, as the Certificate Authority page does under the
+    /// same state, and names a press only where the tab offers it.
+    ///
+    /// **The press is withheld wherever its write would not be taken or would not leave the store
+    /// whole**, `CompactActs.Withheld`: a store that is not whole, a store with nothing to compact,
+    /// and a store whose compaction would leave no entry holding the store key. A store with no
+    /// room is stopped, so the press does not reach it: Seal store again, whose own ledger takes
+    /// the names, lifts a store with no room in its `after`.
+    ///
+    /// **Asked of the store the compaction is composed over at OK**, and not of the store as the
+    /// acts held leave it, `IPendingChanges.ReadCompactionGround`: the table shows the store as OK
+    /// would leave it, and the press is offered where OK would write a compaction for it.
+    ///
+    /// The panel draws what <see cref="Of"/> composes and nothing else, and it is the Certificate
+    /// Authority page's owner that reads the store and fits the labels to the page's width.
+    /// </remarks>
+    public sealed class StorePanel : FlowLayoutPanel
+    {
+        /// <summary>The headline where the database holds no store key.</summary>
+        public const string NoStoreHeadline = "This database has no store yet.";
+
+        /// <summary>The headline where the store could not be read at all.</summary>
+        public const string UnreadHeadline = "The store of this database could not be read.";
+
+        /// <summary>The headline of a whole store with no more than half its room taken.</summary>
+        public const string WholeHeadline = "The store is whole.";
+
+        /// <summary>What <see cref="WholeHeadline"/> means, in its tooltip.</summary>
+        public const string WholeHelp = "Nothing of the store is missing or damaged, and its next write has room.";
+
+        /// <summary>The headline of a store past half its room, with what a full store costs, `STORE.md` §643.</summary>
+        public const string HalfHeadline = "The store is half full. Nothing is served once it is full.";
+
+        /// <summary>The line under a stopped store whose seal the Certificate Authority page offers.</summary>
+        public const string SealLine = "Seal store again, on the Certificate Authority page, lifts the stop.";
+
+        /// <summary>The line where the press has nothing to do.</summary>
+        public const string NothingLine = "Nothing to compact.";
+
+        /// <summary>The line where the compaction's write would leave no entry holding the store key.</summary>
+        public const string KeyLine = "Compacting would leave no entry holding the store key.";
+
+        /// <summary>The name of each row of the table, in the order shown.</summary>
+        public static readonly IReadOnlyList<string> RowNames = new[]
+        {
+            "Changes left",
+            "Replaced entries",
+            "Items",
+            "Entries",
+            "Deletion records",
+        };
+
+        /// <summary>What each row counts, in its tooltip, in the order of <see cref="RowNames"/>.</summary>
+        public static readonly IReadOnlyList<string> RowHelp = new[]
+        {
+            "About how many more changes fit before the store is full.",
+            "Summary entries the next summary entry of the store names as replaced. Compact store moves their names into a record of their own.",
+            "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
+            "Entries of the database that hold the store's strings.",
+            "Deletion records the database holds, which KeePass keeps for good.",
+        };
+
+        private readonly ToolTip _tips = new ToolTip();
+        private readonly Label _headline;
+        private readonly TableLayoutPanel _table;
+        private readonly Label _line;
+        private readonly Button _compact;
+
+        /// <summary>A page that runs <paramref name="compact"/> when Compact store is pressed.</summary>
+        public StorePanel(Action compact)
+        {
+            Name = "KpgStoreColumn";
+            Dock = DockStyle.Fill;
+            FlowDirection = FlowDirection.TopDown;
+            WrapContents = false;
+            AutoScroll = false;
+
+            // Air above as well as below, as the Certificate Authority page's first line has.
+            _headline = NewText(GateTab.StoreHeadlineName, new Padding(0, Spacing.Gap, 0, Spacing.Gap));
+
+            _table = new TableLayoutPanel
+            {
+                Name = GateTab.StoreTableName,
+                ColumnCount = 2,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                GrowStyle = TableLayoutPanelGrowStyle.AddRows,
+                Margin = new Padding(0, 0, 0, Spacing.Gap)
+            };
+
+            _table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            _line = NewText(GateTab.StoreLineName, new Padding(0, 0, 0, Spacing.Gap));
+
+            _compact = new Button
+            {
+                Name = GateTab.CompactButtonName,
+                Text = GateTab.CompactButtonText,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
+            };
+
+            _compact.Click += (sender, e) => WindowHandlers.Run(
+                "\"" + GateTab.CompactButtonText + "\" on the KPG tab could not be carried out", () =>
+                {
+                    if (compact != null)
+                    {
+                        compact();
+                    }
+                });
+            Tooltips.Set(_tips, _compact, GateTab.CompactButtonHelp);
+
+            Controls.Add(_headline);
+            Controls.Add(_table);
+            Controls.Add(_line);
+            Controls.Add(_compact);
+        }
+
+        /// <summary>The labels that wrap, which the tab fits to the page's width.</summary>
+        internal IEnumerable<Label> Wrapping
+        {
+            get { return new[] { _headline, _line }; }
+        }
+
+        /// <summary>
+        /// What the page shows over this reading of the store, `STORE.md` §636.
+        /// </summary>
+        /// <param name="open">Whether a database is open on the dialog.</param>
+        /// <param name="stored">The store as the page reads it, or null where it could not be read.</param>
+        /// <param name="ground">
+        /// The store a press of Compact store would be composed over at OK, or null where a press
+        /// would write nothing at OK, `IPendingChanges.ReadCompactionGround`.
+        /// </param>
+        /// <param name="unwritable">Why nothing is written into the store in this session, or null.</param>
+        /// <param name="unsealable">
+        /// Why a stopped store cannot be sealed again, or null where it can, as the Certificate
+        /// Authority page asks it, `SealActs.Unsealable`.
+        /// </param>
+        internal static StorePage Of(bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable)
+        {
+            if (!open)
+            {
+                return new StorePage(AuthorityDescription.NoDatabaseHeadline, null, string.Empty, false, false);
+            }
+
+            if (stored == null)
+            {
+                return new StorePage(UnreadHeadline, null, string.Empty, false, false);
+            }
+
+            // A store that holds the gate back: the word the Certificate Authority page uses, what
+            // it means and costs in the tooltip, and under a stopped store the press that lifts it
+            // where that page offers it.
+            var word = StoreWords.Of(stored.State);
+            if (word != null)
+            {
+                var line = word == StoreWords.Stopped && unwritable == null && unsealable == null ? SealLine : string.Empty;
+                return new StorePage(HeldBackHeadline(word), null, line, false, false, HeldBackHelp(word));
+            }
+
+            if (unwritable != null)
+            {
+                return new StorePage(AuthorityDescription.UnwritableHeadline, null, AuthorityDescription.ReasonLine(unwritable), false, false);
+            }
+
+            if (stored.State == StoreState.None || stored.InForce == null)
+            {
+                return new StorePage(NoStoreHeadline, null, string.Empty, false, false);
+            }
+
+            var inForce = stored.InForce;
+            var room = stored.Room;
+            var rows = new List<Fact>
+            {
+                new Fact(RowNames[0], Count(Changes(room))),
+                new Fact(RowNames[1], Count(inForce.HeadsReplaced)),
+                new Fact(RowNames[2], Count(room.Items) + " of " + Count(StoreFormat.MaxItems)),
+                new Fact(RowNames[3], Count(stored.Candidates.Count)),
+                new Fact(RowNames[4], Count(stored.Deletions.Count)),
+            };
+
+            // A line only where the press is off, since a button that is off shows no tooltip.
+            var withheld = ground == null ? CompactActs.Nothing : CompactActs.Withheld(ground);
+            return room.PastHalf
+                ? new StorePage(HalfHeadline, rows, withheld == null ? string.Empty : OffLine(withheld), true, withheld == null)
+                : new StorePage(WholeHeadline, rows, withheld == null ? string.Empty : OffLine(withheld), true, withheld == null, WholeHelp);
+        }
+
+        /// <summary>
+        /// The line where the press is withheld: <see cref="NothingLine"/> where there is nothing
+        /// to do, <see cref="KeyLine"/> where the write would take the store key out of the file,
+        /// and otherwise the reason, cut as the page cuts what it did not compose, as a sentence.
+        /// </summary>
+        internal static string OffLine(string withheld)
+        {
+            switch (withheld)
+            {
+                case CompactActs.Nothing:
+                    return NothingLine;
+                case StoreWrite.LeavesNoKey:
+                    return KeyLine;
+                default:
+                    return AuthorityDescription.ReasonLine(withheld);
+            }
+        }
+
+        /// <summary>The headline of a store that holds the gate back: the word the Certificate Authority page uses, `STORE.md` §656.</summary>
+        internal static string HeldBackHeadline(string word)
+        {
+            return "The store is " + word + ".";
+        }
+
+        /// <summary>What a store that holds the gate back is, and what it costs, in the headline's tooltip.</summary>
+        internal static string HeldBackHelp(string word)
+        {
+            switch (word)
+            {
+                case StoreWords.Split:
+                    return "The store holds records under more than one store key. Nothing is served for this database.";
+                case StoreWords.Outdated:
+                    return "A later plugin wrote the store, or the store holds a record this plugin does not know. "
+                           + "Nothing is served for this database.";
+                default:
+                    return "The store is not whole, or has no room for its next write. Nothing is served for this database.";
+            }
+        }
+
+        /// <summary>
+        /// About how many changes still fit this room: the smaller of the writes its `after` has
+        /// room for and the items its summary entry has names for, `STORE.md` §643.
+        /// </summary>
+        internal static int Changes(StoreRoom room)
+        {
+            return room == null ? 0 : Math.Min(room.Writes, room.ItemsLeft);
+        }
+
+        /// <summary>Draws a page, replacing whatever was drawn.</summary>
+        internal void Show(StorePage page)
+        {
+            SuspendLayout();
+            try
+            {
+                _headline.Text = page.Headline;
+                Tooltips.Set(_tips, _headline, page.HeadlineHelp);
+                Draw(page.Rows);
+                _table.Visible = page.Rows != null;
+                _line.Text = page.Line;
+                _line.Visible = page.Line.Length > 0;
+                _compact.Visible = page.ShowsButton;
+                _compact.Enabled = page.CanCompact;
+            }
+            finally
+            {
+                ResumeLayout();
+            }
+        }
+
+        /// <summary>
+        /// The longest page there can be, for measurement, as `AuthorityDescription.LongestDescriptions`
+        /// is: the longest headline beside the rows at their widest and the longest line under
+        /// them, each composed by what composes the page, which is more than a page ever shows at
+        /// once.
+        /// </summary>
+        internal static StorePage Longest()
+        {
+            var most = StoreFormat.MaxItems;
+            var headlines = new[]
+            {
+                WholeHeadline,
+                HalfHeadline,
+                AuthorityDescription.UnwritableHeadline,
+                UnreadHeadline,
+                NoStoreHeadline,
+                HeldBackHeadline(StoreWords.Outdated),
+            };
+            var lines = new[]
+            {
+                SealLine,
+                OffLine(CompactActs.Nothing),
+                OffLine(StoreWrite.LeavesNoKey),
+                OffLine("the compacted store would be stopped: " + Thrown),
+                AuthorityDescription.ReasonLine(Thrown),            };
+            var rows = new List<Fact>
+            {
+                new Fact(RowNames[0], Count(most)),
+                new Fact(RowNames[1], Count(31775)),
+                new Fact(RowNames[2], Count(most) + " of " + Count(most)),
+                new Fact(RowNames[3], Count(9999999)),
+                new Fact(RowNames[4], Count(9999999)),
+            };
+            return new StorePage(
+                headlines.OrderByDescending(text => text.Length).First(),
+                rows,
+                lines.OrderByDescending(text => text.Length).First(),
+                true,
+                true);
+        }
+
+        /// <summary>
+        /// What stands in for a reason the store composes where the longest page is composed: long
+        /// enough to be cut, in words of ordinary length so that it wraps as a real reason does.
+        /// </summary>
+        private const string Thrown =
+            "a summary entry was deleted that nothing in force replaces, and entries of the store have no version "
+            + "that passes, and a record no summary entry restates is present beside them";
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _tips.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private void Draw(IReadOnlyList<Fact> rows)
+        {
+            _table.SuspendLayout();
+            try
+            {
+                var old = _table.Controls.Cast<Control>().ToList();
+                _table.Controls.Clear();
+                _table.RowStyles.Clear();
+                _table.RowCount = 0;
+                foreach (var control in old)
+                {
+                    control.Dispose();
+                }
+
+                if (rows == null)
+                {
+                    return;
+                }
+
+                _table.RowCount = rows.Count;
+                for (var at = 0; at < rows.Count; at++)
+                {
+                    var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, Spacing.Gap, 0), AnchorStyles.Left);
+                    var value = Cell(rows[at].ControlName(true), rows[at].Value, new Padding(0), AnchorStyles.Right);
+                    var help = at < RowHelp.Count ? RowHelp[at] : null;
+                    if (help != null)
+                    {
+                        Tooltips.Set(_tips, name, help);
+                        Tooltips.Set(_tips, value, help);
+                    }
+
+                    _table.Controls.Add(name, 0, at);
+                    _table.Controls.Add(value, 1, at);
+                }
+            }
+            finally
+            {
+                _table.ResumeLayout();
+            }
+        }
+
+        private static Label Cell(string name, string text, Padding margin, AnchorStyles anchor)
+        {
+            return new TextLabel
+            {
+                Name = name,
+                Text = text,
+                AutoSize = true,
+                Margin = margin,
+                Anchor = anchor
+            };
+        }
+
+        private static Label NewText(string name, Padding margin)
+        {
+            return new TextLabel
+            {
+                Name = name,
+                Text = string.Empty,
+                AutoSize = true,
+                Margin = margin
+            };
+        }
+
+        private static string Count(int count)
+        {
+            return count.ToString("N0", CultureInfo.CurrentCulture);
+        }
+    }
+
+    /// <summary>What the Store page shows: its headline and the headline's tooltip, its table, its line and its button.</summary>
+    internal sealed class StorePage
+    {
+        public StorePage(string headline, IReadOnlyList<Fact> rows, string line, bool showsButton, bool canCompact, string headlineHelp = null)
+        {
+            Headline = headline;
+            HeadlineHelp = headlineHelp;
+            Rows = rows;
+            Line = line ?? string.Empty;
+            ShowsButton = showsButton;
+            CanCompact = canCompact;
+        }
+
+        /// <summary>The page's first line.</summary>
+        public string Headline { get; private set; }
+
+        /// <summary>What the headline's state means, in its tooltip, or null for none.</summary>
+        public string HeadlineHelp { get; private set; }
+
+        /// <summary>The table's rows, or null where the page shows no table.</summary>
+        public IReadOnlyList<Fact> Rows { get; private set; }
+
+        /// <summary>The line under the table, or empty for none.</summary>
+        public string Line { get; private set; }
+
+        /// <summary>Whether the page shows Compact store.</summary>
+        public bool ShowsButton { get; private set; }
+
+        /// <summary>Whether Compact store is on.</summary>
+        public bool CanCompact { get; private set; }
+    }
+}
