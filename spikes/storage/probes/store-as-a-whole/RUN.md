@@ -1708,6 +1708,20 @@ keys sorted:
   2026-11-20, every sequence plays with the store's rows switched on, and the sequences whose
   names begin `rules,` play rows, switches and removed versions ("The rules" below).
 
+Added on 2026-11-28, as the product keeps the writes from then on: `vectors.py --writes --split DIR`
+(with `--restates`, `--compaction` or any other mode before it) writes the sequences `--writes`
+prints as one file per family into DIR, `StoreWrite<Family>Vectors.json`, and prints nothing; a
+family is the sequences whose names begin as the `about` names them (`rules,`, `form,`, `lost,`,
+`answers,`, `seal,`, `starts,`, `restates,`, `compaction,`), and `Acts` the fixed sequences before
+them, and each file's `about` is the text every family shares followed by the family's own part.
+`compare_families.py DIR SINGLE` holds the files to the single file: every sequence in exactly one
+file, its lines the same bytes, and the `about` texts joined in their order the single file's. The
+record is `recorded-families\`: the files `--compaction --writes --split` writes, and
+`compare-restates.txt` and `compare-compaction.txt`, the comparison of the files `--restates` and
+`--compaction` split with `recorded-restates\vectors\StoreWriteVectors.json` and
+`recorded-compaction\vectors\StoreWriteVectors.json`, nothing differing; the eight families
+`--restates` splits are the same bytes as those `--compaction` splits.
+
 ### The rules
 
 Added on 2026-11-20 for the rules kept in the store, `STORE.md` §617, and printed anew the same

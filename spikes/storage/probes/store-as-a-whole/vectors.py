@@ -191,6 +191,15 @@ ARGS = sys.argv[1:]
 # measured-compaction and R1 to R21 and R3s of measured-seal printed again with the seal's ledger, each made
 # with crdt_model.LEDGER and read.LEDGER on while it is made, and off for everything else, so that every other
 # vector is as `--restates` prints it.
+# ADDED (write families): `--writes --split DIR` writes the sequences `--writes` prints as one file per
+# family of sequences into DIR, `StoreWrite<Family>Vectors.json`, each in the form `--writes` prints and
+# holding every sequence of its family member for member, and prints nothing; the families are those the
+# `about` names (`write_families`, at the end).
+SPLIT = None
+if '--split' in ARGS:
+    at = ARGS.index('--split')
+    SPLIT = ARGS[at + 1]
+    del ARGS[at:at + 2]
 COMPACTING = '--compaction' in ARGS
 if COMPACTING:
     ARGS.remove('--compaction')
@@ -2496,8 +2505,54 @@ def product(readings):
     return {'about': ABOUT, 'key': ONE.hex(), 'readings': made}
 
 
+# ADDED (write families): the families of the sequences of the writes, by the start of their names, each
+# with the sentence of the `about` that opens its part. A family's `about` is the text before the first
+# family's part, which every sequence shares, followed by the family's own part, so that the shared text
+# and the parts of every family present, joined in their order, are the `about` `--writes` prints. A
+# sequence whose name begins with no family's is of the family Acts, the fixed sequences of the acts on
+# the authority, the admissions and the names, whose `about` is the shared text alone.
+WRITE_FAMILIES = (
+    ('Rules', 'rules, ', ' The sequences whose names begin with rules and a comma'),
+    ('Form', 'form, ', ' The sequences whose names begin with form and a comma'),
+    ('Lost', 'lost, ', ' Every sequence here is played and read with the refinement of measured-lost-settled'),
+    ('Answers', 'answers, ', ' The sequences whose names begin with answers and a comma'),
+    ('Seal', 'seal, ', ' The sequences whose names begin with seal and a comma'),
+    ('Starts', 'starts, ', ' The sequences whose names begin with starts and a comma'),
+    ('Restates', 'restates, ', ' The sequences whose names begin with restates and a comma'),
+    ('Compaction', 'compaction, ', ' The sequences whose names begin with compaction and a comma'),
+)
+
+
+def write_families(writes):
+    """The writes as one object per family, by the family's name: its `about` and its sequences."""
+    about = writes['about']
+    present = []
+    for family, prefix, opening in WRITE_FAMILIES:
+        if any(name.startswith(prefix) for name in writes['sequences']):
+            assert about.count(opening) == 1, family
+            present.append((about.index(opening), family))
+    assert present == sorted(present), 'the parts of the about are not in the order of the families'
+    shared = about[:present[0][0]] if present else about
+    made = {'Acts': {'about': shared, 'sequences': {}}}
+    for k, (start, family) in enumerate(present):
+        end = present[k + 1][0] if k + 1 < len(present) else len(about)
+        made[family] = {'about': shared + about[start:end], 'sequences': {}}
+    for name, sequence in writes['sequences'].items():
+        family = next((f for f, prefix, _ in WRITE_FAMILIES if name.startswith(prefix)), 'Acts')
+        made[family]['sequences'][name] = sequence
+    return made
+
+
 sys.stdout.reconfigure(newline='\n')
-if ARGS == ['--readings']:      # ADDED (lost settled): ARGS for sys.argv[1:], here and below
+if SPLIT is not None:   # ADDED (write families)
+    assert ARGS == ['--writes'], '--split goes with --writes'
+    os.makedirs(SPLIT, exist_ok=True)
+    for family, held in write_families(out['writes']).items():
+        with open(os.path.join(SPLIT, 'StoreWrite%sVectors.json' % family), 'w', encoding='utf-8',
+                  newline='\n') as f:
+            json.dump(held, f, indent=2, sort_keys=True)
+            f.write('\n')
+elif ARGS == ['--readings']:      # ADDED (lost settled): ARGS for sys.argv[1:], here and below
     json.dump(product(out['readings']), sys.stdout, indent=2)
     sys.stdout.write('\n')
 elif ARGS in (['--records'], ['--meanings'], ['--writes']):    # ADDED (for the writes)
