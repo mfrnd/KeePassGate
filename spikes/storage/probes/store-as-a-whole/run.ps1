@@ -247,9 +247,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Answers,  # ADDED (renewal answers)
     [switch] $Seal,     # ADDED (seal again)
     [switch] $Starts,   # ADDED (started again)
-    [switch] $Restates) # ADDED (seal restates)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again)
+    [switch] $Restates, # ADDED (seal restates)
+    [switch] $Compaction)   # ADDED (compaction)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -537,6 +538,40 @@ if ($Restates) {
         }
     }
 }
+# ADDED (compaction): the ledger of replaced entries, the longest parts first; each model part draws on four
+# processes of its own. The parts named earlier- are parts of earlier configurations run again with the
+# ledger's switches off, which compare_compaction.py holds to their records.
+if ($Compaction) {
+    $config = 'compaction'
+    $all = [ordered]@{
+        'earlier-design-full' = @("$model\crdt_model.py", 'full')
+        'exhaustive-4'     = @("$model\compact_runs.py", 'exhaustive', '4', '4')
+        'cells'            = @("$probe\compact.py", 'cells')
+        'growth'           = @("$probe\compact.py", 'growth', '10000', '500')
+        'search-3'         = @("$model\compact_runs.py", 'search', '3', '20000', '4')
+        'search-2'         = @("$model\compact_runs.py", 'search', '2', '20000', '4')
+        'compact-two'      = @("$model\compact_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '4')
+        'compact-three'    = @("$model\compact_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '4')
+        'compact-long'     = @("$model\compact_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '4')
+        'compact-seeded'   = @("$model\compact_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '4')
+        'compact-seeded-three' = @("$model\compact_runs.py", 'compact', 'three', '100000', '65', '4', '12', 'seeded', '4')
+        'earlier-seal-cells' = @("$probe\seal.py", 'cells')
+        'earlier-starts-cells' = @("$probe\restart.py", 'cells')
+        'bridge'           = @("$model\compact_runs.py", 'bridge', '2000', '71', '4')
+        'ceiling'          = @("$probe\compact.py", 'ceiling')
+        'big'              = @("$probe\compact.py", 'big', '30000')
+        'warning'          = @("$model\compact_runs.py", 'warning')
+        'hand'             = @("$model\compact_runs.py", 'hand')
+        'earlier-store-scenarios' = @("$model\store_runs.py", 'scenarios')
+        'earlier-store-section6' = @("$model\store_runs.py", 'section6')
+        'earlier-answers-hand' = @("$model\answer_runs.py", 'hand')
+        'earlier-seal-hand' = @("$model\seal_runs.py", 'hand')
+        'earlier-seal-bridge' = @("$model\seal_runs.py", 'bridge', 'two', '2000', '71', '4')
+        'earlier-starts-hand' = @("$model\restart_runs.py", 'hand')
+        'earlier-starts-bridge-hand' = @("$model\restart_runs.py", 'bridge', 'hand', '2000', '72', '4')
+        'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -550,7 +585,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -643,6 +678,15 @@ if ($Restates -and $Parts.Count -eq $all.Count) {     # ADDED (seal restates): t
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_restates.py') print $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_restates.py') vectors $vectors (Join-Path $family 'recorded-starts\vectors') |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($Compaction -and $Parts.Count -eq $all.Count) {     # ADDED (compaction): the earlier parts and the vectors
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_compaction.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_compaction.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_compaction.py') vectors $vectors (Join-Path $family 'recorded-restates\vectors') |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
 }
 if ($config) {     # ADDED (two readings)
