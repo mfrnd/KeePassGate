@@ -614,7 +614,8 @@ the file, and among the deletion records that name a summary entry, read off the
 Height decides nothing between two records.
 
 **`after` names** every summary entry present in the file, everything those name, and every
-summary entry a deletion record in the file names.
+summary entry a deletion record in the file names, less every identifier a ledger in force names
+(below).
 
 **What an item restates:**
 
@@ -659,6 +660,36 @@ Once a record or an item of the file names the subject, the write restates the d
 subject and carries the item no further. *Held by* `StoreInForceTests`, the reading of each item,
 `StoreWriteTests`, what a write carries and when it restates by the subject, and `StoreKindsTests`,
 the form.
+
+**The ledger of replaced entries** (built; as measured in `papers/ground/measured-compaction.md`
+on `spikes/storage-survival`, before anything of it was built). Without it `after` names every
+summary entry the store ever replaced, and passes the ceiling of S13 at about 7,942 writes
+(§643). A ledger is a record of kind `replaced` that names, once, identifiers a write of the
+plugin's own replaced, so that the summary entry after it names only what came after; the
+compaction writes it, and so does the seal (§625, §627).
+
+| Part | As built |
+| --- | --- |
+| `KPG.Kind` | `replaced` |
+| `KPG.Data` | `nonce` and nothing else; the product writes no `v` (S1) |
+| `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string |
+| Identifier | as every record's, with the subject `store` and 0 in bytes 9 and 10 |
+
+Its strings are part of its check as a summary entry's items are (§608), and are no items: the
+room of §627 counts none of them. A ledger whose strings do not read so does not read a single way
+and is damage (§621). **A ledger is in force** where it is a record, no deletion record names it
+and no other ledger present names it, and several in force are a union. **What the reading does
+with it**: a summary entry present that a ledger in force names is out of force (§623 step 4),
+its items still united for what takes access away as every summary entry present's are; a
+deletion record of a summary entry that a ledger in force names passes (§624); `after` names
+nothing a ledger in force names; and a deletion record that tells of a ledger that no ledger in
+force names stops the store (§624). A ledger is restated by no item and held to no restating: it
+is bookkeeping and no decision, and its loss shows as deletion records that nothing answers. It
+names identifiers and no height, so a deletion record of a summary entry that a stale copy made
+and lost is never taken for a summary entry the plugin replaced, which a cut of `after` by height
+did (§643).
+*Held by* `StoreRecordTests`, against the records of the measured code, `StoreReadingStatesTests`,
+`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`.
 
 **What the kinds that were not measured add to it** (proposed; the items are those of the table,
 S23). Each of them takes something away or holds a plugin back, so each is restated: a
@@ -734,6 +765,7 @@ is left to the pull request that brings its meaning, under the item the last col
 | `kept` | `key:` and `key` | `key`, `after` | counts | an item `kept` whose `id` is the record's identifier | nothing |
 | `format` | `format:` and `format` | `format`, `plugin` | counts | the item `format` of a summary entry that states a format number at least the record's | nothing |
 | `head` | `store` | `height`, `after`, and every item | out of force | nothing | nothing |
+| `replaced` | `store` | the identifiers its strings name (§611) | out of force | nothing | nothing |
 
 **The forms of the members.** `id`, `authority`, `client`, `name`, `object` and `doc` are texts
 the core compares and does not look into, and so are the `client`, `issuer`, `der`, `profiles`,
@@ -3324,7 +3356,9 @@ taken away, a keep record and a version record they are proposed.
    object's value is what all standing versions allow (§617). An object refuses as §617 states,
    which has what a deletion record tells of a version of a rule and of a switch (S8); §618 has
    what it tells of an answer to a renewal, and what the versions of an answer give.
-4. **A summary entry is in force** when it is a record and no deletion record names it.
+4. **A summary entry is in force** when it is a record, no deletion record names it and no
+   ledger in force names it (§611). A ledger is in force when it is a record, no deletion record
+   names it and no other ledger present names it.
 5. **The authority served, the names on the list, the certificates admitted, each node's rule and
    each answer to a renewal** follow as §614 to §618 and §648 state.
 6. **The highest format number and the highest plugin version** are the greatest that a version
@@ -3347,7 +3381,9 @@ taken away, a keep record and a version record they are proposed.
    keep record** when its identifier begins with that kind's tag under a key found and holds
    the subject hash of `key:` and the name of another key found. It counts as a keep record
    under the first key that names the second and names nothing in `after`, and it is replaced
-   where a keep record that counts names its identifier (§649).
+   where a keep record that counts names its identifier (§649). **A deletion record tells of a
+   ledger** when its identifier begins with the tag of `replaced` under the store key and holds
+   the subject hash of `store`.
 
 No step reads a time, the place of a record, or which group is the recycle bin.
 
@@ -3359,10 +3395,14 @@ for any failing entry where the history rule now stands.
 
 - **A summary entry is in force**, where the file holds any record or any deletion record that
   tells of a summary entry.
-- **Every deletion record that tells of a summary entry** names a summary entry in force or an
-  entry that a summary entry in force names in `after`. The plugin deletes a summary entry only
-  in the write that replaces it, so its own deletion records always pass. A record that does not
-  pass means a summary entry was deleted that nothing present replaces.
+- **Every deletion record that tells of a summary entry** names a summary entry in force or an entry
+  that a summary entry in force names in `after`, or is named by a ledger in force (§611). The
+  plugin deletes a summary entry only in the write that replaces it, so its own deletion records
+  always pass. A record that does not pass means a summary entry was deleted that nothing present
+  replaces.
+- **Every deletion record that tells of a ledger** is named by a ledger in force: the ledger of
+  replaced entries was deleted otherwise. A ledger deleted with no deletion record shows only
+  as the deletion records of summary entries it answered, which then answer to nothing.
 - **Nothing is damage** (§621), which under the history rule is an entry of the store with no
   version that passes.
 - **Every decision present is restated.** Every revocation, retirement and removal present as a
@@ -7230,7 +7270,11 @@ that finds a measurement against a decision reports it and does not design aroun
     the lists afresh and leaves the deletion records in the file; a store started again under a
     new key (§632) leaves them as well, and a hold passes over them by their tags alone. Owed by
     the pull request that designs the compaction, before the store reaches the line's five
-    seconds.
+    seconds. **The ledger of replaced entries** (§611) is the list neither as a digest nor as a
+    chain: moved out of every summary entry into a record written once, read once and kept with
+    its checked form, so a deletion record of a summary entry is answered by a search of each
+    ledger in force and the list stops growing in the summary entry. It leaves the versions'
+    lists as they are.
 34. **The standing answers to a renewal** (§618). Run in the model and on real files before
     anything of them was built, `papers/ground/measured-renewal-answers.md` on
     `spikes/storage-survival`: the object, the texts, the meet over the chain of answers at

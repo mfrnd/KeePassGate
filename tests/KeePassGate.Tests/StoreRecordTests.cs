@@ -64,7 +64,9 @@ namespace KeePassGate.Tests
                 : ((JArray)vector["items"]).Select(item => (IReadOnlyDictionary<string, string>)((JObject)item).Properties()
                     .ToDictionary(member => member.Name, member => (string)member.Value)).ToList();
 
-            var record = StoreRecord.Compose(key, (string)vector["kind"], members, items);
+            // A ledger is composed from the identifiers it names, `STORE.md` §611.
+            var names = vector["names"] == null ? null : ((JArray)vector["names"]).Select(name => (string)name);
+            var record = StoreRecord.Compose(key, (string)vector["kind"], members, items, names);
 
             Assert.That(record.Content, Is.EqualTo((string)vector["content"]), "the content");
             Assert.That(record.Check, Is.EqualTo((string)vector["check"]), "the check");

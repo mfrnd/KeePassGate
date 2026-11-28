@@ -76,25 +76,47 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// A record of this kind under this key, with these members and, for a summary entry,
-        /// these items, each an item's members with its `kind`.
+        /// these items, each an item's members with its `kind`, and for a ledger of replaced
+        /// entries these names, its strings `KPG.S.nnnn` the identifiers named, each once,
+        /// ascending by ordinal across the record, as many in each string as
+        /// `StoreFormat.MaxWritten` takes, `STORE.md` §611.
         /// </summary>
         /// <exception cref="ArgumentException">
-        /// A kind the plugin does not know, or members that do not read back as that kind.
+        /// A kind the plugin does not know, members that do not read back as that kind, names for
+        /// a kind other than a ledger, or a ledger with a name that is no identifier or none at all.
         /// </exception>
         public static StoreRecord Compose(
             byte[] key,
             string kind,
             IReadOnlyDictionary<string, string> members,
-            IEnumerable<IReadOnlyDictionary<string, string>> items = null)
+            IEnumerable<IReadOnlyDictionary<string, string>> items = null,
+            IEnumerable<string> names = null)
         {
             string unread;
-            var record = Composed(key, kind, members, items, out unread);
+            var record = Composed(key, kind, members, items, out unread, names == null ? null : Lists(names));
             if (unread != null)
             {
                 throw new ArgumentException(unread);
             }
 
             return record;
+        }
+
+        /// <summary>
+        /// The texts of a ledger's strings: the identifiers each once, ascending by ordinal, as
+        /// many to a string as `StoreFormat.MaxWritten` takes, separated by single spaces.
+        /// </summary>
+        internal static IReadOnlyList<string> Lists(IEnumerable<string> names)
+        {
+            var sorted = new SortedSet<string>(names, StringComparer.Ordinal).ToList();
+            var perString = (StoreFormat.MaxWritten + 1) / (StoreId.TextLength + 1);
+            var lists = new List<string>();
+            for (var at = 0; at < sorted.Count; at += perString)
+            {
+                lists.Add(string.Join(" ", sorted.Skip(at).Take(perString)));
+            }
+
+            return lists;
         }
 
         /// <summary>
@@ -119,7 +141,8 @@ namespace KeePassGate.Store
             string kind,
             IReadOnlyDictionary<string, string> members,
             IEnumerable<IReadOnlyDictionary<string, string>> items,
-            out string unread)
+            out string unread,
+            IReadOnlyList<string> lists = null)
         {
             if (key == null)
             {
@@ -155,7 +178,14 @@ namespace KeePassGate.Store
                 { StoreFormat.DataField, content },
             };
 
-            var texts = (items ?? Enumerable.Empty<IReadOnlyDictionary<string, string>>())
+            if (row.Listed != (lists != null))
+            {
+                throw new ArgumentException("A ledger is composed with the names it holds, and no other kind is.", nameof(kind));
+            }
+
+            // A ledger's strings are its lists in their order; a summary entry's are its items, in
+            // ordinal order of their text.
+            var texts = lists?.ToList() ?? (items ?? Enumerable.Empty<IReadOnlyDictionary<string, string>>())
                 .Select(item => Json(new SortedDictionary<string, string>(item.ToDictionary(pair => pair.Key, pair => pair.Value), StringComparer.Ordinal)))
                 .OrderBy(text => text, StringComparer.Ordinal)
                 .ToList();

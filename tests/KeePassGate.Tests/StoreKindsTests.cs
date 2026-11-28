@@ -46,6 +46,7 @@ namespace KeePassGate.Tests
             "kind kept: subject key: and key; number none; members key key name, after identifiers; beside a deletion record counts; restated by an item whose id is its identifier; item id text, key key name, after identifiers",
             "kind format: subject format: and format; number format; members format number, plugin version; beside a deletion record counts; restated by the item format of a summary entry stating a number at least its own; item format number, plugin version",
             "kind head: subject store; number height; members height number, after identifiers, and every item; beside a deletion record out of force; restated not",
+            "kind replaced: subject store; number none; members none, and in its strings the identifiers it names, each at most 262144 characters; beside a deletion record out of force; restated not",
         };
 
         [Test]
@@ -103,8 +104,9 @@ namespace KeePassGate.Tests
             return string.Concat(
                 "kind ", kind.Name, ": subject ", subject,
                 "; number ", Held(kind.Number),
-                "; members ", Members(kind.Members),
+                "; members ", kind.Members.Count == 0 ? "none" : Members(kind.Members),
                 kind.Name == StoreKinds.Head ? ", and every item" : string.Empty,
+                kind.Listed ? ", and in its strings the identifiers it names, each at most " + StoreFormat.MaxWritten + " characters" : string.Empty,
                 "; beside a deletion record ", kind.CountsBesideDeletion ? "counts" : "out of force",
                 "; restated ", Restated(kind),
                 kind.Item != null ? "; item " + Members(kind.Item) : string.Empty,

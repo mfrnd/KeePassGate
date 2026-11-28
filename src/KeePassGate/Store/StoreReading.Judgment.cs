@@ -277,6 +277,11 @@ namespace KeePassGate.Store
                     return Stopped("a summary entry was deleted that nothing in force replaces: " + Short(inForce.LostHeads[0]), inForce);
                 }
 
+                if (inForce.LostLedgers.Count > 0)
+                {
+                    return Stopped("the ledger of replaced entries was deleted: " + Short(inForce.LostLedgers[0]), inForce);
+                }
+
                 if (damage.Count > 0)
                 {
                     return Stopped(

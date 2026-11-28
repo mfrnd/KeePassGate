@@ -109,7 +109,8 @@ namespace KeePassGate.Store
             StoreRestated restated,
             string restatedBy,
             IReadOnlyList<StoreMember> item,
-            IReadOnlyList<StoreMember> unnamed = null)
+            IReadOnlyList<StoreMember> unnamed = null,
+            bool listed = false)
         {
             Name = name;
             SubjectPrefix = subjectPrefix;
@@ -121,6 +122,7 @@ namespace KeePassGate.Store
             RestatedBy = restatedBy;
             Item = item;
             Unnamed = unnamed;
+            Listed = listed;
         }
 
         /// <summary>The kind, as `KPG.Kind` and an item's `kind` name it.</summary>
@@ -160,6 +162,12 @@ namespace KeePassGate.Store
         /// the file names nowhere, `STORE.md` §611.
         /// </summary>
         public IReadOnlyList<StoreMember> Unnamed { get; private set; }
+
+        /// <summary>
+        /// Whether its strings `KPG.S.nnnn` hold the identifiers it names rather than items: the
+        /// ledger of replaced entries, `STORE.md` §607 and §611.
+        /// </summary>
+        public bool Listed { get; private set; }
     }
 
     /// <summary>
@@ -190,6 +198,7 @@ namespace KeePassGate.Store
         public const string Kept = "kept";
         public const string Format = "format";
         public const string Head = "head";
+        public const string Replaced = "replaced";
 
         /// <summary>The member of an item that names its kind, `STORE.md` §611.</summary>
         public const string ItemKind = "kind";
@@ -389,6 +398,12 @@ namespace KeePassGate.Store
                 Head, StoreSubject, null, StoreNumber.Height,
                 Members(new StoreMember(Height, StoreForm.Number), new StoreMember(After, StoreForm.Identifiers)),
                 false, StoreRestated.Not, null, null),
+            // The ledger of replaced entries: its content holds a nonce and nothing the core reads,
+            // and its strings `KPG.S.nnnn` the identifiers it names, `STORE.md` §611.
+            new StoreKind(
+                Replaced, StoreSubject, null, StoreNumber.None,
+                Members(),
+                false, StoreRestated.Not, null, null, listed: true),
         });
 
         /// <summary>The row of this kind, or null for a kind the plugin does not know.</summary>

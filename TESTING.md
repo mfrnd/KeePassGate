@@ -246,6 +246,15 @@ new key's carrier and the stop both deleted by hand, is pinned as the class `STO
 A split store has nothing in force, so the tests that read every store of the meanings expect no
 names and no refusals of it, where the measured reading lists what its records under every key hold.
 
+**The vectors of the ledger of replaced entries are those of
+`papers/ground/measured-compaction.md`**, printed with `--compaction` into its record
+`recorded-compaction`, every member the files held before unchanged: the ledgers a compaction and
+the seal write and the compaction's summary entry among the records, and the stores whose names
+begin `compacted:` with the ledgers `probe/read.py` found and the seal's row for a ledger lost.
+`StoreRecordTests` composes every ledger through the product, `StoreInForceTests` holds the reading
+of each store and its ledgers to them, and `StoreLossesTests` the listing of each stopped store, the
+seal's row among it.
+
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and
