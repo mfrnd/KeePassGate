@@ -245,6 +245,27 @@
                            model parts of the store, the answers, Seal again, a store started again and
                            what the seal restates
 
+    With -Auto (ADDED, auto compaction), the compaction at the plugin's own write, the fourth pull
+    request of the compaction's chain (crdt_model.AUTO at a line of names each part names). Output in
+    `out\auto\`, compared with `recorded-auto\`; databases in `work\au-*`; then `compare_auto.py
+    earlier` holds each part named earlier- to its record (`earlier.txt`), and the files `vectors.py
+    --auto` prints go into `out\auto\vectors\`, held to the records and to the product's tests\Shared
+    (`vectors-compare.txt`):
+
+      hand-3, hand-6       auto_runs.py hand: C1 to C16 in the model at the line of 3 and of 6 names
+      merge                auto_runs.py merge: copies that write apart up to the line and then meet
+      search-2, search-3   auto_runs.py search: the design's twelve configurations, the line at 2
+      compact-<part>       auto_runs.py compact: the compaction's random histories as -Compaction draws
+                           them, the line at 2; lines-<n>, the same at the line of n names
+      exhaustive-4         auto_runs.py exhaustive 4: the narrow alphabet from the seeded store, line 2
+      bridge               auto_runs.py bridge: every file read by read.py, the line at 2
+      cells-3              probe\auto.py cells 3: C1 to C16 but C11 on real files at the line of 3
+      merge-files          probe\auto.py merge: the merge at the plugin's ceilings, at 50% and 90%
+      earlier-<part>       parts of earlier configurations run again with the line off: the design's
+                           model, the ledger's parts in the model and on files, the drop's, and the
+                           model parts of the store, the answers, Seal again, a store started again and
+                           what the seal restates
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -281,9 +302,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Restates, # ADDED (seal restates)
     [switch] $Compaction,   # ADDED (compaction)
     [switch] $SealLedger,   # ADDED (seal's ledger)
-    [switch] $Drop)         # ADDED (drop)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop)
+    [switch] $Drop,         # ADDED (drop)
+    [switch] $Auto)         # ADDED (auto compaction)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -669,6 +691,52 @@ if ($Drop) {
         'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
     }
 }
+# ADDED (auto compaction): the compaction at the plugin's own write, the longest parts first; each model part
+# but hand and merge draws on four processes of its own. The parts named earlier- are parts of earlier
+# configurations run again with the line off, which compare_auto.py holds to their records.
+if ($Auto) {
+    $config = 'auto'
+    $all = [ordered]@{
+        'exhaustive-4'     = @("$model\auto_runs.py", 'exhaustive', '4', '2', '4')
+        'earlier-design-full' = @("$model\crdt_model.py", 'full')
+        'search-2'         = @("$model\auto_runs.py", 'search', '2', '20000', '2', '4')
+        'search-3'         = @("$model\auto_runs.py", 'search', '3', '20000', '2', '4')
+        'compact-seeded'   = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '2', '4')
+        'earlier-compact-seeded' = @("$model\compact_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '4')
+        'compact-seeded-three' = @("$model\auto_runs.py", 'compact', 'three', '100000', '65', '4', '12', 'seeded', '2', '4')
+        'cells-3'          = @("$probe\auto.py", 'cells', '3')
+        'earlier-cells'    = @("$probe\compact.py", 'cells')
+        'compact-two'      = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '2', '4')
+        'compact-three'    = @("$model\auto_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '2', '4')
+        'compact-long'     = @("$model\auto_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '2', '4')
+        'lines-3'          = @("$model\auto_runs.py", 'compact', 'two', '100000', '66', '4', '12', 'design', '3', '4')
+        'lines-5'          = @("$model\auto_runs.py", 'compact', 'two', '100000', '67', '4', '12', 'design', '5', '4')
+        'lines-3-seeded-three' = @("$model\auto_runs.py", 'compact', 'three', '50000', '68', '4', '12', 'seeded', '3', '4')
+        'earlier-compact-two' = @("$model\compact_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '4')
+        'earlier-compact-three' = @("$model\compact_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '4')
+        'earlier-compact-long' = @("$model\compact_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '4')
+        'merge-files'      = @("$probe\auto.py", 'merge')
+        'bridge'           = @("$model\auto_runs.py", 'bridge', '2000', '71', '2', '4')
+        'hand-3'           = @("$model\auto_runs.py", 'hand', '3')
+        'hand-6'           = @("$model\auto_runs.py", 'hand', '6')
+        'merge'            = @("$model\auto_runs.py", 'merge')
+        'earlier-ceiling'  = @("$probe\compact.py", 'ceiling')
+        'earlier-bridge'   = @("$model\compact_runs.py", 'bridge', '2000', '71', '4')
+        'earlier-warning'  = @("$model\compact_runs.py", 'warning')
+        'earlier-hand'     = @("$model\compact_runs.py", 'hand')
+        'earlier-drop-product' = @("$model\chain_runs.py", 'product')
+        'earlier-drop-d3'  = @("$model\drop_runs.py", 'd3')
+        'earlier-drop-d3-shrunk' = @("$model\drop_shrink.py")
+        'earlier-store-scenarios' = @("$model\store_runs.py", 'scenarios')
+        'earlier-store-section6' = @("$model\store_runs.py", 'section6')
+        'earlier-answers-hand' = @("$model\answer_runs.py", 'hand')
+        'earlier-seal-hand' = @("$model\seal_runs.py", 'hand')
+        'earlier-seal-bridge' = @("$model\seal_runs.py", 'bridge', 'two', '2000', '71', '4')
+        'earlier-starts-hand' = @("$model\restart_runs.py", 'hand')
+        'earlier-starts-bridge-hand' = @("$model\restart_runs.py", 'bridge', 'hand', '2000', '72', '4')
+        'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -682,7 +750,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -790,6 +858,15 @@ if ($Compaction -and $Parts.Count -eq $all.Count) {     # ADDED (compaction): th
 if ($Drop -and $Parts.Count -eq $all.Count) {     # ADDED (drop): the earlier parts against their records
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_drop.py') earlier $out |
         Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
+}
+if ($Auto -and $Parts.Count -eq $all.Count) {     # ADDED (auto compaction): the earlier parts and the vectors
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_auto.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_auto.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_auto.py') vectors $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors

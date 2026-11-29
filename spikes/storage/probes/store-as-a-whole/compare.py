@@ -23,6 +23,7 @@ ADDED (seal restates): with --restates, `out/restates` to `recorded-restates`.
 ADDED (compaction): with --compaction, `out/compaction` to `recorded-compaction`.
 ADDED (seal's ledger): with --seal-ledger, `out/seal-ledger` to `recorded-seal-ledger`.
 ADDED (drop): with --drop, `out/drop` to `recorded-drop`.
+ADDED (auto compaction): with --auto, `out/auto` to `recorded-auto`, the vectors as for --answers.
 """
 import os
 import re
@@ -112,7 +113,8 @@ def main():
     if sys.argv[1:] in (['--decided'], ['--rewrite'], ['--copies']) or sys.argv[1:2] in (
             ['--reading-nothing'], ['--reading-profile'], ['--reading-verb'], ['--reading-cap'],
             ['--reading-cap-items'], ['--rows'], ['--owed'], ['--s34'],
-            ['--answers'], ['--seal'], ['--starts'], ['--restates'], ['--compaction'], ['--seal-ledger'], ['--drop']):     # ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
+            ['--answers'], ['--seal'], ['--starts'], ['--restates'], ['--compaction'], ['--seal-ledger'], ['--drop'],
+            ['--auto']):     # ADDED (auto compaction): --auto; ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
         name = sys.argv[1][2:]
         OUT, REC = os.path.join(OUT, name), os.path.join(FAMILY, 'recorded-' + name)
     bad = 0
