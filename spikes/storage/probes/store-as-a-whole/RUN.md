@@ -3029,6 +3029,13 @@ are the same bytes as the sequences the compaction's family printed under
 | `StoreWriteStartsVectors.json` | 16, 3 changed | 2,333,719 | 2,352,475 |
 | `StoreWriteCompactionVectors.json` | 19, the 22 of the seal taken out | 16,966,204 | 10,771,666 |
 
+**Held to the product's files on 2026-11-29**, before the mend of the ledger naming nothing and
+after it: `vectors.py --seal-ledger --writes --split`, `--seal-ledger --records`, `--meanings` and
+`--readings`, and `--readings` with no switch, each printed again and compared byte for byte but the
+line ends with `tests\Shared` of `feature/store-compaction` at `9c8e8495`: each of the twelve files
+the product holds there is the same, the nine families of the writes, the records, the meanings and
+the readings, in both prints.
+
 ### What was added for it
 
 Each line added or changed carries "ADDED (seal's ledger)".
