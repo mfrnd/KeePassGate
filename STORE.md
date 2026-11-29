@@ -7066,7 +7066,12 @@ compaction pressed holds `automatic` `false`, and is written among those lines o
 `GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
 `tests/Shared/StoreWriteAutoVectors.json`, each played at the sequence's own line, `autoLine`, with
 every step held to how many summary entries the write before it would name, `namedBefore`, and to
-whether it compacted first, `compactedFirst`.
+whether it compacted first, `compactedFirst`. **Over real databases** `CompactInRealDatabaseTests`
+holds a name added at OK over a store seeded past its line, its write through the real writer
+compacting first, written down by the writer with `automatic` `true` and kept by a save, and
+`StoreInRealDatabaseTests` a pairing's write over a store written to its ceiling of names; **in a
+real KeePass** `LiveAutoCompactTests` holds a client giving its certificate up over such a store,
+the log and the audit naming the compaction, another client served after it.
 
 **What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
 `measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends

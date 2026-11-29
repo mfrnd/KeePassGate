@@ -183,7 +183,7 @@ namespace KeePassGate.Host.Tests.Live
         public void The_full_store_is_logged_once()
         {
             Assert.That(
-                Regex.Matches(_pluginLog ?? string.Empty, "serving a database whose store is full; no write that needs room is taken until it has room again").Count,
+                Regex.Matches(_pluginLog ?? string.Empty, "serving a database whose store is full; the next write of the plugin's own compacts it first where a compaction gives it room").Count,
                 Is.EqualTo(1),
                 _pluginLog);
         }

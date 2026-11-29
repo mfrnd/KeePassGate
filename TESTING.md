@@ -327,18 +327,24 @@ in both directions, a copy merged into by new identifiers held to how it read, a
 `OpenDatabaseTargetsTests` refuses the handshake of a client of the earlier authority.
 `StoreReadingCostTests` holds, explicitly, a reading beside the entries of three earlier stores.
 
-**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on
-the KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the
-real writer, then saves and reopens the file: the ledger names every summary entry replaced, the
-summary entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger,
-a ledger deleted for good that the seal's row takes as the plugin's own, and a compaction never
-saved. `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it
-back, and `StoreCompactionMergeTests` plays C2 to C9 of `measured-compaction` over real databases
-by each of KeePass's five merge methods in both directions: the warning C3 under the ledger alone,
-the compacted copy a synchronize brings the stale copy's lost summary entry into stopped and its
-seal listing it, and with the deletion records cleared no cell wider with the ledger than without
-it. `StoreReadingCostTests` holds, explicitly, a hold beside a ledger of 30,000 and of 300,000
-names and the compaction's write at the most names a summary entry holds.
+**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
+KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
+writer, then saves and reopens the file: the ledger names every summary entry replaced, the summary
+entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger, a ledger
+deleted for good that the seal's row takes as the plugin's own, a compaction never saved, and a name
+added at OK over a store seeded past its line, whose write compacts first through the real writer,
+which writes the line of a compaction made first, `automatic`, once the write stands, the tab
+holding none. `StoreInRealDatabaseTests` holds a pairing's write through the real writer over a
+store written to its ceiling of names, compacting first and kept by a save, and over a store with no
+item left, answered `frozen`. `StoreWritesUnderDialogsTests` refuses the compaction under each
+window that would take it back, and `StoreCompactionMergeTests` plays C2 to C9 of
+`measured-compaction` over real databases by each of KeePass's five merge methods in both
+directions: the warning C3 under the ledger alone, the compacted copy a synchronize brings the stale
+copy's lost summary entry into stopped and its seal listing it, and with the deletion records
+cleared no cell wider with the ledger than without it. `StoreReadingCostTests` holds, explicitly, a
+hold beside a ledger of 30,000 and of 300,000 names, the compaction's write at the most names a
+summary entry holds, and the guard of a client's write over a store frozen for want of an item and
+over a store frozen for want of names.
 
 **Who a store admits is held in both tiers.** In the unit tier `StoreAdmissionsTests` reads stores
 the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds what
@@ -689,6 +695,12 @@ after a save the file serves the new authority.
 a summary entry has names for, put in before KeePass opens the file, so the store is frozen. A
 client that reads is served, its renewal is answered `503 frozen` before any dialog, and the log
 names the full store once.
+
+**A store compacted by a client's write**, in `LiveAutoCompactTests`: a store seeded past its line
+before KeePass opens the file, and a client giving its certificate up; the write compacts first,
+the plugin's log names the compaction as made first by a write of the plugin's own, the audit holds
+its `compacted` line with `automatic` `true` after the line of the certificate given up, and
+another client is served after it.
 
 **A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
 summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the
