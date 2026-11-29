@@ -98,7 +98,7 @@ def rows_of(ops):
     return None
 
 
-def kind_of(ops, prop, detail='', world=None):
+def kind_of(ops, prop, detail='', world=None, world_stays=None):
     """The class a failing history falls in once shrunk: the ledger lost by hand (answers 4 and 11), counted
     and reported apart, with or without a seal over it; a property of the move, a counterexample; else the
     classes of compact_runs.py."""
@@ -117,7 +117,8 @@ def kind_of(ops, prop, detail='', world=None):
         saved = M.CARRY_RECORD
         M.CARRY_RECORD = 'stays'
         try:
-            same = any(f[0] == prop for f in M.run(list(ops), nrep_of(ops), FLAGS, check_conv=False, world=world))
+            same = any(f[0] == prop for f in M.run(list(ops), nrep_of(ops), FLAGS, check_conv=False,
+                                                   world=world_stays if world_stays is not None else world))
         finally:
             M.CARRY_RECORD = saved
         if same:
@@ -1087,17 +1088,23 @@ def part_bridge(count, seed, workers):
     print('== %.0f s' % (time.time() - t0))
 
 
-def seeded(start):
+def seeded(start, record='moves'):
     """A chain of four certificates at copy 0, c0 renewed to c0.1, c0.2 and c0.3 and each given up, copy 1
-    synchronized after the first renewal; with `carried`, copy 0 then compacted."""
+    synchronized after the first renewal; with `carried`, copy 0 then compacted, the record moving or staying
+    as `record` names."""
     W = M.World(2, FLAGS)
     W.maxclients = 4
     ops = [('renewcert', 0, 'c0'), ('merge', 'kp_sync', 1, 0), ('giveup', 0, 'c0', 'old'),
            ('renewcert', 0, 'c0'), ('giveup', 0, 'c0', 'old'), ('renewcert', 0, 'c0'), ('giveup', 0, 'c0', 'old')]
     if start == 'carried':
         ops.append(('compact', 0))
-    for op in ops:
-        assert W.step(op), op
+    saved = M.CARRY_RECORD
+    M.CARRY_RECORD = record
+    try:
+        for op in ops:
+            assert W.step(op), op
+    finally:
+        M.CARRY_RECORD = saved
     return W
 
 
@@ -1118,6 +1125,7 @@ def exhaustive_chunk(args):
     setup()
     steps = exhaustive_steps()
     W0 = seeded(start)
+    W0s = seeded(start, 'stays')    # the same start with the record staying, for the class of a lost ledger
     total, bad, compacted = 0, {}, 0
     for rest in itertools.product(steps, repeat=depth - 1):
         seq = (first,) + rest
@@ -1126,7 +1134,7 @@ def exhaustive_chunk(args):
             compacted += 1
         fails = M.run(list(seq), 2, FLAGS, check_conv=True, world=W0)
         for f in fails:
-            key = (f[0], kind_of(list(seq), f[0], f[2], W0) if M.ends(f[0]) else '')
+            key = (f[0], kind_of(list(seq), f[0], f[2], W0, W0s) if M.ends(f[0]) else '')
             if key not in bad or len(seq) < len(bad[key][1]):
                 bad[key] = (bad.get(key, (0,))[0], seq, f)
             bad[key] = (bad[key][0] + 1, bad[key][1], bad[key][2])
