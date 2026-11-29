@@ -417,6 +417,8 @@ the summary entry of the most it has names for, the entries of the store and the
 of the database. Resting the pointer on the headline of a whole store states what whole means, on a
 row what it counts, and on **Compact store** what it does.
 
+![The Store page of a store half full](images/store-page.png)
+
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries. It opens a
 window stating the room before and after, how many summary entries replaced have their names
@@ -428,6 +430,8 @@ pages read the store as the compaction leaves it from the press on, so the chang
 **OK** leaves, and a press on another page after it is judged against that. A pairing that lands
 while the dialog stands is named by the ledger **OK** writes. The audit records it,
 [Compacting the store](audit.md#compacting-the-store).
+
+![The window Compact store opens](images/compact-store.png)
 
 **Compact store is off** where there is nothing to compact, as right after a compaction or a seal,
 and where the compaction's own write would leave no entry holding the store's key; a line under the
