@@ -266,6 +266,41 @@
                            model parts of the store, the answers, Seal again, a store started again and
                            what the seal restates
 
+    With -Carry (ADDED, carry), the statements of certificates taken away moved into the ledger at every
+    compaction and seal, the redesigned third pull request (crdt_model.CHAIN and CARRY, read.CHAIN), the
+    record moving as the maintainer's answer 11 has it. Output in `out\carry\`, compared with
+    `recorded-carry\`; databases in `work\ca-*`. `d3s` and then `d3` run first and alone, and a failure of
+    either stops the run there; then the rest; then `compare_carry.py earlier` holds each part named
+    earlier- to its record (`earlier.txt`), and the files `vectors.py --carry` prints go into
+    `out\carry\vectors\`, every file held today held to the records and to the product's tests\Shared
+    and the family file of the carried statements checked (`vectors-compare.txt`):
+
+      d3s, d3              carry_runs.py: the six shrunk cells of recorded-drop\d3-shrunk.txt, and D3, D3t,
+                           D3g, D3n and D3ng, every merge both ways, each held to the same cell with no
+                           compaction
+      hand                 carry_runs.py hand: D1 to D15, D10 and D11 under answer 11 and under the control
+      product              carry_runs.py product: the product's chain and merge tests with CARRY on, with a
+                           ledger carrying each statement an item restated, and with copy 0 compacting
+      breaks               carry_runs.py breaks: the model broken a rule at a time
+      search-2, search-3   carry_runs.py search: the design's twelve configurations with the acts of a
+                           certificate taken away, Compact store and the clock in the alphabet
+      chain-two, chain-three, chain-two-stays
+                           carry_runs.py chain: the chain's alphabet, 200,000 histories over two copies and
+                           100,000 over three; and the two copies again with the record staying (the control)
+      exhaustive-chain, exhaustive-carried
+                           carry_runs.py exhaustive 4: every sequence of 4 steps of a narrow alphabet from a
+                           seeded chain of four certificates, and from the same with copy 0 compacted
+      bridge               carry_runs.py bridge 2000 91: every file read by read.py, held to the model's fold
+      cells                probe\carry.py cells: D3s, D3, D3g, D3ng, D1, D2, D4, D5, D9, D10 and D11 on real
+                           files by KeePassLib's five methods and four keepassxc-cli releases, both ways
+      growth               probe\carry.py growth 10000 500: ten clients renewing and giving up
+      big                  probe\carry.py big 30000: read.py over a ledger carrying 30,000 statements
+      earlier-<part>       parts of earlier configurations run again with the carry's switches off: the
+                           design's model, the ledger's parts in the model and on files, the drop's, the
+                           compaction at the plugin's own write in the model and on files, and the model
+                           parts of the store, the answers, Seal again, a store started again and what the
+                           seal restates
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -303,9 +338,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Compaction,   # ADDED (compaction)
     [switch] $SealLedger,   # ADDED (seal's ledger)
     [switch] $Drop,         # ADDED (drop)
-    [switch] $Auto)         # ADDED (auto compaction)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
+    [switch] $Auto,         # ADDED (auto compaction)
+    [switch] $Carry)        # ADDED (carry)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -737,6 +773,55 @@ if ($Auto) {
         'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
     }
 }
+# ADDED (carry): the statements of certificates taken away moved into the ledger, the longest parts first; the
+# model's searches each draw on four processes of their own. d3s and d3 run first and alone (below). The parts
+# named earlier- are parts of earlier configurations run again with the carry's switches off, which
+# compare_carry.py holds to their records.
+if ($Carry) {
+    $config = 'carry'
+    $all = [ordered]@{
+        'd3s'              = @("$model\carry_runs.py", 'd3s')
+        'd3'               = @("$model\carry_runs.py", 'd3')
+        'exhaustive-chain' = @("$model\carry_runs.py", 'exhaustive', '4', 'chain', '4')
+        'exhaustive-carried' = @("$model\carry_runs.py", 'exhaustive', '4', 'carried', '4')
+        'growth'           = @("$probe\carry.py", 'growth', '10000', '500')
+        'earlier-design-full' = @("$model\crdt_model.py", 'full')
+        'chain-two'        = @("$model\carry_runs.py", 'chain', 'two', '200000', '81', '4', '12', '4')
+        'chain-two-stays'  = @("$model\carry_runs.py", 'chain', 'two', '200000', '81', '4', '12', '4', 'stays')
+        'chain-three'      = @("$model\carry_runs.py", 'chain', 'three', '100000', '82', '4', '12', '4')
+        'search-2'         = @("$model\carry_runs.py", 'search', '2', '20000', '4')
+        'search-3'         = @("$model\carry_runs.py", 'search', '3', '20000', '4')
+        'cells'            = @("$probe\carry.py", 'cells')
+        'earlier-cells'    = @("$probe\compact.py", 'cells')
+        'earlier-auto-cells-3' = @("$probe\auto.py", 'cells', '3')
+        'earlier-compact-two' = @("$model\compact_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '4')
+        'earlier-compact-three' = @("$model\compact_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '4')
+        'earlier-compact-long' = @("$model\compact_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '4')
+        'bridge'           = @("$model\carry_runs.py", 'bridge', '2000', '91', '4')
+        'earlier-bridge'   = @("$model\compact_runs.py", 'bridge', '2000', '71', '4')
+        'earlier-auto-bridge' = @("$model\auto_runs.py", 'bridge', '2000', '71', '2', '4')
+        'hand'             = @("$model\carry_runs.py", 'hand')
+        'product'          = @("$model\carry_runs.py", 'product')
+        'breaks'           = @("$model\carry_runs.py", 'breaks')
+        'big'              = @("$probe\carry.py", 'big', '30000')
+        'earlier-ceiling'  = @("$probe\compact.py", 'ceiling')
+        'earlier-warning'  = @("$model\compact_runs.py", 'warning')
+        'earlier-hand'     = @("$model\compact_runs.py", 'hand')
+        'earlier-drop-product' = @("$model\chain_runs.py", 'product')
+        'earlier-drop-d3'  = @("$model\drop_runs.py", 'd3')
+        'earlier-drop-d3-shrunk' = @("$model\drop_shrink.py")
+        'earlier-auto-hand-3' = @("$model\auto_runs.py", 'hand', '3')
+        'earlier-auto-merge' = @("$model\auto_runs.py", 'merge')
+        'earlier-store-scenarios' = @("$model\store_runs.py", 'scenarios')
+        'earlier-store-section6' = @("$model\store_runs.py", 'section6')
+        'earlier-answers-hand' = @("$model\answer_runs.py", 'hand')
+        'earlier-seal-hand' = @("$model\seal_runs.py", 'hand')
+        'earlier-seal-bridge' = @("$model\seal_runs.py", 'bridge', 'two', '2000', '71', '4')
+        'earlier-starts-hand' = @("$model\restart_runs.py", 'hand')
+        'earlier-starts-bridge-hand' = @("$model\restart_runs.py", 'bridge', 'hand', '2000', '72', '4')
+        'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -750,7 +835,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -785,7 +870,24 @@ if ($SealLedger) { $env:SEAL_LEDGER = '1' }     # ADDED (seal's ledger): every p
 $running = @{}
 $times = New-Object System.Collections.Generic.List[string]
 $queue = New-Object System.Collections.Queue
-foreach ($p in $Parts) { $queue.Enqueue($p) }
+# ADDED (carry): d3s and then d3 first and alone, each stopping the run where it fails
+if ($Carry) {
+    foreach ($p in @('d3s', 'd3')) {
+        if ($Parts -notcontains $p) { continue }
+        $started = Get-Date
+        $argv = @('run', '--no-project', 'python', '-I', '-X', 'utf8') + $all[$p]
+        $proc = Start-Process -FilePath 'uv' -ArgumentList $argv -NoNewWindow -PassThru -Wait `
+            -RedirectStandardOutput (Join-Path $out "$p.txt") -RedirectStandardError (Join-Path $out "$p.err")
+        $line = '{0}: {1:N0} s, exit {2}' -f $p, ((Get-Date) - $started).TotalSeconds, $proc.ExitCode
+        $times.Add($line)
+        Write-Host $line
+        if ($proc.ExitCode -ne 0) {
+            $times | Add-Content -Encoding UTF8 (Join-Path $out 'times.txt')
+            throw "$p fails: the run stops here."
+        }
+    }
+}
+foreach ($p in $Parts) { if (-not ($Carry -and $p -in @('d3s', 'd3'))) { $queue.Enqueue($p) } }
 while ($queue.Count -gt 0 -or $running.Count -gt 0) {
     while ($queue.Count -gt 0 -and $running.Count -lt $Parallel) {
         $p = $queue.Dequeue()
@@ -866,6 +968,15 @@ if ($Auto -and $Parts.Count -eq $all.Count) {     # ADDED (auto compaction): the
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_auto.py') print $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_auto.py') vectors $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($Carry -and $Parts.Count -eq $all.Count) {     # ADDED (carry): the earlier parts and the vectors
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_carry.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_carry.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_carry.py') vectors $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
