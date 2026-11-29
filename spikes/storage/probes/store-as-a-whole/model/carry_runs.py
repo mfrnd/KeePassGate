@@ -98,7 +98,7 @@ def rows_of(ops):
     return None
 
 
-def kind_of(ops, prop, detail=''):
+def kind_of(ops, prop, detail='', world=None):
     """The class a failing history falls in once shrunk: the ledger lost by hand (answers 4 and 11), counted
     and reported apart, with or without a seal over it; a property of the move, a counterexample; else the
     classes of compact_runs.py."""
@@ -111,13 +111,23 @@ def kind_of(ops, prop, detail=''):
     if prop in ('safety', 'one-loss') and rows and not ledger_hand(ops):
         return rows
     if prop in ('wider-than-no-compaction', 'safety', 'sealed-after-a-loss', 'one-loss') and ledger_hand(ops):
-        sealed = any(op[0] in ('reseal', 'reseal+') for op in ops)
-        return 'the ledger lost by hand%s, the statements it alone carried with it (answer 11)' % (
-            ' and sealed over' if sealed else '')
+        sealed = ' and sealed over' if any(op[0] in ('reseal', 'reseal+') for op in ops) else ''
+        # the same history with the record staying: where it fails the same, the loss is answer 4's, the
+        # store stopped and an act there refused; where it does not, the statements went with the ledger
+        saved = M.CARRY_RECORD
+        M.CARRY_RECORD = 'stays'
+        try:
+            same = any(f[0] == prop for f in M.run(list(ops), nrep_of(ops), FLAGS, check_conv=False, world=world))
+        finally:
+            M.CARRY_RECORD = saved
+        if same:
+            return ('the ledger lost by hand%s, failing the same with the record staying: the store it stops refuses'
+                    ' an act the store with no compaction writes (answer 4)' % sealed)
+        return 'the ledger lost by hand%s, the statements it alone carried with it (answer 11)' % sealed
     if prop == 'wider-than-no-compaction':
         # the same history with no compaction fails beyond its own ideal the same way: a class of the store
         plain = [x for op in ops for x in M.plain_ops(op)]
-        f = [x for x in M.run(plain, nrep_of(ops), FLAGS, check_conv=False, plain=False) if M.ends(x[0])]
+        f = [x for x in M.run(plain, nrep_of(ops), FLAGS, check_conv=False, world=world, plain=False) if M.ends(x[0])]
         if f:
             return 'the store with no compaction fails the same history (%s: %s)' % (f[0][0], _kind_of(plain, f[0][0], f[0][2]))
         return 'OTHER: wider than the store with no compaction'
@@ -1116,7 +1126,7 @@ def exhaustive_chunk(args):
             compacted += 1
         fails = M.run(list(seq), 2, FLAGS, check_conv=True, world=W0)
         for f in fails:
-            key = (f[0], kind_of(list(seq), f[0], f[2]) if M.ends(f[0]) else '')
+            key = (f[0], kind_of(list(seq), f[0], f[2], W0) if M.ends(f[0]) else '')
             if key not in bad or len(seq) < len(bad[key][1]):
                 bad[key] = (bad.get(key, (0,))[0], seq, f)
             bad[key] = (bad[key][0] + 1, bad[key][1], bad[key][2])
