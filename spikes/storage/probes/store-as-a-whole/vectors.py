@@ -205,7 +205,20 @@ ARGS = sys.argv[1:]
 # the sequences of measured-auto-compaction under names that begin with auto and a comma, a family of their
 # own, each made with crdt_model.AUTO on at the line the sequence holds while it is made, and off for
 # everything else, so that every other vector is as `--seal-ledger` prints it.
+# ADDED (carry): `--carry` is `--auto` with the statements of certificates taken away moved into the ledger
+# made as well, into a family file of its own that `--carried` prints, StoreCarryVectors.json: the ledgers
+# carrying statements, the stores of the family carried: with read.py's reading of STORE.md 648, and the
+# sequences of measured-carry, each made with crdt_model.CHAIN and CARRY and read.CHAIN on while it is made, and
+# off for everything else, so that every other vector is as `--auto` prints it.
 SPLIT = None
+CARRYING = '--carry' in ARGS
+if CARRYING:
+    ARGS.remove('--carry')
+    if '--auto' not in ARGS:
+        ARGS.append('--auto')
+CARRIED = '--carried' in ARGS
+if CARRIED:
+    ARGS.remove('--carried')
 AUTOING = '--auto' in ARGS
 if AUTOING:
     ARGS.remove('--auto')
@@ -1508,6 +1521,8 @@ def state(W, enc, i, tree):
         more['keysRead'] = {k: r['keys'][k] for k in ('found', 'standing', 'aside')}
     if M.LEDGER:    # ADDED (compaction): the ledgers read.py reads
         more['ledgerRead'] = r['ledger']
+    if R.CHAIN:     # ADDED (carry): the statements read.py reads, by carrier
+        more['chainRead'] = r['chain']
     if M.SEAL:      # ADDED (seal again): the entries edited past the limit, and read.py's listing
         more['damaged'] = sorted((described(enc, eid) for u, (eid, mt, ok) in rep.entries.items()
                                   if u == eid and not ok), key=by_record)
@@ -2658,6 +2673,204 @@ if AUTOING:
     auto_vectors()
 
 
+CARRY_ABOUT = (
+    'The statements of certificates taken away moved into the ledger of replaced entries, as measured-carry measured '
+    'them, made by vectors.py of spikes/storage/probes/store-as-a-whole on spikes/storage-survival with '
+    'probe/store.py, probe/read.py and model/crdt_model.py beside it, and never from this side; the values are '
+    'invented, as in the records, meanings and writes files, whose keys, certificates and admissions they reuse. '
+    'A statement is what STORE.md 648 calls a statement: a record of kind withdrawn present, an item of that kind of any '
+    'summary entry present, a statement a ledger present carries, or a deletion record under the kind\'s tag whose '
+    'subject hash is that of a certificate the file knows and that nothing present answers, which names nothing. A '
+    'ledger, kind replaced, carries statements in strings KPG.W.0001 onward beside its strings KPG.S, each a flat '
+    'JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters, and whose values are '
+    'arrays of strings: the certificate, renewed and, where the statement holds an origin, from, each text for text as the '
+    'record holds it, an array of two where it holds no from; the statements ascending by identifier across the whole '
+    'record, each string at most 262,144 characters, as dumps of store.py writes JSON. The KPG.W strings are part of '
+    'the check, as every KPG.S string is. A ledger that carries statements and names nothing holds no KPG.S string. '
+    'records holds ledgers composed as rec composes every record, each with the statements given beside it as '
+    'statements. meanings holds small stores whose names begin with carried:, each with read.py\'s answer, read with '
+    'STORE.md 648 on (read.CHAIN): status, served, the admissions, chain (statements, records, items, carried, '
+    'inforce, the identifiers the ledgers in force carry, and told, the deletion records that name nothing) and '
+    'ledger as the meanings file gives it. sequences holds the sequences of measured-carry played by the model with '
+    'its answers, Seal again, the keys of STORE.md 649, the ledger and STORE.md 648 on (crdt_model.ANSWERS, SEAL, '
+    'STARTS, LEDGER and CHAIN, what a summary entry restates in the form hashes) and with crdt_model.CARRY: the '
+    'compaction and the seal carry every statement in force into the ledger they write, delete every record of '
+    'kind withdrawn present with a deletion record and name it in that ledger, and a write writes no item for a '
+    'statement a ledger in force carries; each read by read.py as the writes file reads its sequences, every step '
+    'with ledgerRead and chainRead, read.py\'s chain. Give up is the client giving up the certificate the step '
+    'names, Take away the operator\'s single removal of it on the clients page, Set the clock the gate\'s clock at '
+    'the position the step names of clock; the clock decides nothing the store holds. The sequence whose name holds '
+    'the line is played with the compaction at the plugin\'s own write on at autoLine, as the auto family plays its '
+    'sequences.')
+
+
+def carry_vectors():
+    """ADDED (carry): the ledgers carrying statements, the stores of the family carried:, and the sequences of
+    measured-carry, with CHAIN, CARRY and read.CHAIN on while they are made; returns the family file."""
+    import carry_runs as CA     # noqa: E402
+    import drop_runs as DR      # noqa: E402
+    kinds, form = S.KINDS, M.SEAL_RESTATES
+    S.KINDS = S.KINDS + tuple(k for k in S.STARTED + (S.LEDGER_KIND, S.WITHDRAWN) if k not in S.KINDS)
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = True
+    M.CHAIN = M.CARRY = R.CHAIN = True
+    M.CARRY_RECORD = 'moves'
+    M.SEAL_RESTATES = 'hashes'
+    made = {'about': CARRY_ABOUT, 'key': ONE.hex(), 'records': {}, 'meanings': {}, 'sequences': {}}
+
+    def members(w):
+        m = w['members']
+        return {k: m[k] for k in ('certificate', 'renewed', 'from') if k in m}
+
+    def ledger(names, statements, nonce=NONCE, raw=None):
+        """A ledger as the product composes it: nonce alone in its content, its names in its KPG.S strings and
+        the statements (identifier, members) it carries in its KPG.W strings."""
+        d = {'nonce': nonce}
+        extra = S.ledger_strings(names)
+        extra.update(raw if raw is not None else S.carried_strings(statements))
+        u, s = rec(ONE, S.LEDGER_KIND, d, extra)
+        return {'key': ONE.hex(), 'kind': S.LEDGER_KIND, 'members': d, 'content': s['KPG.Data'],
+                'check': s['KPG.Mac'], 'subject': 'store', 'number': 0, 'id': u, 'names': sorted(names),
+                'statements': [[i, m['certificate'], m['renewed'], m.get('from')] for i, m in sorted(statements)],
+                'strings': dict(sorted(s.items()))}
+
+    def head(height, after=(), items=(), nonce=NONCE):
+        return rec(ONE, 'head', {'after': ' '.join(sorted(after)), 'height': str(height), 'nonce': nonce},
+                   numbered([FORMAT] + list(items)), height) + ([],)
+
+    def as_entry(r):
+        return (r['id'], r['strings'], [])
+
+    # the records
+    h1 = head(1, (), [restating(withdrawn0), restating(withdrawn)])
+    both = [(withdrawn0['id'], members(withdrawn0)), (withdrawn['id'], members(withdrawn))]
+    many = []
+    for k in range(1200):
+        cert = invented('carried/certificate/%d' % k, 32).hex()
+        many.append((invented('carried/id/%d' % k, 16).hex(),
+                     {'certificate': cert, 'renewed': invented('carried/renewed/%d' % k, 32).hex(),
+                      'from': invented('carried/from/%d' % k, 32).hex()}))
+    full = ledger([h1[0]], many)
+    made['records'] = {
+        'replaced, the ledger a compaction writes, naming the summary entry it replaces and both withdrawn records, '
+        'carrying their statements, the first with no from and the second with a from': ledger(
+            [h1[0], withdrawn0['id'], withdrawn['id']], both),
+        'replaced, carrying statements and naming nothing, its strings KPG.W alone': ledger([], both, NONCE2),
+        'replaced, carrying as many statements as a string holds and the rest in a second string': full,
+    }
+    made['about'] += (' The ledger carrying 1,200 invented statements fills its first KPG.W string with %d of them, '
+                      'in %d characters, and holds the other %d in a second.' % (
+                          len(json.loads(full['strings']['KPG.W.0001'])), len(full['strings']['KPG.W.0001']),
+                          len(json.loads(full['strings']['KPG.W.0002']))))
+
+    # the stores: the client's first certificate K1 taken away, the statement naming K2 renewed from it and not
+    # K3, renewed from it as well
+    adm2, adm3 = entry('client', admission(1, A1, K1)), entry('client', admission(2, A1, K1))
+    st = record('withdrawn', {'certificate': K1, 'nonce': NONCE, 'renewed': K2}, subject='certificate:' + K1)
+    st3 = record('withdrawn', {'certificate': K3, 'nonce': NONCE2, 'renewed': ''}, subject='certificate:' + K3)
+    root_items = [restates(ROOT_PF), restates(ROOT_PG)]
+    base = [AUTH1, PROFILE, ROOT_PF, ROOT_PG, adm2, adm3]
+    old = head(1, (), root_items + [restating(st)], NONCE2)
+    hc = head(2, (), root_items)
+    led = ledger([old[0], st['id']], [(st['id'], members(st))])
+    led3 = ledger([], [(st3['id'], members(st3))], NONCE3)
+    bad_text = S.dumps({st['id']: [K1]})
+    unread = ledger([old[0], st['id']], [], raw={'KPG.W.0001': bad_text})
+    stores = {
+        'carried: a statement a ledger alone carries, naming the first of two renewals; its record deleted and named':
+            dump(base + [as_entry(led), hc], [old[0], st['id']]),
+        'carried: the record and a ledger carrying the same statement':
+            dump(base + [as_entry(st), as_entry(led), hc], [old[0]]),
+        'carried: an item of a stale summary entry the ledger names, beside the ledger carrying it':
+            dump(base + [as_entry(led), hc, old], [st['id']]),
+        'carried: two ledgers in force carrying a statement each':
+            dump(base + [as_entry(led), as_entry(led3), hc], [old[0], st['id']]),
+        'carried: the ledger lost with no deletion record, the record\'s deletion record naming nothing':
+            dump(base + [hc], [st['id']]),
+        'carried: a record no item and no ledger restates, stopped':
+            dump(base + [as_entry(st), hc]),
+        'carried: a ledger whose KPG.W string does not read, damage':
+            dump(base + [as_entry(unread), hc], [old[0], st['id']]),
+    }
+    for name, d in sorted(stores.items()):
+        r = R.read(d, history=True)
+        made['meanings'][name] = dict(files(d), **answer(r), ledger=r['ledger'], chain=r['chain'])
+
+    # the sequences
+    names = {'compact': 'Compact store', 'compactsee': 'Show compaction', 'clear': 'Clear deletion records',
+             'reseal': 'Seal again', 'renewcert': 'Renew', 'padd': 'Add name', 'pair': 'Pair', 'revoke': 'Revoke',
+             'del': 'Delete by hand', 'import': 'Create new IDs', 'giveup': 'Give up', 'takeaway': 'Take away',
+             'clock': 'Set the clock'}
+
+    def command(op):
+        if op[0] == 'merge':
+            return {'kp_sync': 'Synchronize', 'kp_other': 'Overwrite if newer', 'xc': 'Merge by KeePassXC'}[op[1]]
+        if op[0] == 'compact+':
+            return 'Compact store with ' + ', '.join(command(x) for x in op[2:])
+        return names[op[0]]
+    X, Y, Z = 'c0', 'c0.y', 'c0.z'
+    five = []
+    for _ in range(5):
+        five += [('renewcert', 0, 'c0'), ('giveup', 0, 'c0', 'old')]
+    seqs = [('D3s-%d' % (k + 1), 'a shrunk cell of measured-drop, its merge last', ops)
+            for k, ops in enumerate(CA.D3S)]
+    seqs += [(name, what.split(';')[0], ops + [INTO_0, INTO_1]) for name, what, ops, w in DR.d3_histories()]
+    seqs += [
+        ('D1', 'five renewals, each old certificate given up, then Compact store twice, the second with nothing to '
+               'do', five + [('compact', 0), ('compact', 0), INTO_1]),
+        ('D2', 'the stale gate\'s give-up', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), INTO_1, ('compact', 0),
+                                             ('renewcert', 1, 'c0', Y, Z), ('giveup', 1, Y), INTO_0, INTO_1]),
+        ('D4', 'deletion records cleared after the compaction, then the copy from before by Overwrite if newer',
+         [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('compact', 0), ('clear', 0), ('merge', 'kp_other', 0, 1),
+          ('pair', 0)]),
+        ('D5', 'two gates compact apart, then meet, then Compact store folds both', [
+            ('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('compact', 0), ('pair', 1),
+            ('renewcert', 1, 'c1', 'c1', 'c1.z'), ('giveup', 1, 'c1'), ('compact', 1), INTO_0, ('compact', 0), INTO_1]),
+        ('D6', 'a carried statement\'s record kept by the copy from before, taken in with the ledger by Overwrite if '
+               'newer and deleted there by hand', [
+                   ('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), INTO_1, ('compact', 0), ('merge', 'kp_other', 1, 0),
+                   ('del', 1, ('wd',), 1), ('renewcert', 1, 'c0', X, 'c0.a'), INTO_0]),
+        ('D8', 'X taken away at two gates apart, one statement carried and the other a record with its item', [
+            ('renewcert', 0, 'c0', X, Y), INTO_1, ('giveup', 0, X), ('compact', 0), ('renewcert', 1, 'c0', X, Z),
+            ('takeaway', 1, X), INTO_0, INTO_1]),
+        ('D9', 'a stale summary entry restating a carried statement brought back by Overwrite if newer', [
+            ('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), INTO_1, ('compact', 0), ('merge', 'kp_other', 0, 1),
+            ('pair', 0)]),
+        ('D10', 'the ledger deleted for good with a deletion record after D1, Seal again, then the copy from before '
+                'by Overwrite if newer: the class measured-carry reports', five + [
+                    ('compact', 0), ('del', 0, ('led',), 1), ('reseal', 0), ('merge', 'kp_other', 1, 0)]),
+        ('D11', 'the ledger deleted with no deletion record after D1, Seal again, then Synchronize', five + [
+            ('compact', 0), ('del', 0, ('led',), 0), ('reseal', 0), INTO_1]),
+        ('D12', 'a store of statements and a revocation compacted: the statements leave the items, the revocation '
+                'stays', five + [('pair', 0), ('revoke', 0, 'c1'), ('compact', 0)]),
+        ('D13', 'Compact store shown, X given up under the dialog, then written: the ledger carries the new '
+                'statement', [('renewcert', 0, 'c0', X, Y), ('compactsee', 0), ('giveup', 0, X), ('compact', 0)]),
+        ('D14', 'Compact store with X taken away in the same write: the statement after it as a record with its '
+                'item', [('renewcert', 0, 'c0', X, Y), ('compact+', 0, ('takeaway', 0, X))]),
+    ]
+    for label, what, ops in seqs:
+        made_seq = play(2, [(command(op), op) for op in ops])
+        made_seq['clients'] = {c: S.cert_hex(c) for c in sorted(set(['c0', 'c1', 'c2', 'c3', X, Y, Z, 'c0.a', 'c0.x',
+                                                                      'c1.z'] + ['c0.%d' % k for k in range(1, 7)]))}
+        made_seq['clock'] = list(M.CLOCK)
+        made['sequences']['%s: %s' % (label, what)] = made_seq
+    M.AUTO, M.AUTO_LINE = True, 2
+    made_seq = play(2, [(command(op), op) for op in [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('padd', 0, 'pg'),
+                                                     ('pair', 0)]])
+    M.AUTO = False
+    made_seq['autoLine'] = 2
+    made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c0.y', 'c1')}
+    made_seq['clock'] = list(M.CLOCK)
+    made['sequences']['D15, the line at 2: X given up, then writes of the plugin\'s own, the pairing last'] = made_seq
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = False
+    M.CHAIN = M.CARRY = R.CHAIN = False
+    M.SEAL_RESTATES = form
+    S.KINDS = kinds
+    return made
+
+
+carried_out = carry_vectors() if CARRYING else None
+
+
 def product(readings):
     """The file the product keeps: each store's entries and deletion records, and the answer."""
     made = {}
@@ -2715,7 +2928,11 @@ def write_families(writes):
 
 
 sys.stdout.reconfigure(newline='\n')
-if SPLIT is not None:   # ADDED (write families)
+if CARRIED:     # ADDED (carry): the family file of the carried statements
+    assert ARGS == [], '--carried goes with --carry alone'
+    json.dump(carried_out, sys.stdout, indent=2, sort_keys=True)
+    sys.stdout.write('\n')
+elif SPLIT is not None:   # ADDED (write families)
     assert ARGS == ['--writes'], '--split goes with --writes'
     os.makedirs(SPLIT, exist_ok=True)
     for family, held in write_families(out['writes']).items():
