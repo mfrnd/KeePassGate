@@ -1,0 +1,18 @@
+== 100000 histories of the compaction's alphabet over 2 copies, 4 to 12 steps, seed 67, from the design start, every write of the plugin's own compacting first at the line of 5 names: 62 acts, 8 merges and 72 faults, drawn as compact_runs.py compact draws them
+   histories: accepted:unsaved-answer-lost x159, accepted:unsaved-rule-lost x570, info:auto-compacted x237, info:compact-refused-for-the-store-key x10, info:ledger-lost-sealed x3, info:seal-refused-for-the-store-key x1, info:unsaved-lift-lost x1, safety x7, sealed-after-a-loss x1
+    histories in which a compaction was drawn: 50545; with a compaction and every deletion record cleared, played again with no compaction: 2620, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+    shortest info:auto-compacted: pair 0 ; revoke 0 c1 ; rule 0 N r ; delauth 0 ; prem 0 pf
+    shortest info:compact-refused-for-the-store-key: delauth 0 ; del 0 (ref retired) 0 ; merge xc 0 1 ; compact+ 0 (recreate 0)
+    shortest info:ledger-lost-sealed: rule 1 root r ; compact+ 1 (recreate 1) ; merge kp_other 1 0 ; del 1 (led) 1 ; reseal 1
+    shortest info:seal-refused-for-the-store-key: recreate 1 ; merge xc 0 1 ; edit 0 (auth) ; reseal 0
+    shortest info:unsaved-lift-lost: renew 1 c0 forever ; import 1 0 ; renew 1 c0 ask ; quit 1
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 7 histories, 6 distinct once shrunk, the three shortest
+        #28222, shrunk to 3 steps: del 0 (auth) 1 ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+        #41934, shrunk to 3 steps: del 1 (auth) 0 ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #76906, shrunk to 3 steps: edit 1 (auth) ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+    sealed-after-a-loss, Seal again after a loss in both carriers with no deletion record (STORE.md 639 row 5): 1 histories, 1 distinct once shrunk
+        #95568, shrunk to 6 steps: edit 0 (auth) ; del 1 (head old) 0 ; reseal 1 ; renew 1 c0 forever ; merge kp_sync 1 0 ; create 1   (file 1: renewal of c0 ask where its ideal is forever (refusing at - against 012))
+    histories with a write that compacted first: 237
+== 89 s

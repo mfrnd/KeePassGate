@@ -3241,3 +3241,147 @@ Reported, not fixed.
 
 - D1, D2 and D4 to D9; anything of the drop on files; the searches of the plan's 4.3; the vectors
   of its 4.5; the product.
+
+## The compaction at the plugin's own write
+
+Added on 2026-11-29 for `papers\ground\measured-auto-compaction.md`. The compaction's fourth step:
+every write of the plugin's own first compacts, in the same write, where the store is whole and the
+summary entry the write would write names the line or more summary entries in its `after`, and the
+compaction has something to do; the press stays. `run.ps1 -Auto` runs it; its record is
+`recorded-auto\`, with the file of vectors it adds in `recorded-auto\vectors\`.
+
+### What it runs
+
+`run.ps1 -Auto` runs these parts, each into `out\auto\<part>.txt`, held to `recorded-auto\` by
+`compare.py --auto`; after them `compare_auto.py earlier` holds each part named `earlier-` to the
+record of the configuration it belongs to, in `earlier.txt`, `compare_auto.py print` writes the
+files `vectors.py --auto` prints into `out\auto\vectors\`, with `vectors-print.txt`, and
+`compare_auto.py vectors` holds each to the branch's records and to the product's `tests\Shared` at
+`b976899a`, in `vectors-compare.txt`.
+
+| Part | What it is |
+| --- | --- |
+| `hand-3`, `hand-6` | `model\auto_runs.py hand 3` and `hand 6`: C1 to C16 but C11 in the model at the line of 3 and of 6 names, the writes that compacted first marked, every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs, each cell held to its own ideal, every decision, both copies just before and the same cell with no compaction at all; C13 beside the acts written apart |
+| `merge` | `model\auto_runs.py merge`: copies from a common compaction that each write apart up to just below the line and meet, two and three copies at lines of 2, 3, 5, 8 and 13 names, the first write after the merge; and copies that compacted apart once first |
+| `merge-files` | `probe\auto.py merge`: the same at the plugin's ceilings on real files, writes synthesized as `compact.py ceiling` synthesizes them, the line at 50% and 90% under three measures of the room, two copies from a common compaction, two that compacted apart once, three; then pairs of writes apart at the edge of the room |
+| `cells-3` | `probe\auto.py cells 3`: C1 to C16 but C11 on real files at the line of 3 names, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, held as `hand` holds them |
+| `search-2`, `search-3` | `model\auto_runs.py search`: the design's twelve configurations over two and three files, 20,000 histories each with the design's seeds, from the design's start and from the seeded compacted store, the line at 2 |
+| `compact-two`, `-three`, `-long`, `-seeded`, `-seeded-three` | `model\auto_runs.py compact`: `-Compaction`'s random histories with its seeds, the line at 2 |
+| `lines-3`, `lines-5`, `lines-3-seeded-three` | `model\auto_runs.py compact`: the same alphabet at the lines of 3 and 5 names over two copies, 100,000 histories each, and of 3 over three copies from the seeded start, 50,000 |
+| `exhaustive-4` | `model\auto_runs.py exhaustive 4 2`: every sequence of 4 steps of `-Compaction`'s narrow alphabet of 38 from the seeded compacted store, the line at 2 |
+| `bridge` | `model\auto_runs.py bridge 2000 71 2`: the Encoder's files of 2,000 histories read by read.py and held to the model's fold, the line at 2 |
+| `earlier-<part>` | parts of earlier configurations run again with the line off: `crdt_model.py full`; `compact_runs.py` `warning`, `hand`, `bridge 2000 71` and `compact` two, three, long and seeded; `compact.py cells` and `ceiling`; `chain_runs.py product`, `drop_runs.py d3` and `drop_shrink.py`; `store_runs.py scenarios` and `section6`; `answer_runs.py hand`; `seal_runs.py hand` and `bridge two 2000 71`; `restart_runs.py hand` and `bridge hand 2000 72`; `restates_runs.py hand` |
+
+**The store.** The configuration of the ledger (`compact_runs.py`: a store started again, the
+standing answers to a renewal, Seal again, the ledger, what a summary entry restates in the form
+`hashes`), with `crdt_model.AUTO` on at the line each part names; on files `bridge.compaction()`
+with the databases under `work\au-*`. **The line** is `crdt_model.AUTO_LINE`, the summary entries
+the next summary entry would name in its `after`; at 2 a write compacts wherever the compaction has
+something to do. **The seeded start** is built with the line off, as `-Compaction` built it.
+
+**What a history is held to.** `crdt_model.run` with `auto_check` at every write that compacted
+first: `compact-left-stopped` and `compact-changed-an-answer` as for the press, the compaction
+written alone over the world before the write, and `auto-reads-otherwise`, the single write held to
+the compaction and the act written apart (`seal_with_differs`). A history that clears every deletion
+record and compacts, by a press or at a write, is held to the same history with every press left
+out, every press held beside acts written as its acts, and the line off (`auto_runs.clear_check`).
+A failing history is shrunk and classed as `compact_runs.py` classes it, `auto-reads-otherwise`
+among the properties of the compaction.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Auto -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --auto
+```
+
+A run of every part empties `out\auto\` and the databases `work\au-*`; the parts named `earlier-`
+on files empty their own, as they always have. Each part whose command line in `run.ps1` ends in
+`'4'` draws on four processes of its own. Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-4` | 2,873 | 2,829 |
+| `earlier-design-full` | 1,058 | 1,068 |
+| `search-3` | 952 | 942 |
+| `search-2` | 867 | 877 |
+| `compact-seeded` | 787 | 792 |
+| `earlier-compact-seeded` | 717 | 727 |
+| `compact-seeded-three` | 481 | 496 |
+| `earlier-cells` | 412 | 417 |
+| `cells-3` | 386 | 387 |
+| `lines-3-seeded-three` | 241 | 226 |
+| `earlier-compact-two` | 201 | 191 |
+| `compact-two` | 165 | 166 |
+| `compact-long` | 146 | 151 |
+| `earlier-compact-three` | 135 | 130 |
+| `compact-three` | 116 | 110 |
+| `earlier-compact-long` | 101 | 116 |
+| `lines-3`, `lines-5` | 90, 90 | 85, 80 |
+| `merge-files` | 80 | 81 |
+| every other part | 5 | 5 |
+
+**How the runs were made.** A first start of run 1 was not kept: its random parts counted two
+histories wider with the ledger than without, under `compact_runs.py`'s check of a history with
+every deletion record cleared, which leaves a press held beside acts out together with its acts.
+With the line on such a press writes its acts where it has nothing left to compact, so the check
+compared two different histories; both, replayed with every press written as its acts and the line off, were
+beyond their own ideal alike (`measured-auto-compaction` section 7). The check was mended to that
+control and every part run again. Run 1 was `run.ps1 -Auto -Parallel 4` with every part; its
+outputs, but the empty `.err` files and `times.txt`, are `recorded-auto\`, with the added file of
+vectors, `StoreWriteAutoVectors.json`, in `recorded-auto\vectors\`. Run 2 was the same command.
+
+**Compared.** Every output of run 2 is the same as `recorded-auto\` line for line, with the masks of
+"Running it": 41 files, `earlier.txt` and the two listings of the vectors among them; and the file
+of vectors is the same bytes but the line ends.
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `hand-3`, `hand-6`: cells; writes that compacted first; beyond the own ideal outside the accepted classes; held to the store with no compaction, wider; C13 | 152 and 152; 82 and 39; 0; 112, 0; the same but for the summary entries | the same | yes |
+| `cells-3`, 342 cells: beyond both copies; beyond the own ideal, of them outside the accepted classes; held to the store with no compaction, wider, served where it stops, stopped where it serves; writes that compacted first | 0; 14, 0; 252, 0, 0, 0; 82 | the same | yes |
+| `merge`: what two and three copies meet naming | 2L - 1 and 3L - 2 from a common compaction, 6 and 9 at the line of 3 when each compacted apart; the first write after the merge compacts | the same | yes |
+| `merge-files`: the merged next summary entry at 50%, the `after`, content and names measures, two copies; two that compacted apart; three | 7,943, 7,939, 7,941; 7,944, 7,940, 7,942; 11,914, 11,908, 11,911 | the same | yes |
+| `merge-files`: at 90%, two copies; writes apart at the edge | 14,299, 14,295, 14,293; room at 3,970 and 3,970 and at 7,149 and 791, none a write more | the same | yes |
+| random parts and lines: counterexamples; histories with a write that compacted first; wider with the ledger than without | none; 60,740, 25,890, 45,405, 57,193, 24,996, 8,070, 237, 2,385; 0 | the same | yes |
+| `search-2`, `search-3`: counterexamples; histories with a write that compacted first | none; 168,637 | the same | yes |
+| `exhaustive-4`: histories; with a write that compacted first; failing, by class; wider with the ledger than without | 2,085,136; 96,271; `safety` 32 and `one-loss` 8, rows 2 and 3 and row 3; 0 of 72,765 | the same | yes |
+| `bridge`: steps compared; differing | 10,262; 0 | the same | yes |
+| `earlier`: the parts of earlier configurations, the same as their records | 21 of 21 | the same | yes |
+| vectors: files held today the same bytes; added | 11 of 11, against the records and `tests\Shared` at `b976899a`; `StoreWriteAutoVectors.json`, 6 sequences | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (auto compaction)".
+
+- `crdt_model.py`: `AUTO`, `AUTO_LINE`, `AUTO_ACTS`; in `World.act` the trigger, and a press held
+  beside acts with nothing to compact writing its acts under `AUTO`; `auto_named`, `auto_due`,
+  `whole_clone`, `put_back`, `auto_key_refused` and `auto_write`; `auto_check`, called in `run`.
+- `model\auto_runs.py`, `probe\auto.py`, `compare_auto.py`: new.
+- `vectors.py`: `--auto`, `auto_vectors`, and the family `Auto` among `WRITE_FAMILIES`.
+- `run.ps1`: `-Auto`. `compare.py`: `--auto`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The model holds no ceiling**: its line is a count of names, and its merged stores never lack
+  room; the room is read.py's on files, where read.py stops a store with no room that the model
+  reads whole, and C names those reads.
+- **Writes at the ceilings are synthesized**: summary entries replaced, each with its deletion
+  record, and a summary entry over them, as `compact.py ceiling` writes them; they add no item.
+- **A compaction beside Create over a store whose key Create alone would keep** is left out in the
+  model, which plays the compaction first; the product's plan holds the key over the whole write.
+- **The model's write that leaves no entry holding the store key** is written where the product
+  refuses it (decision 9), so a compaction left out for the key is followed by such a write in the
+  model in most of the histories that count one.
+
+### Not run in this configuration
+
+- The drop and the versions' lists; the items' measure of the line; three copies on files beyond the
+  merge; a merge other than Synchronize at the ceilings; the page and the line's text in a window;
+  the slow key derivation; the product.

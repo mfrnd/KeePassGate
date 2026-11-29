@@ -1,0 +1,26 @@
+== copies that write apart up to the line and then meet, in the model, where the line is a count of names and no ceiling
+   holds: copies from a common compacted store (copy 0 after the base and a compaction, synchronized into
+   the others), each writing apart, a name added and removed in turn, as far as it goes with no write
+   that compacts: each write is taken where the copy's next summary entry names fewer than the line, so
+   each copy stops with its next summary entry naming the line. Then Synchronize into copy 0 (and back),
+   the names copy 0's next summary entry names, and the first write after the merge in copy 0: a pairing,
+   then a name. The properties of crdt_model.run over every history, the merges both ways and the
+   convergence among them.
+   2 copies, line  2: writes apart 1, 1, each next summary entry naming 2, 2; merged: ok, the next summary entry names 3 (that is 2 copies times the line, less 1); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   2 copies, line  3: writes apart 2, 2, each next summary entry naming 3, 3; merged: ok, the next summary entry names 5 (that is 2 copies times the line, less 1); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   2 copies, line  5: writes apart 4, 4, each next summary entry naming 5, 5; merged: ok, the next summary entry names 9 (that is 2 copies times the line, less 1); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   2 copies, line  8: writes apart 7, 7, each next summary entry naming 8, 8; merged: ok, the next summary entry names 15 (that is 2 copies times the line, less 1); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   2 copies, line 13: writes apart 12, 12, each next summary entry naming 13, 13; merged: ok, the next summary entry names 25 (that is 2 copies times the line, less 1); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   3 copies, line  2: writes apart 1, 1, 1, each next summary entry naming 2, 2, 2; merged: ok, the next summary entry names 4 (that is 3 copies times the line, less 2); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   3 copies, line  3: writes apart 2, 2, 2, each next summary entry naming 3, 3, 3; merged: ok, the next summary entry names 7 (that is 3 copies times the line, less 2); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   3 copies, line  5: writes apart 4, 4, 4, each next summary entry naming 5, 5, 5; merged: ok, the next summary entry names 13 (that is 3 copies times the line, less 2); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   3 copies, line  8: writes apart 7, 7, 7, each next summary entry naming 8, 8, 8; merged: ok, the next summary entry names 22 (that is 3 copies times the line, less 2); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+   3 copies, line 13: writes apart 12, 12, 12, each next summary entry naming 13, 13, 13; merged: ok, the next summary entry names 37 (that is 3 copies times the line, less 2); a pairing applies, compacted first, then names 1; a name applies, did not compact; properties: none
+== what a merged copy names: each copy brings the summary entries it wrote since its last compaction and
+   that compaction's summary entry, and the common summary entry is named once where no copy compacted
+   apart; so k copies that each stop below the line meet naming k times one less than the line, and one,
+   and k copies that each compacted apart once and then stopped below the line meet naming k times the
+   line. Each history: the copies apart, then Synchronize into copy 0, the line at 3
+   2 copies from a common compaction: each next summary entry names 3, 3; merged into copy 0: the next summary entry names 5, ledgers in force 1
+   2 copies, each having compacted apart once: each next summary entry names 3, 3; merged into copy 0: the next summary entry names 6, ledgers in force 2
+   3 copies, each having compacted apart once: each next summary entry names 3, 3, 3; merged into copy 0: the next summary entry names 9, ledgers in force 3

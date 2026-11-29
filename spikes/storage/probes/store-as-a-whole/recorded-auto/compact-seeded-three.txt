@@ -1,0 +1,18 @@
+== 100000 histories of the compaction's alphabet over 3 copies, 4 to 12 steps, seed 65, from the seeded start, every write of the plugin's own compacting first at the line of 2 names: 93 acts, 24 merges and 108 faults, drawn as compact_runs.py compact draws them
+   histories: accepted:unsaved-answer-lost x128, accepted:unsaved-rule-lost x456, info:auto-compacted x24996, info:auto-refused-for-the-store-key x2, info:auto-refused-for-the-store-key, the act alone leaving no key either x4, info:compact-refused-for-the-store-key x3, info:ledger-lost-sealed x84, info:seal-refused-for-the-store-key x1, info:unsaved-lift-lost x1, safety x6
+    histories in which a compaction was drawn: 50269; with a compaction and every deletion record cleared, played again with no compaction: 3314, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 root none ; quit 1
+    shortest info:auto-compacted: delauth 2 ; rule 2 root rw
+    shortest info:auto-refused-for-the-store-key: delauth 0 ; prem 0 pf ; rule 0 root r ; merge kp_other 0 2 ; del 0 (ref retired) 1 ; merge kp_other 1 0 ; create 1
+    shortest info:auto-refused-for-the-store-key, the act alone leaving no key either: merge xc 1 0 ; recreate 1 ; merge xc 2 1 ; del 2 (auth) 1 ; rule 2 N r
+    shortest info:compact-refused-for-the-store-key: delauth 0 ; merge xc 1 0 ; del 1 (ref retired) 0 ; compact+ 1 (recreate 1)
+    shortest info:ledger-lost-sealed: edit 0 (led) ; reseal 0
+    shortest info:seal-refused-for-the-store-key: recreate 1 ; del 1 (auth) 0 ; edit 0 (rec) ; merge kp_other 0 1 ; reseal 0
+    shortest info:unsaved-lift-lost: renew 2 c0 forever ; merge kp_other 2 0 ; renew 2 c0 ask ; quit 2
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 6 histories, 6 distinct once shrunk, the three shortest
+        #16872, shrunk to 3 steps: edit 1 (auth) ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #40486, shrunk to 3 steps: del 2 (auth) 1 ; create 2 ; rule 2 root rw   (file 2: node root grants rw)
+        #51389, shrunk to 3 steps: del 0 (auth) 1 ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+    histories with a write that compacted first: 24996
+== 480 s

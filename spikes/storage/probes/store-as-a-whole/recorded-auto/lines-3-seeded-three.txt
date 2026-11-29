@@ -1,0 +1,16 @@
+== 50000 histories of the compaction's alphabet over 3 copies, 4 to 12 steps, seed 68, from the seeded start, every write of the plugin's own compacting first at the line of 3 names: 93 acts, 24 merges and 108 faults, drawn as compact_runs.py compact draws them
+   histories: accepted:unsaved-answer-lost x63, accepted:unsaved-rule-lost x206, info:auto-compacted x2385, info:auto-refused-for-the-store-key, the act alone leaving no key either x1, info:compact-refused-for-the-store-key x3, info:ledger-lost-sealed x46, safety x3
+    histories in which a compaction was drawn: 24898; with a compaction and every deletion record cleared, played again with no compaction: 1339, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 0 N none ; quit 0
+    shortest info:auto-compacted: compact+ 1 (rule 1 N none) ; rule 1 N r ; revoke 1 c0
+    shortest info:auto-refused-for-the-store-key, the act alone leaving no key either: compact+ 2 (recreate 2) ; rule 0 N rw ; del 2 (auth) 0 ; merge kp_other 0 2 ; rule 0 N none
+    shortest info:compact-refused-for-the-store-key: recreate 0 ; del 0 (auth) 1 ; merge kp_other 1 0 ; compact 1
+    shortest info:ledger-lost-sealed: del 0 (led) 1 ; reseal 0
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 1 histories, 1 distinct once shrunk
+        #21478, shrunk to 4 steps: prem 2 pf ; del 2 (head old) 0 ; del 2 (prem) 1 ; merge kp_other 0 2   (file 0: client c0 holds ['pf'])
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 2 histories, 2 distinct once shrunk
+        #40727, shrunk to 4 steps: edit 0 (auth) ; merge kp_sync 1 0 ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #45973, shrunk to 4 steps: del 2 (auth) 1 ; merge kp_sync 1 2 ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+    histories with a write that compacted first: 2385
+== 239 s

@@ -1,0 +1,20 @@
+﻿StoreMeaningVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreRecordVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteActsVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteAnswersVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteAutoVectors.json: added, 6 sequences, 598,588 bytes
+   auto, U1: a store reaching the line by writes of the plugin's own: the pairing at the line compacts first, and the revocation at the line after it
+   auto, U2: the line at 2, so that every write with something to compact compacts first: a pairing, a renewal, a refusal of renewals, a rule
+   auto, U3: two copies each writing apart up to just below the line, then Synchronize: the first write after the merge compacts first
+   auto, U4: a store that is not whole compacts nothing: a summary entry deleted by hand, Seal again, and the writes after it, the second of them past the line
+   auto, U5: Compact store held beside a revocation and Recreate with the store past the line: the press is the compaction of that write, and no second compaction is written
+   auto, U6: Compact store held beside a name where the write before it compacted already: nothing is left to compact, and the name is written
+StoreWriteCompactionVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteFormVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteLostVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteRestatesVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteRulesVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteSealVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteStartsVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteAutoVectors.json: its about opens with the shared text of the families: yes; adds 1,361 characters
+files held today: 11; added: 1

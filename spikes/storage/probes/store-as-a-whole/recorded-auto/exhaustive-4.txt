@@ -1,0 +1,9 @@
+== every sequence of 4 steps of compact_runs.py's narrow alphabet over two copies (38 steps wide), from the seeded compacted store built with the line off, every write of the plugin's own compacting first at the line of 2 names, the convergence checked at the end: 2085136 histories, 96271 with a write that compacted first
+   histories with a compaction, pressed or written first, and every deletion record cleared, played again with no compaction at all: 72765; wider with the ledger than without: 0
+    info:auto-compacted x96717; first shortest (file 0): compact 0 ; compact 0 ; padd 0 pg ; revoke 0 c0
+    info:ledger-lost-sealed x16982; first shortest (file 0): compact 0 ; compact 0 ; del 0 (led) 1 ; reseal 0
+    one-loss, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3) x2; first shortest (file 0: client c0.1 admitted): revoke 1 c0 ; del 1 (head new) 0 ; merge kp_sync 0 1 ; del 0 (ref revoked) 0
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x6; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; merge kp_other 0 1 ; del 0 (ref revoked) 0
+    safety, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3) x6; first shortest (file 0: client c0.1 admitted): revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_sync 0 1
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x26; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_other 0 1
+== 2869 s

@@ -1,0 +1,25 @@
+== 200000 histories of the compaction's alphabet over 2 copies, 4 to 12 steps, seed 64, from the seeded start: 62 acts (every act of the store, Seal again and its dialog, Start store again, Compact store and its press, the compaction beside an act in a single write), 8 merges (Synchronize, Overwrite if newer, KeePassXC, Create new IDs) and 72 faults (a deletion by hand of each kind, the ledger among them, with a deletion record or with none, an edit of each kind, every deletion record cleared, a ledger duplicated, a deletion record of a version whose content no file holds); an act drawn with 0.45, a merge with 0.3, a fault with 0.25
+   histories: accepted:unsaved-answer-lost x338, accepted:unsaved-rule-lost x795, info:compact-refused-for-the-store-key x12, info:ledger-lost-sealed x303, info:seal-damaged-version-refuses x1, info:seal-refused-for-the-store-key x5, info:unsaved-lift-lost x4, one-loss x5, safety x32, sealed-after-a-loss x1
+    histories in which a compaction was drawn: 100809; with a compaction and every deletion record cleared, played again with no compaction: 5650, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+    shortest info:compact-refused-for-the-store-key: recreate 0 ; del 0 (auth) 1 ; merge xc 1 0 ; compact+ 1 (padd 1 pg)
+    shortest info:ledger-lost-sealed: edit 0 (led) ; reseal 0
+    shortest info:seal-damaged-version-refuses: rule 1 N r ; import 1 0 ; edit 1 (ver rule:N new) ; del 1 (head old) 0 ; reseal 1
+    shortest info:seal-refused-for-the-store-key: delauth 1 ; edit 1 (ref retired) ; merge xc 1 0 ; reseal 1
+    shortest info:unsaved-lift-lost: renew 0 c0 forever ; merge kp_other 0 1 ; renew 0 c0 ask ; quit 0
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 5 histories, 4 distinct once shrunk, the three shortest
+        #2091, shrunk to 4 steps: prem 1 pf ; del 1 (prem) 1 ; merge xc 0 1 ; del 0 (head old) 0   (file 0: client c0 holds ['pf'])
+        #79860, shrunk to 4 steps: prem 1 pf ; del 1 (prem) 0 ; merge xc 0 1 ; del 0 (head old) 0   (file 0: client c0 holds ['pf'])
+        #116718, shrunk to 4 steps: revoke 1 c0 ; del 1 (head old) 1 ; merge xc 0 1 ; del 0 (ref revoked) 0   (file 0: client c0 admitted)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 7 histories, 6 distinct once shrunk, the three shortest
+        #2091, shrunk to 4 steps: prem 1 pf ; del 1 (prem) 1 ; merge xc 0 1 ; del 0 (head old) 0   (file 0: client c0 holds ['pf'])
+        #34830, shrunk to 4 steps: revoke 1 c0 ; del 1 (head old) 1 ; del 1 (ref revoked) 0 ; merge kp_other 0 1   (file 0: client c0 admitted)
+        #79860, shrunk to 4 steps: prem 1 pf ; del 1 (prem) 0 ; merge xc 0 1 ; del 0 (head old) 0   (file 0: client c0 holds ['pf'])
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 25 histories, 18 distinct once shrunk, the three shortest
+        #11904, shrunk to 3 steps: edit 0 (auth) ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+        #36547, shrunk to 3 steps: del 1 (auth) 1 ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #42728, shrunk to 3 steps: del 0 (auth) 1 ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+    sealed-after-a-loss, Seal again after a loss in both carriers with no deletion record (STORE.md 639 row 5): 1 histories, 1 distinct once shrunk
+        #74140, shrunk to 5 steps: delauth 1 ; merge kp_other 0 1 ; edit 0 (head old) ; del 0 (ref retired) 0 ; reseal 0   (file 0: client c0 admitted)
+== 714 s

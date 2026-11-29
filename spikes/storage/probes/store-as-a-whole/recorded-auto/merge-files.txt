@@ -1,0 +1,127 @@
+== copies that write apart up to the line and then meet, at the plugin's ceilings: the next summary entry fits where its
+   content is at most 262,144 characters, so a summary entry names at most 7,941 summary entries (MOST) once its
+   height has four digits. The line at a share of that room, as three measures put it:
+   50%: its after against the longest string 3,972 names; its content against the longest string 3,970 names; its names against the most that fit 3,971 names
+   90%: its after against the longest string 7,150 names; its content against the longest string 7,148 names; its names against the most that fit 7,147 names
+   Each copy writes apart as far as it goes with no write that compacts: every write taken where the copy's
+   next summary entry names fewer than the line, so each copy stops with its next summary entry naming the
+   line, L. Writes are synthesized as compact.py's ceiling synthesizes them: summary entries replaced, each
+   with its deletion record, and a summary entry over them.
+## 50%, its after against the longest string, L 3,972: 2 copies from a common compaction, each writing 3,971 apart; each next summary entry names 3,972, 3,972
+   merged into copy 0: incomplete, names 7,943 in a content of 262,197 characters, NO ROOM, 2 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 8, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 50%, its after against the longest string, L 3,972: 2 copies, each having compacted apart once before, each writing 3,971 apart; each next summary entry names 3,972, 3,972
+   merged into copy 0: incomplete, names 7,944 in a content of 262,230 characters, NO ROOM, 3 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 12, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 7949); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 7949)
+## 50%, its after against the longest string, L 3,972: 3 copies from a common compaction, each writing 3,971 apart; each next summary entry names 3,972, 3,972, 3,972
+   merged into copy 0: incomplete, names 11,914 in a content of 393,240 characters, NO ROOM, 3,973 too many [entries 0, read 2]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 10, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 50%, its content against the longest string, L 3,970: 2 copies from a common compaction, each writing 3,969 apart; each next summary entry names 3,970, 3,970
+   merged into copy 0: ok, names 7,939 in a content of 262,065 characters, room [entries 0, read 0]
+   a pairing applies, compacting first
+   a name at OK applies
+   then ok, names 2 in a content of 144 characters, room, ledgers in force 1
+## 50%, its content against the longest string, L 3,970: 2 copies, each having compacted apart once before, each writing 3,969 apart; each next summary entry names 3,970, 3,970
+   merged into copy 0: ok, names 7,940 in a content of 262,098 characters, room [entries 0, read 0]
+   a pairing applies, compacting first
+   a name at OK applies
+   then ok, names 2 in a content of 144 characters, room, ledgers in force 1
+## 50%, its content against the longest string, L 3,970: 3 copies from a common compaction, each writing 3,969 apart; each next summary entry names 3,970, 3,970, 3,970
+   merged into copy 0: incomplete, names 11,908 in a content of 393,042 characters, NO ROOM, 3,967 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 50%, its names against the most that fit, L 3,971: 2 copies from a common compaction, each writing 3,970 apart; each next summary entry names 3,971, 3,971
+   merged into copy 0: ok, names 7,941 in a content of 262,131 characters, room [entries 0, read 0]
+   a pairing applies, compacting first
+   a name at OK applies
+   then ok, names 2 in a content of 144 characters, room, ledgers in force 1
+## 50%, its names against the most that fit, L 3,971: 2 copies, each having compacted apart once before, each writing 3,970 apart; each next summary entry names 3,971, 3,971
+   merged into copy 0: incomplete, names 7,942 in a content of 262,164 characters, NO ROOM, 1 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 12, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 7947); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 7947)
+## 50%, its names against the most that fit, L 3,971: 3 copies from a common compaction, each writing 3,970 apart; each next summary entry names 3,971, 3,971, 3,971
+   merged into copy 0: incomplete, names 11,911 in a content of 393,141 characters, NO ROOM, 3,970 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its after against the longest string, L 7,150: 2 copies from a common compaction, each writing 7,149 apart; each next summary entry names 7,150, 7,150
+   merged into copy 0: incomplete, names 14,299 in a content of 471,945 characters, NO ROOM, 6,358 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 8, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its after against the longest string, L 7,150: 2 copies, each having compacted apart once before, each writing 7,149 apart; each next summary entry names 7,150, 7,150
+   merged into copy 0: incomplete, names 14,300 in a content of 471,979 characters, NO ROOM, 6,359 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 112 characters, room, ledgers in force 1
+      C read, step 12, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14305); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14305)
+## 90%, its after against the longest string, L 7,150: 3 copies from a common compaction, each writing 7,149 apart; each next summary entry names 7,150, 7,150, 7,150
+   merged into copy 0: incomplete, names 21,448 in a content of 707,862 characters, NO ROOM, 13,507 too many [entries 0, read 2]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 10, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its content against the longest string, L 7,148: 2 copies from a common compaction, each writing 7,147 apart; each next summary entry names 7,148, 7,148
+   merged into copy 0: incomplete, names 14,295 in a content of 471,813 characters, NO ROOM, 6,354 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 8, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its content against the longest string, L 7,148: 2 copies, each having compacted apart once before, each writing 7,147 apart; each next summary entry names 7,148, 7,148
+   merged into copy 0: incomplete, names 14,296 in a content of 471,847 characters, NO ROOM, 6,355 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 112 characters, room, ledgers in force 1
+      C read, step 12, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14301); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14301)
+## 90%, its content against the longest string, L 7,148: 3 copies from a common compaction, each writing 7,147 apart; each next summary entry names 7,148, 7,148, 7,148
+   merged into copy 0: incomplete, names 21,442 in a content of 707,664 characters, NO ROOM, 13,501 too many [entries 0, read 2]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 10, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its names against the most that fit, L 7,147: 2 copies from a common compaction, each writing 7,146 apart; each next summary entry names 7,147, 7,147
+   merged into copy 0: incomplete, names 14,293 in a content of 471,747 characters, NO ROOM, 6,352 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 8, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+## 90%, its names against the most that fit, L 7,147: 2 copies, each having compacted apart once before, each writing 7,146 apart; each next summary entry names 7,147, 7,147
+   merged into copy 0: incomplete, names 14,294 in a content of 471,781 characters, NO ROOM, 6,353 too many [entries 0, read 1]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 112 characters, room, ledgers in force 1
+      C read, step 12, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14299); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 2, 14299)
+## 90%, its names against the most that fit, L 7,147: 3 copies from a common compaction, each writing 7,146 apart; each next summary entry names 7,147, 7,147, 7,147
+   merged into copy 0: incomplete, names 21,439 in a content of 707,565 characters, NO ROOM, 13,498 too many [entries 0, read 2]
+   a pairing answered 503 frozen, nothing written (the product reads the file frozen, read.py incomplete)
+   a name at OK applies, compacting first
+   then ok, names 1 in a content of 111 characters, room, ledgers in force 1
+      C read, step 10, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+      C read, step 11, file 0: model ('ok', 'a0', [('c0', ['pf']), ('c1', ['pf', 'pg'])], [('N', 'r'), ('root', 'r')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [('c1', 'forever', 'stands')], ['pf', 'pg'], ['K'], [], 1, 5)
+== how far apart two copies from a common compaction can write before the merged store has no room for its
+   next write: copy 0 writing a, copy 1 writing c apart, the merged next summary entry naming a + c + 1
+   a 3,970, c 3,970: each next summary entry names 3,971, 3,971; merged: ok, names 7,941 in a content of 262,131 characters, room
+   a 3,970, c 3,971: each next summary entry names 3,971, 3,972; merged: incomplete, names 7,942 in a content of 262,164 characters, NO ROOM, 1 too many
+   a 3,971, c 3,971: each next summary entry names 3,972, 3,972; merged: incomplete, names 7,943 in a content of 262,197 characters, NO ROOM, 2 too many
+   a 7,149, c 791: each next summary entry names 7,150, 792; merged: ok, names 7,941 in a content of 262,131 characters, room
+   a 7,149, c 792: each next summary entry names 7,150, 793; merged: incomplete, names 7,942 in a content of 262,164 characters, NO ROOM, 1 too many
+   a 7,149, c 7,149: each next summary entry names 7,150, 7,150; merged: incomplete, names 14,299 in a content of 471,945 characters, NO ROOM, 6,358 too many
+== 76 s
