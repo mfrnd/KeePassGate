@@ -531,6 +531,23 @@ ROOTS = True
 # the first certificate of the start, c0, ends between positions 0 and 1 (FIRST_NOT_AFTER).
 NOT_AFTER = ('2027-03-31T22:00:00Z', '2126-11-22T12:00:00Z', '2126-11-22T12:00:00Z')    # issued at each position
 FIRST_NOT_AFTER = '2026-12-14T23:00:00Z'
+# ADDED (auto compaction): the compaction at the plugin's own write, the fourth pull request of the chain.
+# AUTO: every write of the plugin's own of AUTO_ACTS first compacts where the store is whole, its next summary
+# entry would name AUTO_LINE or more summary entries (the room for the summary entry's names, as the product's
+# StoreRoom.Named counts it, half or more taken: in the model, a count of names), and the compaction has
+# something to do; the compaction and the act in a single write, the compaction composed first over the
+# reading of the write and the act over the store it leaves, as Compact store held before other acts is
+# written at OK (`compact+`). A write that does not apply compacts nothing; a write over a store that is not
+# whole compacts nothing, as the press does; a write the compaction beside it would leave with no entry
+# holding the store key is written alone. Start store again is not among the acts: StoreWrite.Plan leaves a
+# compaction out of a write that starts the store again, which sets aside the store it would compact; nor are
+# Seal again, which writes a ledger of its own over a store that is not whole, the press itself, a save, and a
+# plugin of a later format. Off, every output as before.
+AUTO = False
+AUTO_LINE = 3
+AUTO_ACTS = frozenset(('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'renewcert', 'delauth',
+                       'create', 'keep', 'row', 'switch', 'drop', 'lift', 'settle', 'plain', 'giveup',
+                       'takeaway', 'adopt'))
 
 
 def seal_ledger():
@@ -1714,6 +1731,11 @@ class World:
         v = self.fold(rep)
         self.wkey = sorted(v['held'])[0] if v['held'] else 'K'     # ADDED (store-as-a-whole)
         kind = op[0]
+        # ADDED (auto compaction): a write of the plugin's own compacts first where the store is past the line
+        if AUTO and LEDGER and kind in AUTO_ACTS and not getattr(self, 'auto_busy', False):
+            done = self.auto_write(i, op, rep, v)
+            if done is not None:
+                return done
         if kind == 'see':       # ADDED (renewal answers): ('see', gate, client), a dialog that shows the
             # client's answer opens: what it shows is kept for the gate's next answer about the client
             if not ANSWERS or v['status'] != 'ok' or op[2] not in self.clients:
@@ -1752,6 +1774,15 @@ class World:
             self.compactshown[i] = (rep.clone(), v)
             return True
         if kind == 'compact+':      # ADDED (compaction): ('compact+', gate, act, ...), one write at OK
+            # ADDED (auto compaction): a press held beside acts that has nothing left to compact at OK is left
+            # out and the acts are written, as the product's OK writes them; each of them compacts first where
+            # it is past the line, which a press with nothing to compact is not
+            if AUTO and LEDGER and v['status'] == 'ok' and not self.compact_gives(rep, v, i):
+                applied = False
+                for x in op[2:]:
+                    if x[1] == i:
+                        applied = self.act(i, x) or applied
+                return applied
             return self.key_guard(i, lambda: self.compact_with(i, op[2:]))
         if kind == 'reseal':
             if v['status'] != 'incomplete' or not v['ents']:
@@ -1923,6 +1954,113 @@ class World:
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
             self.flush(i)
+        return True
+
+    def auto_named(self, rep, v):
+        """ADDED (auto compaction): how many summary entries the next summary entry over the reading `v`
+        names in its `after`, as write_head composes it and as the product's StoreRoom.Named counts it: every
+        summary entry a deletion record under the key held tells of, every summary entry present and what each
+        names, less what a ledger in force names."""
+        EL, held = self.EL, v['held']
+        anc = set(u for u in rep.dels if u[0] == 'H' and u in EL and (not STARTS or EL[u].key in held))
+        for h in v['heads']:
+            anc.add(h.id)
+            anc |= h.after
+        anc -= v.get('replaced', frozenset())
+        return len(anc)
+
+    def auto_due(self, i, rep, v):
+        """ADDED (auto compaction): whether a write over the reading `v` of copy i compacts first: a store that
+        is whole, past the line, with something to compact."""
+        return v['status'] == 'ok' and self.auto_named(rep, v) >= AUTO_LINE and self.compact_gives(rep, v, i)
+
+    def whole_clone(self):
+        """ADDED (auto compaction): a clone holding as well what `clone` leaves out and an act reads."""
+        w = self.clone()
+        for k in ('maxclients', 'compactshown'):
+            if hasattr(self, k):
+                setattr(w, k, getattr(self, k) if k == 'maxclients' else dict(getattr(self, k)))
+        return w
+
+    def put_back(self, snap):
+        """ADDED (auto compaction): the world as `snap` holds it, each copy staying the object it is."""
+        for r, s in zip(self.reps, snap.reps):
+            r.__dict__.update(s.__dict__)
+        for k, x in snap.__dict__.items():
+            if k != 'reps':
+                setattr(self, k, x)
+
+    def auto_key_refused(self, i, op, snap):
+        """ADDED (auto compaction): a compaction left out of a write for the store key, counted, and counted
+        apart where the act written alone leaves no entry holding the store key either, which the model
+        writes and the product refuses (decision 9, a store key lost)."""
+        X = snap.whole_clone()
+        X.auto_busy = True
+        alone = X.act(i, op) and not X.fold(X.reps[i])['held']
+        what = 'auto-refused-for-the-store-key' + (', the act alone leaving no key either' if alone else '')
+        self.stats[what] = self.stats.get(what, 0) + 1
+
+    def auto_write(self, i, op, rep, v):
+        """ADDED (auto compaction): the act `op` at gate i with the compaction first, in a single write, where
+        the store is past the line; None where it is not, or where the act does not apply after the
+        compaction, or where the single write would leave no entry holding the store key, and the caller
+        writes the act alone. Played as Compact store and the act each written alone, as compact_with plays
+        them; then the file put back and every element those writes made, every summary entry left out,
+        written in a single write of its own, the act's elements before the reading the summary entry
+        restates and the ledger after it; saved where the act alone is saved. The world before the write is
+        kept in `auto_last`, for run to write the two apart."""
+        if not self.auto_due(i, rep, v):
+            return None
+        kind = op[0]
+        snap = self.whole_clone()
+        base = rep.clone()
+        K0, Kever0 = set(self.K[i]), set(self.Kever[i])
+        Kdisk0 = set(self.Kdisk[i]) if self.Kdisk[i] is not None else None
+        self.auto_busy = True
+        try:
+            ok = self.act(i, ('compact', i))
+            keyed = self.stats.get('compact-refused-for-the-store-key', 0) != snap.stats.get(
+                'compact-refused-for-the-store-key', 0)
+            ok = ok and self.act(i, op)
+        finally:
+            self.auto_busy = False
+        if not ok:
+            self.put_back(snap)
+            if keyed:
+                self.auto_key_refused(i, op, snap)
+            return None
+        new = set(u for u in rep.entries if u not in base.entries and self.EL[u].kind != 'head')
+        rep.entries = {u: list(x) for u, x in base.entries.items()}
+        rep.dels = dict(base.dels)
+        rep.disk = base.disk.clone() if base.disk is not None else None
+        self.K[i], self.Kever[i] = set(K0), set(Kever0)
+        self.Kdisk[i] = set(Kdisk0) if Kdisk0 is not None else None
+        if self.flags.pending and rep.disk is None:
+            rep.disk = base.clone()
+            rep.disk.disk = None
+            self.Kdisk[i] = set(K0)
+        t = self.now()
+        for u in sorted(new):
+            if self.EL[u].kind != 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        pre = self.fold(rep)    # the reading the summary entry restates, before the ledger
+        for u in sorted(new):
+            if self.EL[u].kind == 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        self.K[i].add(self.write_head(rep, new, pre=pre))
+        self.Kever[i] |= self.K[i]
+        if not self.fold(rep)['held']:      # the guard of every write of the product (StoreWrite.Plan)
+            self.put_back(snap)
+            self.auto_key_refused(i, op, snap)
+            return None
+        waits = (kind == 'rule' or (ROWS is not None and kind in ('row', 'switch', 'drop', 'lift', 'settle'))
+                 or (ANSWERS and kind == 'renew'))
+        if not (waits and self.flags.pending):
+            self.flush(i)
+        self.stats['auto-compacted'] = self.stats.get('auto-compacted', 0) + 1
+        self.auto_last = (i, op, snap)
         return True
 
     def seal_write(self, i, v):
@@ -3103,6 +3241,49 @@ def unanswered(W, rep, A):
     return None
 
 
+def auto_check(W, k, seen):
+    """ADDED (auto compaction): what a write of the plugin's own that compacted first has to leave, held as
+    Compact store is held: its copy whole and every summary entry in force naming nothing
+    (`compact-left-stopped`); the compaction written alone over the same world reading as before it
+    (`compact-changed-an-answer`); and the single write reading as the compaction and the act written apart,
+    the same records present and the same deletion records of records but for the summary entries
+    (`auto-reads-otherwise`, C13's equality), a write that reads the same and keeps other records counted
+    once as `info:auto-keeps-other-records`. The two apart are played with AUTO off."""
+    global AUTO
+    i, op, snap = W.auto_last
+    out = []
+    A = W.fold(W.reps[i])
+    if A['status'] != 'ok':
+        out.append(('compact-left-stopped', k, 'file %d: store %s after the write that compacted' % (i, A['status'])))
+    elif any(h.after for h in A['heads_live']):
+        out.append(('compact-left-stopped', k, 'file %d: a summary entry in force names %d after the write that compacted'
+                    % (i, max(len(h.after) for h in A['heads_live']))))
+    AUTO = False
+    try:
+        X = snap.whole_clone()
+        B = X.fold(X.reps[i])
+        if not X.step(('compact', i)):
+            out.append(('auto-reads-otherwise', k, 'file %d: the compaction alone does not apply' % i))
+            return out
+        C = X.fold(X.reps[i])
+        Bc, Cc = at_clock(X, B, i), at_clock(X, C, i)
+        if summary(Cc) != summary(Bc) or C['regval'] != B['regval'] or C['lost'] != B['lost']:
+            out.append(('compact-changed-an-answer', k, 'file %d: %r before, %r after' % (i, summary(Bc), summary(Cc))))
+        if not X.step(op):
+            out.append(('auto-reads-otherwise', k, 'file %d: %s does not apply after the compaction alone' % (i, op[0])))
+            return out
+        w = seal_with_differs(W, X, i)
+        if w and w.startswith('info:'):
+            if 'info:auto-keeps-other-records' not in seen:
+                seen.add('info:auto-keeps-other-records')
+                out.append(('info:auto-keeps-other-records', k, 'file %d: %s' % (i, w[5:])))
+        elif w:
+            out.append(('auto-reads-otherwise', k, 'file %d: %s' % (i, w)))
+    finally:
+        AUTO = True
+    return out
+
+
 def summary(v):
     return (v['status'], v['served'], tuple(sorted((c, tuple(sorted(p))) for c, p in v['adm'].items())),
             tuple(sorted((n, ''.join(sorted(w))) for n, w in v['words'].items())),
@@ -3232,6 +3413,8 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
             if summary(Ac) != summary(Bc) or A['regval'] != compacting['regval'] or A['lost'] != compacting['lost']:
                 fails.append(('compact-changed-an-answer', k, 'file %d: %r before, %r after' % (
                     i, summary(Bc), summary(Ac))))
+        if AUTO and W.stats.get('auto-compacted', 0) != stats0.get('auto-compacted', 0):
+            fails += auto_check(W, k, seen)     # ADDED (auto compaction): what the write that compacted has to leave
         if heads0 is not None:      # ADDED (drop): no summary entry a step writes restates what a ledger names
             for i in range(nrep):
                 A = W.fold(W.reps[i])
