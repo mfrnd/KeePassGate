@@ -5444,7 +5444,7 @@ or closed and opened again; a database whose authority was deleted answers nothi
 key goes with the Delete's retirements; an authority retired into a stopped store answers nothing;
 an authority whose record does not read in a stopped store answers `stopped` from the memory; and
 the memory carried through an undecided database answers `lost`. `stopped` is held in a real KeePass
-by `LiveStoreTests`.
+by `LiveStoreTests`, and `frozen` by `LiveFrozenStoreTests`.
 
 ---
 
@@ -6887,7 +6887,10 @@ where what is missing is an item, since a compaction keeps every item, and there
 starts the store again is the way back to room, since what it writes is under a new key and names
 nothing of the earlier store's summary entries (reasoning, §632). The reading judges the room at
 every hold, after every condition of §624, so a store that is stopped as well is stopped. *Held
-by* `StoreRoomTests` and `StoreInRealDatabaseTests`.
+by* `StoreRoomTests`, and over a real database by `StoreInRealDatabaseTests`: a store written to
+its ceiling served, its pairing's write answered `frozen` with nothing written, Compact store
+written at OK through the real writer, and the same pairing written and kept by a save; in a real
+KeePass by `LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen`.
 
 **The answer it reverses**: a store with no room was served nothing for, every request answered
 `stopped`, until the store was started again or, where what was missing was room for names, sealed
@@ -7186,8 +7189,8 @@ that finds a measurement against a decision reports it and does not design aroun
     certificate given up beside a `get` and a `head` served (`StoreHeldBackGateTests`), at a
     pairing's hello and request before anything is spent (`PairingHandlerTests`), at every write
     of a client's over real databases (`GiveUpInRealDatabaseTests`, `PairingInRealDatabaseTests`,
-    `RenewalInRealDatabaseTests`), and in a real KeePass (`LiveStoreTests`). `lost` in KeePass's
-    window stays owed.
+    `RenewalInRealDatabaseTests`, `StoreInRealDatabaseTests`), and in a real KeePass
+    (`LiveFrozenStoreTests`). `lost` in KeePass's window stays owed.
 23. **The grant editor's rows for a rule in several versions** (§657). The pictures the decision
     was taken from are of a prototype with rows that were made up, and not of a store: two and
     three versions, scrolled, under a high contrast setting, and with what removing a row and

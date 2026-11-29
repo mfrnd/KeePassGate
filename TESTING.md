@@ -670,6 +670,11 @@ tab's own line: the client of the earlier store is refused at the handshake, an 
 the new store pairs a client that is served, KeePass's title carries the mark of a change, and
 after a save the file serves the new authority.
 
+**A full store**, in `LiveFrozenStoreTests`: a seeded store's summary entry holds as many items as
+a summary entry has names for, put in before KeePass opens the file, so the store is frozen. A
+client that reads is served, its renewal is answered `503 frozen` before any dialog, and the log
+names the full store once.
+
 **A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
 summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the
 store is past half its room. The Certificate Authority page and the KPG tab's Store page state it
