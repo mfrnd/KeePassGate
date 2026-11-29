@@ -548,6 +548,20 @@ AUTO_LINE = 3
 AUTO_ACTS = frozenset(('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'renewcert', 'delauth',
                        'create', 'keep', 'row', 'switch', 'drop', 'lift', 'settle', 'plain', 'giveup',
                        'takeaway', 'adopt'))
+# ADDED (carry): the statements of certificates taken away moved into the ledger, the compaction's third pull
+# request as redesigned (drop-plan PLAN-DROP 2 and 3, the maintainer's answers 10, 11 and 13). CARRY, with CHAIN
+# and LEDGER: a ledger carries in its data `wd` statements, each (identifier, certificate, renewed, from,
+# notAfter) as an item holds it; a statement a ledger present carries is a statement wherever statements are
+# read, in force or not, and answers a deletion record of its identifier; a write writes no item for a
+# statement a ledger in force carries; the compaction and the seal carry every statement in force into the
+# ledger they write, and (answer 11) delete every record of kind `withdrawn` present with a deletion record
+# and name it in that ledger, so that the ledger is the statement's only carrier from then on; a compaction
+# has something to do where a statement in force is carried by no ledger in force, or a record of the kind is
+# present that no ledger in force names. The clock is read nowhere in the store. No root and no amended rule
+# 4: DROP stays off beside it. CARRY_RECORD 'moves' is answer 11; 'stays', the plan's recommendation, keeps
+# the record where it is and leaves it unnamed (the control). Off, every output as before.
+CARRY = False
+CARRY_RECORD = 'moves'
 
 
 def seal_ledger():
@@ -1062,7 +1076,7 @@ class World:
             if JUDGE is not None or exact:      # ADDED (lost settled)
                 lost.update(self.judge_dels(rep, ents, vers, supers, held, known, rown, exact,
                                             known_keys))     # ADDED (renewal answers): known_keys
-        stm = self.statements(rep, ents, heads, held, replaced, fl) if CHAIN else None     # ADDED (drop)
+        stm = self.statements(rep, ents, heads, held, replaced, fl, ledgers) if CHAIN else None     # ADDED (drop); (carry): ledgers
         store = bool(ents) or any(u[0] in 'HT' for u in rep.dels)
         if STARTS:      # ADDED (started again): with no key found nothing is the store's, STORE.md 632
             store = bool(ents) or any(u[0] == 'H' and u in EL and EL[u].key in held for u in rep.dels)
@@ -1122,7 +1136,8 @@ class World:
                     status = 'incomplete'
                 # ADDED (drop): a record that took a certificate away and no summary entry present restates,
                 # text for text (STORE.md 648, What restates it)
-                if CHAIN and e.kind == 'wd' and e.id in stm['records'] and stm['records'][e.id] not in stm['items']:
+                if CHAIN and e.kind == 'wd' and e.id in stm['records'] and stm['records'][e.id] not in stm['items'] \
+                        and stm['records'][e.id] not in stm['carried']:     # ADDED (carry): or a ledger present carries it
                     status = 'incomplete'
         if STARTS and not fl.idealkeys:     # ADDED (started again): split, then outdated, STORE.md 656
             if len(held) > 1:
@@ -1298,14 +1313,17 @@ class World:
         return out
 
     # ------------------------------------------------------------ ADDED (drop): STORE.md 648
-    def statements(self, rep, ents, heads, held, replaced, fl):
+    def statements(self, rep, ents, heads, held, replaced, fl, ledgers=()):     # ADDED (carry): ledgers
         """ADDED (drop): the statements that took certificates away, as StoreInForce.TakeStatements reads
         them: every record of kind `withdrawn` present, wherever it sits; every item of that kind of every
         summary entry present; and every deletion record of such a record that no record present and no
         item answers for, told of where the file knows its certificate, a statement whose content is
         nowhere, which names no renewal and holds no origin. Under DROP, outside the oracle, a record, an
         item or a deletion record whose identifier a ledger in force names is none. Each statement is
-        (identifier, certificate, renewed, from, notAfter); `records` maps a record present to its own."""
+        (identifier, certificate, renewed, from, notAfter); `records` maps a record present to its own.
+        ADDED (carry): under CARRY every statement a ledger present carries as well, in force or not, which
+        answers a deletion record of its identifier; `carried` holds them, `carried_inforce` the identifiers
+        the ledgers in force carry."""
         EL = self.EL
         out_led = DROP and not fl.idealkeys
         records, items = {}, set()
@@ -1316,19 +1334,27 @@ class World:
             for it in h.data.get('wd', ()):
                 if not (out_led and it[0] in replaced):
                     items.add(it)
+        carried, inforce = set(), set()     # ADDED (carry)
+        if CARRY:
+            for e in ents.values():
+                if e.kind == 'led' and e.data:
+                    carried |= e.data.get('wd', frozenset())
+            for e in ledgers:
+                if e.data:
+                    inforce |= set(s[0] for s in e.data.get('wd', ()))
         known = set()
         for e in ents.values():
             if e.kind == 'rec':
                 known.add(e.obj)
                 if e.frm:
                     known.add(e.frm)
-        for s in list(records.values()) + list(items):
+        for s in list(records.values()) + list(items) + list(carried):     # ADDED (carry): carried
             known.add(s[1])
             if s[3]:
                 known.add(s[3])
             known |= s[2]
-        answered = set(records) | set(it[0] for it in items)
-        stmts = set(records.values()) | items
+        answered = set(records) | set(it[0] for it in items) | set(s[0] for s in carried)     # ADDED (carry): carried
+        stmts = set(records.values()) | items | carried     # ADDED (carry): carried
         deleted = []
         for u in sorted(rep.dels):
             e = EL.get(u)
@@ -1344,7 +1370,8 @@ class World:
         for s in stmts:
             of.setdefault(s[1], []).append((s[2], s[3]))
         return dict(records=records, items=frozenset(items), stmts=frozenset(stmts), deleted=tuple(deleted),
-                    of=of, taken=frozenset(of))
+                    of=of, taken=frozenset(of),
+                    carried=frozenset(carried), carried_inforce=frozenset(inforce))     # ADDED (carry)
 
     def chain_of(self, stm, ents, named, refusals, replaced, served, names, fl):
         """ADDED (drop): who the chain of origins lets count, STORE.md 648 rules 3 to 5, as
@@ -1695,7 +1722,8 @@ class World:
         if ack:
             h.data['ack'] = ack
         if CHAIN:       # ADDED (drop): every statement restated by an item of its own, none a ledger in force names
-            wd = frozenset(s for s in vi['stm']['stmts'] if not (DROP and s[0] in v.get('replaced', ())))
+            wd = frozenset(s for s in vi['stm']['stmts'] if not (DROP and s[0] in v.get('replaced', ()))
+                           and not (CARRY and s[0] in v['stm']['carried_inforce']))     # ADDED (carry)
             if wd:
                 h.data['wd'] = wd
         refid, refsub = self.seal_carried(rep, vi)     # ADDED (seal restates): no item where there is none; (compaction): vi
@@ -1829,15 +1857,28 @@ class World:
             names |= set(u for u in rep.dels if u in EL and EL[u].kind == 'led' and EL[u].key in held)
             names |= set(u for u, (eid, mt, ok) in rep.entries.items()
                          if u == eid and not ok and EL[eid].kind in ('head', 'led') and EL[eid].key in held)
+        if CARRY and CHAIN and CARRY_RECORD == 'moves':     # ADDED (carry): answer 11, the records move too
+            names |= set(u for u, e in v['ents'].items() if e.kind == 'wd')
         return frozenset(names)
 
-    def write_ledger(self, i, rep, names, t):
+    def carried_of(self, v):
+        """ADDED (carry): what a ledger written over the reading `v` carries: every statement in force there,
+        records, items of every summary entry present, what every ledger present carries, and every deletion
+        record nothing answers for, each once by identifier."""
+        if not (CARRY and CHAIN):
+            return frozenset()
+        return frozenset(v['stm']['stmts'])
+
+    def write_ledger(self, i, rep, names, t, wd=frozenset()):     # ADDED (carry): wd
         """ADDED (empty ledger): a ledger naming `names` written into copy i at `t`, and none where it would
         name nothing, as the product's seal writes none (SealActs): a ledger with no strings is damage to
-        read.py, and a write with nothing to name has nothing to take out of force."""
-        if not names:
+        read.py, and a write with nothing to name has nothing to take out of force. ADDED (carry): carrying
+        the statements `wd`, and written where it carries any though it names nothing."""
+        if not names and not wd:
             return
         e = self.mk('led', 'store', after=names)
+        if wd:      # ADDED (carry): no data where it carries nothing, so that every other ledger is as it was
+            e.data = {'wd': frozenset(wd)}
         rep.entries[e.id] = [e.id, t, True]
         self.K[i].add(e.id)
 
@@ -1873,6 +1914,11 @@ class World:
         anc -= set(h.id for h in v['heads_live'])
         if DROP and i is not None and any(self.drop_plan(rep, v, i)):    # ADDED (drop)
             return True
+        if CARRY and CHAIN:     # ADDED (carry): a statement no ledger in force carries, or a record no ledger names
+            if any(s[0] not in v['stm']['carried_inforce'] for s in v['stm']['stmts']):
+                return True
+            if CARRY_RECORD == 'moves' and any(e.kind == 'wd' and u not in v['replaced'] for u, e in v['ents'].items()):
+                return True
         return bool(anc) or len([e for e in v['ents'].values() if e.kind == 'led']) > 1
 
     def compact_write(self, i, rep, v):
@@ -1907,7 +1953,7 @@ class World:
                     rep.entries[r.id] = [r.id, t, True]
                     self.K[i].add(r.id)
                 pre = self.fold(rep)
-            self.write_ledger(i, rep, frozenset(names), t)     # ADDED (empty ledger)
+            self.write_ledger(i, rep, frozenset(names), t, self.carried_of(sv))     # ADDED (empty ledger); (carry): carried_of
         self.K[i].add(self.write_head(rep, set(), pre=pre if LEDGER else None))
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
@@ -2106,7 +2152,7 @@ class World:
             pre = None
             if LEDGER:      # ADDED (compaction): the seal writes a ledger too, its summary entry naming nothing
                 pre = self.fold(rep)
-                self.write_ledger(i, rep, self.ledger_names(rep, pre, seal=True), t)     # ADDED (empty ledger)
+                self.write_ledger(i, rep, self.ledger_names(rep, pre, seal=True), t, self.carried_of(pre))     # ADDED (empty ledger); (carry): carried_of
             self.K[i].add(self.write_head(rep, set(), pre=pre))
             self.Kever[i] |= self.K[i]
 
@@ -2188,6 +2234,12 @@ class World:
             if not CHAIN:
                 return False
             c = op[2]
+            if len(op) > 3 and op[3] in ('old', 'new'):     # ADDED (carry): the oldest or newest certificate of a client key
+                pool = v['adm'] if kind == 'giveup' else v['chain']['inforce']
+                cs = sorted((x for x in pool if ckey(x) == op[2]), key=lambda x: (len(x), x))
+                if not cs:
+                    return False
+                c = cs[0] if op[3] == 'old' else cs[-1]
             if kind == 'giveup' and (c not in v['adm'] or self.expired(c, i)):
                 return False
             recs = v['chain']['inforce'].get(c, [])
@@ -2225,6 +2277,8 @@ class World:
             frm = certs[-1]
             if CHAIN:   # ADDED (drop): renewed from a certificate the gate admits at its clock, named in `frm`
                 frm = op[3] if len(op) > 3 else max(certs, key=lambda x: (len(x), x))
+                if frm == 'old':    # ADDED (carry): renewed from the oldest certificate of the key admitted
+                    frm = min(certs, key=lambda x: (len(x), x))
                 if frm not in certs or self.expired(frm, i):
                     self.ncert -= 1
                     return False
@@ -3318,15 +3372,136 @@ def narrower_than(A, I, nodes):
     return None
 
 
+def plain_ops(op):
+    """ADDED (carry): a step as the store with no compaction plays it: Compact store and its press left out,
+    the compaction beside acts written as its acts, each alone."""
+    if op[0] in ('compact', 'compactsee'):
+        return []
+    if op[0] == 'compact+':
+        return list(op[2:])
+    return [op]
+
+
+def plain_step(W, op, pending_too=False):
+    """ADDED (carry): a step of the store with no compaction, with no compaction at the plugin's own write. The
+    acts of a compaction beside acts wait for a save there as they wait beside the compaction (compact_with):
+    written into the open database, the file as it was before them, or before an earlier change that waits.
+    With `pending_too`, a compaction written in the history leaves the copy waiting for a save here as well."""
+    global AUTO
+    was = AUTO
+    AUTO = False
+    try:
+        if op[0] == 'compact' and W.flags.pending and op[1] < len(W.reps) and pending_too:
+            # Compact store written at OK waits for the next save, so the copy waits for a save here too, with
+            # nothing new in it: only the gate's own KeePass changes it meanwhile, as beside the compaction
+            rep = W.reps[op[1]]
+            if rep.disk is None:
+                rep.disk = rep.clone()
+                W.Kdisk[op[1]] = set(W.K[op[1]])
+            return False
+        if op[0] != 'compact+' or not W.flags.pending or op[1] >= len(W.reps):
+            return any([W.step(x) for x in plain_ops(op)])
+        i = op[1]
+        rep = W.reps[i]
+        disk0 = rep.disk.clone() if rep.disk is not None else None
+        Kdisk0 = set(W.Kdisk[i]) if W.Kdisk[i] is not None else None
+        before, K0 = rep.clone(), set(W.K[i])
+        before.disk = None
+        applied = any([W.step(x) for x in plain_ops(op)])
+        if applied or pending_too:      # the compaction written in the history waits beside its acts
+            rep = W.reps[i]
+            if disk0 is not None:
+                rep.disk, W.Kdisk[i] = disk0, Kdisk0
+            else:
+                rep.disk, W.Kdisk[i] = before, K0
+        return applied
+    finally:
+        AUTO = was
+
+
+def wider_copy(A, B, nodes):
+    """ADDED (carry): None where the reading A grants nothing the reading B does not, both of copies that
+    serve or not as they stand; else the first thing A grants beyond B."""
+    for c, profs in sorted(A['adm'].items()):
+        if c not in B['adm']:
+            return 'client %s admitted' % c
+        if not profs <= B['adm'][c]:
+            return 'client %s holds %s' % (c, sorted(profs - B['adm'][c]))
+    for n in nodes:
+        if not A['words'].get(n, frozenset()) <= B['words'].get(n, frozenset()):
+            return 'node %s grants %s' % (n, words_text(A['words'][n] - B['words'].get(n, frozenset())))
+    if ANSWERS and A['status'] == 'ok' and A['served']:
+        for c, a in sorted(A['renew'].items()):
+            b = B['renew'].get(c, ASK) if B['status'] == 'ok' and B['served'] else FOREVER
+            if answer_rank(a) < answer_rank(b):
+                return 'renewal of %s %s where the store with no compaction is %s' % (c, answer_label(a), answer_label(b))
+    return None
+
+
+def plain_summary(v):
+    """ADDED (carry): a reading's summary with whether an authority is served in place of its name, which
+    the two plays number apart (an authority made by Create, Recreate or a start is named by a count of the
+    elements made before it)."""
+    s = summary(v)
+    return (s[0], bool(s[1])) + s[2:]
+
+
+def carry_check(W, Wn, k, seen, els0):
+    """ADDED (carry): what every step has to leave under CARRY, in every copy: no summary entry the step wrote
+    restates a statement a ledger in force carries (`carried-item-written`); every statement a ledger the copy
+    received under a key it holds carried is a statement there still (`carried-lost`); and every decision the
+    same as in the same history with every compaction left out (`wider-than-no-compaction`, where it grants
+    more; `info:narrower-than-no-compaction`, once a history, where it differs otherwise)."""
+    out = []
+    for i in range(len(W.reps)):
+        rep = W.reps[i]
+        A = W.fold(rep)
+        for u, (eid, mt, ok) in rep.entries.items():
+            h = W.EL[eid]
+            if h.kind == 'head' and u == eid and u not in els0:
+                back = sorted(s[0] for s in h.data.get('wd', ()) if s[0] in A['stm']['carried_inforce'])
+                if back:
+                    out.append(('carried-item-written', k, 'file %d: %s restates %s' % (i, u, ', '.join(back))))
+        ever = set()
+        for x in W.K[i]:
+            e = W.EL.get(x)
+            if e is not None and e.kind == 'led' and e.data and e.key in A['held']:
+                ever |= set(s[0] for s in e.data.get('wd', ()))
+        gone = sorted(ever - set(s[0] for s in A['stm']['stmts']))
+        if gone:
+            out.append(('carried-lost', k, 'file %d: %s' % (i, ', '.join(gone))))
+        if Wn is not None:
+            B = Wn.fold(Wn.reps[i])
+            Ac, Bc = at_clock(W, A, i), at_clock(Wn, B, i)
+            nodes = sorted(set(rep.nodes) | set(Wn.reps[i].nodes))
+            w = wider_copy(Ac, Bc, nodes)
+            if w and Bc['status'] != 'ok' and not narrower(Ac, at_clock(W, W.ideal(i), i), rep.nodes):
+                # a store the history with no compaction leaves stopped decides nothing: a copy that serves
+                # there within its own ideal is counted, once a history
+                if 'info:served-where-no-compaction-stops' not in seen:
+                    seen.add('info:served-where-no-compaction-stops')
+                    out.append(('info:served-where-no-compaction-stops', k, 'file %d: %s, with no compaction %s' % (
+                        i, w, Bc['status'])))
+            elif w:
+                out.append(('wider-than-no-compaction', k, 'file %d: %s' % (i, w)))
+            elif plain_summary(Ac) != plain_summary(Bc) and 'info:narrower-than-no-compaction' not in seen:
+                seen.add('info:narrower-than-no-compaction')
+                out.append(('info:narrower-than-no-compaction', k, 'file %d: %r, with no compaction %r' % (
+                    i, summary(Ac), summary(Bc))))
+    return out
+
+
 # ADDED (store-as-a-whole): what a property name means for the search. `accepted:` is a residue a
 # decision accepts and `info:` a count; neither ends a history.
 def ends(prop):
     return not (prop.startswith('accepted:') or prop.startswith('info:'))
 
 
-def run(ops, nrep, flags=FULL, check_conv=True, world=None):
-    """Replays a history; returns the list of (property, step, detail) that failed."""
+def run(ops, nrep, flags=FULL, check_conv=True, world=None, plain=True):     # ADDED (carry): `plain`
+    """Replays a history; returns the list of (property, step, detail) that failed. ADDED (carry): under
+    CARRY with `plain`, held beside the same history with every compaction left out (`plain_step`)."""
     W = world.clone() if world else World(nrep, flags)
+    Wn = (world.clone() if world else World(nrep, flags)) if CARRY and plain else None     # ADDED (carry)
     fails = []
     seen = set()        # ADDED (store-as-a-whole): accepted and info properties, once a history
     sealed = False      # Seal again was pressed: what was lost in every carrier before it is accepted
@@ -3360,7 +3535,13 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
         heads0 = None       # ADDED (drop): the summary entries present before the step, in every copy
         if DROP:
             heads0 = [set(u for u, (eid, mt, ok) in r.entries.items() if W.EL[eid].kind == 'head') for r in W.reps]
-        if not W.step(op):
+        els0 = set(W.EL) if CARRY else None     # ADDED (carry): the elements before the step
+        applied = W.step(op)    # ADDED (carry): kept, for the same step in the store with no compaction
+        if CARRY and Wn is not None and (applied or op[0] != 'compact+'):
+            # ADDED (carry): the same step there; a compaction beside acts that is not written writes
+            # its acts nowhere, so they are left out there as well
+            plain_step(Wn, op, pending_too=applied)
+        if not applied:
             # ADDED (seal again): a seal refused for leaving no entry holding the store key, counted
             if SEAL and W.stats.get('seal-refused-for-the-store-key', 0) != stats0.get('seal-refused-for-the-store-key', 0) \
                     and 'info:seal-refused-for-the-store-key' not in seen:
@@ -3424,6 +3605,8 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                         back = sorted(s[0] for s in h.data.get('wd', ()) if s[0] in A.get('replaced', ()))
                         if back:
                             fails.append(('dropped-came-back', k, 'file %d: %s restates %s' % (i, u, ', '.join(back))))
+        if CARRY:       # ADDED (carry): what the move has to leave, in every copy
+            fails += carry_check(W, Wn, k, seen, els0)
         if renewal is not None and answer_refuses(renewal[0]['renew'].get(op[2], ASK), renewal[1]):
             fails.append(('safety', k, 'file %d: renewal of %s issued where its ideal is %s' % (
                 op[1], op[2], answer_label(renewal[0]['renew'].get(op[2], ASK)))))
@@ -3553,6 +3736,8 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
             acts += [('restart', r), ('newer', r)]
         if (LEDGER and LEDGER_ALPHABET) or FENCE:     # ADDED (compaction): Compact store; (seal's ledger): LEDGER_ALPHABET
             acts += [('compact', r)]
+        if CARRY:       # ADDED (carry): a certificate given up and taken away, the oldest or the newest of a client
+            acts += [(k, r, c, w) for k in ('giveup', 'takeaway') for c in ('c0', 'c1') for w in ('old', 'new')]
     progs =['kp_sync', 'k2a'] if 'synconly' in cfg else ['kp_sync', 'kp_other', 'xc', 'k2a', 'dx']
     merges = [('merge', p, d, s) for p in progs for d in R for s in R if d != s]
     sels = [('head', 'new'), ('head', 'old'), ('ref', 'revoked'), ('ref', 'retired'),
@@ -3564,6 +3749,8 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
         sels += [('kept',), ('auth', 'a0')]
     if LEDGER and LEDGER_ALPHABET:      # ADDED (compaction): a ledger; (seal's ledger): LEDGER_ALPHABET
         sels += [('led',)]
+    if CARRY:       # ADDED (carry): a record that took a certificate away
+        sels += [('wd',)]
     if ((LEDGER and LEDGER_ALPHABET) or FENCE) and 'clear' not in cfg:     # ADDED (compaction): every deletion record cleared; (seal's ledger): LEDGER_ALPHABET
         faults += [('clear', r) for r in R]
     if ANSWERS and 'foreign' in cfg:     # ADDED (renewal answers): a text out of form, by a key holder
