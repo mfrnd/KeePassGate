@@ -2795,36 +2795,37 @@ themselves as they always have. Each model part draws on four processes of its o
 window.
 
 **How long**, in seconds, four parts at once on twelve logical processors, each model part on four
-processes of its own:
+processes of its own. Runs 3 and 4 were made after the mend of the ledger naming nothing (section
+"The seal's ledger in the configurations before it"), each whole in 3,556 and 3,365 seconds:
 
-| Part | Run 1 | Run 2 |
-| --- | --- | --- |
-| `exhaustive-4` | 2,533 | 2,512 |
-| `growth` | 1,263 | 1,258 |
-| `search-2` | 872 | 898 |
-| `earlier-design-full` | 893 | 897 |
-| `search-3` | 807 | 812 |
-| `compact-seeded` | 633 | 642 |
-| `compact-seeded-three` | 411 | 406 |
-| `cells` | 316 | 321 |
-| `earlier-seal-cells` | 212 | 216 |
-| `compact-two` | 160 | 161 |
-| `compact-long` | 150 | 146 |
-| `compact-three` | 130 | 125 |
-| `earlier-starts-cells` | run apart | 110 |
-| `big` | 10 | 10 |
-| `bridge` | 5 | 5 |
-| `ceiling` | 5 | 5 |
-| `warning` | 5 | 5 |
-| `hand` | 5 | 5 |
-| `earlier-store-scenarios` | 5 | 5 |
-| `earlier-store-section6` | 5 | 5 |
-| `earlier-answers-hand` | 5 | 5 |
-| `earlier-seal-hand` | 5 | 5 |
-| `earlier-seal-bridge` | 5 | 5 |
-| `earlier-starts-hand` | run apart | 5 |
-| `earlier-starts-bridge-hand` | run apart | 5 |
-| `earlier-restates-hand` | run apart | 5 |
+| Part | Run 1 | Run 2 | Run 3 | Run 4 |
+| --- | --- | --- | --- | --- |
+| `exhaustive-4` | 2,533 | 2,512 | 2,703 | 2,547 |
+| `growth` | 1,263 | 1,258 | 1,494 | 1,253 |
+| `search-2` | 872 | 898 | 893 | 858 |
+| `earlier-design-full` | 893 | 897 | 1,008 | 892 |
+| `search-3` | 807 | 812 | 908 | 807 |
+| `compact-seeded` | 633 | 642 | 677 | 632 |
+| `compact-seeded-three` | 411 | 406 | 391 | 381 |
+| `cells` | 316 | 321 | 351 | 326 |
+| `earlier-seal-cells` | 212 | 216 | 246 | 226 |
+| `compact-two` | 160 | 161 | 170 | 171 |
+| `compact-long` | 150 | 146 | 156 | 145 |
+| `compact-three` | 130 | 125 | 110 | 135 |
+| `earlier-starts-cells` | run apart | 110 | 100 | 100 |
+| `big` | 10 | 10 | 10 | 10 |
+| `bridge` | 5 | 5 | 5 | 5 |
+| `ceiling` | 5 | 5 | 10 | 5 |
+| `warning` | 5 | 5 | 5 | 5 |
+| `hand` | 5 | 5 | 5 | 5 |
+| `earlier-store-scenarios` | 5 | 5 | 5 | 5 |
+| `earlier-store-section6` | 5 | 5 | 5 | 5 |
+| `earlier-answers-hand` | 5 | 5 | 5 | 5 |
+| `earlier-seal-hand` | 5 | 5 | 5 | 5 |
+| `earlier-seal-bridge` | 5 | 5 | 5 | 5 |
+| `earlier-starts-hand` | run apart | 5 | 5 | 5 |
+| `earlier-starts-bridge-hand` | run apart | 5 | 5 | 5 |
+| `earlier-restates-hand` | run apart | 5 | 5 | 5 |
 
 **How the runs were made.** Two starts of run 1 were not kept. The first found, in its search, a
 compaction that changed an answer: its summary entry was composed over the reading with its own
@@ -2837,9 +2838,16 @@ recorded, four parts named `earlier-` could not start, a path of the table of pa
 backslash; the table was mended and the four parts run once more into `out\compaction\` with the same
 command lines before the comparisons at the end of the run read them. Run 1's outputs are
 `recorded-compaction\`, but the empty `.err` files and `times.txt`. Run 2 was `run.ps1 -Compaction
--Parallel 4` with every part.
+-Parallel 4` with every part. Runs 3 and 4 were `run.ps1 -Compaction -Parallel 4` with every part on
+2026-11-29, after the mend of the ledger naming nothing, each after a run of `-SealLedger` and none
+beside another.
 
 **Compared.** Every output of run 2 is the same as `recorded-compaction\` line for line, with the masks of "Running it": 29 files, `earlier.txt` and the two listings of the vectors among them; and the three files of vectors printed into `out\compaction\vectors\` are the same bytes as those of `recorded-compaction\vectors\` but the line ends.
+
+**Runs 3 and 4** are each the same as `recorded-compaction\` in the same way, 29 files and the
+three files of vectors. The mend moved nothing these parts print: no count, no verdict, no name of
+an authority, and no step of `bridge`, which read every step alike before the mend as well. The
+record stands as runs 1 and 2 made it, and the column "Second run" below holds for runs 3 and 4.
 
 | Figure | Recorded | Second run | Reproduced |
 | --- | --- | --- | --- |
@@ -2960,20 +2968,21 @@ A run of every part empties `out\seal-ledger\` and the databases `work\sl-*`, an
 other configurations'. Each model part draws on four processes of its own. Nothing shows a window.
 
 **How long**, in seconds, four parts at once on twelve logical processors, each model part on four
-processes of its own; for the two parts run again in run 1, the time of that run:
+processes of its own; for the two parts run again in run 1, the time of that run. Runs 3 and 4 were
+made after the mend of the ledger naming nothing (below), each whole in 6,556 and 6,278 seconds:
 
-| Part | Run 1 | Run 2 |
-| --- | --- | --- |
-| `exhaustive-seal-4`, `exhaustive-told-4` | 6,335, 2,175 | 6,419, 2,269 |
-| `starts-exhaustive-5-ids`, `starts-exhaustive-5-hashes` | 2,551, 2,602 | 2,665, 2,685 |
-| `seal-exhaustive-4`, `seal-cells`, `seal-edits` | 978, 241, 35 | 993, 256, 40 |
-| `search-3`, `search-2`, `seal-two`, `seal-three`, `seal-long` | 757, 607, 627, 366, 406 | 747, 602, 672, 382, 417 |
-| `seal-search-3`, `seal-search-2`, `seal-seal-two`, `seal-seal-three`, `seal-seal-long` | 120, 90, 100, 65, 80 | 125, 95, 100, 70, 80 |
-| `cells-all`, `cells-named`, `cells-ids`, `cells-hashes` | 191, 221, 155, 155 | 191, 206, 206, 216 |
-| `starts-cells`, `starts-random`, `starts-dialog`, `starts-model-hand` | 75, 75, 5, 5 | 90, 95, 5, 5 |
-| `empty-ledger`, run apart | 20 | 20 |
-| every other part under `named`, `ids` or `hashes` | 5 to 376 | 5 to 391 |
-| every other part | 5 to 10 | 5 to 15 |
+| Part | Run 1 | Run 2 | Run 3 | Run 4 |
+| --- | --- | --- | --- | --- |
+| `exhaustive-seal-4`, `exhaustive-told-4` | 6,335, 2,175 | 6,419, 2,269 | 6,515, 2,124 | 6,236, 2,267 |
+| `starts-exhaustive-5-ids`, `starts-exhaustive-5-hashes` | 2,551, 2,602 | 2,665, 2,685 | 2,576, 2,561 | 2,618, 2,653 |
+| `seal-exhaustive-4`, `seal-cells`, `seal-edits` | 978, 241, 35 | 993, 256, 40 | 989, 226, 50 | 918, 216, 35 |
+| `search-3`, `search-2`, `seal-two`, `seal-three`, `seal-long` | 757, 607, 627, 366, 406 | 747, 602, 672, 382, 417 | 779, 632, 705, 350, 389 | 772, 577, 642, 356, 391 |
+| `seal-search-3`, `seal-search-2`, `seal-seal-two`, `seal-seal-three`, `seal-seal-long` | 120, 90, 100, 65, 80 | 125, 95, 100, 70, 80 | 140, 100, 106, 80, 90 | 115, 90, 95, 65, 80 |
+| `cells-all`, `cells-named`, `cells-ids`, `cells-hashes` | 191, 221, 155, 155 | 191, 206, 206, 216 | 181, 191, 191, 191 | 181, 201, 201, 191 |
+| `starts-cells`, `starts-random`, `starts-dialog`, `starts-model-hand` | 75, 75, 5, 5 | 90, 95, 5, 5 | 85, 90, 5, 5 | 75, 75, 5, 5 |
+| `empty-ledger` | 20, run apart | 20, run apart | 25 | 25 |
+| every other part under `named`, `ids` or `hashes` | 5 to 376 | 5 to 391 | 5 to 432 | 5 to 381 |
+| every other part | 5 to 10 | 5 to 15 | 5 to 10 | 5 to 15 |
 
 **How the runs were made.** Run 1 was `run.ps1 -SealLedger -Parallel 4`. Two of its parts were
 not kept: the table of `-Restates` wrote the twin of `cells-ids` over `cells-hashes`, so that a full
@@ -2986,28 +2995,52 @@ the empty `.err` files and `times.txt`; of its vectors, the four files that diff
 `recorded-families\vectors\`. Run 2 was `run.ps1 -SealLedger -Parallel 4` with every part, the
 table mended. The part `empty-ledger` was added once run 2 had ended, to tell the bridges'
 differences apart, and ran twice with `-Parts`, the first time's output added to
-`recorded-seal-ledger\`.
+`recorded-seal-ledger\`. Runs 3 and 4 were `run.ps1 -SealLedger -Parallel 4` with every part on
+2026-11-29, after the mend of the ledger naming nothing, each followed by a run of `-Compaction` and
+none beside another. Run 3's outputs replaced the nine files of `recorded-seal-ledger\` it differs
+from, `against.txt`, `bridge.txt`, `empty-ledger.txt`, the four `seal-bridge` files and the two
+`starts-bridge-hand` files; the earlier record is in the history.
 
 **Compared.** Every output of run 2, and of the second run of `empty-ledger`, is the same as
-`recorded-seal-ledger\` line for line, with the masks of "Running it": 86 files, `against.txt`,
-the listings of the vectors and `empty-ledger.txt` among them; and the four files of vectors
-printed into `out\seal-ledger\vectors\` are the same bytes as those of
-`recorded-seal-ledger\vectors\` but the line ends.
+`recorded-seal-ledger\` as runs 1 and 2 left it, line for line, with the masks of "Running it": 86
+files, `against.txt`, the listings of the vectors and `empty-ledger.txt` among them; and the four
+files of vectors printed into `out\seal-ledger\vectors\` are the same bytes as those of
+`recorded-seal-ledger\vectors\` but the line ends. **Run 3** differs from that record in the nine
+files it replaced and nowhere else: every other output the same line for line, and the four files of
+vectors the same bytes but the line ends. **Run 4** is the same as `recorded-seal-ledger\` as run 3
+left it, line for line, 86 files, and the same bytes in its vectors but the line ends.
 
-**Against the records before the ledger** (`against.txt`), 81 parts:
+**What the mend moved** (run 3 against runs 1 and 2), each the mend's expected effect:
+
+| File | Runs 1 and 2 | Runs 3 and 4 |
+| --- | --- | --- |
+| `bridge.txt` | form `all` 19 steps of 9,700 differing, `named`, `ids` and `hashes` 18 each | form `all` 1, the step recorded before the ledger (a reference of the retired authority deleted by hand, the model reading a0's retirement and read.py none, both stopped), the other forms 0 |
+| `seal-bridge.txt` and the three `seal-bridge` files of the forms | 18 steps of 9,700 differing | 0 |
+| `starts-bridge-hand-ids.txt`, `-hashes.txt` | 4 steps of 11,021 differing | 0; the steps by state the same |
+| `empty-ledger.txt` | 18 and 4 steps differing as written, 0 with every ledger naming nothing left out, in 26 readings | 0 and 0 as written, and 0 and 0 in 0 readings, since no ledger names nothing |
+| `against.txt` | 62 parts the same, 13 otherwise | 69 the same, 6 otherwise: the seven bridges the same as their records before the ledger |
+
+Every step that differed held a ledger naming nothing, which the mended model does not write; no
+figure moved in any other part, the names of authorities included.
+
+**Against the records before the ledger** (`against.txt`), 81 parts, in runs 3 and 4:
 
 | What | Parts |
 | --- | --- |
-| the same line for line | 62: every search, random part and exhaustive alphabet of Seal again, of what the seal restates and of a store started again, every part on files but the cells, `edits` and `damage` under every form, every part of a store started again but `room` and `bridge-hand` |
+| the same line for line | 69: every search, random part and exhaustive alphabet of Seal again, of what the seal restates and of a store started again, every part on files but the cells, `edits` and `damage` under every form, the bridges of Seal again's alphabet under the control and every form, every part of a store started again but `room` |
 | the same but for the names of authorities, a later number for an authority made after a seal (a22 for a21, a10 for a9) | 6: `cells-all`, `cells-named`, `cells-ids`, `cells-hashes`, `seal-cells`, `hand` |
 | `hand` of Seal again under the control and under `named`, `ids` and `hashes`: the same but for the names of authorities and two lines | 4: R11 and R12 with the damaged summary entry left unnamed (`SEAL_NAME_DAMAGED` off, the control) serve where they stopped, since the seal's ledger names every damaged summary entry it deletes whatever the switch |
-| the bridges of Seal again's alphabet under the control and every form, and of a store started again (`hand`) under `ids` and `hashes` | 7: 18 steps of 9,700 more than recorded, and 4 of 11,021, at which read.py reads the store as stopped and the model as whole; every one holds a ledger naming nothing, and none differs once it is left out (`empty-ledger`, below) |
 | `room` of a store started again under `ids` and `hashes` | 2: the two lines of the recorded disagreement (the model holds no ceiling) carry the ledger's two counts, 0 and 0, in each reading |
 
-**No verdict moved**: every count of every search, random part, exhaustive alphabet and part on
-files is its record's, and so no history is beyond its ideal outside the accepted classes, as
-before the ledger. The tallies of the cells on files, 972 a form and 378 of Seal again, are their
-records' but for the names.
+In runs 1 and 2 the seven bridges, of Seal again's alphabet under the control and every form and of
+a store started again (`hand`) under `ids` and `hashes`, differed besides: 18 steps of 9,700 more
+than recorded, and 4 of 11,021, at which read.py read the store as stopped and the model as whole,
+each such step holding a ledger naming nothing, and no step differing once it was left out.
+
+**No verdict moved**, in any of the four runs: every count of every search, random part, exhaustive
+alphabet and part on files is its record's, and so no history is beyond its ideal outside the
+accepted classes, as before the ledger. The tallies of the cells on files, 972 a form and 378 of
+Seal again, are their records' but for the names.
 
 **The vectors** (`vectors-compare.txt`): every sequence with no seal in it is the same bytes as in
 `recorded-families\vectors\`, in Acts, Rules, Form, Lost, Answers and Compaction; A7 of the answers,
@@ -3034,7 +3067,10 @@ after it: `vectors.py --seal-ledger --writes --split`, `--seal-ledger --records`
 `--readings`, and `--readings` with no switch, each printed again and compared byte for byte but the
 line ends with `tests\Shared` of `feature/store-compaction` at `9c8e8495`: each of the twelve files
 the product holds there is the same, the nine families of the writes, the records, the meanings and
-the readings, in both prints.
+the readings, in both prints. Printed a third time after run 3 of `-SealLedger` and of
+`-Compaction`, the same; and the vectors those runs printed, the nine families of the writes of
+`-SealLedger` and the records and meanings of `-Compaction`, are the same bytes as the product's
+files but the line ends.
 
 ### What was added for it
 
@@ -3084,8 +3120,9 @@ Reported, not fixed.
   mend and held to their records line for line, the same: `seal_runs.py hand` with `SEAL_LEDGER`
   unset (`recorded-seal\hand.txt`) and set (`seal-hand.txt`), `restates_runs.py hand` unset
   (`recorded-restates\hand.txt`) and set (`hand.txt`), `compact_runs.py hand` and `warning`
-  (`recorded-compaction\`). The bridges, `empty-ledger`, the searches and the random parts were not
-  run again after the mend; their records here are those of the model before it.
+  (`recorded-compaction\`). Every part of `-SealLedger` and of `-Compaction` was then run again
+  twice after the mend (runs 3 and 4 here and in "The ledger of replaced entries"): the bridges and
+  `empty-ledger` read as the mend has them read, and every other output is its record's.
 - **No ledger is deleted, edited or duplicated by hand here**, and nothing compacts: the alphabets
   are those before the ledger, by design; those acts are the compaction's own configuration's.
 - **The names of authorities** in an output move with every element the model makes, the ledger

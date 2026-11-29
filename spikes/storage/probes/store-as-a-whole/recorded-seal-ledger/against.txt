@@ -1,15 +1,4 @@
-﻿bridge against recorded-restates\bridge.txt: 7 lines, 18 here
-bridge against recorded-restates\bridge.txt: 7 lines, 5 differ: 0 in the names of authorities alone (none), 5 otherwise
-   line 2, recorded:    form all: steps compared 9700, steps that differ 1; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 2, here:        form all: steps compared 9700, steps that differ 19; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 4, recorded:    form named: steps compared 9700, steps that differ 0; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 4, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, [], [('revoked', 'c0')]), read.py (False, [], [('revoked', 'c0')])
-   line 5, recorded:    form ids: steps compared 9700, steps that differ 0; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 5, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at rule 1 N r: model (True, [], [('revoked', 'c0')]), read.py (False, [], [('revoked', 'c0')])
-   line 6, recorded:    form hashes: steps compared 9700, steps that differ 0; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 6, here:        form named: steps compared 9700, steps that differ 18; seals compared 1305, seals that differ 0; summary entries holding an item with no subject, counted at each step 0
-   line 7, recorded: == N s
-   line 7, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, [], [('revoked', 'c0')]), read.py (False, [], [('revoked', 'c0')])
+﻿bridge against recorded-restates\bridge.txt: 7 lines, the same
 bridge-hand against recorded-restates\bridge-hand.txt: 9 lines, the same
 cells-all against recorded-restates\cells-all.txt: 1135 lines, 2 differ: 2 in the names of authorities alone (a22 for a21), 0 otherwise
 cells-hashes against recorded-restates\cells-hashes.txt: 1135 lines, 2 differ: 2 in the names of authorities alone (a22 for a21), 0 otherwise
@@ -39,38 +28,10 @@ hand-named against recorded-restates\hand-named.txt: 320 lines, 22 differ: 20 in
    line 266, here:        R11, not named: served a7, admitted c1:pg, N nothing, root r, renewals c0:ask c1:forever, names pg
    line 268, recorded:    R12, not named: store incomplete
    line 268, here:        R12, not named: served a7, admitted c1:pg, N nothing, root r, renewals c0:ask c1:forever, names pg
-seal-bridge against recorded-seal\bridge.txt: 4 lines, 9 here
-seal-bridge against recorded-seal\bridge.txt: 4 lines, 3 differ: 0 in the names of authorities alone (none), 3 otherwise
-   line 2, recorded:    steps compared 9700; steps that differ 0
-   line 2, here:        steps compared 9700; steps that differ 18
-   line 3, recorded:    seals compared 1305; seals that differ 0
-   line 3, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, []), read.py (False, [])
-   line 4, recorded: == N s
-   line 4, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at rule 1 N r: model (True, []), read.py (False, [])
-seal-bridge-hashes against recorded-restates\seal-bridge-hashes.txt: 4 lines, 9 here
-seal-bridge-hashes against recorded-restates\seal-bridge-hashes.txt: 4 lines, 3 differ: 0 in the names of authorities alone (none), 3 otherwise
-   line 2, recorded:    steps compared 9700; steps that differ 0
-   line 2, here:        steps compared 9700; steps that differ 18
-   line 3, recorded:    seals compared 1305; seals that differ 0
-   line 3, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, []), read.py (False, [])
-   line 4, recorded: == N s
-   line 4, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at rule 1 N r: model (True, []), read.py (False, [])
-seal-bridge-ids against recorded-restates\seal-bridge-ids.txt: 4 lines, 9 here
-seal-bridge-ids against recorded-restates\seal-bridge-ids.txt: 4 lines, 3 differ: 0 in the names of authorities alone (none), 3 otherwise
-   line 2, recorded:    steps compared 9700; steps that differ 0
-   line 2, here:        steps compared 9700; steps that differ 18
-   line 3, recorded:    seals compared 1305; seals that differ 0
-   line 3, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, []), read.py (False, [])
-   line 4, recorded: == N s
-   line 4, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at rule 1 N r: model (True, []), read.py (False, [])
-seal-bridge-named against recorded-restates\seal-bridge-named.txt: 4 lines, 9 here
-seal-bridge-named against recorded-restates\seal-bridge-named.txt: 4 lines, 3 differ: 0 in the names of authorities alone (none), 3 otherwise
-   line 2, recorded:    steps compared 9700; steps that differ 0
-   line 2, here:        steps compared 9700; steps that differ 18
-   line 3, recorded:    seals compared 1305; seals that differ 0
-   line 3, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at revoke 1 c0: model (True, []), read.py (False, [])
-   line 4, recorded: == N s
-   line 4, here:           del 1 (head old) 0 ; rule 0 root rw ; merge kp_other 0 1 ; merge kp_sync 0 1 ; merge xc 0 1 ; reseal+ 1 (rule 1 N none) ; revoke 1 c0 ; rule 1 N r ; del 1 (head new) 1, at rule 1 N r: model (True, []), read.py (False, [])
+seal-bridge against recorded-seal\bridge.txt: 4 lines, the same
+seal-bridge-hashes against recorded-restates\seal-bridge-hashes.txt: 4 lines, the same
+seal-bridge-ids against recorded-restates\seal-bridge-ids.txt: 4 lines, the same
+seal-bridge-named against recorded-restates\seal-bridge-named.txt: 4 lines, the same
 seal-cells against recorded-seal\cells.txt: 555 lines, 2 differ: 2 in the names of authorities alone (a22 for a21), 0 otherwise
 seal-damage against recorded-seal\damage.txt: 7 lines, the same
 seal-edits against recorded-seal\edits.txt: 527 lines, the same
@@ -90,18 +51,8 @@ seal-three against recorded-restates\seal-three.txt: 8 lines, the same
 seal-two against recorded-restates\seal-two.txt: 8 lines, the same
 search-2 against recorded-restates\search-2.txt: 54 lines, the same
 search-3 against recorded-restates\search-3.txt: 52 lines, the same
-starts-bridge-hand-hashes against recorded-restates\starts-bridge-hand-hashes.txt: 3 lines, 7 here
-starts-bridge-hand-hashes against recorded-restates\starts-bridge-hand-hashes.txt: 3 lines, 2 differ: 0 in the names of authorities alone (none), 2 otherwise
-   line 2, recorded:    steps compared 11021 (incomplete 737, nostore 2454, ok 7251, outdated 560, split 19); steps that differ 0
-   line 2, here:        steps compared 11021 (incomplete 737, nostore 2454, ok 7251, outdated 560, split 19); steps that differ 4
-   line 3, recorded: == N s
-   line 3, here:           del 1 ('head', 'new') 0 ; reseal 1 ; merge xc 1 0 ; merge kp_sync 0 1 ; renewcert 1 c0 ; merge kp_other 0 1 ; merge kp_sync 1 0 ; del 1 ('kept',) 1 ; del 1 ('kept',) 0 ; edit 1 ('auth', 'a0') ; merge kp_other 0 1 ; create 0, at renewcert 1 c0: model ('ok', 'a0', ['K'], [], ['c0', 'c0.1']), read.py ('incomplete', None, ['K'], [], [])
-starts-bridge-hand-ids against recorded-restates\starts-bridge-hand-ids.txt: 3 lines, 7 here
-starts-bridge-hand-ids against recorded-restates\starts-bridge-hand-ids.txt: 3 lines, 2 differ: 0 in the names of authorities alone (none), 2 otherwise
-   line 2, recorded:    steps compared 11021 (incomplete 737, nostore 2454, ok 7251, outdated 560, split 19); steps that differ 0
-   line 2, here:        steps compared 11021 (incomplete 737, nostore 2454, ok 7251, outdated 560, split 19); steps that differ 4
-   line 3, recorded: == N s
-   line 3, here:           del 1 ('head', 'new') 0 ; reseal 1 ; merge xc 1 0 ; merge kp_sync 0 1 ; renewcert 1 c0 ; merge kp_other 0 1 ; merge kp_sync 1 0 ; del 1 ('kept',) 1 ; del 1 ('kept',) 0 ; edit 1 ('auth', 'a0') ; merge kp_other 0 1 ; create 0, at renewcert 1 c0: model ('ok', 'a0', ['K'], [], ['c0', 'c0.1']), read.py ('incomplete', None, ['K'], [], [])
+starts-bridge-hand-hashes against recorded-restates\starts-bridge-hand-hashes.txt: 3 lines, the same
+starts-bridge-hand-ids against recorded-restates\starts-bridge-hand-ids.txt: 3 lines, the same
 starts-bridge-two-hashes against recorded-restates\starts-bridge-two-hashes.txt: 3 lines, the same
 starts-bridge-two-ids against recorded-restates\starts-bridge-two-ids.txt: 3 lines, the same
 starts-cells against recorded-starts\cells.txt: 389 lines, the same
@@ -152,4 +103,4 @@ starts-starts-three-hashes against recorded-restates\starts-starts-three-hashes.
 starts-starts-three-ids against recorded-restates\starts-starts-three-ids.txt: 6 lines, the same
 starts-starts-two-hashes against recorded-restates\starts-starts-two-hashes.txt: 6 lines, the same
 starts-starts-two-ids against recorded-restates\starts-starts-two-ids.txt: 6 lines, the same
-81 parts: 62 the same, 6 the same but for the names of authorities, 13 otherwise
+81 parts: 69 the same, 6 the same but for the names of authorities, 6 otherwise
