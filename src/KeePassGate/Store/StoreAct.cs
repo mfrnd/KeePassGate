@@ -59,6 +59,10 @@ namespace KeePassGate.Store
         /// Whether the act compacts the store, `STORE.md` §643: its record is a ledger of replaced
         /// entries, written first in its write over a store that is whole.
         /// </param>
+        /// <param name="automatic">
+        /// Whether the act is a compaction a write of the plugin's own made first because the
+        /// store reached its line, `STORE.md` §643, rather than a compaction pressed.
+        /// </param>
         internal StoreAct(
             string name,
             byte[] key,
@@ -70,7 +74,8 @@ namespace KeePassGate.Store
             IReadOnlyList<string> leftOut = null,
             bool starts = false,
             Func<StoreReading, int> admitted = null,
-            bool compacts = false)
+            bool compacts = false,
+            bool automatic = false)
         {
             if (key == null)
             {
@@ -97,6 +102,7 @@ namespace KeePassGate.Store
             Seals = seals;
             Starts = starts;
             Compacts = compacts;
+            Automatic = compacts && automatic;
             Admitted = admitted;
             LeftOut = (leftOut ?? Array.Empty<string>()).ToList();
         }
@@ -119,6 +125,13 @@ namespace KeePassGate.Store
         /// and only as the first act of its write.
         /// </summary>
         internal bool Compacts { get; private set; }
+
+        /// <summary>
+        /// Whether the act is a compaction a write of the plugin's own made first, at the store's
+        /// line, `STORE.md` §643: never held, never pressed, and written with the acts of the
+        /// write it was made for.
+        /// </summary>
+        internal bool Automatic { get; private set; }
 
         /// <summary>
         /// How many clients a reading of the store admits, for an act that starts the store again:
@@ -272,12 +285,19 @@ namespace KeePassGate.Store
     /// </summary>
     public sealed class StoreCompacted
     {
-        internal StoreCompacted(int named, int replaced, IReadOnlyList<string> folded)
+        internal StoreCompacted(int named, int replaced, IReadOnlyList<string> folded, bool automatic)
         {
             Named = named;
             Replaced = replaced;
             Folded = folded;
+            Automatic = automatic;
         }
+
+        /// <summary>
+        /// Whether the write compacted first because the store reached its line, `STORE.md` §643,
+        /// rather than because the compaction was pressed.
+        /// </summary>
+        public bool Automatic { get; private set; }
 
         /// <summary>How many identifiers the ledger the write added names.</summary>
         public int Named { get; private set; }
@@ -421,5 +441,13 @@ namespace KeePassGate.Store
         /// watched. The KPG tab offers no command on the store then, as under a word.
         /// </summary>
         string Unwritable { get; }
+
+        /// <summary>
+        /// How many summary entries the next summary entry names at which a write into this store
+        /// compacts it first, `CompactActs.Planned`, `STORE.md` §643: what every plan of a write
+        /// into it is judged at, the tab's and the authority's among them. `StoreRoom.Line` for a
+        /// database's store.
+        /// </summary>
+        int Line { get; }
     }
 }

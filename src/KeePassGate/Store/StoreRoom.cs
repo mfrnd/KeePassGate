@@ -27,6 +27,26 @@ namespace KeePassGate.Store
         /// </summary>
         private const int Listed = ((StoreFormat.TagLength + StoreFormat.SubjectLength + StoreFormat.HeightLength + StoreFormat.CheckLength) * 2) + 1;
 
+        /// <summary>
+        /// The share of the room for names, in percent, at which a write of the plugin's own
+        /// compacts the store first, `STORE.md` §643: the share every text that names it reads.
+        /// </summary>
+        public const int CompactsAt = 50;
+
+        /// <summary>
+        /// The line of that share in names: how many summary entries the next summary entry names
+        /// where its content first reaches <see cref="CompactsAt"/> percent of the longest string
+        /// the plugin writes, 3,970, which a write of the plugin's own reaching compacts first.
+        /// </summary>
+        /// <remarks>
+        /// **The measure that fits twice**: two copies that each write apart up to just below this
+        /// line meet with room for their next write, however far apart they wrote, since a summary
+        /// entry names at most 7,941 and still fits. Measured on the `after` alone, as
+        /// <see cref="PastHalf"/> measures it, the line is 3,972, and two copies at it meet two
+        /// names over the ceiling, frozen (`measured-auto-compaction` 5 and 9).
+        /// </remarks>
+        public static readonly int Line = LineAt(CompactsAt);
+
         public StoreRoom(int named, int height, int items)
         {
             Named = named;
@@ -125,6 +145,26 @@ namespace KeePassGate.Store
                     StoreFormat.MaxItems,
                     Writes,
                     ItemsLeft);
+            }
+        }
+
+        /// <summary>
+        /// The fewest summary entries named whose next summary entry's content reaches this share
+        /// of the longest string the plugin writes, beside the height that many writes reach.
+        /// </summary>
+        private static int LineAt(int share)
+        {
+            var reached = ((long)StoreFormat.MaxWritten * share + 99) / 100;
+            var named = 1;
+            for (var height = 1; ; height = named + 1)
+            {
+                var next = (int)Math.Max(1, (reached - Beside(height) + 1 + Listed - 1) / Listed);
+                if (next == named && height == named + 1)
+                {
+                    return named;
+                }
+
+                named = next;
             }
         }
 

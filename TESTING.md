@@ -233,15 +233,17 @@ a single write, composed again at OK, and the press that comes to nothing there.
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
 and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
-`answers`, `seal`, `starts`, `restates` or `compaction` and a comma. They are what the same script
-writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and answers
-as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`, where
-`compare_families.py` holds each sequence to be the same bytes as in the single file `--writes`
-prints; the families of the seal, of a store started again, of what the seal restates and of the
-compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
-`recorded-seal-ledger`. Each file's `about` is the text every family shares and the family's own
-part. `StoreWriteShapeTests` plays every sequence of every file of the writes `tests/Shared/`
-holds, and fails where a file holds a sequence no case plays or a case plays a sequence twice.
+`answers`, `seal`, `starts`, `restates`, `compaction` or `auto` and a comma. They are what the same
+script writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and
+answers as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`,
+where `compare_families.py` holds each sequence to be the same bytes as in the single file
+`--writes` prints; the families of the seal, of a store started again, of what the seal restates and
+of the compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
+`recorded-seal-ledger`; and the family of the compaction at the plugin's own write as `--auto`
+writes it, into its record `recorded-auto`. Each file's `about` is the text every family shares and
+the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the writes
+`tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays a
+sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
@@ -279,6 +281,19 @@ no origin of a renewal, admits the renewal and the product refuses it, which is 
 as such where the fifth rule of `STORE.md` §648 alone refuses it: the renewal's own admission
 counting, and its origin neither admitted nor taken away. A renewal the product refuses for any
 other reason fails.
+
+**The vectors of the compaction at the plugin's own write are those of
+`papers/ground/measured-auto-compaction.md`**, printed with `--auto` into its record
+`recorded-auto`, every file held before unchanged: `tests/Shared/StoreWriteAutoVectors.json`, U1 to
+U6, the family `Auto`. `StoreWriteShapeTests` plays them as it plays a seal, each at the sequence's
+own line, `autoLine`, a count of the summary entries the next summary entry names, which the test
+store holds as `MemoryStore.Line`, `IGateStore.Line`, as a database's store holds `StoreRoom.Line`,
+and which the tab's buffer and the authority over it plan their writes at; before each step the
+summary entries a write would name are held to `namedBefore`, and after it whether its write
+compacted first to `compactedFirst`. Where a write before it compacted already, U6 holds Compact
+store beside a name with nothing left to compact; the Store page offers no press there, so the name
+is pressed alone and written alone, as the model writes it. Every other sequence is played at the
+plugin's own line, which none of them reaches.
 
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the

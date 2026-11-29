@@ -837,10 +837,18 @@ namespace KeePassGate.Bridge
                 return VaultWrite.Missing();
             }
 
-            return Change(database, () => GiveUpOnTheUiThread(database, admissionKey, authority), () => Landed(audit));
+            StoreCompacted compacted = null;
+            return Change(
+                database,
+                () => GiveUpOnTheUiThread(database, admissionKey, authority, made => compacted = made),
+                () =>
+                {
+                    Landed(audit);
+                    Compacted(database, compacted, true);
+                });
         }
 
-        private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority)
+        private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority, Action<StoreCompacted> compacted)
         {
             if (_dialogs != null)
             {
@@ -892,6 +900,7 @@ namespace KeePassGate.Bridge
                         return VaultWrite.Busy(staged.Held);
                     }
 
+                    compacted(staged.Write.Compacted);
                     return Applied(database, staged);
                 }
                 finally
@@ -965,14 +974,19 @@ namespace KeePassGate.Bridge
                 return VaultWrite.Failed("a standing answer for this session is never written to the database");
             }
 
+            StoreCompacted compacted = null;
             return Change(
                 database,
-                () => AnswerRenewalOnTheUiThread(database, clientKey, refusal, shown ?? Array.Empty<string>()),
-                Admitted);
+                () => AnswerRenewalOnTheUiThread(database, clientKey, refusal, shown ?? Array.Empty<string>(), made => compacted = made),
+                () =>
+                {
+                    Admitted();
+                    Compacted(database, compacted, true);
+                });
         }
 
         private VaultChange AnswerRenewalOnTheUiThread(
-            PwDatabase database, string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown)
+            PwDatabase database, string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action<StoreCompacted> compacted)
         {
             if (_dialogs != null)
             {
@@ -1006,7 +1020,7 @@ namespace KeePassGate.Bridge
                         // has the reason, and the operator is told that and what makes room, as
                         // the KPG tab tells of a press it refuses for its room.
                         _log.Warn("a standing answer to a renewal was not written into the plugin's store: " + staged.Refused);
-                        return VaultWrite.Failed(staged.Write.NoRoom ? AuthorityService.NoRoomFor(reading, new[] { act }) : staged.Refused);
+                        return VaultWrite.Failed(staged.Write.NoRoom ? AuthorityService.NoRoomFor(reading) : staged.Refused);
                     }
 
                     if (staged.Held != null)
@@ -1014,6 +1028,7 @@ namespace KeePassGate.Bridge
                         return VaultWrite.Busy(staged.Held);
                     }
 
+                    compacted(staged.Write.Compacted);
                     return Applied(database, staged);
                 }
                 finally
@@ -1176,13 +1191,14 @@ namespace KeePassGate.Bridge
             // wizard is inside is met. What a window can take back is an entry
             // the keep deletes, sets back or protects, asked of each once the plan exists,
             // `STORE.md` §626.
-            var kept = new AuthorityService(
-                new KdbxStore(database, GateVersion.Current, _log, Holding), _log).Keep(fingerprint, offered);
+            var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
+            var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);
             if (kept.Succeeded)
             {
                 // The tree and the list too: a choice writes entries into the plugin's group.
                 database.Modified = true;
                 Redraw(database, true);
+                Compacted(database, store.Automatic, false);
             }
 
             return kept;
@@ -1239,9 +1255,61 @@ namespace KeePassGate.Bridge
             if (written.Wrote)
             {
                 Redraw(database, true);
+                Compacted(database, written.Compacted, false);
             }
 
             return written;
+        }
+
+        /// <summary>
+        /// What writes the audit's line of a compaction a write of the plugin's own made first at
+        /// the store's line, `STORE.md` §643, handed the authority the store serves once the write
+        /// stands, or null where it serves none or the store could not be read, and what the write
+        /// compacted. Null writes no line, which is a test.
+        /// </summary>
+        public Action<string, StoreCompacted> CompactionAudit { get; set; }
+
+        /// <summary>
+        /// Writes down a compaction a write made first, once that write stands, and tells the log
+        /// of it where this writer staged the write itself: nothing for a compaction pressed, which
+        /// the KPG tab writes down at its OK, and nothing for a write that compacted nothing.
+        /// </summary>
+        /// <param name="staged">
+        /// Whether this writer staged the write itself, so that the store told the log nothing of
+        /// it as it was applied, `KdbxStore`.
+        /// </param>
+        private void Compacted(PwDatabase database, StoreCompacted compacted, bool staged)
+        {
+            if (compacted == null || !compacted.Automatic)
+            {
+                return;
+            }
+
+            if (staged)
+            {
+                _log.Info(CompactActs.Told(compacted));
+            }
+
+            var audit = CompactionAudit;
+            if (audit == null)
+            {
+                return;
+            }
+
+            string served = null;
+            try
+            {
+                using (var reading = new KdbxStore(database, GateVersion.Current, _log).Read())
+                {
+                    served = StoreAuthorities.Served(reading);
+                }
+            }
+            catch (Exception error) when (Expected.OfCustomData(error) || error is DatabaseShut)
+            {
+                _log.Warn("the plugin's store could not be read to name the database in the line of a compaction: " + error.Message);
+            }
+
+            audit(served, compacted);
         }
 
         /// <summary>
@@ -1826,6 +1894,20 @@ namespace KeePassGate.Bridge
                 Func<string, bool, AdmissionWrite> undo = (reason, raised) => Undo(
                     database, undone, wasModified || raised, reason);
                 var added = staged.Write.Add;
+
+                // A compaction the write made first is written down after the admission's own
+                // line, once both stand, `STORE.md` §643.
+                var compacted = staged.Write.Compacted;
+                var admitted = audit;
+                audit = () =>
+                {
+                    if (admitted != null)
+                    {
+                        admitted();
+                    }
+
+                    Compacted(database, compacted, true);
+                };
 
                 // True until the save ends in a way this method expects, as in
                 // `ChangeOnTheUiThread`.

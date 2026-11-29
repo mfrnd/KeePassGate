@@ -57,13 +57,13 @@ namespace KeePassGate.Tests
         /// <summary>
         /// The sequences of Seal again, R1 to R21 and R3s, those of what its summary entry restates
         /// of a decision a deletion record alone tells of, R5 to R7 and F5 to F7r, each followed by
-        /// its merges with and without the deletion records cleared, and those of the ledger of
+        /// its merges with and without the deletion records cleared, those of the ledger of
         /// replaced entries over a single store key, C1 to C16 but the two that start the store
-        /// again, by name.
+        /// again, and those of the compaction at the plugin's own write, U1 to U6, by name.
         /// </summary>
         private static IEnumerable<TestCaseData> SealSequences()
         {
-            return ((JObject)Vectors("Seal", "Restates", "Compaction")["sequences"]).Properties()
+            return ((JObject)Vectors("Seal", "Restates", "Compaction", "Auto")["sequences"]).Properties()
                 .Where(sequence => !((JArray)sequence.Value["steps"]).Any(step => (string)step["command"] == "Start again"))
                 .Select(sequence => sequence.Name)
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
@@ -76,7 +76,10 @@ namespace KeePassGate.Tests
             var moment = DateTimeOffset.Parse((string)sequence["clock"][0], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
             using (var clients = new Clients())
             {
-                var first = new MemoryStore();
+                // The line of the sequences of the compaction at the plugin's own write, a count of
+                // the summary entries the next summary entry names, `CompactActs.Planned`; the
+                // plugin's own line for every other sequence, which none of them reaches.
+                var first = new MemoryStore { Line = (int?)sequence["autoLine"] ?? StoreRoom.Line };
                 StoreSeeds.Authority(first);
                 Started(first, clients);
                 StartedNamed(first, "pf");
@@ -115,8 +118,23 @@ namespace KeePassGate.Tests
                     var store = copies[copy];
                     var where = name.Substring(0, name.IndexOf(':')) + ", step " + ((JArray)sequence["steps"]).IndexOf(step) + ", " + command;
 
+                    // The room the step's write was judged by, and whether it compacted first.
+                    if (step["namedBefore"] != null)
+                    {
+                        using (var reading = store.Read())
+                        {
+                            var named = step["namedBefore"].Type == JTokenType.Null ? (int?)null : (int)step["namedBefore"];
+                            Assert.That(reading.IsWhole && reading.InForce != null ? reading.InForce.Room.Named : (int?)null, Is.EqualTo(named), where + ": the summary entries a write would name, before the step");
+                        }
+                    }
+
+                    var compactedBefore = store.CompactedFirst;
                     var played = PlayedSealing(store, copies, buffers, edited, sequence, step, clients, labels, gives[copy], moment, where);
                     Assert.That(played, Is.EqualTo((bool)step["played"]), where + ": played where the model's copy played it");
+                    if (step["compactedFirst"] != null)
+                    {
+                        Assert.That(store.CompactedFirst > compactedBefore, Is.EqualTo((bool)step["compactedFirst"]), where + ": the write compacted first where the model's did");
+                    }
                     if (command == "Pair")
                     {
                         // A client the sequence's names do not hold, the model's further pairings.
@@ -256,15 +274,26 @@ namespace KeePassGate.Tests
                         // all held in the buffer and written at OK in a single write.
                         buffers[copy] = new PendingRecords(() => store);
                         var compacted = Service(buffers[copy]).Compact();
-                        Assert.That(compacted.Succeeded, Is.True, where + ": " + compacted.Message);
                         var acts = act.Skip(2).Cast<JArray>().ToList();
                         var commands = command.Substring("Compact store with ".Length).Split(new[] { ", " }, StringSplitOptions.None);
+
+                        // Where a write before compacted at the store's line, nothing is left to
+                        // compact, and the model holds the press beside the acts and writes the
+                        // acts alone at OK. The Store page offers no press there, `CompactActs.Withheld`,
+                        // so the acts are pressed alone and written alone at OK, as the model's.
+                        var held = compacted.Succeeded;
+                        if (!held)
+                        {
+                            Assert.That(compacted.Message, Does.Contain(CompactActs.Nothing), where + ": refused only for nothing left to compact");
+                            Assert.That(sequence["autoLine"], Is.Not.Null, where + ": only where a write of the plugin's own compacted first");
+                        }
+
                         for (var at = 0; at < acts.Count; at++)
                         {
                             Assert.That(PlayedOver(buffers[copy], sequence, step, acts[at], commands[at], clients, gives, now, where), Is.True, where + ": " + commands[at] + " over the compacted store");
                         }
 
-                        return Ok(store, ref buffers[copy], 1 + acts.Count, where);
+                        return Ok(store, ref buffers[copy], (held ? 1 : 0) + acts.Count, where, held);
                     }
 
                     if (command.StartsWith("Seal again with ", StringComparison.Ordinal))
@@ -418,7 +447,8 @@ namespace KeePassGate.Tests
         /// a single write, and the buffer let go; whether anything was written.
         /// </summary>
         /// <param name="acts">How many acts the buffer holds, the seal among them.</param>
-        private static bool Ok(MemoryStore store, ref PendingRecords buffer, int acts, string where)
+        /// <param name="first">Whether a seal or a compaction is held first.</param>
+        private static bool Ok(MemoryStore store, ref PendingRecords buffer, int acts, string where, bool first = true)
         {
             try
             {
@@ -429,7 +459,7 @@ namespace KeePassGate.Tests
                     return false;
                 }
 
-                Assert.That(composed[0].Seals || composed[0].Compacts, Is.True, where + ": the seal or the compaction first");
+                Assert.That(composed[0].Seals || composed[0].Compacts, Is.EqualTo(first), where + ": the seal or the compaction first where either is held");
                 var done = store.Write(composed);
                 Assert.That(done.Taken, Is.True, where + ": " + done.Reason);
                 Assert.That(done.Acts, Has.Count.EqualTo(acts), where + ": every act held, in a single write");

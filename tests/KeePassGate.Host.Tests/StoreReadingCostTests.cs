@@ -1198,6 +1198,11 @@ namespace KeePassGate.Host.Tests
                 _store = store;
             }
 
+            public int Line
+            {
+                get { return _store.Line; }
+            }
+
             public List<double> Times { get; } = new List<double>();
 
             public string Unwritable

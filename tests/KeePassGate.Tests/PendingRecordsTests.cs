@@ -226,11 +226,14 @@ namespace KeePassGate.Tests
                 Assert.That(pending.Store.Write(new[] { Retirements(id) }).Taken, Is.True);
             }
 
+            // Past the line, so the single write compacts first, `STORE.md` §643, and the page
+            // reads the store as that write leaves it: naming the compaction's summary entry alone.
+            Assume.That(named, Is.GreaterThanOrEqualTo(StoreRoom.Line));
             int writes;
             using (var buffered = pending.Store.Read())
             {
                 Assert.That(buffered.State, Is.EqualTo(StoreState.Whole), buffered.Reason);
-                Assert.That(buffered.Room.Named, Is.EqualTo(named + 1), "the room of a single write spent");
+                Assert.That(buffered.Room.Named, Is.EqualTo(1), "a single write, which compacted first");
                 writes = buffered.Room.Writes;
             }
 
@@ -244,12 +247,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_Recreate_whose_own_write_would_leave_the_store_full_is_refused_with_nothing_held()
+        public void A_Recreate_whose_write_alone_would_leave_the_store_full_is_held_and_written_after_the_compaction_its_write_makes_first()
         {
-            // Room for a single write more: the Recreate's write fits and leaves no room for the
-            // write after it, and a store without room serves nothing, the authority just made
-            // among it. Refused at the press, with nothing held for OK to write, and named a
-            // compaction as the way out, which takes the names of its summary entry.
+            // Room for a single write more, past the line: the Recreate's write alone would leave
+            // no room for the write after it, and its write at OK compacts first, `STORE.md`
+            // §643, which leaves room.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 1);
             using (var reading = live.Store.Read())
@@ -263,21 +265,24 @@ namespace KeePassGate.Tests
 
             var recreated = Service(pending).Recreate();
 
-            Assert.That(recreated.Succeeded, Is.False);
-            Assert.That(recreated.Message, Is.EqualTo(
-                "The authority could not be recreated: the store would be left full, and no client pairs then. "
-                + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Recreate");
-            Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
-            Assert.That(pending.Apply(), Is.False);
-            Assert.That(live.Records.Writes, Is.EqualTo(writes), "and OK writes nothing");
+            Assert.That(recreated.Succeeded, Is.True, recreated.Message);
+            Assert.That(Held(pending), Is.EqualTo(new[] { "Recreate" }), "the compaction is no act held");
+            Assert.That(pending.Apply(), Is.True);
+            Assert.That(live.Records.Writes, Is.EqualTo(writes + 1), "a single write at OK");
+            Assert.That(live.Records.CompactedFirst, Is.EqualTo(1));
+            using (var written = live.Store.Read())
+            {
+                Assert.That(written.State, Is.EqualTo(StoreState.Whole), written.Reason);
+                Assert.That(written.Room.HasRoom, Is.True);
+                Assert.That(written.Answering, Has.Count.EqualTo(1), "the authority recreated");
+            }
         }
 
         [Test]
-        public void A_revocation_over_a_frozen_store_is_refused_at_the_press_and_taken_once_a_compaction_is_held_before_it()
+        public void A_revocation_over_a_store_full_for_want_of_names_is_held_and_written_after_the_compaction_its_write_makes_first()
         {
-            // `STORE.md` §643: the press is planned with the acts held and refused where no
-            // compaction held before it makes room, naming the press that does; the compaction
-            // held, the revocation is written after it in the same write at OK.
+            // `STORE.md` §643: the press is planned with the acts held, as OK writes them, and the
+            // write at OK compacts first, so the revocation has room with no compaction held.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 0);
             using (var reading = live.Store.Read())
@@ -288,18 +293,12 @@ namespace KeePassGate.Tests
             var client = new string('c', 64);
             var pending = new PendingDatabase(live, NullGateLog.Instance);
 
-            var refused = Press(pending, reading => AdmissionActs.Revoke(reading, client));
-
-            Assert.That(refused.Taken, Is.False);
-            Assert.That(refused.Reason, Is.EqualTo("the store is full. Compact store, on the Store page, makes room."));
-            Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
-
-            Assert.That(Service(pending).Compact().Succeeded, Is.True);
             var taken = Press(pending, reading => AdmissionActs.Revoke(reading, client));
 
             Assert.That(taken.Taken, Is.True, taken.Reason);
-            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
+            Assert.That(Held(pending), Is.EqualTo(new[] { AdmissionActs.RevokeName }));
             Assert.That(pending.Apply(), Is.True);
+            Assert.That(live.Records.CompactedFirst, Is.EqualTo(1), "the write at OK compacted first");
             using (var reading = live.Store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
@@ -360,14 +359,65 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_Recreate_refused_for_the_room_is_taken_once_a_compaction_is_held_before_it()
+        public void A_compaction_the_write_at_OK_makes_first_is_no_act_the_tab_held()
+        {
+            // `STORE.md` §643: the writer tells of a compaction a write made first, and the tab
+            // tells of what it held, so neither its log line of what landed nor its audit names it.
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            live.Records.Line = 2;
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            Assert.That(Press(pending, reading => KeePassGate.Acl.ProfileActs.Add(reading, "pg")).Taken, Is.True);
+
+            Assert.That(pending.Apply(), Is.True);
+
+            Assert.That(live.Records.CompactedFirst, Is.EqualTo(1), "the write compacted first");
+            Assert.That(pending.Landed.Select(act => act.Name), Is.EqualTo(new[] { KeePassGate.Acl.ProfileActs.AddName }));
+            Assert.That(pending.Compacted, Is.Null, "nothing for the tab's audit");
+            Assert.That(log.Entries.Select(entry => entry.Message), Has.None.Contains(CompactActs.Name));
+        }
+
+        [Test]
+        public void The_store_as_OK_would_leave_it_is_planned_at_the_line_of_the_store_OK_writes_into()
+        {
+            // `STORE.md` §643: the pages read the store as OK would write it, the compaction a
+            // write past the line makes among it, so the buffer plans at the line of the live
+            // store, as that store's own write does.
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            live.Records.Line = 2;
+            using (var reading = live.Store.Read())
+            {
+                Assume.That(reading.InForce.Room.Named, Is.EqualTo(2), "at the store's line");
+            }
+
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(pending.Store.Line, Is.EqualTo(2), "the line of the live store");
+            Assert.That(Press(pending, reading => KeePassGate.Acl.ProfileActs.Add(reading, "pg")).Taken, Is.True);
+
+            using (var held = pending.Store.Read())
+            {
+                Assert.That(held.State, Is.EqualTo(StoreState.Whole), held.Reason);
+                Assert.That(held.InForce.Room.Named, Is.EqualTo(1), "compacted first, as OK writes it");
+                Assert.That(KeePassGate.Acl.ProfileNames.Of(held).Names, Is.EqualTo(new[] { "pf", "pg" }));
+            }
+
+            Assert.That(pending.Apply(), Is.True);
+            Assert.That(live.Records.CompactedFirst, Is.EqualTo(1), "and OK compacted first");
+        }
+
+        [Test]
+        public void A_Recreate_held_after_a_compaction_pressed_is_written_after_that_compaction_and_no_other()
         {
             // `STORE.md` §643: the compaction is held first, and the Recreate pressed after it is a
-            // write after the compaction, whose summary entry names nothing.
+            // write after the compaction, whose summary entry names nothing; the press is the
+            // compaction of that write, so the write past the line makes none of its own.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 1);
             var pending = new PendingDatabase(live, NullGateLog.Instance);
-            Assume.That(Service(pending).Recreate().Succeeded, Is.False);
 
             Assert.That(Service(pending).Compact().Succeeded, Is.True);
             var recreated = Service(pending).Recreate();
@@ -375,6 +425,7 @@ namespace KeePassGate.Tests
             Assert.That(recreated.Succeeded, Is.True, recreated.Message);
             Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, "Recreate" }));
             Assert.That(pending.Apply(), Is.True);
+            Assert.That(live.Records.CompactedFirst, Is.Zero, "no compaction beside the compaction pressed");
             using (var reading = live.Store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
@@ -439,14 +490,14 @@ namespace KeePassGate.Tests
             // `STORE.md` §632 and §643: the start writes a summary entry of height 1 under a new
             // key, naming no summary entry, and the stops it writes under the key set aside are
             // restated by no summary entry, so the room of the store set aside is not asked. With
-            // room for a single write more, which a Recreate would take, and with none, a store
-            // stopped for want of room.
+            // room for a single item more, which a Recreate would take, and with none, a store
+            // frozen for want of an item, which no compaction gives room.
             var live = new FakeGateDatabase();
-            StoreRecords.NearlyFull(live.Records, writes);
+            StoreRecords.NearlyFullOfItems(live.Records, writes);
             using (var reading = live.Store.Read())
             {
-                Assume.That(reading.Room.Writes, Is.EqualTo(writes));
-                Assume.That(AuthorityService.IssueRefusal(reading), Is.Not.Null, "no Create or Recreate is taken");
+                Assume.That(reading.Room.ItemsLeft, Is.EqualTo(writes));
+                Assume.That(AuthorityService.IssueRefusal(reading, live.Store.Line), Is.Not.Null, "no Create or Recreate is taken");
             }
 
             var pending = new PendingDatabase(live, NullGateLog.Instance);
@@ -460,15 +511,15 @@ namespace KeePassGate.Tests
                 Assert.That(written.State, Is.EqualTo(StoreState.Whole), written.Reason);
                 Assert.That(written.Room.HasRoom, Is.True);
                 Assert.That(written.Room.PastHalf, Is.False, "the started store holds a single summary entry");
-                Assert.That(AuthorityService.IssueRefusal(written), Is.Null, "and a Recreate after it is taken");
+                Assert.That(AuthorityService.IssueRefusal(written, live.Store.Line), Is.Null, "and a Recreate after it is taken");
             }
         }
 
         [Test]
-        public void A_Create_after_a_Delete_whose_write_would_leave_the_store_full_is_refused_and_the_Delete_stays_held()
+        public void A_Create_after_a_Delete_past_the_line_is_held_and_both_are_written_after_the_compaction_their_write_makes_first()
         {
-            // Room for two writes more. The Delete pressed leaves room for a write after it, and
-            // the Create pressed after it is a write after the Delete, which leaves none.
+            // Room for two writes more, past the line. The Delete and the Create pressed after it
+            // are a single write at OK, which compacts first, `STORE.md` §643.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 2);
             using (var reading = live.Store.Read())
@@ -481,16 +532,14 @@ namespace KeePassGate.Tests
 
             var created = Service(pending).Create();
 
-            Assert.That(created.Succeeded, Is.False);
-            Assert.That(created.Message, Is.EqualTo(
-                "The authority could not be created: the store would be left full, and no client pairs then. "
-                + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Create");
-            Assert.That(Held(pending), Is.EqualTo(new[] { "Delete" }), "the Delete alone is held");
+            Assert.That(created.Succeeded, Is.True, created.Message);
             Assert.That(pending.Apply(), Is.True);
+            Assert.That(live.Records.CompactedFirst, Is.EqualTo(1));
             using (var written = live.Store.Read())
             {
                 Assert.That(written.State, Is.EqualTo(StoreState.Whole), written.Reason);
-                Assert.That(written.Answering, Is.Empty, "the Delete alone is written");
+                Assert.That(written.Answering, Has.Count.EqualTo(1), "the authority created");
+                Assert.That(written.Room.HasRoom, Is.True);
             }
         }
 

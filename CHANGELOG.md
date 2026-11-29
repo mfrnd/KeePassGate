@@ -463,11 +463,11 @@ none, since it releases both.
   does not give back. The plugin's log warns of a store past half its room, once that the store is
   full and takes no write that needs room until it has room again, and once that it has room
   again. On the KPG tab the Certificate Authority page and the Store page state that the store is
-  full and what gives it room, and every press whose write needs room, an item more or a summary
-  entry more named as replaced, is refused at the press, Delete authority before it asks, naming
-  what makes room and the page it is on, until a compaction is held before it, which OK writes
-  first; a press whose write fits, as **Allow renewal** over a store that lacks room for items
-  alone, is taken. **Invite** is off over a full store, and while a compaction over a full store
+  full and what gives it room. Every write of the plugin's own over a store full for want of names
+  compacts it first (below), so a press there is taken; over a store full for want of an item, a
+  press whose write needs room, an item more, is refused at the press, Delete authority before it
+  asks, naming what makes room and the page it is on, and a press whose write fits, as **Allow
+  renewal**, is taken. **Invite** is off over a full store, and while a compaction over a full store
   waits for OK, with a line stating why. A rule changed on a node's KPG tab and a standing answer
   given on the renewal dialog that the store has no room for are told in the same words. Seal store
   again is no press over a full store, which is not stopped. A store with no room was answered
@@ -492,11 +492,11 @@ none, since it releases both.
   room again, since a full store takes no pairing. The Certificate
   Authority page states why under the buttons, and a press made all the same, as where the store
   changed since the page was drawn, is refused with nothing held for OK. Where the store would be
-  left full, the line and the refusal name what makes room: **Compact store**, on the Store page,
-  where a compaction leaves room for the change, and otherwise **Start store again** where the page
-  offers it, beside **Recreate authority** over a single authority, since a start leaves room;
-  beside **Create authority** and beside the chooser the page offers no start, and where no
-  compaction leaves room either, the line states that nothing on the page makes room. A refusal
+  left full, which past the store's line is only where it lacks an item, since the change's write
+  compacts first otherwise, the line and the refusal name what makes room: **Start store again**
+  where the page offers it, beside **Recreate authority** over a single authority, since a start
+  leaves room; beside **Create authority** and beside the chooser the page offers no start, and the
+  line states that nothing on the page makes room. A refusal
   names each press with its page. The question
   is asked at the press and not at OK, so a pairing that lands while the dialog is open can still
   leave the store full once OK writes the change. Delete authority and keeping an authority are not
@@ -522,6 +522,18 @@ none, since it releases both.
   row on the seal's window counting every deletion record nothing else answers, which the seal takes
   as the plugin's own. The audit holds a `compacted` line for a compaction. `STORE.md` §611, §625,
   §636 and §643.
+- **Every write of the plugin's own compacts the store first once it is half full of names.** A
+  pairing, a renewal, a certificate given up, a standing answer to a renewal, the choice of an
+  authority, a rule set on a node's dialog and the KPG tab's changes at **OK** each compact the
+  store in the same write where its summary entry would name 3,970 summary entries replaced or
+  more, half the room for them, measured so that two copies of the database that each write that
+  far apart still meet with room. Nothing a client reaches changes. Never beside **Seal store
+  again** or **Start store again**, and never beside **Compact store** held, which is the
+  compaction of that write; a write that is refused or writes nothing compacts nothing. So a store
+  full for want of names takes the operator's changes again, compacting first, and only a store
+  with no item left refuses them for room. The log names the compaction, and the audit holds a
+  `compacted` line for it, with the member `automatic`, `true` for a compaction made so and `false`
+  for a compaction pressed. `STORE.md` §643.
 
 ## 0.2.0, 2026-11-17
 

@@ -1203,7 +1203,7 @@ namespace KeePassGate.Ui
                 var described = DescribeNow(reading, admitted, reaches);
                 var issueRefusal = stored != null && unwritable == null && StoreWords.Of(stored.State) == null
                                  && (described.CanCreate || described.CanRecreate)
-                    ? AuthorityService.IssueRefusal(stored)
+                    ? AuthorityService.IssueRefusal(stored, _database.Store.Line)
                     : null;
                 unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
                 // Asked only where the store would be left full or is full: whether Compact store,

@@ -140,7 +140,7 @@ namespace KeePassGate.Ui
                 return _kept;
             }
 
-            var composed = Composition.Of(live, _acts, _kept);
+            var composed = Composition.Of(live, Line, _acts, _kept);
             Keep(composed);
             return composed;
         }
@@ -170,12 +170,11 @@ namespace KeePassGate.Ui
         /// against that alone was held although OK would refuse every act with it.
         ///
         /// **A press the store has no room for is refused at the press**, `STORE.md` §643, with
-        /// what makes room, `AuthorityService.NoRoomFor`: Compact store where a compaction held
-        /// before the press would leave room for every act held, which a compaction already held
-        /// before it has done where it leaves room, and otherwise what the Certificate Authority
-        /// page offers. Over a frozen store every press whose write needs room, an item more or a
-        /// longer `after`, is refused so until a compaction is held, and a press whose write fits,
-        /// as a version replacing a version, is held as over a store with room.
+        /// what makes room, `AuthorityService.NoRoomFor`. The write is planned as OK writes it,
+        /// compacting first past the store's line, `CompactActs.Planned`, so a store full for want
+        /// of names takes every press, and a press is refused for its room only where a compaction
+        /// gives it none, as over a store with no item left, where a press whose write fits, as a
+        /// version replacing a version, is held as over a store with room.
         ///
         /// **A press retiring an authority made on this dialog is folded in** before the plan, as
         /// the class remarks have it, and the acts folded are let go once it is held. **So is a
@@ -218,7 +217,7 @@ namespace KeePassGate.Ui
                 {
                     using (var live = _live().Read())
                     {
-                        composition = Composition.Of(live, next, _kept);
+                        composition = Composition.Of(live, Line, next, _kept);
 
                         // A press about a name with nothing left to write once the presses
                         // before it about that name are folded out is held as nothing, and the
@@ -245,7 +244,7 @@ namespace KeePassGate.Ui
                                 return StoreWritten.Waiting(standing, leftOut);
                             }
 
-                            composition = Composition.Of(live, next, _kept);
+                            composition = Composition.Of(live, Line, next, _kept);
                         }
 
                         var written = composition.Composed;
@@ -260,11 +259,11 @@ namespace KeePassGate.Ui
                         // A press that folds to nothing changes nothing of the acts left, and is
                         // taken whatever OK makes of them: an act left out then is named there.
                         var planned = written.Where(act => act != null).ToList();
-                        var write = StoreWrite.Plan(live, planned, GateVersion.Current);
+                        var write = CompactActs.Planned(live, planned, GateVersion.Current, Line);
                         if (write.Refused != null && standing.Count > 0)
                         {
                             return StoreWritten.Refused(
-                                write.NoRoom ? AuthorityService.NoRoomFor(live, planned) : write.Refused,
+                                write.NoRoom ? AuthorityService.NoRoomFor(live) : write.Refused,
                                 write.LeftOut);
                         }
 
@@ -462,6 +461,12 @@ namespace KeePassGate.Ui
             get { return _live().Unwritable; }
         }
 
+        /// <summary>The line of the live store, at which OK's write compacts it first, and which every act held is planned at.</summary>
+        public int Line
+        {
+            get { return _live().Line; }
+        }
+
         /// <summary>
         /// Drops every act, which is what Cancel means, and overwrites the keys they held and the
         /// keys of the acts composed from them.
@@ -528,7 +533,8 @@ namespace KeePassGate.Ui
             /// with its own, and each act after them composed over this reading with the acts
             /// composed before it planned together, as the reading they all leave is.
             /// </summary>
-            public static Composition Of(StoreReading live, IReadOnlyList<StoreAct> acts, Composition prior)
+            /// <param name="line">The line of the live store, which each write is planned at, `CompactActs.Planned`.</param>
+            public static Composition Of(StoreReading live, int line, IReadOnlyList<StoreAct> acts, Composition prior)
             {
                 var reused = prior != null && prior._acts.Count <= acts.Count && prior.Begins(acts) && prior.Over(live);
                 var composed = reused ? new List<StoreAct>(prior.Composed) : new List<StoreAct>();
@@ -548,7 +554,7 @@ namespace KeePassGate.Ui
                             {
                                 if (since)
                                 {
-                                    left.Take(Written(live, composed));
+                                    left.Take(Written(live, line, composed));
                                     since = false;
                                 }
 
@@ -562,7 +568,7 @@ namespace KeePassGate.Ui
 
                         if (since)
                         {
-                            left.Take(Written(live, composed));
+                            left.Take(Written(live, line, composed));
                         }
 
                         done = true;
@@ -670,9 +676,9 @@ namespace KeePassGate.Ui
             /// write and written over it in memory, as OK writes them, or null where that write
             /// would be refused or leave nothing.
             /// </summary>
-            private static StoreReading Written(StoreReading live, IEnumerable<StoreAct> composed)
+            private static StoreReading Written(StoreReading live, int line, IEnumerable<StoreAct> composed)
             {
-                var write = StoreWrite.Plan(live, composed.Where(act => act != null).ToList(), GateVersion.Current);
+                var write = CompactActs.Planned(live, composed.Where(act => act != null).ToList(), GateVersion.Current, line);
                 if (write.Refused != null || write.Empty)
                 {
                     return null;

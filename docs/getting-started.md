@@ -262,25 +262,24 @@ Both ask first, and both state how many clients are about to be cut off, because
 number nobody can work out unaided. Both retire the old authority rather than only removing it, so
 a copy of the file from before, synchronized in later, cannot put it back into service.
 
-**Create authority and Recreate authority are off where the change would leave the store full.**
-The store is what the Certificate Authority page calls the entries of
-[the plugin's group](#the-plugins-group). It has room for a number of changes, and the
-Certificate Authority page states how many are left once half of them are spent. A store that has
-no room left takes no pairing, so an authority made by the change that fills the store would have
-no program paired with it until the store had room again. The same holds where the store would not
-take the change for another reason. The Certificate Authority page then states why the
-button is off, in the place of the count of changes left, and where the store would be left full,
-what makes room: [**Compact store**](#compacting-the-store), on the Store page, where a compaction
-leaves room for the change; otherwise, beside **Recreate authority** over a single authority,
-whole or damaged, **Start store again**, which leaves room, at the cost
-[Starting the store again](#starting-the-store-again) names. Beside **Create authority**, and
-beside **Choose authority** where several authorities stand, the page offers no start, and where
-no compaction leaves room either, it states that nothing on it makes room. The authority that
-stands and the clients it admits are served as before, until a change from elsewhere, such as a
-pairing, takes the last of the room. **The question is asked when the button is pressed, and not
-at OK**: a pairing that lands while the dialog is open can still leave the store full once OK
-writes the change. **Delete authority is not held back this way**, and neither is keeping an
-authority: either can take the last of the room, and [the store is then
+**Create authority and Recreate authority are off where the change would leave the store full.** The
+store is what the Certificate Authority page calls the entries of [the plugin's
+group](#the-plugins-group). It has room for a number of changes, and the Certificate Authority page
+states how many are left once half of them are spent. A store that has no room left takes no
+pairing, so an authority made by the change that fills the store would have no program paired with
+it until the store had room again. The same holds where the store would not take the change for
+another reason. The Certificate Authority page then states why the button is off, in the place of
+the count of changes left. A change over a store half full of names [compacts it
+first](#compacting-the-store), so the store is left full only where it lacks room for an item, and
+the page then names what makes room: beside **Recreate authority** over a single authority, whole or
+damaged, **Start store again**, which leaves room, at the cost [Starting the store
+again](#starting-the-store-again) names. Beside **Create authority**, and beside **Choose
+authority** where several authorities stand, the page offers no start, and it states that nothing on
+it makes room. The authority that stands and the clients it admits are served as before, until a
+change from elsewhere, such as a pairing, takes the last of the room. **The question is asked when
+the button is pressed, and not at OK**: a pairing that lands while the dialog is open can still
+leave the store full once OK writes the change. **Delete authority is not held back this way**, and
+neither is keeping an authority: either can take the last of the room, and [the store is then
 full](#when-the-store-is-full).
 
 ## The plugin's group
@@ -417,29 +416,30 @@ room.**, and the Store page is headed **The store is full, and takes no write th
 The plugin's log states it once, from the first request that finds the store full, and once when
 the store has room again.
 
-**Every press on the tab whose change needs room is refused when pressed**, with nothing held for
-**OK**: a revocation, a certificate taken away, a profile name added or removed, a Delete, which is
-refused before it asks, and over a store with no room left for names every press but **Compact
-store**. A press that adds no record, such as **Allow renewal** over a store that lacks room for
-items alone, is taken as over any store. The refusal names what gives the store room and the page
-it is on, as **That client is still admitted: the store is full. Compact store, on the Store page,
-makes room.** on the Clients page. Pressed after **Compact store** on the same dialog, the same
-press is taken, and **OK** writes it after the compaction. A rule changed on a group's or an
-entry's KPG tab, and a standing answer given on the renewal dialog, that the store has no room for
-are told in the same words once their dialog has closed.
+**A store full for want of names takes every press on the tab**, since its change at **OK**
+[compacts the store first](#compacting-the-store), and so does every other change of the plugin's
+own: a rule changed on a group's or an entry's KPG tab and a standing answer given on the renewal
+dialog. **Over a store full for want of an item, a press whose change needs room is refused when
+pressed**, with nothing held for **OK**: a revocation, a certificate taken away, a profile name
+added, a Delete, which is refused before it asks. A press that adds no record, such as **Allow
+renewal**, is taken as over any store. The refusal names what gives the store room and the page it
+is on, as **That client is still admitted: the store is full. Start store again, on the Certificate
+Authority page, is the way out.** on the Clients page. A rule changed on a group's or an entry's KPG
+tab, and a standing answer given on the renewal dialog, that the store has no room for are told in
+the same words once their dialog has closed.
 
 **Invite is off while the store is full**, since a program pairing with the code it hands out is
 answered `503 frozen` at its first request, and the Clients page states so over it: **Invite is
 off: the store is full.** After **Compact store** it stays off until **OK** has written the
 compaction, with **The compaction is not applied yet. Press OK and reopen this dialog to pair.**
 
-**What gives the store room** is [**Compact store**](#compacting-the-store) where what the store
-lacks is room for the names its summary entry holds, which is how a store fills in the ordinary
-course. Where it lacks room for items, which every revocation, certificate taken away and
-retirement adds, a compaction gives none back, the Store page states so under its table, and the
-Certificate Authority page names [**Start store again**](#starting-the-store-again) instead, at the
-cost that section names, where it offers it. **Seal store again** is no press over a full store,
-which is not stopped.
+**What gives the store room** is a compaction where what the store lacks is room for the names its
+summary entry holds, which is how a store fills in the ordinary course: the next change of the
+plugin's own compacts first, and [**Compact store**](#compacting-the-store) does the same at once.
+Where it lacks room for items, which every revocation, certificate taken away and retirement adds, a
+compaction gives none back, the Store page states so under its table, and the Certificate Authority
+page names [**Start store again**](#starting-the-store-again) instead, at the cost that section
+names, where it offers it. **Seal store again** is no press over a full store, which is not stopped.
 
 ## Compacting the store
 
@@ -466,6 +466,19 @@ while the dialog stands is named by the ledger **OK** writes. The audit records 
 [Compacting the store](audit.md#compacting-the-store).
 
 ![The window Compact store opens](images/compact-store.png)
+
+**The store compacts itself at 50%.** Once the names of the summary entries it replaced would fill
+half of the room for them, every change of the plugin's own compacts the store first, in the same
+write: a pairing, a renewal, a certificate given up, a standing answer given on the renewal dialog,
+the choice of an authority, a rule set on a group's or an entry's KPG tab, and the changes the
+settings dialog's **OK** writes. Nothing a client reaches changes, and nothing is asked. The share
+is measured so that two copies of the database that each go that far apart still meet with room. It
+is never made beside **Seal store again** or **Start store again**, nor beside **Compact store**
+held, which is the compaction of that write, and a change that is refused or writes nothing compacts
+nothing. The plugin's log names it, and the audit records it with `automatic` `true`, [Compacting
+the store](audit.md#compacting-the-store). **Compact store** stays for an operator who wants the
+room back sooner; where a change on the dialog compacted already, or a change of a program did while
+the dialog stood, nothing is left, and **OK** writes the other changes alone.
 
 **Compact store is off** where there is nothing to compact, as right after a compaction or a seal,
 where the compaction's own write would leave no entry holding the store's key, and where it would

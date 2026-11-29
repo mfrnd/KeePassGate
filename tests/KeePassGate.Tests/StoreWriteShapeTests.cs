@@ -210,7 +210,7 @@ namespace KeePassGate.Tests
                 "two copies, a name removed in each and added again in the first, another added in each",
             };
             var families = FamiliesHeld();
-            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" }), "the families of the writes");
+            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto" }), "the families of the writes");
 
             var held = ((JObject)Vectors(families)["sequences"]).Properties().Select(sequence => sequence.Name).ToList();
             var played = fixedSequences
@@ -1625,7 +1625,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static string Family(string name)
         {
-            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" })
+            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto" })
             {
                 if (name.StartsWith(family.ToLowerInvariant() + ", ", StringComparison.Ordinal))
                 {

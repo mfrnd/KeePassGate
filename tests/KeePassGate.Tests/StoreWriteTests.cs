@@ -1439,8 +1439,10 @@ namespace KeePassGate.Tests
             Assert.That(refused.Refused, Does.StartWith("the write needs 10000 items"));
             Assert.That(refused.NoRoom, Is.True);
 
-            // Named summary entries the same way: the last that fits, and none after it.
+            // Named summary entries the same way: the last that fits, and none after it, with
+            // the line off, since a write past it compacts first, `CompactActs.Planned`.
             var named = Naming(7940);
+            named.Line = int.MaxValue;
             Assume.That(named.Read().Room.HasRoom, Is.True);
             Assert.That(named.Write(new[] { Retire(One, 'a') }).Taken, Is.True);
             Assert.That(named.Read().Room.HasRoom, Is.True);

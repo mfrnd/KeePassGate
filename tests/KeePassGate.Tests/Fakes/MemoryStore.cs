@@ -25,6 +25,16 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>The plugin's version a write states.</summary>
         public string Plugin { get; set; } = "0.3.0";
 
+        /// <summary>
+        /// How many summary entries the next summary entry names at which a write compacts first,
+        /// `CompactActs.Planned`: the plugin's own line, or a sequence's smaller line, which the
+        /// tab and the authority plan their writes into this store at as well.
+        /// </summary>
+        public int Line { get; set; } = StoreRoom.Line;
+
+        /// <summary>How many writes taken compacted first at <see cref="Line"/>.</summary>
+        public int CompactedFirst { get; private set; }
+
         /// <summary>How many writes were made.</summary>
         public int Writes { get; private set; }
 
@@ -118,6 +128,7 @@ namespace KeePassGate.Tests.Fakes
             return new MemoryStore
             {
                 Plugin = Plugin,
+                Line = Line,
                 _candidates = new List<StoreCandidate>(_candidates),
                 _deletions = new List<byte[]>(_deletions),
                 Tree = Tree,
@@ -237,7 +248,7 @@ namespace KeePassGate.Tests.Fakes
             StoreWrite plan;
             using (var reading = Reading())
             {
-                plan = StoreWrite.Plan(reading, acts, Plugin);
+                plan = KeePassGate.Authority.CompactActs.Planned(reading, acts, Plugin, Line);
             }
 
             if (plan.Refused != null)
@@ -248,6 +259,11 @@ namespace KeePassGate.Tests.Fakes
             Written.Add(acts);
             LastPlan = plan;
             Writes++;
+            if (plan.Compacted != null && plan.Compacted.Automatic)
+            {
+                CompactedFirst++;
+            }
+
             var applied = plan.Applied(_candidates, _deletions);
             _candidates = applied.Key.ToList();
             _deletions = applied.Value.ToList();

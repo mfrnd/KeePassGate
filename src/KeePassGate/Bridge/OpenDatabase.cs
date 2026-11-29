@@ -164,6 +164,11 @@ namespace KeePassGate.Bridge
             get { return _writer == null ? NoWriter : _writer.Unwritable; }
         }
 
+        public int Line
+        {
+            get { return _store.Line; }
+        }
+
         private const string NoWriter = "this database is open without a way to write to it";
     }
 

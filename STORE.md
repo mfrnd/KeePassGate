@@ -6641,8 +6641,9 @@ database (§621). *What covers it:* updating the plugin. Refusing. *Measured:* n
 ## 12. Growth, and what is deferred §643
 
 **The store grows without bound, and release 0.3.0 ships without pruning** (decision 21). The
-operator's documentation states the growth, and the KPG tab shows the store's size (§636). No
-automatic pruning rule is planned.
+operator's documentation states the growth, and the KPG tab shows the store's size (§636). Every
+write of the plugin's own compacts the store first once it reaches half of its room for names
+(below), which moves names and prunes no record; no rule that deletes a record by itself is planned.
 
 **What was measured** (`measured-store-as-a-whole` 3.8; the same sizes when run again as decided,
 `measured-decided-store` 4), for a single gate with 10 clients, 5 names and 20 ruled nodes, in a
@@ -6983,6 +6984,62 @@ ledger under a key set aside passed over. A hold beside a ledger of 30,000 names
 the 30,000 deletion records it answers cost, `FINDINGS.md`. In a real KeePass the page, the dialog
 and the press are run by the end to end tier's `LiveCompactTests`, over a store seeded past half
 its room, a client served throughout.
+
+**The compaction at the plugin's own write** (built; as measured in
+`papers/ground/measured-auto-compaction.md` on `spikes/storage-survival`, before anything of it was
+built). Every write of the plugin's own compacts first where its store has reached the line: a
+pairing, a renewal, a certificate given up, a standing answer given on the renewal dialog, the
+answer of the chooser, a rule set on a node's dialog and every act of the KPG tab at OK. **The
+line** is `StoreRoom.CompactsAt`, 50% of the room for the names of the summary entry, measured on
+the content of the next summary entry against the longest string the plugin writes: 3,970 summary
+entries named, `StoreRoom.Line`. The measure is chosen so that two copies that each write apart up
+to just below the line meet with room for their next write, however far apart they wrote, since a
+summary entry names at most 7,941 and still fits; measured on the `after` alone, as the half-full
+warning above measures it, the line is 3,972, and two copies at it meet two names over the ceiling,
+frozen (`measured-auto-compaction` 5). Three copies that each write apart up to the line can meet
+over the ceiling whichever measure sets it, and are then a frozen store, which the next write of
+the plugin's own compacts (below). **The trigger**, `CompactActs.Planned`: where the reading of
+the write is whole, frozen or not, the next summary entry names the line or more, and the
+compaction has something to compact, the compaction is
+composed over that very reading and written first, as Compact store held before other acts is
+written, in a single write with a single summary entry; never beside Compact store held, which is
+the compaction of that write, nor beside Seal store again, which writes a ledger of its own, or
+Start store again, which sets aside the store it would compact. **A write that does not apply
+compacts nothing**: the acts are planned alone first, a write refused for anything but its room, or
+with nothing left to write, is answered as it was, and the compaction is written only where every
+act the write takes alone is taken beside it. So a store full for want of the names of its summary
+entry gives every write of the plugin's own that is planned room, and a store full for want of an
+item, which a compaction keeps, refuses as before. **Safe wherever the line sits** (measured): the
+compaction composed there is the press's over the write's own reading, it changes no answer, and
+beside the act it reads as the two written apart, in every part run; no failing history of the
+searches held a write that compacted first. The line decides only how many names copies apart bring
+to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
+histories where the authority or its retirement was deleted by hand and a merge by KeePassXC
+followed, the compaction alone would leave no entry holding the store key and a Create's own
+authority holds it; the model, which plays the compaction first, writes the Create alone, and the
+plan, which holds the key over the whole write, takes both. That is neither wider nor narrower: the
+store the two leave serves the same authority and answers alike, and differs only in that its
+summary entries are compacted. *Held by*
+`CompactActsTests.A_Create_over_a_store_whose_compaction_alone_would_leave_no_key_is_written_with_the_compaction`.
+**Compact store stays a press**: held beside acts, it is the compaction of their write; where a
+write before it compacted already, nothing is left, the Store page offers no press, and a press held
+when a compaction lands under the dialog is left out at OK and the acts written, as before. **The
+pages read the store as OK would write it**, the compaction a write past the line makes among it, so
+a press over a store full for want of names is held, and every press whose write the store refuses
+for its room is a press a compaction gives no room. **Planned at the line of the store the write
+goes into**, `IGateStore.Line`, which a database's store holds as `StoreRoom.Line`: the tab's
+presses, its pages and the authority's own questions plan their writes at the line OK writes at.
+**Told and written down once the write stands**: the log names the compaction as made first by a
+write of the plugin's own, with the counts a pressed compaction names, and the audit holds a
+`compacted` line with `automatic` `true`, written by the writer as the write lands: after the line
+of the pairing, the renewal, the certificate given up or the standing answer it was made for, and
+at the KPG tab's OK before the lines the tab writes of what OK wrote, the revocations among them. A
+compaction pressed holds `automatic` `false`, and is written among those lines of the tab's.
+*Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`, `AuthorityPanelTests`,
+`GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
+`tests/Shared/StoreWriteAutoVectors.json`, each played at the sequence's own line, `autoLine`, with
+every step held to how many summary entries the write before it would name, `namedBefore`, and to
+whether it compacted first, `compactedFirst`.
 
 **What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
 `measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends

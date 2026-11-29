@@ -183,6 +183,20 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_line_a_write_compacts_at_is_where_the_content_first_reaches_half_the_longest_string()
+        {
+            // `STORE.md` §643, `measured-auto-compaction` 9: the content against the longest
+            // string, 3,970 names, the measure at which two copies that each wrote up to just
+            // below the line meet with room; the `after` alone would put it at 3,972.
+            Assert.That(StoreRoom.CompactsAt, Is.EqualTo(50));
+            Assert.That(StoreRoom.Line, Is.EqualTo(3970));
+            Assert.That(Naming(3970).Room.Content * 2, Is.GreaterThanOrEqualTo(StoreFormat.MaxWritten));
+            Assert.That(Naming(3969).Room.Content * 2, Is.LessThan(StoreFormat.MaxWritten));
+            Assert.That(2 * (StoreRoom.Line - 1) + 1, Is.LessThanOrEqualTo(7941), "two copies at the line meet within the most a summary entry names and still fits");
+            Assert.That(Naming(2 * (StoreRoom.Line - 1) + 1).Room.HasRoom, Is.True);
+        }
+
+        [Test]
         public void A_store_states_how_many_writes_and_items_still_fit()
         {
             var fresh = new ComposedStore(One).Read().Room;

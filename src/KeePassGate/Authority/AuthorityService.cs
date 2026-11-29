@@ -627,13 +627,13 @@ namespace KeePassGate.Authority
                 // would leave the store held back is refused with nothing waiting for OK, and the
                 // page offers no such press. Inside the catch below, since it draws random bytes.
                 // A start is not asked: it writes under a new key, whatever the store it sets aside.
-                var issueRefusal = verb == StartedAgain ? null : IssueRefusal(reading);
+                var issueRefusal = verb == StartedAgain ? null : IssueRefusal(reading, _store.Line);
                 if (issueRefusal != null)
                 {
                     _log.Warn("the authority was not " + verb + ": " + issueRefusal);
                     return AuthorityChange.Refused(
                         "The authority could not be " + verb + ": " + issueRefusal + "."
-                        + (issueRefusal == Full ? " " + RefusedRemedy(CompactionMakesRoom(reading), StartOffered(reading)) : string.Empty));
+                        + (issueRefusal == Full ? " " + RefusedRemedy(StartOffered(reading)) : string.Empty));
                 }
 
                 var authority = _issuer.CreateAuthority();
@@ -726,7 +726,8 @@ namespace KeePassGate.Authority
         /// minted authority's write leaves differs only in that record's own strings, far below
         /// the plugin's ceiling for a string.
         /// </remarks>
-        internal static string IssueRefusal(StoreReading reading)
+        /// <param name="line">The line of the store the write goes into, `IGateStore.Line`.</param>
+        internal static string IssueRefusal(StoreReading reading, int line)
         {
             if (reading == null)
             {
@@ -747,7 +748,7 @@ namespace KeePassGate.Authority
                 }));
                 act = new StoreAct("Create", key, starts ? null : reading.InForce.Key.Name, records, null);
 
-                var write = StoreWrite.Plan(reading, new[] { act }, GateVersion.Current);
+                var write = CompactActs.Planned(reading, new[] { act }, GateVersion.Current, line);
                 if (write.Refused != null)
                 {
                     return write.NoRoom ? Full : write.Refused;
@@ -794,14 +795,19 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Why these acts are refused where the store has no room for their write, `STORE.md` §643,
-        /// with what makes room as <see cref="RefusedRemedy"/> names it: the refusal of the KPG
-        /// tab's buffer, `Ui.PendingRecords`, of a Delete before it asks, and what the operator is
-        /// told of a write of the operator's elsewhere that the store refuses for its room.
+        /// Why a write is refused where the store has no room for it, `STORE.md` §643, with what
+        /// makes room as <see cref="RefusedRemedy"/> names it: the refusal of the KPG tab's buffer,
+        /// `Ui.PendingRecords`, of a Delete before it asks, and what the operator is told of a write
+        /// of the operator's elsewhere that the store refuses for its room.
         /// </summary>
-        internal static string NoRoomFor(StoreReading reading, IReadOnlyList<StoreAct> acts)
+        /// <remarks>
+        /// **Never Compact store**: a write past the line compacts first, `CompactActs.Planned`,
+        /// so a write refused for its room is a write a compaction gives no room, as a store with
+        /// no item left, which keeps every item.
+        /// </remarks>
+        internal static string NoRoomFor(StoreReading reading)
         {
-            return IsFull + ". " + RefusedRemedy(CompactionMakesRoom(reading, acts), StartOffered(reading));
+            return IsFull + ". " + RefusedRemedy(StartOffered(reading));
         }
 
         /// <summary>
@@ -817,12 +823,14 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The same, as a refusal names it, wherever it is shown: each press with the page it is
-        /// on.
+        /// What makes room for a write refused for its room, as a refusal names it, wherever it is
+        /// shown, with the page of the press: Start store again where the Certificate Authority
+        /// page offers it, and otherwise that nothing there does. A compaction is never named,
+        /// <see cref="NoRoomFor"/> gives the reason.
         /// </summary>
-        internal static string RefusedRemedy(bool compactionMakesRoom, bool startOffered)
+        internal static string RefusedRemedy(bool startOffered)
         {
-            return compactionMakesRoom ? CompactMakesRoom : startOffered ? StartThereMakesRoom : NothingThereMakesRoom;
+            return startOffered ? StartThereMakesRoom : NothingThereMakesRoom;
         }
 
         /// <summary>
@@ -852,9 +860,9 @@ namespace KeePassGate.Authority
                 var act = Retirements(reading, "Delete", standing, null);
                 try
                 {
-                    var write = StoreWrite.Plan(reading, new[] { act }, GateVersion.Current);
+                    var write = CompactActs.Planned(reading, new[] { act }, GateVersion.Current, _store.Line);
                     return write.NoRoom
-                        ? AuthorityChange.Refused("The authority could not be deleted: " + NoRoomFor(reading, new[] { act }))
+                        ? AuthorityChange.Refused("The authority could not be deleted: " + NoRoomFor(reading))
                         : null;
                 }
                 finally
@@ -893,43 +901,14 @@ namespace KeePassGate.Authority
             {
                 using (var compacted = CompactActs.Compacted(reading, act, out refused))
                 {
-                    return compacted != null && IssueRefusal(compacted) == null;
+                    // The compacted store's next summary entry names a single summary entry, so
+                    // no line a store holds compacts it again, `CompactActs.Planned`.
+                    return compacted != null && IssueRefusal(compacted, StoreRoom.Line) == null;
                 }
             }
             finally
             {
                 act.Forget();
-            }
-        }
-
-        /// <summary>
-        /// Whether a compaction pressed before these acts, composed over this reading, would be
-        /// written with every act among them, `STORE.md` §643: false where a compaction is among
-        /// them already, which left them no room, and where the store has nothing to compact or a
-        /// compaction gives it no room, `CompactActs.Compact`.
-        /// </summary>
-        internal static bool CompactionMakesRoom(StoreReading reading, IReadOnlyList<StoreAct> acts)
-        {
-            if (acts.Any(act => act.Compacts))
-            {
-                return false;
-            }
-
-            string refused;
-            var compaction = CompactActs.Compact(reading, out refused);
-            if (compaction == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                var write = StoreWrite.Plan(reading, new[] { compaction }.Concat(acts).ToList(), GateVersion.Current);
-                return write.Refused == null && write.Taken.Count == acts.Count + 1;
-            }
-            finally
-            {
-                compaction.Forget();
             }
         }
 

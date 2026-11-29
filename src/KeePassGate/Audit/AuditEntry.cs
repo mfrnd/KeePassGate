@@ -363,6 +363,13 @@ namespace KeePassGate.Audit
         public int? Named { get; private set; }
 
         /// <summary>
+        /// Whether the compaction was made first by a write of the plugin's own at the store's
+        /// line, `STORE.md` §643, rather than pressed by the operator, or null on every other line,
+        /// which then leaves the member out.
+        /// </summary>
+        public bool? Automatic { get; private set; }
+
+        /// <summary>
         /// A line about the store as a whole rather than a request or an admission: the operator's
         /// seal of a stopped store, `STORE.md` §625, about no certificate, client, operation or node.
         /// </summary>
@@ -398,14 +405,16 @@ namespace KeePassGate.Audit
         }
 
         /// <summary>
-        /// The line of the operator's compaction of the store, `STORE.md` §643: how many identifiers
-        /// its ledger of replaced entries names.
+        /// The line of a compaction of the store, `STORE.md` §643: how many identifiers its ledger
+        /// of replaced entries names, and whether a write of the plugin's own made it first at the
+        /// store's line or the operator pressed it.
         /// </summary>
-        internal static AuditEntry Compaction(DateTimeOffset at, string databaseId, string reason, int named)
+        internal static AuditEntry Compaction(DateTimeOffset at, string databaseId, string reason, int named, bool automatic)
         {
             return new AuditEntry(at, databaseId, null, null, null, null, null, Compacted, reason, null, null, null)
             {
                 Named = named,
+                Automatic = automatic,
             };
         }
 
@@ -495,6 +504,12 @@ namespace KeePassGate.Audit
                 {
                     json.WritePropertyName("named");
                     json.WriteValue(Named.Value);
+                }
+
+                if (Automatic.HasValue)
+                {
+                    json.WritePropertyName("automatic");
+                    json.WriteValue(Automatic.Value);
                 }
 
                 json.WriteEndObject();

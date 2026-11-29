@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using KeePassGate.Store;
 
@@ -45,6 +46,102 @@ namespace KeePassGate.Authority
         /// </summary>
         public static StoreAct Compact(StoreReading reading, out string refused)
         {
+            return Composed(reading, false, out refused);
+        }
+
+        /// <summary>
+        /// The plan of a write of the plugin's own, `STORE.md` §643: where the store has reached
+        /// <paramref name="line"/>, the compaction composed over this very reading and written
+        /// first, before these acts, in a single write with a single summary entry; these acts
+        /// alone otherwise.
+        /// </summary>
+        /// <remarks>
+        /// **Due where the write's own reading is whole**, frozen or not, the next summary entry
+        /// names <paramref name="line"/> or more summary entries, and the compaction has something
+        /// to do, `Compact`; **never beside a compaction already among the acts**, which is the
+        /// compaction of that write, **nor beside Seal store again or Start store again**, the
+        /// first writing a ledger of its own over a stopped store and the second setting aside
+        /// the store it would compact.
+        ///
+        /// **A write that does not apply compacts nothing**: the acts are planned alone first, and
+        /// a write refused for anything but its room, or with nothing left to write, is answered
+        /// as it was. **Written with the compaction only where every act the write takes alone is
+        /// taken beside it**, and the compaction is left out otherwise and the acts planned alone,
+        /// a compaction whose write the key or a ceiling refuses among them; so a store full for
+        /// want of names is given room by a write of the plugin's own, and a store full for want of
+        /// an item, which a compaction keeps, refuses as before.
+        /// </remarks>
+        /// <param name="plugin">The plugin's own version, as <see cref="StoreWrite.Plan"/> takes it.</param>
+        /// <param name="line">
+        /// How many summary entries the next summary entry names at which a write compacts first:
+        /// <see cref="StoreRoom.Line"/> wherever the plugin writes.
+        /// </param>
+        public static StoreWrite Planned(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, int line)
+        {
+            var compaction = Due(reading, acts, line);
+            if (compaction == null)
+            {
+                return StoreWrite.Plan(reading, acts, plugin);
+            }
+
+            try
+            {
+                var alone = StoreWrite.Plan(reading, acts, plugin);
+                if ((alone.Refused != null && !alone.NoRoom) || alone.Empty)
+                {
+                    return alone;
+                }
+
+                var first = StoreWrite.Plan(reading, new[] { compaction }.Concat(acts).ToList(), plugin);
+                var taken = alone.Refused == null ? alone.Taken.Count : acts.Count - alone.LeftOut.Count;
+                return first.Refused == null && first.Compacted != null && first.Taken.Count == taken + 1 ? first : alone;
+            }
+            finally
+            {
+                compaction.Forget();
+            }
+        }
+
+        /// <summary>
+        /// The compaction a write of these acts over this reading makes first, `Planned`, or null
+        /// where none is due.
+        /// </summary>
+        private static StoreAct Due(StoreReading reading, IReadOnlyList<StoreAct> acts, int line)
+        {
+            if (reading == null || acts == null || acts.Count == 0 || acts.Any(act => act.Compacts || act.Seals || act.Starts))
+            {
+                return null;
+            }
+
+            if (!reading.IsWhole || reading.InForce == null || reading.InForce.Room.Named < line)
+            {
+                return null;
+            }
+
+            string refused;
+            return Composed(reading, true, out refused);
+        }
+
+        /// <summary>
+        /// What the log tells of a compaction that landed, from the write itself: how many summary
+        /// entries replaced its ledger took the names of, how many names its ledger took in all,
+        /// and each ledger it folded by the first characters of its identifier, `STORE.md` §643.
+        /// </summary>
+        public static string Told(StoreCompacted compacted)
+        {
+            var folded = compacted.Folded.Select(CertificateDigest.Shorten).ToList();
+            return Name + (compacted.Automatic
+                       ? ", made first by a write of the plugin's own, since the store reached " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture) + "% of its room"
+                       : string.Empty)
+                   + ": the names of " + compacted.Replaced.ToString(CultureInfo.InvariantCulture)
+                   + " summary entries replaced moved into the ledger of replaced entries, which names "
+                   + compacted.Named.ToString(CultureInfo.InvariantCulture)
+                   + " identifiers; ledgers folded " + (folded.Count == 0 ? "none" : string.Join(", ", folded));
+        }
+
+        /// <summary>The act compacting the store, pressed or made first by a write, or null with why.</summary>
+        private static StoreAct Composed(StoreReading reading, bool automatic, out string refused)
+        {
             refused = null;
             if (reading == null || !reading.IsWhole || reading.InForce == null)
             {
@@ -67,7 +164,7 @@ namespace KeePassGate.Authority
             try
             {
                 var ledger = StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names);
-                return new StoreAct(Name, key, inForce.Key.Name, new[] { ledger }, null, Again, compacts: true);
+                return new StoreAct(Name, key, inForce.Key.Name, new[] { ledger }, null, automatic ? null : (Func<StoreReading, StoreAct>)Again, compacts: true, automatic: automatic);
             }
             finally
             {
