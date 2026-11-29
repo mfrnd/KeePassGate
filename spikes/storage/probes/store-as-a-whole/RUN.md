@@ -3137,3 +3137,107 @@ Reported, not fixed.
 - The parts of Seal again under `named`, `ids` and `hashes` beyond `edits`, `hand`, `damage` and
   `bridge`, as `-Restates` runs them; the parts of a store started again under the control but
   those named above; the product.
+
+## The drop
+
+Added on 2026-11-29 for `papers\ground\measured-drop.md`. The compaction's third step, the **drop**,
+deletes at Compact store, at the clock read once at the press, the statements and admissions of
+certificates that have expired, and writes every admission whose renewal chain ran through one again
+as a root (the compaction's plan, sections 2.3, 4.1 item 4 and 4.3). `run.ps1 -Drop` runs it in
+the model; its record is `recorded-drop\`. D3, the attacker's renewal from a dropped certificate,
+is run first, and it is not refused in every cell, so the configuration holds D3 and nothing of
+the drop after it.
+
+### What it runs
+
+`run.ps1 -Drop` runs these parts, each into `out\drop\<part>.txt`, held to `recorded-drop\` by
+`compare.py --drop`; after them `compare_drop.py earlier` holds each part named `earlier-` to the
+record of the configuration it belongs to, in `earlier.txt`.
+
+| Part | What it is |
+| --- | --- |
+| `product` | `model\chain_runs.py product`: every test of the product's `StoreAdmissionChainTests` and every sequence of its `StoreAdmissionMergeTests` (`origin/master` `b9320be1`) replayed in the model with `crdt_model.CHAIN` on, each answer the test asserts beside the model's |
+| `d3` | `model\drop_runs.py d3`: D3 and its variants D3t, D3g, D3n and D3ng, every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs, each merged copy read at its own clock beside its own ideal, every decision, both copies just before and the same history with no compaction, then a pairing in the copy merged into |
+| `d3-shrunk` | `model\drop_shrink.py`: each cell of `d3` that ends beyond its ideal, run by `crdt_model.run`, shrunk while the same copy fails for the same certificate, replayed step by step, and played again with the amended rule 4 off and with no compaction |
+| `earlier-<part>` | parts of earlier configurations run again with the drop's switches off: `crdt_model.py full`; `compact_runs.py` `warning`, `hand`, `bridge 2000 71` and `compact` two, three and long as `-Compaction` runs them; `store_runs.py scenarios` and `section6`; `answer_runs.py hand`; `seal_runs.py hand` and `bridge two 2000 71`; `restart_runs.py hand` and `bridge hand 2000 72`; `restates_runs.py hand` |
+
+**The store.** The configuration of the ledger (`compact_runs.py`: a store started again, the
+standing answers to a renewal, Seal again, the ledger, what a summary entry restates in the form
+`hashes`), with `crdt_model.CHAIN` and `DROP` on and `ROOTS` on but where a part plays the control;
+every write saved at once. `product` runs with `DROP` off, which changes no answer there, since
+nothing in it compacts. **The clock**: the three positions of the renewal answers; a certificate
+issued at position 0 ends between positions 1 and 2, one issued later after position 2, and the
+first certificate of the start, `c0`, between positions 0 and 1.
+
+**What a history is held to.** `crdt_model.run`, every copy at its own clock, a certificate past its
+notAfter refused by the copy and its ideal alike; the ideal keeps every statement the drop deleted
+and lets a root stand for the admission it was written from. `dropped-came-back` is a summary entry
+a step writes that restates a statement a ledger in force names. In `d3`, a cell is marked beyond its
+own ideal, beyond every decision (or, under Create new IDs, as a copy that stays stale), beyond both
+copies just before, and wider than the same cell with no compaction.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Drop -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --drop
+```
+
+A run of every part empties `out\drop\` and nothing of the other configurations'; no part writes a
+database. Each part named `earlier-compact-` and both bridges draw on four processes of their own.
+Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `earlier-design-full` | 867 | 827 |
+| `earlier-compact-two`, `-three`, `-long` | 141, 105, 120 | 141, 110, 115 |
+| every other part | 5 | 5 |
+
+**How the runs were made.** Run 1 was `run.ps1 -Drop -Parallel 4`; its outputs, but the empty `.err`
+files and `times.txt`, are `recorded-drop\`. Run 2 was the same command, compared with
+`recorded-drop\` by `compare.py --drop` at its end: every part the same line for line but the
+running times.
+
+### What it reproduced
+
+| What | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `product`: answers compared; differing | 706; 0 | the same | yes |
+| `d3`: cells; the attacker's renewal admitted outside Create new IDs, in D3, D3t, D3g, D3n, D3ng | 40; 2, 2, 6, 0, 0 | the same | yes |
+| `d3-shrunk`: cells shrunk; histories once shrunk, steps each | 6; 2, 6 | the same | yes |
+| `earlier`: the parts of earlier configurations, the same as their records | 15 of 15 | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (drop)".
+
+- `crdt_model.py`: `CHAIN`, `DROP`, `ROOTS`, `NOT_AFTER` and `FIRST_NOT_AFTER`; the element's `frm`,
+  `ren`, `na` and `root`; `World.notafter`; `statements` and `chain_of` in `fold`, a record of kind
+  `withdrawn` no summary entry restates stopping the store; `expired`, `statements_for` and
+  `drop_plan`; the acts `giveup` and `takeaway`, and a renewal naming the certificate it renews and
+  the certificate it issues; in `write_head`, the items of kind `withdrawn` and the admission of a
+  certificate taken away deleted; the drop in `compact_write` and `compact_gives`; a statement or an
+  admission picked by its certificate; `at_clock`, and in `run` every copy read at its clock and
+  `dropped-came-back`.
+- `model\chain_runs.py`, `model\drop_runs.py`, `model\drop_shrink.py`, `compare_drop.py`: new.
+- `run.ps1`: `-Drop`. `compare.py`: `--drop`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **Nothing on files**: `store.py` and `read.py` hold no record of kind `withdrawn` and no `from`.
+- **Not replayed of the product's tests**: a renewal onward from a certificate whose record does not
+  read, since the model holds no record that does not read; the edits within the second a record
+  was written; Overwrite existing and Keep existing apart from Overwrite if newer.
+- **The clock has three positions**, so a chain's certificates end at one of two moments.
+
+### Not run in this configuration
+
+- D1, D2 and D4 to D9; anything of the drop on files; the searches of the plan's 4.3; the vectors
+  of its 4.5; the product.

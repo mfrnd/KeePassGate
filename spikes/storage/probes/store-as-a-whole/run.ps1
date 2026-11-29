@@ -230,6 +230,21 @@
       empty-ledger         seal_ledger_runs.py empty: the bridges of Seal again and of a store started
                            again read with and without the ledgers that name nothing
 
+    With -Drop (ADDED, drop), a single certificate taken away (STORE.md 648) in the model and the drop
+    of the compaction's third pull request (crdt_model.CHAIN, DROP, ROOTS). Output in `out\drop\`,
+    compared with `recorded-drop\`; nothing on files; then `compare_drop.py earlier` holds each part
+    named earlier- to its record (`earlier.txt`):
+
+      product              chain_runs.py product: the product's StoreAdmissionChainTests and
+                           StoreAdmissionMergeTests replayed in the model
+      d3                   drop_runs.py d3: D3, the attacker's renewal from a dropped certificate, and
+                           its variants, every merge both ways
+      d3-shrunk            drop_shrink.py: D3's histories that end beyond their ideal, shrunk
+      earlier-<part>       parts of earlier configurations run again with the drop's switches off: the
+                           design's model, the ledger's model parts and its random histories, and the
+                           model parts of the store, the answers, Seal again, a store started again and
+                           what the seal restates
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -265,9 +280,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Starts,   # ADDED (started again)
     [switch] $Restates, # ADDED (seal restates)
     [switch] $Compaction,   # ADDED (compaction)
-    [switch] $SealLedger)   # ADDED (seal's ledger)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger)
+    [switch] $SealLedger,   # ADDED (seal's ledger)
+    [switch] $Drop)         # ADDED (drop)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -627,6 +643,32 @@ if ($Compaction) {
         'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
     }
 }
+# ADDED (drop): STORE.md 648 in the model and the drop, the longest parts first; the parts named earlier- are
+# parts of earlier configurations run again with the drop's switches off, which compare_drop.py holds to their
+# records. Nothing here runs on files.
+if ($Drop) {
+    $config = 'drop'
+    $all = [ordered]@{
+        'earlier-design-full' = @("$model\crdt_model.py", 'full')
+        'earlier-compact-two' = @("$model\compact_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '4')
+        'earlier-compact-three' = @("$model\compact_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '4')
+        'earlier-compact-long' = @("$model\compact_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '4')
+        'product'          = @("$model\chain_runs.py", 'product')
+        'd3'               = @("$model\drop_runs.py", 'd3')
+        'd3-shrunk'        = @("$model\drop_shrink.py")
+        'earlier-bridge'   = @("$model\compact_runs.py", 'bridge', '2000', '71', '4')
+        'earlier-warning'  = @("$model\compact_runs.py", 'warning')
+        'earlier-hand'     = @("$model\compact_runs.py", 'hand')
+        'earlier-store-scenarios' = @("$model\store_runs.py", 'scenarios')
+        'earlier-store-section6' = @("$model\store_runs.py", 'section6')
+        'earlier-answers-hand' = @("$model\answer_runs.py", 'hand')
+        'earlier-seal-hand' = @("$model\seal_runs.py", 'hand')
+        'earlier-seal-bridge' = @("$model\seal_runs.py", 'bridge', 'two', '2000', '71', '4')
+        'earlier-starts-hand' = @("$model\restart_runs.py", 'hand')
+        'earlier-starts-bridge-hand' = @("$model\restart_runs.py", 'bridge', 'hand', '2000', '72', '4')
+        'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -640,7 +682,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } else {     # ADDED (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -744,6 +786,10 @@ if ($Compaction -and $Parts.Count -eq $all.Count) {     # ADDED (compaction): th
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_compaction.py') vectors $vectors (Join-Path $family 'recorded-restates\vectors') |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($Drop -and $Parts.Count -eq $all.Count) {     # ADDED (drop): the earlier parts against their records
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_drop.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors
