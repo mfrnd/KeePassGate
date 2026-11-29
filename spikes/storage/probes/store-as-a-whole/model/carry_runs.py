@@ -18,6 +18,8 @@ Parts:
                          product's and beside the same sequence with no compaction
   breaks                 the model broken a rule of the move at a time, in this process only, and the cells of
                          d3s, d3 and D9 that each break makes fail
+  bridge COUNT SEED      random histories of the chain's alphabet, every file written by store.py's Encoder and
+                         read by read.py, held to the model's fold, the statements by carrier among it
   search NREP COUNT      the design's twelve configurations over NREP files, COUNT histories each with the
                          design's seeds, the acts of a certificate taken away, Compact store and the clock in the
                          alphabet, from the design's start
@@ -946,6 +948,83 @@ def part_chain(config, count, seed, lo, hi, workers, record='moves'):
     print('== %.0f s' % (time.time() - t0))
 
 
+def bridge_chunk(args):
+    """compact_runs.py's bridge over the chain's alphabet under CARRY: after every step that applied, the file the
+    copy it changed holds written by store.py's Encoder, read by read.py and held to the model's fold."""
+    import hashlib
+    seed, count, lo, hi = args
+    setup()
+    import read as RD
+    import store as S
+    RD.ANSWERS, RD.JUDGE, RD.SEAL, RD.STARTS, RD.ROOM, RD.LEDGER, S.HEX = True, 'lost', True, True, True, True, True
+    RD.CHAIN = True
+    for k in S.STARTED + (S.LEDGER_KIND, S.WITHDRAWN):
+        if k not in S.KINDS:
+            S.KINDS = S.KINDS + (k,)
+    rng = random.Random(seed)
+    acts, merges, faults = carry_alphabet(2)
+    compared, differs = 0, []
+    nodes = {'root': 'aa' * 16, 'N': 'bb' * 16}
+    for _ in range(count):
+        ops = SR.draw(rng, (acts, merges, faults), lo, hi, (0.45, 0.3, 0.25))
+        W = M.World(2, FLAGS)
+        W.maxclients = 5
+        enc = S.Encoder(W, nodes)
+        for op in ops:
+            i = op[2] if op[0] == 'merge' else op[1]
+            if not W.step(op):
+                continue
+            compared += 1
+            rep = W.view(i)
+            entries = {}
+            for eid in sorted(eid for u, (eid, mt, ok) in rep.entries.items() if u == eid):
+                u, title, s, prot = enc.entry(eid)
+                if not rep.entries[eid][2]:
+                    s = dict(s)
+                    s['KPG.Data'] = s['KPG.Data'] + ' '
+                entries[u] = {'strings': s, 'history': [], 'place': 'S', 'parent': nodes['root'], 'title': title}
+            for u, (eid, mt, ok) in rep.entries.items():
+                if u != eid:
+                    uu, title, s, prot = enc.entry(eid)
+                    entries['ee' + hashlib.sha256(u.encode()).hexdigest()[:30]] = {
+                        'strings': s, 'history': [], 'place': 'S', 'parent': nodes['root'], 'title': title}
+            d = {'root': nodes['root'], 'groups': {nodes['N']: {'parent': nodes['root']}},
+                 'dels': {enc.u(x): 0 for x in rep.dels}, 'entries': entries}
+            r = RD.read(d, history=True)
+            v = W.fold(rep)
+            adm = sorted(S.NAMES.get(c, c) for c in r['adm'])
+            st = v['stm']
+            mine = (v['status'], v['served'], sorted(v['adm']) if v['status'] == 'ok' else [],
+                    len(v.get('ledgers', ())), len(v.get('replaced', ())), len(st['stmts']), len(st['carried']),
+                    len(st['records']), len(st['items']))
+            ch = r['chain']
+            theirs = (r['status'], r['served'], adm, r['ledger']['inforce'], r['ledger']['names'], ch['statements'],
+                      ch['carried'], ch['records'], ch['items'])
+            if mine != theirs:
+                differs.append((ops, op, mine, theirs))
+    return compared, differs
+
+
+def part_bridge(count, seed, workers):
+    t0 = time.time()
+    per = 100
+    jobs = [(seed * 100003 + c, min(per, count - c * per), 4, 12) for c in range((count + per - 1) // per)]
+    with multiprocessing.Pool(workers) as pool:
+        res = pool.map(bridge_chunk, jobs)
+    compared = sum(r[0] for r in res)
+    differs = [x for r in res for x in r[1]]
+    print('== %d histories of the chain\'s alphabet over two copies, 4 to 12 steps, seed %d, under CARRY: after every'
+          ' step that applied, the file the copy it changed holds written by store.py\'s Encoder (records of kind'
+          ' withdrawn, admissions with from, items of kind withdrawn, a ledger\'s KPG.W strings), read by read.py and'
+          ' held to the model\'s fold: the state, the authority served, the clients admitted, the ledgers in force and'
+          ' how many names they hold, and the statements, those the ledgers present carry, the records and the items'
+          % (count, seed))
+    print('   steps compared %d; steps that differ %d' % (compared, len(differs)))
+    for ops, op, a, b in differs[:8]:
+        print('      %s, at %s: model %s, read.py %s' % (' ; '.join(fmt(o) for o in ops), fmt(op), a, b))
+    print('== %.0f s' % (time.time() - t0))
+
+
 def seeded(start):
     """A chain of four certificates at copy 0, c0 renewed to c0.1, c0.2 and c0.3 and each given up, copy 1
     synchronized after the first renewal; with `carried`, copy 0 then compacted."""
@@ -1038,6 +1117,8 @@ def main():
         part_product()
     elif part == 'breaks':
         part_breaks()
+    elif part == 'bridge':
+        part_bridge(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 4)
     elif part == 'search':
         part_search(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 4)
     elif part == 'chain':

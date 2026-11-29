@@ -107,7 +107,52 @@ def subject_of(kind, d):
         return 'format:' + d['format']
     if kind == 'replaced':  # ADDED (compaction): the ledger tells of this store and nothing more
         return 'store'
+    if kind == 'withdrawn':     # ADDED (carry): a certificate taken away, STORE.md 648, about its certificate
+        return 'certificate:' + d['certificate']
     raise ValueError(kind)
+
+
+# ADDED (carry): the statements of certificates taken away, STORE.md 648 and drop-plan PLAN-DROP 2.1. A record of
+# kind `withdrawn` holds `certificate`, `renewed` (admission keys separated by single spaces, sorted, empty where it
+# names none) and, where the statement holds an origin, `from`; an admission renewed from another holds `from`; a summary
+# entry restates a statement by an item of kind `withdrawn` holding the record's identifier as `id` and the same
+# members text for text; a ledger carries statements in strings `KPG.W.nnnn` of its own, numbered from
+# `KPG.W.0001`, each a flat JSON object whose names are statement identifiers and whose values are arrays of
+# strings, the certificate, `renewed` and, where the statement holds an origin, `from`, packed in ascending order of
+# identifier across the whole record, each string at most LEDGER_STRING characters. The kind is read only where the
+# configuration adds it to KINDS (bridge.carry()).
+WITHDRAWN = 'withdrawn'
+
+
+def statement_fields(s):
+    """ADDED (carry): the members of a model statement (identifier, certificate, renewed, from, notAfter) as the
+    file holds them, the certificate and every key as cert_hex writes them."""
+    m = {'certificate': cert_hex(s[1]), 'renewed': ' '.join(sorted(cert_hex(x) for x in s[2]))}
+    if s[3]:
+        m['from'] = cert_hex(s[3])
+    return m
+
+
+def statement_members(enc, s):
+    """ADDED (carry): a model statement as an item or a ledger holds it: its identifier and its members."""
+    return enc.u(s[0]), statement_fields(s)
+
+
+def carried_strings(statements):
+    """ADDED (carry): a ledger's `KPG.W` strings over its statements, [(identifier, members)]."""
+    out, cur, size = {}, {}, 2
+    for u, m in sorted(statements):
+        val = [m['certificate'], m['renewed']] + ([m['from']] if 'from' in m else [])
+        piece = len(dumps({u: val})) - 2 + (1 if cur else 0)
+        if cur and size + piece > LEDGER_STRING:
+            out['KPG.W.%04d' % (len(out) + 1)] = dumps(cur)
+            cur, size = {}, 2
+            piece = len(dumps({u: val})) - 2
+        cur[u] = val
+        size += piece
+    if cur:
+        out['KPG.W.%04d' % (len(out) + 1)] = dumps(cur)
+    return out
 
 
 # ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, a kind of its own read only
@@ -307,6 +352,10 @@ class Encoder:
             kind, d = 'client', {'v': '2', 'certificate': cert_hex(e.obj), 'client': cert_hex(ckey(e.obj)),
                                  'issuer': e.data[0], 'profiles': ' '.join(sorted(e.data[1])),
                                  'nonce': nonce}     # ADDED (renewal answers): cert_hex
+            if getattr(e, 'frm', None):     # ADDED (carry): the certificate it was renewed from
+                d['from'] = cert_hex(e.frm)
+        elif e.kind == 'wd':        # ADDED (carry): a certificate taken away
+            kind, d = WITHDRAWN, dict(statement_fields((eid, e.obj, e.ren, e.frm, e.na)), v='2', nonce=nonce)
         elif e.kind == 'padd':
             kind, d = 'profile', {'v': '2', 'name': e.obj, 'after': ' '.join(sorted(self.u(x) for x in e.after)),
                                   'nonce': nonce}
@@ -353,6 +402,9 @@ class Encoder:
             for t in sorted(e.data.get('refsub', ())):
                 about = 'client:' + cert_hex(t[1]) if t[0] == 'revoked' else 'authority:' + t[1]
                 items.append({'hash': tag(key, t[0]) + subject_hash(key, about), 'kind': t[0]})
+            for s in sorted(e.data.get('wd', ()), key=lambda s: s[0]):     # ADDED (carry): each statement restated
+                u_, m = statement_members(self, s)
+                items.append(dict(m, id=u_, kind=WITHDRAWN))
             for k, it in enumerate(sorted(items, key=dumps)):
                 extra['KPG.S.%04d' % (k + 1)] = dumps(it)
         elif e.kind == 'kept':      # ADDED (started again): a keep record, naming a key by its name
@@ -364,6 +416,8 @@ class Encoder:
         elif e.kind == 'led':       # ADDED (compaction): a ledger, its names in strings of their own
             kind, d = LEDGER_KIND, {'v': '2', 'nonce': nonce}
             extra = ledger_strings(self.u(x) for x in e.after)
+            if e.data and e.data.get('wd'):     # ADDED (carry): the statements it carries
+                extra.update(carried_strings([statement_members(self, s) for s in e.data['wd']]))
         else:
             raise ValueError(e.kind)
         data = dumps(d)

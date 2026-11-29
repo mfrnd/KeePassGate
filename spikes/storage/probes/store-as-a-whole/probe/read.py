@@ -141,12 +141,137 @@ MAX_WRITTEN, MAX_ITEMS = 262144, 9999
 # summary entry in force; with SEAL, `losses` holds whether a ledger was lost and how many deletion records
 # of summary entries the seal would take as the plugin's own.
 LEDGER = False
+# ADDED (carry): STORE.md 648 read as StoreInForce and StoreAdmissions read it, and the ledger's statements of
+# drop-plan PLAN-DROP 2 and 3. With CHAIN, an admission holds `from`, the certificate it was renewed from; a
+# record of kind `withdrawn` takes its certificate away, holding `certificate`, `renewed` and, where it holds an origin,
+# `from`; a statement is a record present, an item of that kind of any summary entry present, a statement a
+# ledger present carries in its strings `KPG.W.nnnn`, or a deletion record under the kind's tag whose subject hash
+# is that of a certificate the file knows and that nothing present answers, which names nothing; rules 1 to 5 as
+# StoreAdmissions.Origins follows them. A record no item and no ledger present restates stops the store; a
+# ledger's `KPG.W` strings that do not read a single way are damage, as its `KPG.S` strings are. The answer holds
+# `chain`: how many statements each carrier gives.
+CHAIN = False
+HEXCHARS = set('0123456789abcdef')
+
+
+def ledger_carried(c):
+    """ADDED (carry): the statements a ledger's `KPG.W` strings carry, {identifier: (certificate, renewed,
+    from)}, or None where they do not read a single way: numbered from 0001 with no gap, each at most 262,144
+    characters, each a flat JSON object of 32 lowercase hexadecimal names whose values are arrays of two or three
+    strings, the names ascending across the whole record."""
+    keys = sorted(k for k in c.extra if k.startswith('KPG.W.'))
+    if keys != ['KPG.W.%04d' % (k + 1) for k in range(len(keys))]:
+        return None
+    out, ids = {}, []
+    for k in keys:
+        text = c.extra[k]
+        if not text or len(text) > 262144:
+            return None
+        try:
+            pairs = json.loads(text, object_pairs_hook=list)
+        except ValueError:
+            return None
+        if not isinstance(pairs, list) or not pairs:
+            return None
+        for name, val in pairs:
+            if len(name) != 32 or not set(name) <= HEXCHARS:
+                return None
+            if not isinstance(val, list) or len(val) not in (2, 3) or not all(isinstance(x, str) for x in val):
+                return None
+            ids.append(name)
+            out[name] = (val[0], val[1], val[2] if len(val) == 3 else None)
+    if any(a >= b for a, b in zip(ids, ids[1:])):
+        return None
+    return out
+
+
+def chain_of(by, named, refusals, stm, served, on):
+    """ADDED (carry): who the chain of origins lets count, STORE.md 648 rules 3 to 5, as StoreAdmissions.Origins
+    answers it: an admission counts where it is the single admission of its certificate in force that no
+    decision refuses, issued by the authority served, and its chain passes. Answers (valid, adm)."""
+    inforce = {}
+    for c in by.get('client', []):
+        if c.u not in named:
+            inforce.setdefault(c.d['certificate'], []).append(c)
+    taken = set(stm['of'])
+
+    def refused(c):
+        return (('revoked', c.d['client']) in refusals or ('retired', c.d['issuer']) in refusals
+                or c.d['certificate'] in taken)
+
+    def judge(issuer_ok):
+        single = {}
+
+        def one(cert):
+            if cert not in single:
+                xs = [c for c in inforce.get(cert, ()) if not refused(c)]
+                single[cert] = xs[0] if len(xs) == 1 and issuer_ok(xs[0].d['issuer']) else None
+            return single[cert]
+
+        def renewed_from(cert):
+            st = stm['of'].get(cert)
+            if st:
+                return [f for (r, f) in st] + [c.d.get('from') for c in inforce.get(cert, ())]
+            s_ = one(cert)
+            return None if s_ is None else [s_.d.get('from')]
+
+        def leads(cert, o):
+            st = stm['of'].get(o)
+            if st:
+                return all(cert in r for (r, f) in st)
+            return one(o) is not None
+
+        passes, met = {}, set()
+
+        def passes_of(cert):
+            if cert in passes:
+                return passes[cert]
+            stack = []
+
+            def enter(x):
+                met.add(x)
+                o = renewed_from(x)
+                stack.append([x, list(o) if o is not None else [], 0, o is None])
+            enter(cert)
+            while stack:
+                step = stack[-1]
+                if step[3] or step[2] >= len(step[1]):
+                    stack.pop()
+                    met.discard(step[0])
+                    passes[step[0]] = not step[3]
+                    if step[3] and stack:
+                        stack[-1][3] = True
+                    continue
+                o = step[1][step[2]]
+                step[2] += 1
+                if o is None:
+                    continue
+                if o in met or not leads(step[0], o):
+                    step[3] = True
+                    continue
+                if o in passes:
+                    step[3] = not passes[o]
+                    continue
+                enter(o)
+            return passes[cert]
+
+        got = {}
+        for cert in inforce:
+            s_ = one(cert)
+            if s_ is not None and passes_of(cert):
+                got[cert] = frozenset(s_.d['profiles'].split()) & on
+        return got
+
+    return judge(lambda a: served is None or a == served), judge(lambda a: a == served)
 
 
 def ledger_names(c):
     """ADDED (compaction): the identifiers a ledger's strings hold, or None where they do not read a single
-    way."""
-    keys = sorted(c.extra)
+    way. ADDED (carry): its `KPG.S` strings alone; with CHAIN, a ledger may hold none where it carries
+    statements."""
+    keys = sorted(k for k in c.extra if k.startswith('KPG.S.'))     # ADDED (carry): KPG.S alone
+    if not keys and CHAIN and any(k.startswith('KPG.W.') for k in c.extra):     # ADDED (carry)
+        return frozenset() if set(c.d) in ({'v', 'nonce'}, {'nonce'}) else None
     if not keys or keys != ['KPG.S.%04d' % (k + 1) for k in range(len(keys))]:
         return None
     ids = []
@@ -361,14 +486,15 @@ class Cand:
     # current first and then the history items newest first; `by_history`, counted by a history item
     __slots__ = ('u', 'kind', 'data', 'd', 'mac', 'extra', 'key', 'place', 'versions', 'by_history',
                  'hidx', 'copy',     # ADDED (two readings): the history item counted; the copy read
-                 'names')            # ADDED (compaction): what a ledger names
+                 'names',            # ADDED (compaction): what a ledger names
+                 'carried')          # ADDED (carry): what a ledger carries
 
 
 def version(s):
     """A version of an entry: its kind, data, check and summary strings, the data parsed."""
     c = Cand()
     c.kind, c.data, c.mac = s.get('KPG.Kind'), s.get('KPG.Data'), s.get('KPG.Mac')
-    c.extra = {k: v for k, v in s.items() if k.startswith('KPG.S.')}
+    c.extra = {k: v for k, v in s.items() if k.startswith('KPG.S.') or k.startswith('KPG.W.')}     # ADDED (carry): KPG.W
     try:
         c.d = strict(c.data) if c.data is not None else None
     except ValueError:
@@ -612,7 +738,8 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
     if LEDGER:
         for c in by.get('replaced', []):
             c.names = ledger_names(c)
-            if c.names is None:     # a ledger that does not read a single way is damage
+            c.carried = ledger_carried(c) if CHAIN else {}      # ADDED (carry)
+            if c.names is None or c.carried is None:     # a ledger that does not read a single way is damage
                 damage += 1
                 damaged.append((c.u, 'replaced', dump['entries'][c.u].get('title', '')))
             else:
@@ -856,6 +983,58 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             f = meet(f if f is not None else IDENT, limits[o])
         return f
 
+    # ADDED (carry): the statements, each (identifier, certificate, renewed, from), by carrier
+    stm = None
+    if CHAIN:
+        records = {}
+        for c in by.get('withdrawn', []):
+            records[c.u] = (c.u, c.d['certificate'], frozenset(x for x in c.d.get('renewed', '').split(' ') if x),
+                            c.d.get('from'))
+        items = set()
+        for h in heads:
+            for it in heads_items(h):
+                if it.get('kind') == 'withdrawn':
+                    items.add((it['id'], it['certificate'],
+                               frozenset(x for x in it.get('renewed', '').split(' ') if x), it.get('from')))
+        carried, carried_inforce = set(), set()
+        for c in leds:
+            for u_, (cert, ren, frm) in c.carried.items():
+                carried.add((u_, cert, frozenset(x for x in ren.split(' ') if x), frm))
+        for c in led_inforce:
+            carried_inforce |= set(c.carried)
+        known_certs = set()
+        for c in by.get('client', []):
+            known_certs.add(c.d['certificate'])
+            if c.d.get('from'):
+                known_certs.add(c.d['from'])
+        for st in list(records.values()) + list(items) + list(carried):
+            known_certs.add(st[1])
+            if st[3]:
+                known_certs.add(st[3])
+            known_certs |= st[2]
+        answered = set(records) | set(st[0] for st in items) | set(st[0] for st in carried)
+        stmts = set(records.values()) | items | carried
+        told = []
+        hashed = {}
+        for k in held:
+            for cert in known_certs:
+                hashed[(k, S.subject_hash(k, 'certificate:' + cert))] = cert
+        for u in sorted(dels):
+            if u in answered:
+                continue
+            for k in tagged(u, 'withdrawn'):
+                cert = hashed.get((k, u[6:16]))
+                if cert is not None:
+                    st = (u, cert, frozenset(), None)
+                    stmts.add(st)
+                    told.append(st)
+                    break
+        of = {}
+        for st in stmts:
+            of.setdefault(st[1], []).append((st[2], st[3]))
+        stm = dict(records=records, items=items, carried=carried, carried_inforce=carried_inforce, stmts=stmts,
+                   told=told, of=of)
+
     # whole or incomplete (point 5)
     store = bool(els) or any(tagged(u, 'head') for u in dels)
     status = 'ok'
@@ -906,6 +1085,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         for c in by.get('version', []):
             if c.u not in named and c.u not in deadall and c.u not in c_regs and held_to(c):
                 status = 'incomplete'
+        if CHAIN:   # ADDED (carry): a record that took a certificate away that no item and no ledger restates
+            for st in stm['records'].values():
+                if st not in stm['items'] and st not in stm['carried']:
+                    status = 'incomplete'
         # ADDED (copies extended): held to the check, a copy that takes away what no summary entry
         # in force restates stops the store, unless a Seal again acknowledged it
         if copies == 'held' and ext:
@@ -944,6 +1127,8 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                 standing_vers += sum(1 for i in V if i not in dd)
             carried = set(r[2] for r in store_rels)
             n_items = 1 + len(refusals) + len(prem) + standing_vers + len(carried)
+            if CHAIN:   # ADDED (carry): an item for each statement no ledger in force carries
+                n_items += sum(1 for st in stm['stmts'] if st[0] not in stm['carried_inforce'])
             content = (len(nxt) * 33 - 1 if nxt else 0) + len(S.dumps({'after': '', 'height': str(height),
                                                                         'nonce': '0' * 32, 'v': '2'}))
             room = dict(named=len(nxt), content=content, items=n_items,
@@ -969,7 +1154,9 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         if c.u not in named and set(i for (n, i) in prem if n == c.d['name']) <= set(c.d['after'].split()):
             on.add(c.d['name'])
     valid, adm = {}, {}
-    for c in by.get('client', []):
+    if CHAIN:   # ADDED (carry): rules 1 to 5 of STORE.md 648
+        valid, adm = chain_of(by, named, refusals, stm, served, on)
+    for c in (by.get('client', []) if not CHAIN else ()):
         if c.u in named:
             continue
         if ('revoked', c.d['client']) in refusals or ('retired', c.d['issuer']) in refusals:
@@ -1209,6 +1396,9 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                     L['reasons'].append('a record no summary entry restates')
                 if status == 'incomplete' and held:
                     L['seal'] = L['seal'] + [{'kind': 'kept', 'key': c.d.get('key'), 'after': [c.u]} for c in by_start]
+    if CHAIN:       # ADDED (carry): the statements by carrier
+        extra['chain'] = dict(statements=len(stm['stmts']), records=len(stm['records']), items=len(stm['items']),
+                              carried=len(stm['carried']), inforce=len(stm['carried_inforce']), told=len(stm['told']))
     if LEDGER:      # ADDED (compaction): the ledgers and what they name
         extra['ledger'] = dict(present=len(leds), inforce=len(led_inforce), names=len(replaced),
                                after=max([len(h.d['after'].split()) for h in heads_live] + [0]),

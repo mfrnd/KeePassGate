@@ -222,6 +222,22 @@ def compaction():
     PREFIX = 'cp-' + ('' if M.SEAL_RESTATES == 'hashes' else M.SEAL_RESTATES + '-')
 
 
+def carry():
+    """ADDED (carry): the configuration of compaction() with STORE.md 648 in the model and in read.py
+    (crdt_model.CHAIN, read.CHAIN), the record of kind `withdrawn` among the kinds the file holds, and the
+    statements of certificates taken away moved into the ledger at every compaction and seal
+    (crdt_model.CARRY), the record moving as the maintainer's answer 11 has it unless the environment names
+    `stays` in CARRY_RECORD."""
+    global PREFIX
+    compaction()
+    M.CHAIN = M.CARRY = RD.CHAIN = True
+    M.DROP = False
+    M.CARRY_RECORD = os.environ.get('CARRY_RECORD', 'moves')
+    if S.WITHDRAWN not in S.KINDS:
+        S.KINDS = S.KINDS + (S.WITHDRAWN,)
+    PREFIX = 'ca-' + ('' if M.CARRY_RECORD == 'moves' else 'stays-')
+
+
 def use(form):
     """ADDED (rules per profile): 'rows', the configuration's form, or 'whole', a version of a node's
     whole rule as every configuration before, with the words per profile kept on, so that a part
@@ -349,7 +365,8 @@ class Bridge:
                 continue        # an entry the bridge never wrote, which no step here makes
             key = S.keybytes(self.W.EL[eid].key)
             intact = any(S.mac(key, x.get('KPG.Kind', ''), x.get('KPG.Data', ''),
-                               {k: v for k, v in x.items() if k.startswith('KPG.S.')}) == x.get('KPG.Mac')
+                               {k: v for k, v in x.items() if k.startswith('KPG.S.')
+                                or k.startswith('KPG.W.')}) == x.get('KPG.Mac')     # ADDED (carry): KPG.W
                          for x in vs)
             if mu is None:
                 mu = 'X:' + u   # an entry under an identifier the gate never gave it
@@ -428,6 +445,9 @@ class Bridge:
         if M.LEDGER:    # ADDED (compaction): the ledgers in force and how many names they hold
             mine += (len(v['ledgers']), len(v['replaced']))
             theirs += (r['ledger']['inforce'], r['ledger']['names'])
+        if M.CHAIN and RD.CHAIN:    # ADDED (carry): how many statements, and how many the ledgers present carry
+            mine += (len(v['stm']['stmts']), len(v['stm']['carried']))
+            theirs += (r['chain']['statements'], r['chain']['carried'])
         if mine != theirs:
             self.readdiff.append((step, i, 'model %r; read.py %r' % (mine, theirs)))
         return r
