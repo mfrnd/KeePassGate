@@ -2689,6 +2689,32 @@ so at the plugin's ceiling of 7,941 names two copies meet with room only where t
 names over, a frozen store, which serves every read and compacts at the operator's next act at OK.
 Three copies meet frozen at every 50% line, and two at 90%.
 
+### 4.23 The statements carried in the ledger
+
+`store-as-a-whole`, run with its switch `-Carry`; its record is `recorded-carry\` and its report
+`papers\ground\measured-carry.md`. The drop redesigned: nothing is dropped, and at every compaction
+and every seal the ledger carries every statement of a certificate taken away in force, in strings
+`KPG.W.nnnn`, the summary entry after it holding no item for them; the record of kind `withdrawn` is
+deleted and named in the ledger (the maintainer's answer 11). Measured in the model, over the files
+the model's writes make, and on files made and changed by KeePassLib 2.62 and merged by KeePassLib
+or `keepassxc-cli`; nothing ran in a window or on a phone. Every part ran twice with the same
+outputs.
+
+**D3 and every variant pass**: the six cells the drop failed in, and the forty of D3, D3t, D3g, D3n
+and D3ng, refuse the attacker's renewal by rule 3 wherever the store with no compaction refuses it,
+and every decision equals the same history with no compaction; D3ng's owner's renewal, admitted by
+the drop's root, is refused as with no compaction. The product's chain and merge tests answer the
+same over a ledger as over an item (706, 48 and 240 answers), D1 to D15 hold, the compaction reads
+no clock, and on files no cell disagrees with the model. **The record moving is the exception**:
+with the ledger as the statement's only carrier, the ledger deleted or edited by hand, a single
+entry, lets a copy that never received the statement admit the certificate taken away after a merge
+that carries no deletion record, beyond its own ideal and wider than the store with no compaction
+(in the model, in the searches and on files: 14 of 36 cells of D10 and D11). With the record
+staying, the control, no history is wider for the statements' sake. A new class, outside §639,
+reported for a decision before the product is built. A statement takes about 238 characters of a
+`KPG.W` string; after 10,000 writes of ten clients renewing the summary entry holds 1 item where it
+would hold 4,997.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

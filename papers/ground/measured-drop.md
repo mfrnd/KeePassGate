@@ -1,5 +1,9 @@
 # Measured: the drop, the compaction's third step, stopped at D3
 
+**Superseded by `measured-carry.md`**, which measures the redesign: nothing is dropped, and the
+statements of certificates taken away move into the ledger. This report stays as the record of what
+failed.
+
 The ledger gives back the room the lists of the store take; what it leaves growing is the items of
 the summary entry, one for each certificate taken away (`STORE.md` §648) and each client revoked, so
 that 9,999 stays the ceiling on renewals over a store's life (§643). The compaction's plan designs
