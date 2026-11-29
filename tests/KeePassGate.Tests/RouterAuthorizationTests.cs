@@ -816,6 +816,71 @@ namespace KeePassGate.Tests
             return context;
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_frozen_store_is_answered_frozen_by_the_operations_through_which_a_client_writes_into_it_and_by_no_other(bool frozen)
+        {
+            // `STORE.md` §656, over every operation the routing document declares: the guard of
+            // each, asked of a request that reached it, answers `503 frozen` for each operation
+            // that section lists, and every other operation has no guard of the store's, so it
+            // answers as over a store with room.
+            using (var target = TestAuthority.New())
+            using (var book = new KeePassGate.Pairing.InvitationBook(TimeSpan.FromMinutes(10), null, _log))
+            {
+                target.IsFrozen = frozen;
+                var guards = GateOperations.Guards(
+                    new KeePassGate.Pairing.PairingHandler(book, null, null, _log),
+                    new KeePassGate.Pairing.RenewalHandler(FakeRenewalApproval.Approving(), new KeePassGate.Pairing.SessionRefusals(), null, _log));
+                var connection = new KeePassGate.Pairing.PairingConnection(
+                    book.Invite(target.DatabaseId), target, new byte[32], new byte[KeePassGate.Gate.SniName.NonceLength], "127.0.0.1:60001");
+                var pairing = new[] { GateOperations.PairHello, GateOperations.PairRequest };
+
+                var refused = new List<string>();
+                foreach (var operation in GateOperations.Document.Operations)
+                {
+                    KeePassGate.Spec.OperationGuard guard;
+                    if (!guards.TryGetValue(operation.OperationId, out guard))
+                    {
+                        continue;
+                    }
+
+                    var pairs = pairing.Contains(operation.OperationId);
+                    var context = Context(operation.Method, "/", pairs ? ClientIdentity.Stranger(target.DatabaseId) : Paired("reader"), null);
+                    if (pairs)
+                    {
+                        connection.PutOn(context);
+                    }
+
+                    new ServedDatabase(null, target).PutOn(context);
+                    if (!guard(context))
+                    {
+                        refused.Add(operation.OperationId);
+                        Assert.That(context.Status, Is.EqualTo(503), operation.OperationId);
+                        Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")), operation.OperationId);
+                    }
+                }
+
+                Assert.That(
+                    refused,
+                    frozen
+                        ? Is.EquivalentTo(new[] { GateOperations.PairHello, GateOperations.PairRequest, GateOperations.RenewCertificate, GateOperations.RevokeCertificate })
+                        : Is.Empty);
+            }
+        }
+
+        [Test]
+        public void A_write_into_the_store_on_a_request_with_no_database_served_is_refused()
+        {
+            // Every connection carries the database it is served from, so a request without one
+            // is the plugin failing: the guard refuses it as the handlers behind it do, and never
+            // answers it as a store with room.
+            var context = Context("DELETE", "/gate/certificate", Paired("reader"), null);
+
+            Assert.That(KeePassGate.Pipeline.FrozenStore.Writable(context), Is.False);
+            Assert.That(context.Status, Is.EqualTo(500));
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("internal error")));
+        }
+
         private GateContext Ask(ClientIdentity client)
         {
             var router = Router(SpecDocument.Parse(Document), "readEntry", "headEntry");

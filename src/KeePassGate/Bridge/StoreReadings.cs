@@ -156,6 +156,33 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// Whether the store, read in a hold of KeePass's thread at the moment of asking, is
+        /// frozen, `STORE.md` §656: whole, served, and with no room for its next write. Throws as
+        /// <see cref="WordFor"/> does where the reading could not be made.
+        /// </summary>
+        public bool Frozen()
+        {
+            return _hold.Hold(() => Now().State == StoreState.Frozen);
+        }
+
+        /// <summary>
+        /// The word a client's write into the store that belongs to this authority is answered
+        /// with under `503`, or null where the write may be planned, `STORE.md` §656 and §627:
+        /// <see cref="WordOf"/>, and `frozen` for a store that is otherwise served and has no room
+        /// for its next write.
+        /// </summary>
+        /// <remarks>
+        /// **Asked of a pairing's, a renewal's and a certificate given up's write in its own turn**,
+        /// and of what a pairing's dialog is built from, so that a store that came to be frozen
+        /// while the request waited is answered as a request made then is, before anything is
+        /// planned, asked or spent.
+        /// </remarks>
+        public static string WriteWordOf(StoreReading reading, string authority)
+        {
+            return WordOf(reading, authority) ?? (reading.State == StoreState.Frozen ? StoreWords.Frozen : null);
+        }
+
+        /// <summary>
         /// Whether this authority is the authority the reading serves, `StoreAuthorities.Served`:
         /// asked where <see cref="WordOf"/> has no word, so that a pairing's dialog and its write
         /// answer the same store alike, a request under an authority that is not served being a
@@ -167,7 +194,7 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What a pairing's dialog is built from in this reading, judged by <see cref="WordOf"/>
+        /// What a pairing's dialog is built from in this reading, judged by <see cref="WriteWordOf"/>
         /// and <see cref="Serves"/> as the write judges the same store: the profiles asked for,
         /// `AskedProfiles.Of`, where the reading serves this authority, and otherwise the word the
         /// write answers with, `AskedProfiles.Unserved`.
@@ -178,7 +205,7 @@ namespace KeePassGate.Bridge
         /// <param name="now">The moment a client's certificate is held to.</param>
         public static AskedProfiles Asked(StoreReading reading, string authority, IReadOnlyCollection<string> profiles, DateTimeOffset now)
         {
-            var word = WordOf(reading, authority);
+            var word = WriteWordOf(reading, authority);
             return word == null && Serves(reading, authority)
                 ? AskedProfiles.Of(reading, profiles, now)
                 : AskedProfiles.Unserved(word);
@@ -220,6 +247,13 @@ namespace KeePassGate.Bridge
                 return answer;
             }
 
+            // Named once, as a state is, from the first reading that finds the store frozen, and
+            // with no remedy, since what gives the store room turns on what it lacks room for.
+            if (serves && reading.State == StoreState.Frozen)
+            {
+                _log.Warn("serving a database whose store is full; no write that needs room is taken until it has room again: " + reading.Room.Grown);
+            }
+
             // Logged inside the hold, which queues the line, `ControlUiThread.MayNotWait`. What
             // the reading counted beside its state is what tells an operator where to look.
             var counted = !reading.Judged ? string.Empty : string.Format(
@@ -235,6 +269,12 @@ namespace KeePassGate.Bridge
             else if (serves && StoreWords.Answered(was) != null)
             {
                 _log.Info("serving a database whose store held it back as " + StoreWords.Answered(was) + " again" + counted);
+            }
+            else if (serves && was == StoreState.Frozen && reading.State == StoreState.Whole)
+            {
+                // Named once, as the store frozen was, whatever gave it room: a write of this
+                // copy's or a copy merged in.
+                _log.Info("serving a database whose store has room again: " + reading.Room.Grown);
             }
 
             return answer;

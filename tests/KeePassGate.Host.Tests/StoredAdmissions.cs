@@ -238,6 +238,11 @@ namespace KeePassGate.Host.Tests
                     StoreSeeds.Beside(Store);
                     break;
 
+                case StoreWords.Frozen:
+                    // Every item name of the summary entry taken, so the next write has no room.
+                    FillTo(StoreFormat.MaxItems);
+                    break;
+
                 default:
                     throw new ArgumentException("No store is composed to hold the gate back with " + word + ".", nameof(word));
             }

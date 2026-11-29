@@ -359,12 +359,13 @@ class StoreStopped(GateUnavailable):
 
 
 class StoreFrozen(GateUnavailable):
-    """`503 frozen`: a newer gate that has not been told to raise the store refuses to write it.
+    """`503 frozen`: the database's store has no room for its next write, so nothing is written.
 
-    Answered to pairing, to a renewal and to giving a certificate up, and to nothing else, by a
-    gate whose plugin is newer than the store it serves, until the operator raises the store at
-    KeePass. A gate of the release this client was built with never sends it. Nothing waits it
-    out.
+    Answered to pairing, to a renewal and to giving a certificate up, and to nothing else: every
+    other route is served as before. A certificate given up meeting it stays admitted, and the
+    certificate a renewal meets it with still works. It lasts until the operator gives the store
+    room at KeePass, with Compact store on the KPG tab's Store page or by starting the store
+    again. Nothing waits it out.
     """
 
     #: The word the gate sends with this refusal.
@@ -374,8 +375,8 @@ class StoreFrozen(GateUnavailable):
         """Keep the delay the gate answered with, where it gave one."""
         super().__init__(
             message
-            or "the gate writes nothing into this database's store until the operator raises it "
-            "at KeePass",
+            or "the gate writes nothing into this database's store until the operator gives it "
+            "room at KeePass",
             self.word,
             retry_after,
         )

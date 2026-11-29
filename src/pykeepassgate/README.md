@@ -161,7 +161,7 @@ catches whatever this client raises of its own and nothing the standard library 
 | `StoreSplit` | The database holds the plugin's store under more than one store key, and the operator has not yet kept one at KeePass. Every route answers it until somebody chooses; nothing waits it out, and a client of the store not kept pairs again. |
 | `StoreOutdated` | The plugin serving the database does not read its store, which a later release raised or wrote a record of a kind it does not know into. Every route answers it until that plugin is updated; nothing waits it out. |
 | `StoreStopped` | The database's store is not whole, as a record of the plugin's edited or deleted by hand leaves it. Every route answers it until the operator seals the store again at KeePass; nothing waits it out. |
-| `StoreFrozen` | A later gate writes nothing into a store it has not been told to raise, and answers this to pairing, renewal and giving a certificate up, and to nothing else. A gate of this release never sends it; nothing waits it out. |
+| `StoreFrozen` | The database's store has no room for its next write. The gate answers this to pairing, renewal and giving a certificate up, and to nothing else, until the operator gives the store room at KeePass; a certificate given up stays admitted meanwhile, and nothing waits it out. |
 | `GateUnavailable` | The base of every class above from `GateBusy` on, so catching it catches every `503`, and raised on its own for a `503` whose word this client does not know or that names none, with the word on `.error`. Nothing waits that one out. |
 | `NotAdmitted` | The gate does not admit this certificate: it was never admitted, it was revoked, or it has expired, which is named as such, with the moment, before anything is dialed once this machine's clock is five minutes past it. To go on reaching the gate, pair again: a renewal needs a certificate that has not expired. To give the identity up, `revoke` removes what is stored for it. |
 | `ProofRefused` | During pairing: the token is wrong, or whatever answered is not the KeePass whose operator holds it. Stop. |
@@ -196,9 +196,10 @@ says for how long to go on doing that. All three are off by default, so a refusa
 where it happened, and a word none of them names is raised at once whatever they say. Nothing else
 is retried, because waiting fixes none of it. `docs/` has the whole of it.
 
-**`pair`, `renew` and `revoke_certificate` can meet `StoreLost`, `StoreSplit`, `StoreOutdated` or
-`StoreStopped` after the gate accepted the request**, where the store came to hold the gate back
-by the time of the write, and `AuthorityUndecided` where a second authority arrived by then.
+**`pair`, `renew` and `revoke_certificate` can meet `StoreLost`, `StoreSplit`, `StoreOutdated`,
+`StoreStopped` or `StoreFrozen` after the gate accepted the request**, where the store came to
+hold the gate back or to have no room by the time of the write, and `AuthorityUndecided` where a
+second authority arrived by then.
 Nothing was issued or written, an invitation is not spent, and asking again asks the operator
 again.
 

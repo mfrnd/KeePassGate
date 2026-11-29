@@ -909,6 +909,25 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_standing_answer_a_frozen_store_has_no_room_for_is_refused_naming_the_store_frozen()
+        {
+            // `STORE.md` §656: the answer holds for the session and the operator is told why,
+            // with nothing written or saved.
+            Keyed();
+            new StoredAdmissions(_database.Database).FillTo(KeePassGate.Store.StoreFormat.MaxItems);
+            _database.Database.Modified = false;
+            var saves = 0;
+            var writer = Writer(new RunsUiThread(), db => { saves++; db.Save(null); });
+
+            var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
+
+            Assert.That(outcome.IsFailed, Is.True, outcome.Reason);
+            Assert.That(outcome.Reason, Does.StartWith("the store is frozen: "));
+            Assert.That(saves, Is.Zero);
+            Assert.That(new StoredAdmissions(_database.Database).Answer(new string('a', 64)), Is.Null, "nothing written");
+        }
+
+        [Test]
         public void A_standing_answer_whose_file_did_not_keep_it_stays_in_force_with_the_database_marked()
         {
             // The save ran and the file is not what KeePass wrote, which tells nothing of which

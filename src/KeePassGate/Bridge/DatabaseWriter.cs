@@ -854,10 +854,10 @@ namespace KeePassGate.Bridge
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
             using (var reading = kdbx.ForWrite())
             {
-                // The store's word where it holds the gate back, and `undecided` where several
-                // authorities stand, the connection's own among them, `STORE.md` §656, as for a
-                // pairing.
-                var word = StoreReadings.WordOf(reading, authority);
+                // The store's word where it holds the gate back, `undecided` where several
+                // authorities stand, the connection's own among them, and `frozen` where the store
+                // has no room for its next write, `STORE.md` §656, as for a pairing.
+                var word = StoreReadings.WriteWordOf(reading, authority);
                 if (word != null)
                 {
                     _log.Warn("a certificate given up was not written, since " + HeldBack(word, reading));
@@ -884,7 +884,7 @@ namespace KeePassGate.Bridge
                         // word of a store with no room for its next write, `STORE.md` §656, with
                         // nothing written.
                         _log.Warn("a certificate given up was not written into the plugin's store: " + staged.Refused);
-                        return staged.Write.NoRoom ? VaultWrite.Unavailable(StoreWords.Stopped) : VaultWrite.Failed(staged.Refused);
+                        return staged.Write.NoRoom ? VaultWrite.Unavailable(StoreWords.Frozen) : VaultWrite.Failed(staged.Refused);
                     }
 
                     if (staged.Held != null)
@@ -1002,8 +1002,10 @@ namespace KeePassGate.Bridge
                     var staged = kdbx.Stage(reading, new[] { act });
                     if (staged.Refused != null)
                     {
+                        // A store with no room for the version is frozen, `STORE.md` §656, and the
+                        // operator is told so with the reason.
                         _log.Warn("a standing answer to a renewal was not written into the plugin's store: " + staged.Refused);
-                        return VaultWrite.Failed(staged.Refused);
+                        return VaultWrite.Failed(staged.Write.NoRoom ? "the store is " + StoreWords.Frozen + ": " + staged.Refused : staged.Refused);
                     }
 
                     if (staged.Held != null)
@@ -1734,9 +1736,10 @@ namespace KeePassGate.Bridge
             {
                 // The store's word where it holds the gate back, `STORE.md` §656, as a connection
                 // is answered, `lost` among them for a file whose key went while this database was
-                // served, and `undecided` where several authorities stand, the record's issuer
-                // among them: before anything is planned, asked or spent.
-                var word = StoreReadings.WordOf(reading, record.Issuer);
+                // served, `undecided` where several authorities stand, the record's issuer among
+                // them, and `frozen` where the store has no room for its next write: before
+                // anything is planned, asked or spent.
+                var word = StoreReadings.WriteWordOf(reading, record.Issuer);
                 if (word != null)
                 {
                     _log.Warn("an admission was not written, since " + HeldBack(word, reading));
@@ -1765,6 +1768,15 @@ namespace KeePassGate.Bridge
                     // `STORE.md` §626, so this is the window's for as long as it stands, and worth
                     // asking again. A plan that is refused asks no window.
                     return AdmissionWrite.Busy(staged.Held);
+                }
+
+                if (staged.Write.NoRoom)
+                {
+                    // A store with room for a further item and none for this write, as a renewal
+                    // whose record names an origin more: the word of a store with no room,
+                    // `STORE.md` §656, with nothing planned spent.
+                    _log.Warn("an admission was not written into the plugin's store: " + staged.Refused);
+                    return AdmissionWrite.Unavailable(StoreWords.Frozen);
                 }
 
                 if (!AdmissionActs.AddsAdmission(staged.Write))

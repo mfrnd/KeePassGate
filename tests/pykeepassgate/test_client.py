@@ -109,13 +109,16 @@ def test_a_client_revokes_itself_with_a_request_that_names_nothing(
         (500, "not verified", RouteRefused),
         (500, "internal error", RouteRefused),
         (503, "busy", GateBusy),
+        (503, "frozen", StoreFrozen),
     ],
 )
 def test_a_revocation_that_did_not_happen_says_what_was_left_behind(
     gate: FakeGate, paired: GateClient, status: int, error: str, raised: type[Exception]
 ) -> None:
     # The word is what tells `not saved`, which kept nothing and may be asked again, from `not
-    # verified`, which is already refusing this certificate in KeePass's memory.
+    # verified`, which is already refusing this certificate in KeePass's memory, and `frozen`, a
+    # store with no room, which leaves the certificate admitted until the operator gives the
+    # store room.
     gate.handler = lambda path, body, client: (status, json.dumps({"error": error}))
 
     with pytest.raises(raised) as caught:

@@ -225,15 +225,32 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_with_no_room_for_its_next_write_is_served_frozen()
+        public void A_store_with_no_room_for_its_next_write_is_served_frozen_and_the_log_names_it_once_and_its_room_again()
         {
             Add(_group, Authority(One, 'a'));
-            Add(_group, HeadNaming(7941));
+            var head = Add(_group, HeadNaming(7941));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
             Assert.That(readings.WordFor(Hex('a')), Is.Null, "a frozen store holds back no connection");
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.Frozen(), Is.True, "and a client's write into it is answered frozen");
             Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen));
+
+            var full = log.Warnings.Where(line => line.Contains("store is full")).ToList();
+            Assert.That(full, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
+            Assert.That(full[0], Does.StartWith(
+                "serving a database whose store is full; no write that needs room is taken until it has room again: ").And.Contain("7942"));
+            Assert.That(log.Infos, Is.Empty);
+
+            // Given room, as a compaction merged in from another copy gives it: named once.
+            head.ParentGroup.Entries.Remove(head);
+            Add(_group, HeadNaming(0));
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.Frozen(), Is.False);
+            Assert.That(log.Infos, Has.Count.EqualTo(1), string.Join(" | ", log.Infos));
+            Assert.That(log.Infos[0], Does.StartWith("serving a database whose store has room again: "));
         }
 
         [Test]

@@ -917,6 +917,7 @@ What a refusal says, and deliberately no more:
 | `500 internal error` | the operator approved and no certificate could be issued: the authority's key would not sign, or the authority has outlived its hundred years. **The invitation is not spent**, and the client starts again from a hello |
 | `503 undecided` | the database holds more than one authority and the operator has not yet kept any of them. Answered before the request is read, as `503 locked` is; where a second authority arrived after the request was read, before the dialog or while the dialog stood, which closes it, §303; or, where it arrived after the dialog's last reading, when the write comes to it, and then the approval is used up. It is answered only while the authority the invitation was made under is among the authorities standing: an invitation whose authority is gone is answered `409 no invitation`, above. **Nothing is spent** either way |
 | `503 lost`, `503 split`, `503 outdated`, `503 stopped` | the plugin's store holds the gate back, `STORE.md` §656. Answered before the request is read; where the store came to hold the gate back after the request was read, before the dialog or while the dialog stood, which closes it, §303; or, where it did so after the dialog's last reading, when the write comes to it, and then the approval is used up and the next request is put to the operator again. **Nothing is spent** |
+| `503 frozen` | the plugin's store has no room for its next write, `STORE.md` §656. Answered at the hello and at the request alike, once the route is reached and before the body is checked; where the store came to be frozen after the request was read, before the dialog or while the dialog stood, which closes it, §303; or, after the dialog's last reading, when the write comes to it, and then the approval is used up. It lasts until the operator gives the store room. **Nothing is spent** |
 
 The `503 busy` row is the one to be careful with. A caller learns that it should try later and nothing
 about what is open on somebody's desk. **An approval KeePass is too busy to write is held rather
@@ -1384,9 +1385,11 @@ and
 asks the target's word before the dialog and again once the operator has answered, each time
 before it reads the record and from the same reading, inside a single hold, so a word and a
 record are never of two moments; and the write asks it once more: `lost`, `split`, `outdated` or
-`stopped` where the store holds the gate back, `STORE.md` §656, and `undecided` where a second
-authority has come to stand beside the authority the certificate was issued under. Each is
-answered under `503`, with the approval used up after the dialog and nothing issued or written.
+`stopped` where the store holds the gate back, `STORE.md` §656, `undecided` where a second
+authority has come to stand beside the authority the certificate was issued under, and `frozen`
+where the store has no room for its next write, which is also answered before the dialog, once
+the route is reached. Each is answered under `503`, with the approval used up after the dialog
+and nothing issued or written.
 `401 unpaired` is left for a store that is whole and holds no admission in force for the
 certificate under an authority it serves, and for a certificate whose authority is not among
 several that stand, since `undecided` is for an authority that still stands. Held by

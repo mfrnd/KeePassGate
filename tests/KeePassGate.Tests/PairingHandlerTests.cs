@@ -2886,6 +2886,83 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_frozen_at_the_write_is_answered_frozen_and_lets_the_approval_go()
+        {
+            // A store that came to have no room for its next write while the operator read the
+            // dialog, `STORE.md` §656: answered in the write's own turn, with the approval let go
+            // and the invitation unspent, as for the store's other words.
+            _target.AdmitAnswers = AdmissionWrite.Unavailable("frozen");
+            Hello(ClientProof());
+
+            var context = Request("agent-fictitious", Array.Empty<string>(), Approving());
+
+            Assert.That(context.Status, Is.EqualTo(503), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
+            Assert.That(_held.Count, Is.Zero, "the approval is let go");
+            Assert.That(
+                _log.Warnings.Select(entry => entry.Message),
+                Has.Some.Contains("no room for its next write"));
+        }
+
+        [Test]
+        public void A_frozen_store_answers_a_hello_frozen_and_spends_nothing()
+        {
+            // `STORE.md` §656: through the router, before the proof is checked, so that no
+            // challenge is made for a pairing that could not be written.
+            _target.IsFrozen = true;
+
+            var refused = Routed("POST", HelloPath, Bodies.Of(("proof", Convert.ToBase64String(ClientProof()))), Approving());
+
+            Assert.That(refused.Status, Is.EqualTo(503), refused.Json);
+            Assert.That(refused.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
+
+            _target.IsFrozen = false;
+            var served = Routed("POST", HelloPath, Bodies.Of(("proof", Convert.ToBase64String(ClientProof()))), Approving());
+            Assert.That(served.Status, Is.EqualTo(200), served.Json);
+        }
+
+        [Test]
+        public void A_frozen_store_answers_a_request_frozen_before_the_operator_is_asked()
+        {
+            // The store froze between the hello and the request: answered at the request, as
+            // every `503` of a pairing is, before the dialog and before the invitation is spent.
+            Hello(ClientProof());
+            _target.IsFrozen = true;
+            var operatorAt = Approving();
+            var proof = PairingProof.Request(
+                _token, _binding, _nonce, _lastChallenge, PairingProof.Asked("agent-fictitious", Array.Empty<string>(), null));
+
+            var context = Routed("POST", RequestPath, RequestBody("agent-fictitious", Array.Empty<string>(), null, proof), operatorAt);
+
+            Assert.That(context.Status, Is.EqualTo(503), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+            Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "the invitation is not spent");
+        }
+
+        [Test]
+        public void A_connection_that_may_not_reach_a_pairing_route_is_refused_as_ever_over_a_frozen_store()
+        {
+            // `STORE.md` §656: `frozen` is asked once the route is reached and pairing's own guard
+            // let the connection in, so a client that holds a certificate is told what it is told
+            // on every pairing route.
+            _target.IsFrozen = true;
+            using (var certificate = _target.IssueAdmittedClient("reader"))
+            {
+                var context = Routed(
+                    "POST",
+                    HelloPath,
+                    Bodies.Of(("proof", Convert.ToBase64String(ClientProof()))),
+                    Approving(),
+                    ClientIdentity.Paired(_target.DatabaseId, certificate, new[] { "reader" }));
+
+                Assert.That(context.Status, Is.EqualTo(404), context.Json);
+            }
+        }
+
+        [Test]
         public void Several_authorities_standing_at_the_write_are_answered_undecided_and_let_the_approval_go()
         {
             // Several authorities serve nothing until the operator keeps an authority, and the
@@ -3154,6 +3231,26 @@ namespace KeePassGate.Tests
         }
 
         private byte[] _lastChallenge;
+
+        /// <summary>
+        /// A pairing request through the router this plugin runs, on this test's invitation, with
+        /// its database served on the request as the transport serves it.
+        /// </summary>
+        private GateContext Routed(string method, string path, string body, IPairingApproval approval, ClientIdentity client = null)
+        {
+            var head = new HttpRequestHead(
+                method,
+                path,
+                new Dictionary<string, string>(),
+                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                Bodies.LengthOf(body));
+
+            var context = new GateContext(head, body, client ?? ClientIdentity.Stranger(_target.DatabaseId));
+            _connection.PutOn(context);
+            new ServedDatabase(null, _target).PutOn(context);
+            GateOperations.Router("9.9.9", Handler(approval), new AccessCheck(NullGateAudit.Instance)).Handle(context);
+            return context;
+        }
 
         private GateContext Send(
             string method, string path, string body, PairingConnection pairing, IPairingApproval approval)

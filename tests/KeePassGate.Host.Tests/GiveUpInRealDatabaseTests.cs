@@ -593,12 +593,14 @@ namespace KeePassGate.Host.Tests
         [TestCase("split")]
         [TestCase("outdated")]
         [TestCase("lost")]
+        [TestCase("frozen")]
         public void A_certificate_given_up_over_a_store_that_holds_the_gate_back_is_answered_its_word_with_nothing_written(
             string word)
         {
             // The store read in the write's own turn, `STORE.md` §627, and answered as a connection
-            // to the database is answered, `STORE.md` §656: `lost` for a file whose key went, and
-            // the store's own word otherwise.
+            // to the database is answered, `STORE.md` §656: `lost` for a file whose key went, the
+            // store's own word otherwise, and `frozen` for a store with no room for its next
+            // write, which a client's write into the store is answered.
             AnsweredWithNothingWritten(word);
         }
 
@@ -649,7 +651,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_certificate_given_up_that_the_store_has_no_room_for_is_answered_stopped_with_nothing_written()
+        public void A_certificate_given_up_that_the_store_has_no_room_for_is_answered_frozen_with_nothing_written()
         {
             // Taking a certificate away writes a statement for each origin its admissions hold,
             // and an admission a revocation refuses still holds an origin until a write deletes
@@ -694,7 +696,7 @@ namespace KeePassGate.Host.Tests
             var result = _writer.GiveUp(_database.Database, key, _authority);
 
             Assert.That(result.Ok, Is.False);
-            Assert.That(result.Word, Is.EqualTo(StoreWords.Stopped), result.Reason);
+            Assert.That(result.Word, Is.EqualTo(StoreWords.Frozen), result.Reason);
             Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
             Assert.That(Admissions().Snapshot(), Is.EqualTo(before));
         }

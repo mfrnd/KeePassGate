@@ -1801,6 +1801,16 @@ namespace KeePassGate.Bridge
             }
 
             /// <summary>
+            /// Whether the store, as a hold of KeePass's thread reads it at the moment of asking, is
+            /// frozen, `STORE.md` §656: asked once the route is reached, and thrown out of as
+            /// <see cref="Unavailable"/> is.
+            /// </summary>
+            public bool IsFrozen
+            {
+                get { return _store.Frozen(); }
+            }
+
+            /// <summary>
             /// Gives a reference back, and releases the material when the last holder does.
             /// </summary>
             /// <remarks>

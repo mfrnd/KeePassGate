@@ -303,7 +303,7 @@ KeePass's five merge methods in both directions, the copy merged into whole in e
 client nothing names, with the sealed copy's deletion records kept and cleared.
 
 **It starts a store again in real databases.** `StartAgainInRealDatabaseTests` holds a whole, a
-stopped, a no-room, a split and an outdated store made with KeePass's own types, presses Start store
+stopped, a frozen, a split and an outdated store made with KeePass's own types, presses Start store
 again on the KPG tab's buffer and writes it at the dialog's OK through the real writer, then saves
 and reopens the file: a new key stands, the earlier entries and group stay, and the new key lost
 leaves the earlier store stopped until the seal keeps it. `StoreStartAgainMergeTests` plays T4 to T7
