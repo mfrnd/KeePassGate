@@ -960,8 +960,9 @@ and the page reads the store as that same plan leaves it, so a read back finds w
 took and could refuse nothing the write did not, while a refusal after the write would leave
 the press held for OK. Keeping an authority from KeePass's main window applies the plan the
 store made of a reading in the same turn, as the dialog's OK does. **A Create or a Recreate is
-asked first whether its write would be taken and leave the store whole**, since a store left
-without room serves nothing, the authority just made among it, until the stop is lifted (§643).
+asked first whether its write would be taken and leave the store whole with room**, since a
+store left without room is frozen and takes no pairing, so the authority just made would have no
+client until the store had room again (§643).
 Its records are planned over the store as the page reads it and applied in memory, an authority
 with an `id` of a digest's length standing in for the authority not yet minted, and the store
 they leave is judged. Where the write would be refused or leave the store held back, the press
@@ -984,18 +985,39 @@ would have left room for a single write more at the most; a compaction held is w
 a press after it is judged over the compacted store. **The question is asked at the press and not
 at OK**: a write landing under the dialog, as a pairing, can still leave the store full at OK, and
 OK writes the Create or the Recreate all the same. **Delete and keeping an authority are not
-asked.** A store left without room is stopped; the seal's ledger takes the names of its summary
-entry, so the seal lifts a stop for want of room for them, and not a stop for want of an item
-(§625): a Delete or a keeping of an authority that takes the last of the room leaves a stopped
-store, served nothing, over which the page offers Seal store again, and Start store again where
-the seal does not lift it. *Held by* `PendingRecordsTests`: a Recreate whose own write would leave
-the store full is refused with nothing held, naming the compaction, and taken once a compaction is
-held before it; a Recreate that would leave no item is refused naming the start, and naming none
-beside several authorities; a Create after a Delete, whose write would leave the store full, is
-refused with the Delete left held, naming the compaction; and a start over a store a Recreate
-would leave full, and over a store with no room left, leaves the store whole with room; and by
-`AuthorityPanelTests`, which withholds each button with its line and offers the seal over the
-store a Delete left without room. The admissions are
+asked whether the store they leave has room.** Either can take the last of the room, which leaves
+the store frozen (§643), and the page then names what gives it room. **Over a frozen store the
+line of a full store takes the place of the line naming the button**: `The store is full, and
+takes no write that needs room.` and what gives it room, Compact store where a compaction gives the
+store room, else Start store again where the page offers it, else that nothing on the page makes
+room. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
+which every refusal naming the start asks as well. **Every press of the tab whose write needs room
+the store lacks is refused at the press** (this document's own): a write needs room where it adds
+an item or names a summary entry more in `after`, which over a store with no room for names is
+every write but a compaction. It is planned with the acts held as OK plans them, with nothing
+held: `the store is full.` and what makes room, each press named with its page: Compact store, on
+the Store page, where a compaction pressed before the acts would be written with every act held,
+which a compaction held already has done where it leaves room; otherwise Start store again, on the
+Certificate Authority page, where that page offers it; and otherwise that nothing on the
+Certificate Authority page makes room. A press whose write fits, as a version replacing a
+version, is held over a frozen store as over a store with room. Delete stays on, so that it is
+pressed once a compaction is held, and a Delete the store has no room for is refused before its
+question is asked, as a Create and a Recreate are. An OK on a node's dialog and a standing answer
+given on the renewal dialog that the store refuses for its room are told in the same words.
+*Held by* `PendingRecordsTests`: a Recreate whose own write would leave the store full is refused
+with nothing held, naming the compaction, and taken once a compaction is held before it; a
+Recreate that would leave no item is refused naming the start, and naming none beside several
+authorities; a Create after a Delete, whose write would leave the store full, is refused with the
+Delete left held, naming the compaction; a start over a store a Recreate would leave full, and
+over a store with no room left, leaves the store whole with room; a revocation over a frozen store
+is refused at the press naming the compaction and taken once a compaction is held before it, and
+naming the start over a store with no item left; and over that store Allow renewal, which adds no
+item, is held and written at OK; by `AuthorityPanelTests`, which withholds each button with its
+line, states the line of a full store over the store a Delete left without room and over a frozen
+store, and refuses a Delete there before its question; by `DatabaseProfilesTests`, which refuses a
+name added there; by `StoreWriteTests`, where a store with no item left takes a write that adds
+none; and over real databases by `GrantEditorInRealDialogsTests` and `DatabaseWriterTests`, which
+tell the store full and what makes room. The admissions are
 records of the store as well (§615), and their removal is part of the act: the write that retires
 an authority deletes every record of kind `client` whose `issuer` is that authority (§627 step 3),
 an admission that a pairing landed under the dialog among them, since the write is planned
@@ -3626,9 +3648,9 @@ new key was lost, and `SealFormTests`, the row of a store set aside.
 
 **What the page and its dialog are.** Over a stopped store the Certificate Authority page states
 why, and where the seal could be written and lift the stop offers **Seal store again** in Recreate's
-place; where it could not, for want of an item, because its write would leave no entry holding the
-store key, or because its write would leave no room for the write after it, it offers no seal and
-states why, and offers Start store again wherever the store takes a start (§632). The press asks the
+place; where it could not, for want of an item, or because its write would leave no entry holding
+the store key, it offers no seal and states why, and offers Start store again wherever the store
+takes a start (§632). The press asks the
 same of the store as it stands at the press, and opens no dialog over a seal OK could not write. The
 dialog is the plugin's own, sized as the authority chooser is: the reason the reading names first,
 and a row for each loss the listing shows: each stop a start wrote, each summary entry deleted that
@@ -5515,7 +5537,10 @@ guard as product code, with its setting, was not run (§644).
   or a Delete, since a code made then would pair against an authority the gate does not serve
   yet or is about to lose. A client revoked on the page, or a certificate taken away there,
   changes nothing about which authority a code pairs with. *Held by*
-  `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`.
+  `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`. **Over a full
+  store the invite button is off as well**, with its notice, and so while a compaction waits for
+  OK over a full store, since the gate answers a pairing `frozen` out of the store as it stands
+  until a write gives it room (§643). *Held by* `InvitationPanelTests`.
 - **Its Profiles page adds a name and takes a name off the list** (§616), each an act of the
   store that waits for OK (§627). Built: the row that adds a name, which refuses a name where
   no store key stands and states that the database has no certificate authority yet; the X on
@@ -5539,7 +5564,8 @@ guard as product code, with its setting, was not run (§644).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
   table and the button, every explanation in a tooltip. Over a whole store the headline names
-  the state, whole, and from half of either ceiling half full with what a full store costs; the
+  the state, whole, from half of either ceiling half full with what a full store costs, and
+  full, with what that costs in its tooltip, over a frozen store; the
   table counts the changes left, about how many more changes fit, the smaller of the writes its
   `after` has room for and the items its summary entry has names for, the summary entries the
   next summary entry names as replaced, its items of the most a summary entry has names for, the
@@ -6901,30 +6927,34 @@ under the dialog is named by the ledger written there. **Every write after a led
 `after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
 names. The seal writes a ledger as well (§625), so a stopped store whose `after` has outgrown its
 room is lifted by the seal; a stopped store with no item left is not, until the drop of the
-certificates that expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
-and `StoreWriteShapeTests`, C1 to C16 of `tests/Shared/StoreWriteCompactionVectors.json`, C9
-and C9b, which start the store again, among the sequences of a store started again, and every
-sequence that holds Seal again printed with the seal's ledger: R1 to R21 and R3s of
-`tests/Shared/StoreWriteSealVectors.json`, those of what the seal restates, and T13 to T15 of a
-store started again.
+certificates that expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`,
+`StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
+`tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
+sequences of a store started again, and every sequence that holds Seal again printed with the seal's
+ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, those of what the seal
+restates, and T13 to T15 of a store started again.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
-store, where its write would be taken and leave the store whole, the compaction composed, planned
-and applied in memory, `CompactActs.Withheld`: the press is off where there is nothing to compact,
-with a line stating that, and where its write would leave no entry holding the store key, with a
-line stating why, and the page shows a line under its table only where the press is off. What the
+store, frozen or not, where its write would be taken and leave the store whole with room, the
+compaction composed, planned and applied in memory, `CompactActs.Withheld`: the press is off where
+there is nothing to compact, with a line stating that, where its write would leave no entry
+holding the store key, with a line stating why, and where it would leave the store full, as a store
+with no item left, with a line stating that a compaction leaves the items as they are, and the page
+shows a line under its table only where the press is off. What the
 press does is in its tooltip. **This is asked of the store the compaction is composed over at OK**, the
 database's own store, since OK writes the compaction before every act the dialog holds: the store
 as the acts held leave it holds a summary entry of their write naming the live summary entry as
 replaced, which the write at OK never makes, and a press judged there was offered over a store
 with nothing to compact and refused. Where a compaction, a seal or a start waits, a press writes
 nothing at OK, a second compaction taking the place of the first and the seal's write and the
-start's leaving a compaction out, and the line states there is nothing to compact. A store with no
-room is stopped, so the press does not reach it, and the page names Seal store again under a
-stopped store the Certificate Authority page offers the seal for. The press asks the same at the
-press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write: the room
-before and after, how many summary entries replaced it moves the names of, counted over the store
-the compaction is composed over, and that nothing a client reaches
+start's leaving a compaction out, and the line states there is nothing to compact. **A store with
+no room is frozen, and the press reaches it**: the page is headed `The store is full, and takes no
+write that needs room.`, with what that costs in the headline's tooltip, over its table, and the
+Certificate Authority page states the line of a full store (§614). The page names Seal store again
+under a stopped store the Certificate Authority page offers the seal for. The press asks the same
+at the press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write:
+the room before and after, how many summary entries replaced it moves the names of, counted over the
+store the compaction is composed over, and that nothing a client reaches
 changes, that a copy which has not taken the file in reads as before and that a copy which lost a
 summary entry stays stopped, both visible. **Compact** there holds the act in the dialog's buffer,
 before every act held but a seal or a start, so that OK writes it first and every act pressed

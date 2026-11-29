@@ -141,12 +141,57 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is half full. Nothing is served once it is full."));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is half full. A full store takes no write that needs room."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.Empty, "nothing to explain");
                 Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(changes)));
                 Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | " + N(4000)));
                 Assert.That(Line(panel).Visible, Is.False);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+            }
+        }
+
+        [Test]
+        public void A_full_store_is_headed_full_with_what_that_costs_and_offers_Compact_store()
+        {
+            // `STORE.md` §643: a frozen store is whole, so the page shows its table, and the
+            // compaction's ledger takes the names its summary entry has no room for.
+            StoreRecords.NearlyFull(_database.Records, 0);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is full, and takes no write that needs room."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
+                    + "Every other request is served. A press of this tab is refused where its write needs room: an item more, or a replaced entry more.")));
+                Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | 0"));
+                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True, "the way out");
+            }
+        }
+
+        [Test]
+        public void A_store_full_for_want_of_an_item_is_headed_full_and_withholds_Compact_store_with_why()
+        {
+            // A compaction keeps every item, so it gives no room to a store with no item left.
+            StoreRecords.NearlyFullOfItems(_database.Records, 1);
+            StoreSeeds.Revoke(_database.Store, new string('c', 64));
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is full, and takes no write that needs room."));
+                Assert.That(Line(panel).Text, Is.EqualTo("Compacting leaves the items as they are, so the store would still be full."));
+                Assert.That(Line(panel).Visible, Is.True);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
             }
         }
 
@@ -203,7 +248,7 @@ namespace KeePassGate.Tests
                 Front(panel);
                 Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is stopped."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
-                    "The store is not whole, or has no room for its next write. Nothing is served for this database.")));
+                    "The store is not whole. Nothing is served for this database.")));
                 Assert.That(Line(panel).Text, Is.EqualTo("Seal store again, on the Certificate Authority page, lifts the stop."));
                 Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True, "the press named is offered");
                 Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False, "no table");
@@ -433,7 +478,8 @@ namespace KeePassGate.Tests
             foreach (var headline in new[]
             {
                 "The store is whole.",
-                "The store is half full. Nothing is served once it is full.",
+                "The store is half full. A full store takes no write that needs room.",
+                "The store is full, and takes no write that needs room.",
                 "The store is outdated.",
                 "Nothing is written into the store of this database in this session.",
                 "The store of this database could not be read.",
@@ -446,6 +492,7 @@ namespace KeePassGate.Tests
             {
                 "Nothing to compact.",
                 "Compacting would leave no entry holding the store key.",
+                "Compacting leaves the items as they are, so the store would still be full.",
                 "Seal store again, on the Certificate Authority page, lifts the stop.",
             })
             {

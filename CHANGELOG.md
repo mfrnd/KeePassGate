@@ -45,12 +45,12 @@ none, since it releases both.
   audit holds a `sealed` line for it. `STORE.md` §625 and §611.
 - **Start store again makes a new store under a new key.** On the Certificate Authority page, in the
   place of **Create authority**, wherever the database holds a store key and an authority stands,
-  whole or damaged, or the store holds the gate back, stopped, with or without room, under more than
-  one key or written by a later plugin. It asks first, **No** the default, naming everything that
-  has to be entered again; **Yes** holds the start for the settings dialog's **OK**, and the pages
-  read the new store from the press on, **Recreate authority** making another authority for it and
-  **Delete authority** refused until **OK** or **Cancel**. The write sets every earlier store key
-  aside and stops each earlier store, so that a new key lost serves nothing until **Seal store
+  whole or damaged, the store full or not, or the store holds the gate back, stopped, under more
+  than one key or written by a later plugin. It asks first, **No** the default, naming everything
+  that has to be entered again; **Yes** holds the start for the settings dialog's **OK**, and the
+  pages read the new store from the press on, **Recreate authority** making another authority for it
+  and **Delete authority** refused until **OK** or **Cancel**. The write sets every earlier store
+  key aside and stops each earlier store, so that a new key lost serves nothing until **Seal store
   again** keeps the earlier store, which its window lists as set aside by a start. It deletes
   nothing: the earlier entries stay, passed over, beside the new store's group. Every client of the
   earlier store pairs again. The audit holds a `started` line for it. `STORE.md` §632.
@@ -440,8 +440,7 @@ none, since it releases both.
   operator keeps one; `outdated` is a store a later release raised, or that holds a record of a kind
   this release does not know, until the plugin is updated; `stopped` is a store that is not whole,
   as a record of the plugin's deleted or edited by hand leaves it, until the operator seals it
-  again, and a store that has no room left for its next write, which the plugin's log warns of once
-  the store has grown past half its room, `STORE.md` §643. Each is answered before a route is
+  again. Each is answered before a route is
   chosen, in the body and in `KPG-Unavailable`, as `locked` and `undecided` are, and ahead of
   `undecided`. A pairing, a renewal and a certificate given up are answered the word as well where
   the store came to hold the gate back by the time of their write, as while the operator read the
@@ -450,9 +449,29 @@ none, since it releases both.
   same way, and a request already under way when it arrived is answered `503 undecided` as well,
   each only while the request's own authority is among the authorities standing: a request whose
   authority is gone is answered `409 no invitation` or `401 unpaired`. None is waited out, since
-  each ends by an act of the operator's. The routing document declares `frozen` beside them,
-  which a later gate sends and this gate never does, and the client raises `StoreFrozen` for it.
-  A 0.2 client takes each for the gate being unavailable, `API.md` §411. `STORE.md` §656.
+  each ends by an act of the operator's. A 0.2 client takes each for the gate being unavailable,
+  `API.md` §411. `STORE.md` §656.
+- **A store with no room left for its next write is frozen: served, and answered `503 frozen` to
+  a pairing, a renewal and a certificate given up, and PyKeePassGate raises `StoreFrozen` for
+  it.** Every read and every change to the database's own entries is served as before; a pairing
+  is answered at its hello and at its request, before the operator is asked and before the
+  invitation is spent, a renewal before its dialog, and each of the three where its write finds
+  the store full, with nothing issued or written. A certificate given up stays admitted, and a
+  client whose certificate expires is not renewed, until the operator gives the store room:
+  **Compact store** on the Store page where what the store lacks is room for the names of its
+  summary entry, and **Start store again** where it lacks room for an item, which a compaction
+  does not give back. The plugin's log warns of a store past half its room, once that the store is
+  full and takes no write that needs room until it has room again, and once that it has room
+  again. On the KPG tab the Certificate Authority page and the Store page state that the store is
+  full and what gives it room, and every press whose write needs room, an item more or a summary
+  entry more named as replaced, is refused at the press, Delete authority before it asks, naming
+  what makes room and the page it is on, until a compaction is held before it, which OK writes
+  first; a press whose write fits, as **Allow renewal** over a store that lacks room for items
+  alone, is taken. **Invite** is off over a full store, and while a compaction over a full store
+  waits for OK, with a line stating why. A rule changed on a node's KPG tab and a standing answer
+  given on the renewal dialog that the store has no room for are told in the same words. Seal store
+  again is no press over a full store, which is not stopped. A store with no room was answered
+  `503 stopped` to every request before the compaction existed. `STORE.md` §643 and §656.
 - **Fixed: a press on a heading of the clients list no longer puts its rows in another order.**
   The list sorted itself at such a press, as a grid's text columns do unless told otherwise, while
   each row was still acted on by its place before the press. The X beside a client then took
@@ -469,20 +488,21 @@ none, since it releases both.
   sets `quiet` itself.
 - **Create authority and Recreate authority are off where the change would leave the store full**,
   and where the store would refuse it or be left held back for another reason. An authority made
-  by the change that takes the last of the store's room would never be served, since nothing is
-  served for a database whose store has no room left until the stop is lifted. The Certificate
+  by the change that takes the last of the store's room would have no client until the store had
+  room again, since a full store takes no pairing. The Certificate
   Authority page states why under the buttons, and a press made all the same, as where the store
   changed since the page was drawn, is refused with nothing held for OK. Where the store would be
   left full, the line and the refusal name what makes room: **Compact store**, on the Store page,
   where a compaction leaves room for the change, and otherwise **Start store again** where the page
   offers it, beside **Recreate authority** over a single authority, since a start leaves room;
   beside **Create authority** and beside the chooser the page offers no start, and where no
-  compaction leaves room either, the line states that nothing on the page makes room. The question
+  compaction leaves room either, the line states that nothing on the page makes room. A refusal
+  names each press with its page. The question
   is asked at the press and not at OK, so a pairing that lands while the dialog is open can still
   leave the store full once OK writes the change. Delete authority and keeping an authority are not
-  held back: either can take the last of the room, which stops the store, and the page then offers
-  **Seal store again**, whose ledger lifts a store with no room for the names of its summary entry,
-  and **Start store again** where the seal cannot lift it. `STORE.md` §614.
+  held back: either can take the last of the room, which leaves the store full, and the page then
+  names what gives it room. Over a store that is full already, the line of a full store takes the
+  place of the line naming the button. `STORE.md` §614 and §643.
 - **Compact store gives the store its room back under the key it has.** On a fourth page of the KPG
   tab, **Store**, which states how many more changes the store has room for, the summary entries it
   names as replaced, the items of its summary entry, its entries and the database's deletion
@@ -494,10 +514,11 @@ none, since it releases both.
   named as replaced, and a summary entry that names nothing, so every later write names only what
   came after; a later compaction folds the earlier ledger into its own. It is composed again at
   **OK**, so a summary entry a pairing wrote while the dialog stood is named too. The press is off
-  where the store is not whole, has nothing to compact, or would be left with no entry holding its
-  key, each asked of the store as it stands, which is what **OK** compacts. **Seal store again
-  writes a ledger as well**, so a store stopped for want of room for the names of its summary entry
-  is sealed and served again, and a ledger deleted for good stops the store until it is sealed, its
+  where the store is not whole, has nothing to compact, would be left with no entry holding its
+  key, or would be left full, as a store with no item left is, each asked of the store as it
+  stands, which is what **OK** compacts. **Seal store again writes a ledger as well**, so a
+  stopped store whose summary entry has outgrown its room is sealed and served again, and a ledger
+  deleted for good stops the store until it is sealed, its
   row on the seal's window counting every deletion record nothing else answers, which the seal takes
   as the plugin's own. The audit holds a `compacted` line for a compaction. `STORE.md` §611, §625,
   §636 and §643.

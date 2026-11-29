@@ -169,6 +169,14 @@ namespace KeePassGate.Ui
         /// page reads the store as it is where the acts held no longer apply, and an act planned
         /// against that alone was held although OK would refuse every act with it.
         ///
+        /// **A press the store has no room for is refused at the press**, `STORE.md` §643, with
+        /// what makes room, `AuthorityService.NoRoomFor`: Compact store where a compaction held
+        /// before the press would leave room for every act held, which a compaction already held
+        /// before it has done where it leaves room, and otherwise what the Certificate Authority
+        /// page offers. Over a frozen store every press whose write needs room, an item more or a
+        /// longer `after`, is refused so until a compaction is held, and a press whose write fits,
+        /// as a version replacing a version, is held as over a store with room.
+        ///
         /// **A press retiring an authority made on this dialog is folded in** before the plan, as
         /// the class remarks have it, and the acts folded are let go once it is held. **So is a
         /// press about a name**: it takes every act held about that name out of the buffer, and is
@@ -251,10 +259,13 @@ namespace KeePassGate.Ui
 
                         // A press that folds to nothing changes nothing of the acts left, and is
                         // taken whatever OK makes of them: an act left out then is named there.
-                        var write = StoreWrite.Plan(live, written.Where(act => act != null).ToList(), GateVersion.Current);
+                        var planned = written.Where(act => act != null).ToList();
+                        var write = StoreWrite.Plan(live, planned, GateVersion.Current);
                         if (write.Refused != null && standing.Count > 0)
                         {
-                            return StoreWritten.Refused(write.Refused, write.LeftOut);
+                            return StoreWritten.Refused(
+                                write.NoRoom ? AuthorityService.NoRoomFor(live, planned) : write.Refused,
+                                write.LeftOut);
                         }
 
                         if (standing.Any(act => !write.Taken.Contains(written[next.IndexOf(act)])))

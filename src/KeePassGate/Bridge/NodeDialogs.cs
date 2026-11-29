@@ -182,9 +182,11 @@ namespace KeePassGate.Bridge
                 var named = node.Substring(0, NamedBy);
                 if (!written.Taken)
                 {
+                    // A store with no room for the write is named as full, with what makes room,
+                    // as the database's own KPG tab names it, `STORE.md` §643.
                     _log.Warn("the rules changed on the " + GateName.OnATab + " tab of " + named
                               + " were not written: " + written.Reason);
-                    return GrantTab.NotKept + written.Reason;
+                    return GrantTab.NotKept + (written.Full ?? written.Reason);
                 }
 
                 // Every change handed over and not written is named in the log, and every press of

@@ -39,34 +39,48 @@ namespace KeePassGate.Authority
     {
         /// <summary>
         /// Why a Create or a Recreate is refused where its write would leave the store without
-        /// room for the write after it, `STORE.md` §643.
+        /// room for the write after it, `STORE.md` §643: a frozen store takes no pairing, so an
+        /// authority made by the write that fills the store would have no client until the store
+        /// had room again.
         /// </summary>
-        public const string Full = "the store would be left full, and nothing is served then";
+        public const string Full = "the store would be left full, and no client pairs then";
 
         /// <summary>
-        /// What can be done about a store a Create or a Recreate would leave full, where a
-        /// compaction of the store leaves room for the press, `STORE.md` §643: the Store page
-        /// offers Compact store there, and its ledger takes what the summary entry names.
+        /// Why a press is refused where the store has no room for its write, `STORE.md` §643,
+        /// before what makes room: a write that needs room, an item more or a longer `after`.
+        /// </summary>
+        public const string IsFull = "the store is full";
+
+        /// <summary>
+        /// What makes room for a write a full store, or a store a Create or a Recreate would leave
+        /// full, has no room for, where a compaction of the store leaves room for it, `STORE.md`
+        /// §643: the Store page offers Compact store there, and its ledger takes what the summary
+        /// entry names.
         /// </summary>
         public const string CompactMakesRoom = "Compact store, on the Store page, makes room.";
 
         /// <summary>
-        /// What can be done about a store a Create or a Recreate would leave full, where no
-        /// compaction leaves room for the press and the page offers Start store again: a start
-        /// writes a store of its own under a new key, `STORE.md` §632, whose summary entry names
-        /// no earlier summary entry and restates nothing of the earlier store, so it leaves room,
-        /// §643. It is also the way out of a store held back that only a start lifts.
+        /// What makes room on the Certificate Authority page, where no compaction leaves room and
+        /// the page offers Start store again: a start writes a store of its own under a new key,
+        /// `STORE.md` §632, whose summary entry names no earlier summary entry and restates
+        /// nothing of the earlier store, so it leaves room, §643. It is also the way out of a
+        /// store held back that only a start lifts.
         /// </summary>
         public const string StartMakesRoom = "Start store again is the way out.";
 
+        /// <summary><see cref="StartMakesRoom"/> in a refusal, which names the page of the press.</summary>
+        public const string StartThereMakesRoom = "Start store again, on the Certificate Authority page, is the way out.";
+
         /// <summary>
-        /// What can be done about a store a Create or a Recreate would leave full, where no
-        /// compaction leaves room for the press and the page offers no start: nothing the tab
-        /// offers there makes room. The tab as a whole is not answered for beyond that, since a
-        /// write that takes the last of the room leaves a stopped store, and the page offers a
-        /// seal or a start over that.
+        /// What the Certificate Authority page states where no compaction leaves room and the
+        /// page offers no start: nothing the page offers there makes room. The tab as a whole is
+        /// not answered for beyond that, since a write that takes the last of the room leaves a
+        /// frozen store, and the page names what gives it room over that.
         /// </summary>
         public const string NothingMakesRoom = "Nothing on this page makes room.";
+
+        /// <summary><see cref="NothingMakesRoom"/> in a refusal, which names the page it is about.</summary>
+        public const string NothingThereMakesRoom = "Nothing on the Certificate Authority page makes room.";
 
         private readonly IGateStore _store;
         private readonly AuthorityIssuer _issuer;
@@ -619,7 +633,7 @@ namespace KeePassGate.Authority
                     _log.Warn("the authority was not " + verb + ": " + issueRefusal);
                     return AuthorityChange.Refused(
                         "The authority could not be " + verb + ": " + issueRefusal + "."
-                        + (issueRefusal == Full ? " " + RoomRemedy(CompactionMakesRoom(reading), StartOffered(verb, reading)) : string.Empty));
+                        + (issueRefusal == Full ? " " + RefusedRemedy(CompactionMakesRoom(reading), StartOffered(reading)) : string.Empty));
                 }
 
                 var authority = _issuer.CreateAuthority();
@@ -762,32 +776,92 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// Whether the Certificate Authority page offers Start store again beside the press of this
-        /// verb over this reading, as `AuthorityDescription.Under` decides it, `STORE.md` §632:
-        /// beside a Recreate where a single authority stands or is damaged and a key is found and
-        /// judged, and never beside a Create, which holds the place a start takes, nor beside
-        /// the chooser, which takes it where several authorities stand.
+        /// Whether the Certificate Authority page offers Start store again over this reading of a
+        /// whole store, frozen or not, `STORE.md` §632: beside a Recreate where a single authority
+        /// stands or is damaged and a key is found and judged, and never beside a Create, which
+        /// holds the place a start takes, nor beside the chooser, which takes it where several
+        /// authorities stand. The single answer to the question, which the page,
+        /// `AuthorityDescription.Under`, and every refusal naming the start ask.
         /// </summary>
         /// <remarks>
         /// A start already waiting for the dialog's OK is not asked about: the page offers no
         /// second start then, and the store it reads is the store the start leaves, a summary
         /// entry of height 1, which no single Create or Recreate leaves full.
         /// </remarks>
-        private static bool StartOffered(string verb, StoreReading reading)
+        internal static bool StartOffered(StoreReading reading)
         {
-            return verb == "recreated" && reading.Judged && reading.Found.Count > 0 && Standing(reading).Count <= 1;
+            return reading != null && reading.Judged && reading.Found.Count > 0 && Standing(reading).Count == 1;
         }
 
         /// <summary>
-        /// What makes room for a Create or a Recreate that would leave the store full, as the page
-        /// and the refusal of the press name it: Compact store where a compaction leaves room for
-        /// the press, and otherwise Start store again where the page offers it beside the press,
-        /// and otherwise that nothing on the page does, which names no press the tab does not
-        /// offer.
+        /// Why these acts are refused where the store has no room for their write, `STORE.md` §643,
+        /// with what makes room as <see cref="RefusedRemedy"/> names it: the refusal of the KPG
+        /// tab's buffer, `Ui.PendingRecords`, of a Delete before it asks, and what the operator is
+        /// told of a write of the operator's elsewhere that the store refuses for its room.
+        /// </summary>
+        internal static string NoRoomFor(StoreReading reading, IReadOnlyList<StoreAct> acts)
+        {
+            return IsFull + ". " + RefusedRemedy(CompactionMakesRoom(reading, acts), StartOffered(reading));
+        }
+
+        /// <summary>
+        /// What makes room for a Create or a Recreate that would leave the store full, or for a
+        /// write a full store has no room for, as a line of the Certificate Authority page names
+        /// it: Compact store where a compaction leaves room for the write, and otherwise Start
+        /// store again where the page offers it, and otherwise that nothing on the page does,
+        /// which names no press the tab does not offer.
         /// </summary>
         internal static string RoomRemedy(bool compactionMakesRoom, bool startOffered)
         {
             return compactionMakesRoom ? CompactMakesRoom : startOffered ? StartMakesRoom : NothingMakesRoom;
+        }
+
+        /// <summary>
+        /// The same, as a refusal names it, wherever it is shown: each press with the page it is
+        /// on.
+        /// </summary>
+        internal static string RefusedRemedy(bool compactionMakesRoom, bool startOffered)
+        {
+            return compactionMakesRoom ? CompactMakesRoom : startOffered ? StartThereMakesRoom : NothingThereMakesRoom;
+        }
+
+        /// <summary>
+        /// Why a Delete pressed over the store as it stands would be refused for want of room,
+        /// `STORE.md` §643, or null: asked before the page asks its question, as a Create and a
+        /// Recreate are asked before anything is minted, so that a Delete the store could only
+        /// refuse asks nothing.
+        /// </summary>
+        /// <remarks>
+        /// **Planned as the press is planned**, over the store as the page reads it, which on the
+        /// KPG tab is the store as OK would leave it, the retirements of every authority standing
+        /// as a write after the presses held. Anything else that would refuse the Delete is the
+        /// Delete's own to answer after the question, as it was.
+        /// </remarks>
+        internal AuthorityChange DeleteRefused()
+        {
+            using (var reading = _store.Read())
+            {
+                var standing = HeldBack(reading) == null && reading.InForce != null
+                    ? Standing(reading)
+                    : Array.Empty<string>();
+                if (standing.Count == 0)
+                {
+                    return null;
+                }
+
+                var act = Retirements(reading, "Delete", standing, null);
+                try
+                {
+                    var write = StoreWrite.Plan(reading, new[] { act }, GateVersion.Current);
+                    return write.NoRoom
+                        ? AuthorityChange.Refused("The authority could not be deleted: " + NoRoomFor(reading, new[] { act }))
+                        : null;
+                }
+                finally
+                {
+                    act.Forget();
+                }
+            }
         }
 
         /// <summary>
@@ -825,6 +899,37 @@ namespace KeePassGate.Authority
             finally
             {
                 act.Forget();
+            }
+        }
+
+        /// <summary>
+        /// Whether a compaction pressed before these acts, composed over this reading, would be
+        /// written with every act among them, `STORE.md` §643: false where a compaction is among
+        /// them already, which left them no room, and where the store has nothing to compact or a
+        /// compaction gives it no room, `CompactActs.Compact`.
+        /// </summary>
+        internal static bool CompactionMakesRoom(StoreReading reading, IReadOnlyList<StoreAct> acts)
+        {
+            if (acts.Any(act => act.Compacts))
+            {
+                return false;
+            }
+
+            string refused;
+            var compaction = CompactActs.Compact(reading, out refused);
+            if (compaction == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                var write = StoreWrite.Plan(reading, new[] { compaction }.Concat(acts).ToList(), GateVersion.Current);
+                return write.Refused == null && write.Taken.Count == acts.Count + 1;
+            }
+            finally
+            {
+                compaction.Forget();
             }
         }
 

@@ -909,10 +909,11 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_standing_answer_a_frozen_store_has_no_room_for_is_refused_naming_the_store_frozen()
+        public void A_standing_answer_a_frozen_store_has_no_room_for_is_refused_naming_the_store_full_and_what_makes_room()
         {
-            // `STORE.md` §656: the answer holds for the session and the operator is told why,
-            // with nothing written or saved.
+            // `STORE.md` §643 and §656: the answer holds for the session and the operator is told
+            // in a sentence that the store is full and what makes room, with nothing written or
+            // saved. A compaction gives no room for an item, and the start is the way out.
             Keyed();
             new StoredAdmissions(_database.Database).FillTo(KeePassGate.Store.StoreFormat.MaxItems);
             _database.Database.Modified = false;
@@ -922,7 +923,12 @@ namespace KeePassGate.Host.Tests
             var outcome = writer.AnswerRenewal(_database.Database, new string('a', 64), RenewalRefusal.Forever(), Array.Empty<string>());
 
             Assert.That(outcome.IsFailed, Is.True, outcome.Reason);
-            Assert.That(outcome.Reason, Does.StartWith("the store is frozen: "));
+            Assert.That(outcome.Reason, Is.EqualTo(
+                "the store is full. Start store again, on the Certificate Authority page, is the way out."));
+            Assert.That(KeePassGate.Pairing.RenewalAnswerNotice.NotWritten(outcome.Reason), Is.EqualTo(
+                "The answer to the renewal was not written: the store is full. "
+                + "Start store again, on the Certificate Authority page, is the way out."
+                + Environment.NewLine + "Renewal stays refused until KeePass exits."));
             Assert.That(saves, Is.Zero);
             Assert.That(new StoredAdmissions(_database.Database).Answer(new string('a', 64)), Is.Null, "nothing written");
         }

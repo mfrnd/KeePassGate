@@ -124,6 +124,13 @@ namespace KeePassGate.Ui
         private string _offered;
 
         /// <summary>
+        /// Why the store keeps the invite button off, as the band over it states it, or null: a
+        /// full store, which the gate answers a pairing `frozen` over, and a compaction waiting
+        /// over a full store, `STORE.md` §643. Kept for the reason <see cref="_offered"/> is.
+        /// </summary>
+        private string _storeNotice;
+
+        /// <summary>
         /// The renewals refused in this session, as this dialog's OK would leave them, or null for
         /// a tab that shows none.
         /// </summary>
@@ -551,7 +558,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Deletes it, asking first. Nothing happens if the answer is no, or where no authority
-        /// stands to be deleted, where the page offers no Delete.
+        /// stands to be deleted, where the page offers no Delete. A Delete the store has no room
+        /// for is refused before anything is asked, `STORE.md` §643, as Create and Recreate are.
         /// </summary>
         public void DeleteAuthority()
         {
@@ -563,6 +571,12 @@ namespace KeePassGate.Ui
                     {
                         return null;
                     }
+                }
+
+                var full = _service.DeleteRefused();
+                if (full != null)
+                {
+                    return full;
                 }
 
                 var question = "Deleting the authority stops this database being served at all." +
@@ -976,14 +990,31 @@ namespace KeePassGate.Ui
                 return;
             }
 
+            // **Nor over a store the gate answers a pairing `frozen` over**, `STORE.md` §643: full,
+            // or full until OK writes the compaction waiting. The button refuses both, and a store
+            // can fill under the dialog after the clients page was last drawn.
             try
             {
+                if (CompactionWaitsOverFullStore)
+                {
+                    Said(InvitationText.CompactionWaiting);
+                    return;
+                }
+
                 string databaseId;
-                using (var reading = _service.Read())
+                StoreReading stored;
+                using (var reading = _service.Read(out stored))
+                using (stored)
                 {
                     if (!reading.IsPresent)
                     {
                         Said(InvitationText.NoAuthority);
+                        return;
+                    }
+
+                    if (stored != null && stored.State == StoreState.Frozen)
+                    {
+                        Said(InvitationText.StoreFull);
                         return;
                     }
 
@@ -1175,9 +1206,10 @@ namespace KeePassGate.Ui
                     ? AuthorityService.IssueRefusal(stored)
                     : null;
                 unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
-                // Asked only where the store would be left full: whether Compact store, which the
-                // Store page offers then, leaves room for the press.
-                var compactionMakesRoom = issueRefusal == AuthorityService.Full && AuthorityService.CompactionMakesRoom(stored);
+                // Asked only where the store would be left full or is full: whether Compact store,
+                // which the Store page offers then, leaves room for the press.
+                var compactionMakesRoom = (issueRefusal == AuthorityService.Full || (stored != null && stored.State == StoreState.Frozen))
+                                          && AuthorityService.CompactionMakesRoom(stored);
                 var description = described.Under(stored, unwritable, issueRefusal, unsealable, compactionMakesRoom);
                 _status.Text = description.Headline;
 
@@ -1208,8 +1240,16 @@ namespace KeePassGate.Ui
                 // is spent against the authority this dialog is about to replace: the client pairs,
                 // is issued a certificate, and OK invalidates it. The notice beside the button says
                 // what to do; the button being dead is what stops somebody doing it anyway.
+                //
+                // And a store that takes a pairing. The gate answers a pairing `frozen` over a full
+                // store, `STORE.md` §643, and the page reads the store the acts held leave, so a
+                // compaction waiting over a full store reads as room the gate does not have yet.
+                _storeNotice = !description.CanInvite ? null
+                    : stored != null && stored.State == StoreState.Frozen ? GateTab.FullStoreNotice
+                    : CompactionWaitsOverFullStore ? GateTab.PendingCompactionNotice
+                    : null;
                 _invite.Enabled = _invitations != null && description.CanInvite
-                    && !AuthorityIsWaiting && !ProfilesAreWaiting;
+                    && !AuthorityIsWaiting && !ProfilesAreWaiting && _storeNotice == null;
 
                 // A code that is no longer outstanding is a code that has been spent, has run out,
                 // or belonged to an authority that has since been deleted or replaced. In every one
@@ -1239,6 +1279,7 @@ namespace KeePassGate.Ui
                 _seal.Enabled = false;
                 _start.Enabled = false;
                 _invite.Enabled = false;
+                _storeNotice = null;
                 _copy.Enabled = !string.IsNullOrEmpty(_token.Text);
                 _ticking.Stop();
             }
@@ -1298,9 +1339,10 @@ namespace KeePassGate.Ui
         /// </summary>
         /// <remarks>
         /// **One band, whichever reason applies**, because they answer one question and the page
-        /// is 449 by 314. Two of them share it: an authority waiting for this dialog's OK, and a
-        /// profile list waiting for the same. Both are said, because a dead button with no
-        /// sentence anywhere on the tab about it leaves the operator nothing to act on.
+        /// is 449 by 314. Three kinds share it: an authority waiting for this dialog's OK, a store
+        /// the gate answers a pairing `frozen` over, full or waiting for a compaction at OK, and a
+        /// profile list waiting for OK. Each is shown, because a dead button with no sentence
+        /// anywhere on the tab about it leaves the operator nothing to act on.
         ///
         /// The authority comes first, because it is the one that stops a code resolving at all.
         ///
@@ -1324,6 +1366,12 @@ namespace KeePassGate.Ui
                 }
 
                 return _offered == null ? GateTab.PendingDeleteNotice : GateTab.PendingAuthorityNotice;
+            }
+
+            // Before a profile edit, since a full store stays full at OK.
+            if (_storeNotice != null)
+            {
+                return _storeNotice;
             }
 
             if (!ProfilesAreWaiting)
@@ -1392,6 +1440,19 @@ namespace KeePassGate.Ui
             {
                 var pending = _database as IPendingChanges;
                 return pending != null && pending.ProfilesWaiting;
+            }
+        }
+
+        /// <summary>
+        /// Whether a compaction waits for this dialog's OK over a database whose own store is
+        /// full, `IPendingChanges.CompactionWaitsOverFullStore`.
+        /// </summary>
+        private bool CompactionWaitsOverFullStore
+        {
+            get
+            {
+                var pending = _database as IPendingChanges;
+                return pending != null && pending.CompactionWaitsOverFullStore;
             }
         }
 

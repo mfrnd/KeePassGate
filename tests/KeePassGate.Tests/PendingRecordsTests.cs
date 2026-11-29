@@ -265,11 +265,98 @@ namespace KeePassGate.Tests
 
             Assert.That(recreated.Succeeded, Is.False);
             Assert.That(recreated.Message, Is.EqualTo(
-                "The authority could not be recreated: the store would be left full, and nothing is served then. "
+                "The authority could not be recreated: the store would be left full, and no client pairs then. "
                 + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Recreate");
             Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
             Assert.That(pending.Apply(), Is.False);
             Assert.That(live.Records.Writes, Is.EqualTo(writes), "and OK writes nothing");
+        }
+
+        [Test]
+        public void A_revocation_over_a_frozen_store_is_refused_at_the_press_and_taken_once_a_compaction_is_held_before_it()
+        {
+            // `STORE.md` §643: the press is planned with the acts held and refused where no
+            // compaction held before it makes room, naming the press that does; the compaction
+            // held, the revocation is written after it in the same write at OK.
+            var live = new FakeGateDatabase();
+            StoreRecords.NearlyFull(live.Records, 0);
+            using (var reading = live.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+            }
+
+            var client = new string('c', 64);
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+
+            var refused = Press(pending, reading => AdmissionActs.Revoke(reading, client));
+
+            Assert.That(refused.Taken, Is.False);
+            Assert.That(refused.Reason, Is.EqualTo("the store is full. Compact store, on the Store page, makes room."));
+            Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
+
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+            var taken = Press(pending, reading => AdmissionActs.Revoke(reading, client));
+
+            Assert.That(taken.Taken, Is.True, taken.Reason);
+            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
+            Assert.That(pending.Apply(), Is.True);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Does.Contain(client));
+            }
+        }
+
+        [Test]
+        public void A_revocation_over_a_store_full_for_want_of_an_item_is_refused_naming_the_start()
+        {
+            // A compaction keeps every item, so it gives no room to the revocation's item: the
+            // refusal names what the Certificate Authority page offers instead.
+            var live = new FakeGateDatabase();
+            StoreRecords.NearlyFullOfItems(live.Records, 0);
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+
+            var refused = Press(pending, reading => AdmissionActs.Revoke(reading, new string('c', 64)));
+
+            Assert.That(refused.Taken, Is.False);
+            Assert.That(refused.Reason, Is.EqualTo("the store is full. Start store again, on the Certificate Authority page, is the way out."));
+            Assert.That(Held(pending), Is.Empty);
+        }
+
+        [Test]
+        public void A_press_whose_write_needs_no_room_is_held_over_a_store_full_for_want_of_an_item_and_written_at_OK()
+        {
+            // `STORE.md` §643: a full store refuses a write that needs room and takes a write that
+            // fits. Allow renewal replaces the refusal's version with a version of its own, which
+            // adds no item, so it is held and written; a revocation adds an item, and is refused.
+            var live = new FakeGateDatabase();
+            StoreRecords.NearlyFullOfItems(live.Records, 1);
+            var client = new string('c', 64);
+            StoreSeeds.Refuse(live.Store, client, RenewalRefusal.Forever());
+            using (var reading = live.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(reading.Room.ItemsLeft, Is.Zero);
+            }
+
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+
+            var lifted = Press(pending, reading =>
+            {
+                var standing = StoredRenewals.Of(reading.InForce, client);
+                return RenewalActs.Lift(reading, client, standing.Standing, standing.Lost);
+            });
+            var revoked = Press(pending, reading => AdmissionActs.Revoke(reading, new string('d', 64)));
+
+            Assert.That(lifted.Taken, Is.True, lifted.Reason);
+            Assert.That(revoked.Taken, Is.False, "an item more needs room");
+            Assert.That(revoked.Reason, Does.StartWith("the store is full. "));
+            Assert.That(pending.Apply(), Is.True);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(StoredRenewals.AnswerOf(reading.InForce, client), Is.Null, "the lift was written");
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen));
+            }
         }
 
         [Test]
@@ -316,8 +403,8 @@ namespace KeePassGate.Tests
 
             Assert.That(recreated.Succeeded, Is.False);
             Assert.That(recreated.Message, Is.EqualTo(
-                "The authority could not be recreated: the store would be left full, and nothing is served then. "
-                + "Start store again is the way out."), "the page beside a Recreate over a single authority offers the start");
+                "The authority could not be recreated: the store would be left full, and no client pairs then. "
+                + "Start store again, on the Certificate Authority page, is the way out."), "the page beside a Recreate over a single authority offers the start");
             Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
         }
 
@@ -340,8 +427,8 @@ namespace KeePassGate.Tests
 
             Assert.That(recreated.Succeeded, Is.False);
             Assert.That(recreated.Message, Is.EqualTo(
-                "The authority could not be recreated: the store would be left full, and nothing is served then. "
-                + "Nothing on this page makes room."));
+                "The authority could not be recreated: the store would be left full, and no client pairs then. "
+                + "Nothing on the Certificate Authority page makes room."));
             Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
         }
 
@@ -396,7 +483,7 @@ namespace KeePassGate.Tests
 
             Assert.That(created.Succeeded, Is.False);
             Assert.That(created.Message, Is.EqualTo(
-                "The authority could not be created: the store would be left full, and nothing is served then. "
+                "The authority could not be created: the store would be left full, and no client pairs then. "
                 + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Create");
             Assert.That(Held(pending), Is.EqualTo(new[] { "Delete" }), "the Delete alone is held");
             Assert.That(pending.Apply(), Is.True);
@@ -1657,6 +1744,24 @@ namespace KeePassGate.Tests
                 Assert.That(reading.InForce.Ledger.Present, Is.Empty);
                 Assert.That(CompactActs.Withheld(reading), Is.Null, "there is something to compact again");
             }
+        }
+
+        /// <summary>An act composed over the store as the page reads it and pressed on the buffer, with what came of it.</summary>
+        private static StoreWritten Press(PendingDatabase pending, Func<StoreReading, StoreAct> compose)
+        {
+            StoreAct act;
+            using (var reading = pending.Store.Read())
+            {
+                act = compose(reading);
+            }
+
+            var written = pending.Store.Write(new[] { act });
+            if (!written.Taken || !written.Waits)
+            {
+                act.Forget();
+            }
+
+            return written;
         }
 
         private static AuthorityService Service(PendingDatabase pending)

@@ -1002,10 +1002,11 @@ namespace KeePassGate.Bridge
                     var staged = kdbx.Stage(reading, new[] { act });
                     if (staged.Refused != null)
                     {
-                        // A store with no room for the version is frozen, `STORE.md` §656, and the
-                        // operator is told so with the reason.
+                        // A store with no room for the version is full, `STORE.md` §643: the log
+                        // has the reason, and the operator is told that and what makes room, as
+                        // the KPG tab tells of a press it refuses for its room.
                         _log.Warn("a standing answer to a renewal was not written into the plugin's store: " + staged.Refused);
-                        return VaultWrite.Failed(staged.Write.NoRoom ? "the store is " + StoreWords.Frozen + ": " + staged.Refused : staged.Refused);
+                        return VaultWrite.Failed(staged.Write.NoRoom ? AuthorityService.NoRoomFor(reading, new[] { act }) : staged.Refused);
                     }
 
                     if (staged.Held != null)
