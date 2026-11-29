@@ -347,17 +347,21 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_store_with_no_room_for_its_after_is_sealed_by_its_ledger()
+        public void A_store_with_no_room_for_its_after_is_frozen_and_compacted_rather_than_sealed()
         {
-            // `STORE.md` §643: the last write that fits leaves no room, and the store stops; the
-            // seal's ledger takes every name of `after`, and the store is whole with room.
+            // `STORE.md` §643: the last write that fits leaves no room, and the store is frozen,
+            // which is no stop: the seal has nothing to lift, and the compaction's ledger takes
+            // every name of `after`.
             var store = new MemoryStore();
             StoreRecords.NearlyFull(store, 0);
             using (var reading = store.Read())
             {
-                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
                 Assume.That(reading.InForce.Room.HasRoom, Is.False);
-                Assert.That(SealActs.Unsealable(reading), Is.Null);
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                string refused;
+                Assert.That(SealActs.Seal(reading, out refused), Is.Null);
+                Assert.That(refused, Does.Contain("not stopped"));
+                Assert.That(CompactActs.Withheld(reading), Is.Null, "the compaction gives it room");
             }
         }
 

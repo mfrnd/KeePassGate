@@ -1425,7 +1425,8 @@ namespace KeePassGate.Tests
         public void A_write_the_room_allows_is_never_refused_for_a_ceiling_and_the_first_the_room_refuses_is_refused()
         {
             // A store an item short of its room takes a write that adds an item; with that item
-            // in place it has no room, and the plan refuses it as stopped.
+            // in place it has no room, it is frozen, and the plan refuses a write that adds an
+            // item for its ceilings.
             var full = Holding(StoreFormat.MaxItems - 1);
             Assume.That(full.Read().Room.HasRoom, Is.True);
             var written = full.Write(new[] { Retire(One, 'a') });
@@ -1433,8 +1434,10 @@ namespace KeePassGate.Tests
 
             var after = full.Read();
             Assert.That(after.Room.HasRoom, Is.False);
+            Assert.That(after.State, Is.EqualTo(StoreState.Frozen));
             var refused = StoreWrite.Plan(after, new[] { Retire(One, 'b') }, Plugin);
-            Assert.That(refused.Refused, Does.StartWith("the store is stopped"));
+            Assert.That(refused.Refused, Does.StartWith("the write needs 10000 items"));
+            Assert.That(refused.NoRoom, Is.True);
 
             // Named summary entries the same way: the last that fits, and none after it.
             var named = Naming(7940);
@@ -1443,7 +1446,42 @@ namespace KeePassGate.Tests
             Assert.That(named.Read().Room.HasRoom, Is.True);
             Assert.That(named.Write(new[] { Retire(One, 'b') }).Taken, Is.True);
             Assert.That(named.Read().Room.HasRoom, Is.False);
-            Assert.That(StoreWrite.Plan(named.Read(), new[] { Retire(One, 'c') }, Plugin).Refused, Does.StartWith("the store is stopped"));
+            var past = StoreWrite.Plan(named.Read(), new[] { Retire(One, 'c') }, Plugin);
+            Assert.That(past.Refused, Is.Not.Null);
+            Assert.That(past.NoRoom, Is.True, past.Refused);
+        }
+
+        [Test]
+        public void A_store_full_for_want_of_an_item_takes_a_write_that_needs_no_room()
+        {
+            // `STORE.md` §643: a full store refuses a write that needs room, an item more or a
+            // longer `after`, and takes a write that fits, as a version replacing a version: a
+            // lift of a standing answer to a renewal adds no item.
+            var store = Holding(StoreFormat.MaxItems - 1);
+            var client = Hex('c');
+            StoreSeeds.Refuse(store, client, RenewalRefusal.Forever());
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(reading.Room.ItemsLeft, Is.Zero);
+                Assert.That(StoreWrite.Plan(reading, new[] { Retire(One, 'b') }, Plugin).NoRoom, Is.True, "an item more needs room");
+            }
+
+            StoreWritten lifted;
+            using (var reading = store.Read())
+            {
+                var standing = StoredRenewals.Of(reading.InForce, client);
+                var lift = RenewalActs.Lift(reading, client, standing.Standing, standing.Lost);
+                lifted = store.Write(new[] { lift });
+                lift.Forget();
+            }
+
+            Assert.That(lifted.Taken, Is.True, lifted.Reason);
+            using (var reading = store.Read())
+            {
+                Assert.That(StoredRenewals.AnswerOf(reading.InForce, client), Is.Null, "the lift was written");
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), "into a store as full as it was");
+            }
         }
 
         [Test]

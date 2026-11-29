@@ -441,7 +441,7 @@ namespace KeePassGate.Tests
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.True);
                 Assert.That(Button(panel, GateTab.StartAgainButtonName).Enabled, Is.True);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
-                    "Recreate authority is off: the store would be left full, and nothing is served then. "
+                    "Recreate authority is off: the store would be left full, and no client pairs then. "
                     + "Compact store, on the Store page, makes room."));
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True, "the press named is offered");
             }
@@ -459,7 +459,7 @@ namespace KeePassGate.Tests
                 Assume.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.DamagedHeadline));
                 Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
-                    "Recreate authority is off: the store would be left full, and nothing is served then. "
+                    "Recreate authority is off: the store would be left full, and no client pairs then. "
                     + "Start store again is the way out."));
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(GateTab.CompactButtonText));
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
@@ -483,7 +483,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CreateButtonName).Enabled, Is.False);
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
-                    "Create authority is off: the store would be left full, and nothing is served then. "
+                    "Create authority is off: the store would be left full, and no client pairs then. "
                     + "Compact store, on the Store page, makes room."));
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(GateTab.StartAgainButtonText));
             }
@@ -503,30 +503,107 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.False);
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
-                    "Recreate authority is off: the store would be left full, and nothing is served then. "
+                    "Recreate authority is off: the store would be left full, and no client pairs then. "
                     + "Nothing on this page makes room."));
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(GateTab.StartAgainButtonText));
             }
         }
 
         [Test]
-        public void A_Delete_that_takes_the_last_of_the_room_leaves_Seal_store_again_offered_as_the_way_out()
+        public void A_Delete_that_takes_the_last_of_the_room_leaves_the_store_frozen_and_offers_no_seal()
         {
             // Room for a single write more: the Delete pressed takes it, and the store as OK would
-            // leave it has no room for its next write, which stops it. The seal's ledger takes what
-            // its summary entry would name, so the seal lifts it, and the page offers it beside a
-            // start, `STORE.md` §625.
+            // leave it has no room for its next write, which freezes it, `STORE.md` §643. A frozen
+            // store is whole, so there is no stop for a seal to lift.
             StoreRecords.NearlyFull(_database.Records, 1);
 
-            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 panel.DeleteAuthority();
 
-                Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
-                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.True, "the seal lifts a stop for want of room in after");
-                Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True);
+                using (var reading = pending.Store.Read())
+                {
+                    Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                }
+
+                Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.Not.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
+                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.False, "a frozen store is not stopped");
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(
+                    "The store is full, and takes no write that needs room. Compact store, on the Store page, makes room."),
+                    "the page names what gives it room");
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True, "the press named is offered");
+            }
+        }
+
+        [Test]
+        public void Over_a_frozen_store_the_page_states_it_is_full_and_names_Compact_store_in_the_place_of_why_Recreate_is_off()
+        {
+            // `STORE.md` §643: a frozen store is served, so the page is drawn as over a store with
+            // room, with the line of a full store in the place of the line holding Recreate back.
+            // Delete stays on, and is refused at the press, before its question is asked, while no
+            // compaction is held before it.
+            StoreRecords.NearlyFull(_database.Records, 0);
+            var prompt = new FakePrompt(true);
+
+            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), prompt, _log))
+            {
+                Assume.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.DamagedHeadline));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.FullLine(true, true)));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain("is off"), "the line of a full store states why");
+                Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.False);
+                Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.True);
+                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+
+                panel.DeleteAuthority();
+
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(
+                    "The authority could not be deleted: the store is full. Compact store, on the Store page, makes room."));
+                Assert.That(prompt.Asked, Is.Zero, "judged before its question, as Create and Recreate are");
+                Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.True, "nothing was held");
+                Assert.That(panel.Revoke(new string('c', 64)), Is.EqualTo(
+                    "the store is full. Compact store, on the Store page, makes room."),
+                    "what the clients page puts after its own words");
+            }
+        }
+
+        [Test]
+        public void Over_a_store_full_for_want_of_an_item_the_page_names_Start_store_again()
+        {
+            // A compaction keeps every item, so it gives that store no room: beside a single
+            // authority the page offers the start, and the line names it.
+            StoreRecords.NearlyFullOfItems(_database.Records, 0);
+
+            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
+            {
+                Assume.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.DamagedHeadline));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(
+                    "The store is full, and takes no write that needs room. Start store again is the way out."));
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.True);
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+                Assert.That(panel.Revoke(new string('c', 64)), Is.EqualTo(
+                    "the store is full. Start store again, on the Certificate Authority page, is the way out."),
+                    "the refusal names the press the page offers, with its page");
+            }
+        }
+
+        [Test]
+        public void After_a_compaction_held_over_a_frozen_store_a_Delete_is_asked_and_held()
+        {
+            // `STORE.md` §643: the compaction held leaves room for the Delete, so the Delete is
+            // judged over the store as OK would leave it, asked, and held after the compaction.
+            StoreRecords.NearlyFull(_database.Records, 0);
+            var prompt = new FakePrompt(true);
+            var pending = new PendingDatabase(_database, _log);
+
+            using (var panel = new AuthorityPanel(pending, prompt, _log))
+            {
+                Assume.That(new AuthorityService(pending.Store, _log).Compact().Succeeded, Is.True);
+                panel.DeleteAuthority();
+
+                Assert.That(prompt.Asked, Is.EqualTo(1));
+                Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.RetiredHeadline));
             }
         }
 

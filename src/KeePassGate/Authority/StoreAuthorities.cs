@@ -85,13 +85,13 @@ namespace KeePassGate.Authority
         }
 
         /// <summary>
-        /// The `id` of the authority this store serves, or null: a store that is whole with a
-        /// single authority standing. Its document is not read here, so a damaged authority is
-        /// answered by its `id`, and nothing is served from it.
+        /// The `id` of the authority this store serves, or null: a store that is whole, frozen or
+        /// not, with a single authority standing. Its document is not read here, so a damaged
+        /// authority is answered by its `id`, and nothing is served from it.
         /// </summary>
         public static string Served(StoreReading reading)
         {
-            return reading != null && reading.State == StoreState.Whole && reading.Answering.Count == 1
+            return reading != null && reading.IsWhole && reading.Answering.Count == 1
                 ? reading.Answering[0].Form.Member(StoreKinds.Id)
                 : null;
         }

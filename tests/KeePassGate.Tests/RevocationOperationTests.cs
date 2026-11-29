@@ -76,6 +76,7 @@ namespace KeePassGate.Tests
         [TestCase("stopped", 503, "stopped")]
         [TestCase("lost", 503, "lost")]
         [TestCase("undecided", 503, "undecided")]
+        [TestCase("frozen", 503, "frozen")]
         public void What_the_write_came_to_is_what_the_client_is_told(string outcome, int status, string error)
         {
             // In the vault writes' words. A record that went before the write could make it is the
@@ -93,6 +94,26 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(status), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+            }
+        }
+
+        [Test]
+        public void A_frozen_store_answers_a_certificate_given_up_frozen_and_takes_nothing_away()
+        {
+            // `STORE.md` §656: the certificate stays admitted until the operator gives the store
+            // room, and nothing is written down, since nothing was taken away.
+            _authority.IsFrozen = true;
+
+            using (var certificate = _authority.IssueAdmittedClient("reader"))
+            {
+                var context = Revoking(Paired(certificate));
+
+                _router.Handle(context);
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+                Assert.That(_authority.Admission(CertificateDigest.Of(certificate)), Is.Not.Null, "still admitted");
+                Assert.That(_audit.Entries, Is.Empty);
             }
         }
 

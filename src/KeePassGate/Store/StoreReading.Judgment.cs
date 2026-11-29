@@ -296,11 +296,11 @@ namespace KeePassGate.Store
                     return Stopped("a record no summary entry restates: " + Short(notRestated[0].Hex), inForce);
                 }
 
-                // Last, since a store with room is otherwise whole: answered as a stopped store,
-                // and lifted by nothing but a store started again, `STORE.md` §624 and §643.
+                // Last, since a store without room is otherwise whole: frozen, served for every
+                // request but a client's write into it, `STORE.md` §643 and §656.
                 if (!inForce.Room.HasRoom)
                 {
-                    return Stopped(inForce.Room.Reason, inForce);
+                    return new Judgment(StoreState.Frozen, inForce.Room.Reason) { InForce = inForce, Answering = inForce.Authorities };
                 }
 
                 return new Judgment(StoreState.Whole, null) { InForce = inForce, Answering = inForce.Authorities };

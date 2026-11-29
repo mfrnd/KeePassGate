@@ -43,6 +43,13 @@ namespace KeePassGate.Ui
         bool SealWaiting { get; }
 
         /// <summary>
+        /// Whether a compaction waits for the dialog's OK over a database whose own store is
+        /// full, `STORE.md` §643: the store the tab reads is the store the compaction leaves, and
+        /// the gate answers a pairing `frozen` out of the store as it stands until OK writes it.
+        /// </summary>
+        bool CompactionWaitsOverFullStore { get; }
+
+        /// <summary>
         /// The store a press of Compact store would be composed over at OK, read for the caller to
         /// let go, or null where a press would write nothing at OK, `STORE.md` §643.
         /// </summary>
@@ -165,6 +172,27 @@ namespace KeePassGate.Ui
             {
                 var acts = _records.Acts;
                 return acts.Any(act => act.Seals) && !acts.Any(Changes);
+            }
+        }
+
+        /// <summary>
+        /// Whether a compaction waits over a database whose own store is full, as
+        /// <see cref="IPendingChanges.CompactionWaitsOverFullStore"/> has it: the database's own
+        /// store read only where a compaction waits.
+        /// </summary>
+        public bool CompactionWaitsOverFullStore
+        {
+            get
+            {
+                if (!_records.Acts.Any(act => act.Compacts))
+                {
+                    return false;
+                }
+
+                using (var live = _database.Store.Read())
+                {
+                    return live.State == StoreState.Frozen;
+                }
             }
         }
 
@@ -482,19 +510,21 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Logs a seal held that came to nothing at OK, naming the state the store is in: a store
-        /// that is whole has nothing to seal, and any other is named by its word and why, a store
-        /// with no item left by its room, which no seal lifts, `STORE.md` §643.
+        /// that is whole, frozen or not, has nothing to seal, and any other is named by its word
+        /// and why, a stopped store with no item left by its room, which no seal lifts, `STORE.md`
+        /// §643.
         /// </summary>
         private void CameToNothing(StoreReading live)
         {
-            if (live.State == StoreState.Whole)
+            if (live.IsWhole)
             {
                 _log.Info(SealActs.Name + ": nothing was left to seal at OK, the store being whole");
                 return;
             }
 
-            var losses = StoreLosses.Of(live);
-            var why = losses != null && losses.Stops.Contains(StoreStop.NoRoom) ? live.InForce.Room.Reason : live.Reason;
+            var why = live.State == StoreState.Stopped && live.InForce != null && live.InForce.Room.ItemsLeft == 0
+                ? live.InForce.Room.Reason
+                : live.Reason;
             _log.Warn(SealActs.Name + ": not written at OK, the store being "
                       + (StoreWords.Of(live.State) ?? "without a store key") + (why == null ? string.Empty : ": " + why));
         }

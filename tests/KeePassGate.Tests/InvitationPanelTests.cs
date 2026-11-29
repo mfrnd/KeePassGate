@@ -1,10 +1,13 @@
 using System;
+using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using KeePassGate.Authority;
 using KeePassGate.Pairing;
+using KeePassGate.Store;
 using KeePassGate.Testing;
 using KeePassGate.Tests.Fakes;
 using KeePassGate.Ui;
@@ -543,6 +546,95 @@ namespace KeePassGate.Tests
 
                 NothingIsOut(panel);
                 Assert.That(Box(panel, GateTab.InvitationBoxName).Text, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void Over_a_full_store_the_button_is_off_and_the_notice_states_why()
+        {
+            // `STORE.md` §643: the gate answers a pairing `frozen` over a full store, so a code
+            // handed out there could only be refused at its hello.
+            StoreSeeds.Authority(_database.Store);
+            ToTheCeiling(_database);
+
+            using (var panel = NewPanel())
+            {
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.FullStoreNotice));
+
+                panel.InviteClient();
+
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(InvitationText.StoreFull));
+                Assert.That(_book.Outstanding(), Is.Empty, "no code the gate would answer frozen");
+            }
+        }
+
+        [Test]
+        public void A_compaction_waiting_over_a_full_store_keeps_the_button_off_until_OK_has_written_it()
+        {
+            // The page reads the store the compaction leaves, which has room; the gate answers a
+            // pairing out of the store as it stands, full until OK.
+            StoreSeeds.Authority(_database.Store);
+            ToTheCeiling(_database);
+            var pending = new PendingDatabase(_database, _log);
+
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, _book))
+            {
+                panel.AskToCompact = (before, after, moved) => true;
+                panel.CompactStore();
+
+                Assert.That(pending.ActWaiting(CompactActs.Name), Is.True, "the compaction waits for OK");
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(AuthorityDescription.FullStart), "the page reads the compacted store");
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingCompactionNotice));
+
+                panel.InviteClient();
+
+                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(InvitationText.CompactionWaiting));
+                Assert.That(_book.Outstanding(), Is.Empty);
+
+                Assert.That(pending.Apply(), Is.True);
+                panel.Describe();
+
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.True, "the store the gate answers out of has room");
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty);
+            }
+        }
+
+        /// <summary>
+        /// The store's summary entry replaced by a summary entry naming as many as its content
+        /// holds and restating every item in force, so that the next write names a summary entry
+        /// more than fits: a store with no room for its next write, frozen, `STORE.md` §643.
+        /// </summary>
+        private static void ToTheCeiling(FakeGateDatabase database)
+        {
+            using (var reading = database.Store.Read())
+            {
+                var key = (byte[])reading.InForce.Key.Bytes.Clone();
+                var named = reading.InForce.After.ToList();
+                named.AddRange(Enumerable.Range(0, StoreFormat.MaxWritten / 33 - named.Count + 1)
+                    .Select(index => index.ToString("x32", CultureInfo.InvariantCulture)));
+                var after = string.Join(" ", named.OrderBy(id => id, StringComparer.Ordinal));
+                var height = reading.InForce.Room.Height;
+                var items = reading.InForce.Restated()
+                    .Select(item => StoreComposer.Item(new[] { ("kind", item.Kind) }
+                        .Concat(item.Members.Select(member => (member.Key, member.Value)))
+                        .OrderBy(member => member.Item1, StringComparer.Ordinal)
+                        .ToArray()))
+                    .ToList();
+                foreach (var head in reading.InForce.HeadsInForce)
+                {
+                    database.Records.Drop(head.Hex);
+                }
+
+                database.Records.Put(StoreComposer.Record(
+                    key, "head", "store", StoreComposer.Content(("after", after), ("height", height.ToString(CultureInfo.InvariantCulture))), height, items));
+                Array.Clear(key, 0, key.Length);
+            }
+
+            using (var reading = database.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
             }
         }
 

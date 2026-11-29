@@ -960,8 +960,9 @@ and the page reads the store as that same plan leaves it, so a read back finds w
 took and could refuse nothing the write did not, while a refusal after the write would leave
 the press held for OK. Keeping an authority from KeePass's main window applies the plan the
 store made of a reading in the same turn, as the dialog's OK does. **A Create or a Recreate is
-asked first whether its write would be taken and leave the store whole**, since a store left
-without room serves nothing, the authority just made among it, until the stop is lifted (§643).
+asked first whether its write would be taken and leave the store whole with room**, since a
+store left without room is frozen and takes no pairing, so the authority just made would have no
+client until the store had room again (§643).
 Its records are planned over the store as the page reads it and applied in memory, an authority
 with an `id` of a digest's length standing in for the authority not yet minted, and the store
 they leave is judged. Where the write would be refused or leave the store held back, the press
@@ -984,18 +985,39 @@ would have left room for a single write more at the most; a compaction held is w
 a press after it is judged over the compacted store. **The question is asked at the press and not
 at OK**: a write landing under the dialog, as a pairing, can still leave the store full at OK, and
 OK writes the Create or the Recreate all the same. **Delete and keeping an authority are not
-asked.** A store left without room is stopped; the seal's ledger takes the names of its summary
-entry, so the seal lifts a stop for want of room for them, and not a stop for want of an item
-(§625): a Delete or a keeping of an authority that takes the last of the room leaves a stopped
-store, served nothing, over which the page offers Seal store again, and Start store again where
-the seal does not lift it. *Held by* `PendingRecordsTests`: a Recreate whose own write would leave
-the store full is refused with nothing held, naming the compaction, and taken once a compaction is
-held before it; a Recreate that would leave no item is refused naming the start, and naming none
-beside several authorities; a Create after a Delete, whose write would leave the store full, is
-refused with the Delete left held, naming the compaction; and a start over a store a Recreate
-would leave full, and over a store with no room left, leaves the store whole with room; and by
-`AuthorityPanelTests`, which withholds each button with its line and offers the seal over the
-store a Delete left without room. The admissions are
+asked whether the store they leave has room.** Either can take the last of the room, which leaves
+the store frozen (§643), and the page then names what gives it room. **Over a frozen store the
+line of a full store takes the place of the line naming the button**: `The store is full, and
+takes no write that needs room.` and what gives it room, Compact store where a compaction gives the
+store room, else Start store again where the page offers it, else that nothing on the page makes
+room. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
+which every refusal naming the start asks as well. **Every press of the tab whose write needs room
+the store lacks is refused at the press** (this document's own): a write needs room where it adds
+an item or names a summary entry more in `after`, which over a store with no room for names is
+every write but a compaction. It is planned with the acts held as OK plans them, with nothing
+held: `the store is full.` and what makes room, each press named with its page: Compact store, on
+the Store page, where a compaction pressed before the acts would be written with every act held,
+which a compaction held already has done where it leaves room; otherwise Start store again, on the
+Certificate Authority page, where that page offers it; and otherwise that nothing on the
+Certificate Authority page makes room. A press whose write fits, as a version replacing a
+version, is held over a frozen store as over a store with room. Delete stays on, so that it is
+pressed once a compaction is held, and a Delete the store has no room for is refused before its
+question is asked, as a Create and a Recreate are. An OK on a node's dialog and a standing answer
+given on the renewal dialog that the store refuses for its room are told in the same words.
+*Held by* `PendingRecordsTests`: a Recreate whose own write would leave the store full is refused
+with nothing held, naming the compaction, and taken once a compaction is held before it; a
+Recreate that would leave no item is refused naming the start, and naming none beside several
+authorities; a Create after a Delete, whose write would leave the store full, is refused with the
+Delete left held, naming the compaction; a start over a store a Recreate would leave full, and
+over a store with no room left, leaves the store whole with room; a revocation over a frozen store
+is refused at the press naming the compaction and taken once a compaction is held before it, and
+naming the start over a store with no item left; and over that store Allow renewal, which adds no
+item, is held and written at OK; by `AuthorityPanelTests`, which withholds each button with its
+line, states the line of a full store over the store a Delete left without room and over a frozen
+store, and refuses a Delete there before its question; by `DatabaseProfilesTests`, which refuses a
+name added there; by `StoreWriteTests`, where a store with no item left takes a write that adds
+none; and over real databases by `GrantEditorInRealDialogsTests` and `DatabaseWriterTests`, which
+tell the store full and what makes room. The admissions are
 records of the store as well (§615), and their removal is part of the act: the write that retires
 an authority deletes every record of kind `client` whose `issuer` is that authority (§627 step 3),
 an admission that a pairing landed under the dialog among them, since the write is planned
@@ -3445,14 +3467,16 @@ step, and planned over the seal where the seal is the first act of the write.
 store key found (§632), several store keys (§649), and a plugin that is held back, by a store
 raised above it or by a record of a kind it does not know (§652, §621).
 
-**A store with no room for its next write is answered as a stopped store** (a later decision, §643).
-The gate serves nothing for that database and answers `stopped`. The seal's ledger takes what its
-summary entry would name (§625), so a store with no room in `after` is lifted by the seal, and a
-store with no item left is lifted by nothing but a store started again (§632). It is no condition of
-the list above: such a store can be whole, and what it lacks is room. The reading judges it at every
-hold, after every condition above, so a store that is stopped for another reason as well is named
-for that reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests`
-and `StoreInRealDatabaseTests`.
+**A store with no room for its next write is frozen, not stopped** (a later decision, §643, which
+reverses the decision that answered it as a stopped store). It is no condition of the list above:
+such a store is whole, and what it lacks is room. So what is in force is read as for any whole
+store, every read and every change of the operator's own entries is served, and a client's write
+into the store is answered `frozen` (§656). The reading judges the room at every hold, after every
+condition above, so a store that is stopped for another reason as well is stopped, and named for
+that reason; the room is no condition the seal's page lists, and the seal is no press over a frozen
+store. A seal whose own write takes the last of the room leaves the store frozen, which lifts the
+stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a store
+stopped as well stopped) and `StoreInRealDatabaseTests`.
 
 **What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
 cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
@@ -3558,10 +3582,11 @@ is not offered. The way out there is the command that starts the store again (§
 **What is built.** The seal is an act of the store, `SealActs`, the only act a stopped store takes,
 and only as the first act of its write (`StoreAct.Seals`); it is refused where the store has no
 item left, which the seal does not lift, wherever the plan refuses it, and where its own write would
-leave the store stopped, as versions and keep records taking the last of the items its summary
-entry has names for leave no item for the write after it (§643), its ledger taking names and no
-item: asked of the store as the write would leave it, before the act is written or held, so that a
-press refused holds nothing for OK. **Its versions** are those of the listing above,
+leave the store stopped: asked of the store as the write would leave it, before the act is written
+or held, so that a press refused holds nothing for OK. A seal whose versions and keep records take
+the last of the items its summary entry has names for leaves no item for the write after it, its
+ledger taking names and no item, and the store it leaves is frozen (§643): that seal is taken.
+**Its versions** are those of the listing above,
 each composed by its type's own text, an empty rule for a profile's row, the switch refusing for a
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
@@ -3623,9 +3648,9 @@ new key was lost, and `SealFormTests`, the row of a store set aside.
 
 **What the page and its dialog are.** Over a stopped store the Certificate Authority page states
 why, and where the seal could be written and lift the stop offers **Seal store again** in Recreate's
-place; where it could not, for want of an item, because its write would leave no entry holding the
-store key, or because its write would leave no room for the write after it, it offers no seal and
-states why, and offers Start store again wherever the store takes a start (§632). The press asks the
+place; where it could not, for want of an item, or because its write would leave no entry holding
+the store key, it offers no seal and states why, and offers Start store again wherever the store
+takes a start (§632). The press asks the
 same of the store as it stands at the press, and opens no dialog over a seal OK could not write. The
 dialog is the plugin's own, sized as the authority chooser is: the reason the reading names first,
 and a row for each loss the listing shows: each stop a start wrote, each summary entry deleted that
@@ -3900,25 +3925,29 @@ admission in force for the certificate. **A renewal asks the word before its wri
 as it arrives and again once its dialog is answered, each time in a single hold with the record
 it renews, so the word and the record are of a single reading, and a store that came to hold
 the gate back while the dialog stood is answered its word and not as a record that went,
-`PAIRING.md` §312. **A certificate given up that the store has no room for is answered
-`stopped`** (this document's own): where the admissions of the certificate hold several origins
-the act needs a statement for each (§648), and a store a single item short of the ceiling has
-room for its next write by §643 and none for that write. The plan refuses it for the plugin's
-own ceilings, and the client is answered as for a store that has no room, with nothing written.
-*Held by*
+`PAIRING.md` §312. **A store with no room for its next write answers such a write `frozen`**
+(§656), in its own turn and before anything is planned, and **so does a write the store has no
+room for** (this document's own): where the admissions of a certificate given up hold several
+origins the act needs a statement for each (§648), and a store a single item short of the
+ceiling has room for its next write by §643 and none for that write. The plan refuses it for
+the plugin's own ceilings, and the client is answered as for a store that has no room, with
+nothing written. *Held by*
 `PairingHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`,
 `RenewalHandlerTests.A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go`
 and `RevocationOperationTests.What_the_write_came_to_is_what_the_client_is_told`, each word,
-`undecided` among them; and through the writer over real databases by
+`undecided` and `frozen` among them,
+`PairingHandlerTests.A_store_frozen_at_the_write_is_answered_frozen_and_lets_the_approval_go`;
+and through the writer over real databases by
 `PairingInRealDatabaseTests.An_admission_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_anything_is_asked`,
 `PairingInRealDatabaseTests.A_second_authority_arriving_while_the_dialog_stands_is_answered_undecided_with_nothing_spent`,
 `PairingInRealDatabaseTests.A_summary_entry_deleted_for_good_while_the_dialog_stands_is_answered_stopped_with_nothing_spent`,
 `RenewalInRealDatabaseTests.A_renewal_whose_store_stops_before_its_write_is_answered_stopped_with_nothing_written`,
 `RenewalInRealDatabaseTests.A_renewal_whose_database_comes_to_hold_a_second_authority_before_its_write_is_answered_undecided`,
 `RenewalInRealDatabaseTests.A_renewal_whose_store_comes_to_hold_the_gate_back_while_the_dialog_stands_is_answered_its_word`,
+`RenewalInRealDatabaseTests.A_renewal_whose_store_comes_to_be_frozen_while_the_dialog_stands_is_answered_frozen`,
 `GiveUpInRealDatabaseTests.A_certificate_given_up_over_a_store_that_holds_the_gate_back_is_answered_its_word_with_nothing_written`
 and
-`GiveUpInRealDatabaseTests.A_certificate_given_up_that_the_store_has_no_room_for_is_answered_stopped_with_nothing_written`.
+`GiveUpInRealDatabaseTests.A_certificate_given_up_that_the_store_has_no_room_for_is_answered_frozen_with_nothing_written`.
 An authority that is not among several standing is held by
 `PairingInRealDatabaseTests.An_admission_whose_authority_was_retired_beside_several_others_is_answered_unserved_before_anything_is_asked`,
 `RenewalInRealDatabaseTests.A_renewal_whose_authority_is_retired_beside_several_others_before_its_write_is_answered_unpaired`
@@ -3971,11 +4000,12 @@ plugin's ceiling for a string, or where those items leave no item name for a fur
 (§643). The content is held to the ceiling, and not the `after`
 alone (this document's own), since a store whose `after` fitted and whose content did not would
 be served while every write into it was refused. So a store that has room takes every write a
-client can ask for, each of which adds a single item at most, and no store serves while it
-refuses its clients' writes. What the gate does with a store that has no room is the project's
-answer to S35 (§643). A write whose own records or items do not fit what is left is refused
-whole, before anything is added, also where the store has room: that is an OK on the tab that
-carries more than fits, and the log names how much fits. **A version is composed only where the
+client can ask for, each of which adds a single item at most, and a store without it is frozen,
+which answers each of its clients' writes `frozen` and serves everything else (§656). What the
+gate does with a store that has no room is the project's answer to S35 (§643). A write whose own
+records or items do not fit what is left is refused whole, before anything is added, also where
+the store has room: that is an OK on the tab that carries more than fits, and the log names how
+much fits. **A version is composed only where the
 item that restates it fits as well** (this document's own; §644 item 31). An item `version` is
 longer than the content of the record it restates, so a version of a rule or of a switch is
 composed only where its content and that item each fit the plugin's ceiling for a string
@@ -5252,11 +5282,11 @@ decision), and they are part of the contract.
 
 | The state | The word | Answered to |
 | --- | --- | --- |
-| The store is stopped (§624), or has no room for its next write (§643) | `stopped` | every request, until the store is sealed again or, where it has no item left, started again |
+| The store is stopped (§624) | `stopped` | every request, until the store is sealed again or started again |
 | Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
 | The store was raised above the plugin, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
-| The store waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
+| The store has no room for its next write (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
 
 **They are made as today's are.** `locked`, `undecided` and `busy` each name, in a single word,
 the state that refuses. Like those, each is sent under `503`, in the body's `error` and in
@@ -5270,10 +5300,10 @@ The rule on a kind the plugin does not know is a second safeguard for the very c
 number covers (§621). The tab and the log tell the two apart for the operator, who is the person
 who can act on the difference.
 
-**`frozen` is the only word that not every request gets.** A gate with a newer plugin on a
-store that was not raised serves, and refuses what needs a write into the store: a pairing, a
-renewal and a certificate given up (§652). A read is served, and so is a change to the
-operator's own entries.
+**`frozen` is the only word that not every request gets.** A store with no room for its next
+write (§643), and a store a gate with a newer plugin serves that was not raised (§652), are
+served, and refuse what needs a write into the store: a pairing, a renewal and a certificate
+given up. A read is served, and so is a change to the operator's own entries.
 
 **The requests `frozen` is answered to** (S16) are those of the operations `pairHello`,
 `pairRequest`, `renewCertificate` and `revokeCertificate` of the routing document, and of no
@@ -5286,27 +5316,36 @@ before its dialog. It rules out answering `frozen` to every route that changes s
 which would refuse a change to the operator's own entries, and it rules out leaving the hello
 served, which would have a client ask the operator for a pairing that cannot be written. A
 route added later that writes into the store joins the list in the change that adds it. **A
-gate of release 0.3.0 never answers it** (§652). *Held by* the test that the release which
-first moves the format number writes, over every operation the routing document declares: the
-listed operations answer `frozen`, and every other operation answers what it answers on a
-store of the plugin's own format.
+gate of release 0.3.0 answers it for a store with no room** and for no store waiting to be
+raised (§652), which no release of the plugin writes yet. *Held by*
+`RouterAuthorizationTests`, over every operation the routing document declares: the listed
+operations answer `frozen` over a frozen store, and every other operation has no guard of the
+store's and answers what it answers over a store with room.
 
 **A database in several of these states is answered the first of them in this order**
 (S33): `locked`, as today, since nothing of a locked database can be read; `lost`; `split`;
-`outdated`; `stopped`; `undecided`; and `frozen`, which is asked only once a request is
-otherwise served. The order is the order in which the reading can know each: without a store
-key nothing else can be asked, without a single standing key no record counts, a store raised
-above the plugin is not judged whole or stopped by a plugin that does not know its form, and
-which authority is served is asked only of a store that is whole (§614). *Held by*
-`StoreWordsTests`: a store in two of the states answers the earlier word, for each pair.
+`outdated`; `stopped`; `undecided`; and `frozen`, which is asked once the route is reached,
+before the body is checked and before the handler judges the client's standing again, so a
+renewal or a certificate given up whose admission went since its connection was judged is
+answered `frozen` rather than `401 unpaired`. The order is the order in which the reading can
+know each: without a store key nothing else can be asked, without a single standing key no
+record counts, a store raised above the plugin is not judged whole or stopped by a plugin that
+does not know its form, and which authority is served is asked only of a store that is whole
+(§614). *Held by*
+`StoreReadingStatesTests.A_store_in_two_states_answers_the_earlier`, a store in two of the
+store's own states read as the earlier, and by
+`StoreRoomTests.A_store_with_no_room_and_any_other_reason_to_stop_is_stopped_for_the_other` and
+`StoreRoomTests.A_frozen_store_that_is_also_stopped_is_stopped`, a store with no room that is
+stopped as well read as stopped.
 
 **Where the words become part of the contract.** In the routing document, in the pull request
 that makes the gate answer them. `API.md` §411 counts a status and its word on the wire as the
 contract, and a word a client may rely on moves the minor version, which is 0.3.0. The reference
 client gets a class for each word in the same pull request, as it has for each word today. A
-0.2 client takes each for the gate being unavailable (§645). `frozen` is declared with the
-words the core answers, and its description states that a gate of that release never sends it,
-so that a client built for 0.3.0 knows the word when a later gate sends it.
+0.2 client takes each for the gate being unavailable (§645). `frozen` was declared with the
+words the core answers, its description stating that a gate of that release never sent it; it
+is sent for a full store since the pull request that freezes a full store, and the description
+states that.
 
 **Which certificate a word is answered with, and when no word can be sent** (S33). An answer
 takes a host certificate and a gate key, and both are in an authority's record. The rule is
@@ -5348,38 +5387,45 @@ with the standing authority's host certificate, to a request before a route is c
 `head`; a database opened with no store key resolves no name; and a gate that was serving
 answers `lost` after the key carrier is deleted under it, and nothing after a lock.
 
-**What is built.** `split`, `outdated` and `stopped`, the last also for a store that has no room for
-its next write (§643), answered before a route is chosen by the target of a database the gate
-serves, and, ahead of `undecided`, by each target of a database that holds several authorities,
-under the host certificate of the authority that stands or of each of those authorities, worked out
-under each key that stands (§614). `lost`, and the memory of what a gate last served with: the host
-certificate and the gate key of the authority served, copied as the target is made, carried by every
-entry made for the database in its place, and zeroed at the lock, at the close, when KeePass ends,
-and where a store that holds nothing back gives no authority to answer with, as where the authority
-served was deleted on the tab, and where a key that stands retires that authority, held back or not.
-Where the reading gives no authority to answer with and the store holds the gate back, that memory
-answers the store's word, `lost` for a file with no key, under its own gate key, and `busy` once the
-store holds nothing back, to a connection that took it before the reading changed; it judges no
-certificate and reaches nothing, and a lock lets it go with no responder. A database opened or
-unlocked with no store key, and a database whose store holds no authority that stands, resolve no
-name. **A target handed out while a single authority stood answers `undecided` once a second
-authority stands**, as a connection made then is answered: a request in flight, or waiting its
-turn on KeePass's thread, when the second authority arrives is answered `503 undecided` where
-its caller is judged again, and so is a pairing's, a renewal's and a given up certificate's
-write (§627). **And only while that target's own authority is among the authorities standing**:
-where it went while the others came to stand, a request in flight is answered as a certificate
-with no admission is, and the memory of what was last served answers `busy`. So does a target
-made for an authority that stood among several, once that authority no longer stands among
+**What is built.** `split`, `outdated` and `stopped`, answered before a route is chosen by the
+target of a database the gate serves, and, ahead of `undecided`, by each target of a database that
+holds several authorities, under the host certificate of the authority that stands or of each of
+those authorities, worked out under each key that stands (§614). `lost`, and the memory of what a
+gate last served with: the host certificate and the gate key of the authority served, copied as the
+target is made, carried by every entry made for the database in its place, and zeroed at the lock,
+at the close, when KeePass ends, and where a store that holds nothing back gives no authority to
+answer with, as where the authority served was deleted on the tab, and where a key that stands
+retires that authority, held back or not. Where the reading gives no authority to answer with and
+the store holds the gate back, that memory answers the store's word, `lost` for a file with no key,
+under its own gate key, and `busy` once the store holds nothing back, to a connection that took it
+before the reading changed; it judges no certificate and reaches nothing, and a lock lets it go with
+no responder. A database opened or unlocked with no store key, and a database whose store holds no
+authority that stands, resolve no name. **A target handed out while a single authority stood answers
+`undecided` once a second authority stands**, as a connection made then is answered: a request in
+flight, or waiting its turn on KeePass's thread, when the second authority arrives is answered `503
+undecided` where its caller is judged again, and so is a pairing's, a renewal's and a given up
+certificate's write (§627). **And only while that target's own authority is among the authorities
+standing**: where it went while the others came to stand, a request in flight is answered as a
+certificate with no admission is, and the memory of what was last served answers `busy`. So does a
+target made for an authority that stood among several, once that authority no longer stands among
 several when a connection that took the target asks: retired while others stand, or once the
 operator has kept an authority. Each authority that stands answers `undecided` under its own
 host certificate, so a client of an authority that is gone finds no target on a new
 connection: its handshake is refused, while several authorities stand and after the operator
-has kept an authority. The words are answered to such a write as well, `stopped` also to a
-certificate given up that the store has no room for. A line that a database is served again,
-and the warning from half the room, are logged only where the reading serves, so not while
-several authorities stand. `frozen` comes with the release that first moves the format number
-(§652), and the routing document declares it and the reference client knows it already. *Held
-by*
+has kept an authority. The words are answered to such a write as well. **`frozen` for a store
+with no room for its next write**: a connection to it is answered no word, and a guard of each
+operation listed above asks the target whether the store is frozen once the route is reached,
+after pairing's own guard, before the body is checked and before the handler judges the client's
+standing again, `FrozenStore`, and answers `503 frozen`, and `500` where no database is served on
+the request; a pairing's dialog, read in KeePass's turn, ends on the word as on the others, and a
+pairing's, a renewal's and a certificate given up's write answers it in its own turn, also where
+the store has room for a further item and none for that write. Every other operation serves a
+frozen store as a store with room. A line that a database is served again, the warning from half
+the room, the warning, once, that the store is full and takes no write that needs room until it
+has room again, and a line, once, that it has room again, are logged only where the reading
+serves, so not while several authorities stand.
+`frozen` for a store waiting to be raised comes with the release that first moves the format
+number (§652). *Held by*
 `LockInRealDatabaseTests.A_candidate_whose_own_authority_went_while_several_others_stand_is_answered_busy`,
 `HeldBackGateTests.A_candidate_whose_own_authority_no_longer_stands_among_several_is_answered_busy`,
 `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`,
@@ -5389,15 +5435,16 @@ by*
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
 `StoreWordsTests`,
-`StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests` and `StoreInForceTests`, the
-order of the words by `StoreReadingStatesTests` and `StoreRoomTests`, `lost` by
+`StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`, `RouterAuthorizationTests`
+and `StoreInForceTests`, the order of the words by `StoreReadingStatesTests` and `StoreRoomTests`,
+`lost` by
 `LockInRealDatabaseTests` as well, where a served database whose key carrier is deleted answers
 `lost` with the host certificate and gate key it served with, and nothing once locked and unlocked
 or closed and opened again; a database whose authority was deleted answers nothing, also once the
 key goes with the Delete's retirements; an authority retired into a stopped store answers nothing;
 an authority whose record does not read in a stopped store answers `stopped` from the memory; and
 the memory carried through an undecided database answers `lost`. `stopped` is held in a real KeePass
-by `LiveStoreTests`.
+by `LiveStoreTests`, and `frozen` by `LiveFrozenStoreTests`.
 
 ---
 
@@ -5490,7 +5537,10 @@ guard as product code, with its setting, was not run (§644).
   or a Delete, since a code made then would pair against an authority the gate does not serve
   yet or is about to lose. A client revoked on the page, or a certificate taken away there,
   changes nothing about which authority a code pairs with. *Held by*
-  `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`.
+  `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`. **Over a full
+  store the invite button is off as well**, with its notice, and so while a compaction waits for
+  OK over a full store, since the gate answers a pairing `frozen` out of the store as it stands
+  until a write gives it room (§643). *Held by* `InvitationPanelTests`.
 - **Its Profiles page adds a name and takes a name off the list** (§616), each an act of the
   store that waits for OK (§627). Built: the row that adds a name, which refuses a name where
   no store key stands and states that the database has no certificate authority yet; the X on
@@ -5514,7 +5564,8 @@ guard as product code, with its setting, was not run (§644).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
   table and the button, every explanation in a tooltip. Over a whole store the headline names
-  the state, whole, and from half of either ceiling half full with what a full store costs; the
+  the state, whole, from half of either ceiling half full with what a full store costs, and
+  full, with what that costs in its tooltip, over a frozen store; the
   table counts the changes left, about how many more changes fit, the smaller of the writes its
   `after` has room for and the items its summary entry has names for, the summary entries the
   next summary entry names as replaced, its items of the most a summary entry has names for, the
@@ -6820,33 +6871,42 @@ that write: a write that fits is written; the same write a character or an item 
 refused and leaves the database as it was; and two stores that each fit, synchronized, are
 judged by what the next write would name (§627).
 
-**A store that has no room for its next write is served nothing for** (a later decision). The
-gate answers every request for that database `stopped` (§656), and serves nothing until the stop
-is lifted. The press that seals a store again lifts it where what is missing is room for the
-names of its summary entry, since the seal's ledger takes them and its summary entry names
-nothing (below, §625), and does not lift it where what is missing is an item, since the seal's
-summary entry needs an item for everything in force as every summary entry does. The command
-that starts the store again works in either case, since what it writes is under a new key and
-names nothing of the earlier store's summary entries (reasoning, §632). Compact store does not
-reach it, being refused on a store that is not whole (below). This was the provisional form while
-S35 stood open, the most restrictive of the answers that item held. The reading judges the room
-at every hold, after every condition of §624, and the log gives it as the stop's reason; the
-refusal of a write that would pass a ceiling comes with the pull request that moves the first
-write onto the store. *Held by* `StoreRoomTests` and `StoreInRealDatabaseTests`.
-**Considered and not taken:** a gate that keeps serving and refuses every further write into
-that store, so that nobody is paired, renewed or revoked there until the store is started
-again; and the same with a part of the room kept for writes that only take access away, so
-that a revocation still fits when a pairing no longer does.
+**A store that has no room for its next write is frozen** (a later decision, which reverses the
+answer below). It is whole (§624), so it is served for every read and every change of the
+operator's own entries, and every request through which a client writes into the store, a
+pairing, a renewal and a certificate given up, is answered `frozen` (§656) until a write of the
+operator's gives it room. What a frozen store serves is exactly what it served at its last write:
+no decision is widened by serving it, and the decisions the operator cannot write yet are written
+in the same sitting as the compaction, since the buffer plans the compaction first and every press
+after it over the store it leaves. **What it costs**: a client whose certificate expires while the
+store is frozen is not renewed until the operator gives the store room, and a client that gives a
+certificate up keeps it admitted until then; both are the operator's to end. **Compact store
+gives a frozen store room** where what it lacks is room for the names of its summary entry, since
+the compaction's ledger takes them and its summary entry names nothing (below); it gives none
+where what is missing is an item, since a compaction keeps every item, and there the command that
+starts the store again is the way back to room, since what it writes is under a new key and names
+nothing of the earlier store's summary entries (reasoning, §632). The reading judges the room at
+every hold, after every condition of §624, so a store that is stopped as well is stopped. *Held
+by* `StoreRoomTests`, and over a real database by `StoreInRealDatabaseTests`: a store written to
+its ceiling served, its pairing's write answered `frozen` with nothing written, Compact store
+written at OK through the real writer, and the same pairing written and kept by a save; in a real
+KeePass by `LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen`.
 
-**That answer is looked at again once a compaction exists** (the same decision). The compaction
-below exists, and the answer stands for this release as it is: a full store is stopped, the
-seal's ledger lifts a store with no room for the names of its summary entry, and a store started
-again is the only way back to room for items. What the gate does with a full store once the press
-can reach it is the next change to this answer. How soon a store gets there
-turns on how often the plugin writes (reasoning): a renewal is two writes where the client
-gives the old certificate up after it (§648), so ten clients that renew every week make 1,040
-writes a year and reach 7,943 in over seven years, and fifty such clients make 5,200 and reach
-it in about a year and a half. A database that busy needs the compaction before then.
+**The answer it reverses**: a store with no room was served nothing for, every request answered
+`stopped`, until the store was started again or, where what was missing was room for names, sealed
+again; the provisional form while S35 stood open, the most restrictive of the answers that item
+held, while nothing else made room. Its cost was that every client lost access for want of
+bookkeeping room until every client paired again. **Considered and not taken, then and now:** a
+gate that keeps serving and refuses every further write into that store, the operator's own
+included, so that nobody is revoked there until the store is started again; and the same with a
+part of the room kept for writes that only take access away, so that a revocation still fits when
+a pairing no longer does.
+
+**How soon a store gets there** turns on how often the plugin writes (reasoning): a renewal is two
+writes where the client gives the old certificate up after it (§648), so ten clients that renew
+every week make 1,040 writes a year and reach 7,943 in over seven years, and fifty such clients
+make 5,200 and reach it in about a year and a half. A database that busy needs the compaction
+before then.
 
 **Compact store, the ledger of replaced entries** (built; as measured in
 `papers/ground/measured-compaction.md` on `spikes/storage-survival`, before anything of it was
@@ -6859,39 +6919,45 @@ everything in force. **What it restates is the store's before the ledger**: comp
 store with its own ledger in it, every summary entry the ledger names would be out of force, and
 a version only such a summary entry restated would be dropped and its deletion record would make
 its object refuse, which the measured search found as a compaction changing an answer. It is
-refused on a store that is not whole, after another act of its write, where its write would leave
-no entry holding the store key, as every write is, and where there is nothing to compact: the
-next summary entry would name no more than the summary entries in force, and at most a single
-ledger is present, as right after a compaction or a seal. A second compaction folds the ledger of
+taken over a whole store, frozen or not, and refused on a store that is not whole, after another
+act of its write, where its write would leave no entry holding the store key, as every write is,
+where the store it leaves would still be full, as a store full for want of an item is, and where
+there is nothing to compact: the next summary entry would name no more than the summary entries in
+force, and at most a single ledger is present, as right after a compaction or a seal. A second
+compaction folds the ledger of
 the first. On the KPG tab it is composed again over the store at OK, so a summary entry that lands
 under the dialog is named by the ledger written there. **Every write after a ledger** names in
 `after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
-names. The seal writes a ledger as well (§625), so a store stopped for want of room in `after` is
-lifted by the seal; a store with no item left is not, until the drop of the certificates that
-expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
-and `StoreWriteShapeTests`, C1 to C16 of `tests/Shared/StoreWriteCompactionVectors.json`, C9
-and C9b, which start the store again, among the sequences of a store started again, and every
-sequence that holds Seal again printed with the seal's ledger: R1 to R21 and R3s of
-`tests/Shared/StoreWriteSealVectors.json`, those of what the seal restates, and T13 to T15 of a
-store started again.
+names. The seal writes a ledger as well (§625), so a stopped store whose `after` has outgrown its
+room is lifted by the seal; a stopped store with no item left is not, until the drop of the
+certificates that expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`,
+`StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
+`tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
+sequences of a store started again, and every sequence that holds Seal again printed with the seal's
+ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, those of what the seal
+restates, and T13 to T15 of a store started again.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
-store, where its write would be taken and leave the store whole, the compaction composed, planned
-and applied in memory, `CompactActs.Withheld`: the press is off where there is nothing to compact,
-with a line stating that, and where its write would leave no entry holding the store key, with a
-line stating why, and the page shows a line under its table only where the press is off. What the
+store, frozen or not, where its write would be taken and leave the store whole with room, the
+compaction composed, planned and applied in memory, `CompactActs.Withheld`: the press is off where
+there is nothing to compact, with a line stating that, where its write would leave no entry
+holding the store key, with a line stating why, and where it would leave the store full, as a store
+with no item left, with a line stating that a compaction leaves the items as they are, and the page
+shows a line under its table only where the press is off. What the
 press does is in its tooltip. **This is asked of the store the compaction is composed over at OK**, the
 database's own store, since OK writes the compaction before every act the dialog holds: the store
 as the acts held leave it holds a summary entry of their write naming the live summary entry as
 replaced, which the write at OK never makes, and a press judged there was offered over a store
 with nothing to compact and refused. Where a compaction, a seal or a start waits, a press writes
 nothing at OK, a second compaction taking the place of the first and the seal's write and the
-start's leaving a compaction out, and the line states there is nothing to compact. A store with no
-room is stopped, so the press does not reach it, and the page names Seal store again under a
-stopped store the Certificate Authority page offers the seal for. The press asks the same at the
-press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write: the room
-before and after, how many summary entries replaced it moves the names of, counted over the store
-the compaction is composed over, and that nothing a client reaches
+start's leaving a compaction out, and the line states there is nothing to compact. **A store with
+no room is frozen, and the press reaches it**: the page is headed `The store is full, and takes no
+write that needs room.`, with what that costs in the headline's tooltip, over its table, and the
+Certificate Authority page states the line of a full store (§614). The page names Seal store again
+under a stopped store the Certificate Authority page offers the seal for. The press asks the same
+at the press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write:
+the room before and after, how many summary entries replaced it moves the names of, counted over the
+store the compaction is composed over, and that nothing a client reaches
 changes, that a copy which has not taken the file in reads as before and that a copy which lost a
 summary entry stays stopped, both visible. **Compact** there holds the act in the dialog's buffer,
 before every act held but a seal or a start, so that OK writes it first and every act pressed
@@ -7100,7 +7166,7 @@ that finds a measurement against a decision reports it and does not design aroun
     a Delete and a Create after it, and the new key lost by a deletion and by edits, then sealed;
     a second gate that still serves the earlier store as the file its pairing leaves (T4), and not
     over a socket. *Run in the product*: T1 to T16 through the product's acts
-    (`StoreWriteShapeTests`); over real databases, a start at OK over a whole, a stopped, a no-room,
+    (`StoreWriteShapeTests`); over real databases, a start at OK over a whole, a stopped, a frozen,
     a split and an outdated store, kept by a save, and the new key lost and sealed back
     (`StartAgainInRealDatabaseTests`); T4 to T7 over two real databases by each of KeePass's five
     methods both ways (`StoreStartAgainMergeTests`); and the handshake of a client of the earlier
@@ -7117,8 +7183,14 @@ that finds a measurement against a decision reports it and does not design aroun
     `LockInRealDatabaseTests`). The pull request that keeps the admissions in the store runs,
     over real databases, what a request in flight and what a database was last served with
     answer once several authorities stand, with the request's own authority among them and
-    without it (`LockInRealDatabaseTests`). `lost` in KeePass's window and `frozen` stay owed,
-    `frozen` by the pull request that makes the gate answer it.
+    without it (`LockInRealDatabaseTests`). The pull request that freezes a full store runs
+    `frozen` to each operation §656 lists over the guards of every operation the routing
+    document declares (`RouterAuthorizationTests`), over a real handshake to a renewal and a
+    certificate given up beside a `get` and a `head` served (`StoreHeldBackGateTests`), at a
+    pairing's hello and request before anything is spent (`PairingHandlerTests`), at every write
+    of a client's over real databases (`GiveUpInRealDatabaseTests`, `PairingInRealDatabaseTests`,
+    `RenewalInRealDatabaseTests`, `StoreInRealDatabaseTests`), and in a real KeePass
+    (`LiveFrozenStoreTests`). `lost` in KeePass's window stays owed.
 23. **The grant editor's rows for a rule in several versions** (§657). The pictures the decision
     was taken from are of a prototype with rows that were made up, and not of a store: two and
     three versions, scrolled, under a high contrast setting, and with what removing a row and
@@ -7639,9 +7711,10 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   until its limit is removed, §642. The conditions this item set hold: two copies that change
   different profiles at a node do not meet, and an empty rule and a rule taken off stay apart
   for the operator, the X making the second and the operator choosing the first.
-- **S35. A store that has no room for its next write.** The gate serves nothing for that
-  database, answered `stopped`, until the store is started again, and the answer is looked at
-  again once a compaction exists, §643.
+- **S35. A store that has no room for its next write.** Frozen, §643: served for every read and
+  every change of the operator's own entries, and `frozen` to a pairing, a renewal and a
+  certificate given up, §656, until the operator gives it room. It was served nothing for,
+  answered `stopped`, until a compaction existed.
 - **S7. The answer to a renewal.** Fixed for the answers, §618: the object, `renew:` and the
   client key, with any other object of type `renew` the object of nothing; the texts
   `refuse:forever`, `refuse:until:` and a moment as the wire writes it, and `ask`, each read

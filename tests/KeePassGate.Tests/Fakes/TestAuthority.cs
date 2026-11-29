@@ -260,6 +260,12 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public Exception UnavailableThrows { get; set; }
 
+        /// <summary>
+        /// Set to answer that the store is frozen, `STORE.md` §656, which a request through which
+        /// a client writes into the store is answered; false by default.
+        /// </summary>
+        public bool IsFrozen { get; set; }
+
         /// <summary>Set to fail the write after it was allowed to start.</summary>
         public AdmissionWrite AdmitAnswers { get; set; }
 
@@ -387,7 +393,7 @@ namespace KeePassGate.Tests.Fakes
 
             using (var reading = _store.Read())
             {
-                var word = StoreReadings.WordOf(reading, record.Issuer);
+                var word = StoreReadings.WriteWordOf(reading, record.Issuer);
                 if (word != null)
                 {
                     return AdmissionWrite.Unavailable(word);
@@ -555,7 +561,7 @@ namespace KeePassGate.Tests.Fakes
 
             using (var reading = _store.Read())
             {
-                var word = StoreReadings.WordOf(reading, DatabaseId);
+                var word = StoreReadings.WriteWordOf(reading, DatabaseId);
                 if (word != null)
                 {
                     return KeePassGate.Vault.VaultWrite.Unavailable(word);

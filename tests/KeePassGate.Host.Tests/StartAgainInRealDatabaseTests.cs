@@ -16,7 +16,7 @@ namespace KeePassGate.Host.Tests
 {
     /// <summary>
     /// Starting the store again in a real database, `STORE.md` §632: a whole, a stopped, a
-    /// no-room, a split and an outdated store made with KeePass's own types, the start pressed on
+    /// frozen, a split and an outdated store made with KeePass's own types, the start pressed on
     /// the tab's buffer and written by its OK through the real writer, the new store served under
     /// its new key, the earlier group and its entries left in place, and what the start wrote kept
     /// by a save.
@@ -43,7 +43,7 @@ namespace KeePassGate.Host.Tests
 
         [TestCase("whole")]
         [TestCase("stopped")]
-        [TestCase("no room")]
+        [TestCase("frozen")]
         [TestCase("split")]
         [TestCase("outdated")]
         public void A_store_started_again_at_OK_serves_under_a_new_key_beside_the_earlier_entries_and_is_kept_by_a_save(string state)
@@ -126,10 +126,19 @@ namespace KeePassGate.Host.Tests
         {
             byte[] key;
             string head;
+            string named;
+            List<string> restated;
             using (var reading = Seeds().Read())
             {
                 key = (byte[])reading.InForce.Key.Bytes.Clone();
                 head = reading.InForce.HeadsInForce.Single().Hex;
+                named = string.Join(" ", reading.InForce.After.OrderBy(id => id, StringComparer.Ordinal));
+                restated = reading.InForce.Restated()
+                    .Select(item => StoreComposer.Item(new[] { ("kind", item.Kind) }
+                        .Concat(item.Members.Select(member => (member.Key, member.Value)))
+                        .OrderBy(member => member.Item1, StringComparer.Ordinal)
+                        .ToArray()))
+                    .ToList();
             }
 
             try
@@ -141,13 +150,14 @@ namespace KeePassGate.Host.Tests
                     case "stopped":
                         DeleteForGood(head);
                         break;
-                    case "no room":
+                    case "frozen":
                         // A summary entry with as many items as one has names for, over the one in
-                        // force, so that the next write has no room.
-                        var items = Enumerable.Range(0, StoreFormat.MaxItems - 1)
-                            .Select(index => StoreComposer.Item(("client", index.ToString("x64", CultureInfo.InvariantCulture)), ("kind", "revoked")))
-                            .Concat(new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", GateVersion.Current)) });
-                        Put(StoreComposer.Record(key, "head", "store", StoreComposer.Content(("after", head), ("height", "9")), 9, items));
+                        // force, naming what it names and restating what it restates, its format
+                        // among it, so that the store is whole and the next write has no room.
+                        var items = restated
+                            .Concat(Enumerable.Range(0, StoreFormat.MaxItems - restated.Count)
+                                .Select(index => StoreComposer.Item(("client", index.ToString("x64", CultureInfo.InvariantCulture)), ("kind", "revoked"))));
+                        Put(StoreComposer.Record(key, "head", "store", StoreComposer.Content(("after", named), ("height", "9")), 9, items));
                         DeleteForGood(head);
                         break;
                     case "split":
@@ -169,11 +179,12 @@ namespace KeePassGate.Host.Tests
             using (var reading = Seeds().Read())
             {
                 var expected = state == "whole" ? StoreState.Whole
+                    : state == "frozen" ? StoreState.Frozen
                     : state == "split" ? StoreState.Split
                     : state == "outdated" ? StoreState.Outdated
                     : StoreState.Stopped;
                 Assume.That(reading.State, Is.EqualTo(expected), reading.Reason);
-                Assume.That(state != "no room" || !reading.Room.HasRoom, "no room");
+                Assume.That(state != "frozen" || !reading.Room.HasRoom, "no room");
             }
         }
 

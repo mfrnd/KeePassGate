@@ -221,6 +221,19 @@ namespace KeePassGate.Gate
         /// database has gone, as <see cref="Admission"/> does: never an answer that it is served.
         /// </remarks>
         string Unavailable { get; }
+
+        /// <summary>
+        /// Whether the database's store is frozen, `STORE.md` §643 and §656: whole and served, and
+        /// with no room for its next write, so that a request through which a client writes into
+        /// the store is answered `503 frozen`, read at the moment of asking.
+        /// </summary>
+        /// <remarks>
+        /// **Asked once <see cref="Unavailable"/> has no word and the route is reached**, before
+        /// the body is checked and before the handler judges the client's standing again, which
+        /// is the order of §656. Reading it reads the store as <see cref="Unavailable"/> does,
+        /// and throws as it does.
+        /// </remarks>
+        bool IsFrozen { get; }
     }
 
     /// <summary>

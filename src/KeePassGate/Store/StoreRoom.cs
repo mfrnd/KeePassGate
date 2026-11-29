@@ -11,9 +11,9 @@ namespace KeePassGate.Store
     /// <remarks>
     /// **Room is measured for a single further item beside what is in force**, and for no summary
     /// entry named that a write adding nothing would not name, so a store with room takes every
-    /// write that adds a single item, and a store without it is served nothing until the stop is
-    /// lifted, `STORE.md` §643. A certificate given up whose admissions hold more origins than that
-    /// room leaves needs more items than that, and is answered `stopped`.
+    /// write that adds a single item, and a store without it is frozen, `STORE.md` §643 and §656.
+    /// A certificate given up whose admissions hold more origins than that room leaves needs more
+    /// items than that, and is refused by the ceilings.
     ///
     /// **The string held to the ceiling is the summary entry's content**, which holds its `after`
     /// beside its height and its nonce, and not the `after` alone: a store whose `after` fitted

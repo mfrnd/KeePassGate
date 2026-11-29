@@ -687,6 +687,14 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_renewal_whose_store_comes_to_be_frozen_while_the_dialog_stands_is_answered_frozen()
+        {
+            // The store took the last of its room while the dialog stood: the write answers
+            // `frozen` in its own turn, `STORE.md` §656, with nothing issued or written.
+            AnsweredAfterTheDialog(StoreWords.Frozen);
+        }
+
+        [Test]
         public void A_renewal_whose_database_comes_to_hold_a_second_authority_while_the_dialog_stands_is_answered_undecided()
         {
             // The same where a second authority comes to stand beside the first, which serves

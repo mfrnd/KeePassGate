@@ -1091,9 +1091,11 @@ namespace KeePassGate.Tests
         [TestCase("outdated")]
         [TestCase("stopped")]
         [TestCase("lost")]
+        [TestCase("frozen")]
         public void A_store_holding_the_gate_back_at_the_write_is_answered_its_word_and_lets_the_approval_go(string word)
         {
-            // Asked again in the write's own turn, `STORE.md` §627, as for a pairing.
+            // Asked again in the write's own turn, `STORE.md` §627, as for a pairing, `frozen`
+            // among them for a store that came to have no room while the dialog stood.
             var operatorAt = FakeRenewalApproval.Approving();
 
             using (var old = _authority.IssueAdmittedClient("reader"))
@@ -1105,6 +1107,26 @@ namespace KeePassGate.Tests
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody(word)));
                 Assert.That(_held.Count, Is.Zero, "the approval is let go");
+            }
+        }
+
+        [Test]
+        public void A_frozen_store_answers_a_renewal_frozen_before_its_dialog()
+        {
+            // `STORE.md` §656: through the router, before the body is checked and before the
+            // operator is asked, and nothing is written.
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                _authority.IsFrozen = true;
+
+                var context = Renew(operatorAt, old, "{}");
+
+                Assert.That(context.Status, Is.EqualTo(503), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("frozen")));
+                Assert.That(operatorAt.Asked, Is.Zero, "the operator is asked nothing");
+                Assert.That(_authority.Admitted, Is.Null, "nothing is written");
             }
         }
 

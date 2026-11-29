@@ -383,6 +383,33 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_OK_over_a_full_store_is_told_that_the_store_is_full_and_what_makes_room()
+        {
+            // `STORE.md` §643: a rule where none stood is an item more, which a store with no item
+            // left has no room for. The message names the store full and what makes room, as the
+            // KPG tab's refusals do, and the log keeps the store's own reason.
+            Seed();
+            var group = GroupUnderRoot("Fictitious");
+            new StoredAdmissions(_database.Database).FillTo(KeePassGate.Store.StoreFormat.MaxItems);
+            _database.Database.Modified = false;
+            var records = StoreEntries();
+            var prompt = new Telling();
+
+            using (var groupDialog = GroupDialog(group))
+            {
+                var tab = Tabs().TabFor(groupDialog);
+                Assume.That(tab.Sheet.CanEdit, Is.True, tab.Sheet.ReadOnlyReason);
+                Closed(tab, prompt, DialogResult.OK, panel => panel.SetGrant("reader", ".R......"));
+            }
+
+            Assert.That(StoreEntries(), Is.EqualTo(records), "nothing was written");
+            Assert.That(prompt.Told, Is.EqualTo(1));
+            Assert.That(prompt.News, Is.EqualTo(
+                GrantTab.NotKept + "the store is full. Start store again, on the Certificate Authority page, is the way out."));
+            Assert.That(_log.Warnings, Has.Some.Contains("items"), "the log keeps the store's reason");
+        }
+
+        [Test]
         public void The_message_after_a_refused_OK_waits_for_a_save_of_KeePass_s_own_to_end()
         {
             // KeePass saves right after an entry's dialog where it saves after every edit, and

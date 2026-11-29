@@ -350,13 +350,18 @@ namespace KeePassGate.Spec
         }
 
         /// <summary>
-        /// The preconditions the document cannot state, because only pairing knows them, and the
-        /// routes a build without what serves them does not serve.
+        /// The preconditions the document cannot state, because only pairing and the plugin's
+        /// store know them, and the routes a build without what serves them does not serve.
         /// </summary>
         /// <remarks>
         /// Reaching a pairing route needs a connection that arrived on an invitation and a client
         /// that does not already hold a certificate. That is neither identity nor a body, so the
         /// router asks pairing itself, before anything has looked at what was sent.
+        ///
+        /// **The operations through which a client writes into the store**, which `STORE.md` §656
+        /// lists, need a store that is not frozen, asked after what pairing asks, so that a
+        /// connection that may not reach a pairing route is refused as it is everywhere,
+        /// `FrozenStore`.
         /// </remarks>
         /// <param name="renewal">
         /// The renewal route's handler, or null for a build that renews nothing, whose renewal
@@ -369,16 +374,14 @@ namespace KeePassGate.Spec
             // A build with no pairing refuses here rather than in the handler, so that the refusal
             // comes before anything has looked at what was sent. A caller learns that the route is
             // not there and nothing about its own body.
-            guards[PairHello] = pairing == null ? Absent : (OperationGuard)PairingHandler.MayReach;
-            guards[PairRequest] = pairing == null ? Absent : (OperationGuard)PairingHandler.MayReach;
+            guards[PairHello] = pairing == null ? Absent : (OperationGuard)Pairing;
+            guards[PairRequest] = pairing == null ? Absent : (OperationGuard)Pairing;
 
             // The same for a build that renews nothing. With only `NotServed` behind it, the router
             // checked the body's media type and schema first, so a malformed body was told `400`
             // and only a well formed body was told the route is not there.
-            if (renewal == null)
-            {
-                guards[RenewCertificate] = Absent;
-            }
+            guards[RenewCertificate] = renewal == null ? Absent : (OperationGuard)FrozenStore.Writable;
+            guards[RevokeCertificate] = FrozenStore.Writable;
 
             return guards;
         }
@@ -403,6 +406,15 @@ namespace KeePassGate.Spec
         private static void NotServed(IGateContext context)
         {
             Undeclared.Refuse(context);
+        }
+
+        /// <summary>
+        /// Whether a pairing route is reached, `PairingHandler.MayReach`, and its write may be made
+        /// into the store, <see cref="FrozenStore.Writable"/>, in that order.
+        /// </summary>
+        private static bool Pairing(IGateContext context)
+        {
+            return PairingHandler.MayReach(context) && FrozenStore.Writable(context);
         }
 
         /// <summary>

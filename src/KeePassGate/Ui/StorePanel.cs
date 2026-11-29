@@ -15,18 +15,19 @@ namespace KeePassGate.Ui
     /// <remarks>
     /// **A headline, a table and the button, as the Certificate Authority page is drawn**, and
     /// every explanation in a tooltip: the headline names the state and nothing else, but over a
-    /// store past half its room what a full store costs; the table counts the changes left and
-    /// what the store holds; and the button's tooltip states what Compact store does. A line
-    /// under the table appears only where the press is off, since a button that is off shows no
-    /// tooltip, and under a stopped store whose seal the Certificate Authority page offers. A
+    /// store past half its room or full what a full store costs; the table counts the changes
+    /// left and what the store holds; and the button's tooltip states what Compact store does. A
+    /// line under the table appears only where the press is off, since a button that is off shows
+    /// no tooltip, and under a stopped store whose seal the Certificate Authority page offers. A
     /// store that takes no write shows no table, as the Certificate Authority page does under the
     /// same state, and names a press only where the tab offers it.
     ///
     /// **The press is withheld wherever its write would not be taken or would not leave the store
-    /// whole**, `CompactActs.Withheld`: a store that is not whole, a store with nothing to compact,
-    /// and a store whose compaction would leave no entry holding the store key. A store with no
-    /// room is stopped, so the press does not reach it: Seal store again, whose own ledger takes
-    /// the names, lifts a store with no room in its `after`.
+    /// whole with room**, `CompactActs.Withheld`: a store that is not whole, a store with nothing
+    /// to compact, a store whose compaction would leave no entry holding the store key, and a
+    /// store the compaction would leave full, as a store with no item left. **A full store is
+    /// frozen, `STORE.md` §643, and the press reaches it**: its ledger takes the names of the
+    /// summary entry, which is what the store lacks room for where it lacks room for names.
     ///
     /// **Asked of the store the compaction is composed over at OK**, and not of the store as the
     /// acts held leave it, `IPendingChanges.ReadCompactionGround`: the table shows the store as OK
@@ -50,7 +51,19 @@ namespace KeePassGate.Ui
         public const string WholeHelp = "Nothing of the store is missing or damaged, and its next write has room.";
 
         /// <summary>The headline of a store past half its room, with what a full store costs, `STORE.md` §643.</summary>
-        public const string HalfHeadline = "The store is half full. Nothing is served once it is full.";
+        public const string HalfHeadline = "The store is half full. A full store takes no write that needs room.";
+
+        /// <summary>The headline of a frozen store, `STORE.md` §643.</summary>
+        public const string FullHeadline = "The store is full, and takes no write that needs room.";
+
+        /// <summary>
+        /// What <see cref="FullHeadline"/> costs, in its tooltip, `STORE.md` §656: what needs room
+        /// told in the words of the table's rows, an item more or a replaced entry more, which
+        /// every write but a compaction names.
+        /// </summary>
+        public const string FullHelp =
+            "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
+            + "Every other request is served. A press of this tab is refused where its write needs room: an item more, or a replaced entry more.";
 
         /// <summary>The line under a stopped store whose seal the Certificate Authority page offers.</summary>
         public const string SealLine = "Seal store again, on the Certificate Authority page, lifts the stop.";
@@ -204,9 +217,15 @@ namespace KeePassGate.Ui
 
             // A line only where the press is off, since a button that is off shows no tooltip.
             var withheld = ground == null ? CompactActs.Nothing : CompactActs.Withheld(ground);
+            var off = withheld == null ? string.Empty : OffLine(withheld);
+            if (stored.State == StoreState.Frozen)
+            {
+                return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp);
+            }
+
             return room.PastHalf
-                ? new StorePage(HalfHeadline, rows, withheld == null ? string.Empty : OffLine(withheld), true, withheld == null)
-                : new StorePage(WholeHeadline, rows, withheld == null ? string.Empty : OffLine(withheld), true, withheld == null, WholeHelp);
+                ? new StorePage(HalfHeadline, rows, off, true, withheld == null)
+                : new StorePage(WholeHeadline, rows, off, true, withheld == null, WholeHelp);
         }
 
         /// <summary>
@@ -244,7 +263,7 @@ namespace KeePassGate.Ui
                     return "A later plugin wrote the store, or the store holds a record this plugin does not know. "
                            + "Nothing is served for this database.";
                 default:
-                    return "The store is not whole, or has no room for its next write. Nothing is served for this database.";
+                    return "The store is not whole. Nothing is served for this database.";
             }
         }
 
@@ -291,6 +310,7 @@ namespace KeePassGate.Ui
             {
                 WholeHeadline,
                 HalfHeadline,
+                FullHeadline,
                 AuthorityDescription.UnwritableHeadline,
                 UnreadHeadline,
                 NoStoreHeadline,
@@ -301,6 +321,7 @@ namespace KeePassGate.Ui
                 SealLine,
                 OffLine(CompactActs.Nothing),
                 OffLine(StoreWrite.LeavesNoKey),
+                OffLine(CompactActs.StillFull),
                 OffLine("the compacted store would be stopped: " + Thrown),
                 AuthorityDescription.ReasonLine(Thrown),            };
             var rows = new List<Fact>

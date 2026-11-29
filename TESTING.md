@@ -303,7 +303,7 @@ KeePass's five merge methods in both directions, the copy merged into whole in e
 client nothing names, with the sealed copy's deletion records kept and cleared.
 
 **It starts a store again in real databases.** `StartAgainInRealDatabaseTests` holds a whole, a
-stopped, a no-room, a split and an outdated store made with KeePass's own types, presses Start store
+stopped, a frozen, a split and an outdated store made with KeePass's own types, presses Start store
 again on the KPG tab's buffer and writes it at the dialog's OK through the real writer, then saves
 and reopens the file: a new key stands, the earlier entries and group stay, and the new key lost
 leaves the earlier store stopped until the seal keeps it. `StoreStartAgainMergeTests` plays T4 to T7
@@ -669,6 +669,11 @@ store while the client is still refused, and the settings dialog's OK writes it,
 tab's own line: the client of the earlier store is refused at the handshake, an invitation made on
 the new store pairs a client that is served, KeePass's title carries the mark of a change, and
 after a save the file serves the new authority.
+
+**A full store**, in `LiveFrozenStoreTests`: a seeded store's summary entry holds as many items as
+a summary entry has names for, put in before KeePass opens the file, so the store is frozen. A
+client that reads is served, its renewal is answered `503 frozen` before any dialog, and the log
+names the full store once.
 
 **A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
 summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the

@@ -22,7 +22,10 @@ namespace KeePassGate.Authority
     ///
     /// **Refused where there is nothing to do**: where the next summary entry would name no more
     /// than the summary entries in force and at most a single ledger is present, as right after a
-    /// compaction or a seal; and on a store that is not whole, which only the seal writes into.
+    /// compaction or a seal; on a store that is not whole, which only the seal writes into; and
+    /// where the store it leaves would still be full, `STORE.md` §643: a compaction takes the
+    /// names of the summary entry and none of its items, so it gives no room to a store that is
+    /// full for want of item names.
     /// </remarks>
     internal static class CompactActs
     {
@@ -32,6 +35,9 @@ namespace KeePassGate.Authority
         /// <summary>Why a compaction is refused where it would name nothing it does not name already.</summary>
         public const string Nothing = "there is nothing to compact";
 
+        /// <summary>Why a compaction is refused where the store it leaves would have no room either.</summary>
+        public const string StillFull = "compacting leaves the items as they are, so the store would still be full";
+
         /// <summary>
         /// The act compacting the store this reading holds, or null with why in
         /// <paramref name="refused"/>: a store that is not whole, and a store with nothing to
@@ -40,7 +46,7 @@ namespace KeePassGate.Authority
         public static StoreAct Compact(StoreReading reading, out string refused)
         {
             refused = null;
-            if (reading == null || reading.State != StoreState.Whole || reading.InForce == null)
+            if (reading == null || !reading.IsWhole || reading.InForce == null)
             {
                 refused = reading == null || reading.InForce == null
                     ? "the database holds no store to compact"
@@ -105,7 +111,9 @@ namespace KeePassGate.Authority
                 return compacted;
             }
 
-            refused = "the compacted store would be " + (StoreWords.Of(compacted.State) ?? "without a store key") + ": " + compacted.Reason;
+            refused = compacted.State == StoreState.Frozen
+                ? StillFull
+                : "the compacted store would be " + (StoreWords.Of(compacted.State) ?? "without a store key") + ": " + compacted.Reason;
             compacted.Dispose();
             return null;
         }

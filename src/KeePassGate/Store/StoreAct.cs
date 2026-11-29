@@ -341,6 +341,13 @@ namespace KeePassGate.Store
         /// <summary>Why nothing was written, or null where the write was made.</summary>
         public string Reason { get; private set; }
 
+        /// <summary>
+        /// Where the write was refused for want of room, `STORE.md` §643, what the operator is told
+        /// of it: that the store is full and what makes room. Null otherwise, and where whoever
+        /// wrote does not tell it, as the KPG tab's buffer, whose <see cref="Reason"/> tells it.
+        /// </summary>
+        public string Full { get; private set; }
+
         /// <summary>Each act left out, by its name and why its ground went.</summary>
         public IReadOnlyList<string> LeftOut { get; private set; }
 
@@ -381,6 +388,12 @@ namespace KeePassGate.Store
         internal static StoreWritten Refused(string reason, IReadOnlyList<string> leftOut = null)
         {
             return new StoreWritten(false, reason, null, leftOut, false, false);
+        }
+
+        /// <summary>A write refused for want of room, with why and what the operator is told.</summary>
+        internal static StoreWritten NoRoom(string reason, string full, IReadOnlyList<string> leftOut)
+        {
+            return new StoreWritten(false, reason, null, leftOut, false, false) { Full = full };
         }
     }
 

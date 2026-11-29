@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KeePassGate.Authority;
 using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassLib;
@@ -216,6 +217,13 @@ namespace KeePassGate.Bridge
         private StoreWritten Written(StoreReading reading, IReadOnlyList<StoreAct> acts)
         {
             var staged = Stage(reading, acts);
+            if (staged.Refused != null && staged.Write.NoRoom)
+            {
+                // A write the store has no room for, `STORE.md` §643: what the operator is told
+                // of it names what makes room, as the KPG tab's refusals do.
+                return StoreWritten.NoRoom(staged.Refused, AuthorityService.NoRoomFor(reading, acts), staged.Write.LeftOut);
+            }
+
             var refused = staged.Refused ?? staged.Held;
             if (refused != null)
             {

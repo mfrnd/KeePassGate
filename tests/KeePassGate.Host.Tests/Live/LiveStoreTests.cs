@@ -108,4 +108,90 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(_exited, Is.True, "KeePass did not exit cleanly while its store was stopped.");
         }
     }
+
+    /// <summary>
+    /// A real KeePass serving a database whose store is full, `STORE.md` §643 and §656.
+    /// </summary>
+    /// <remarks>
+    /// **What no other tier shows**: a frozen store read on KeePass's real thread at each request,
+    /// served to a client that reads, and answered `503 frozen` to its renewal before any dialog,
+    /// with the log naming the full store once. The seeded authority's store is given as many
+    /// items as a summary entry has names for before KeePass opens the file.
+    /// </remarks>
+    [TestFixture]
+    [Category(TestCategories.Live)]
+    [Apartment(ApartmentState.STA)]
+    [NonParallelizable]
+    public sealed class LiveFrozenStoreTests
+    {
+        private LiveSession _session;
+        private LiveReply _read;
+        private LiveReply _renewal;
+        private bool _exited;
+        private string _pluginLog;
+
+        [OneTimeSetUp]
+        public void RunTheWholeSession()
+        {
+            _session = LiveSession.Begin(true);
+            var keePass = _session.KeePass;
+
+            using (var admitted = keePass.IssueClientCertificate("agent-fictitious"))
+            {
+                // Admitted while the store has room, since an admission is a write into it.
+                keePass.Admit(admitted, "ops");
+                keePass.ChangeTheStore(database => new StoredAdmissions(database).FillTo(StoreFormat.MaxItems));
+
+                var driver = KeePassDriver.Start(keePass);
+                LivePairingTests.WaitUntilServing(keePass, driver);
+
+                _read = LiveGateClient.Get(keePass.Port, keePass.NewGateName(), admitted, "/gate/whoami");
+                _renewal = LiveGateClient.Send(keePass.Port, keePass.NewGateName(), admitted, "POST", "/gate/renew", "{}");
+
+                _exited = driver.ShutDown();
+                TestContext.Out.WriteLine(driver.Diagnostics);
+            }
+
+            _pluginLog = keePass.ReadPluginLog();
+            TestContext.Out.WriteLine("Plugin log:");
+            TestContext.Out.WriteLine(_pluginLog);
+        }
+
+        [OneTimeTearDown]
+        public void CleanUp()
+        {
+            if (_session != null)
+            {
+                _session.Dispose();
+            }
+        }
+
+        [Test]
+        public void A_read_is_served()
+        {
+            Assert.That(_read.Status, Is.EqualTo(200), _read.Failure ?? _read.Body);
+        }
+
+        [Test]
+        public void A_renewal_is_answered_that_the_store_is_frozen()
+        {
+            Assert.That(_renewal.Status, Is.EqualTo(503), _renewal.Failure ?? _renewal.Body);
+            Assert.That(_renewal.Body, Does.Contain("\"frozen\""));
+        }
+
+        [Test]
+        public void The_full_store_is_logged_once()
+        {
+            Assert.That(
+                Regex.Matches(_pluginLog ?? string.Empty, "serving a database whose store is full; no write that needs room is taken until it has room again").Count,
+                Is.EqualTo(1),
+                _pluginLog);
+        }
+
+        [Test]
+        public void KeePass_exited_cleanly()
+        {
+            Assert.That(_exited, Is.True, "KeePass did not exit cleanly while its store was full.");
+        }
+    }
 }

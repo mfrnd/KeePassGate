@@ -225,18 +225,135 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_with_no_room_for_its_next_write_is_not_served_and_the_log_names_its_room()
+        public void A_store_with_no_room_for_its_next_write_is_served_frozen_and_the_log_names_it_once_and_its_room_again()
         {
             Add(_group, Authority(One, 'a'));
-            Add(_group, HeadNaming(7941));
+            var head = Add(_group, HeadNaming(7941));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
-            Assert.That(readings.WordFor(Hex('a')), Is.EqualTo("stopped"));
-            Assert.That(readings.WordFor(Hex('a')), Is.EqualTo("stopped"));
+            Assert.That(readings.WordFor(Hex('a')), Is.Null, "a frozen store holds back no connection");
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.Frozen(), Is.True, "and a client's write into it is answered frozen");
+            Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen));
 
-            Assert.That(log.Warnings, Has.Count.EqualTo(1));
-            Assert.That(log.Warnings[0], Does.Contain("stopped").And.Contain("no room").And.Contain("7942"));
+            var full = log.Warnings.Where(line => line.Contains("store is full")).ToList();
+            Assert.That(full, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
+            Assert.That(full[0], Does.StartWith(
+                "serving a database whose store is full; no write that needs room is taken until it has room again: ").And.Contain("7942"));
+            Assert.That(log.Infos, Is.Empty);
+
+            // Given room, as a compaction merged in from another copy gives it: named once.
+            head.ParentGroup.Entries.Remove(head);
+            Add(_group, HeadNaming(0));
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(readings.Frozen(), Is.False);
+            Assert.That(log.Infos, Has.Count.EqualTo(1), string.Join(" | ", log.Infos));
+            Assert.That(log.Infos[0], Does.StartWith("serving a database whose store has room again: "));
+        }
+
+        [Test]
+        [Apartment(System.Threading.ApartmentState.STA)]
+        public void A_store_written_to_its_ceiling_is_served_frozen_until_it_is_compacted_and_then_takes_a_pairing()
+        {
+            // `STORE.md` §643 and §656: a store whose next summary entry would name more than a
+            // string holds is served, its pairing's write is answered `frozen` with nothing
+            // written, and once Compact store is written at OK through the real writer the same
+            // pairing is written and kept by a save.
+            using (var database = TemporaryDatabase.New())
+            {
+                var created = DatabaseAuthority.Of(database.Database, null).Create();
+                Assume.That(created.Succeeded, Is.True, created.Message);
+                var store = DatabaseAuthority.Store(database.Database);
+                StoreSeeds.Revoke(store, new string('c', 64));
+                ToTheCeiling(database, store);
+                var authority = StoreSeeds.Served(store);
+                var log = new Lines();
+                var readings = new StoreReadings(database.Database, CurrentThread.Instance, log);
+
+                Assert.That(readings.WordFor(authority), Is.Null, "served");
+                Assert.That(readings.Frozen(), Is.True);
+                Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen), readings.Now().Reason);
+                Assert.That(log.Warnings, Has.Some.StartsWith("serving a database whose store is full"));
+
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, NullGateLog.Instance);
+                using (var certificate = Issue(database))
+                {
+                    var record = KeePassGate.Authority.AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, new[] { "ops" }, authority);
+                    var refused = writer.WriteAdmission(database.Database, record);
+                    Assert.That(refused.Ok, Is.False);
+                    Assert.That(refused.Word, Is.EqualTo("frozen"), refused.Reason);
+                    Assert.That(new StoredAdmissions(database.Database).Find(record.AdmissionKey), Is.Null, "nothing written");
+
+                    var pending = new PendingDatabase(new OpenDatabase(database.Database, delegate { }, writer, NullGateLog.Instance), NullGateLog.Instance);
+                    var compacted = new KeePassGate.Authority.AuthorityService(pending.Store, NullGateLog.Instance).Compact();
+                    Assert.That(compacted.Succeeded, Is.True, compacted.Message);
+                    Assert.That(pending.Apply(), Is.True, "OK wrote the compaction");
+
+                    Assert.That(readings.Frozen(), Is.False, "the compaction gave the store room");
+                    Assert.That(readings.WordFor(authority), Is.Null);
+                    var written = writer.WriteAdmission(database.Database, record);
+                    Assert.That(written.Ok, Is.True, written.Reason);
+                    database.SaveCloseAndReopen();
+                    Assert.That(new StoredAdmissions(database.Database).Find(record.AdmissionKey), Is.Not.Null, "kept by the save");
+                    using (var reading = DatabaseAuthority.Store(database.Database).Read())
+                    {
+                        Assert.That(reading.State, Is.EqualTo(KeePassGate.Store.StoreState.Whole), reading.Reason);
+                        Assert.That(reading.InForce.Taken(KeePassGate.Store.StoreKinds.Revoked), Does.Contain(new string('c', 64)), "nothing a client reaches changed");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The store of this database given a summary entry over the one in force that names as
+        /// many summary entries as leave its next write no room, `STORE.md` §643, restating what
+        /// the summary entry in force restates, and the summary entry it replaces deleted for good.
+        /// </summary>
+        private static void ToTheCeiling(TemporaryDatabase database, KeePassGate.Store.IGateStore store)
+        {
+            byte[] key;
+            string after;
+            int height;
+            System.Collections.Generic.List<string> items;
+            System.Collections.Generic.List<PwEntry> replaced;
+            using (var reading = store.Read())
+            {
+                key = (byte[])reading.InForce.Key.Bytes.Clone();
+                var named = reading.InForce.After.ToList();
+                named.AddRange(Enumerable.Range(0, KeePassGate.Store.StoreFormat.MaxWritten / 33 - named.Count + 1)
+                    .Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+                after = string.Join(" ", named.OrderBy(id => id, StringComparer.Ordinal));
+                height = reading.InForce.Room.Height;
+                items = reading.InForce.Restated()
+                    .Select(item => StoreComposer.Item(new[] { ("kind", item.Kind) }
+                        .Concat(item.Members.Select(member => (member.Key, member.Value)))
+                        .OrderBy(member => member.Item1, StringComparer.Ordinal)
+                        .ToArray()))
+                    .ToList();
+                var heads = new System.Collections.Generic.HashSet<string>(reading.InForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+                replaced = database.RootGroup.GetEntries(true).Where(entry => heads.Contains(KeePassGate.Hex.Of(entry.Uuid.UuidBytes))).ToList();
+            }
+
+            var group = replaced.First().ParentGroup;
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "head", "store", StoreComposer.Content(("after", after), ("height", height.ToString(System.Globalization.CultureInfo.InvariantCulture))), height, items)), true);
+            foreach (var entry in replaced)
+            {
+                entry.ParentGroup.Entries.Remove(entry);
+                database.Database.DeletedObjects.Add(new PwDeletedObject(entry.Uuid, DateTime.UtcNow.AddSeconds(1)));
+            }
+
+            Array.Clear(key, 0, key.Length);
+        }
+
+        private static System.Security.Cryptography.X509Certificates.X509Certificate2 Issue(TemporaryDatabase database)
+        {
+            using (var reading = DatabaseAuthority.Of(database.Database, null).Read())
+            {
+                return new KeePassGate.Authority.AuthorityIssuer().IssueClient(reading.Material.AuthorityKey, "agent-fictitious", new[] { "ops" }).Read();
+            }
         }
 
         [Test]

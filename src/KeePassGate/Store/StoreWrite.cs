@@ -20,7 +20,8 @@ namespace KeePassGate.Store
     /// is measured from, its versions as `StoreReplaced` settles them with the acts' own versions,
     /// and the acts' own items beside them. A version of the acts takes the place of what it
     /// replaces or keeps it, so a store judged to have room is never refused a write that adds an
-    /// item at most, and a store judged to have none is stopped before a plan is asked.
+    /// item at most, and a store judged to have none is frozen, which the ceilings refuse a write
+    /// that adds an item.
     /// </remarks>
     internal sealed class StoreWrite
     {
@@ -113,9 +114,10 @@ namespace KeePassGate.Store
 
             // Step 1, the state, `STORE.md` §627: a store started where no key stands, or started
             // again over keys found and judged, whatever its state, with room or without, §632; a
-            // whole store; and a stopped store whose write is sealed again, the seal first. Every
-            // other state is refused with its word, Create among them. A store with no room is
-            // stopped, and the seal lifts it where no item is missing, §643.
+            // whole store, frozen or not; and a stopped store whose write is sealed again, the seal
+            // first. Every other state is refused with its word, Create among them. A frozen store
+            // is planned as every whole store is, and the ceilings refuse a write that does not
+            // fit, §643.
             var inForce = reading.InForce;
             var startsAgain = acts.Any(act => act.Starts) && StartsOver(reading);
             var starts = reading.State == StoreState.None || startsAgain;
@@ -128,7 +130,7 @@ namespace KeePassGate.Store
                 return Full("the store has no room for the seal's write: " + inForce.Room.Reason, null);
             }
 
-            if (!starts && !seals && (reading.State != StoreState.Whole || inForce == null))
+            if (!starts && !seals && (!reading.IsWhole || inForce == null))
             {
                 var word = StoreWords.Of(reading.State) ?? StoreWords.Stopped;
                 return Refusal("the store is " + word + ": " + reading.Reason);
@@ -639,14 +641,14 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Whether a store started again is written over this reading, `STORE.md` §632: keys are
-        /// found and judged, within `StoreFormat.MaxKeys`, the store whole, stopped, split or
-        /// outdated, with room or without.
+        /// found and judged, within `StoreFormat.MaxKeys`, the store whole, frozen, stopped, split
+        /// or outdated.
         /// </summary>
         private static bool StartsOver(StoreReading reading)
         {
             return reading.Judged
                    && reading.Found.Count > 0
-                   && (reading.State == StoreState.Whole
+                   && (reading.IsWhole
                        || reading.State == StoreState.Stopped
                        || reading.State == StoreState.Split
                        || reading.State == StoreState.Outdated);

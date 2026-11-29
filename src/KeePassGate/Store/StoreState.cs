@@ -21,7 +21,18 @@ namespace KeePassGate.Store
         /// <summary>The store is not whole, `STORE.md` §624.</summary>
         Stopped,
 
-        /// <summary>A single store key stands, the store is of the plugin's format, and it is whole.</summary>
+        /// <summary>
+        /// The store is whole and has no room for its next write, `STORE.md` §643: served for every
+        /// read and every change of the operator's own entries, a client's write into it answered
+        /// `frozen` until a write of the operator's gives it room, §656, and every write that needs
+        /// room, an item more or a longer `after`, refused by the ceilings.
+        /// </summary>
+        Frozen,
+
+        /// <summary>
+        /// A single store key stands, the store is of the plugin's format, it is whole, and it has
+        /// room for its next write.
+        /// </summary>
         Whole,
     }
 
@@ -50,6 +61,13 @@ namespace KeePassGate.Store
         public const string Stopped = "stopped";
 
         /// <summary>
+        /// The store has no room for its next write, answered to a request through which a client
+        /// writes into the store and to no other, until the operator gives the store room,
+        /// `STORE.md` §656: never by <see cref="Of"/>, since every other request is served.
+        /// </summary>
+        public const string Frozen = "frozen";
+
+        /// <summary>
         /// The file holds no store key, answered only by a gate that was serving the database when
         /// the key went, from what it served with, until the database is locked or closed.
         /// </summary>
@@ -72,8 +90,9 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// The word a database whose store is in this state is answered with, or null where the
-        /// store holds nothing back: a store that is whole, and a database with no store key.
+        /// The word every request to a database whose store is in this state is answered with, or
+        /// null where the store holds no request back: a store that is whole, frozen or not, and a
+        /// database with no store key.
         /// </summary>
         public static string Of(StoreState state)
         {
@@ -86,6 +105,7 @@ namespace KeePassGate.Store
                 case StoreState.Stopped:
                     return Stopped;
                 case StoreState.None:
+                case StoreState.Frozen:
                 case StoreState.Whole:
                     return null;
                 default:

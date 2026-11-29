@@ -1216,6 +1216,7 @@ namespace KeePassGate.Host.Tests
         [TestCase("lost")]
         [TestCase("split")]
         [TestCase("outdated")]
+        [TestCase("frozen")]
         public void An_admission_over_a_store_that_holds_the_gate_back_is_answered_its_word_before_anything_is_asked(
             string word)
         {
@@ -1886,6 +1887,7 @@ namespace KeePassGate.Host.Tests
         [TestCase(StoreWords.Split, 503, StoreWords.Split, "holds the gate back")]
         [TestCase(StoreWords.Outdated, 503, StoreWords.Outdated, "holds the gate back")]
         [TestCase(StoreWords.Stopped, 503, StoreWords.Stopped, "holds the gate back")]
+        [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
         public void A_store_that_stopped_serving_before_the_dialog_is_answered_as_its_write_would_be(
@@ -1936,6 +1938,7 @@ namespace KeePassGate.Host.Tests
         private const string Closed = "closed";
 
         [TestCase(HeldBackTarget.Undecided, 503, HeldBackTarget.Undecided, "several authorities stand")]
+        [TestCase(StoreWords.Frozen, 503, StoreWords.Frozen, "no room for its next write")]
         [TestCase(Retired, 409, "no invitation", "no longer the authority served")]
         [TestCase(Closed, 503, LockedTarget.Error, "locked or closed")]
         public void A_store_that_stops_serving_under_the_open_dialog_ends_the_dialog_with_the_store_s_word_and_no_unanswered_line(

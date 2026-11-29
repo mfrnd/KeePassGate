@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace KeePassGate.Store
 {
-    /// <summary>A condition of `STORE.md` §624 that a stopped store fails, and the room of §643.</summary>
+    /// <summary>A condition of `STORE.md` §624 that a stopped store fails.</summary>
     internal enum StoreStop
     {
         /// <summary>No summary entry of the store is in force.</summary>
@@ -21,12 +21,6 @@ namespace KeePassGate.Store
 
         /// <summary>A record is present that no summary entry restates.</summary>
         NotRestated,
-
-        /// <summary>
-        /// The store has no room for its next write, `STORE.md` §643: lifted by the seal, whose
-        /// ledger takes the names of its summary entry, where no item is missing.
-        /// </summary>
-        NoRoom,
     }
 
     /// <summary>
@@ -307,11 +301,6 @@ namespace KeePassGate.Store
             if (losses.SetAside.Count > 0 || (losses.NotRestated.Count > 0 && inForce.Heads.Count > 0))
             {
                 stops.Add(StoreStop.NotRestated);
-            }
-
-            if (!inForce.Room.HasRoom)
-            {
-                stops.Add(StoreStop.NoRoom);
             }
 
             losses.Stops = stops;

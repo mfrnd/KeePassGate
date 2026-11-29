@@ -255,10 +255,8 @@ to remove one program: for that, see [`clients.md`](clients.md).
 
 **Delete authority** stops this database being served at all, and the Certificate Authority page
 then shows every authority this database has held as retired. Where the Delete takes the last of
-the store's room, described below, the page reads instead that the store is stopped, and
-[**Seal store again**](#when-the-store-is-stopped) lifts the stop where the store lacks room for
-the names of its summary entry; where it lacks room for an item, which the Delete's retirement
-takes, the seal does not lift it, and [**Start store again**](#starting-the-store-again) does.
+the store's room, described below, the page states as well that [the store is
+full](#when-the-store-is-full), and what gives it room.
 
 Both ask first, and both state how many clients are about to be cut off, because that is the
 number nobody can work out unaided. Both retire the old authority rather than only removing it, so
@@ -267,10 +265,10 @@ a copy of the file from before, synchronized in later, cannot put it back into s
 **Create authority and Recreate authority are off where the change would leave the store full.**
 The store is what the Certificate Authority page calls the entries of
 [the plugin's group](#the-plugins-group). It has room for a number of changes, and the
-Certificate Authority page states how many are left once half of them are spent. Nothing is
-served for a database whose store has no room left until the stop is lifted, so an authority
-made by the change that fills the store would never be served. The same holds where the store
-would not take the change for another reason. The Certificate Authority page then states why the
+Certificate Authority page states how many are left once half of them are spent. A store that has
+no room left takes no pairing, so an authority made by the change that fills the store would have
+no program paired with it until the store had room again. The same holds where the store would not
+take the change for another reason. The Certificate Authority page then states why the
 button is off, in the place of the count of changes left, and where the store would be left full,
 what makes room: [**Compact store**](#compacting-the-store), on the Store page, where a compaction
 leaves room for the change; otherwise, beside **Recreate authority** over a single authority,
@@ -282,10 +280,8 @@ stands and the clients it admits are served as before, until a change from elsew
 pairing, takes the last of the room. **The question is asked when the button is pressed, and not
 at OK**: a pairing that lands while the dialog is open can still leave the store full once OK
 writes the change. **Delete authority is not held back this way**, and neither is keeping an
-authority: either can take the last of the room, and the store is then stopped. **Seal store
-again** lifts that stop where the store lacks room for the names of its summary entry, its ledger
-taking them; where the store has no item left, the seal does not lift it, and **Start store
-again** does.
+authority: either can take the last of the room, and [the store is then
+full](#when-the-store-is-full).
 
 ## The plugin's group
 
@@ -361,9 +357,9 @@ a copy that already holds the answer does not ask.
 **A store that is not whole serves nothing.** The Certificate Authority page then reads **The store
 of this database is stopped.**, with why under it: no summary entry of the plugin's group in force,
 a summary entry deleted that nothing replaces, an entry of the group edited until no version of it
-passes, a record no summary entry restates, or no room left for the store's next write. Every
-client is answered `503 stopped` until the stop is lifted, in this copy and in every copy
-the deletion or the edit reaches.
+passes, or a record no summary entry restates. Every client is answered `503 stopped` until the
+stop is lifted, in this copy and in every copy the deletion or the edit reaches. A store that has
+no room left is not stopped but [full](#when-the-store-is-full).
 
 ![The Certificate Authority page over a stopped store](images/store-stopped.png)
 
@@ -393,13 +389,13 @@ the settings dialog's **OK** writes it, with whatever else the dialog holds, in 
 **Cancel** on either takes it away. The gate answers `stopped` until **OK**. The audit records the
 seal, [Sealing the store again](audit.md#sealing-the-store-again).
 
-**The seal also lifts a store stopped for want of room** where what the store lacks is room for
-the names its summary entry holds: the seal writes a ledger of replaced entries, as
-[**Compact store**](#compacting-the-store) does, which takes those names. **Where the seal could
-not be written or would not lift the stop, it is not offered**, and the page states why: a store
-with no item left for its next write, which the seal does not lift, a store whose only entry left
-holding the store key would be deleted by the seal's own write, and a store the seal's own write
-would leave with no room for the write after it. **Start store again** is the way out there.
+**The seal writes a ledger of replaced entries**, as [**Compact store**](#compacting-the-store)
+does, so a stopped store whose summary entry names more than its room holds is lifted all the
+same, and a seal that takes the last of the room leaves the store full rather than stopped.
+**Where the seal could not be written or would not lift the stop, it is not offered**, and the page
+states why: a store with no item left for its next write, which the seal does not lift, and a store
+whose only entry left holding the store key would be deleted by the seal's own write. **Start store
+again** is the way out there.
 
 **The ledger of replaced entries is an entry of the plugin's group as well.** Deleted for good, it
 stops the store in this copy and in every copy its deletion record reaches, and the seal's window
@@ -407,15 +403,53 @@ then lists it as **Ledger of replaced entries**, lost, with how many deletion re
 entries that nothing else answers sealing takes as the plugin's own, which a summary entry deleted
 by hand in another copy since cannot be told from.
 
+## When the store is full
+
+**A store with no room left for its next write is full, and takes no write that needs room**: a
+change that adds a record to the store, and, once the store has no room left for the names of the
+summary entries it replaced, every change but a compaction. It is whole, so every program is
+served as before, reads and changes to the database's entries alike, but a pairing, a renewal and
+a certificate given up, each of which adds a record, are answered `503 frozen`. So a program that
+gives a certificate up keeps it admitted, and a program whose certificate expires is not renewed,
+until the store has room again. The Certificate Authority page reads, under the authority, **The
+store is full, and takes no write that needs room. Compact store, on the Store page, makes
+room.**, and the Store page is headed **The store is full, and takes no write that needs room.**
+The plugin's log states it once, from the first request that finds the store full, and once when
+the store has room again.
+
+**Every press on the tab whose change needs room is refused when pressed**, with nothing held for
+**OK**: a revocation, a certificate taken away, a profile name added or removed, a Delete, which is
+refused before it asks, and over a store with no room left for names every press but **Compact
+store**. A press that adds no record, such as **Allow renewal** over a store that lacks room for
+items alone, is taken as over any store. The refusal names what gives the store room and the page
+it is on, as **That client is still admitted: the store is full. Compact store, on the Store page,
+makes room.** on the Clients page. Pressed after **Compact store** on the same dialog, the same
+press is taken, and **OK** writes it after the compaction. A rule changed on a group's or an
+entry's KPG tab, and a standing answer given on the renewal dialog, that the store has no room for
+are told in the same words once their dialog has closed.
+
+**Invite is off while the store is full**, since a program pairing with the code it hands out is
+answered `503 frozen` at its first request, and the Clients page states so over it: **Invite is
+off: the store is full.** After **Compact store** it stays off until **OK** has written the
+compaction, with **The compaction is not applied yet. Press OK and reopen this dialog to pair.**
+
+**What gives the store room** is [**Compact store**](#compacting-the-store) where what the store
+lacks is room for the names its summary entry holds, which is how a store fills in the ordinary
+course. Where it lacks room for items, which every revocation, certificate taken away and
+retirement adds, a compaction gives none back, the Store page states so under its table, and the
+Certificate Authority page names [**Start store again**](#starting-the-store-again) instead, at the
+cost that section names, where it offers it. **Seal store again** is no press over a full store,
+which is not stopped.
+
 ## Compacting the store
 
 **The store grows with every change**, since each summary entry names every summary entry it
 replaced, and that is what fills it in the end. The **Store** page is a headline, a table and a
-button. The headline names the state: whole, or half full once half of the room is taken, with what
-a full store costs. The table counts the changes left, the summary entries replaced, the items of
-the summary entry of the most it has names for, the entries of the store and the deletion records
-of the database. Resting the pointer on the headline of a whole store states what whole means, on a
-row what it counts, and on **Compact store** what it does.
+button. The headline names the state: whole, half full once half of the room is taken, or full,
+with what a full store costs. The table counts the changes left, the summary entries replaced, the
+items of the summary entry of the most it has names for, the entries of the store and the deletion
+records of the database. Resting the pointer on the headline of a whole store states what whole
+means, on a row what it counts, and on **Compact store** what it does.
 
 ![The Store page of a store half full](images/store-page.png)
 
@@ -434,13 +468,15 @@ while the dialog stands is named by the ledger **OK** writes. The audit records 
 ![The window Compact store opens](images/compact-store.png)
 
 **Compact store is off** where there is nothing to compact, as right after a compaction or a seal,
-and where the compaction's own write would leave no entry holding the store's key; a line under the
-table then states which, and appears nowhere else, since a button that is off shows no tooltip.
+where the compaction's own write would leave no entry holding the store's key, and where it would
+leave the store full, as a store with no item left; a line under the table then states which, and
+appears nowhere else, since a button that is off shows no tooltip.
 **Whether there is something to compact is asked of the store as it stands**, since **OK** writes
 the compaction before anything else the dialog holds: a name added on the dialog does not make a
 store written once worth compacting, though the table, which shows the store as **OK** would leave
-it, counts a summary entry replaced. **The page offers it only over a whole store**: over a store
-that holds the gate back the headline names the state as the Certificate Authority page does, with
+it, counts a summary entry replaced. **The page offers it only over a whole store**, full or not:
+over a store that holds the gate back the headline names the state as the Certificate Authority
+page does, with
 what it costs in its tooltip, and under a stopped store whose seal that page offers, a line names
 **Seal store again**. A compaction gives back the room the names take, and none of the room the items take: an
 item for each revocation, each certificate taken away and each retirement, which only **Start store
@@ -450,8 +486,8 @@ again** gives back.
 
 **Start store again** makes a new store under a new key and sets every earlier store of the database
 aside. It takes the place of **Create authority** wherever the database holds a store key and an
-authority stands, whole or damaged, and wherever the store holds the gate back: stopped, with room
-for its next write or without, held by more than one store key, or written by a later plugin. It
+authority stands, whole or damaged, the store full or not, and wherever the store holds the gate
+back: stopped, held by more than one store key, or written by a later plugin. It
 asks first, with **No** as the default, and names the cost: every client has to be paired again, and
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried

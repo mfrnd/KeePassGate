@@ -180,6 +180,12 @@ namespace KeePassGate.Gate
             get { return Error; }
         }
 
+        /// <summary>Never: a locked database is answered its lock before anything else.</summary>
+        public bool IsFrozen
+        {
+            get { return false; }
+        }
+
         /// <summary>
         /// Takes one more reference, for one more caller, which that caller gives back with
         /// <see cref="Dispose"/>.

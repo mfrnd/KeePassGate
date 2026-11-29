@@ -1801,6 +1801,16 @@ namespace KeePassGate.Bridge
             }
 
             /// <summary>
+            /// Whether the store, as a hold of KeePass's thread reads it at the moment of asking, is
+            /// frozen, `STORE.md` §656: asked once the route is reached, and thrown out of as
+            /// <see cref="Unavailable"/> is.
+            /// </summary>
+            public bool IsFrozen
+            {
+                get { return _store.Frozen(); }
+            }
+
+            /// <summary>
             /// Gives a reference back, and releases the material when the last holder does.
             /// </summary>
             /// <remarks>
@@ -1879,7 +1889,8 @@ namespace KeePassGate.Bridge
 
             /// <summary>
             /// True while the store, as this hold read it, serves this target's authority: whole,
-            /// with this authority standing alone, in the very entry and version it was built from.
+            /// frozen or not, with this authority standing alone, in the very entry and version it
+            /// was built from.
             /// </summary>
             /// <remarks>
             /// No document is parsed here, at every connection: a record whose version is another
@@ -1888,7 +1899,7 @@ namespace KeePassGate.Bridge
             /// </remarks>
             private bool Served(StoreReading reading)
             {
-                return reading.State == StoreState.Whole
+                return reading.IsWhole
                        && reading.Answering.Count == 1
                        && string.Equals(reading.Answering[0].Hex, _servedEntry, StringComparison.Ordinal)
                        && reading.Answering[0].Form.Version.Same(_servedVersion);

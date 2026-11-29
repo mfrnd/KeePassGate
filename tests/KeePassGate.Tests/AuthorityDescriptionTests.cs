@@ -818,6 +818,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_lines_of_a_store_past_half_its_room_and_of_a_full_store_state_that_it_takes_no_write_that_needs_room()
+        {
+            // `STORE.md` §643: a full store is frozen and served, so what stops is a write that
+            // needs room, and each line of a full store is of a single shape: that, and what gives
+            // it room, as the line holding a press back names it.
+            Assert.That(AuthorityDescription.HalfLine(3120), Is.EqualTo(
+                "The store is half full. About " + 3120.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)
+                + " more changes fit, and then it takes no write that needs room."));
+            Assert.That(AuthorityDescription.FullLine(true, true), Is.EqualTo(
+                "The store is full, and takes no write that needs room. Compact store, on the Store page, makes room."));
+            Assert.That(AuthorityDescription.FullLine(false, true), Is.EqualTo(
+                "The store is full, and takes no write that needs room. Start store again is the way out."));
+            Assert.That(AuthorityDescription.FullLine(false, false), Is.EqualTo(
+                "The store is full, and takes no write that needs room. Nothing on this page makes room."));
+            Assert.That(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true), Is.EqualTo(
+                "Recreate authority is off: the store would be left full, and no client pairs then. "
+                + "Compact store, on the Store page, makes room."));
+            Assert.That(AuthorityDescription.HeldBackLine(StoreWords.Stopped), Is.EqualTo("It is not whole. Nothing is served for this database."));
+        }
+
+        [Test]
         public void A_missing_reading_is_refused()
         {
             Assert.Throws<ArgumentNullException>(() => AuthorityDescription.Of(null, null, null, Now));

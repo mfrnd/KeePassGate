@@ -246,6 +246,48 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_store_frozen_for_want_of_room_in_after_is_compacted_into_a_store_with_room()
+        {
+            // `STORE.md` §643: a frozen store is whole, and its compaction takes every name its
+            // summary entry would name.
+            var store = new MemoryStore();
+            StoreRecords.NearlyFull(store, 0);
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+
+                string refused;
+                var act = CompactActs.Compact(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                using (var compacted = CompactActs.Compacted(reading, act, out refused))
+                {
+                    Assert.That(compacted, Is.Not.Null, refused);
+                    Assert.That(compacted.State, Is.EqualTo(StoreState.Whole), compacted.Reason);
+                    Assert.That(compacted.InForce.Room.HasRoom, Is.True);
+                }
+
+                act.Forget();
+            }
+        }
+
+        [Test]
+        public void A_store_frozen_for_want_of_an_item_is_not_compacted_since_it_would_still_be_full()
+        {
+            // `STORE.md` §643: a compaction keeps every item, so it gives no room to a store with
+            // no item left, and the press is withheld with why.
+            var store = new MemoryStore();
+            StoreRecords.NearlyFullOfItems(store, 1);
+            StoreSeeds.Revoke(store, new string('c', 64));
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(reading.InForce.Room.ItemsLeft, Is.EqualTo(0));
+
+                Assert.That(CompactActs.Withheld(reading), Is.EqualTo(CompactActs.StillFull));
+            }
+        }
+
         private static void Write(MemoryStore store)
         {
             StoreAct act;

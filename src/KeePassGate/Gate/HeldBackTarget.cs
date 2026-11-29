@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using KeePassGate.Authority;
+using KeePassGate.Store;
 
 namespace KeePassGate.Gate
 {
@@ -57,13 +58,13 @@ namespace KeePassGate.Gate
 
         /// <summary>
         /// Why a database is answered this word under `503`, for the log: several authorities
-        /// standing for <see cref="Undecided"/>, and the plugin's store holding the gate back for
-        /// the store's own words.
+        /// standing for <see cref="Undecided"/>, a store with no room for its next write for
+        /// `frozen`, and the plugin's store holding the gate back for the store's other words.
         /// </summary>
         public static string Why(string word)
         {
-            return word == Undecided
-                ? "several authorities stand and the operator has kept none"
+            return word == Undecided ? "several authorities stand and the operator has kept none"
+                : word == StoreWords.Frozen ? "the plugin's store has no room for its next write: " + word
                 : "the plugin's store holds the gate back: " + word;
         }
 
@@ -199,6 +200,12 @@ namespace KeePassGate.Gate
         }
 
         public bool IsLocked
+        {
+            get { return false; }
+        }
+
+        /// <summary>Never: every connection to a target held back is answered its word first.</summary>
+        public bool IsFrozen
         {
             get { return false; }
         }

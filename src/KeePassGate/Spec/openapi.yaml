@@ -368,10 +368,11 @@ paths:
         Database Maintenance open on the database, and nothing was written, so asking again is
         safe. A plugin's store that came to hold the gate back by the time of the write is
         answered its word under `503`, as a connection is, and nothing was written; so is a
-        second authority standing by then, as `undecided`, and a store with no room left to
-        record the certificate given up, as `stopped`. `401 unpaired`
-        is also the answer when the certificate stopped being admitted in the instant between this
-        connection and its write.
+        second authority standing by then, as `undecided`. A store with no room for its next
+        write, or with none left to record the certificate given up, is answered `503 frozen`
+        before anything is written, and the certificate stays admitted until the operator gives
+        the store room. `401 unpaired` is also the answer when the certificate stopped being
+        admitted in the instant between this connection and its write.
 
         `x-kpg-verb: none`, because a rule says what a profile may do to groups and entries and
         this is neither: a client the rules let reach nothing may still give up the admission it
@@ -432,7 +433,9 @@ paths:
         a connection is, before the dialog, once the operator has answered, or when the write
         comes to it, and a second authority that arrived meanwhile is answered `503 undecided`
         the same way: nothing is issued or written, and an approval is used up, so asking again
-        raises the dialog again.
+        raises the dialog again. A store with no room for its next write is answered
+        `503 frozen` before the body is checked and before the dialog, and when the write comes to
+        such a store, with nothing issued or written; the old certificate still works.
       x-kpg-verb: none
       requestBody:
         required: true
@@ -547,6 +550,8 @@ paths:
         in front of the operator. The answer carries the gate's own proof, which is the only thing a
         client with no trust anchor has to go on, and the gate's version, so that a client refuses a
         gate it does not work with before the request that puts it in front of the operator.
+        A store with no room for its next write is answered `503 frozen` before the proof is
+        checked, and nothing is spent.
       x-kpg-unauthenticated: true
       x-kpg-verb: none
       requestBody:
@@ -616,7 +621,10 @@ paths:
         database locked or closed `503 locked`: before a dialog, a dialog shown again included,
         where the dialog's reading finds it, and when the write comes to it where it arrived while
         the operator was deciding. Nothing is issued or written, the invitation is not spent, and
-        an approval is used up, so the next request raises the dialog again.
+        an approval is used up, so the next request raises the dialog again. A store with no room
+        for its next write is answered `503 frozen` before the body is checked and before the
+        operator is asked, and in the same places as the store's other words where it came to be
+        frozen after the request was read.
       x-kpg-unauthenticated: true
       x-kpg-verb: none
       requestBody:
@@ -2366,11 +2374,10 @@ components:
     Unavailable:
       description: |
         Not now, where a refusal is not. The body carries `locked`, `undecided`, `busy`, `lost`,
-        `split`, `outdated` or `stopped`, and so does `KPG-Unavailable`, for a `head`. `locked`
-        and `busy` are worth trying again shortly, and `busy` covers everything the password
-        manager is doing that this request cannot be served underneath; the others each last until
-        a person acts at KeePass, for as long as that takes. `frozen` is declared beside them and
-        sent by no gate of this version.
+        `split`, `outdated`, `stopped` or `frozen`, and so does `KPG-Unavailable`, for a `head`.
+        `locked` and `busy` are worth trying again shortly, and `busy` covers everything the
+        password manager is doing that this request cannot be served underneath; the others each
+        last until a person acts at KeePass, for as long as that takes.
 
         `locked` is the database being locked, answered before a route is chosen at all, by a
         second host certificate held only in memory so that a locked KeePass answers rather than
@@ -2405,10 +2412,9 @@ components:
         gate back, is answered the same word. So is a pairing, a renewal and a certificate given
         up, each where its write comes to the store, and a renewal before and after its dialog as
         well: nothing is issued or written, an invitation is not spent, and an approval the
-        operator gave is used up, so the next request is put to the operator again. A
-        certificate given up that the store has no room left to record is answered `stopped`.
-        Where several hold, the first in this order is answered: `locked`, `lost`, `split`,
-        `outdated`, `stopped`, `undecided`.
+        operator gave is used up, so the next request is put to the operator again. Where several
+        hold, the first in this order is answered: `locked`, `lost`, `split`, `outdated`,
+        `stopped`, `undecided`, and `frozen` last, which is asked once the route is reached.
 
         `lost` is a database whose file holds no store key, as the entry that carried it, deleted
         for good in KeePass or by a synchronize, leaves it. It is answered only by a gate that was
@@ -2426,11 +2432,18 @@ components:
         store again. `stopped` is a store that is not whole, as a record edited or deleted
         by hand leaves it, and it lasts until the operator seals the store again at KeePass.
 
-        `frozen` is a store a newer plugin reads and has not yet been raised to, answered by such
-        a gate to `pairHello`, `pairRequest`, `renewCertificate` and `revokeCertificate` and to
-        nothing else, until the operator raises the store. A gate of this version never sends
-        it, and a client meeting it from a later gate waits for the operator as for `split`,
-        `outdated` and `stopped`.
+        `frozen` is a store with no room for its next write, which is answered to `pairHello`,
+        `pairRequest`, `renewCertificate` and `revokeCertificate` and to nothing else: every
+        other request is served from it, a read and a change to the operator's own entries among
+        them. It is answered once the route is reached, before a body is checked and before the
+        client's admission is read again, so a pairing meets it at its hello and at its request
+        alike, before the operator is asked and before the invitation is spent, a renewal before
+        its dialog, and a renewal or a certificate given up whose admission went since the
+        connection was made meets it rather than `401 unpaired`; a pairing, a renewal and a
+        certificate given up whose write finds the store frozen, or that the store has no room
+        left to record, are answered it as well, with nothing issued or written. A certificate
+        given up meeting it stays admitted. It lasts until the operator gives the store room at
+        KeePass, and a client waits for the operator as for `split`, `outdated` and `stopped`.
 
         `busy` is five things: a read meets the first, and a write meets the first as readily as
         the others. KeePass's own thread could not be held still for a read, or for the asking a
@@ -2772,8 +2785,8 @@ components:
     Unavailable:
       description: |
         Which refusal this is, the word the body's `error` names: `locked`, `undecided`, `busy`,
-        `lost`, `split`, `outdated` or `stopped`, on every `503` this gate sends and on nothing
-        else, and `frozen` from a later gate. Here as well as in the body
+        `lost`, `split`, `outdated`, `stopped` or `frozen`, on every `503` this gate sends and on
+        nothing else. Here as well as in the body
         for the answer to a `head`, which carries no body, so that a client asking whether
         something is there tells `busy` from `locked` and waits each out as it would for a
         `get`. RFC 9110 section 9.3.2 asks a `head` for the header fields a `get` would

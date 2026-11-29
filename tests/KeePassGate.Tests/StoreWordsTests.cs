@@ -31,6 +31,7 @@ namespace KeePassGate.Tests
         [TestCase(StoreState.Split, "split")]
         [TestCase(StoreState.Outdated, "outdated")]
         [TestCase(StoreState.Stopped, "stopped")]
+        [TestCase(StoreState.Frozen, null)]
         [TestCase(StoreState.Whole, null)]
         public void Each_state_is_answered_its_word(StoreState state, string word)
         {
@@ -41,6 +42,7 @@ namespace KeePassGate.Tests
         [TestCase(StoreState.Split, "split")]
         [TestCase(StoreState.Outdated, "outdated")]
         [TestCase(StoreState.Stopped, "stopped")]
+        [TestCase(StoreState.Frozen, null)]
         [TestCase(StoreState.Whole, null)]
         public void The_gate_answers_a_store_with_no_key_lost_and_every_other_state_as_a_write_is_refused(StoreState state, string word)
         {

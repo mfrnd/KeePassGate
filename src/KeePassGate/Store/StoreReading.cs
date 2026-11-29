@@ -102,6 +102,16 @@ namespace KeePassGate.Store
         public StoreState State { get; private set; }
 
         /// <summary>
+        /// Whether the store is whole, `STORE.md` §624, with room for its next write or frozen for
+        /// want of it, §643: what is in force is read, served and written into alike, and a write
+        /// that does not fit is refused by the ceilings, `StoreWrite`.
+        /// </summary>
+        public bool IsWhole
+        {
+            get { return State == StoreState.Whole || State == StoreState.Frozen; }
+        }
+
+        /// <summary>
         /// Why the store is in its state, for the log: entries named by the first eight characters
         /// of their identifiers, and nothing of any content. Null for a store that is whole.
         /// </summary>
@@ -126,8 +136,8 @@ namespace KeePassGate.Store
         public int ByHistory { get; private set; }
 
         /// <summary>
-        /// What is in force under the store key, `STORE.md` §623, for a store that is whole or
-        /// stopped: null for a database with no store key, a store under several keys, and a
+        /// What is in force under the store key, `STORE.md` §623, for a store that is whole, frozen
+        /// or stopped: null for a database with no store key, a store under several keys, and a
         /// store of a form the plugin does not read.
         /// </summary>
         internal StoreInForce InForce { get; private set; }
@@ -204,7 +214,7 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// The room the store has for its next write, `STORE.md` §627, or null where nothing is in
-        /// force: a store whole but for its room reads as stopped.
+        /// force: a store whole but for its room reads as frozen.
         /// </summary>
         internal StoreRoom Room
         {
