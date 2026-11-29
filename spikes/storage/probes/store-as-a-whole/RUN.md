@@ -2842,7 +2842,10 @@ command lines before the comparisons at the end of the run read them. Run 1's ou
 2026-11-29, after the mend of the ledger naming nothing, each after a run of `-SealLedger` and none
 beside another.
 
-**Compared.** Every output of run 2 is the same as `recorded-compaction\` line for line, with the masks of "Running it": 29 files, `earlier.txt` and the two listings of the vectors among them; and the three files of vectors printed into `out\compaction\vectors\` are the same bytes as those of `recorded-compaction\vectors\` but the line ends.
+**Compared.** Every output of run 2 is the same as `recorded-compaction\` line for line, with the
+masks of "Running it": 29 files, `earlier.txt` and the two listings of the vectors among them; and
+the three files of vectors printed into `out\compaction\vectors\` are the same bytes as those of
+`recorded-compaction\vectors\` but the line ends.
 
 **Runs 3 and 4** are each the same as `recorded-compaction\` in the same way, 29 files and the
 three files of vectors. The mend moved nothing these parts print: no count, no verdict, no name of
