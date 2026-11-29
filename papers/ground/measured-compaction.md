@@ -118,7 +118,9 @@ the model; `vectors.py --compaction` prints the vectors of section 8.
 | `bridge` | the Encoder's files of 2,000 histories read by read.py, held to the model's fold, ledgers included | 9,901 steps |
 | `earlier-<part>` | eleven parts of earlier configurations run again with the switches off: `crdt_model.py full`, `store_runs.py scenarios` and `section6`, `answer_runs.py hand`, `seal_runs.py hand` and `bridge`, `seal.py cells`, `restart_runs.py hand` and `bridge hand`, `restart.py cells`, `restates_runs.py hand` | each printed its record line for line |
 
-Everything ran twice, under an ordinary user token (`RUN.md` has the times and the comparison).
+Everything ran twice, under an ordinary user token (`RUN.md` has the times and the comparison), and
+twice more on 2026-11-29, after the mend of section 13, printing every output of the record line
+for line.
 
 ## 5. The sequences, side by side
 
@@ -345,9 +347,10 @@ restates (`measured-seal-restates`), had run and printed their sequences with a 
 its summary entry's `after` what it replaces. Section 8 printed R1 to R21 and R3s again with the
 seal's ledger, in the compaction's family; the 45 sequences of what the seal restates and T13, T14
 and T15 of a store started again were left as printed. They were run again on 2026-11-28 with the
-seal writing its ledger, as `run.ps1 -SealLedger`, whose record is `recorded-seal-ledger\`; the
-family's `RUN.md`, section "The seal's ledger in the configurations before it", has the commands,
-both runs' times and the comparisons.
+seal writing its ledger, as `run.ps1 -SealLedger`, whose record is `recorded-seal-ledger\`, and
+twice more on 2026-11-29 once the model wrote no ledger where it would name nothing (below), each
+of these two runs followed by a run of `-Compaction`; the family's `RUN.md`, section "The seal's
+ledger in the configurations before it", has the commands, every run's times and the comparisons.
 
 **What ran.** Every part of `run.ps1 -Restates`, every part of `run.ps1 -Seal`, and T1 to T16, the
 random histories on files and the seal's dialog of `run.ps1 -Starts`, 81 parts, each over the
@@ -356,16 +359,16 @@ it stood before the ledger (no Compact store, no ledger deleted or edited by han
 held to its record before the ledger, line for line. Both runs printed the same outputs, and so
 did the part added after them, which reads the bridges' files without the ledgers below.
 
-**The verdicts stand.** Every count of every search, random part, exhaustive alphabet and set of
-cells on files is its record's: no history is beyond its ideal outside the accepted classes, no form
-of what the seal restates differs from the control where it did not, and `hashes` differs from it
-nowhere. What moved:
+**The verdicts stand**, in all four runs. Every count of every search, random part, exhaustive
+alphabet and set of cells on files is its record's: no history is beyond its ideal outside the
+accepted classes, no form of what the seal restates differs from the control where it did not, and
+`hashes` differs from it nowhere. What moved:
 
 | Part | What differs from the record before the ledger | Why |
 | --- | --- | --- |
 | the cells on files under every form, Seal again's cells, the hand sequences of what the seal restates | the names of authorities alone | the ledger is an element of the model, so an authority made after a seal takes a later number |
 | Seal again's `hand` under every form | R11 and R12 with the damaged summary entry left unnamed (the control `SEAL_NAME_DAMAGED` off) serve where they stopped | the seal's ledger names every damaged summary entry it deletes, whatever the switch |
-| the bridges of Seal again's alphabet and of a store started again | 18 steps of 9,700 and 4 of 11,021 read by read.py as stopped and by the model as whole | the model's seal writes a ledger naming nothing where it has nothing to name (below) |
+| the bridges of Seal again's alphabet and of a store started again | nothing, after the mend; in the two runs before it, 18 steps of 9,700 and 4 of 11,021 read by read.py as stopped and by the model as whole | the model's seal wrote a ledger naming nothing where it had nothing to name (below) |
 | `room` of a store started again | two lines of the recorded disagreement carry the ledger's counts | the comparison holds the ledgers too |
 
 **A ledger naming nothing.** The model's seal writes a ledger even where it names nothing, a store
@@ -379,7 +382,12 @@ or edits a ledger and it names nothing a write would delete; no vector holds one
 fixed: the measured verdicts are the model's, whose store with that ledger reads as the product's
 with none. Mended in the model on 2026-11-29: a write whose ledger would name nothing writes no
 ledger, and the two steps read whole in the model and in read.py alike (`seal_ledger_runs.py
-shrunk`, the family's `RUN.md`); the runs of this section predate the mend.
+shrunk`, the family's `RUN.md`). **Run again twice after the mend**, every part prints its record
+but the bridges, which differ from the model at no step, as before the ledger, and `empty-ledger`,
+which finds no ledger naming nothing to leave out; 69 of the 81 parts are then the same as before
+the ledger line for line, the seven bridges among them. No count, verdict, name of an authority
+or vector moved elsewhere, and every part of `-Compaction`, run twice, each time after a run of
+`-SealLedger`, prints `recorded-compaction\` line for line.
 
 **The vectors as the product plays them.** `vectors.py --seal-ledger` prints every family of the
 writes with the seal writing its ledger. Every sequence with no seal in it is the same bytes as

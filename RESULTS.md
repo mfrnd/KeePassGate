@@ -2612,7 +2612,8 @@ Compact store and by Seal again, so that every later summary entry names only wh
 Measured in the model, over the files the model's writes make, and on files made and changed by
 KeePassLib 2.62 and merged by KeePassLib or `keepassxc-cli`; nothing ran in a window or on a phone.
 Every part ran twice, the second run printing every output of the first line for line but the
-running times.
+running times, and twice more on 2026-11-29 once the model wrote no ledger where it would name
+nothing, both printing the record line for line.
 
 **The measured warning holds under the ledger.** A copy 70 writes ahead that compacted, merged by
 Synchronize with a copy from before whose revocation and summary entry were deleted by hand, ends
@@ -2637,8 +2638,11 @@ were run again with the seal writing it, over the histories they ran before, 81 
 the same outputs. **Every verdict stands**: every count of every search, exhaustive alphabet, random
 part and set of cells is its record's, and no history is beyond its ideal outside the accepted
 classes. What moved is the names of authorities, R11 and R12 under the control that leaves a damaged
-summary entry unnamed, which the seal's ledger names, and the bridges at the steps where the model's
-seal writes a ledger naming nothing, which read.py reads as damage and the product does not write.
+summary entry unnamed, which the seal's ledger names, and, in the two runs of 2026-11-28, the
+bridges at the steps where the model's seal wrote a ledger naming nothing, which read.py reads as
+damage and the product does not write. The model was mended to write none there, and both
+configurations ran twice more on 2026-11-29: the bridges then differ from read.py at no step, as
+before the ledger, and every other output of both is its record's.
 The families of the writes were printed as the product plays them: the seal's family, what the seal
 restates and T13 to T15 of a store started again with the seal's ledger, and the compaction's family
 without the seal's sequences it held; every sequence with no seal in it is the same bytes.
