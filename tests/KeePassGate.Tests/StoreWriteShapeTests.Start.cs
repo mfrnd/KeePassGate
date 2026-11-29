@@ -13,16 +13,22 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The sequences of a store started again, T1 to T16, played through the product's acts and
-    /// held to what the measured model wrote and read after each step, `STORE.md` §632.
+    /// The sequences of a store started again, T1 to T16, and those of the ledger of replaced
+    /// entries that start it again, C9 and C9b, played through the product's acts and held to
+    /// what the measured model wrote and read after each step, `STORE.md` §632 and §643.
     /// </summary>
     /// <remarks>
     /// **Every act is the product's**: Start again is `AuthorityService.StartAgain` pressed on
     /// the KPG tab's buffer and written at the dialog's OK; the commands on the authority, the
     /// pairings, the renewals, the names and the rows are those of the sequences of Seal again,
-    /// and Seal again is `SealActs` alone. **Raise the format** is a later plugin's write, which
-    /// no command of this plugin makes: a version record of format 2 and a summary entry over
-    /// what is in force, composed under the store key.
+    /// and Seal again is `SealActs` alone. Compact store is `AuthorityService.Compact` pressed on
+    /// the KPG tab's buffer and written at the dialog's OK, as Start again is, and every step
+    /// holds the ledgers under the key that stands to the model's. **Raise the format** is a later
+    /// plugin's write, which no command of this plugin makes: a version record of format 2 and a
+    /// summary entry over what is in force, composed under the store key.
+    ///
+    /// **A sequence that names no keys** takes them as its steps find them, `ModelKeys`: a key
+    /// found first at a step is the label found first there.
     ///
     /// **The keys are taken by the model's labels**: each key the product makes is the label the
     /// model gave the key that stands alone after the same step, and every step holds the keys
@@ -46,19 +52,28 @@ namespace KeePassGate.Tests
             { "nostore", StoreState.None },
         };
 
-        /// <summary>The sequences of a store started again, by name.</summary>
+        /// <summary>
+        /// The sequences of a store started again, T1 to T16, by name: T13 to T15 seal the store
+        /// again, printed as the seal writes its ledger, `STORE.md` §625.
+        /// </summary>
         private static IEnumerable<TestCaseData> StartSequences()
         {
-            return ((JObject)Vectors()["sequences"]).Properties()
-                .Select(sequence => sequence.Name)
-                .Where(name => name.StartsWith("starts, ", StringComparison.Ordinal))
+            var starts = ((JObject)Vectors("Starts")["sequences"]).Properties()
+                .Select(sequence => sequence.Name);
+
+            // And those of the ledger of replaced entries that start the store again, C9 and C9b,
+            // `STORE.md` §632 and §643.
+            var compactions = ((JObject)Vectors("Compaction")["sequences"]).Properties()
+                .Where(sequence => ((JArray)sequence.Value["steps"]).Any(step => (string)step["command"] == "Start again"))
+                .Select(sequence => sequence.Name);
+            return starts.Concat(compactions)
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
         }
 
         [TestCaseSource(nameof(StartSequences))]
         public void A_sequence_of_a_store_started_again_writes_and_reads_what_the_model_did(string name)
         {
-            var sequence = (JObject)VectorsAsText()["sequences"][name];
+            var sequence = (JObject)VectorsAsText(Family(name))["sequences"][name];
             var steps = (JArray)sequence["steps"];
             var moment = DateTimeOffset.Parse((string)steps[0]["clock"], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
             var shortName = name.Substring(0, name.IndexOf(':'));
@@ -79,8 +94,7 @@ namespace KeePassGate.Tests
                 Authorities(sequence["start"], first, authorities);
 
                 // The model's keys by their names, and the product's names by the model's labels.
-                var modelKeys = ((JObject)sequence["keys"]).Properties().ToDictionary(
-                    key => key.Name, key => StoreComposer.BytesOf((string)key.Value), StringComparer.Ordinal);
+                var modelKeys = ModelKeys(sequence);
                 var byModelName = modelKeys.ToDictionary(key => StoreComposer.KeyName(key.Value), key => key.Key, StringComparer.Ordinal);
                 var keys = new Dictionary<string, string>(StringComparer.Ordinal);
                 var edited = new HashSet<string>(StringComparer.Ordinal);
@@ -175,6 +189,10 @@ namespace KeePassGate.Tests
                     return StartedAgain(store, where);
                 case "Seal again":
                     return Sealed(store, where);
+                case "Compact store":
+                    return CompactedOnTab(store, where);
+                case "Refuse renewals":
+                    return PlayedOver(store, sequence, step, act, "Refuse forever", clients, gives, now, where);
                 case "Raise the format":
                     Raised(store);
                     return true;
@@ -247,6 +265,62 @@ namespace KeePassGate.Tests
             {
                 buffer.Discard();
             }
+        }
+
+        /// <summary>
+        /// Compact store pressed on the KPG tab's buffer, and the settings dialog's OK writing what
+        /// it held; whether it was written: not where the press is refused, as where nothing is
+        /// left to compact.
+        /// </summary>
+        private static bool CompactedOnTab(MemoryStore store, string where)
+        {
+            var buffer = new PendingRecords(() => store);
+            try
+            {
+                var pressed = Service(buffer).Compact();
+                if (!pressed.Succeeded)
+                {
+                    return false;
+                }
+
+                var composed = buffer.Composed().Where(made => made != null).ToList();
+                Assert.That(composed.Single().Compacts, Is.True, where + ": the compaction held");
+                var done = store.Write(composed);
+                Assert.That(done.Taken, Is.True, where + ": " + done.Reason);
+                return true;
+            }
+            finally
+            {
+                buffer.Discard();
+            }
+        }
+
+        /// <summary>
+        /// The model's keys by their labels: as the sequence names them, or, for a sequence that
+        /// names none, as each step finds them, a key found first at a step taken for the label
+        /// found first there.
+        /// </summary>
+        private static Dictionary<string, byte[]> ModelKeys(JObject sequence)
+        {
+            if (sequence["keys"] != null)
+            {
+                return ((JObject)sequence["keys"]).Properties().ToDictionary(
+                    key => key.Name, key => StoreComposer.BytesOf((string)key.Value), StringComparer.Ordinal);
+            }
+
+            var byLabel = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var step in new[] { sequence["start"] }.Concat((JArray)sequence["steps"]))
+            {
+                var labels = ((JArray)step["keysRead"]["found"]).Select(label => (string)label).Where(label => !byLabel.ContainsKey(label)).ToList();
+                var found = ((JArray)step["keys"]).Select(key => (string)key).Where(key => !byLabel.ContainsValue(key)).ToList();
+                Assert.That(labels.Count, Is.EqualTo(found.Count), "a label for each key found first");
+                if (labels.Count == 1)
+                {
+                    byLabel[labels[0]] = found[0];
+                }
+            }
+
+            return byLabel.ToDictionary(pair => pair.Key, pair => StoreComposer.BytesOf(pair.Value), StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -425,6 +499,20 @@ namespace KeePassGate.Tests
                     StartKinds.ToDictionary(kind => kind, kind => inForce.Records.Count(record => record.Is(kind))),
                     Is.EquivalentTo(StartKinds.ToDictionary(kind => kind, kind => Under((JArray)step["present"], modelKey).Count(item => (string)item["kind"] == kind))),
                     where + ": the records present by kind");
+
+                // The ledgers under the key that stands, where the model read them, `STORE.md`
+                // §611: present, in force, how many identifiers those name, the longest `after` of
+                // a summary entry in force, and how many deletion records of a ledger nothing
+                // answers. A ledger under a key set aside counts for nothing.
+                var ledger = (JObject)step["ledgerRead"];
+                if (ledger != null)
+                {
+                    Assert.That(
+                        new[] { inForce.Ledger.Present.Count, StoreLedgers.InForce(inForce).Count, StoreLedgers.Named(inForce), inForce.HeadsInForce.Select(head => Count(head.Form.Member("after"))).DefaultIfEmpty(0).Max(), inForce.LostLedgers.Count },
+                        Is.EqualTo(new[] { (int)ledger["present"], (int)ledger["inforce"], (int)ledger["names"], (int)ledger["after"], ((JArray)ledger["lost"]).Count }),
+                        where + ": the ledgers present and in force, their names, the longest after in force, and the ledgers deleted");
+                }
+
                 var tags = StoreKinds.All.ToDictionary(kind => inForce.Key.TagOf(kind), kind => kind.Name);
                 Assert.That(
                     StartKinds.ToDictionary(kind => kind, kind => reading.Deletions.Count(deleted => tags.TryGetValue(StoreFormat.TagNumber(deleted), out var kindOf) && kindOf == kind)),

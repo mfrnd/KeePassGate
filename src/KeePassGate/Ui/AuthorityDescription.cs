@@ -239,8 +239,9 @@ namespace KeePassGate.Ui
         /// **Create and Recreate are off where the store would refuse the write or be left held
         /// back by it**, a store left full among it, `AuthorityService.IssueRefusal`, with a line
         /// naming the button and why: the page offers no press that could only be refused. Where
-        /// the store would be left full, the line names Start store again where the page offers
-        /// it, since a start leaves room, and otherwise names no command, <see cref="Off"/>. The
+        /// the store would be left full, the line names Compact store where a compaction leaves
+        /// room for the press, else Start store again where the page offers it, since a start
+        /// leaves room, and otherwise names no command, <see cref="Off"/>. The
         /// panel offers no second start while a start waits for OK, and the store it reads then
         /// is the store the start leaves, which no single Create or Recreate leaves full.
         /// </remarks>
@@ -254,7 +255,12 @@ namespace KeePassGate.Ui
         /// null where it can, `STORE.md` §625: a stopped store whose seal OK would write is the one
         /// store held back that the page offers a command on.
         /// </param>
-        internal AuthorityDescription Under(StoreReading store, string unwritable, string issueRefusal, string unsealable)
+        /// <param name="compactionMakesRoom">
+        /// Whether a compaction of the store leaves room for the write of Create or Recreate where
+        /// the store would be left full, `AuthorityService.CompactionMakesRoom`: the line then names
+        /// Compact store, which the Store page offers.
+        /// </param>
+        internal AuthorityDescription Under(StoreReading store, string unwritable, string issueRefusal, string unsealable, bool compactionMakesRoom = false)
         {
             var word = store == null ? null : StoreWords.Of(store.State);
             // A store started again sets aside whatever holds the gate back, wherever its keys
@@ -311,7 +317,7 @@ namespace KeePassGate.Ui
             var details = new List<string>(_details);
             if (off)
             {
-                details.Add(Off(_canCreate ? GateTab.CreateButtonText : GateTab.RecreateButtonText, issueRefusal, startOffered));
+                details.Add(Off(_canCreate ? GateTab.CreateButtonText : GateTab.RecreateButtonText, issueRefusal, startOffered, compactionMakesRoom));
             }
             else if (half)
             {
@@ -362,16 +368,21 @@ namespace KeePassGate.Ui
         /// <summary>
         /// The line of a page that withholds a button, Create or Recreate, whose write the store
         /// would refuse or that would leave the store held back: the button and why, and where
-        /// the store would be left full, what makes room: Start store again where the page offers
-        /// it, since a start leaves room (`STORE.md` §632, §643), and otherwise that nothing on
-        /// the page does, which names no command the page does not hold.
+        /// the store would be left full, what makes room: Compact store where a compaction leaves
+        /// room for the write (`STORE.md` §643), else Start store again where the page offers it,
+        /// since a start leaves room (§632), and otherwise that nothing on the page does, which
+        /// names no command the tab does not hold.
         /// </summary>
         /// <param name="offersStart">Whether the page offers Start store again beside the button.</param>
-        internal static string Off(string button, string reason, bool offersStart)
+        /// <param name="compactionMakesRoom">
+        /// Whether a compaction of the store leaves room for the button's write, where the Store
+        /// page offers Compact store, `AuthorityService.CompactionMakesRoom`.
+        /// </param>
+        internal static string Off(string button, string reason, bool offersStart, bool compactionMakesRoom = false)
         {
             return reason == AuthorityService.Full
                 ? button + " is off: " + AuthorityService.Full + ". "
-                  + (offersStart ? AuthorityService.StartMakesRoom : AuthorityService.NothingMakesRoom)
+                  + AuthorityService.RoomRemedy(compactionMakesRoom, offersStart)
                 : button + " is off: " + NotTaken + ".";
         }
 
@@ -641,10 +652,11 @@ namespace KeePassGate.Ui
             // it shows, in the place of the line of a store past half its room, whichever of the
             // lines is longer.
             // A page that offers Start store again beside Recreate names it in that line, and the
-            // chooser's page and every page that offers Create offer no start.
-            var recreateRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, true), Off(GateTab.RecreateButtonText, NotTaken, true));
-            var chooserRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, false), Off(GateTab.RecreateButtonText, NotTaken, false));
-            var createRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.CreateButtonText, AuthorityService.Full, false), Off(GateTab.CreateButtonText, NotTaken, false));
+            // chooser's page and every page that offers Create offer no start. Each names Compact
+            // store where a compaction leaves room.
+            var recreateRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, true), Off(GateTab.RecreateButtonText, AuthorityService.Full, true, true), Off(GateTab.RecreateButtonText, NotTaken, true));
+            var chooserRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, false), Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true), Off(GateTab.RecreateButtonText, NotTaken, false));
+            var createRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.CreateButtonText, AuthorityService.Full, false), Off(GateTab.CreateButtonText, AuthorityService.Full, false, true), Off(GateTab.CreateButtonText, NotTaken, false));
 
             var present = OneLine(warnings);
             present.Add(recreateRoom);

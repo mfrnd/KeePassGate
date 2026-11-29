@@ -156,7 +156,7 @@ namespace KeePassGate.Tests.Gallery
             }
         }
 
-        /// <summary>Brings one of the three pages to the front, which is a state of its own.</summary>
+        /// <summary>Brings a page of the tab to the front, which is a state of its own.</summary>
         private static void Turn(Control panel, int page)
         {
             var tabs = panel.Controls.OfType<TabControl>().FirstOrDefault();

@@ -13,13 +13,19 @@ namespace KeePassGate.Store
         /// <summary>A summary entry was deleted that nothing in force replaces.</summary>
         SummaryEntryDeleted,
 
+        /// <summary>The ledger of replaced entries was deleted, `STORE.md` §611.</summary>
+        LedgerDeleted,
+
         /// <summary>Entries of the store have no version that passes.</summary>
         Damage,
 
         /// <summary>A record is present that no summary entry restates.</summary>
         NotRestated,
 
-        /// <summary>The store has no room for its next write, which no seal lifts, `STORE.md` §643.</summary>
+        /// <summary>
+        /// The store has no room for its next write, `STORE.md` §643: lifted by the seal, whose
+        /// ledger takes the names of its summary entry, where no item is missing.
+        /// </summary>
         NoRoom,
     }
 
@@ -207,6 +213,24 @@ namespace KeePassGate.Store
         public IReadOnlyList<string> RefusesAfter { get; private set; }
 
         /// <summary>
+        /// Whether the ledger of replaced entries was lost: a deletion record tells of a ledger no
+        /// ledger in force names, or a ledger is damage, `STORE.md` §625. The seal's dialog shows a
+        /// row for it; a ledger deleted with no deletion record shows none, its loss being the
+        /// summary entries <see cref="Heads"/> lists.
+        /// </summary>
+        public bool LedgerLost { get; private set; }
+
+        /// <summary>The deletion records that tell of a ledger no ledger in force names, ascending.</summary>
+        public IReadOnlyList<string> LedgerDeletions { get; private set; }
+
+        /// <summary>
+        /// How many deletion records of summary entries the seal takes as the plugin's own because
+        /// the ledger was lost: those <see cref="Heads"/> lists where a summary entry is in force,
+        /// none otherwise, and none where <see cref="LedgerLost"/> is false.
+        /// </summary>
+        public int TakenAsOwn { get; private set; }
+
+        /// <summary>
         /// Every stop a start wrote under the store key, `STORE.md` §632: a keep record that no
         /// summary entry restates and that names a key found nowhere, each its identifier and the
         /// name of the key it names, by identifier. The seal keeps this store over each.
@@ -251,7 +275,10 @@ namespace KeePassGate.Store
                 Withdrawn = inForce.WithdrawnByDeletion.OrderBy(statement => statement.Key, StringComparer.Ordinal).ToList(),
                 Lost = inForce.Objects.Where(objectText => inForce.LostOf(objectText).Count > 0).Select(objectText => Loss(inForce, objectText)).ToList(),
                 RefusesAfter = inForce.RefusesAfter,
+                LedgerDeletions = inForce.LostLedgers,
+                LedgerLost = inForce.LostLedgers.Count > 0 || reading.Damaged.Any(damaged => damaged.Kind == StoreKinds.Replaced),
             };
+            losses.TakenAsOwn = losses.LedgerLost && inForce.HeadsInForce.Count > 0 ? inForce.LostHeads.Count : 0;
 
             var stops = new List<StoreStop>();
             if (inForce.HeadsInForce.Count == 0)
@@ -261,6 +288,11 @@ namespace KeePassGate.Store
             else if (inForce.LostHeads.Count > 0)
             {
                 stops.Add(StoreStop.SummaryEntryDeleted);
+            }
+
+            if (inForce.LostLedgers.Count > 0)
+            {
+                stops.Add(StoreStop.LedgerDeleted);
             }
 
             if (losses.Damaged.Count > 0)

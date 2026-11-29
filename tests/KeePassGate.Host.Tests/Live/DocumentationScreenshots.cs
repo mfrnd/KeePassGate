@@ -94,6 +94,9 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The copy of the database the pictures of a stopped store are taken over, put back after them.</summary>
         private const string BeforeTheStop = "before-the-stop.kdbx";
 
+        /// <summary>The copy of the database the pictures of the Store page are taken over, put back after them.</summary>
+        private const string BeforeTheCompaction = "before-the-compaction.kdbx";
+
         /// <summary>A copy of the database changed apart from it and merged back in before KeePass starts.</summary>
         private const string ApartCopy = "apart-one.kdbx";
 
@@ -154,6 +157,11 @@ namespace KeePassGate.Host.Tests.Live
             SettleTheClient();
 
             _session = LiveSession.Begin();
+
+            // In the formats of English (United States), whatever the account formats in: the
+            // documentation is read in English, and a count of thousands written with a period
+            // reads there as a decimal. Only for this KeePass's process, `ThrowawayKeePass.FormatAs`.
+            _session.KeePass.FormatAs("en-US");
 
             // The plugin's window shows the port twice, in the address and in its box, and every
             // example in the documentation uses this one. A session given another because this one
@@ -343,6 +351,8 @@ namespace KeePassGate.Host.Tests.Live
             ShowRulesMadeApart();
 
             ShowAStoppedStore();
+
+            ShowTheStorePage();
 
             ShowStandingAnswers();
 
@@ -584,6 +594,52 @@ namespace KeePassGate.Host.Tests.Live
                 "The seal's dialog was still open after Cancel. " + driver.Diagnostics);
             driver.CloseDialog(settings);
             Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the pictures of a stopped store");
+            keePass.RestoreDatabase(before);
+        }
+
+        /// <summary>
+        /// The Store page over a store past half its room, offering Compact store, and the dialog
+        /// its press opens: screenshotted, and both canceled.
+        /// </summary>
+        /// <remarks>
+        /// **A KeePass of its own, over a database put back afterwards**, as the pictures of a
+        /// stopped store are, and seeded past half its room in the file before KeePass starts, as
+        /// `LiveCompactTests` seeds it: the summary entry names thousands of summary entries
+        /// replaced, each with a deletion record. **Canceled rather than compacted**, because the
+        /// pictures are of the question, and the database is put back either way.
+        /// </remarks>
+        private void ShowTheStorePage()
+        {
+            var keePass = _session.KeePass;
+            var before = keePass.CopyDatabase(BeforeTheCompaction);
+            keePass.ChangeTheStore(database => LiveCompactTests.PastHalf(database, LiveCompactTests.Seeded));
+
+            var log = keePass.ReadPluginLog();
+            var driver = KeePassDriver.Start(keePass);
+            WaitUntilServing(driver, Occurrences(log, ListeningLine), Occurrences(log, ServingLine));
+
+            var settings = driver.OpenDatabaseSettings();
+            Assert.That(settings, Is.Not.Null, "The database settings dialog never opened. " + driver.Diagnostics);
+            driver.SelectGateTab(settings);
+            Assert.That(driver.SelectPage(settings, GateTab.StorePageText), Is.Not.Null, driver.Diagnostics);
+            Assert.That(driver.TextStartingWith(settings, StorePanel.HalfHeadline), Is.Not.Null, "the store is not half full. " + driver.Diagnostics);
+            Assert.That(LiveCompactTests.CompactOffered(settings), Is.True, "the page offers no compaction. " + driver.Diagnostics);
+
+            // Let the page finish drawing, as the pages before it are given.
+            Thread.Sleep(700);
+            Shoot(settings, DocumentationImages.StorePage);
+
+            Assert.That(LiveSealTests.Press(settings, GateTab.CompactButtonText), Is.True, driver.Diagnostics);
+            var compactDialog = driver.WaitForWindowById(GateTab.CompactFormName, DialogTimeout);
+            Assert.That(compactDialog, Is.Not.Null, "No dialog appeared after Compact store. " + driver.Diagnostics);
+
+            Shoot(compactDialog, DocumentationImages.CompactStore);
+
+            Assert.That(driver.PressButton(compactDialog, GateTab.CompactCancelButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.WaitForWindowToClose(GateTab.CompactFormName, DialogTimeout), Is.True,
+                "The compaction's dialog was still open after Cancel. " + driver.Diagnostics);
+            driver.CloseDialog(settings);
+            Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the pictures of the Store page");
             keePass.RestoreDatabase(before);
         }
 

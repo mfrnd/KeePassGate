@@ -72,6 +72,92 @@ namespace KeePassGate.Tests
                 "what the retirements and the revocations take away");
         }
 
+        private static IEnumerable<TestCaseData> Compacted()
+        {
+            foreach (var meaning in ((JObject)Vectors()["meanings"]).Properties()
+                         .Where(meaning => meaning.Name.StartsWith("compacted:", System.StringComparison.Ordinal)))
+            {
+                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
+            }
+        }
+
+        [TestCaseSource(nameof(Compacted))]
+        public void The_ledgers_are_what_the_measured_reading_found(string name)
+        {
+            // `STORE.md` §611 and §623: for each store of the family, the ledgers present and in
+            // force, how many identifiers those name, the longest `after` of a summary entry in
+            // force and the deletion records of ledgers that no ledger in force names, as
+            // `probe/read.py` found them.
+            var store = (JObject)Vectors()["meanings"][name];
+            var expected = (JObject)store["ledger"];
+            using (var reading = Read(store))
+            {
+                Assert.That(reading.State, Is.EqualTo(States[(string)store["status"]]), reading.Reason);
+                var inForce = reading.InForce;
+                Assert.That(inForce.Ledger.Present.Count, Is.EqualTo((int)expected["present"]), "the ledgers present");
+                Assert.That(StoreLedgers.InForce(inForce).Count, Is.EqualTo((int)expected["inforce"]), "the ledgers in force");
+                Assert.That(StoreLedgers.Named(inForce), Is.EqualTo((int)expected["names"]), "the identifiers the ledgers in force name");
+                Assert.That(
+                    inForce.HeadsInForce.Select(head => Listed(head.Form.Member("after")).Length).DefaultIfEmpty(0).Max(),
+                    Is.EqualTo((int)expected["after"]),
+                    "the longest after of a summary entry in force");
+                Assert.That(inForce.LostLedgers, Is.EqualTo(((JArray)expected["lost"]).Select(id => (string)id)), "the ledgers deleted");
+            }
+        }
+
+        [Test]
+        public void A_summary_entry_a_ledger_in_force_names_is_out_of_force_and_its_deletion_record_is_answered()
+        {
+            // `STORE.md` §623: the ledger names the summary entry before the compaction's, which a
+            // copy brings back with no deletion record, and the summary entry at height 9, which
+            // only a deletion record tells of. Neither is in force, neither is lost, and the next
+            // summary entry names neither.
+            var store = new ComposedStore(One);
+            var before = store.Head;
+            var told = StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64));
+            store.Deleted.Add(told);
+            store.Restate();
+            store.Add(Ledger(One, before.Hex, StoreComposer.HexOf(told)));
+            store.Add(before);
+            store.Deleted.RemoveAll(deleted => deleted.SequenceEqual(before.Identifier));
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.HeadsInForce.Select(head => head.Hex), Is.EqualTo(new[] { store.Head.Hex }));
+            Assert.That(reading.InForce.LostHeads, Is.Empty);
+            Assert.That(reading.InForce.After, Is.EquivalentTo(new[] { store.Head.Hex }), "the next summary entry names only what came after the ledger");
+        }
+
+        [Test]
+        public void A_ledger_named_by_another_ledger_or_by_a_deletion_record_is_out_of_force_and_ledgers_in_force_are_a_union()
+        {
+            var store = new ComposedStore(One);
+            var first = store.Add(Ledger(One, new string('1', 32)));
+            store.Add(Ledger(One, first.Hex, new string('2', 32)));
+            store.Add(Ledger(One, new string('3', 32)));
+            var deleted = store.Add(Ledger(One, new string('4', 32)));
+            store.Delete(deleted);
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 7, new string('1', 64)));
+
+            var ledger = store.Read().InForce.Ledger;
+
+            Assert.That(ledger.Present.Count, Is.EqualTo(4));
+            Assert.That(
+                ledger.Names().Select(identifier => identifier.ToString()),
+                Is.EquivalentTo(new[] { first.Hex, new string('2', 32), new string('3', 32) }),
+                "the names of the folding ledger and of the ledger apart: the first ledger, and the identifiers 2 and 3");
+            Assert.That(ledger.Replaced(new string('2', 32)) && ledger.Replaced(new string('3', 32)), Is.True);
+            Assert.That(ledger.Replaced(new string('1', 32)) || ledger.Replaced(new string('4', 32)), Is.False, "named by ledgers out of force alone");
+        }
+
+        private static StoreComposer.Composed Ledger(byte[] key, params string[] names)
+        {
+            return StoreComposer.Record(
+                key, "replaced", "store", StoreComposer.Content(), 0,
+                new[] { string.Join(" ", names.OrderBy(name => name, System.StringComparer.Ordinal)) });
+        }
+
         [Test]
         public void A_retirement_takes_its_authority_away_by_its_record()
         {

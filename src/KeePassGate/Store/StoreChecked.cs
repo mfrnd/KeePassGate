@@ -133,6 +133,12 @@ namespace KeePassGate.Store
         /// <summary>A summary entry's items of the kinds the plugin knows, in order of their names.</summary>
         public IReadOnlyList<StoreItem> Items { get; private set; }
 
+        /// <summary>
+        /// The identifiers a ledger's strings name, read once with the rest of it and kept with the
+        /// form, `STORE.md` §611; null for every other kind.
+        /// </summary>
+        public StoreNames Replaces { get; private set; }
+
         /// <summary>The store key an authority's or a retirement's content holds, or null.</summary>
         public FoundKey StoreKey { get; private set; }
 
@@ -387,6 +393,8 @@ namespace KeePassGate.Store
             Kind = Version.Strings.Read(kind) ?? string.Empty;
             var content = Version.Strings.Read(data) ?? string.Empty;
             Check = Version.Strings.Read(check) ?? string.Empty;
+            var row = StoreKinds.Find(Kind);
+            var listed = row != null && row.Listed;
 
             if (Kind.IndexOf('\n') >= 0 || content.IndexOf('\n') >= 0)
             {
@@ -401,12 +409,20 @@ namespace KeePassGate.Store
 
             var text = new StringBuilder(Kind).Append('\n').Append(content);
             var read = new List<KeyValuePair<string, JsonBody>>(items.Count);
+            var lists = listed ? new List<string>(items.Count) : null;
             foreach (var item in items)
             {
                 var value = Version.Strings.Read(item.Value) ?? string.Empty;
                 if (value.IndexOf('\n') >= 0)
                 {
                     return "a line feed in a part of the check";
+                }
+
+                if (listed)
+                {
+                    lists.Add(value);
+                    text.Append('\n').Append(item.Key).Append('\n').Append(value);
+                    continue;
                 }
 
                 var parsed = Content(value);
@@ -419,9 +435,40 @@ namespace KeePassGate.Store
                 text.Append('\n').Append(item.Key).Append('\n').Append(value);
             }
 
+            if (listed)
+            {
+                Replaces = Ledger(items.Keys, lists);
+                if (Replaces == null)
+                {
+                    return "a ledger whose names do not read a single way";
+                }
+            }
+
             _text = Encoding.UTF8.GetBytes(text.ToString());
             Interpret(members, read);
             return null;
+        }
+
+        /// <summary>
+        /// The identifiers a ledger's strings name, `STORE.md` §611, or null where they do not read
+        /// a single way: strings numbered from `KPG.S.0001` with no gap, each holding at least one
+        /// identifier and at most `StoreFormat.MaxWritten` characters, every identifier 32
+        /// lowercase hexadecimal characters, separated by single spaces and ascending by ordinal
+        /// across the whole record.
+        /// </summary>
+        private static StoreNames Ledger(IEnumerable<string> names, IReadOnlyList<string> lists)
+        {
+            var number = 0;
+            foreach (var name in names)
+            {
+                number++;
+                if (!string.Equals(name, StoreFormat.ItemPrefix + number.ToString("D" + StoreFormat.ItemDigits, CultureInfo.InvariantCulture), StringComparison.Ordinal))
+                {
+                    return null;
+                }
+            }
+
+            return number == 0 ? null : StoreNames.ReadAscending(lists, StoreFormat.MaxWritten);
         }
 
         private bool Long(object value)

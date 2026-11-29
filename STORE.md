@@ -614,7 +614,8 @@ the file, and among the deletion records that name a summary entry, read off the
 Height decides nothing between two records.
 
 **`after` names** every summary entry present in the file, everything those name, and every
-summary entry a deletion record in the file names.
+summary entry a deletion record in the file names, less every identifier a ledger in force names
+(below).
 
 **What an item restates:**
 
@@ -659,6 +660,36 @@ Once a record or an item of the file names the subject, the write restates the d
 subject and carries the item no further. *Held by* `StoreInForceTests`, the reading of each item,
 `StoreWriteTests`, what a write carries and when it restates by the subject, and `StoreKindsTests`,
 the form.
+
+**The ledger of replaced entries** (built; as measured in `papers/ground/measured-compaction.md`
+on `spikes/storage-survival`, before anything of it was built). Without it `after` names every
+summary entry the store ever replaced, and passes the ceiling of S13 at about 7,942 writes
+(§643). A ledger is a record of kind `replaced` that names, once, identifiers a write of the
+plugin's own replaced, so that the summary entry after it names only what came after; the
+compaction writes it, and so does the seal (§625, §627).
+
+| Part | As built |
+| --- | --- |
+| `KPG.Kind` | `replaced` |
+| `KPG.Data` | `nonce` and nothing else; the product writes no `v` (S1) |
+| `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string |
+| Identifier | as every record's, with the subject `store` and 0 in bytes 9 and 10 |
+
+Its strings are part of its check as a summary entry's items are (§608), and are no items: the
+room of §627 counts none of them. A ledger whose strings do not read so does not read a single way
+and is damage (§621). **A ledger is in force** where it is a record, no deletion record names it
+and no other ledger present names it, and several in force are a union. **What the reading does
+with it**: a summary entry present that a ledger in force names is out of force (§623 step 4),
+its items still united for what takes access away as every summary entry present's are; a
+deletion record of a summary entry that a ledger in force names passes (§624); `after` names
+nothing a ledger in force names; and a deletion record that tells of a ledger that no ledger in
+force names stops the store (§624). A ledger is restated by no item and held to no restating: it
+is bookkeeping and no decision, and its loss shows as deletion records that nothing answers. It
+names identifiers and no height, so a deletion record of a summary entry that a stale copy made
+and lost is never taken for a summary entry the plugin replaced, which a cut of `after` by height
+did (§643).
+*Held by* `StoreRecordTests`, against the records of the measured code, `StoreReadingStatesTests`,
+`StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`.
 
 **What the kinds that were not measured add to it** (proposed; the items are those of the table,
 S23). Each of them takes something away or holds a plugin back, so each is restated: a
@@ -734,6 +765,7 @@ is left to the pull request that brings its meaning, under the item the last col
 | `kept` | `key:` and `key` | `key`, `after` | counts | an item `kept` whose `id` is the record's identifier | nothing |
 | `format` | `format:` and `format` | `format`, `plugin` | counts | the item `format` of a summary entry that states a format number at least the record's | nothing |
 | `head` | `store` | `height`, `after`, and every item | out of force | nothing | nothing |
+| `replaced` | `store` | the identifiers its strings name (§611) | out of force | nothing | nothing |
 
 **The forms of the members.** `id`, `authority`, `client`, `name`, `object` and `doc` are texts
 the core compares and does not look into, and so are the `client`, `issuer`, `der`, `profiles`,
@@ -929,33 +961,41 @@ took and could refuse nothing the write did not, while a refusal after the write
 the press held for OK. Keeping an authority from KeePass's main window applies the plan the
 store made of a reading in the same turn, as the dialog's OK does. **A Create or a Recreate is
 asked first whether its write would be taken and leave the store whole**, since a store left
-without room serves nothing, the authority just made among it, until it is started again (§643).
+without room serves nothing, the authority just made among it, until the stop is lifted (§643).
 Its records are planned over the store as the page reads it and applied in memory, an authority
 with an `id` of a digest's length standing in for the authority not yet minted, and the store
 they leave is judged. Where the write would be refused or leave the store held back, the press
 is refused before anything is minted, written or held, and the page withholds the button with a
 line naming it and why, in the place of the line of a store past half its room. **Where the
-store would be left full, the line and the refusal name the way out where the page offers it**:
-Start store again, which the page offers beside a Recreate where a single authority stands or
-is damaged (§632), and whose write leaves room, since its summary entry under the new key names
-no earlier summary entry and no summary entry restates the stops it writes under the keys it
-sets aside. Beside the chooser, where several authorities stand, and beside Create, which holds
-the place a start takes, no start is offered, and the line names no command: nothing on the page
-makes room. On the settings dialog that store is the store as OK would leave it with the presses
-held, so a press is judged as a write after them, as on the next dialog: OK writes them all in a
-single write, which names a summary entry fewer, so a press refused there would have left room
-for a single write more at the most. **The question is asked at the press and not at OK**: a
-write landing under the dialog, as a pairing, can still leave the store full at OK, and OK writes
-the Create or the Recreate all the same. **Delete and keeping an authority are not asked.** A
-store left without room is stopped, and the seal does not lift a stop for want of room (§625):
-a Delete or a keeping of an authority that takes the last of the room leaves a stopped store,
-served nothing, over which the page offers Start store again as the way out. *Held by*
-`PendingRecordsTests`: a Recreate whose own write would leave the store full is refused with
-nothing held, naming the start, and naming none beside several authorities; a Create after a
-Delete, whose write would leave the store full, is refused with the Delete left held, naming no
-start; and a start over a store a Recreate would leave full, and over a store with no room left,
-leaves the store whole with room; and by `AuthorityPanelTests`, which withholds each button with
-its line and offers the start over the store a Delete left without room. The admissions are
+store would be left full, the line and the refusal name what makes room, and only a press the tab
+offers**: Compact store, on the Store page (§636, §643), where a compaction composed and planned
+over the store and applied in memory leaves room for the press, as it does where what the store
+lacks is room for the names of its summary entry; otherwise Start store again, which the page
+offers beside a Recreate where a single authority stands or is damaged (§632), and whose write
+leaves room, since its summary entry under the new key names no earlier summary entry and no
+summary entry restates the stops it writes under the keys it sets aside. Beside the chooser, where
+several authorities stand, and beside Create, which holds the place a start takes, no start is
+offered, and where no compaction leaves room either the line names no command: nothing on the page
+makes room. A compaction gives back no item, so a store left with no item for its next write is
+given no room by it (§643). On the settings dialog that store is the store as OK would leave it
+with the presses held, so a press is judged as a write after them, as on the next dialog: OK
+writes them all in a single write, which names a summary entry fewer, so a press refused there
+would have left room for a single write more at the most; a compaction held is written first, so
+a press after it is judged over the compacted store. **The question is asked at the press and not
+at OK**: a write landing under the dialog, as a pairing, can still leave the store full at OK, and
+OK writes the Create or the Recreate all the same. **Delete and keeping an authority are not
+asked.** A store left without room is stopped; the seal's ledger takes the names of its summary
+entry, so the seal lifts a stop for want of room for them, and not a stop for want of an item
+(§625): a Delete or a keeping of an authority that takes the last of the room leaves a stopped
+store, served nothing, over which the page offers Seal store again, and Start store again where
+the seal does not lift it. *Held by* `PendingRecordsTests`: a Recreate whose own write would leave
+the store full is refused with nothing held, naming the compaction, and taken once a compaction is
+held before it; a Recreate that would leave no item is refused naming the start, and naming none
+beside several authorities; a Create after a Delete, whose write would leave the store full, is
+refused with the Delete left held, naming the compaction; and a start over a store a Recreate
+would leave full, and over a store with no room left, leaves the store whole with room; and by
+`AuthorityPanelTests`, which withholds each button with its line and offers the seal over the
+store a Delete left without room. The admissions are
 records of the store as well (§615), and their removal is part of the act: the write that retires
 an authority deletes every record of kind `client` whose `issuer` is that authority (§627 step 3),
 an admission that a pairing landed under the dialog among them, since the write is planned
@@ -2122,7 +2162,8 @@ keeps its letters, and the write above follows (read from the measured code; dra
 the project's). In the run, a row of the root widened above 20, 200 and 2,000 nodes that let
 the profile through wrote a version and a deletion record for each node, beside its own, and
 every node followed (§643). *Held by* `RuleActsTests` and `StoreWriteShapeTests`, against the
-writes of the measured code (`StoreWriteVectors.json`); what holds the build is under "What is
+writes of the measured code (`StoreWriteRulesVectors.json` and `StoreWriteFormVectors.json`);
+what holds the build is under "What is
 built of the write above", and the runs over synchronized copies beyond those named there are
 left to a later commit (§644 item 24).
 
@@ -2168,7 +2209,7 @@ it holds KeePass's thread for is in §643. *Held by* `RuleActsTests`, each condi
 every mask of a small alphabet above and below, masks that hold each other and masks that do
 not, a loss above set again and a box ticked and cleared above a limit and a version that
 followed, a rule set where nothing arrived, and a row's press and the box's keeping different
-versions; `StoreWriteShapeTests`, the writes above of `StoreWriteVectors.json` with the file
+versions; `StoreWriteShapeTests`, the writes above of `StoreWriteFormVectors.json` with the file
 after each act, the histories §639 keeps among them; `GrantSheetTests`; `GrantSheetWritesTests`,
 every sequence of up to two presses above nodes below holding, for two profiles, a version that
 follows, `off:deny`, a limit, a switch, two versions made apart, a node below a node below and a
@@ -2527,7 +2568,8 @@ not each profile set or removed. *Held by* `RuleTextTests`; `StoredRulesTests` a
 against the meanings of the measured code (`tests/Shared/StoreMeaningVectors.json`), by letters and
 by capabilities; `AclInheritanceTests` and `AclDecideAnyTests`; `StoreInForceTests` and
 `StoreReadingTests`; `RuleActsTests`, and `StoreWriteShapeTests` against the writes of the measured
-code (`StoreWriteVectors.json`); `RouterAuthorizationTests`, each refusal with its reason and node;
+code (`StoreWriteRulesVectors.json`); `RouterAuthorizationTests`, each refusal with its reason and
+node;
 and over real databases `AclInRealDatabaseTests`, a group moved keeping its rule and a duplicate
 holding none among them, `RuleWritesInRealDatabaseTests`, `StoreSourceNodesTests`,
 `StoreOnEveryRouteTests` with a rule the product wrote and with what a merge of rules changed
@@ -2686,7 +2728,7 @@ copies, each merge by every method of KeePassLib and by four KeePassXC releases 
 No history ended below its ideal outside the classes §639 accepts. The vectors it printed are
 `tests/Shared/StoreRecordVectors.json`, `renewalTexts` among them, and the stores whose names
 begin `renewals:` in `tests/Shared/StoreMeaningVectors.json`, and A1 to A14 in
-`tests/Shared/StoreWriteVectors.json`; `RenewalTextTests`, `StoredRenewalsTests`,
+`tests/Shared/StoreWriteAnswersVectors.json`; `RenewalTextTests`, `StoredRenewalsTests`,
 `StoreInForceTests`, `RenewalActsTests` and `StoreWriteShapeTests` hold the product to them, and
 `StoreRenewalMergeTests` holds answers given apart in real databases merged by every method of
 KeePass's. A7 holds Seal again, and is played whole past it, the seal's act composed over the
@@ -3322,7 +3364,9 @@ taken away, a keep record and a version record they are proposed.
    object's value is what all standing versions allow (§617). An object refuses as §617 states,
    which has what a deletion record tells of a version of a rule and of a switch (S8); §618 has
    what it tells of an answer to a renewal, and what the versions of an answer give.
-4. **A summary entry is in force** when it is a record and no deletion record names it.
+4. **A summary entry is in force** when it is a record, no deletion record names it and no
+   ledger in force names it (§611). A ledger is in force when it is a record, no deletion record
+   names it and no other ledger present names it.
 5. **The authority served, the names on the list, the certificates admitted, each node's rule and
    each answer to a renewal** follow as §614 to §618 and §648 state.
 6. **The highest format number and the highest plugin version** are the greatest that a version
@@ -3345,7 +3389,9 @@ taken away, a keep record and a version record they are proposed.
    keep record** when its identifier begins with that kind's tag under a key found and holds
    the subject hash of `key:` and the name of another key found. It counts as a keep record
    under the first key that names the second and names nothing in `after`, and it is replaced
-   where a keep record that counts names its identifier (§649).
+   where a keep record that counts names its identifier (§649). **A deletion record tells of a
+   ledger** when its identifier begins with the tag of `replaced` under the store key and holds
+   the subject hash of `store`.
 
 No step reads a time, the place of a record, or which group is the recycle bin.
 
@@ -3357,10 +3403,14 @@ for any failing entry where the history rule now stands.
 
 - **A summary entry is in force**, where the file holds any record or any deletion record that
   tells of a summary entry.
-- **Every deletion record that tells of a summary entry** names a summary entry in force or an
-  entry that a summary entry in force names in `after`. The plugin deletes a summary entry only
-  in the write that replaces it, so its own deletion records always pass. A record that does not
-  pass means a summary entry was deleted that nothing present replaces.
+- **Every deletion record that tells of a summary entry** names a summary entry in force or an entry
+  that a summary entry in force names in `after`, or is named by a ledger in force (§611). The
+  plugin deletes a summary entry only in the write that replaces it, so its own deletion records
+  always pass. A record that does not pass means a summary entry was deleted that nothing present
+  replaces.
+- **Every deletion record that tells of a ledger** is named by a ledger in force: the ledger of
+  replaced entries was deleted otherwise. A ledger deleted with no deletion record shows only
+  as the deletion records of summary entries it answered, which then answer to nothing.
 - **Nothing is damage** (§621), which under the history rule is an entry of the store with no
   version that passes.
 - **Every decision present is restated.** Every revocation, retirement and removal present as a
@@ -3395,13 +3445,14 @@ step, and planned over the seal where the seal is the first act of the write.
 store key found (§632), several store keys (§649), and a plugin that is held back, by a store
 raised above it or by a record of a kind it does not know (§652, §621).
 
-**A store with no room for its next write is answered as a stopped store, and the press does
-not lift it** (a later decision, §643). The gate serves nothing for that database and answers
-`stopped`, until the store is started again (§632). It is no condition of the list above: such
-a store can be whole, and what it lacks is room. The reading judges it at every hold, after
-every condition above, so a store that is stopped for another reason as well is named for that
-reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests` and
-`StoreInRealDatabaseTests`.
+**A store with no room for its next write is answered as a stopped store** (a later decision, §643).
+The gate serves nothing for that database and answers `stopped`. The seal's ledger takes what its
+summary entry would name (§625), so a store with no room in `after` is lifted by the seal, and a
+store with no item left is lifted by nothing but a store started again (§632). It is no condition of
+the list above: such a store can be whole, and what it lacks is room. The reading judges it at every
+hold, after every condition above, so a store that is stopped for another reason as well is named
+for that reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests`
+and `StoreInRealDatabaseTests`.
 
 **What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
 cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
@@ -3416,10 +3467,19 @@ tab it is applied at the settings dialog's OK (the design paper 5.4).
 
 **What it writes**, as measured in `model/crdt_model.py`: for every object that refuses because a
 deletion record tells of a version whose text is nowhere, a version that grants nothing, naming in
-`after` the versions of that object in force and what they name there, and in `lost` what was
-lost and what those versions name there (§617); then a write as §627 has it, which deletes
-every entry that is damage with a deletion record and adds a summary entry over everything that
-passes and is in force. The
+`after` the versions of that object in force and what they name there, and in `lost` what was lost
+and what those versions name there (§617); then a write as §627 has it, which deletes every entry
+that is damage with a deletion record and adds a summary entry over everything that passes and is in
+force. **It writes a ledger of replaced entries as well** (§611; built, as measured in
+`papers/ground/measured-compaction.md`): every summary entry its summary entry would name, the
+damaged summary entries it deletes among them, every name of the ledgers in force, every ledger
+present or damaged, and every deletion record of a ledger that no ledger in force names, so that its
+summary entry names nothing. Where the ledger was lost, by its deletion record or by damage, the
+seal's dialog has a row for it, counting every deletion record of a summary entry that nothing
+answers, each taken as the plugin's own: a summary entry deleted by hand in a stale copy after the
+ledger went cannot be told from a summary entry the plugin replaced long ago, the class of §639 row
+5. A ledger deleted with no deletion record has no row: what shows is the summary entries it
+answered, deleted that nothing in force replaces. The
 press writes no version below anew: the row or the switch it writes for refused already while
 its version was lost, so nothing that arrives below changes with the press (§617, as run).
 
@@ -3497,10 +3557,11 @@ is not offered. The way out there is the command that starts the store again (§
 
 **What is built.** The seal is an act of the store, `SealActs`, the only act a stopped store takes,
 and only as the first act of its write (`StoreAct.Seals`); it is refused where the store has no
-room, which the seal does not lift, wherever the plan refuses it, and where its own write would
-leave the store stopped, as a summary entry naming as many as a string holds leaves no room for the
-write after it (§643): asked of the store as the write would leave it, before the act is written or
-held, so that a press refused holds nothing for OK. **Its versions** are those of the listing above,
+item left, which the seal does not lift, wherever the plan refuses it, and where its own write would
+leave the store stopped, as versions and keep records taking the last of the items its summary
+entry has names for leave no item for the write after it (§643), its ledger taking names and no
+item: asked of the store as the write would leave it, before the act is written or held, so that a
+press refused holds nothing for OK. **Its versions** are those of the listing above,
 each composed by its type's own text, an empty rule for a profile's row, the switch refusing for a
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
@@ -3526,7 +3587,8 @@ them; restated by the subject alone, as the seal first did, the deletion record 
 single carrier (§639). *Held by* `SealActsTests`, against the seal's records of
 `tests/Shared/StoreRecordVectors.json` and the `seal` of every store of the `stopped:` family;
 `StoreWriteTests`, `StoreRoomTests` and `AuthorityCommandsInStoreTests`; and `StoreWriteShapeTests`,
-R1 to R21 and R3s of `tests/Shared/StoreWriteVectors.json`, each played through the product's acts
+R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, each played through the product's
+acts
 with the seal pressed where its dialog is shown and written at the step that seals through the KPG
 tab's buffer, held after every step by shape and by answer, and R21 as the accepted class of §639
 row 5; and R5 to R7 and F5 to F7r of what the seal restates, each followed by a merge by Overwrite
@@ -3561,7 +3623,7 @@ new key was lost, and `SealFormTests`, the row of a store set aside.
 
 **What the page and its dialog are.** Over a stopped store the Certificate Authority page states
 why, and where the seal could be written and lift the stop offers **Seal store again** in Recreate's
-place; where it could not, for want of room, because its write would leave no entry holding the
+place; where it could not, for want of an item, because its write would leave no entry holding the
 store key, or because its write would leave no room for the write after it, it offers no seal and
 states why, and offers Start store again wherever the store takes a start (§632). The press asks the
 same of the store as it stands at the press, and opens no dialog over a seal OK could not write. The
@@ -4193,7 +4255,7 @@ store's word** where the store holds the gate back in the writer's turn, above (
 for it. **The single removal on the clients page is written as the revocation is**, by the
 dialog's OK through the writer's guard (§648). *Held by* `StoreRecordTests`, against the
 records of the measured code (`tests/Shared/StoreRecordVectors.json`); `StoreWriteShapeTests`,
-against its writes (`StoreWriteVectors.json`): each sequence played through `AuthorityService`
+against its writes (`StoreWriteActsVectors.json`): each sequence played through `AuthorityService`
 and `AdmissionActs`, and each step's deletions, deletion records, records present, summary
 entries, store keys and answer compared by kind and by count, the kind `client` among them,
 with
@@ -4649,8 +4711,8 @@ its record, else from a deletion record that tells of it. *Held by* `StoreWriteT
 each state the command takes, the stop restated by nothing and the start left out for a key found
 that it names nothing for; `AuthorityServiceTests`; `StoreRecordTests`, the stop, the keep record
 and the summary entry against `tests/Shared/StoreRecordVectors.json`; and `StoreWriteShapeTests`, T1
-to T16 of `tests/Shared/StoreWriteVectors.json`, each played through the product's acts with the
-start pressed on the KPG tab's buffer and written at its OK, held after every step by the keys
+to T16 of `tests/Shared/StoreWriteStartsVectors.json`, each played through the product's acts with
+the start pressed on the KPG tab's buffer and written at its OK, held after every step by the keys
 found, standing and set aside and by shape and answer under the key that stands, and T16 as the
 class §639 accepts.
 
@@ -5190,7 +5252,7 @@ decision), and they are part of the contract.
 
 | The state | The word | Answered to |
 | --- | --- | --- |
-| The store is stopped (§624), or has no room for its next write (§643) | `stopped` | every request, until the store is sealed again or, where it has no room, started again |
+| The store is stopped (§624), or has no room for its next write (§643) | `stopped` | every request, until the store is sealed again or, where it has no item left, started again |
 | Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
 | The store was raised above the plugin, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
@@ -5450,6 +5512,22 @@ guard as product code, with its setting, was not run (§644).
 - **It states a database that keeps little or no history** (decision 20), since in such a
   database a single edit of a record's content stops the database or loses the store key (§622).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
+  Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
+  table and the button, every explanation in a tooltip. Over a whole store the headline names
+  the state, whole, and from half of either ceiling half full with what a full store costs; the
+  table counts the changes left, about how many more changes fit, the smaller of the writes its
+  `after` has room for and the items its summary entry has names for, the summary entries the
+  next summary entry names as replaced, its items of the most a summary entry has names for, the
+  entries of the store and the deletion records of the database, each row's tooltip stating what
+  it counts; and **Compact store** (§643) states what it does in its tooltip, with a line under
+  the table only where it is off, since a button that is off shows no tooltip. Over a store held
+  back the headline names the word the Certificate Authority page uses, what it means and costs
+  in its tooltip, with no table and no button, and a line names Seal store again under a stopped
+  store where the Certificate Authority page offers the seal; under no key, the headline states
+  that the database has no store yet; and where nothing is written in the session, that and why.
+  The page is drawn only while it is in front, at every redraw of the tab and whenever it comes
+  forward, since its press is planned over the whole store.
+  *Held by* `StorePanelTests`, `CompactFormTests` and `GateTabFitsTests`.
 - **It reports a missing authority**, which is how a lost store key appears (§632).
 - **It holds "Seal again"** for a stopped store, with the page of §625.
 - **It holds the command that starts the store again**, with its warning (§632).
@@ -6743,11 +6821,14 @@ refused and leaves the database as it was; and two stores that each fit, synchro
 judged by what the next write would name (§627).
 
 **A store that has no room for its next write is served nothing for** (a later decision). The
-gate answers every request for that database `stopped` (§656), and serves nothing until the
-store is started again (§632). The press that seals a store again does not lift it, since the
-press is a write and needs the room that is missing (reasoning, §625). The command that starts
-the store again still works there, since what it writes is under a new key and names nothing
-of the earlier store's summary entries (reasoning, §632). This was the provisional form while
+gate answers every request for that database `stopped` (§656), and serves nothing until the stop
+is lifted. The press that seals a store again lifts it where what is missing is room for the
+names of its summary entry, since the seal's ledger takes them and its summary entry names
+nothing (below, §625), and does not lift it where what is missing is an item, since the seal's
+summary entry needs an item for everything in force as every summary entry does. The command
+that starts the store again works in either case, since what it writes is under a new key and
+names nothing of the earlier store's summary entries (reasoning, §632). Compact store does not
+reach it, being refused on a store that is not whole (below). This was the provisional form while
 S35 stood open, the most restrictive of the answers that item held. The reading judges the room
 at every hold, after every condition of §624, and the log gives it as the stop's reason; the
 refusal of a write that would pass a ceiling comes with the pull request that moves the first
@@ -6757,25 +6838,96 @@ that store, so that nobody is paired, renewed or revoked there until the store i
 again; and the same with a part of the room kept for writes that only take access away, so
 that a revocation still fits when a pairing no longer does.
 
-**That answer is looked at again once a compaction exists** (the same decision). Until then a
-store started again is the only way back to room, and with a compaction there is a second,
-which may change what the gate does with a store that is full. How soon a store gets there
+**That answer is looked at again once a compaction exists** (the same decision). The compaction
+below exists, and the answer stands for this release as it is: a full store is stopped, the
+seal's ledger lifts a store with no room for the names of its summary entry, and a store started
+again is the only way back to room for items. What the gate does with a full store once the press
+can reach it is the next change to this answer. How soon a store gets there
 turns on how often the plugin writes (reasoning): a renewal is two writes where the client
 gives the old certificate up after it (§648), so ten clients that renew every week make 1,040
 writes a year and reach 7,943 in over seven years, and fifty such clients make 5,200 and reach
 it in about a year and a half. A database that busy needs the compaction before then.
 
-**Deferred to after 0.3.0: a compaction by hand when the store is sealed again.** The press would
-then also write the store fresh and drop the lists, and a copy that is behind would refuse until
-it is synchronized. That compaction is neither designed nor measured. What it would have to
-guarantee (reasoning, evaluation 8): a copy that is further behind than the compacted store
-reaches ends refusing until it is synchronized, and never wider; it needs no knowledge of which
-copies exist or of what each has seen, since the file holds no memory of a single copy and
-nothing is kept outside it; it does not depend on a clock; it holds with several gates compacting
-apart; and it leaves a store that Database Maintenance has cleared of deletion records no worse
-than before. The design paper's cut of the lists to 64 is the measured warning: for a copy 65
-writes behind, a deletion record far below the list was taken for that of a replaced summary
-entry, and the copy ended wider in the model.
+**Compact store, the ledger of replaced entries** (built; as measured in
+`papers/ground/measured-compaction.md` on `spikes/storage-survival`, before anything of it was
+built). The compaction is a write of the plugin's own whose first act is a ledger (§611) naming
+every summary entry the next summary entry would name, everything the ledgers in force name and
+every ledger present. Its write deletes every summary entry and every ledger present with a
+deletion record, writes no deletion record of step 5 for an identifier the ledger names, and adds
+a summary entry that names nothing, its height one more than the highest seen and its items
+everything in force. **What it restates is the store's before the ledger**: composed over the
+store with its own ledger in it, every summary entry the ledger names would be out of force, and
+a version only such a summary entry restated would be dropped and its deletion record would make
+its object refuse, which the measured search found as a compaction changing an answer. It is
+refused on a store that is not whole, after another act of its write, where its write would leave
+no entry holding the store key, as every write is, and where there is nothing to compact: the
+next summary entry would name no more than the summary entries in force, and at most a single
+ledger is present, as right after a compaction or a seal. A second compaction folds the ledger of
+the first. On the KPG tab it is composed again over the store at OK, so a summary entry that lands
+under the dialog is named by the ledger written there. **Every write after a ledger** names in
+`after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
+names. The seal writes a ledger as well (§625), so a store stopped for want of room in `after` is
+lifted by the seal; a store with no item left is not, until the drop of the certificates that
+expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
+and `StoreWriteShapeTests`, C1 to C16 of `tests/Shared/StoreWriteCompactionVectors.json`, C9
+and C9b, which start the store again, among the sequences of a store started again, and every
+sequence that holds Seal again printed with the seal's ledger: R1 to R21 and R3s of
+`tests/Shared/StoreWriteSealVectors.json`, those of what the seal restates, and T13 to T15 of a
+store started again.
+
+**On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
+store, where its write would be taken and leave the store whole, the compaction composed, planned
+and applied in memory, `CompactActs.Withheld`: the press is off where there is nothing to compact,
+with a line stating that, and where its write would leave no entry holding the store key, with a
+line stating why, and the page shows a line under its table only where the press is off. What the
+press does is in its tooltip. **This is asked of the store the compaction is composed over at OK**, the
+database's own store, since OK writes the compaction before every act the dialog holds: the store
+as the acts held leave it holds a summary entry of their write naming the live summary entry as
+replaced, which the write at OK never makes, and a press judged there was offered over a store
+with nothing to compact and refused. Where a compaction, a seal or a start waits, a press writes
+nothing at OK, a second compaction taking the place of the first and the seal's write and the
+start's leaving a compaction out, and the line states there is nothing to compact. A store with no
+room is stopped, so the press does not reach it, and the page names Seal store again under a
+stopped store the Certificate Authority page offers the seal for. The press asks the same at the
+press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write: the room
+before and after, how many summary entries replaced it moves the names of, counted over the store
+the compaction is composed over, and that nothing a client reaches
+changes, that a copy which has not taken the file in reads as before and that a copy which lost a
+summary entry stays stopped, both visible. **Compact** there holds the act in the dialog's buffer,
+before every act held but a seal or a start, so that OK writes it first and every act pressed
+before it is composed again over the store it leaves; a second press takes the place of the first,
+and the pages read the compacted store from the press on, so a press after it is judged against
+the room it leaves. At OK the log names the act with how many summary entries replaced its ledger
+took the names of, the count the dialog showed where nothing changed under it, how many names its
+ledger took in all and the ledgers it folded, from the write itself; where it came to nothing,
+`nothing was left to compact at OK` where a compaction landed under the dialog, and otherwise the
+state of the store that left it out. The audit holds a `compacted` line with the count of names the
+ledger took, `named`. *Held by* `StorePanelTests`,
+`CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`. **Over real databases**
+`CompactInRealDatabaseTests` compacts a store of a thousand writes at OK through the real writer,
+saved and reopened, the ledger naming every summary entry replaced, and holds the seal's ledger and
+a ledger deleted for good, which the seal's row takes as the plugin's own;
+`StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it back;
+and `StoreCompactionMergeTests` plays C2 to C9 by each of KeePass's five merge methods in both
+directions: two ledgers made apart in force together and folded by the next compaction, the warning
+C3 stopping the compacted copy a synchronize brings the lost summary entry into, a stale copy and
+the compacted copy each reading the union in the other, a ledger lost with a deletion record or
+with none sealed beside a copy that kept it, no cell wider with the deletion records cleared, and a
+ledger under a key set aside passed over. A hold beside a ledger of 30,000 names costs about what
+the 30,000 deletion records it answers cost, `FINDINGS.md`. In a real KeePass the page, the dialog
+and the press are run by the end to end tier's `LiveCompactTests`, over a store seeded past half
+its room, a client served throughout.
+
+**What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
+`measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends
+refusing until it is synchronized, and never wider; it needs no knowledge of which copies exist or
+of what each has seen, since the file holds no memory of a single copy and nothing is kept outside
+it; it does not depend on a clock; it holds with several gates compacting apart; and it leaves a
+store that Database Maintenance has cleared of deletion records no worse than before. The design
+paper's cut of the lists to 64 is the measured warning: for a copy 65 writes behind, a deletion
+record far below the list was taken for that of a replaced summary entry, and the copy ended wider
+in the model. The ledger names identifiers and no height, and under it the copy of the warning ends
+stopped in every variant measured.
 
 ---
 
@@ -7079,7 +7231,8 @@ that finds a measurement against a decision reports it and does not design aroun
     (`StoreRuleMergeTests`, over real databases the product wrote, every rule written as a node
     dialog's OK writes it, each merge held to both copies by capabilities and followed by a write
     of the plugin's own that touches no rule and leaves every answer as it was): every sequence of
-    rules of `StoreWriteVectors.json` over two copies, the answer after each step the model's and a
+    rules of `StoreWriteRulesVectors.json` and `StoreWriteFormVectors.json` over two copies, the
+    answer after each step the model's and a
     merge beyond both copies exactly where the model's was; those of them that end with the copies
     met both ways, W1 to W8, O6, O7 and L8 to L10 among them, merged once instead by each method in
     each direction, also with the entries of either copy dated later, ending where the model's
@@ -7095,7 +7248,7 @@ that finds a measurement against a decision reports it and does not design aroun
     lets through moved into a wider and a narrower group, a group moved with two such nodes, and a
     node's place decided by a merge. Owed to the model: the write above where nothing
     arrived, which the build renews only for a version that recorded nothing, and the measured
-    code for every version (§617); no sequence of `StoreWriteVectors.json` holds that state at an
+    code for every version (§617); no sequence of `StoreWrite*Vectors.json` holds that state at an
     act above, so no vector differs. The lost versions a version settles, named in `lost` apart
     from the versions it replaces in `after`, are built as the model has them
     (`measured-lost-settled` 6, §617), and the build reads every store and plays every sequence
@@ -7226,7 +7379,11 @@ that finds a measurement against a decision reports it and does not design aroun
     the lists afresh and leaves the deletion records in the file; a store started again under a
     new key (§632) leaves them as well, and a hold passes over them by their tags alone. Owed by
     the pull request that designs the compaction, before the store reaches the line's five
-    seconds.
+    seconds. **The ledger of replaced entries** (§611) is the list neither as a digest nor as a
+    chain: moved out of every summary entry into a record written once, read once and kept with
+    its checked form, so a deletion record of a summary entry is answered by a search of each
+    ledger in force and the list stops growing in the summary entry. It leaves the versions'
+    lists as they are.
 34. **The standing answers to a renewal** (§618). Run in the model and on real files before
     anything of them was built, `papers/ground/measured-renewal-answers.md` on
     `spikes/storage-survival`: the object, the texts, the meet over the chain of answers at

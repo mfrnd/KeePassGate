@@ -1,0 +1,513 @@
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
+using KeePassGate.Authority;
+using KeePassGate.Diagnostics;
+using KeePassGate.Store;
+using KeePassGate.Testing;
+using KeePassGate.Tests.Fakes;
+using KeePassGate.Ui;
+using NUnit.Framework;
+using static KeePassGate.Tests.StoreRecords;
+
+namespace KeePassGate.Tests
+{
+    /// <summary>
+    /// The Store page of the KPG tab, `STORE.md` §636 and §643: every string it shows, state by
+    /// state, and every tooltip; Compact store on and off; the press holding the compaction for OK
+    /// and Cancel dropping it; and the room the dialog is told of.
+    /// </summary>
+    [TestFixture]
+    [Apartment(ApartmentState.STA)]
+    public sealed class StorePanelTests
+    {
+        private FakeGateDatabase _database;
+        private RecordingGateLog _log;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _database = new FakeGateDatabase();
+            _log = new RecordingGateLog();
+        }
+
+        [Test]
+        public void A_whole_store_with_something_to_compact_is_headed_whole_over_its_facts_and_the_press_on()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            StoreSeeds.Name(_database.Store, "pg");
+            int changes;
+            int replaced;
+            int items;
+            int entries;
+            int deletions;
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.Room.PastHalf, Is.False);
+                changes = System.Math.Min(reading.Room.Writes, reading.Room.ItemsLeft);
+                replaced = reading.InForce.After.Count - 1;
+                items = reading.Room.Items;
+                entries = reading.Candidates.Count;
+                deletions = reading.Deletions.Count;
+                Assume.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
+                Assume.That(replaced, Is.GreaterThan(0));
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is whole."));
+                Assert.That(Rows(panel), Is.EqualTo(new[]
+                {
+                    "Changes left | " + N(changes),
+                    "Replaced entries | " + N(replaced),
+                    "Items | " + N(items) + " of " + N(StoreFormat.MaxItems),
+                    "Entries | " + N(entries),
+                    "Deletion records | " + N(deletions),
+                }));
+                Assert.That(Line(panel).Visible, Is.False, "no line under a press that is on");
+                Assert.That(Line(panel).Text, Is.Empty);
+
+                var compact = Button(panel, GateTab.CompactButtonName);
+                Assert.That(compact.Text, Is.EqualTo("Compact store"));
+                Assert.That(compact.Visible, Is.True);
+                Assert.That(compact.Enabled, Is.True);
+                Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.True);
+
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "Nothing of the store is missing or damaged, and its next write has room.")));
+                Assert.That(Tip(panel, compact), Is.EqualTo(Tooltips.Wrapped(
+                    "Moves the names of replaced summary entries into a record of their own, which takes in any earlier "
+                    + "such record, and gives the store its room back under the key it has. Nothing a client reaches changes.")));
+            }
+        }
+
+        [Test]
+        public void Each_row_of_the_table_states_what_it_counts_in_its_tooltip_on_its_name_and_its_value()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            var expected = new[]
+            {
+                new[] { "KpgFactChangesLeft", "About how many more changes fit before the store is full." },
+                new[]
+                {
+                    "KpgFactReplacedEntries",
+                    "Summary entries the next summary entry of the store names as replaced. Compact store moves their names "
+                    + "into a record of their own.",
+                },
+                new[]
+                {
+                    "KpgFactItems",
+                    "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store "
+                    + "leaves them as they are.",
+                },
+                new[] { "KpgFactEntries", "Entries of the database that hold the store's strings." },
+                new[] { "KpgFactDeletionRecords", "Deletion records the database holds, which KeePass keeps for good." },
+            };
+
+            using (var panel = NewPanel())
+            {
+                foreach (var row in expected)
+                {
+                    foreach (var end in new[] { "Label", "Value" })
+                    {
+                        var cell = ControlTree.FindByName<Label>(panel, row[0] + end);
+                        Assert.That(cell, Is.Not.Null, "no cell called " + row[0] + end);
+                        Assert.That(Tip(panel, cell), Is.EqualTo(Tooltips.Wrapped(row[1])), row[0] + end);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void A_store_past_half_its_room_is_headed_half_full_with_what_a_full_store_costs_and_counts_the_changes_left()
+        {
+            // Over half of the longest string the plugin writes in `after`.
+            _database.Records.Put(StoreRecords.Authority(One, 'a'));
+            _database.Records.Put(Head(One, 1, string.Join(" ", Enumerable.Range(0, 4000).Select(index => index.ToString("x32", CultureInfo.InvariantCulture)))));
+            int changes;
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.Room.PastHalf, Is.True);
+                changes = System.Math.Min(reading.Room.Writes, reading.Room.ItemsLeft);
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is half full. Nothing is served once it is full."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.Empty, "nothing to explain");
+                Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(changes)));
+                Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | " + N(4000)));
+                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+            }
+        }
+
+        [Test]
+        public void With_nothing_to_compact_the_press_is_off_and_a_line_states_it()
+        {
+            // A store written once: its summary entry names itself alone.
+            StoreSeeds.Authority(_database.Store);
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | 0"));
+                Assert.That(Line(panel).Text, Is.EqualTo("Nothing to compact."));
+                Assert.That(Line(panel).Visible, Is.True);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_compaction_that_would_leave_no_entry_holding_the_store_key_is_off_and_a_short_line_states_why()
+        {
+            // The only authority holding the key retired by a record its summary entry restates.
+            var store = new ComposedStore(One);
+            store.Add(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
+            store.Restate(StoreComposer.Item(("authority", Hex('a')), ("kind", "retired")));
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var page = StorePanel.Of(true, reading, reading, null, null);
+
+                Assert.That(page.Line, Is.EqualTo("Compacting would leave no entry holding the store key."));
+                Assert.That(page.ShowsButton, Is.True);
+                Assert.That(page.CanCompact, Is.False);
+            }
+        }
+
+        [Test]
+        public void Any_other_reason_the_press_is_off_is_its_line_as_a_sentence()
+        {
+            Assert.That(StorePanel.OffLine("the compacted store would be stopped: a summary entry is missing"),
+                Is.EqualTo("The compacted store would be stopped: a summary entry is missing."));
+            Assert.That(StorePanel.OffLine(CompactActs.Nothing), Is.EqualTo("Nothing to compact."));
+        }
+
+        [Test]
+        public void A_stopped_store_is_headed_with_its_word_and_names_the_seal_where_that_page_offers_it()
+        {
+            _database = HeldBack.Database(StoreWords.Stopped);
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is stopped."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "The store is not whole, or has no room for its next write. Nothing is served for this database.")));
+                Assert.That(Line(panel).Text, Is.EqualTo("Seal store again, on the Certificate Authority page, lifts the stop."));
+                Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True, "the press named is offered");
+                Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False, "no table");
+                Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False, "no button");
+            }
+
+            using (var reading = _database.Store.Read())
+            {
+                var unsealable = StorePanel.Of(true, reading, reading, null, "the write would leave no entry holding the store key");
+                Assert.That(unsealable.Headline, Is.EqualTo("The store is stopped."));
+                Assert.That(unsealable.Line, Is.Empty, "no seal named where the page offers none");
+            }
+        }
+
+        [TestCase(StoreWords.Split, "The store holds records under more than one store key. Nothing is served for this database.")]
+        [TestCase(StoreWords.Outdated, "A later plugin wrote the store, or the store holds a record this plugin does not know. Nothing is served for this database.")]
+        public void A_store_held_back_by_another_word_is_headed_with_its_word_and_offers_no_command(string word, string help)
+        {
+            _database = HeldBack.Database(word);
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is " + word + "."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(help)));
+                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_store_nothing_is_written_into_in_this_session_states_it_and_why_and_offers_no_command()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            _database.Records.Unwritable = "the dialogs that would take a write back could not be watched";
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("Nothing is written into the store of this database in this session."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.Empty);
+                Assert.That(Line(panel).Text, Is.EqualTo("The dialogs that would take a write back could not be watched."));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_database_with_no_store_key_states_it_has_no_store_yet()
+        {
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("This database has no store yet."));
+                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Visible, Is.False);
+                Assert.That(ControlTree.FindByName<Control>(panel, GateTab.StoreTableName).Visible, Is.False);
+            }
+
+            Assert.That(StorePanel.Of(false, null, null, null, null).Headline, Is.EqualTo("No database is open on this dialog."));
+            Assert.That(StorePanel.Of(true, null, null, null, null).Headline, Is.EqualTo("The store of this database could not be read."));
+        }
+
+        [Test]
+        public void The_press_asks_with_the_room_before_and_after_holds_the_compaction_and_the_page_reads_the_store_it_leaves()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            StoreSeeds.Name(_database.Store, "pg");
+            int before;
+            int moved;
+            using (var reading = _database.Store.Read())
+            {
+                before = System.Math.Min(reading.Room.Writes, reading.Room.ItemsLeft);
+                Assume.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
+                moved = reading.InForce.After.Count - 1;
+            }
+
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                int[] asked = null;
+                panel.AskToCompact = (shownBefore, shownAfter, shownMoved) =>
+                {
+                    asked = new[] { shownBefore, shownAfter, shownMoved };
+                    return true;
+                };
+
+                panel.CompactStore();
+
+                Assert.That(asked, Is.Not.Null, "the dialog was asked");
+                Assert.That(asked[0], Is.EqualTo(before));
+                Assert.That(asked[1], Is.GreaterThan(before), "a compacted store has more room");
+                Assert.That(asked[2], Is.EqualTo(moved));
+                Assert.That(pending.ActWaiting(CompactActs.Name), Is.True, "held for OK");
+                Assert.That(_database.Records.Read().InForce.Ledger.Present, Is.Empty, "and nothing written before it");
+
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is whole."));
+                Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(asked[1])), "the room OK leaves");
+                Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | 0"));
+                Assert.That(Line(panel).Text, Is.EqualTo("Nothing to compact."));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+                Assert.That(Text(panel, GateTab.ResultLabelName), Is.Empty, "no echo");
+
+                pending.Discard();
+                panel.Describe();
+                Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(before)), "Cancel drops it");
+                Assert.That(Line(panel).Text, Is.Empty);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+            }
+        }
+
+        [Test]
+        public void With_an_act_held_over_a_store_with_nothing_to_compact_the_press_is_off()
+        {
+            // A store written once, and a name added on the dialog: OK writes the compaction
+            // before the name, over the store as it stands, and that store has nothing to compact.
+            StoreSeeds.Authority(_database.Store);
+            var pending = new PendingDatabase(_database, _log);
+            StoreSeeds.Name(pending.Store, "pf");
+            Assume.That(pending.ProfilesWaiting, Is.True);
+
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                Front(panel);
+                panel.Describe();
+                Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | 1"), "the table shows the store as OK would leave it");
+                Assert.That(Line(panel).Text, Is.EqualTo("Nothing to compact."));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+
+                var asked = false;
+                panel.AskToCompact = (before, after, moved) => asked = true;
+                panel.CompactStore();
+                Assert.That(asked, Is.False, "no dialog over a compaction OK would leave out");
+                Assert.That(pending.ActWaiting(CompactActs.Name), Is.False);
+            }
+        }
+
+        [Test]
+        public void With_an_act_held_after_a_compaction_landed_at_the_last_OK_the_press_is_off()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            StoreSeeds.Name(_database.Store, "pg");
+            var compacting = new PendingDatabase(_database, _log);
+            Assume.That(new AuthorityService(compacting.Store, _log).Compact().Succeeded, Is.True);
+            Assume.That(compacting.Apply(), Is.True);
+
+            var pending = new PendingDatabase(_database, _log);
+            StoreSeeds.Name(pending.Store, "ph");
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                Front(panel);
+                panel.Describe();
+                Assert.That(Line(panel).Text, Is.EqualTo("Nothing to compact."));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
+        public void With_an_act_held_the_dialog_counts_the_summary_entries_the_write_at_OK_replaces()
+        {
+            // Three writes: two summary entries replaced and the summary entry in force. A name
+            // added on the dialog would add a fourth, which OK never writes beside the compaction.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            StoreSeeds.Name(_database.Store, "pg");
+            int replaced;
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.InForce.HeadsInForce, Has.Count.EqualTo(1));
+                replaced = reading.InForce.After.Count - 1;
+                Assume.That(replaced, Is.EqualTo(2));
+            }
+
+            var pending = new PendingDatabase(_database, _log);
+            StoreSeeds.Name(pending.Store, "ph");
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                Front(panel);
+                panel.Describe();
+                Assert.That(Line(panel).Visible, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+
+                var shown = -1;
+                panel.AskToCompact = (before, after, moved) =>
+                {
+                    shown = moved;
+                    return true;
+                };
+                panel.CompactStore();
+                Assert.That(shown, Is.EqualTo(replaced), "the dialog counts the write at OK");
+            }
+
+            Assert.That(pending.Apply(), Is.True);
+            Assert.That(pending.Compacted.Replaced, Is.EqualTo(replaced), "and the write at OK names as many");
+            Assert.That(
+                _log.Entries.Select(entry => entry.Message),
+                Has.Some.StartsWith(CompactActs.Name + ": the names of " + replaced.ToString(CultureInfo.InvariantCulture) + " summary entries replaced moved into the ledger of replaced entries"));
+        }
+
+        [Test]
+        public void A_press_answered_with_Cancel_holds_nothing()
+        {
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                panel.AskToCompact = (before, after, moved) => false;
+
+                panel.CompactStore();
+
+                Assert.That(pending.Waiting, Is.False);
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+            }
+        }
+
+        [Test]
+        public void The_longest_page_names_the_longest_of_each_line()
+        {
+            var longest = StorePanel.Longest();
+
+            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Items", "Entries", "Deletion records" }));
+            Assert.That(longest.ShowsButton, Is.True);
+            foreach (var headline in new[]
+            {
+                "The store is whole.",
+                "The store is half full. Nothing is served once it is full.",
+                "The store is outdated.",
+                "Nothing is written into the store of this database in this session.",
+                "The store of this database could not be read.",
+            })
+            {
+                Assert.That(longest.Headline.Length, Is.GreaterThanOrEqualTo(headline.Length), headline);
+            }
+
+            foreach (var line in new[]
+            {
+                "Nothing to compact.",
+                "Compacting would leave no entry holding the store key.",
+                "Seal store again, on the Certificate Authority page, lifts the stop.",
+            })
+            {
+                Assert.That(longest.Line.Length, Is.GreaterThanOrEqualTo(line.Length), line);
+            }
+
+            Assert.That(longest.Line.Length, Is.GreaterThanOrEqualTo(Clipped.Limit), "a reason as long as the page cuts one");
+        }
+
+        private AuthorityPanel NewPanel()
+        {
+            return new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log);
+        }
+
+        /// <summary>The Store page brought to the front of a panel with a window, as an operator opens it.</summary>
+        private static void Front(AuthorityPanel panel)
+        {
+            panel.CreateControl();
+            var tabs = ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName);
+            tabs.SelectedTab = ControlTree.FindByName<TabPage>(panel, GateTab.StorePageName);
+            panel.PerformLayout();
+        }
+
+        private static string N(int count)
+        {
+            return count.ToString("N0", CultureInfo.CurrentCulture);
+        }
+
+        private static string[] Rows(Control panel)
+        {
+            var table = ControlTree.FindByName<TableLayoutPanel>(panel, GateTab.StoreTableName);
+            return Enumerable.Range(0, table.RowCount)
+                .Select(row => table.GetControlFromPosition(0, row).Text + " | " + table.GetControlFromPosition(1, row).Text)
+                .ToArray();
+        }
+
+        private static Control Line(Control panel)
+        {
+            var line = ControlTree.FindByName<Control>(panel, GateTab.StoreLineName);
+            Assert.That(line, Is.Not.Null, "no line under the table");
+            return line;
+        }
+
+        private static string Tip(Control panel, Control control)
+        {
+            var store = ControlTree.FindByName<StorePanel>(panel, "KpgStoreColumn");
+            var tips = (ToolTip)typeof(StorePanel).GetField("_tips", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(store);
+            return tips.GetToolTip(control);
+        }
+
+        private static string Text(Control panel, string name)
+        {
+            var control = ControlTree.FindByName<Control>(panel, name);
+            Assert.That(control, Is.Not.Null, "no control called " + name);
+            return control.Text;
+        }
+
+        private static Button Button(Control panel, string name)
+        {
+            var button = ControlTree.FindByName<Button>(panel, name);
+            Assert.That(button, Is.Not.Null, "no button called " + name);
+            return button;
+        }
+    }
+}

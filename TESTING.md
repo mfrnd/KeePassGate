@@ -173,11 +173,11 @@ the measured reading's own words for a store's status, and `StoreInForceTests` n
 holds each to, while `ProfileNamesTests` holds the names the product reads in each store to the
 names the measured reading found, and `StoredRulesTests` holds what the product's walk gives at
 each node of each store of rules to what the model gave. `tests/Shared/StoreRecordVectors.json`,
-records composed by the measured
-code, and `tests/Shared/StoreWriteVectors.json`, the file after each act of sequences the measured
-model played, are the same script's output with `--records` and `--writes`, byte for byte, the
-first at `53579025` and the second at `e90c3ca4`. `StoreRecordTests` composes every record of the
-first through the product, the versions of a profile's rule and of a node's switch and a summary
+records composed by the measured code, and the writes, the file after each act of sequences the
+measured model played, kept as `tests/Shared/StoreWrite*Vectors.json` (below), are the same
+script's output with `--records` and `--writes`, byte for byte, the first at `53579025` and the
+second at `e90c3ca4`. `StoreRecordTests` composes every record of the first through the
+product, the versions of a profile's rule and of a node's switch and a summary
 entry restating them among them, and holds the content, the check, the identifier and every
 string to it, `ProfileActsTests` holds the members of the additions and removals the product's
 acts compose to it, and `RuleActsTests` holds the versions the product's acts at a node compose
@@ -223,7 +223,25 @@ records; where R1 to R21, printed with the model's form that restates such a dec
 subject, hold an item by the subject the product's file names nowhere, the product holds an item
 with no subject for it instead, `STORE.md` §611.
 `SealFormTests` holds every string of the seal's window and its room at each scaling, a hundred
-rows of the longest texts among them, with nothing scrolling sideways.
+rows of the longest texts among them, with nothing scrolling sideways. `StorePanelTests` holds
+every string of the KPG tab's Store page, state by state, Compact store on and off, the press
+holding the compaction for OK with the room before and after it, and Cancel dropping it;
+`CompactFormTests` every string of the compaction's window and its room at each scaling; and
+`PendingRecordsTests` the compaction held first in the buffer, written with every other press in
+a single write, composed again at OK, and the press that comes to nothing there.
+
+**The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
+family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
+and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
+`answers`, `seal`, `starts`, `restates` or `compaction` and a comma. They are what the same script
+writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and answers
+as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`, where
+`compare_families.py` holds each sequence to be the same bytes as in the single file `--writes`
+prints; the families of the seal, of a store started again, of what the seal restates and of the
+compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
+`recorded-seal-ledger`. Each file's `about` is the text every family shares and the family's own
+part. `StoreWriteShapeTests` plays every sequence of every file of the writes `tests/Shared/`
+holds, and fails where a file holds a sequence no case plays or a case plays a sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
@@ -237,6 +255,30 @@ after the same step, and what is held under a key held under the key that stands
 new key's carrier and the stop both deleted by hand, is pinned as the class `STORE.md` §639 accepts.
 A split store has nothing in force, so the tests that read every store of the meanings expect no
 names and no refusals of it, where the measured reading lists what its records under every key hold.
+
+**The vectors of the ledger of replaced entries are those of
+`papers/ground/measured-compaction.md`**, printed with `--compaction` into its record
+`recorded-compaction`, every member the files held before unchanged: the ledgers a compaction and
+the seal write and the compaction's summary entry among the records, and the stores whose names
+begin `compacted:` with the ledgers `probe/read.py` found and the seal's row for a ledger lost.
+`StoreRecordTests` composes every ledger through the product, `StoreInForceTests` holds the reading
+of each store and its ledgers to them, and `StoreLossesTests` the listing of each stopped store, the
+seal's row among it. The writes of the family are `tests/Shared/StoreWriteCompactionVectors.json`:
+C1 to C16, which `StoreWriteShapeTests` plays as it plays a seal, the compaction pressed on the KPG
+tab's buffer where the model shows it, every step held besides to the ledgers the model's reading
+found, the ledgers deleted that nothing answers by their identifiers, each of the model's ledgers
+taken for the product's ledger the same step brings into the copy; C9 and C9b, which start the
+store again, are played as the sequences of a store started again are, the compaction pressed on
+the KPG tab's buffer and the ledgers held under the key that stands, the model's keys taken as its
+steps find them. **The sequences that hold Seal again are printed with the seal writing its
+ledger**, as the product's seal writes it, `measured-compaction.md` section 13: R1 to R21 and R3s
+in the seal's family, every sequence of what the seal restates, and T13 to T15 of a store started
+again, each step holding the ledgers the model read, and `StoreWriteShapeTests` holds every step of
+them to those. Where a renewal's origin was deleted by a revocation's write, the model, which holds
+no origin of a renewal, admits the renewal and the product refuses it, which is narrower and held
+as such where the fifth rule of `STORE.md` §648 alone refuses it: the renewal's own admission
+counting, and its origin neither admitted nor taken away. A renewal the product refuses for any
+other reason fails.
 
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
@@ -269,6 +311,19 @@ and T14 of `measured-started-again` over two real databases by each of KeePass's
 in both directions, a copy merged into by new identifiers held to how it read, and
 `OpenDatabaseTargetsTests` refuses the handshake of a client of the earlier authority.
 `StoreReadingCostTests` holds, explicitly, a reading beside the entries of three earlier stores.
+
+**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on
+the KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the
+real writer, then saves and reopens the file: the ledger names every summary entry replaced, the
+summary entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger,
+a ledger deleted for good that the seal's row takes as the plugin's own, and a compaction never
+saved. `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it
+back, and `StoreCompactionMergeTests` plays C2 to C9 of `measured-compaction` over real databases
+by each of KeePass's five merge methods in both directions: the warning C3 under the ledger alone,
+the compacted copy a synchronize brings the stale copy's lost summary entry into stopped and its
+seal listing it, and with the deletion records cleared no cell wider with the ledger than without
+it. `StoreReadingCostTests` holds, explicitly, a hold beside a ledger of 30,000 and of 300,000
+names and the compaction's write at the most names a summary entry holds.
 
 **Who a store admits is held in both tiers.** In the unit tier `StoreAdmissionsTests` reads stores
 the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds what
@@ -614,6 +669,16 @@ store while the client is still refused, and the settings dialog's OK writes it,
 tab's own line: the client of the earlier store is refused at the handshake, an invitation made on
 the new store pairs a client that is served, KeePass's title carries the mark of a change, and
 after a save the file serves the new authority.
+
+**A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
+summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the
+store is past half its room. The Certificate Authority page and the KPG tab's Store page state it
+half full, Compact store raises the compaction's dialog with the room before and after, the names it
+moves and what the compaction rests on, Compact there holds it, the page reads the compacted store,
+and the settings dialog's OK writes it: a client is served before, during and after, KeePass's title
+carries the mark of a change, and after a save the file holds the ledger and a summary entry naming
+nothing. `DocumentationScreenshots` takes the Store page and the compaction's dialog over the same
+seeded store.
 
 The client half of pairing lives in `tests/Shared/PairingClient.cs` and is compiled into **both**
 test assemblies. That is deliberate: if the loopback tests and the end to end test each had their

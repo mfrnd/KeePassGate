@@ -27,7 +27,9 @@ all versions allow, and a group or an entry whose rule was removed is given at m
 reached it then, until the operator settles either on the tab. A locked database answers `503
 locked`, and a store that is not whole answers `503 stopped` until the operator seals it again on
 the KPG tab, after a window of its own lists what the deletion records show as lost, or starts it
-again under a new key, which sets every earlier store aside and stops it. PyKeePassGate
+again under a new key, which sets every earlier store aside and stops it. A store that has
+grown is given its room back by Compact store, on the tab's Store page, which moves the names of
+the summary entries every write replaced into a ledger of their own. PyKeePassGate
 is the reference client, a library and a command line covering every route, and a `v` tag publishes
 the two, the plugin's zip as a GitHub release and the client on PyPI. [`docs/`](docs/README.md) is
 the operator's account of all of it.
@@ -456,15 +458,16 @@ designing around them.
   display area, a few pixels more even after the icon's share of the strip, and `TabRoom` holds a
   fit test to the smaller of the two, so the tests are strict by that padding on purpose.
   `GateTabFitsTests` measures it against the real dialog, including the longest text every label
-  can hold at once. **The KPG tab has three pages of its own**, "Certificate Authority",
-  "Profiles" and "Clients", because subjects competing for one page is what makes a tab that has
-  to be shortened rather than read. Each page is measured in the room that page is given, not all
-  of them in the sum, which is the whole point of there being three. A
+  can hold at once. **The KPG tab has four pages of its own**, "Certificate Authority",
+  "Profiles", "Clients" and "Store", because subjects competing for one page is what makes a tab
+  that has to be shortened rather than read. Each page is measured in the room that page is
+  given, not all of them in the sum, which is the whole point of there being several. A
   `TabControl` with no window handle never sizes its pages, so the measurement creates one and
   brings each page to the front before believing what it is told. **What does not fit a page is a
   dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
-  the authority chooser, and the window **Seal store again** opens over a stopped store, which
-  lists what was lost and scrolls only downward, `SealFormTests`.
+  the authority chooser, the window **Seal store again** opens over a stopped store, which
+  lists what was lost and scrolls only downward, `SealFormTests`, and the window **Compact
+  store** opens, `CompactFormTests`.
 - **The grant editor is a buffer, applied as the dialog closes with OK**, `STORE.md` §629. A press
   on the KPG tab of a group or entry dialog changes `GrantSheet` and nothing else. The handler of
   the dialog's close, where its result is OK, hands the changes to `DatabaseWriter.ByOperator`,

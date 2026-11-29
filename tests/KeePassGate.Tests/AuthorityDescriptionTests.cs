@@ -748,22 +748,28 @@ namespace KeePassGate.Tests
             var problems = AuthorityRecord.LongestProblems(string.Empty);
 
             // The line of a store past half its room, or the line that holds Recreate back in its
-            // place, whichever is longer, naming Start store again where the page offers it.
+            // place, whichever is longer, naming Compact store where a compaction leaves room and
+            // Start store again where the page offers it and no compaction does.
             var room = new[]
             {
                 AuthorityDescription.HalfLine(StoreFormat.MaxItems),
                 AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true),
+                AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true, true),
                 AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityDescription.NotTaken, true),
             }.OrderByDescending(line => line.Length).First();
-            Assert.That(room, Does.EndWith(AuthorityDescription.StartLine), "the longest of them names the start");
+            Assert.That(room, Does.EndWith(AuthorityService.CompactMakesRoom), "the longest of them names the compaction");
+            Assert.That(
+                AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true),
+                Does.EndWith(AuthorityDescription.StartLine),
+                "and the start where no compaction leaves room");
 
             // Beside the chooser and beside Create no start is offered, and none is named.
             var undecided = longest.Single(description => description.Headline == AuthorityDescription.UndecidedHeadline);
-            Assert.That(undecided.Details[undecided.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false)));
+            Assert.That(undecided.Details[undecided.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true)));
             foreach (var headline in new[] { AuthorityDescription.AbsentHeadline, AuthorityDescription.RetiredHeadline })
             {
                 var created = longest.Single(description => description.Headline == headline);
-                Assert.That(created.Details[created.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.CreateButtonText, AuthorityService.Full, false)), headline);
+                Assert.That(created.Details[created.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.CreateButtonText, AuthorityService.Full, false, true)), headline);
                 Assert.That(created.DetailText, Does.Not.Contain(GateTab.StartAgainButtonText), headline);
             }
 

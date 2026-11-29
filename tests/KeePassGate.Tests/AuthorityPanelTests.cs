@@ -424,12 +424,13 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Recreate_is_withheld_with_why_where_its_write_would_leave_the_store_full_and_Start_store_again_named_as_the_way_out()
+        public void Recreate_is_withheld_with_why_where_its_write_would_leave_the_store_full_and_Compact_store_named_as_the_way_out()
         {
             // Room for a single write more, and an authority that does not read: Recreate is the
             // answer to that authority, and its write would leave the store without room, which
-            // serves nothing. The page offers no press that could only be refused, and offers
-            // Start store again in Create's place, whose write makes room.
+            // serves nothing. The page offers no press that could only be refused, and names
+            // Compact store, which the Store page offers and whose ledger takes the names of the
+            // summary entry. Start store again stays in Create's place.
             StoreRecords.NearlyFull(_database.Records, 1);
 
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
@@ -441,17 +442,37 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.StartAgainButtonName).Enabled, Is.True);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
                     "Recreate authority is off: the store would be left full, and nothing is served then. "
-                    + "Start store again is the way out."));
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain("makes room"));
+                    + "Compact store, on the Store page, makes room."));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True, "the press named is offered");
             }
         }
 
         [Test]
-        public void Create_after_a_Delete_is_withheld_with_why_where_its_write_would_leave_the_store_full_and_no_command_the_page_lacks_is_named()
+        public void Recreate_is_withheld_with_Start_store_again_named_where_a_compaction_leaves_no_item_more()
+        {
+            // An item left, which the Recreate's retirement takes: a compaction takes names and no
+            // item, so the line names the start, and the Store page offers no compaction.
+            StoreRecords.NearlyFullOfItems(_database.Records, 1);
+
+            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
+            {
+                Assume.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.DamagedHeadline));
+                Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.False);
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
+                    "Recreate authority is off: the store would be left full, and nothing is served then. "
+                    + "Start store again is the way out."));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(GateTab.CompactButtonText));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
+            }
+        }
+
+        [Test]
+        public void Create_after_a_Delete_is_withheld_with_why_where_its_write_would_leave_the_store_full_and_Compact_store_named()
         {
             // Room for two writes more: the Delete pressed on the page leaves room for a write after
             // it, and a Create after it would leave none. Create holds the place Start store again
-            // takes elsewhere, so the line names no start.
+            // takes elsewhere, so the line names no start, and names the compaction, which leaves
+            // room for the Create.
             StoreRecords.NearlyFull(_database.Records, 2);
 
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
@@ -463,7 +484,7 @@ namespace KeePassGate.Tests
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.False);
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain(
                     "Create authority is off: the store would be left full, and nothing is served then. "
-                    + "Nothing on this page makes room."));
+                    + "Compact store, on the Store page, makes room."));
                 Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(GateTab.StartAgainButtonText));
             }
         }
@@ -472,8 +493,8 @@ namespace KeePassGate.Tests
         public void Beside_several_authorities_a_Recreate_that_would_leave_the_store_full_names_no_start()
         {
             // The chooser takes the place a start has, so the page offers no start, and the line
-            // names none.
-            StoreRecords.NearlyFull(_database.Records, 1);
+            // names none where a compaction leaves no item more either.
+            StoreRecords.NearlyFullOfItems(_database.Records, 2);
             _database.Records.Put(StoreRecords.Authority(StoreRecords.One, 'b'));
 
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
@@ -489,11 +510,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_Delete_that_takes_the_last_of_the_room_leaves_Start_store_again_offered_as_the_way_out()
+        public void A_Delete_that_takes_the_last_of_the_room_leaves_Seal_store_again_offered_as_the_way_out()
         {
             // Room for a single write more: the Delete pressed takes it, and the store as OK would
-            // leave it has no room for its next write, which stops it. The seal does not lift a
-            // stop for want of room; a start does, and the page offers it.
+            // leave it has no room for its next write, which stops it. The seal's ledger takes what
+            // its summary entry would name, so the seal lifts it, and the page offers it beside a
+            // start, `STORE.md` §625.
             StoreRecords.NearlyFull(_database.Records, 1);
 
             using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
@@ -501,27 +523,30 @@ namespace KeePassGate.Tests
                 panel.DeleteAuthority();
 
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
-                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.False, "no seal lifts a stop for want of room");
+                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.True, "the seal lifts a stop for want of room in after");
+                Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True);
                 Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.True);
-                Assert.That(Button(panel, GateTab.StartAgainButtonName).Enabled, Is.True);
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.StartLine));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
             }
         }
 
         [Test]
-        public void The_tab_has_a_page_for_each_of_its_three_subjects()
+        public void The_tab_has_a_page_for_each_of_its_four_subjects()
         {
-            // What this database can issue, the names a rule can grant to, and who holds what was
-            // issued. Three questions asked on different occasions, so three pages.
+            // What this database can issue, the names a rule can grant to, who holds what was
+            // issued, and the store that keeps the records of all three. Four questions asked on
+            // different occasions, so four pages.
             using (var panel = NewPanel(true))
             {
                 var tabs = ControlTree.FindByName<TabControl>(panel, GateTab.SubTabsName);
 
                 Assert.That(tabs, Is.Not.Null);
-                Assert.That(tabs.TabPages.Count, Is.EqualTo(3));
+                Assert.That(tabs.TabPages.Count, Is.EqualTo(4));
                 Assert.That(tabs.TabPages[0].Text, Is.EqualTo(GateTab.AuthorityPageText));
                 Assert.That(tabs.TabPages[1].Text, Is.EqualTo(GateTab.ProfilesPageText));
                 Assert.That(tabs.TabPages[2].Text, Is.EqualTo(GateTab.ClientsPageText));
+                Assert.That(tabs.TabPages[3].Text, Is.EqualTo("Store"));
+                Assert.That(tabs.TabPages[3].Name, Is.EqualTo(GateTab.StorePageName));
             }
         }
 

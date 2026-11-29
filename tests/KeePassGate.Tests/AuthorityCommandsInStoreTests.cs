@@ -187,11 +187,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Seal_again_whose_own_write_would_stop_the_store_again_is_refused_and_writes_nothing()
+        public void Seal_again_over_as_many_summary_entries_told_of_as_a_string_holds_leaves_the_store_whole_with_room()
         {
             // `STORE.md` §625 and §643: no summary entry, and deletion records of as many summary
-            // entries as the seal's summary entry can name. The seal's write fits, and leaves no
-            // room for the write after it, which stops the store again.
+            // entries as a summary entry can name. The seal's ledger names them, its summary entry
+            // names nothing, and the write after it has room.
             var store = new MemoryStore();
             StoreSeeds.Authority(store);
             using (var reading = store.Read())
@@ -210,13 +210,14 @@ namespace KeePassGate.Tests
                 Assume.That(reading.InForce.Room.HasRoom, Is.True, reading.InForce.Room.Reason);
             }
 
-            var before = store.Writes;
+            var sealedAgain = Service(store).Seal();
 
-            var refused = Service(store).Seal();
-
-            Assert.That(refused.Succeeded, Is.False);
-            Assert.That(refused.Message, Does.Contain("the sealed store would still be stopped: the store has no room for its next write"));
-            Assert.That(store.Writes, Is.EqualTo(before), "nothing was written");
+            Assert.That(sealedAgain.Succeeded, Is.True, sealedAgain.Message);
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Named, Is.EqualTo(1), "the seal's summary entry alone");
+            }
         }
 
         [TestCase("Recreate")]

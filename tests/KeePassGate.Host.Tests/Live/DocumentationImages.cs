@@ -62,6 +62,12 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The dialog Seal store again opens: what the deletion records show as deleted, and what sealing makes of it.</summary>
         public const string SealAgain = "seal-again";
 
+        /// <summary>The Store page over a store past half its room, offering Compact store.</summary>
+        public const string StorePage = "store-page";
+
+        /// <summary>The dialog Compact store opens: the room before and after, and the names it moves.</summary>
+        public const string CompactStore = "compact-store";
+
         /// <summary>
         /// The clients page with two clients whose renewals stand refused, and the row menu of one
         /// of them open on the answer and Allow renewal.
@@ -122,6 +128,8 @@ namespace KeePassGate.Host.Tests.Live
             RuleNotKept,
             StoreStopped,
             SealAgain,
+            StorePage,
+            CompactStore,
             ClientsStandingAnswers,
             RenewalApproval,
             AuthorityChooser,

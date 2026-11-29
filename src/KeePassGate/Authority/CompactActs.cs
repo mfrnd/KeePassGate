@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KeePassGate.Store;
+
+namespace KeePassGate.Authority
+{
+    /// <summary>
+    /// The act that compacts the store, `STORE.md` §643: a ledger of replaced entries naming every
+    /// summary entry the next summary entry would name, everything the ledgers in force name and
+    /// every ledger present, which its write writes before a summary entry that names nothing,
+    /// `StoreWrite`.
+    /// </summary>
+    /// <remarks>
+    /// **It changes no answer.** What its write restates is composed over the store before the
+    /// ledger, as every write's is, so a version only a summary entry it replaces restated stands
+    /// after it as before, `STORE.md` §611.
+    ///
+    /// **Composed again over every later reading**, `StoreAct.Again`: a summary entry that lands
+    /// under the dialog, from a pairing or from a merge, is named by the ledger written at OK, so
+    /// what the press showed decides nothing of what is written.
+    ///
+    /// **Refused where there is nothing to do**: where the next summary entry would name no more
+    /// than the summary entries in force and at most a single ledger is present, as right after a
+    /// compaction or a seal; and on a store that is not whole, which only the seal writes into.
+    /// </remarks>
+    internal static class CompactActs
+    {
+        /// <summary>What the log calls the act.</summary>
+        public const string Name = "Compact store";
+
+        /// <summary>Why a compaction is refused where it would name nothing it does not name already.</summary>
+        public const string Nothing = "there is nothing to compact";
+
+        /// <summary>
+        /// The act compacting the store this reading holds, or null with why in
+        /// <paramref name="refused"/>: a store that is not whole, and a store with nothing to
+        /// compact.
+        /// </summary>
+        public static StoreAct Compact(StoreReading reading, out string refused)
+        {
+            refused = null;
+            if (reading == null || reading.State != StoreState.Whole || reading.InForce == null)
+            {
+                refused = reading == null || reading.InForce == null
+                    ? "the database holds no store to compact"
+                    : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
+                return null;
+            }
+
+            var inForce = reading.InForce;
+            var names = Names(inForce);
+            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+            if (inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1)
+            {
+                refused = Nothing;
+                return null;
+            }
+
+            var key = (byte[])inForce.Key.Bytes.Clone();
+            try
+            {
+                var ledger = StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names);
+                return new StoreAct(Name, key, inForce.Key.Name, new[] { ledger }, null, Again, compacts: true);
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
+        }
+
+        /// <summary>
+        /// The identifiers a ledger written over this store names, `STORE.md` §611: what the next
+        /// summary entry would name, everything the ledgers in force name, and every ledger
+        /// present, each once.
+        /// </summary>
+        internal static IReadOnlyCollection<string> Names(StoreInForce inForce)
+        {
+            var names = new HashSet<string>(inForce.After, StringComparer.Ordinal);
+            names.UnionWith(inForce.Ledger.Names().Select(identifier => identifier.ToString()));
+            names.UnionWith(inForce.Ledger.Present.Select(ledger => ledger.Hex));
+            return names;
+        }
+
+        /// <summary>
+        /// The store as this compaction's write would leave it, read in memory, for the caller to
+        /// let go; or null with why in <paramref name="refused"/> where the write would not be
+        /// taken or would not leave the store whole: what the dialog shows, asked before it opens,
+        /// so that no dialog is shown over a compaction OK could not write.
+        /// </summary>
+        public static StoreReading Compacted(StoreReading reading, StoreAct act, out string refused)
+        {
+            refused = null;
+            var write = StoreWrite.Plan(reading, new[] { act }, GateVersion.Current);
+            if (write.Refused != null)
+            {
+                refused = write.Refused;
+                return null;
+            }
+
+            var applied = write.Applied(reading.Candidates, reading.Deletions);
+            var compacted = StoreReading.Afresh(applied.Key, applied.Value);
+            if (compacted.State == StoreState.Whole)
+            {
+                return compacted;
+            }
+
+            refused = "the compacted store would be " + (StoreWords.Of(compacted.State) ?? "without a store key") + ": " + compacted.Reason;
+            compacted.Dispose();
+            return null;
+        }
+
+        /// <summary>
+        /// Why the store this reading holds is not compacted, or null where a compaction's write
+        /// would be taken and leave the store whole: what the Store page withholds the press for.
+        /// </summary>
+        public static string Withheld(StoreReading reading)
+        {
+            string refused;
+            var act = Compact(reading, out refused);
+            if (act == null)
+            {
+                return refused;
+            }
+
+            try
+            {
+                using (Compacted(reading, act, out refused))
+                {
+                    return refused;
+                }
+            }
+            finally
+            {
+                act.Forget();
+            }
+        }
+
+        /// <summary>The act composed again over a later reading, or null where nothing is left to compact there.</summary>
+        private static StoreAct Again(StoreReading reading)
+        {
+            string refused;
+            return Compact(reading, out refused);
+        }
+    }
+}

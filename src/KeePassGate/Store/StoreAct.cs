@@ -55,6 +55,10 @@ namespace KeePassGate.Store
         /// asked of the store its write is planned over, for what the write tells of itself; null
         /// for every other act.
         /// </param>
+        /// <param name="compacts">
+        /// Whether the act compacts the store, `STORE.md` §643: its record is a ledger of replaced
+        /// entries, written first in its write over a store that is whole.
+        /// </param>
         internal StoreAct(
             string name,
             byte[] key,
@@ -65,7 +69,8 @@ namespace KeePassGate.Store
             bool seals = false,
             IReadOnlyList<string> leftOut = null,
             bool starts = false,
-            Func<StoreReading, int> admitted = null)
+            Func<StoreReading, int> admitted = null,
+            bool compacts = false)
         {
             if (key == null)
             {
@@ -91,6 +96,7 @@ namespace KeePassGate.Store
             Again = again;
             Seals = seals;
             Starts = starts;
+            Compacts = compacts;
             Admitted = admitted;
             LeftOut = (leftOut ?? Array.Empty<string>()).ToList();
         }
@@ -107,6 +113,12 @@ namespace KeePassGate.Store
         /// found aside.
         /// </summary>
         internal bool Starts { get; private set; }
+
+        /// <summary>
+        /// Whether the act compacts the store, `STORE.md` §643: taken over a store that is whole,
+        /// and only as the first act of its write.
+        /// </summary>
+        internal bool Compacts { get; private set; }
 
         /// <summary>
         /// How many clients a reading of the store admits, for an act that starts the store again:
@@ -253,6 +265,33 @@ namespace KeePassGate.Store
         public int Clients { get; private set; }
     }
 
+    /// <summary>
+    /// What a write that compacted the store named, `STORE.md` §643, as the store it was planned
+    /// over held it: how many identifiers its ledger of replaced entries names, how many of those
+    /// are summary entries replaced, and the ledgers it folded.
+    /// </summary>
+    public sealed class StoreCompacted
+    {
+        internal StoreCompacted(int named, int replaced, IReadOnlyList<string> folded)
+        {
+            Named = named;
+            Replaced = replaced;
+            Folded = folded;
+        }
+
+        /// <summary>How many identifiers the ledger the write added names.</summary>
+        public int Named { get; private set; }
+
+        /// <summary>
+        /// How many summary entries replaced the ledger the write added names, `StoreInForce.HeadsReplaced`:
+        /// what the Store page and the dialog of Compact store count.
+        /// </summary>
+        public int Replaced { get; private set; }
+
+        /// <summary>The identifiers of the ledgers present that the write deleted and its ledger names.</summary>
+        public IReadOnlyList<string> Folded { get; private set; }
+    }
+
     /// <summary>What a write into the store came to: taken, or refused and why, and the acts left out.</summary>
     public sealed class StoreWritten
     {
@@ -264,7 +303,8 @@ namespace KeePassGate.Store
             bool wrote,
             bool waits,
             StoreSealed sealedAgain = null,
-            StoreStarted started = null)
+            StoreStarted started = null,
+            StoreCompacted compacted = null)
         {
             Taken = taken;
             Reason = reason;
@@ -274,7 +314,14 @@ namespace KeePassGate.Store
             Waits = waits;
             Sealed = sealedAgain;
             Started = started;
+            Compacted = compacted;
         }
+
+        /// <summary>
+        /// What the write named where it compacted the store and was made, or null: told from the
+        /// write itself, not from a reading before it.
+        /// </summary>
+        public StoreCompacted Compacted { get; private set; }
 
         /// <summary>
         /// What the write set aside where it started the store again and was made, or null: told
@@ -316,9 +363,14 @@ namespace KeePassGate.Store
         public bool Waits { get; private set; }
 
         internal static StoreWritten Done(
-            IReadOnlyList<StoreAct> taken, IReadOnlyList<string> leftOut, bool wrote, StoreSealed sealedAgain = null, StoreStarted started = null)
+            IReadOnlyList<StoreAct> taken,
+            IReadOnlyList<string> leftOut,
+            bool wrote,
+            StoreSealed sealedAgain = null,
+            StoreStarted started = null,
+            StoreCompacted compacted = null)
         {
-            return new StoreWritten(true, null, taken, leftOut, wrote, false, sealedAgain, started);
+            return new StoreWritten(true, null, taken, leftOut, wrote, false, sealedAgain, started, compacted);
         }
 
         internal static StoreWritten Waiting(IReadOnlyList<StoreAct> taken, IReadOnlyList<string> leftOut)

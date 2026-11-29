@@ -12,10 +12,20 @@ namespace KeePassGate.Ui
     internal sealed class SealRow
     {
         public SealRow(string kind, string of, string after, params string[] identifiers)
+            : this(kind, of, after, after, identifiers)
+        {
+        }
+
+        /// <summary>
+        /// A row whose third column states a count, its tooltip the sentence of the words
+        /// <paramref name="meaning"/> stands for, `SealRows.Sentence`.
+        /// </summary>
+        public SealRow(string kind, string of, string after, string meaning, IReadOnlyList<string> identifiers)
         {
             Kind = kind;
             Of = of;
             After = after;
+            Meaning = meaning;
             Identifiers = identifiers;
         }
 
@@ -28,6 +38,9 @@ namespace KeePassGate.Ui
         /// <summary>What the seal makes of it: the third column.</summary>
         public string After { get; private set; }
 
+        /// <summary>The words of <see cref="SealRows"/> whose sentence the tooltip holds.</summary>
+        public string Meaning { get; private set; }
+
         /// <summary>
         /// The whole identifier of every deletion record that tells of what the row is about, or of
         /// the entry it tells of, for its tooltip.
@@ -37,7 +50,7 @@ namespace KeePassGate.Ui
         /// <summary>The row's tooltip: each whole identifier on a line of its own, and the sentence the third column stands for.</summary>
         public string Tip
         {
-            get { return string.Join(Environment.NewLine, Identifiers) + Environment.NewLine + SealRows.Sentence(After); }
+            get { return string.Join(Environment.NewLine, Identifiers) + Environment.NewLine + SealRows.Sentence(Meaning); }
         }
     }
 
@@ -62,6 +75,7 @@ namespace KeePassGate.Ui
         public const string Retirement = "Retirement";
         public const string Damaged = "Damaged entry";
         public const string SetAside = "Set aside by a start";
+        public const string Ledger = "Ledger of replaced entries";
 
         public const string Replaced = "named as replaced";
         public const string EmptyRule = "an empty rule";
@@ -71,6 +85,10 @@ namespace KeePassGate.Ui
         public const string DeletedWithRecord = "deleted with a record";
         public const string RefusesUntilSet = "refuses until set again";
         public const string StoreKept = "this store kept";
+        public const string TakenAsOwn = "taken as the plugin's own";
+
+        /// <summary>What the second column of a ledger lost holds.</summary>
+        public const string Lost = "lost";
 
         /// <summary>What the second column of a store a start set aside holds after the key's start.</summary>
         public const string FoundNowhere = ", found nowhere";
@@ -109,6 +127,15 @@ namespace KeePassGate.Ui
             // §632; the seal keeps this store over it.
             rows.AddRange(losses.SetAside.Select(stop => new SealRow(SetAside, "key " + Start(stop.Value) + FoundNowhere, StoreKept, stop.Key)));
 
+            // A ledger lost by its deletion record or by damage, `STORE.md` §625: every deletion
+            // record of a summary entry that nothing answers is then taken as the plugin's own,
+            // and the row counts them. A ledger deleted with no deletion record has no row, and
+            // the summary entries it answered are listed alone.
+            if (losses.LedgerLost)
+            {
+                rows.Add(new SealRow(Ledger, Lost, TakenAsOwnLine(losses.TakenAsOwn), TakenAsOwn, losses.LedgerDeletions.ToArray()));
+            }
+
             foreach (var head in losses.Heads)
             {
                 rows.Add(new SealRow(SummaryEntry, "height " + Height(head).ToString(CultureInfo.InvariantCulture), Replaced, head));
@@ -145,13 +172,26 @@ namespace KeePassGate.Ui
             return rows;
         }
 
+        /// <summary>
+        /// The third column of a ledger lost: how many deletion records of summary entries the seal
+        /// takes as the plugin's own, `StoreLosses.TakenAsOwn`, worded for any count.
+        /// </summary>
+        public static string TakenAsOwnLine(int count)
+        {
+            return count == 0 ? "no deletion record is " + TakenAsOwn
+                : count == 1 ? "1 deletion record is " + TakenAsOwn
+                : count.ToString("N0", CultureInfo.CurrentCulture) + " deletion records are " + TakenAsOwn;
+        }
+
         /// <summary>The sentence a third column's words stand for, which its tooltip holds.</summary>
         public static string Sentence(string after)
         {
             switch (after)
             {
                 case Replaced:
-                    return "The new summary entry names it as replaced.";
+                    return "The seal's ledger of replaced entries names it.";
+                case TakenAsOwn:
+                    return "Every summary entry deleted that nothing answers is taken as replaced by the plugin. A summary entry deleted by hand in another copy since cannot be told apart from those.";
                 case EmptyRule:
                     return "A rule granting nothing is written for the profile at the node.";
                 case SwitchRefusing:

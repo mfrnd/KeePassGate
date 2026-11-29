@@ -19,12 +19,13 @@ namespace KeePassGate.Ui
     /// in through it, and what an operator can do to any of them.
     /// </summary>
     /// <remarks>
-    /// **Three pages, because there are three subjects.** The authority is what this database can
-    /// issue; the profiles are the names it can issue for; the clients are who it is issued to.
+    /// **Four pages, because there are four subjects.** The authority is what this database can
+    /// issue; the profiles are the names it can issue for; the clients are who it is issued to;
+    /// and the store is where the records of all three are kept, with its room and Compact store.
     /// They are changed on different occasions and read on different occasions, and one page
     /// carrying all of them meant every line competing for the same 449 by 314.
     ///
-    /// Two things are put on screen rather than assumed. Under all three pages, that nothing here
+    /// Two things are put on screen rather than assumed. Under all four pages, that nothing here
     /// reaches the database until this dialog is accepted, because a tab inside a dialog with OK
     /// and Cancel on it has to mean the same thing they do. And in the question asked before
     /// Recreate or Delete, what either costs, in the number of clients that lose their admission,
@@ -149,6 +150,7 @@ namespace KeePassGate.Ui
         private readonly ClientList _clients;
         private readonly Label _notice;
         private readonly ProfileList _profiles;
+        private readonly StorePanel _store;
 
         /// <summary>
         /// Where a copied invitation goes. Settable for the same reason the button's work is a
@@ -230,6 +232,7 @@ namespace KeePassGate.Ui
             Clipboard = SystemClipboard.Instance;
             AskWhichToKeep = ShowChooser;
             AskToSeal = ShowSealForm;
+            AskToCompact = ShowCompactForm;
             _prompt = prompt ?? new MessageBoxPrompt();
             _log = log ?? NullGateLog.Instance;
             _invitations = invitations;
@@ -264,6 +267,7 @@ namespace KeePassGate.Ui
             _tabs.TabPages.Add(NewPage(GateTab.AuthorityPageName, GateTab.AuthorityPageText));
             _tabs.TabPages.Add(NewPage(GateTab.ProfilesPageName, GateTab.ProfilesPageText));
             _tabs.TabPages.Add(NewPage(GateTab.ClientsPageName, GateTab.ClientsPageText));
+            _tabs.TabPages.Add(NewPage(GateTab.StorePageName, GateTab.StorePageText));
 
             // Read and fitted again whenever a page comes forward, which are two different repairs
             // that both hang off the same moment.
@@ -445,6 +449,12 @@ namespace KeePassGate.Ui
             _profiles = new ProfileList(profiles ?? new NoProfiles(), _prompt);
             _tabs.TabPages[1].Controls.Add(_profiles);
 
+            // The store the other three pages are records of, `STORE.md` §636: its room, what it
+            // holds, and Compact store.
+            _store = new StorePanel(CompactStore);
+            _tabs.TabPages[3].Controls.Add(_store);
+            _wrapping.AddRange(_store.Wrapping);
+
             // A name put on the list or taken off it waits for OK, and the code made on this
             // dialog goes at once rather than when the clients page is next brought forward.
             _profiles.Edited += delegate
@@ -452,7 +462,7 @@ namespace KeePassGate.Ui
                 WindowHandlers.Run("the KPG tab could not answer a profile edit", Describe);
             };
 
-            // What the last press did, below all three pages rather than on one of them. Every page has
+            // What the last press did, below the pages rather than on a page. Every page has
             // something to say here: the authority page has three buttons and the clients page has
             // an invitation, a copy and a revocation, and while this label lived on the authority
             // page an invitation that could not be made reported itself onto a page the operator
@@ -779,6 +789,120 @@ namespace KeePassGate.Ui
             return string.Join(Environment.NewLine + Environment.NewLine, lines);
         }
 
+        /// <summary>
+        /// Compacts the store, `STORE.md` §643, once the operator has read what the compaction
+        /// moves in its dialog and pressed Compact there: the compaction is held for this dialog's
+        /// OK, like everything on the tab, and the pages read the store as it leaves it. Nothing
+        /// happens if the answer is no.
+        /// </summary>
+        /// <remarks>
+        /// **What the dialog shows is the store as it stands at the press**, the compaction planned
+        /// and applied in memory before it opens, so that no dialog is shown over a compaction OK
+        /// could not write; what OK writes is the compaction composed again over the store as it
+        /// stands then, `StoreAct.Again`, before every other act held. **What it counts is the
+        /// store that compaction is composed over**, as the Store page counts it,
+        /// <see cref="CompactionGround"/>, and the press is refused where that store has nothing to
+        /// compact.
+        /// </remarks>
+        public void CompactStore()
+        {
+            Act(() =>
+            {
+                int before;
+                int after;
+                int moved;
+                using (var reading = _database.Store.Read())
+                using (var ground = CompactionGround(reading))
+                {
+                    string refused = CompactActs.Nothing;
+                    var act = ground.Reading == null ? null : CompactActs.Compact(ground.Reading, out refused);
+                    if (act == null)
+                    {
+                        return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                    }
+
+                    moved = ground.Reading.InForce.HeadsReplaced;
+                    act.Forget();
+                    act = CompactActs.Compact(reading, out refused);
+                    if (act == null)
+                    {
+                        return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                    }
+
+                    try
+                    {
+                        using (var compacted = CompactActs.Compacted(reading, act, out refused))
+                        {
+                            if (compacted == null)
+                            {
+                                return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                            }
+
+                            before = StorePanel.Changes(reading.Room);
+                            after = StorePanel.Changes(compacted.Room);
+                        }
+                    }
+                    finally
+                    {
+                        act.Forget();
+                    }
+                }
+
+                return AskToCompact(before, after, moved) ? _service.Compact() : null;
+            });
+        }
+
+        /// <summary>
+        /// Shows what a compaction moves, the room before and after it and how many summary entries
+        /// replaced it moves the names of, and answers whether the operator pressed Compact.
+        /// Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// </summary>
+        internal Func<int, int, int, bool> AskToCompact { get; set; }
+
+        private bool ShowCompactForm(int before, int after, int moved)
+        {
+            using (var form = new CompactForm(before, after, moved))
+            {
+                form.ShowDialog(FindForm());
+                return form.Compacted;
+            }
+        }
+
+        /// <summary>
+        /// The store a press of Compact store would be composed over at OK, as the Store page asks
+        /// it, `IPendingChanges.ReadCompactionGround`: the store the page reads where nothing waits
+        /// for this dialog's OK, which stays the caller's, and otherwise the database's own store,
+        /// let go with the answer, or none where a press would write nothing at OK.
+        /// </summary>
+        private Ground CompactionGround(StoreReading stored)
+        {
+            var pending = _database as IPendingChanges;
+            return pending == null || !pending.Waiting ? new Ground(stored, false) : new Ground(pending.ReadCompactionGround(), true);
+        }
+
+        /// <summary>A reading of the store a compaction is composed over, let go with it where it was read for it.</summary>
+        private sealed class Ground : IDisposable
+        {
+            private readonly bool _own;
+
+            public Ground(StoreReading reading, bool own)
+            {
+                Reading = reading;
+                _own = own;
+            }
+
+            /// <summary>The reading, or null where a press would write nothing at OK.</summary>
+            public StoreReading Reading { get; private set; }
+
+            public void Dispose()
+            {
+                if (_own && Reading != null)
+                {
+                    Reading.Dispose();
+                }
+            }
+        }
+
         /// <summary>Whether a start waits for this dialog's OK.</summary>
         private bool StartWaiting
         {
@@ -970,9 +1094,47 @@ namespace KeePassGate.Ui
                     : stored == null ? AdmittedClients() : StoreAdmissions.Listing(stored);
                 var reaches = Reaches(admitted, reading, DateTimeOffset.UtcNow);
 
-                DescribeAuthority(reading, stored, admitted, reaches);
+                string unwritable;
+                string unsealable;
+                DescribeAuthority(reading, stored, admitted, reaches, out unwritable, out unsealable);
                 DescribeClients(admitted, reaches, NamedProfiles(stored, reading != null), stored);
+                DescribeStore(reading != null, stored, unwritable, unsealable);
             }
+        }
+
+        /// <summary>
+        /// The Store page, from the redraw's reading, while it is the page in front or before the
+        /// pages have a window: what it asks plans the compaction over the whole store, and it is
+        /// drawn again at every redraw while it is in front and whenever it is brought forward, as
+        /// the profiles page is. The press is asked of the store the compaction is composed over
+        /// at OK, <see cref="CompactionGround"/>.
+        /// </summary>
+        private void DescribeStore(bool open, StoreReading stored, string unwritable, string unsealable)
+        {
+            if (_tabs.IsHandleCreated && !InFront(GateTab.StorePageName))
+            {
+                return;
+            }
+
+            try
+            {
+                using (var ground = CompactionGround(stored))
+                {
+                    _store.Show(StorePanel.Of(open, stored, ground.Reading, unwritable, unsealable));
+                }
+            }
+            catch (Exception error) when (Expected.OfUserInterface(error) || Expected.OfCustomData(error))
+            {
+                _log.Error("the store page could not be drawn", error);
+                _store.Show(new StorePage(StorePanel.UnreadHeadline, null, Clipped.Message(error.Message), false, false));
+            }
+        }
+
+        /// <summary>Whether the page of this name is the page showing.</summary>
+        private bool InFront(string name)
+        {
+            var page = _tabs.SelectedTab;
+            return page != null && string.Equals(page.Name, name, StringComparison.Ordinal);
         }
 
         /// <summary>Whether the profiles page is the one showing.</summary>
@@ -990,15 +1152,21 @@ namespace KeePassGate.Ui
         }
 
         /// <summary>The first page, the invitation band and the buttons, from one reading.</summary>
+        /// <param name="unwritable">Why nothing is written into the store in this session, or null, for the Store page.</param>
+        /// <param name="unsealable">Why a stopped store cannot be sealed again, or null, for the Store page.</param>
         private void DescribeAuthority(
             AuthorityReading reading,
             StoreReading stored,
             AdmissionListing admitted,
-            IDictionary<string, ClientReach> reaches)
+            IDictionary<string, ClientReach> reaches,
+            out string unwritable,
+            out string unsealable)
         {
+            unwritable = null;
+            unsealable = null;
             try
             {
-                var unwritable = _service == null || !_database.IsOpen ? null : _database.Store.Unwritable;
+                unwritable = _service == null || !_database.IsOpen ? null : _database.Store.Unwritable;
                 // Whether the write of Create or Recreate would be taken and leave the store whole,
                 // asked only where the page would offer either over a store that takes writes.
                 var described = DescribeNow(reading, admitted, reaches);
@@ -1006,8 +1174,11 @@ namespace KeePassGate.Ui
                                  && (described.CanCreate || described.CanRecreate)
                     ? AuthorityService.IssueRefusal(stored)
                     : null;
-                var unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
-                var description = described.Under(stored, unwritable, issueRefusal, unsealable);
+                unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
+                // Asked only where the store would be left full: whether Compact store, which the
+                // Store page offers then, leaves room for the press.
+                var compactionMakesRoom = issueRefusal == AuthorityService.Full && AuthorityService.CompactionMakesRoom(stored);
+                var description = described.Under(stored, unwritable, issueRefusal, unsealable, compactionMakesRoom);
                 _status.Text = description.Headline;
 
                 Draw(description.Facts);

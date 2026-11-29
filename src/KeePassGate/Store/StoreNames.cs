@@ -88,6 +88,42 @@ namespace KeePassGate.Store
             return new StoreNames(names);
         }
 
+        /// <summary>
+        /// The identifiers several texts name, each a list as <see cref="Read"/> reads it that
+        /// holds at least one identifier and at most this many characters, every identifier above
+        /// the identifier before it across all of them; null for anything else.
+        /// </summary>
+        public static StoreNames ReadAscending(IReadOnlyList<string> texts, int longest)
+        {
+            var count = 0;
+            foreach (var text in texts)
+            {
+                if (string.IsNullOrEmpty(text) || text.Length > longest || (text.Length + 1) % (StoreId.TextLength + 1) != 0)
+                {
+                    return null;
+                }
+
+                count += (text.Length + 1) / (StoreId.TextLength + 1);
+            }
+
+            var names = new StoreId[count];
+            var index = 0;
+            foreach (var text in texts)
+            {
+                for (var at = 0; at < text.Length; at += StoreId.TextLength + 1, index++)
+                {
+                    if ((at + StoreId.TextLength < text.Length && text[at + StoreId.TextLength] != ' ')
+                        || !StoreId.TryParse(text, at, out names[index])
+                        || (index > 0 && names[index - 1].CompareTo(names[index]) >= 0))
+                    {
+                        return null;
+                    }
+                }
+            }
+
+            return new StoreNames(names);
+        }
+
         /// <summary>Whether the list names this identifier.</summary>
         public bool Names(StoreId id)
         {

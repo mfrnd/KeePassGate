@@ -161,6 +161,68 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_ledger_whose_names_do_not_read_a_single_way_is_damage_and_stops_the_store()
+        {
+            // `STORE.md` §611: identifiers ascending by ordinal across the whole record, separated
+            // by single spaces, in strings numbered from `KPG.S.0001` with no gap.
+            var malformed = new[]
+            {
+                new[] { new string('2', 32) + " " + new string('1', 32) },
+                new[] { new string('1', 32) + " " + new string('1', 32) },
+                new[] { new string('2', 32), new string('1', 32) },
+                new[] { new string('1', 32) + "  " + new string('2', 32) },
+                new[] { (new string('a', 32) + " " + new string('b', 32)).ToUpperInvariant() },
+                new[] { string.Empty },
+            };
+            foreach (var strings in malformed)
+            {
+                var store = new ComposedStore(One);
+                var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, strings));
+
+                var reading = store.Read();
+
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), string.Join(" | ", strings));
+                Assert.That(reading.Damaged.Single().Hex, Is.EqualTo(ledger.Hex));
+                Assert.That(reading.Damaged.Single().Kind, Is.EqualTo("replaced"));
+            }
+
+            var gap = new ComposedStore(One);
+            var strings2 = new SortedDictionary<string, string>(System.StringComparer.Ordinal)
+            {
+                { StoreComposer.Kind, "replaced" },
+                { StoreComposer.Data, StoreComposer.Content() },
+                { "KPG.S.0002", new string('1', 32) },
+            };
+            strings2[StoreComposer.Check] = StoreComposer.CheckOf(One, strings2);
+            gap.Add(new StoreComposer.Composed(StoreComposer.IdentifierOf(One, "replaced", "store", 0, strings2[StoreComposer.Check]), strings2));
+            Assert.That(gap.Read().State, Is.EqualTo(StoreState.Stopped), "a string numbered from 0002");
+
+            var whole = new ComposedStore(One);
+            whole.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { new string('1', 32), new string('2', 32) }));
+            Assert.That(whole.Read().State, Is.EqualTo(StoreState.Whole), "two strings, ascending across both");
+        }
+
+        [Test]
+        public void A_deletion_record_of_a_ledger_that_no_ledger_in_force_names_stops_the_store_and_one_a_ledger_names_does_not()
+        {
+            var store = new ComposedStore(One);
+            var lost = StoreComposer.IdentifierOf(One, "replaced", "store", 0, new string('6', 64));
+            store.Deleted.Add(lost);
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(reading.Reason, Is.EqualTo("the ledger of replaced entries was deleted: " + StoreComposer.HexOf(lost).Substring(0, 8)));
+
+            store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { StoreComposer.HexOf(lost) }));
+            Assert.That(store.Read().State, Is.EqualTo(StoreState.Whole), "the ledger that folded it names it");
+
+            var other = new ComposedStore(One);
+            other.Deleted.Add(StoreComposer.IdentifierOf(One, "replaced", "profile:reader", 0, new string('6', 64)));
+            Assert.That(other.Read().State, Is.EqualTo(StoreState.Whole), "a deletion record under the tag of another subject tells of no ledger");
+        }
+
+        [Test]
         public void A_list_that_names_itself_reads()
         {
             var store = new ComposedStore(One);

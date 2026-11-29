@@ -101,6 +101,22 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
+        /// Puts into the store an authority that does not read, under <see cref="One"/>, and a
+        /// summary entry naming no other and holding so many items that this many further items
+        /// fit before the store has no room: what a compaction, which takes names and no item,
+        /// gives no room back for.
+        /// </summary>
+        internal static void NearlyFullOfItems(MemoryStore store, int itemsLeft)
+        {
+            // The item `format` and the retirements of authorities no store holds.
+            var retired = StoreFormat.MaxItems - 1 - itemsLeft;
+            store.Put(Authority(One, 'a'));
+            store.Put(Head(One, 1, string.Empty, Enumerable.Range(0, retired)
+                .Select(index => StoreComposer.Item(("authority", index.ToString("x64", CultureInfo.InvariantCulture)), ("kind", "retired")))
+                .ToArray()));
+        }
+
+        /// <summary>
         /// The members of a record of kind `client` that does not read as an admission, holding a
         /// client key and a certificate and nothing a decision refuses.
         /// </summary>

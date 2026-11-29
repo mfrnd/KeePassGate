@@ -24,6 +24,9 @@ namespace KeePassGate.Store
     /// </remarks>
     internal sealed class StoreWrite
     {
+        /// <summary>Why a write is refused that would take the store key out of the file, `STORE.md` §632.</summary>
+        public const string LeavesNoKey = "the write would leave no entry holding the store key";
+
         private StoreWrite()
         {
             Add = Array.Empty<StoreRecord>();
@@ -82,6 +85,12 @@ namespace KeePassGate.Store
         /// </summary>
         public StoreStarted Started { get; private set; }
 
+        /// <summary>
+        /// What the write names where it compacts the store, from the store it is planned over, or
+        /// null for any other write, `STORE.md` §643.
+        /// </summary>
+        public StoreCompacted Compacted { get; private set; }
+
         /// <summary>The plan of writing these acts into the store as this reading found it.</summary>
         /// <param name="plugin">The plugin's own version, three whole numbers joined by periods.</param>
         public static StoreWrite Plan(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin)
@@ -106,12 +115,15 @@ namespace KeePassGate.Store
             // again over keys found and judged, whatever its state, with room or without, §632; a
             // whole store; and a stopped store whose write is sealed again, the seal first. Every
             // other state is refused with its word, Create among them. A store with no room is
-            // stopped and the seal does not lift it, §643.
+            // stopped, and the seal lifts it where no item is missing, §643.
             var inForce = reading.InForce;
             var startsAgain = acts.Any(act => act.Starts) && StartsOver(reading);
             var starts = reading.State == StoreState.None || startsAgain;
             var seals = !starts && acts[0].Seals && reading.State == StoreState.Stopped && inForce != null;
-            if (seals && !inForce.Room.HasRoom)
+
+            // The seal's ledger takes what its summary entry would name, so the seal lacks room
+            // only for its items, `STORE.md` §625 and §643.
+            if (seals && inForce.Room.ItemsLeft == 0)
             {
                 return Full("the store has no room for the seal's write: " + inForce.Room.Reason, null);
             }
@@ -134,6 +146,9 @@ namespace KeePassGate.Store
                 // that is whole it has nothing to seal, and after another act it would be planned
                 // over a store that act was composed for, `STORE.md` §625.
                 var why = act.Starts ? StartRefused(reading, act, ground)
+                    : act.Compacts && !ReferenceEquals(act, acts[0]) ? "a compaction is written first, before every other act"
+                    : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
+                    : act.Compacts && starts ? "no store key stands, so there is no store to compact"
                     : !act.Seals ? act.Why(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
                     : !ReferenceEquals(act, acts[0]) ? "a seal is written first, before every other act"
@@ -380,6 +395,24 @@ namespace KeePassGate.Store
                 damagedHeads.AddRange(reading.Damaged.Where(damaged => damaged.Kind == StoreKinds.Head).Select(damaged => damaged.Hex));
             }
 
+            // What a ledger names is replaced, `STORE.md` §611: a ledger of this write and every
+            // ledger in force. Every entry present under such an identifier is deleted, the
+            // ledgers a compaction folds among them, and the summary entry names none of them and
+            // writes no deletion record for any, since an entry that comes back is out of force by
+            // the ledger. What the summary entry restates is the store's before the ledger, so a
+            // version only a summary entry replaced restated stands after the write as before.
+            var ledgerNamed = new HashSet<string>(
+                added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(record => LedgerNames(record)),
+                StringComparer.Ordinal);
+            if (!starts)
+            {
+                delete.AddRange(inForce.Records
+                    .Where(record => ledgerNamed.Contains(record.Hex) || inForce.Ledger.Replaced(record.Hex))
+                    .Select(record => record.Hex));
+            }
+
+            delete = delete.Distinct(StringComparer.Ordinal).ToList();
+
             // A write never takes the store key out of the file: an entry holding it stays, or the
             // write brings an entry holding it, as Delete's retirement holds the key and Recreate's authority does,
             // `STORE.md` §632. A write that would leave none would start the store again by
@@ -391,7 +424,7 @@ namespace KeePassGate.Store
                                                          && !deleting.Contains(record.Hex)));
             if (!carried)
             {
-                return Refusal("the write would leave no entry holding the store key", leftOut);
+                return Refusal(LeavesNoKey, leftOut);
             }
 
             // Step 5, a deletion record for every summary entry named and every version replaced
@@ -400,6 +433,7 @@ namespace KeePassGate.Store
             // tree under that identifier, a record or not: an entry with every string of the store
             // gone stays where it is, and a deletion record for it would have a merge delete it.
             var deletions = (starts ? Enumerable.Empty<string>() : inForce.After)
+                .Where(identifier => !ledgerNamed.Contains(identifier))
                 .Where(identifier => !Holds(present, identifier) && !Holds(held, identifier))
                 .Concat(replaced.Told)
                 .Distinct(StringComparer.Ordinal)
@@ -446,7 +480,10 @@ namespace KeePassGate.Store
             var height = starts ? 1 : Math.Min(StoreFormat.MaxNumber, damagedHeads.Select(hex => NumberOf(hex) + 1).Concat(new[] { inForce.Room.Height }).Max());
             var after = starts
                 ? string.Empty
-                : string.Join(" ", inForce.After.Concat(damagedHeads).Distinct(StringComparer.Ordinal).OrderBy(identifier => identifier, StringComparer.Ordinal));
+                : string.Join(" ", inForce.After.Concat(damagedHeads)
+                    .Where(identifier => !ledgerNamed.Contains(identifier))
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderBy(identifier => identifier, StringComparer.Ordinal));
             // A summary entry that does not read back holds more than the reader takes, which a
             // store with room never reaches, and is refused here; anything else Compose raises is
             // a defect, and travels to the catch-all above the write, which counts it.
@@ -496,7 +533,21 @@ namespace KeePassGate.Store
                 Started = taken[0].Starts
                     ? new StoreStarted(keyName, reading.Found.Select(found => found.Name).ToList(), taken[0].Admitted == null ? 0 : taken[0].Admitted(reading))
                     : null,
+                Compacted = taken[0].Compacts
+                    ? new StoreCompacted(
+                        taken[0].Records.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(LedgerNames).Distinct(StringComparer.Ordinal).Count(),
+                        inForce.HeadsReplaced,
+                        inForce.Ledger.Present.Select(ledger => ledger.Hex).ToList())
+                    : null,
             };
+        }
+
+        /// <summary>The identifiers a ledger this write adds names, from the strings it was composed with.</summary>
+        private static IEnumerable<string> LedgerNames(StoreRecord ledger)
+        {
+            return ledger.Strings
+                .Where(pair => pair.Key.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal))
+                .SelectMany(pair => pair.Value.Split(' '));
         }
 
         /// <summary>

@@ -248,7 +248,8 @@ namespace KeePassGate.Tests
         {
             // Room for a single write more: the Recreate's write fits and leaves no room for the
             // write after it, and a store without room serves nothing, the authority just made
-            // among it. Refused at the press, with nothing held for OK to write.
+            // among it. Refused at the press, with nothing held for OK to write, and named a
+            // compaction as the way out, which takes the names of its summary entry.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 1);
             using (var reading = live.Store.Read())
@@ -265,19 +266,68 @@ namespace KeePassGate.Tests
             Assert.That(recreated.Succeeded, Is.False);
             Assert.That(recreated.Message, Is.EqualTo(
                 "The authority could not be recreated: the store would be left full, and nothing is served then. "
-                + "Start store again is the way out."), "the page beside a Recreate over a single authority offers the start");
+                + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Recreate");
             Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
             Assert.That(pending.Apply(), Is.False);
             Assert.That(live.Records.Writes, Is.EqualTo(writes), "and OK writes nothing");
         }
 
         [Test]
+        public void A_Recreate_refused_for_the_room_is_taken_once_a_compaction_is_held_before_it()
+        {
+            // `STORE.md` §643: the compaction is held first, and the Recreate pressed after it is a
+            // write after the compaction, whose summary entry names nothing.
+            var live = new FakeGateDatabase();
+            StoreRecords.NearlyFull(live.Records, 1);
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assume.That(Service(pending).Recreate().Succeeded, Is.False);
+
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+            var recreated = Service(pending).Recreate();
+
+            Assert.That(recreated.Succeeded, Is.True, recreated.Message);
+            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, "Recreate" }));
+            Assert.That(pending.Apply(), Is.True);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.Room.PastHalf, Is.False);
+                Assert.That(StoreAuthorities.Served(reading), Is.Not.Null);
+            }
+        }
+
+        [Test]
+        public void A_Recreate_that_would_leave_the_store_with_no_item_left_names_the_start_and_no_compaction()
+        {
+            // A compaction takes names and no item, so a store full for want of item names is
+            // given no room by it: beside a single authority the page offers the start, and the
+            // refusal names it.
+            var live = new FakeGateDatabase();
+            StoreRecords.NearlyFullOfItems(live.Records, 1);
+            using (var reading = live.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.Room.ItemsLeft, Is.EqualTo(1), "an item left");
+                Assume.That(CompactActs.Withheld(reading), Is.EqualTo(CompactActs.Nothing));
+            }
+
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            var recreated = Service(pending).Recreate();
+
+            Assert.That(recreated.Succeeded, Is.False);
+            Assert.That(recreated.Message, Is.EqualTo(
+                "The authority could not be recreated: the store would be left full, and nothing is served then. "
+                + "Start store again is the way out."), "the page beside a Recreate over a single authority offers the start");
+            Assert.That(Held(pending), Is.Empty, "nothing is held for OK");
+        }
+
+        [Test]
         public void A_Recreate_between_several_authorities_whose_write_would_leave_the_store_full_names_no_start()
         {
             // Beside several authorities the chooser takes the place a start has, and the page
-            // offers none, so the refusal names none.
+            // offers none, so the refusal names none where a compaction gives no room either.
             var live = new FakeGateDatabase();
-            StoreRecords.NearlyFull(live.Records, 1);
+            StoreRecords.NearlyFullOfItems(live.Records, 2);
             live.Records.Put(StoreRecords.Authority(StoreRecords.One, 'b'));
             using (var reading = live.Store.Read())
             {
@@ -347,7 +397,7 @@ namespace KeePassGate.Tests
             Assert.That(created.Succeeded, Is.False);
             Assert.That(created.Message, Is.EqualTo(
                 "The authority could not be created: the store would be left full, and nothing is served then. "
-                + "Nothing on this page makes room."), "Create holds the place Start store again takes elsewhere");
+                + "Compact store, on the Store page, makes room."), "a compaction leaves room for the Create");
             Assert.That(Held(pending), Is.EqualTo(new[] { "Delete" }), "the Delete alone is held");
             Assert.That(pending.Apply(), Is.True);
             using (var written = live.Store.Read())
@@ -1049,44 +1099,36 @@ namespace KeePassGate.Tests
         [Test]
         public void A_seal_whose_store_would_still_be_stopped_is_refused_at_the_press_with_nothing_held()
         {
-            // No summary entry, and deletion records of as many summary entries as the seal's
-            // summary entry can name: the seal fits, and leaves no room for the write after it,
-            // which stops the store again, `STORE.md` §643.
+            // A store a start stopped, whose summary entry holds all but a single item of those it
+            // has names for: the seal's keep record takes that item, so its write fits and leaves
+            // no item for the write after it, which stops the store again, `STORE.md` §643. The
+            // seal's ledger takes names and no item, so nothing it writes gives the item back.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
             using (var reading = live.Store.Read())
             {
-                var key = reading.InForce.Key.Bytes;
+                var key = (byte[])reading.InForce.Key.Bytes.Clone();
                 live.Records.Drop(reading.InForce.Heads.Single().Hex);
-                for (var at = 0; at < 7941; at++)
-                {
-                    live.Records.Delete(StoreComposer.IdentifierOf(key, "head", "store", 2, at.ToString("x12", CultureInfo.InvariantCulture) + new string('0', 52)));
-                }
+                live.Records.Put(StoreRecords.Head(key, 1, string.Empty, RetiredItems(0, StoreFormat.MaxItems - 3)));
+                var named = StoreComposer.KeyName(StoreFormat.NewKey());
+                live.Records.Put(StoreComposer.Record(key, "kept", "key:" + named, StoreComposer.Content(("after", string.Empty), ("key", named))));
+                Array.Clear(key, 0, key.Length);
             }
 
             using (var reading = live.Store.Read())
             {
-                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped));
-                Assume.That(reading.InForce.Room.HasRoom, Is.True, reading.InForce.Room.Reason);
-                string refused;
-                var seal = SealActs.Seal(reading, out refused);
-                Assume.That(seal, Is.Not.Null, refused);
-                var write = StoreWrite.Plan(reading, new[] { seal }, GateVersion.Current);
-                Assume.That(write.Refused, Is.Null, "the seal's own write fits");
-                var applied = write.Applied(reading.Candidates, reading.Deletions);
-                using (var sealedStore = StoreReading.Afresh(applied.Key, applied.Value))
-                {
-                    Assume.That(sealedStore.State, Is.EqualTo(StoreState.Stopped), "and leaves no room");
-                }
-
-                seal.Forget();
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                Assert.That(reading.InForce.Room.ItemsLeft, Is.EqualTo(1), "an item left for the seal's keep record");
             }
 
-            var pending = new PendingDatabase(live, NullGateLog.Instance);
-            var pressed = Service(pending).Seal();
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            var pressed = new AuthorityService(pending.Store, log).Seal();
 
             Assert.That(pressed.Succeeded, Is.False);
+            Assert.That(pressed.Message, Does.Contain("the sealed store would still be stopped: the store has no room for its next write: its summary entry would hold " + StoreFormat.MaxItems.ToString(CultureInfo.InvariantCulture) + " items"));
             Assert.That(Held(pending), Is.Empty, "nothing waits for OK");
+            Assert.That(log.Entries.Select(entry => entry.Message), Has.Some.StartsWith("the store was not sealed again: the sealed store would still be stopped: "));
             using (var reading = live.Store.Read())
             {
                 Assert.That(SealActs.Unsealable(reading), Does.StartWith("the sealed store would still be stopped: "), "the page offers no seal");
@@ -1123,11 +1165,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_seal_over_a_store_left_with_no_room_under_the_dialog_writes_nothing_and_the_log_names_the_state()
+        public void A_seal_over_a_store_left_with_no_room_under_the_dialog_is_written_at_OK_its_ledger_taking_every_name()
         {
             // The summary entry dropped, and the seal pressed; then a merge brings in deletion
-            // records of so many summary entries that the store has no room, which no seal lifts,
-            // `STORE.md` §643: still stopped, and the line names that.
+            // records of so many summary entries that the store has no room for its `after`. The
+            // seal composed again at OK writes a ledger naming them all, `STORE.md` §625 and §643,
+            // and the store is whole.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
             byte[] key;
@@ -1152,16 +1195,16 @@ namespace KeePassGate.Tests
                 Assume.That(reading.InForce.Room.HasRoom, Is.False);
             }
 
-            var writes = live.Records.Writes;
+            Assert.That(pending.Apply(), Is.True);
 
-            Assert.That(pending.Apply(), Is.False);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.GreaterThanOrEqualTo(7998), "every summary entry told of");
+                Assert.That(reading.InForce.Room.HasRoom, Is.True);
+            }
 
-            Assert.That(live.Records.Writes, Is.EqualTo(writes), "nothing was written");
-            Assert.That(
-                log.Entries.Select(entry => entry.Message),
-                Has.Some.StartsWith("Seal again: not written at OK, the store being stopped: the store has no room for its next write: "));
-            Assert.That(log.Entries.Select(entry => entry.Message), Has.None.Contains("the store being whole"));
-            Assert.That(pending.Sealed, Is.Null);
+            Assert.That(pending.Sealed, Is.Not.Null);
         }
 
         // Starting the store again on the tab, `STORE.md` §632.
@@ -1417,6 +1460,194 @@ namespace KeePassGate.Tests
 
             Assert.That(whole.Succeeded, Is.False);
             Assert.That(Held(pending), Is.Empty);
+        }
+
+        // Compacting the store on the tab, `STORE.md` §643.
+
+        [Test]
+        public void A_compaction_and_a_revocation_pressed_after_it_are_written_in_a_single_write_at_OK()
+        {
+            var live = new FakeGateDatabase();
+            var served = StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var client = Admitted(live, served);
+            int named;
+            using (var reading = live.Store.Read())
+            {
+                named = CompactActs.Names(reading.InForce).Count;
+            }
+
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+            using (var buffered = pending.Store.Read())
+            {
+                Assert.That(StoreLedgers.InForce(buffered.InForce), Has.Count.EqualTo(1), "the page reads the compacted store");
+                Assert.That(buffered.InForce.HeadsReplaced, Is.Zero);
+            }
+
+            StoreSeeds.Revoke(pending.Store, client);
+            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
+
+            var writes = live.Records.Writes;
+            Assert.That(pending.Apply(), Is.True);
+
+            Assert.That(live.Records.Writes, Is.EqualTo(writes + 1), "a single write");
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named));
+                Assert.That(reading.InForce.HeadsInForce.Single().Form.Member("after"), Is.Empty, "its summary entry names nothing");
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(client));
+                Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EqualTo(new[] { "pf" }));
+            }
+
+            Assert.That(pending.Compacted, Is.Not.Null, "what the compaction came to, for the audit's line");
+            Assert.That(pending.Compacted.Named, Is.EqualTo(named));
+        }
+
+        [Test]
+        public void A_compaction_pressed_after_a_revocation_is_held_first_and_written_with_it()
+        {
+            // A compaction is written first in its write: pressed after a revocation, it is held
+            // before it, and the revocation is composed again over the store it leaves.
+            var live = new FakeGateDatabase();
+            var served = StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var client = Admitted(live, served);
+
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            StoreSeeds.Revoke(pending.Store, client);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name, AdmissionActs.RevokeName }));
+
+            Assert.That(pending.Apply(), Is.True);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1));
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Has.Member(client));
+            }
+        }
+
+        [Test]
+        public void A_compaction_held_is_composed_again_at_OK_over_a_summary_entry_that_landed_under_the_dialog()
+        {
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+
+            // A pairing's write under the dialog, as a name it adds.
+            StoreSeeds.Name(live.Store, "pg");
+            string landed;
+            int named;
+            using (var reading = live.Store.Read())
+            {
+                landed = reading.InForce.HeadsInForce.Single().Hex;
+                named = CompactActs.Names(reading.InForce).Count;
+            }
+
+            Assert.That(pending.Apply(), Is.True);
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.InForce.Ledger.Replaced(landed), Is.True, "the ledger written at OK names it");
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named));
+                Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EqualTo(new[] { "pf", "pg" }));
+            }
+
+            Assert.That(pending.Compacted.Named, Is.EqualTo(named), "the count of the write at OK");
+        }
+
+        [Test]
+        public void A_compaction_with_nothing_left_at_OK_writes_nothing_and_the_log_names_the_press()
+        {
+            // A compaction landed under the dialog from another copy merged in, as the live store
+            // compacted in the same way.
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+
+            Assume.That(new AuthorityService(live.Store, NullGateLog.Instance).Compact().Succeeded, Is.True);
+            var writes = live.Records.Writes;
+
+            Assert.That(pending.Apply(), Is.False);
+
+            Assert.That(live.Records.Writes, Is.EqualTo(writes), "nothing was written");
+            Assert.That(log.Entries.Select(entry => entry.Message), Has.Some.EqualTo("Compact store: nothing was left to compact at OK"));
+            Assert.That(pending.Compacted, Is.Null);
+        }
+
+        [Test]
+        public void A_compaction_over_a_store_stopped_under_the_dialog_writes_nothing_and_the_log_names_the_state()
+        {
+            // The summary entry in force deleted for good under the dialog, as a copy merged in
+            // brings its deletion record.
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var log = new RecordingGateLog();
+            var pending = new PendingDatabase(live, log);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+
+            using (var reading = live.Store.Read())
+            {
+                var head = reading.InForce.HeadsInForce.Single();
+                live.Records.Drop(head.Hex);
+                live.Records.Delete(StoreComposer.BytesOf(head.Hex));
+            }
+
+            using (var reading = live.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+            }
+
+            Assert.That(pending.Apply(), Is.False);
+
+            Assert.That(
+                log.Entries.Select(entry => entry.Message),
+                Has.Some.EqualTo("Compact store: not written at OK, since the store is stopped, and only Seal store again writes into a store that is not whole"));
+            Assert.That(log.Entries.Select(entry => entry.Message), Has.None.Contains("nothing was left to compact"));
+        }
+
+        [Test]
+        public void A_second_compaction_pressed_takes_the_place_of_the_first_and_one_with_nothing_to_do_is_refused()
+        {
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+
+            var again = Service(pending).Compact();
+
+            Assert.That(again.Succeeded, Is.False, "the page reads the compacted store, with nothing to compact");
+            Assert.That(again.Message, Is.EqualTo("The store of this database is not compacted, since " + CompactActs.Nothing + "."));
+            Assert.That(Held(pending), Is.EqualTo(new[] { CompactActs.Name }));
+        }
+
+        [Test]
+        public void Cancel_drops_a_compaction_held_and_the_page_reads_the_store_as_it_is()
+        {
+            var live = new FakeGateDatabase();
+            StoreSeeds.Authority(live.Store);
+            StoreSeeds.Name(live.Store, "pf");
+            var pending = new PendingDatabase(live, NullGateLog.Instance);
+            Assert.That(Service(pending).Compact().Succeeded, Is.True);
+            var writes = live.Records.Writes;
+
+            pending.Discard();
+
+            Assert.That(Held(pending), Is.Empty);
+            Assert.That(live.Records.Writes, Is.EqualTo(writes));
+            using (var reading = pending.Store.Read())
+            {
+                Assert.That(reading.InForce.Ledger.Present, Is.Empty);
+                Assert.That(CompactActs.Withheld(reading), Is.Null, "there is something to compact again");
+            }
         }
 
         private static AuthorityService Service(PendingDatabase pending)

@@ -470,17 +470,37 @@ none, since it releases both.
 - **Create authority and Recreate authority are off where the change would leave the store full**,
   and where the store would refuse it or be left held back for another reason. An authority made
   by the change that takes the last of the store's room would never be served, since nothing is
-  served for a database whose store has no room left until the store is started again. The
-  Certificate Authority page states why under the buttons, and a press made all the same, as
-  where the store changed since the page was drawn, is refused with nothing held for OK. Where the
-  store would be left full, the line and the refusal name **Start store again** as the way out
-  where the page offers it, beside **Recreate authority** over a single authority, since a start
-  leaves room; beside **Create authority** and beside the chooser the page offers no start, and
-  states that nothing on it makes room. The question is asked at the press and not at OK, so a
-  pairing that lands while the dialog is open can still leave the store full once OK writes the
-  change. Delete authority and keeping an authority are not held back: either can take the last
-  of the room, which stops the store, and the page then offers **Start store again** as the way
-  out. `STORE.md` §614.
+  served for a database whose store has no room left until the stop is lifted. The Certificate
+  Authority page states why under the buttons, and a press made all the same, as where the store
+  changed since the page was drawn, is refused with nothing held for OK. Where the store would be
+  left full, the line and the refusal name what makes room: **Compact store**, on the Store page,
+  where a compaction leaves room for the change, and otherwise **Start store again** where the page
+  offers it, beside **Recreate authority** over a single authority, since a start leaves room;
+  beside **Create authority** and beside the chooser the page offers no start, and where no
+  compaction leaves room either, the line states that nothing on the page makes room. The question
+  is asked at the press and not at OK, so a pairing that lands while the dialog is open can still
+  leave the store full once OK writes the change. Delete authority and keeping an authority are not
+  held back: either can take the last of the room, which stops the store, and the page then offers
+  **Seal store again**, whose ledger lifts a store with no room for the names of its summary entry,
+  and **Start store again** where the seal cannot lift it. `STORE.md` §614.
+- **Compact store gives the store its room back under the key it has.** On a fourth page of the KPG
+  tab, **Store**, which states how many more changes the store has room for, the summary entries it
+  names as replaced, the items of its summary entry, its entries and the database's deletion
+  records. The press opens a window stating the room before and after and how many summary entries
+  replaced have their names moved, and that nothing a client reaches changes; **Compact** there
+  holds the compaction for the settings dialog's **OK**, written first, with every other press of
+  the dialog in a single write, and the pages read the store as it leaves it from the press on. The
+  write adds a ledger of replaced entries, a record of its own naming every summary entry the store
+  named as replaced, and a summary entry that names nothing, so every later write names only what
+  came after; a later compaction folds the earlier ledger into its own. It is composed again at
+  **OK**, so a summary entry a pairing wrote while the dialog stood is named too. The press is off
+  where the store is not whole, has nothing to compact, or would be left with no entry holding its
+  key, each asked of the store as it stands, which is what **OK** compacts. **Seal store again
+  writes a ledger as well**, so a store stopped for want of room for the names of its summary entry
+  is sealed and served again, and a ledger deleted for good stops the store until it is sealed, its
+  row on the seal's window counting every deletion record nothing else answers, which the seal takes
+  as the plugin's own. The audit holds a `compacted` line for a compaction. `STORE.md` §611, §625,
+  §636 and §643.
 
 ## 0.2.0, 2026-11-17
 

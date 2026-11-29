@@ -100,6 +100,9 @@ namespace KeePassGate.Pipeline
         /// <summary>The reason of the line of the operator's store started again, `STORE.md` §632.</summary>
         public const string StartedReason = "store started again";
 
+        /// <summary>The reason of the line of the operator's compaction of the store, `STORE.md` §643.</summary>
+        public const string CompactedReason = "store compacted";
+
         private readonly IGateAudit _audit;
         private readonly Func<DateTimeOffset> _clock;
         private readonly DecisionPace _pace;
@@ -278,6 +281,16 @@ namespace KeePassGate.Pipeline
         public void StoreStarted(string databaseId, string key, IReadOnlyList<string> setAside, int clients)
         {
             _audit.Record(AuditEntry.Start(_clock(), databaseId, StartedReason, key, setAside, clients));
+        }
+
+        /// <summary>
+        /// The operator's compaction of the store, once the settings dialog's OK has written it,
+        /// `STORE.md` §643: how many identifiers its ledger of replaced entries names. Never paced,
+        /// as the operator's revocation is not.
+        /// </summary>
+        public void StoreCompacted(string databaseId, int named)
+        {
+            _audit.Record(AuditEntry.Compaction(_clock(), databaseId, CompactedReason, named));
         }
 
         /// <summary>

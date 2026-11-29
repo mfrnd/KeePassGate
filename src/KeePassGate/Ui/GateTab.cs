@@ -152,11 +152,12 @@ namespace KeePassGate.Ui
         public const string RenewInviteButtonText = "Renew invite";
 
         /// <summary>
-        /// The pages inside the KPG tab. Three subjects live here, the authority, the
-        /// profiles and the clients, and they answer different questions: what this database can
-        /// issue, which names it can issue for, and who holds what it already issued. One page
-        /// showing all of them means every line competing for the same 449 by 314, which is a tab
-        /// that has to be shortened rather than read.
+        /// The pages inside the KPG tab. Four subjects live here, the authority, the profiles, the
+        /// clients and the store, and they answer different questions: what this database can
+        /// issue, which names it can issue for, who holds what it already issued, and how much
+        /// room the records of all of it have. One page showing all of them means every line
+        /// competing for the same 449 by 314, which is a tab that has to be shortened rather than
+        /// read.
         /// </summary>
         public const string SubTabsName = "KpgSubTabs";
 
@@ -580,5 +581,53 @@ namespace KeePassGate.Ui
         /// <summary>What the button does, in its tooltip.</summary>
         public const string StartAgainButtonHelp =
             "Makes a new store under a new key and sets every earlier store of this database aside.";
+
+        /// <summary>
+        /// The fourth page: the store of the database, how much room it has, and Compact store,
+        /// `STORE.md` §636 and §643. Neither what the database can issue nor who holds what it
+        /// issued, and the Certificate Authority page's button row has no room for a fourth press.
+        /// </summary>
+        public const string StorePageName = "KpgStorePage";
+
+        public const string StorePageText = "Store";
+
+        /// <summary>The page's first line: the state of the store, with what it means in its tooltip.</summary>
+        public const string StoreHeadlineName = "KpgStoreHeadline";
+
+        /// <summary>
+        /// The changes left and what the store holds, as a table: a name in one column and a count
+        /// in the other.
+        /// </summary>
+        public const string StoreTableName = "KpgStoreTable";
+
+        /// <summary>
+        /// The line under the table, shown only where Compact store is off, and why, or under a
+        /// stopped store whose seal the Certificate Authority page offers.
+        /// </summary>
+        public const string StoreLineName = "KpgStoreLine";
+
+        /// <summary>
+        /// The Store page's button that compacts the store, `STORE.md` §643: a ledger of replaced
+        /// entries takes the names the summary entry holds.
+        /// </summary>
+        public const string CompactButtonName = "KpgCompactButton";
+
+        public const string CompactButtonText = "Compact store";
+
+        /// <summary>What the button does, in its tooltip, since the page states it nowhere else.</summary>
+        public const string CompactButtonHelp =
+            "Moves the names of replaced summary entries into a record of their own, which takes in any earlier "
+            + "such record, and gives the store its room back under the key it has. Nothing a client reaches changes.";
+
+        /// <summary>The dialog that shows what a compaction moves before it is held.</summary>
+        public const string CompactFormName = "KpgCompactForm";
+
+        public const string CompactConfirmButtonName = "KpgCompactConfirmButton";
+
+        public const string CompactConfirmButtonText = "Compact";
+
+        public const string CompactCancelButtonName = "KpgCompactCancelButton";
+
+        public const string CompactCancelButtonText = "Cancel";
     }
 }

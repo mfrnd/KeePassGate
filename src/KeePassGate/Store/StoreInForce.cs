@@ -182,6 +182,9 @@ namespace KeePassGate.Store
 
         private HashSet<string> _after = new HashSet<string>(StringComparer.Ordinal);
 
+        /// <summary>The identifiers of <see cref="HeadsInForce"/>.</summary>
+        private HashSet<string> _headsInForce = new HashSet<string>(StringComparer.Ordinal);
+
         private StoreInForce()
         {
         }
@@ -197,11 +200,25 @@ namespace KeePassGate.Store
         /// <summary>
         /// What a summary entry written now names in `after`, `STORE.md` §611: every summary
         /// entry present, everything those name, and every summary entry a deletion record tells
-        /// of.
+        /// of, less every identifier a ledger in force names.
         /// </summary>
         public IReadOnlyCollection<string> After
         {
             get { return _after; }
+        }
+
+        /// <summary>
+        /// How many summary entries <see cref="After"/> names that are out of force: those replaced,
+        /// which every write names again until a ledger of replaced entries takes their names,
+        /// `STORE.md` §611 and §643.
+        /// </summary>
+        public int HeadsReplaced
+        {
+            get
+            {
+                var heads = new HashSet<string>(HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+                return _after.Count(identifier => !heads.Contains(identifier));
+            }
         }
 
         /// <summary>
@@ -296,8 +313,20 @@ namespace KeePassGate.Store
         /// <summary>The summary entries present, `STORE.md` §611.</summary>
         public IReadOnlyList<FoundRecord> Heads { get; private set; }
 
-        /// <summary>The summary entries in force: present, and named by no deletion record, `STORE.md` §623 step 4.</summary>
+        /// <summary>
+        /// The summary entries in force: present, and named by no deletion record and by no ledger
+        /// in force, `STORE.md` §623 step 4.
+        /// </summary>
         public IReadOnlyList<FoundRecord> HeadsInForce { get; private set; }
+
+        /// <summary>The ledgers of replaced entries and those in force, `STORE.md` §611.</summary>
+        public StoreLedger Ledger { get; private set; }
+
+        /// <summary>
+        /// Every ledger that a deletion record tells of and that no ledger in force names,
+        /// ascending: the ledger of replaced entries deleted, `STORE.md` §624.
+        /// </summary>
+        public IReadOnlyList<string> LostLedgers { get; private set; }
 
         /// <summary>
         /// The identifiers of the summary entries that deletion records tell of, `STORE.md` §623
@@ -307,7 +336,8 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// Every summary entry that a deletion record tells of and that nothing in force replaces,
-        /// ascending: summary entries deleted that nothing present stands in for, `STORE.md` §624.
+        /// neither a summary entry in force nor a ledger in force, ascending: summary entries
+        /// deleted that nothing present stands in for, `STORE.md` §624.
         /// </summary>
         public IReadOnlyList<string> LostHeads { get; private set; }
 
@@ -591,7 +621,9 @@ namespace KeePassGate.Store
         {
             var made = new StoreInForce { Key = key, Records = records };
             made.Heads = records.Where(record => record.Is(StoreKinds.Head)).ToList();
-            made.HeadsInForce = made.Heads.Where(head => head.InForce).ToList();
+            made.Ledger = StoreLedger.Of(records);
+            made.HeadsInForce = made.Heads.Where(head => head.InForce && !made.Ledger.Replaced(head.Hex)).ToList();
+            made._headsInForce = new HashSet<string>(made.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
             made.Items = made.Heads.SelectMany(head => head.Form.Items).ToList();
             made.Admissions = records.Where(record => record.Is(StoreKinds.Client)).ToList();
             made.Additions = records.Where(record => record.Is(StoreKinds.Profile)).ToList();
@@ -615,6 +647,10 @@ namespace KeePassGate.Store
 
             var byKind = ByKind(key, byTag);
             made.Told = Telling(key, byKind, StoreKinds.Head, StoreFormat.SubjectOf(StoreKinds.Find(StoreKinds.Head), null, out _)).ToList();
+            made.LostLedgers = Telling(key, byKind, StoreKinds.Replaced, StoreFormat.SubjectOf(StoreKinds.Find(StoreKinds.Replaced), null, out _))
+                .Where(identifier => !made.Ledger.Replaced(identifier))
+                .OrderBy(identifier => identifier, StringComparer.Ordinal)
+                .ToList();
             made.Highest(key, byKind);
             made.Take(key, byKind);
             made.Restate();
@@ -1197,7 +1233,7 @@ namespace KeePassGate.Store
                         versions[id] = version;
                     }
 
-                    if (!head.InForce)
+                    if (!_headsInForce.Contains(head.Hex))
                     {
                         continue;
                     }
@@ -1927,14 +1963,19 @@ namespace KeePassGate.Store
                 named.Add(head.Hex);
                 named.UnionWith(after);
                 height = Math.Max(height, head.Form.Number);
-                if (head.InForce)
+                if (_headsInForce.Contains(head.Hex))
                 {
                     replaced.Add(head.Hex);
                     replaced.UnionWith(after);
                 }
             }
 
-            LostHeads = Told.Where(identifier => !replaced.Contains(identifier)).Distinct(StringComparer.Ordinal).OrderBy(identifier => identifier, StringComparer.Ordinal).ToList();
+            // What a ledger in force names is replaced already, and named again by nothing.
+            named.RemoveWhere(Ledger.Replaced);
+            LostHeads = Told.Where(identifier => !replaced.Contains(identifier) && !Ledger.Replaced(identifier))
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(identifier => identifier, StringComparer.Ordinal)
+                .ToList();
 
             var items = 1;
             foreach (var row in StoreKinds.All.Where(row => row.Restated == StoreRestated.BySameMember && row.Name != StoreKinds.Removed))

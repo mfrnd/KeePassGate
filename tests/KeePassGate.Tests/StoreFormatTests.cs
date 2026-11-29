@@ -66,6 +66,7 @@ namespace KeePassGate.Tests
         [TestCase("removed", "3f3cb0", "06e896")]
         [TestCase("version", "d19b34", "51a20a")]
         [TestCase("head", "e34b4d", "36b469")]
+        [TestCase("replaced", "d1ae7b", "4de4ab")]
         public void A_kind_s_tag_is_the_one_the_store_was_measured_with(string kind, string underOne, string underTwo)
         {
             Assert.That(Hex.Of(StoreFormat.Tag(One, kind)), Is.EqualTo(underOne));
@@ -111,7 +112,7 @@ namespace KeePassGate.Tests
             var known = StoreKinds.All.Select(kind => kind.Name).ToList();
 
             Assert.That(
-                new[] { "authority", "retired", "revoked", "client", "profile", "removed", "version", "head" },
+                new[] { "authority", "retired", "revoked", "client", "profile", "removed", "version", "head", "replaced" },
                 Is.SubsetOf(known));
             Assert.That(known, Is.Unique);
         }

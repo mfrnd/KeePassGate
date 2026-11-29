@@ -4,6 +4,7 @@ using System.Linq;
 using KeePassGate.Authority;
 using KeePassGate.Store;
 using KeePassGate.Testing;
+using KeePassGate.Tests.Fakes;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static KeePassGate.Tests.StoreRecords;
@@ -36,7 +37,7 @@ namespace KeePassGate.Tests
                 Assert.That(act, Is.Not.Null, refused);
                 Assert.That(act.Seals, Is.True);
                 Assert.That(act.LeftOut, Is.Empty);
-                var record = act.Records.Single();
+                var record = act.Records.Single(written => written.Kind != StoreKinds.Replaced);
                 var measured = (JObject)RuleVectors.Records["records"][vector];
                 var members = record.Members.Where(member => member.Key != StoreKinds.Nonce)
                     .ToDictionary(member => member.Key, member => member.Value, StringComparer.Ordinal);
@@ -87,7 +88,7 @@ namespace KeePassGate.Tests
                 string refused;
                 var act = SealActs.Seal(reading, out refused);
                 Assert.That(act, Is.Not.Null, refused);
-                var record = act.Records.Single();
+                var record = act.Records.Single(written => written.Kind != StoreKinds.Replaced);
                 Assert.That(record.Kind, Is.EqualTo((string)planned["kind"]));
                 Assert.That(record.Member(StoreKinds.Key), Is.EqualTo((string)planned["key"]), "the key the stop names");
                 Assert.That(record.Member(StoreKinds.After), Is.EqualTo(string.Join(" ", ((JArray)planned["after"]).Select(id => (string)id))), "the stop in after");
@@ -138,7 +139,7 @@ namespace KeePassGate.Tests
             using (var reading = store.Read())
             {
                 var act = SealActs.Seal(reading, out refused);
-                Assert.That(act.Records.Select(record => record.Kind + " " + record.Member(StoreKinds.After)), Is.EqualTo(new[] { "kept " + stop.Hex }));
+                Assert.That(act.Records.Where(record => record.Kind != StoreKinds.Replaced).Select(record => record.Kind + " " + record.Member(StoreKinds.After)), Is.EqualTo(new[] { "kept " + stop.Hex }));
                 var write = StoreWrite.Plan(reading, new[] { act }, Plugin);
                 var applied = write.Applied(reading.Candidates, reading.Deletions);
                 using (var sealedStore = StoreReading.Afresh(applied.Key, applied.Value))
@@ -172,12 +173,12 @@ namespace KeePassGate.Tests
                 var act = SealActs.Seal(reading, out refused);
                 Assert.That(act, Is.Not.Null, refused);
                 Assert.That(
-                    act.Records.Select(record => record.Member("object") + " " + record.Member("doc") + " after " + record.Member("after") + " lost " + (record.Member("lost") ?? string.Empty)),
+                    act.Records.Where(record => record.Kind != StoreKinds.Replaced).Select(record => record.Member("object") + " " + record.Member("doc") + " after " + record.Member("after") + " lost " + (record.Member("lost") ?? string.Empty)),
                     Is.EqualTo(expected.Select(seal => (string)seal["object"] + " " + (string)seal["doc"]
                                                      + " after " + string.Join(" ", ((JArray)seal["after"]).Select(id => (string)id))
                                                      + " lost " + string.Join(" ", ((JArray)seal["lost"]).Select(id => (string)id)))),
                     "the versions the seal writes");
-                foreach (var record in act.Records)
+                foreach (var record in act.Records.Where(written => written.Kind != StoreKinds.Replaced))
                 {
                     Assert.That(Listed(record.Member("after")).Intersect(Listed(record.Member("lost"))), Is.Empty, "after and lost hold no identifier in common");
                 }
@@ -203,7 +204,7 @@ namespace KeePassGate.Tests
             {
                 string refused;
                 var act = SealActs.Seal(reading, out refused);
-                Assert.That(act.Records, Is.Empty);
+                Assert.That(act.Records.Where(record => record.Kind != StoreKinds.Replaced), Is.Empty, "no record but the ledger");
                 var write = StoreWrite.Plan(reading, new[] { act }, Plugin);
                 var head = write.Add[write.Add.Count - 1];
                 Assert.That(
@@ -256,7 +257,7 @@ namespace KeePassGate.Tests
                 string refused;
                 var act = SealActs.Seal(reading, out refused);
                 Assert.That(act, Is.Not.Null, refused);
-                Assert.That(act.Records, Is.Empty, "the version is left out");
+                Assert.That(act.Records.Where(record => record.Kind != StoreKinds.Replaced), Is.Empty, "the version is left out");
                 Assert.That(act.LeftOut.Single(), Does.StartWith(objectText + ": "));
 
                 var write = StoreWrite.Plan(reading, new[] { act }, Plugin);
@@ -295,7 +296,7 @@ namespace KeePassGate.Tests
             {
                 string refused;
                 shown = SealActs.Seal(reading, out refused);
-                Assert.That(shown.Records.Select(record => record.Member("doc")), Is.EqualTo(new[] { "row:" }), "the lost version gets the empty rule");
+                Assert.That(shown.Records.Where(record => record.Kind != StoreKinds.Replaced).Select(record => record.Member("doc")), Is.EqualTo(new[] { "row:" }), "the lost version gets the empty rule");
             }
 
             // The version's text comes back with a summary entry restating it.
@@ -309,6 +310,55 @@ namespace KeePassGate.Tests
             }
 
             shown.Forget();
+        }
+
+        [Test]
+        public void The_seal_writes_a_ledger_of_every_summary_entry_its_summary_entry_would_name_which_names_nothing()
+        {
+            // `STORE.md` §625: a summary entry deleted with a deletion record that nothing in force
+            // replaces, beside the summary entry in force. The seal's ledger names both and the
+            // seal's summary entry names neither.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            IReadOnlyCollection<string> named;
+            using (var reading = store.Read())
+            {
+                store.Delete(StoreComposer.IdentifierOf(reading.InForce.Key.Bytes, "head", "store", 9, new string('5', 64)));
+            }
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                named = reading.InForce.After.ToList();
+                string refused;
+                var seal = SealActs.Seal(reading, out refused);
+                Assert.That(seal, Is.Not.Null, refused);
+                Assert.That(seal.Records.Single(record => record.Kind == "replaced").Strings["KPG.S.0001"].Split(' '), Is.EquivalentTo(named));
+                Assert.That(store.Write(new[] { seal }).Taken, Is.True);
+            }
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.HeadsInForce.Single().Form.Member("after"), Is.Empty, "the seal's summary entry names nothing");
+                Assert.That(StoreLedgers.Named(reading.InForce), Is.EqualTo(named.Count));
+            }
+        }
+
+        [Test]
+        public void A_store_with_no_room_for_its_after_is_sealed_by_its_ledger()
+        {
+            // `STORE.md` §643: the last write that fits leaves no room, and the store stops; the
+            // seal's ledger takes every name of `after`, and the store is whole with room.
+            var store = new MemoryStore();
+            StoreRecords.NearlyFull(store, 0);
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                Assume.That(reading.InForce.Room.HasRoom, Is.False);
+                Assert.That(SealActs.Unsealable(reading), Is.Null);
+            }
         }
 
         [Test]

@@ -1166,6 +1166,13 @@ namespace KeePassGate.Host.Tests
             ControlTree.FindFirst<TabControl>(panel).SelectedIndexChanged +=
                 delegate { Show(panel, GateTab.InviteNoticeName, notice); };
 
+            // The Store page at its longest, put back whenever a page comes forward for the same
+            // reason: its headline, its four rows at their widest, its line and its button.
+            var store = ControlTree.FindFirst<StorePanel>(panel);
+            store.Show(StorePanel.Longest());
+            ControlTree.FindFirst<TabControl>(panel).SelectedIndexChanged +=
+                delegate { store.Show(StorePanel.Longest()); };
+
             return panel;
         }
 
@@ -1323,7 +1330,7 @@ namespace KeePassGate.Host.Tests
         /// <remarks>
         /// Measured one stack at a time rather than as a whole, because the pages take turns. What
         /// has to fit is each page in the room that page is given, not the sum of both, which is
-        /// the whole reason there are three.
+        /// the whole reason there are several.
         /// </remarks>
         private static FlowLayoutPanel[] Columns(Control panel)
         {

@@ -366,6 +366,13 @@ namespace KeePassGate.Ui
                 _audit.StoreStarted(Served(live), started.Key, started.SetAside, started.Clients);
             }
 
+            // A compaction, `STORE.md` §643, written first in its write.
+            var compacted = database.Compacted;
+            if (compacted != null)
+            {
+                _audit.StoreCompacted(Served(live), compacted.Named);
+            }
+
             var revoked = Landed(database, AdmissionActs.RevokeName, StoreKinds.Revoked, StoreKinds.ClientMember);
             var taken = Landed(database, AdmissionActs.TakeAwayName, StoreKinds.Withdrawn, StoreKinds.Certificate);
             if (revoked.Count == 0 && taken.Count == 0)

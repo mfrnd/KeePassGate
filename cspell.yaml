@@ -98,8 +98,9 @@ words:
   - capsys
 
   # the word the measured reading of the store answers for a file with no store, and the names
-  # of the measured code's own functions and acts, quoted in the vectors it printed
+  # of the measured code's own functions, acts and members, quoted in the vectors it printed
   - nostore
+  - inforce
   - keybytes
   - crdt
   - maxclients
@@ -108,6 +109,8 @@ words:
   - padd
   - undoc
   - sealsee
+  - compactsee
+  - dupel
 
   # the letters of rules in the vectors the measured code printed: its own alphabet of them, and
   # masks that are out of form and held as such

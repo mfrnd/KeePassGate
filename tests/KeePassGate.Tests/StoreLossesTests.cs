@@ -23,14 +23,17 @@ namespace KeePassGate.Tests
         {
             { "no summary entry of the store is in force", StoreStop.NoSummaryEntry },
             { "a summary entry was deleted that nothing in force replaces", StoreStop.SummaryEntryDeleted },
+            { "the ledger of replaced entries was deleted", StoreStop.LedgerDeleted },
             { "entries of the store have no version that passes", StoreStop.Damage },
             { "a record no summary entry restates", StoreStop.NotRestated },
         };
 
         private static IEnumerable<TestCaseData> Stopped()
         {
+            // The stores of the ledger of replaced entries that are stopped are listed as well.
             foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("stopped:", StringComparison.Ordinal)))
+                         .Where(meaning => meaning.Name.StartsWith("stopped:", StringComparison.Ordinal)
+                                           || (meaning.Name.StartsWith("compacted:", StringComparison.Ordinal) && (string)meaning.Value["status"] == "incomplete")))
             {
                 yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
             }
@@ -48,10 +51,14 @@ namespace KeePassGate.Tests
             var store = (JObject)meanings[name];
             var expected = (JObject)store["losses"];
             var tree = (JObject)meanings.Properties().First(meaning => meaning.Name.StartsWith("rules:", StringComparison.Ordinal)).Value["tree"];
-            Assert.That(
-                ((JObject)store["rules"]["gives"]).Properties().Select(node => node.Name),
-                Is.EquivalentTo(new[] { (string)tree["root"] }.Concat(((JObject)tree["groups"]).Properties().Select(group => group.Name))),
-                "the nodes the answer names are the tree's");
+            if (store["rules"] != null)
+            {
+                Assert.That(
+                    ((JObject)store["rules"]["gives"]).Properties().Select(node => node.Name),
+                    Is.EquivalentTo(new[] { (string)tree["root"] }.Concat(((JObject)tree["groups"]).Properties().Select(group => group.Name))),
+                    "the nodes the answer names are the tree's");
+            }
+
             using (var reading = RuleVectors.Reading(store, tree))
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
@@ -90,12 +97,58 @@ namespace KeePassGate.Tests
                     Is.EqualTo(((JObject)expected["lost"]).Properties().Select(lost => lost.Name + " " + string.Join(" ", Strings(lost.Value)))),
                     "the objects lost, with the deletion records that tell of them");
                 Assert.That(losses.RefusesAfter, Is.EqualTo(Strings(expected["refusesAfter"])), "the objects a damaged version's deletion record would make refuse");
+                var ledger = (JObject)expected["ledger"];
+                if (ledger != null)
+                {
+                    // The seal's row for a ledger lost, `STORE.md` §625.
+                    Assert.That(losses.LedgerLost, Is.EqualTo((bool)ledger["lost"]), "whether the ledger was lost");
+                    Assert.That(losses.LedgerDeletions, Is.EqualTo(Strings(ledger["deletions"])), "the deletion records of ledgers nothing names");
+                    Assert.That(losses.TakenAsOwn, Is.EqualTo((int)ledger["takenAsOwn"]), "the deletion records the seal takes as the plugin's own");
+                }
+
                 Assert.That(
                     losses.Lost.Select(loss => loss.Object + " after " + string.Join(" ", loss.After) + " lost " + string.Join(" ", loss.Settles)),
                     Is.EqualTo(((JArray)expected["seal"]).Select(seal =>
                         (string)seal["object"] + " after " + string.Join(" ", Strings(seal["after"])) + " lost " + string.Join(" ", Strings(seal["lost"])))),
                     "what the seal names for each lost object");
             }
+        }
+
+        [Test]
+        public void A_ledger_deleted_with_a_deletion_record_is_a_condition_of_its_own_and_every_summary_entry_it_answered_is_taken_as_the_plugin_s()
+        {
+            // The ledger named the summary entry before the compaction's, deleted with a
+            // deletion record as every write deletes it; the ledger is deleted for good with a
+            // deletion record of its own.
+            var store = new ComposedStore(One);
+            var before = Compacted(store);
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { before.Hex }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            var reading = store.Read();
+            var losses = StoreLosses.Of(reading);
+
+            Assert.That(reading.Reason, Does.StartWith("a summary entry was deleted"));
+            Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted, StoreStop.LedgerDeleted }));
+            Assert.That(losses.LedgerLost, Is.True);
+            Assert.That(losses.LedgerDeletions, Is.EqualTo(new[] { ledger.Hex }));
+            Assert.That(losses.Heads, Is.EqualTo(new[] { before.Hex }));
+            Assert.That(losses.TakenAsOwn, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void A_ledger_deleted_with_no_deletion_record_shows_no_row_and_lists_the_summary_entries_it_answered()
+        {
+            var store = new ComposedStore(One);
+            var before = Compacted(store);
+
+            var losses = StoreLosses.Of(store.Read());
+
+            Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }));
+            Assert.That(losses.LedgerLost, Is.False, "nothing tells of a ledger");
+            Assert.That(losses.TakenAsOwn, Is.EqualTo(0));
+            Assert.That(losses.Heads, Is.EqualTo(new[] { before.Hex }));
         }
 
         [Test]
@@ -252,6 +305,19 @@ namespace KeePassGate.Tests
             var damaged = StoreLosses.Of(StoreReading.Of(titled, read.Deletions, null, new StoreKept())).Damaged.Single();
 
             Assert.That(damaged.Title(), Is.EqualTo("KPG revoked 0007"));
+        }
+
+        /// <summary>
+        /// The store's summary entry deleted with a deletion record and a summary entry naming
+        /// nothing in its place, as a compaction writes it; the summary entry deleted.
+        /// </summary>
+        private static StoreComposer.Composed Compacted(ComposedStore store)
+        {
+            var before = store.Head;
+            store.Drop(before);
+            store.Delete(before);
+            store.Add(Head(One, 2, string.Empty));
+            return before;
         }
 
         private static IEnumerable<string> Strings(JToken list)

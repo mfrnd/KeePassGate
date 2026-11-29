@@ -41,6 +41,12 @@ namespace KeePassGate.Authority
     /// **A version is composed only where its content and its item fit** the plugin's ceiling of a
     /// string, `STORE.md` §627: a version that does not fit is left out, its object goes on
     /// refusing, and the act names it for the log.
+    ///
+    /// **It writes a ledger of replaced entries**, `STORE.md` §625 and §611: every summary entry
+    /// its summary entry would name, the damaged summary entries it deletes among them, every name
+    /// of the ledgers in force, every ledger present or damaged, and every deletion record of a
+    /// ledger that nothing answers, so that its summary entry names nothing. So a store stopped for
+    /// want of room in `after` is lifted by the seal, and only a store with no item left is not.
     /// </remarks>
     internal static class SealActs
     {
@@ -50,7 +56,7 @@ namespace KeePassGate.Authority
         /// <summary>
         /// The act sealing the store this reading holds, or null with why in
         /// <paramref name="refused"/> where it is no stopped store the seal applies to: a store in
-        /// any other state, and a store with no room, which the seal does not lift.
+        /// any other state, and a store with no item left, which the seal does not lift.
         /// </summary>
         public static StoreAct Seal(StoreReading reading, out string refused)
         {
@@ -64,7 +70,7 @@ namespace KeePassGate.Authority
                 return null;
             }
 
-            if (losses.Stops.Contains(StoreStop.NoRoom))
+            if (losses.Stops.Contains(StoreStop.NoRoom) && reading.InForce.Room.ItemsLeft == 0)
             {
                 refused = "the store has no room for the seal's write: " + reading.InForce.Room.Reason;
                 return null;
@@ -118,12 +124,33 @@ namespace KeePassGate.Authority
                     }));
                 }
 
+                var names = LedgerNames(reading, losses);
+                if (names.Count > 0)
+                {
+                    records.Add(StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names));
+                }
+
                 return new StoreAct(Name, key, inForce.Key.Name, records, null, Again, seals: true, leftOut: left);
             }
             finally
             {
                 Array.Clear(key, 0, key.Length);
             }
+        }
+
+        /// <summary>
+        /// What the seal's ledger names, `STORE.md` §625: everything a compaction's ledger names,
+        /// every damaged summary entry and ledger, and every deletion record of a ledger that no
+        /// ledger in force names.
+        /// </summary>
+        private static IReadOnlyCollection<string> LedgerNames(StoreReading reading, StoreLosses losses)
+        {
+            var names = new HashSet<string>(CompactActs.Names(reading.InForce), StringComparer.Ordinal);
+            names.UnionWith(reading.Damaged
+                .Where(damaged => damaged.Kind == StoreKinds.Head || damaged.Kind == StoreKinds.Replaced)
+                .Select(damaged => damaged.Hex));
+            names.UnionWith(losses.LedgerDeletions);
+            return names;
         }
 
         /// <summary>
@@ -163,10 +190,11 @@ namespace KeePassGate.Authority
         /// the write leaves the store, `STORE.md` §625.
         /// </summary>
         /// <remarks>
-        /// **Its own write can stop the store again**: a seal whose summary entry names as many
-        /// as a string holds fits, and leaves no room for the write after it, which stops the store
-        /// again, `STORE.md` §643. Asked before the act is held, so that a press refused holds
-        /// nothing for OK to write.
+        /// **Its own write can stop the store again**: a seal whose versions and keep records take
+        /// the last of the items its summary entry has names for fits, and leaves no item for the
+        /// write after it, which stops the store again, `STORE.md` §643; its ledger takes names
+        /// and no item. Asked before the act is held, so that a press refused holds nothing for OK
+        /// to write.
         /// </remarks>
         public static string Unsealed(StoreReading reading, StoreAct act)
         {

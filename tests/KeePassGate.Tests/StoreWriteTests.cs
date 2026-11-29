@@ -1489,10 +1489,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_seal_names_in_its_summary_entry_s_after_every_damaged_summary_entry_it_deletes()
+        public void A_seal_names_in_its_ledger_every_damaged_summary_entry_it_deletes()
         {
             // Unnamed, the deletion record the seal leaves for it would tell of a summary entry
-            // nothing in force names, and the store would stop again at once.
+            // nothing in force names, and the store would stop again at once. The seal's ledger
+            // names it, and the seal's summary entry names nothing, `STORE.md` §625.
             var store = new MemoryStore();
             store.Put(StoreRecords.Authority(One, 'a'));
             var head = Head(One, 3, string.Empty);
@@ -1503,7 +1504,8 @@ namespace KeePassGate.Tests
             var write = StoreWrite.Plan(reading, new[] { Sealing(reading) }, Plugin);
 
             var summary = SummaryOf(write);
-            Assert.That(summary.Member("after").Split(' '), Does.Contain(head.Hex));
+            Assert.That(write.Add.Single(record => record.Kind == "replaced").Strings["KPG.S.0001"].Split(' '), Does.Contain(head.Hex));
+            Assert.That(summary.Member("after"), Is.Empty);
             Assert.That(int.Parse(summary.Member("height"), CultureInfo.InvariantCulture), Is.GreaterThan(3), "above the summary entry it deletes");
             var applied = write.Applied(reading.Candidates, reading.Deletions);
             using (var after = StoreReading.Afresh(applied.Key, applied.Value))

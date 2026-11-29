@@ -20,10 +20,11 @@ namespace KeePassGate.Tests
     /// items it holds, how many store keys stand, and what the store answers.
     /// </summary>
     /// <remarks>
-    /// `tests/Shared/StoreWriteVectors.json` holds the file after each act of sequences that
-    /// `model/crdt_model.py` played, written out by `probe/store.py`'s `Encoder`. Its records hold
-    /// stand-ins, short names and nonces of the model's own, so the product is held by shape and
-    /// never by bytes: by kind, by the number a summary entry carries, and by count.
+    /// `tests/Shared/StoreWrite*Vectors.json`, a file for each family of sequences, hold the file
+    /// after each act of sequences that `model/crdt_model.py` played, written out by
+    /// `probe/store.py`'s `Encoder`. Their records hold stand-ins, short names and nonces of the
+    /// model's own, so the product is held by shape and never by bytes: by kind, by the number a
+    /// summary entry carries, and by count.
     ///
     /// **Every sequence is played, through the product's own acts.** The commands of the authority
     /// are `AuthorityService`'s, and a pairing, a renewal and a revocation are `AdmissionActs`'s,
@@ -65,7 +66,7 @@ namespace KeePassGate.Tests
         [Test]
         public void One_copy_paired_revoked_recreated_deleted_and_created_again_writes_what_the_model_wrote()
         {
-            var steps = (JArray)Vectors()["sequences"]["one copy"]["steps"];
+            var steps = (JArray)Vectors("Acts")["sequences"]["one copy"]["steps"];
             using (var clients = new Clients())
             {
                 var store = new MemoryStore();
@@ -82,7 +83,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Two_copies_that_each_recreate_synchronized_and_kept_write_what_the_model_wrote()
         {
-            var steps = (JArray)Vectors()["sequences"]["two copies"]["steps"];
+            var steps = (JArray)Vectors("Acts")["sequences"]["two copies"]["steps"];
             using (var clients = new Clients())
             {
                 var first = new MemoryStore();
@@ -111,7 +112,7 @@ namespace KeePassGate.Tests
         {
             // `STORE.md` §615: the revocation names the client key, so the certificate renewed in a
             // copy that had not read it is refused once the copies meet, in each of them.
-            var steps = (JArray)Vectors()["sequences"]["two copies, revoked in the first and renewed in the second"]["steps"];
+            var steps = (JArray)Vectors("Acts")["sequences"]["two copies, revoked in the first and renewed in the second"]["steps"];
             using (var clients = new Clients())
             {
                 var first = new MemoryStore();
@@ -153,7 +154,7 @@ namespace KeePassGate.Tests
             // first is off the list once the copies meet, a name added in each is on it by two
             // additions, and the name added again after both removals is on it in both copies,
             // which then hold the same records.
-            var steps = (JArray)Vectors()["sequences"]["two copies, a name removed in each and added again in the first, another added in each"]["steps"];
+            var steps = (JArray)Vectors("Acts")["sequences"]["two copies, a name removed in each and added again in the first, another added in each"]["steps"];
             using (var clients = new Clients())
             {
                 var first = new MemoryStore();
@@ -195,12 +196,37 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void Every_sequence_of_every_family_of_the_writes_is_played_once()
+        {
+            // Every file of the writes that `tests/Shared/` holds is a family read here, and every
+            // sequence in it is played: the fixed sequences of `Acts` by the tests above, each of
+            // the others by a single source of cases.
+            var fixedSequences = new[]
+            {
+                "one copy",
+                "two copies",
+                "two copies, revoked in the first and renewed in the second",
+                "two copies, a name removed in each and added again in the first, another added in each",
+            };
+            var families = FamiliesHeld();
+            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" }), "the families of the writes");
+
+            var held = ((JObject)Vectors(families)["sequences"]).Properties().Select(sequence => sequence.Name).ToList();
+            var played = fixedSequences
+                .Concat(RuleSequences().Concat(AnswerSequences()).Concat(SealSequences()).Concat(StartSequences()).Select(data => (string)data.Arguments[0]))
+                .ToList();
+            Assert.That(played, Is.Unique, "no sequence played twice");
+            Assert.That(played, Is.EquivalentTo(held), "every sequence held, and nothing else, played");
+            Assert.That(held.Where(name => Family(name) == "Acts"), Is.EquivalentTo(fixedSequences), "the fixed sequences, each in the file of Acts");
+        }
+
         [TestCaseSource(nameof(RuleSequences))]
         public void A_sequence_of_rules_at_single_nodes_writes_and_reads_what_the_model_did(string name)
         {
             var lost = name.StartsWith("lost, ", StringComparison.Ordinal);
-            var first = StoreFor((JObject)Vectors()["sequences"][name]);
-            var sequence = lost ? Renamed((JObject)Vectors()["sequences"][name], first) : (JObject)Vectors()["sequences"][name];
+            var first = StoreFor((JObject)Vectors(Family(name))["sequences"][name]);
+            var sequence = lost ? Renamed((JObject)Vectors(Family(name))["sequences"][name], first) : (JObject)Vectors(Family(name))["sequences"][name];
             if (lost)
             {
                 // The model reads a deletion record at every node of its tree, a node no version
@@ -251,7 +277,7 @@ namespace KeePassGate.Tests
             // acts are the product's own, each naming what its copy was shown: a dialog's reading
             // where the sequence shows an answer, and the reading at the write otherwise; Seal
             // again is the seal's act alone, composed over the store at its write.
-            var sequence = (JObject)VectorsAsText()["sequences"][name];
+            var sequence = (JObject)VectorsAsText(Family(name))["sequences"][name];
             var moments = ((JArray)sequence["clock"]).Select(moment => (string)moment).ToList();
             using (var clients = new Clients())
             {
@@ -291,7 +317,7 @@ namespace KeePassGate.Tests
         /// <summary>The sequences of the standing answers to a renewal, A1 to A14, by name.</summary>
         private static IEnumerable<TestCaseData> AnswerSequences()
         {
-            return ((JObject)Vectors()["sequences"]).Properties()
+            return ((JObject)Vectors("Answers")["sequences"]).Properties()
                 .Select(sequence => sequence.Name)
                 .Where(name => name.StartsWith("answers, ", StringComparison.Ordinal))
                 .Select(name => new TestCaseData(name).SetArgDisplayNames(name.Substring(0, name.IndexOf(':'))));
@@ -546,7 +572,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static IEnumerable<TestCaseData> RuleSequences()
         {
-            foreach (var name in ((JObject)Vectors()["sequences"]).Properties()
+            foreach (var name in ((JObject)Vectors("Rules", "Form", "Lost")["sequences"]).Properties()
                          .Select(sequence => sequence.Name)
                          .Where(name => name.StartsWith("rules, ", StringComparison.Ordinal)
                                         || name.StartsWith("form, ", StringComparison.Ordinal)
@@ -1571,36 +1597,86 @@ namespace KeePassGate.Tests
             return new AuthorityService(store, NullGateLog.Instance);
         }
 
-        private static JObject Vectors()
+        /// <summary>
+        /// The sequences of the families named, each family's file `tests/Shared/StoreWrite` and
+        /// the family and `Vectors.json`, as one object holding every sequence under `sequences`.
+        /// </summary>
+        private static JObject Vectors(params string[] families)
         {
-            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
-            {
-                var path = Paths.Join(at.FullName, "tests", "Shared", "StoreWriteVectors.json");
-                if (File.Exists(path))
-                {
-                    return JObject.Parse(File.ReadAllText(path));
-                }
-            }
-
-            throw new FileNotFoundException("tests/Shared/StoreWriteVectors.json is not above the test's directory");
+            return Merged(families, text => JObject.Parse(text));
         }
 
         /// <summary>The vectors read with every member that looks like a date kept as the text it is.</summary>
-        private static JObject VectorsAsText()
+        private static JObject VectorsAsText(params string[] families)
         {
-            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
+            return Merged(families, text =>
             {
-                var path = Paths.Join(at.FullName, "tests", "Shared", "StoreWriteVectors.json");
-                if (File.Exists(path))
+                using (var reader = new Newtonsoft.Json.JsonTextReader(new StringReader(text)) { DateParseHandling = Newtonsoft.Json.DateParseHandling.None })
                 {
-                    using (var reader = new Newtonsoft.Json.JsonTextReader(new StringReader(File.ReadAllText(path))) { DateParseHandling = Newtonsoft.Json.DateParseHandling.None })
-                    {
-                        return JObject.Load(reader);
-                    }
+                    return JObject.Load(reader);
+                }
+            });
+        }
+
+        /// <summary>
+        /// The family of a sequence by its name: the words before its first comma where those
+        /// name a family, and `Acts`, the fixed sequences of the authority's and the admissions'
+        /// acts and of the names, otherwise.
+        /// </summary>
+        private static string Family(string name)
+        {
+            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction" })
+            {
+                if (name.StartsWith(family.ToLowerInvariant() + ", ", StringComparison.Ordinal))
+                {
+                    return family;
                 }
             }
 
-            throw new FileNotFoundException("tests/Shared/StoreWriteVectors.json is not above the test's directory");
+            return "Acts";
+        }
+
+        private static JObject Merged(string[] families, Func<string, JObject> read)
+        {
+            var sequences = new JObject();
+            foreach (var family in families)
+            {
+                foreach (var sequence in ((JObject)read(File.ReadAllText(VectorsFile(family)))["sequences"]).Properties())
+                {
+                    sequences.Add(sequence.Name, sequence.Value);
+                }
+            }
+
+            return new JObject { ["sequences"] = sequences };
+        }
+
+        private static string VectorsFile(string family)
+        {
+            return Paths.Join(SharedDirectory(), "StoreWrite" + family + "Vectors.json");
+        }
+
+        /// <summary>The families of the writes, by the files `tests/Shared/` holds.</summary>
+        private static string[] FamiliesHeld()
+        {
+            return Directory.GetFiles(SharedDirectory(), "StoreWrite*Vectors.json")
+                .Select(Path.GetFileName)
+                .Select(file => file.Substring("StoreWrite".Length, file.Length - "StoreWrite".Length - "Vectors.json".Length))
+                .OrderBy(family => family, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        private static string SharedDirectory()
+        {
+            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
+            {
+                var path = Paths.Join(at.FullName, "tests", "Shared");
+                if (File.Exists(Paths.Join(path, "StoreWriteActsVectors.json")))
+                {
+                    return path;
+                }
+            }
+
+            throw new DirectoryNotFoundException("tests/Shared/ with the write vectors is not above the test's directory");
         }
 
         /// <summary>

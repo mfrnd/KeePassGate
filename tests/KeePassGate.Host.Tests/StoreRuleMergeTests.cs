@@ -247,9 +247,9 @@ namespace KeePassGate.Host.Tests
         [TestCaseSource(nameof(VectorSequences))]
         public void A_sequence_of_the_write_vectors_answers_over_two_real_copies_what_the_model_answered_at_each_step(string name)
         {
-            // The model's sequences, `tests/Shared/StoreWriteVectors.json`, played over two real
-            // copies, every merge by Synchronize as the model's, and held after each step to what
-            // the model's copy gave at every node for every profile. A merge is beyond both copies
+            // The model's sequences, `tests/Shared/StoreWriteRulesVectors.json` and the file of form,
+            // played over two real copies, every merge by Synchronize as the model's, and held
+            // after each step to what the model's copy gave at every node for every profile. A merge is beyond both copies
             // exactly where the model's was, which pins the residual of H4 at its letters. H9 and
             // the end of W6 are wider than a removal written as an empty rule, by the press that
             // turned the switch off over `off:deny` in a copy holding it.
@@ -886,18 +886,36 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        /// <summary>
+        /// The sequences of rules and of form, `tests/Shared/StoreWriteRulesVectors.json` and
+        /// `StoreWriteFormVectors.json`, as one object holding both under `sequences`.
+        /// </summary>
         private static JObject Vectors()
         {
-            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
+            var sequences = new JObject();
+            foreach (var name in new[] { "StoreWriteRulesVectors.json", "StoreWriteFormVectors.json" })
             {
-                var path = Paths.Join(at.FullName, "tests", "Shared", "StoreWriteVectors.json");
-                if (File.Exists(path))
+                foreach (var sequence in ((JObject)JObject.Parse(File.ReadAllText(VectorsFile(name)))["sequences"]).Properties())
                 {
-                    return JObject.Parse(File.ReadAllText(path));
+                    sequences.Add(sequence.Name, sequence.Value);
                 }
             }
 
-            throw new FileNotFoundException("tests/Shared/StoreWriteVectors.json is not above the test's directory");
+            return new JObject { ["sequences"] = sequences };
+        }
+
+        private static string VectorsFile(string name)
+        {
+            for (var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); at != null; at = at.Parent)
+            {
+                var path = Paths.Join(at.FullName, "tests", "Shared", name);
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+            }
+
+            throw new FileNotFoundException("tests/Shared/" + name + " is not above the test's directory");
         }
 
         private enum Times

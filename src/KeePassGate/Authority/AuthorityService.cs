@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using KeePassGate.Diagnostics;
@@ -43,17 +44,27 @@ namespace KeePassGate.Authority
         public const string Full = "the store would be left full, and nothing is served then";
 
         /// <summary>
-        /// What can be done about a store a Create or a Recreate would leave full, where the page
-        /// offers Start store again: a start writes a store of its own under a new key, `STORE.md`
-        /// §632, whose summary entry names no earlier summary entry, so it leaves room, §643.
+        /// What can be done about a store a Create or a Recreate would leave full, where a
+        /// compaction of the store leaves room for the press, `STORE.md` §643: the Store page
+        /// offers Compact store there, and its ledger takes what the summary entry names.
+        /// </summary>
+        public const string CompactMakesRoom = "Compact store, on the Store page, makes room.";
+
+        /// <summary>
+        /// What can be done about a store a Create or a Recreate would leave full, where no
+        /// compaction leaves room for the press and the page offers Start store again: a start
+        /// writes a store of its own under a new key, `STORE.md` §632, whose summary entry names
+        /// no earlier summary entry and restates nothing of the earlier store, so it leaves room,
+        /// §643. It is also the way out of a store held back that only a start lifts.
         /// </summary>
         public const string StartMakesRoom = "Start store again is the way out.";
 
         /// <summary>
-        /// What can be done about a store a Create or a Recreate would leave full, where the page
-        /// offers no start: nothing the page holds makes room. The tab as a whole is not
-        /// answered for, since a write that takes the last of the room leaves a stopped store, and
-        /// the page offers a start over that.
+        /// What can be done about a store a Create or a Recreate would leave full, where no
+        /// compaction leaves room for the press and the page offers no start: nothing the tab
+        /// offers there makes room. The tab as a whole is not answered for beyond that, since a
+        /// write that takes the last of the room leaves a stopped store, and the page offers a
+        /// seal or a start over that.
         /// </summary>
         public const string NothingMakesRoom = "Nothing on this page makes room.";
 
@@ -301,7 +312,7 @@ namespace KeePassGate.Authority
         /// object a lost version makes refuse, every entry that is damage deleted with a deletion
         /// record, and a summary entry over what passes and is in force, in a single write. The
         /// only command a stopped store takes, and refused on a store in any other state and on
-        /// a store with no room, which the seal does not lift.
+        /// a store with no item left, which the seal does not lift.
         /// </summary>
         /// <remarks>
         /// **Composed over the store as it stands at the write**, `SealActs`: on the KPG tab the
@@ -351,6 +362,66 @@ namespace KeePassGate.Authority
             if (!waits)
             {
                 _log.Info("the store was sealed again");
+            }
+
+            return AuthorityChange.Done();
+        }
+
+        /// <summary>
+        /// Compacts the store, `STORE.md` §643: a ledger of replaced entries naming every summary
+        /// entry the next summary entry would name, everything the ledgers in force name and every
+        /// ledger present, every summary entry and ledger present deleted with a deletion record,
+        /// and a summary entry naming nothing over everything in force, in a single write. Refused
+        /// on a store that is not whole and on a store with nothing to compact.
+        /// </summary>
+        /// <remarks>
+        /// **Composed over the store as it stands at the write**, `CompactActs`: on the KPG tab the
+        /// act is composed again over the store at OK, so a summary entry that lands under the
+        /// dialog is named by the ledger written there.
+        /// </remarks>
+        public AuthorityChange Compact()
+        {
+            var waits = false;
+            int named;
+            using (var reading = _store.Read())
+            {
+                if (reading.State != StoreState.Whole)
+                {
+                    return HeldBack(reading)
+                           ?? AuthorityChange.Refused("The store of this database is not whole, so it is not compacted.");
+                }
+
+                string refused;
+                var act = CompactActs.Compact(reading, out refused);
+                if (act == null)
+                {
+                    return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                }
+
+                // Asked of the store as the compaction's write would leave it, before the act is
+                // written or held, as the seal's is.
+                using (var compacted = CompactActs.Compacted(reading, act, out refused))
+                {
+                    if (compacted == null)
+                    {
+                        act.Forget();
+                        _log.Warn("the store was not compacted: " + refused);
+                        return AuthorityChange.Refused("The store of this database is not compacted, since " + refused + ".");
+                    }
+                }
+
+                named = CompactActs.Names(reading.InForce).Count;
+                var written = Write(act, out waits);
+                if (written != null)
+                {
+                    _log.Warn("the store could not be compacted: " + written);
+                    return AuthorityChange.Refused("The store could not be compacted: " + written);
+                }
+            }
+
+            if (!waits)
+            {
+                _log.Info("the store was compacted: " + named.ToString(CultureInfo.InvariantCulture) + " names moved into the ledger");
             }
 
             return AuthorityChange.Done();
@@ -548,7 +619,7 @@ namespace KeePassGate.Authority
                     _log.Warn("the authority was not " + verb + ": " + issueRefusal);
                     return AuthorityChange.Refused(
                         "The authority could not be " + verb + ": " + issueRefusal + "."
-                        + (issueRefusal == Full ? " " + (StartOffered(verb, reading) ? StartMakesRoom : NothingMakesRoom) : string.Empty));
+                        + (issueRefusal == Full ? " " + RoomRemedy(CompactionMakesRoom(reading), StartOffered(verb, reading)) : string.Empty));
                 }
 
                 var authority = _issuer.CreateAuthority();
@@ -705,6 +776,56 @@ namespace KeePassGate.Authority
         private static bool StartOffered(string verb, StoreReading reading)
         {
             return verb == "recreated" && reading.Judged && reading.Found.Count > 0 && Standing(reading).Count <= 1;
+        }
+
+        /// <summary>
+        /// What makes room for a Create or a Recreate that would leave the store full, as the page
+        /// and the refusal of the press name it: Compact store where a compaction leaves room for
+        /// the press, and otherwise Start store again where the page offers it beside the press,
+        /// and otherwise that nothing on the page does, which names no press the tab does not
+        /// offer.
+        /// </summary>
+        internal static string RoomRemedy(bool compactionMakesRoom, bool startOffered)
+        {
+            return compactionMakesRoom ? CompactMakesRoom : startOffered ? StartMakesRoom : NothingMakesRoom;
+        }
+
+        /// <summary>
+        /// Whether a compaction of this store, `STORE.md` §643, would be written and leave room for
+        /// a Create or a Recreate after it: the compaction composed and planned over the reading,
+        /// applied in memory, and the press asked of the store it leaves, as
+        /// <see cref="IssueRefusal"/> asks it. Where it would, the Store page offers Compact store,
+        /// whose press the same composition and plan decide, `CompactActs.Withheld`.
+        /// </summary>
+        /// <remarks>
+        /// A compaction takes the names out of the summary entry and none of its items, so a store
+        /// full for want of item names is not given room by it, and the answer there is false.
+        /// </remarks>
+        internal static bool CompactionMakesRoom(StoreReading reading)
+        {
+            if (reading == null || reading.State != StoreState.Whole)
+            {
+                return false;
+            }
+
+            string refused;
+            var act = CompactActs.Compact(reading, out refused);
+            if (act == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                using (var compacted = CompactActs.Compacted(reading, act, out refused))
+                {
+                    return compacted != null && IssueRefusal(compacted) == null;
+                }
+            }
+            finally
+            {
+                act.Forget();
+            }
         }
 
         /// <summary>What a command that mints an authority writes, as the log names it: the store where it is started again.</summary>
