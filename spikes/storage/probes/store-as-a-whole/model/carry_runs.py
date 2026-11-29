@@ -523,10 +523,10 @@ def part_hand():
             return ['the copy stays stale (STORE.md 640), as with no compaction: not asked']
         v2 = Xw.fold(Xw.reps[d])
         back = [s[0] for h in v2['heads_live'] for s in h.data.get('wd', ())]
-        stale = [h.id for h in v2['heads'] if h.id in v2['replaced']]
+        left = [h.id for h in v2['heads'] if h.id in v2['replaced']]
         out = ['items in the summary entry in force after the next write: %d; stale summary entries present: %d' % (
-            len(back), len(stale))]
-        if back or stale:
+            len(back), len(left))]
+        if back or left:
             out.append('FAILS: an item carried on or a stale summary entry left')
         return out
     for clear in (False, True):
