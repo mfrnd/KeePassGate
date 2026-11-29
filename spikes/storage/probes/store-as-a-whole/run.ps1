@@ -282,6 +282,7 @@
       product              carry_runs.py product: the product's chain and merge tests with CARRY on, with a
                            ledger carrying each statement an item restated, and with copy 0 compacting
       breaks               carry_runs.py breaks: the model broken a rule at a time
+      clock                carry_runs.py clock: every read of a gate's clock, by the operation it is read in
       search-2, search-3   carry_runs.py search: the design's twelve configurations with the acts of a
                            certificate taken away, Compact store and the clock in the alphabet
       chain-two, chain-three, chain-two-stays
@@ -802,6 +803,7 @@ if ($Carry) {
         'earlier-auto-bridge' = @("$model\auto_runs.py", 'bridge', '2000', '71', '2', '4')
         'hand'             = @("$model\carry_runs.py", 'hand')
         'product'          = @("$model\carry_runs.py", 'product')
+        'clock'            = @("$model\carry_runs.py", 'clock')
         'breaks'           = @("$model\carry_runs.py", 'breaks')
         'big'              = @("$probe\carry.py", 'big', '30000')
         'earlier-ceiling'  = @("$probe\compact.py", 'ceiling')

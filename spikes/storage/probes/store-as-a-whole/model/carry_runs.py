@@ -18,6 +18,8 @@ Parts:
                          product's and beside the same sequence with no compaction
   breaks                 the model broken a rule of the move at a time, in this process only, and the cells of
                          d3s, d3 and D9 that each break makes fail
+  clock                  every read of a gate's clock while histories with compactions and seals are played, by
+                         the operation it is read in, and each history's fold at every position of the clock
   bridge COUNT SEED      random histories of the chain's alphabet, every file written by store.py's Encoder and
                          read by read.py, held to the model's fold, the statements by carrier among it
   search NREP COUNT      the design's twelve configurations over NREP files, COUNT histories each with the
@@ -710,6 +712,56 @@ def part_product():
           ' differing' % (n0, b0, ck2.n, len(ck2.bad)))
 
 
+# ------------------------------------------------------------------ the clock
+def part_clock():
+    """Every read of a gate's clock while D1 and its compactions, D3 and its merges, D10, D13, D14 and D15 are
+    played, counted by the innermost operation it is read in (answer_runs.py's watched clock); then each history's
+    last fold of every copy at every position of the clock."""
+    AR = CR.AR
+    setup()
+    X, Y = 'c0', 'c0.y'
+    d1 = d1_ops()
+    hist = [('D1, compacted twice', d1 + [('compact', 0), ('compact', 0), ('merge', 'kp_sync', 1, 0)], None),
+            ('D3, every merge both ways', DR.d3_histories()[0][2] + [('merge', p, d, s) for p in ('kp_sync', 'kp_other', 'xc')
+                                                                     for d, s in ((0, 1), (1, 0))], None),
+            ('D10', d1 + [('compact', 0), ('del', 0, ('led',), 1), ('reseal', 0)], None),
+            ('D13', [('renewcert', 0, 'c0', X, Y), ('compactsee', 0), ('giveup', 0, X), ('compact', 0)], None),
+            ('D14', [('renewcert', 0, 'c0', X, Y), ('compact+', 0, ('takeaway', 0, X))], None),
+            ('D15, the line at 2', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('padd', 0, 'pg'), ('pair', 0)], 2)]
+    allowed = AR.ALLOWED + ('act:giveup', 'act:pair')
+    print('== every read of a gate\'s clock under CARRY, by the innermost operation it is read in, while these histories'
+          ' are played by World.step alone; a pairing and a renewal issue a certificate whose dates the gate\'s clock'
+          ' gives, a renewal, a give-up and a connection are the gate\'s own check of a certificate\'s dates (CA.md'
+          ' 219), and each reads it; nothing else may. Then each history\'s last fold of every copy, read at every'
+          ' position of the clock')
+    AR.READS.clear()
+    finals = []
+    for name, ops, line_ in hist:
+        M.AUTO = line_ is not None
+        if line_ is not None:
+            M.AUTO_LINE = line_
+        W = M.World(2, HAND_FLAGS)
+        W.maxclients = 6
+        applied = [W.step(op) for op in ops]
+        M.AUTO = False
+        finals.append((name, W, applied))
+    bad = sorted((k, n) for k, n in AR.READS.items() if k not in allowed)
+    print('   the clock read: %s; elsewhere: %s' % (
+        ', '.join('%s %d' % kv for kv in sorted(AR.READS.items()) if kv[0] in allowed) or 'never',
+        ', '.join('%s %d FAILS' % kv for kv in bad) if bad else 'never'))
+    for name, W, applied in finals:
+        same = []
+        for i in range(2):
+            seen = set()
+            for p in range(len(M.CLOCK)):
+                W.clock[i] = p
+                seen.add(M.summary(W.fold(W.reps[i])))
+            same.append(len(seen) == 1)
+        print('   %s: %d steps, %d applying; the fold of copy 0 and of copy 1 the same at every position: %s' % (
+            name, len(applied), sum(applied), ', '.join('yes' if x else 'NO' for x in same)))
+    print('== reads outside the gate\'s own checks: %d' % sum(n for k, n in bad))
+
+
 # ------------------------------------------------------------------ the model broken, a rule at a time
 def broken(name):
     """The model with one rule of the move broken, in this process only, as a scratch copy of its source
@@ -1117,6 +1169,8 @@ def main():
         part_product()
     elif part == 'breaks':
         part_breaks()
+    elif part == 'clock':
+        part_clock()
     elif part == 'bridge':
         part_bridge(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 4)
     elif part == 'search':
