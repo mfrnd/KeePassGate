@@ -2647,6 +2647,27 @@ The families of the writes were printed as the product plays them: the seal's fa
 restates and T13 to T15 of a store started again with the seal's ledger, and the compaction's family
 without the seal's sequences it held; every sequence with no seal in it is the same bytes.
 
+### 4.21 The drop, stopped at D3
+
+`store-as-a-whole`, run with its switch `-Drop`; its record is `recorded-drop\` and its report
+`papers\ground\measured-drop.md`. The compaction's third step drops, at the clock read once at the
+press, the statements and admissions of certificates that have expired, and writes every admission
+whose renewal chain ran through one again as a root. Measured in the model alone; nothing ran on
+files, in a window or on a phone. Every part ran twice with the same outputs.
+
+**The model holds a single certificate taken away as the product does**: `STORE.md` §648 with its
+rules 1 to 5, replayed against the product's `StoreAdmissionChainTests` and
+`StoreAdmissionMergeTests`, agrees in all 706 answers compared, and each rule broken in a scratch
+copy makes it differ. **D3, the attacker's renewal from a dropped certificate, is not refused in
+every cell, so the measurement stopped there.** A copy from before that renewed from the taken
+certificate still holds that certificate's admission in force, and once the only statement about it
+is dropped, a merge with no deletion record never tells that copy the certificate was taken away,
+so the renewal counts there; where the holder also gave the taken certificate up at that copy, its
+own statement is left the only statement about it, and the renewal counts in every merge but Create
+new IDs, Synchronize both ways among them. Both are beyond their own ideal, wider than the store with
+no compaction, and of no accepted class; the amended rule 4 is not involved. The rest of the drop's
+measurement was not run.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

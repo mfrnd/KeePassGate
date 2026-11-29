@@ -67,6 +67,7 @@ evidence to its place here.
 | `ground/measured-started-again.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Starts` | `recorded-starts\` there, with its vectors in `recorded-starts\vectors\` |
 | `ground/measured-seal-restates.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Restates` | `recorded-restates\` there, with its vectors in `recorded-restates\vectors\` |
 | `ground/measured-compaction.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Compaction` | `recorded-compaction\` there, with its vectors in `recorded-compaction\vectors\` |
+| `ground/measured-drop.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Drop` | `recorded-drop\` there |
 
 The two desktop families show windows and the Android records come from an emulator, so neither
 runs again from the branch without those; each `RUN.md` states what did.
