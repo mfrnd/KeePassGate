@@ -2668,6 +2668,27 @@ new IDs, Synchronize both ways among them. Both are beyond their own ideal, wide
 no compaction, and of no accepted class; the amended rule 4 is not involved. The rest of the drop's
 measurement was not run.
 
+### 4.22 The compaction at the plugin's own write
+
+`store-as-a-whole`, run with its switch `-Auto`; its record is `recorded-auto\` and its report
+`papers\ground\measured-auto-compaction.md`. The compaction's fourth step: every write of the
+plugin's own first compacts, in the same write, where the store is whole and its room for the
+summary entry's names is past a line. Measured in the model, over the files the model's writes make,
+and on files made and changed by KeePassLib 2.62 and merged by KeePassLib or `keepassxc-cli`;
+nothing ran in a window or on a phone. Every part ran twice with the same outputs.
+
+**No history of any part is a counterexample**, at lines of 2, 3, 5 and 6 names in the model and 3
+on files: no write that compacted first leaves its store stopped or changes an answer, each reads as
+the compaction and the act written apart, no copy serves while a deletion record of a summary entry
+or a ledger is unanswered, and no cell is beyond its own ideal outside the accepted classes, wider
+than the store with no compaction or served where it stops; no failing history holds a write that
+compacted first. **Safety does not depend on the line; room does**: copies that each write apart up
+to just below the line meet with the merged summary entry naming up to the line once for each copy,
+so at the plugin's ceiling of 7,941 names two copies meet with room only where the line is at most
+3,970 names; at 3,972, the line of half the longest string measured on the `after`, they meet 2
+names over, a frozen store, which serves every read and compacts at the operator's next act at OK.
+Three copies meet frozen at every 50% line, and two at 90%.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
