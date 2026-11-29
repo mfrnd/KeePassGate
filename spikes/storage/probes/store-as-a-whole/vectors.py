@@ -201,7 +201,16 @@ ARGS = sys.argv[1:]
 # with crdt_model.LEDGER and read.LEDGER on while it is made, and the compaction's family without the
 # seal's sequences it printed again under its own names, so that each sequence is in a single family;
 # every other vector is as `--compaction` prints it.
+# ADDED (auto compaction): `--auto` is `--seal-ledger` with the compaction at the plugin's own write added:
+# the sequences of measured-auto-compaction under names that begin with auto and a comma, a family of their
+# own, each made with crdt_model.AUTO on at the line the sequence holds while it is made, and off for
+# everything else, so that every other vector is as `--seal-ledger` prints it.
 SPLIT = None
+AUTOING = '--auto' in ARGS
+if AUTOING:
+    ARGS.remove('--auto')
+    if '--seal-ledger' not in ARGS:
+        ARGS.append('--seal-ledger')
 if '--split' in ARGS:
     at = ARGS.index('--split')
     SPLIT = ARGS[at + 1]
@@ -2567,6 +2576,88 @@ if COMPACTING:
     compaction_vectors()
 
 
+def auto_vectors():
+    """ADDED (auto compaction): the sequences of measured-auto-compaction, each played by the model with the
+    compaction at the plugin's own write on at the line it holds, and read with the ledger on, as
+    compaction_vectors plays C1 to C16."""
+    kinds, form = S.KINDS, M.SEAL_RESTATES
+    S.KINDS = S.KINDS + tuple(k for k in S.STARTED + (S.LEDGER_KIND,) if k not in S.KINDS)
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = True
+    M.SEAL_RESTATES = 'hashes'
+    names = {'compact': 'Compact store', 'reseal': 'Seal again', 'renewcert': 'Renew', 'padd': 'Add name',
+             'prem': 'Remove name', 'pair': 'Pair', 'revoke': 'Revoke', 'recreate': 'Recreate', 'rule': 'Set rows',
+             'renew': 'Refuse renewals', 'del': 'Delete by hand'}
+
+    def command(op):
+        if op[0] == 'merge':
+            return {'kp_sync': 'Synchronize'}[op[1]]
+        if op[0] == 'compact+':
+            return 'Compact store with ' + ', '.join(command(x) for x in op[2:])
+        return names[op[0]]
+    sequences = [
+        ('U1', 'a store reaching the line by writes of the plugin\'s own: the pairing at the line compacts first, '
+               'and the revocation at the line after it', 3,
+         [('padd', 0, 'ph'), ('prem', 0, 'ph'), ('pair', 0), ('padd', 0, 'pi'), ('prem', 0, 'pi'), ('revoke', 0, 'c0')]),
+        ('U2', 'the line at 2, so that every write with something to compact compacts first: a pairing, a renewal, a '
+               'refusal of renewals, a rule', 2,
+         [('pair', 0), ('renewcert', 0, 'c0'), ('renew', 0, 'c1', 'forever'), ('rule', 0, 'N', 'r')]),
+        ('U3', 'two copies each writing apart up to just below the line, then Synchronize: the first write after '
+               'the merge compacts first', 3,
+         [('padd', 0, 'ph'), ('prem', 0, 'ph'), ('padd', 1, 'pi'), ('prem', 1, 'pi'), INTO_0, ('pair', 0)]),
+        ('U4', 'a store that is not whole compacts nothing: a summary entry deleted by hand, Seal again, and the writes '
+               'after it, the second of them past the line', 2,
+         [('padd', 0, 'ph'), ('del', 0, ('head', 'new'), 1), ('pair', 0), ('reseal', 0), ('padd', 0, 'pi'),
+          ('prem', 0, 'pi')]),
+        ('U5', 'Compact store held beside a revocation and Recreate with the store past the line: the press is the '
+               'compaction of that write, and no second compaction is written', 3,
+         [('padd', 0, 'ph'), ('prem', 0, 'ph'), ('compact+', 0, ('revoke', 0, 'c0'), ('recreate', 0))]),
+        ('U6', 'Compact store held beside a name where the write before it compacted already: nothing is left to '
+               'compact, and the name is written', 2,
+         [('padd', 0, 'ph'), ('prem', 0, 'ph'), ('compact+', 0, ('padd', 0, 'pj'))]),
+    ]
+    for label, what, line, ops in sequences:
+        seq = ops + [INTO_0, INTO_1]
+        M.AUTO, M.AUTO_LINE = True, line
+        made_seq = play(2, [(command(op), op) for op in seq])
+        # the same history again, for what each step's write did about the line: the model is deterministic
+        W = M.World(2, B.FLAGS)
+        W.maxclients = 4
+        for x, op in zip(made_seq['steps'], seq):
+            i = op[2] if op[0] == 'merge' else op[1]
+            v = W.fold(W.reps[i])
+            x['namedBefore'] = W.auto_named(W.reps[i], v) if v['status'] == 'ok' else None
+            n = W.stats.get('auto-compacted', 0)
+            W.step(op)
+            x['compactedFirst'] = W.stats.get('auto-compacted', 0) != n
+        M.AUTO = False
+        made_seq['autoLine'] = line
+        made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2', 'c3')}
+        made_seq['clock'] = list(M.CLOCK)
+        out['writes']['sequences']['auto, %s: %s' % (label, what)] = made_seq
+    out['writes']['about'] += (
+        ' The sequences whose names begin with auto and a comma are those of measured-auto-compaction, the '
+        'compaction at the plugin\'s own write: played by the model as the sequences of the compaction are, with '
+        'crdt_model.AUTO on at the line the sequence holds as autoLine, a count of the summary entries the next '
+        'summary entry names in its after, each sequence\'s acts, then a Synchronize of copy 1 into copy 0 and of '
+        'copy 0 into copy 1. Every write of the plugin\'s own first compacts where the store is whole, the summary '
+        'entry a write over it would write names autoLine or more summary entries in its after, and a compaction '
+        'has something to do there: the compaction and the act in a single write with one summary entry, the '
+        'compaction composed first over the reading of the write, as Compact store held before other acts is '
+        'written, and the act over the store it leaves. A write that does not apply compacts nothing, nor does a '
+        'write over a store that is not whole. Compact store held beside acts is the compaction of that write where it has '
+        'something to compact, and is left out, the acts written, where it has nothing. Every step adds namedBefore, '
+        'how many summary entries the summary entry a write over the copy\'s store before the step would write names '
+        'in its after, null where that store is not whole, and compactedFirst, whether the step\'s write compacted '
+        'first.')
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = False
+    M.SEAL_RESTATES = form
+    S.KINDS = kinds
+
+
+if AUTOING:
+    auto_vectors()
+
+
 def product(readings):
     """The file the product keeps: each store's entries and deletion records, and the answer."""
     made = {}
@@ -2599,6 +2690,7 @@ WRITE_FAMILIES = (
     ('Starts', 'starts, ', ' The sequences whose names begin with starts and a comma'),
     ('Restates', 'restates, ', ' The sequences whose names begin with restates and a comma'),
     ('Compaction', 'compaction, ', ' The sequences whose names begin with compaction and a comma'),
+    ('Auto', 'auto, ', ' The sequences whose names begin with auto and a comma'),     # ADDED (auto compaction)
 )
 
 
