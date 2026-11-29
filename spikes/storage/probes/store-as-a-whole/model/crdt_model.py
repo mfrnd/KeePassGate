@@ -507,6 +507,30 @@ COMPACT_COMPOSE = 'write'
 # reading. `seal_ledger` sets both from the environment: SEAL_LEDGER set, LEDGER on and LEDGER_ALPHABET
 # off; unset, nothing changes.
 LEDGER_ALPHABET = True
+# ADDED (drop): a single certificate taken away, STORE.md 648, and the drop of the compaction's third pull
+# request, PLAN 2.3. CHAIN: a renewal's admission names in `frm` the certificate it was renewed from; the
+# element `wd` (kind `withdrawn`) takes the certificate it is about away and holds `ren`, the renewals its
+# writer named, `frm`, the origin it was written with, and `na`, the certificate's notAfter, where an
+# admission of it read; a summary entry restates each by an item of its own, `wd` in its data, as
+# (identifier, certificate, renewed, from, notAfter); rules 1 to 5 of 648 in `fold`; the acts `giveup`
+# (the certificate on the connection given up by its client) and `takeaway` (the operator's single removal
+# on the clients page). Every certificate has a notAfter (World.notafter), set from the clock of the gate
+# that issued it (NOT_AFTER), and a gate refuses a certificate past it at the gate's clock, at a renewal, a
+# give-up and every connection, and nowhere else: the fold reads no clock. DROP: the compaction drops, at
+# the clock of the gate that presses it, every statement in force whose notAfter is before that moment and
+# every admission present whose certificate's is, and roots every admission that counts whose chain
+# reaches a dropped certificate; the ledger names what it drops and the admissions it roots, and a record,
+# an item or a deletion record whose identifier a ledger in force names is out of force. ROOTS: the
+# amended rule 4, where an admission in force of a certificate taken away holds no `from`, the `from` the
+# statements about it hold is not asked; off, the control. The oracle keeps every statement and lets a
+# root replace the admission it was written from (`root`). Every switch off, every output as before.
+CHAIN = False
+DROP = False
+ROOTS = True
+# A certificate issued at clock position 0 ends between positions 1 and 2, one issued later after the last;
+# the first certificate of the start, c0, ends between positions 0 and 1 (FIRST_NOT_AFTER).
+NOT_AFTER = ('2027-03-31T22:00:00Z', '2126-11-22T12:00:00Z', '2126-11-22T12:00:00Z')    # issued at each position
+FIRST_NOT_AFTER = '2026-12-14T23:00:00Z'
 
 
 def seal_ledger():
@@ -687,13 +711,15 @@ def caps_text(c):
 class El:
     # ADDED (store-as-a-whole): `carry`, the store key a retirement carries (change 6)
     # ADDED (lost settled): `lost`, the lost versions at its place a version settles for its object
-    __slots__ = ('id', 'kind', 'obj', 'after', 'data', 'height', 'key', 'carry', 'lost')
+    # ADDED (drop): `frm`, `ren`, `na` and `root` of CHAIN and DROP
+    __slots__ = ('id', 'kind', 'obj', 'after', 'data', 'height', 'key', 'carry', 'lost', 'frm', 'ren', 'na', 'root')
 
     def __init__(self, id, kind, obj, after=(), data=None, height=0, key='K', carry=None, lost=()):
         self.id, self.kind, self.obj = id, kind, obj
         self.after, self.data, self.height, self.key = frozenset(after), data, height, key
         self.carry = carry
         self.lost = frozenset(lost)     # ADDED (lost settled)
+        self.frm, self.ren, self.na, self.root = None, frozenset(), None, None     # ADDED (drop)
 
 
 # ADDED (store-as-a-whole): a client is a key; its certificates are `c0`, `c0.1`, `c0.2`.
@@ -787,7 +813,8 @@ GATE_ACTS = ('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'ado
              'see', 'clock',                     # ADDED (renewal answers): with ANSWERS only
              'sealsee', 'reseal+',               # ADDED (seal again): with SEAL only
              'restart', 'newer',                 # ADDED (started again): with STARTS only
-             'compact', 'compactsee', 'compact+')     # ADDED (compaction): with LEDGER or FENCE only
+             'compact', 'compactsee', 'compact+',     # ADDED (compaction): with LEDGER or FENCE only
+             'giveup', 'takeaway')                    # ADDED (drop): with CHAIN only
 
 
 class World:
@@ -807,6 +834,7 @@ class World:
         self.ncert = 0                  # ADDED (store-as-a-whole): certificates renewed so far
         self.clock = [0] * nrep         # ADDED (renewal answers): each gate's clock, a position of CLOCK
         self.seen = {}                  # ADDED (renewal answers): (gate, client) -> what a dialog showed
+        self.notafter = {'c0': FIRST_NOT_AFTER} if CHAIN else {}     # ADDED (drop): certificate -> notAfter
         base = self.reps[0]
         base.nodes = {'root': ['root', 1], 'N': [None, 1]}
         if PARENT:      # ADDED (owed forms): the group between the root and N
@@ -845,6 +873,7 @@ class World:
         w.loses = getattr(self, 'loses', frozenset())      # ADDED (lost settled)
         w.clock, w.seen = list(self.clock), dict(self.seen)     # ADDED (renewal answers)
         w.sealshown = dict(getattr(self, 'sealshown', {}))     # ADDED (seal again)
+        w.notafter = dict(getattr(self, 'notafter', {}))       # ADDED (drop)
         return w
 
     # ADDED (store-as-a-whole): the file as another program reads it, and what it holds (change 4)
@@ -1016,6 +1045,7 @@ class World:
             if JUDGE is not None or exact:      # ADDED (lost settled)
                 lost.update(self.judge_dels(rep, ents, vers, supers, held, known, rown, exact,
                                             known_keys))     # ADDED (renewal answers): known_keys
+        stm = self.statements(rep, ents, heads, held, replaced, fl) if CHAIN else None     # ADDED (drop)
         store = bool(ents) or any(u[0] in 'HT' for u in rep.dels)
         if STARTS:      # ADDED (started again): with no key found nothing is the store's, STORE.md 632
             store = bool(ents) or any(u[0] == 'H' and u in EL and EL[u].key in held for u in rep.dels)
@@ -1073,6 +1103,10 @@ class World:
                 if STARTS and ((e.kind == 'kept' and e.id not in set(x for h in heads for (x, a) in h.data.get('kept', ())))
                                or (e.kind == 'fmt' and e.data > max([h.data.get('fmt', 0) for h in heads] + [0]))):
                     status = 'incomplete'
+                # ADDED (drop): a record that took a certificate away and no summary entry present restates,
+                # text for text (STORE.md 648, What restates it)
+                if CHAIN and e.kind == 'wd' and e.id in stm['records'] and stm['records'][e.id] not in stm['items']:
+                    status = 'incomplete'
         if STARTS and not fl.idealkeys:     # ADDED (started again): split, then outdated, STORE.md 656
             if len(held) > 1:
                 status = 'split'
@@ -1097,7 +1131,11 @@ class World:
                 if ok:
                     names.add(e.obj)
         valid, adm = {}, {}
-        for e in ents.values():
+        chain = None
+        if CHAIN:       # ADDED (drop): STORE.md 648, rules 3 to 5, and the drop's reading
+            chain = self.chain_of(stm, ents, named, refusals, replaced, served, names, fl)
+            valid, adm = chain['valid'], chain['adm']
+        for e in (ents.values() if not CHAIN else ()):
             if e.kind == 'rec' and e.id not in named:
                 issuer, profs = e.data
                 # ADDED (store-as-a-whole): rtuple
@@ -1238,7 +1276,201 @@ class World:
                                        for u in rep.dels)
                        or any(not ok and EL[eid].kind == 'led' and EL[eid].key in held
                               for u, (eid, mt, ok) in rep.entries.items() if u == eid))
+        if CHAIN:       # ADDED (drop)
+            out.update(chain=chain, stm=stm)
         return out
+
+    # ------------------------------------------------------------ ADDED (drop): STORE.md 648
+    def statements(self, rep, ents, heads, held, replaced, fl):
+        """ADDED (drop): the statements that took certificates away, as StoreInForce.TakeStatements reads
+        them: every record of kind `withdrawn` present, wherever it sits; every item of that kind of every
+        summary entry present; and every deletion record of such a record that no record present and no
+        item answers for, told of where the file knows its certificate, a statement whose content is
+        nowhere, which names no renewal and holds no origin. Under DROP, outside the oracle, a record, an
+        item or a deletion record whose identifier a ledger in force names is none. Each statement is
+        (identifier, certificate, renewed, from, notAfter); `records` maps a record present to its own."""
+        EL = self.EL
+        out_led = DROP and not fl.idealkeys
+        records, items = {}, set()
+        for e in ents.values():
+            if e.kind == 'wd' and not (out_led and e.id in replaced):
+                records[e.id] = (e.id, e.obj, e.ren, e.frm, e.na)
+        for h in heads:
+            for it in h.data.get('wd', ()):
+                if not (out_led and it[0] in replaced):
+                    items.add(it)
+        known = set()
+        for e in ents.values():
+            if e.kind == 'rec':
+                known.add(e.obj)
+                if e.frm:
+                    known.add(e.frm)
+        for s in list(records.values()) + list(items):
+            known.add(s[1])
+            if s[3]:
+                known.add(s[3])
+            known |= s[2]
+        answered = set(records) | set(it[0] for it in items)
+        stmts = set(records.values()) | items
+        deleted = []
+        for u in sorted(rep.dels):
+            e = EL.get(u)
+            if e is None or e.kind != 'wd' or e.key not in held or u in answered:
+                continue
+            if out_led and u in replaced:
+                continue
+            if e.obj in known:
+                s = (u, e.obj, frozenset(), None, None)
+                stmts.add(s)
+                deleted.append(s)
+        of = {}
+        for s in stmts:
+            of.setdefault(s[1], []).append((s[2], s[3]))
+        return dict(records=records, items=frozenset(items), stmts=frozenset(stmts), deleted=tuple(deleted),
+                    of=of, taken=frozenset(of))
+
+    def chain_of(self, stm, ents, named, refusals, replaced, served, names, fl):
+        """ADDED (drop): who the chain of origins lets count, STORE.md 648 rules 3 to 5, as
+        StoreAdmissions.Origins answers it: an admission counts where it is the single admission of its
+        certificate in force that no decision refuses, issued by the authority served, and its chain
+        passes. Under DROP, outside the oracle, an admission a ledger in force names is out of force; in
+        the oracle a root replaces the admission it was written from. Under ROOTS, a certificate taken
+        away an admission in force of which holds no `from` is asked of its admissions alone."""
+        out_led = DROP and not fl.idealkeys
+        rooted = set(e.root for e in ents.values() if e.kind == 'rec' and e.root) if fl.idealkeys else set()
+        taken = stm['taken']
+        inforce = {}
+        for e in ents.values():
+            if e.kind == 'rec' and e.id not in named and not (out_led and e.id in replaced) and e.id not in rooted:
+                inforce.setdefault(e.obj, []).append(e)
+
+        def refused(e):
+            # a record's client key is its certificate's unless `carry` names another (two clients of a
+            # certificate, as a composed store holds them)
+            rev = ('revoked', e.carry) if e.carry and fl.revkey else rtuple(('revoked', e.obj), fl)
+            return rev in refusals or ('retired', e.data[0]) in refusals or e.obj in taken
+
+        def judge(issuer_ok):
+            single = {}
+
+            def one(c):
+                if c not in single:
+                    xs = [e for e in inforce.get(c, ()) if not refused(e)]
+                    single[c] = xs[0] if len(xs) == 1 and issuer_ok(xs[0].data[0]) else None
+                return single[c]
+
+            def renewed_from(c):
+                st = stm['of'].get(c)
+                if st:
+                    adms = [e.frm for e in inforce.get(c, ())]
+                    if DROP and ROOTS and any(f is None for f in adms):
+                        return adms     # the amended rule 4: the compaction's word that the chain passed
+                    return [f for (r, f) in st] + adms
+                s = one(c)
+                return None if s is None else [s.frm]
+
+            def leads(c, o):
+                st = stm['of'].get(o)
+                if st:
+                    return all(c in r for (r, f) in st)
+                return one(o) is not None
+
+            passes, met = {}, set()
+
+            def passes_of(c):
+                if c in passes:
+                    return passes[c]
+                stack = []
+
+                def enter(x):
+                    met.add(x)
+                    o = renewed_from(x)
+                    stack.append([x, list(o) if o is not None else [], 0, o is None])
+                enter(c)
+                while stack:
+                    step = stack[-1]
+                    if step[3] or step[2] >= len(step[1]):
+                        stack.pop()
+                        met.discard(step[0])
+                        passes[step[0]] = not step[3]
+                        if step[3] and stack:
+                            stack[-1][3] = True
+                        continue
+                    o = step[1][step[2]]
+                    step[2] += 1
+                    if o is None:
+                        continue
+                    if o in met or not leads(step[0], o):
+                        step[3] = True
+                        continue
+                    if o in passes:
+                        step[3] = not passes[o]
+                        continue
+                    enter(o)
+                return passes[c]
+
+            got = {}
+            for c in inforce:
+                s = one(c)
+                if s is not None and passes_of(c):
+                    got[c] = s.data[1] & names
+            return got, renewed_from, one
+
+        adm, renewed_from, one = judge(lambda a: a == served)
+        valid, _, _ = judge(lambda a: served is None or a == served)
+        return dict(adm=adm, valid=valid, inforce=inforce, renewed_from=renewed_from, one=one)
+
+    def expired(self, cert, i):
+        """ADDED (drop): whether gate i refuses this certificate on its dates, at the gate's clock."""
+        na = getattr(self, 'notafter', {}).get(cert)
+        return na is not None and na < CLOCK[self.clock[i]]
+
+    def statements_for(self, v, cert):
+        """ADDED (drop): the records that take this certificate away, as AdmissionActs.TakeAway composes
+        them over the reading `v`: one for each origin the admissions in force of it hold, an absent origin
+        among them, each naming in `renewed` every certificate an admission in force names in `from` as
+        renewed from it and every certificate a statement in force took away holding it in `from`, and
+        holding the certificate's notAfter, read off the admission it reads."""
+        recs = v['chain']['inforce'].get(cert, [])
+        ren = set(e.obj for es in v['chain']['inforce'].values() for e in es if e.frm == cert)
+        ren |= set(s[1] for s in v['stm']['stmts'] if s[3] == cert)
+        na = self.notafter.get(cert) if recs else None
+        out = []
+        for frm in sorted(set(e.frm for e in recs), key=lambda x: (x is not None, x or '')):
+            e = self.mk('wd', cert)
+            e.ren, e.frm, e.na = frozenset(ren), frm, na
+            out.append(e)
+        return out
+
+    def drop_plan(self, rep, v, i):
+        """ADDED (drop): what the compaction at gate i drops and roots, at the gate's clock, read once:
+        every statement in force whose notAfter is before the moment; every admission present, in force or
+        not, whose certificate's notAfter is; and every admission that counts whose chain, followed as rule 4
+        follows it, reaches a certificate of either. Answers (statements, admissions, roots)."""
+        m = CLOCK[self.clock[i]]
+        dst = sorted(s for s in v['stm']['stmts'] if s[4] is not None and s[4] < m)
+        dadm = sorted(u for u, e in v['ents'].items()
+                      if e.kind == 'rec' and self.notafter.get(e.obj) is not None and self.notafter[e.obj] < m)
+        gone = set(s[1] for s in dst) | set(v['ents'][u].obj for u in dadm)
+        rf, one = v['chain']['renewed_from'], v['chain']['one']
+        roots = []
+        for c in sorted(v['adm']):
+            e = one(c)
+            if e is None or e.id in dadm or e.frm is None:
+                continue
+            seen, todo, hit = set(), [e.frm], False
+            while todo and not hit:
+                o = todo.pop()
+                if o is None or o in seen:
+                    continue
+                seen.add(o)
+                if o in gone:
+                    hit = True
+                    break
+                todo += [x for x in (rf(o) or ()) if x is not None]
+            if hit:
+                roots.append(e)
+        return dst, dadm, roots
 
     def seal_carried(self, rep, v):
         """ADDED (seal restates): under 'ids' and 'hashes', what a summary entry written over the
@@ -1395,6 +1627,8 @@ class World:
                 dead.add(e.id)
             if e.kind == 'auth' and ('retired', e.obj) in v['refusals']:
                 dead.add(e.id)
+            if CHAIN and e.kind == 'rec' and e.obj in v['stm']['taken']:     # ADDED (drop): 648, beside the statement
+                dead.add(e.id)
         old_heads = [h for h in v['heads']]
         anc = set(u for u in rep.dels if u[0] == 'H')   # every head known to have been deleted here
         if STARTS:      # ADDED (started again): only under the key that stands
@@ -1443,6 +1677,10 @@ class World:
         ack = frozenset(x for o in old_heads for x in o.data.get('ack', ()))
         if ack:
             h.data['ack'] = ack
+        if CHAIN:       # ADDED (drop): every statement restated by an item of its own, none a ledger in force names
+            wd = frozenset(s for s in vi['stm']['stmts'] if not (DROP and s[0] in v.get('replaced', ())))
+            if wd:
+                h.data['wd'] = wd
         refid, refsub = self.seal_carried(rep, vi)     # ADDED (seal restates): no item where there is none; (compaction): vi
         if refid:
             h.data['refid'] = refid
@@ -1592,7 +1830,7 @@ class World:
         self.stats['compact-refused-for-the-store-key'] = self.stats.get('compact-refused-for-the-store-key', 0) + 1
         return False
 
-    def compact_gives(self, rep, v):
+    def compact_gives(self, rep, v, i=None):     # ADDED (drop): i, the gate whose clock the drop reads
         """ADDED (compaction): whether a compaction gives room back: the next write's `after` would name
         more than the summary entries in force, or more than one ledger is present to fold."""
         EL, held = self.EL, v['held']
@@ -1602,6 +1840,8 @@ class World:
             anc |= h.after
         anc -= v['replaced']
         anc -= set(h.id for h in v['heads_live'])
+        if DROP and i is not None and any(self.drop_plan(rep, v, i)):    # ADDED (drop)
+            return True
         return bool(anc) or len([e for e in v['ents'].values() if e.kind == 'led']) > 1
 
     def compact_write(self, i, rep, v):
@@ -1611,18 +1851,33 @@ class World:
         control, a write with nothing new. Refused on a store that is not whole and where nothing is to do."""
         if not (LEDGER or FENCE) or v['status'] != 'ok':
             return False
-        if LEDGER and not self.compact_gives(rep, v):
+        if LEDGER and not self.compact_gives(rep, v, i):     # ADDED (drop): i
             return False
         if self.flags.pending and rep.disk is None:     # written into the open database, kept by the next save
             rep.disk = rep.clone()
             self.Kdisk[i] = set(self.K[i])
         t = self.now()
+        pre = v
         if LEDGER:
             srep, sv = rep, v
             if COMPACT_COMPOSE == 'shown' and i in getattr(self, 'compactshown', {}):
                 srep, sv = self.compactshown[i]      # the control: over what the press showed
-            self.write_ledger(i, rep, self.ledger_names(srep, sv), t)     # ADDED (empty ledger)
-        self.K[i].add(self.write_head(rep, set(), pre=v if LEDGER else None))
+            names = self.ledger_names(srep, sv)
+            if DROP:    # ADDED (drop): the drops and the roots, at the gate's clock read once, named in the ledger
+                dst, dadm, roots = self.drop_plan(rep, v, i)
+                names = set(names) | set(s[0] for s in dst) | set(dadm) | set(e.id for e in roots)
+                for u in [s[0] for s in dst] + list(dadm) + [e.id for e in roots]:
+                    if u in rep.entries and rep.entries[u][0] == u:
+                        del rep.entries[u]
+                    rep.dels[u] = t
+                for e in roots:
+                    r = self.mk('rec', e.obj, data=e.data, key=e.key)
+                    r.root = e.id
+                    rep.entries[r.id] = [r.id, t, True]
+                    self.K[i].add(r.id)
+                pre = self.fold(rep)
+            self.write_ledger(i, rep, frozenset(names), t)     # ADDED (empty ledger)
+        self.K[i].add(self.write_head(rep, set(), pre=pre if LEDGER else None))
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
             self.flush(i)
@@ -1785,6 +2040,22 @@ class World:
                    key=self.wkey if STARTS else 'K')    # ADDED (started again): the key that stands
             self.EL[e.id] = e
             new.append(e)
+            if CHAIN:   # ADDED (drop): the certificate's notAfter, from the issuing gate's clock
+                self.notafter[c] = NOT_AFTER[self.clock[i]]
+        # ADDED (drop): ('giveup', gate, certificate), the certificate on the connection given up by its
+        # client, which the gate admits at its clock; ('takeaway', gate, certificate), the operator's single
+        # removal, which comes to nothing where a statement took the certificate away already or no admission
+        # in force names it under a client that is not revoked
+        elif kind in ('giveup', 'takeaway'):
+            if not CHAIN:
+                return False
+            c = op[2]
+            if kind == 'giveup' and (c not in v['adm'] or self.expired(c, i)):
+                return False
+            recs = v['chain']['inforce'].get(c, [])
+            if c in v['stm']['taken'] or not any(rtuple(('revoked', e.obj), self.flags) not in v['refusals'] for e in recs):
+                return False
+            new += self.statements_for(v, c)
         elif kind == 'revoke':
             # ADDED (store-as-a-whole): the client is a key; every certificate of it admitted here
             # is revoked, which under the design's alphabet is the one certificate `c`
@@ -1813,9 +2084,20 @@ class World:
                 return False
             self.ncert += 1
             c = '%s.%d' % (op[2], self.ncert)
-            profs = [e.data[1] for e in v['ents'].values() if e.kind == 'rec' and e.obj == certs[-1]][0]
+            frm = certs[-1]
+            if CHAIN:   # ADDED (drop): renewed from a certificate the gate admits at its clock, named in `frm`
+                frm = op[3] if len(op) > 3 else max(certs, key=lambda x: (len(x), x))
+                if frm not in certs or self.expired(frm, i):
+                    self.ncert -= 1
+                    return False
+                if len(op) > 4:
+                    c = op[4]
+            profs = [e.data[1] for e in v['ents'].values() if e.kind == 'rec' and e.obj == frm][0]
             e = El('rec:' + c, 'rec', c, data=(v['served'], profs),
                    key=self.wkey if STARTS else 'K')    # ADDED (started again): the key that stands
+            if CHAIN:   # ADDED (drop)
+                e.frm = frm
+                self.notafter[c] = NOT_AFTER[self.clock[i]]
             self.EL[e.id] = e
             new.append(e)
         # ADDED (store-as-a-whole): Delete of the authority with none after it; with change 6 the
@@ -2419,6 +2701,8 @@ class World:
             c = [e for e in present if e.kind == k]
             if k == 'auth' and len(sel) > 1:    # ADDED (started again): an authority by its name
                 c = [e for e in c if e.obj == sel[1]]
+            if k in ('rec', 'wd') and len(sel) > 1:     # ADDED (drop): an admission or a statement by certificate
+                c = [e for e in c if e.obj == sel[1]]
         c.sort(key=lambda e: e.id)
         return c[-1].id if c else None
 
@@ -2725,6 +3009,20 @@ INPUTS = (frozenset(), frozenset('r'), frozenset('w'), ALL)
 
 
 # ------------------------------------------------------------------ properties
+def at_clock(W, v, i):
+    """ADDED (drop): a reading as gate i serves it at its clock: under CHAIN, a certificate past its
+    notAfter is admitted by nobody, whatever the store holds; otherwise the reading itself, and the clock
+    is not read."""
+    if not CHAIN:
+        return v
+    m = CLOCK[W.clock[i]]
+    na = getattr(W, 'notafter', {})
+    out = dict(v)
+    for k in ('adm', 'valid'):
+        out[k] = {c: p for c, p in v[k].items() if not (na.get(c) is not None and na[c] < m)}
+    return out
+
+
 def narrower(A, I, nodes, renewals=True, against='its ideal'):     # ADDED (renewal answers): `renewals`, `against`
     """None when A grants nothing I does not; else what is wider."""
     for c, profs in A['adm'].items():
@@ -2878,6 +3176,9 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                     apart.step(op[2])
                 else:
                     apart = None
+        heads0 = None       # ADDED (drop): the summary entries present before the step, in every copy
+        if DROP:
+            heads0 = [set(u for u, (eid, mt, ok) in r.entries.items() if W.EL[eid].kind == 'head') for r in W.reps]
         if not W.step(op):
             # ADDED (seal again): a seal refused for leaving no entry holding the store key, counted
             if SEAL and W.stats.get('seal-refused-for-the-store-key', 0) != stats0.get('seal-refused-for-the-store-key', 0) \
@@ -2925,9 +3226,21 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
             elif LEDGER and any(h.after for h in A['heads_live']):
                 fails.append(('compact-left-stopped', k, 'file %d: a summary entry in force names %d after the compaction'
                               % (i, max(len(h.after) for h in A['heads_live']))))
-            if summary(A) != summary(compacting) or A['regval'] != compacting['regval'] or A['lost'] != compacting['lost']:
+            # ADDED (drop): read at the gate's clock, so that an expired certificate's own admission is refused
+            # before and after alike
+            Ac, Bc = at_clock(W, A, i), at_clock(W, compacting, i)
+            if summary(Ac) != summary(Bc) or A['regval'] != compacting['regval'] or A['lost'] != compacting['lost']:
                 fails.append(('compact-changed-an-answer', k, 'file %d: %r before, %r after' % (
-                    i, summary(compacting), summary(A))))
+                    i, summary(Bc), summary(Ac))))
+        if heads0 is not None:      # ADDED (drop): no summary entry a step writes restates what a ledger names
+            for i in range(nrep):
+                A = W.fold(W.reps[i])
+                for u, (eid, mt, ok) in W.reps[i].entries.items():
+                    h = W.EL[eid]
+                    if h.kind == 'head' and u not in heads0[i] and u == eid:
+                        back = sorted(s[0] for s in h.data.get('wd', ()) if s[0] in A.get('replaced', ()))
+                        if back:
+                            fails.append(('dropped-came-back', k, 'file %d: %s restates %s' % (i, u, ', '.join(back))))
         if renewal is not None and answer_refuses(renewal[0]['renew'].get(op[2], ASK), renewal[1]):
             fails.append(('safety', k, 'file %d: renewal of %s issued where its ideal is %s' % (
                 op[1], op[2], answer_label(renewal[0]['renew'].get(op[2], ASK)))))
@@ -2944,10 +3257,13 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                 u = unanswered(W, W.reps[i], A)
                 if u:
                     fails.append(('ledger-unanswered-and-served', k, 'file %d: %s' % (i, u)))
-            w = narrower(A, W.ideal(i), W.reps[i].nodes)
+            # ADDED (drop): a certificate past its notAfter refused by the copy and by its ideal alike, at the
+            # copy's clock (at_clock is the copy as it is but under CHAIN)
+            Ac = at_clock(W, A, i)
+            w = narrower(Ac, at_clock(W, W.ideal(i), i), W.reps[i].nodes)
             if w:
                 fails.append(('sealed-after-a-loss' if sealed else 'safety', k, 'file %d: %s' % (i, w)))
-            elif narrower(A, W.ideal(i, True), W.reps[i].nodes):
+            elif narrower(Ac, at_clock(W, W.ideal(i, True), i), W.reps[i].nodes):
                 fails.append(('rollback-by-overwrite', k, 'file %d' % i))
             # ADDED (started again): nothing under a key set aside counts again in a copy the keep record
             # reached: a copy that serves does so under no key its ideal sets aside
@@ -2979,7 +3295,9 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None):
                     fails.append((p, k, 'file %d: %s' % (op[1], w)))
         elif before is not None:
             A = W.fold(W.reps[op[1]])
-            w = narrower(A, before, W.reps[op[1]].nodes, against='the copy before the step')     # ADDED (renewal answers): against
+            # ADDED (drop): at_clock
+            w = narrower(at_clock(W, A, op[1]), at_clock(W, before, op[1]), W.reps[op[1]].nodes,
+                         against='the copy before the step')     # ADDED (renewal answers): against
             if w:
                 # ADDED (store-as-a-whole): KeePass ending before a save is accepted (decision 13)
                 p = 'accepted:unsaved-rule-lost' if op[0] == 'quit' else 'one-loss'
