@@ -1879,7 +1879,8 @@ namespace KeePassGate.Bridge
 
             /// <summary>
             /// True while the store, as this hold read it, serves this target's authority: whole,
-            /// with this authority standing alone, in the very entry and version it was built from.
+            /// frozen or not, with this authority standing alone, in the very entry and version it
+            /// was built from.
             /// </summary>
             /// <remarks>
             /// No document is parsed here, at every connection: a record whose version is another
@@ -1888,7 +1889,7 @@ namespace KeePassGate.Bridge
             /// </remarks>
             private bool Served(StoreReading reading)
             {
-                return reading.State == StoreState.Whole
+                return reading.IsWhole
                        && reading.Answering.Count == 1
                        && string.Equals(reading.Answering[0].Hex, _servedEntry, StringComparison.Ordinal)
                        && reading.Answering[0].Form.Version.Same(_servedVersion);

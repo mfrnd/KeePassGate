@@ -225,18 +225,15 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_with_no_room_for_its_next_write_is_not_served_and_the_log_names_its_room()
+        public void A_store_with_no_room_for_its_next_write_is_served_frozen()
         {
             Add(_group, Authority(One, 'a'));
             Add(_group, HeadNaming(7941));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
-            Assert.That(readings.WordFor(Hex('a')), Is.EqualTo("stopped"));
-            Assert.That(readings.WordFor(Hex('a')), Is.EqualTo("stopped"));
-
-            Assert.That(log.Warnings, Has.Count.EqualTo(1));
-            Assert.That(log.Warnings[0], Does.Contain("stopped").And.Contain("no room").And.Contain("7942"));
+            Assert.That(readings.WordFor(Hex('a')), Is.Null, "a frozen store holds back no connection");
+            Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen));
         }
 
         [Test]

@@ -45,8 +45,9 @@ namespace KeePassGate.Authority
     /// **It writes a ledger of replaced entries**, `STORE.md` §625 and §611: every summary entry
     /// its summary entry would name, the damaged summary entries it deletes among them, every name
     /// of the ledgers in force, every ledger present or damaged, and every deletion record of a
-    /// ledger that nothing answers, so that its summary entry names nothing. So a store stopped for
-    /// want of room in `after` is lifted by the seal, and only a store with no item left is not.
+    /// ledger that nothing answers, so that its summary entry names nothing. So a stopped store
+    /// whose `after` has outgrown its room is lifted by the seal, and only a stopped store with no
+    /// item left is not.
     /// </remarks>
     internal static class SealActs
     {
@@ -70,7 +71,7 @@ namespace KeePassGate.Authority
                 return null;
             }
 
-            if (losses.Stops.Contains(StoreStop.NoRoom) && reading.InForce.Room.ItemsLeft == 0)
+            if (reading.InForce.Room.ItemsLeft == 0)
             {
                 refused = "the store has no room for the seal's write: " + reading.InForce.Room.Reason;
                 return null;
@@ -190,11 +191,10 @@ namespace KeePassGate.Authority
         /// the write leaves the store, `STORE.md` §625.
         /// </summary>
         /// <remarks>
-        /// **Its own write can stop the store again**: a seal whose versions and keep records take
-        /// the last of the items its summary entry has names for fits, and leaves no item for the
-        /// write after it, which stops the store again, `STORE.md` §643; its ledger takes names
-        /// and no item. Asked before the act is held, so that a press refused holds nothing for OK
-        /// to write.
+        /// **A seal that takes the last of the room lifts the stop**: the store it leaves is
+        /// whole and frozen, served for every request but a client's write into it, `STORE.md`
+        /// §643 and §656, and the Store page offers what gives it room. Asked before the act is
+        /// held, so that a press refused holds nothing for OK to write.
         /// </remarks>
         public static string Unsealed(StoreReading reading, StoreAct act)
         {
@@ -223,7 +223,7 @@ namespace KeePassGate.Authority
 
             var applied = write.Applied(reading.Candidates, reading.Deletions);
             var sealedStore = StoreReading.Afresh(applied.Key, applied.Value);
-            if (sealedStore.State == StoreState.Whole)
+            if (sealedStore.IsWhole)
             {
                 return sealedStore;
             }

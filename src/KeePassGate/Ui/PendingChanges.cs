@@ -482,19 +482,21 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Logs a seal held that came to nothing at OK, naming the state the store is in: a store
-        /// that is whole has nothing to seal, and any other is named by its word and why, a store
-        /// with no item left by its room, which no seal lifts, `STORE.md` §643.
+        /// that is whole, frozen or not, has nothing to seal, and any other is named by its word
+        /// and why, a stopped store with no item left by its room, which no seal lifts, `STORE.md`
+        /// §643.
         /// </summary>
         private void CameToNothing(StoreReading live)
         {
-            if (live.State == StoreState.Whole)
+            if (live.IsWhole)
             {
                 _log.Info(SealActs.Name + ": nothing was left to seal at OK, the store being whole");
                 return;
             }
 
-            var losses = StoreLosses.Of(live);
-            var why = losses != null && losses.Stops.Contains(StoreStop.NoRoom) ? live.InForce.Room.Reason : live.Reason;
+            var why = live.State == StoreState.Stopped && live.InForce != null && live.InForce.Room.ItemsLeft == 0
+                ? live.InForce.Room.Reason
+                : live.Reason;
             _log.Warn(SealActs.Name + ": not written at OK, the store being "
                       + (StoreWords.Of(live.State) ?? "without a store key") + (why == null ? string.Empty : ": " + why));
         }

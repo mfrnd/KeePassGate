@@ -3445,14 +3445,16 @@ step, and planned over the seal where the seal is the first act of the write.
 store key found (§632), several store keys (§649), and a plugin that is held back, by a store
 raised above it or by a record of a kind it does not know (§652, §621).
 
-**A store with no room for its next write is answered as a stopped store** (a later decision, §643).
-The gate serves nothing for that database and answers `stopped`. The seal's ledger takes what its
-summary entry would name (§625), so a store with no room in `after` is lifted by the seal, and a
-store with no item left is lifted by nothing but a store started again (§632). It is no condition of
-the list above: such a store can be whole, and what it lacks is room. The reading judges it at every
-hold, after every condition above, so a store that is stopped for another reason as well is named
-for that reason, and the log gives the room as the stop's reason (§643). *Held by* `StoreRoomTests`
-and `StoreInRealDatabaseTests`.
+**A store with no room for its next write is frozen, not stopped** (a later decision, §643, which
+reverses the decision that answered it as a stopped store). It is no condition of the list above:
+such a store is whole, and what it lacks is room. So what is in force is read as for any whole
+store, every read and every change of the operator's own entries is served, and a client's write
+into the store is answered `frozen` (§656). The reading judges the room at every hold, after every
+condition above, so a store that is stopped for another reason as well is stopped, and named for
+that reason; the room is no condition the seal's page lists, and the seal is no press over a frozen
+store. A seal whose own write takes the last of the room leaves the store frozen, which lifts the
+stop. *Held by* `StoreRoomTests` (a store at either ceiling frozen, in force and served, and a store
+stopped as well stopped) and `StoreInRealDatabaseTests`.
 
 **What lifts it** is sealing the store again (§625). No merge lifted a stop in the measured
 cells. A merge with an unedited copy lifted a stop by an edit in no cell past the history limit.
@@ -3558,10 +3560,11 @@ is not offered. The way out there is the command that starts the store again (§
 **What is built.** The seal is an act of the store, `SealActs`, the only act a stopped store takes,
 and only as the first act of its write (`StoreAct.Seals`); it is refused where the store has no
 item left, which the seal does not lift, wherever the plan refuses it, and where its own write would
-leave the store stopped, as versions and keep records taking the last of the items its summary
-entry has names for leave no item for the write after it (§643), its ledger taking names and no
-item: asked of the store as the write would leave it, before the act is written or held, so that a
-press refused holds nothing for OK. **Its versions** are those of the listing above,
+leave the store stopped: asked of the store as the write would leave it, before the act is written
+or held, so that a press refused holds nothing for OK. A seal whose versions and keep records take
+the last of the items its summary entry has names for leaves no item for the write after it, its
+ledger taking names and no item, and the store it leaves is frozen (§643): that seal is taken.
+**Its versions** are those of the listing above,
 each composed by its type's own text, an empty rule for a profile's row, the switch refusing for a
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
@@ -5298,7 +5301,11 @@ otherwise served. The order is the order in which the reading can know each: wit
 key nothing else can be asked, without a single standing key no record counts, a store raised
 above the plugin is not judged whole or stopped by a plugin that does not know its form, and
 which authority is served is asked only of a store that is whole (§614). *Held by*
-`StoreWordsTests`: a store in two of the states answers the earlier word, for each pair.
+`StoreReadingStatesTests.A_store_in_two_states_answers_the_earlier`, a store in two of the
+store's own states read as the earlier, and by
+`StoreRoomTests.A_store_with_no_room_and_any_other_reason_to_stop_is_stopped_for_the_other` and
+`StoreRoomTests.A_frozen_store_that_is_also_stopped_is_stopped`, a store with no room that is
+stopped as well read as stopped.
 
 **Where the words become part of the contract.** In the routing document, in the pull request
 that makes the gate answer them. `API.md` §411 counts a status and its word on the wire as the
@@ -6820,33 +6827,39 @@ that write: a write that fits is written; the same write a character or an item 
 refused and leaves the database as it was; and two stores that each fit, synchronized, are
 judged by what the next write would name (§627).
 
-**A store that has no room for its next write is served nothing for** (a later decision). The
-gate answers every request for that database `stopped` (§656), and serves nothing until the stop
-is lifted. The press that seals a store again lifts it where what is missing is room for the
-names of its summary entry, since the seal's ledger takes them and its summary entry names
-nothing (below, §625), and does not lift it where what is missing is an item, since the seal's
-summary entry needs an item for everything in force as every summary entry does. The command
-that starts the store again works in either case, since what it writes is under a new key and
-names nothing of the earlier store's summary entries (reasoning, §632). Compact store does not
-reach it, being refused on a store that is not whole (below). This was the provisional form while
-S35 stood open, the most restrictive of the answers that item held. The reading judges the room
-at every hold, after every condition of §624, and the log gives it as the stop's reason; the
-refusal of a write that would pass a ceiling comes with the pull request that moves the first
-write onto the store. *Held by* `StoreRoomTests` and `StoreInRealDatabaseTests`.
-**Considered and not taken:** a gate that keeps serving and refuses every further write into
-that store, so that nobody is paired, renewed or revoked there until the store is started
-again; and the same with a part of the room kept for writes that only take access away, so
-that a revocation still fits when a pairing no longer does.
+**A store that has no room for its next write is frozen** (a later decision, which reverses the
+answer below). It is whole (§624), so it is served for every read and every change of the
+operator's own entries, and every request through which a client writes into the store, a
+pairing, a renewal and a certificate given up, is answered `frozen` (§656) until a write of the
+operator's gives it room. What a frozen store serves is exactly what it served at its last write:
+no decision is widened by serving it, and the decisions the operator cannot write yet are written
+in the same sitting as the compaction, since the buffer plans the compaction first and every press
+after it over the store it leaves. **What it costs**: a client whose certificate expires while the
+store is frozen is not renewed until the operator gives the store room, and a client that gives a
+certificate up keeps it admitted until then; both are the operator's to end. **Compact store
+gives a frozen store room** where what it lacks is room for the names of its summary entry, since
+the compaction's ledger takes them and its summary entry names nothing (below); it gives none
+where what is missing is an item, since a compaction keeps every item, and there the command that
+starts the store again is the way back to room, since what it writes is under a new key and names
+nothing of the earlier store's summary entries (reasoning, §632). The reading judges the room at
+every hold, after every condition of §624, so a store that is stopped as well is stopped. *Held
+by* `StoreRoomTests` and `StoreInRealDatabaseTests`.
 
-**That answer is looked at again once a compaction exists** (the same decision). The compaction
-below exists, and the answer stands for this release as it is: a full store is stopped, the
-seal's ledger lifts a store with no room for the names of its summary entry, and a store started
-again is the only way back to room for items. What the gate does with a full store once the press
-can reach it is the next change to this answer. How soon a store gets there
-turns on how often the plugin writes (reasoning): a renewal is two writes where the client
-gives the old certificate up after it (§648), so ten clients that renew every week make 1,040
-writes a year and reach 7,943 in over seven years, and fifty such clients make 5,200 and reach
-it in about a year and a half. A database that busy needs the compaction before then.
+**The answer it reverses**: a store with no room was served nothing for, every request answered
+`stopped`, until the store was started again or, where what was missing was room for names, sealed
+again; the provisional form while S35 stood open, the most restrictive of the answers that item
+held, while nothing else made room. Its cost was that every client lost access for want of
+bookkeeping room until every client paired again. **Considered and not taken, then and now:** a
+gate that keeps serving and refuses every further write into that store, the operator's own
+included, so that nobody is revoked there until the store is started again; and the same with a
+part of the room kept for writes that only take access away, so that a revocation still fits when
+a pairing no longer does.
+
+**How soon a store gets there** turns on how often the plugin writes (reasoning): a renewal is two
+writes where the client gives the old certificate up after it (§648), so ten clients that renew
+every week make 1,040 writes a year and reach 7,943 in over seven years, and fifty such clients
+make 5,200 and reach it in about a year and a half. A database that busy needs the compaction
+before then.
 
 **Compact store, the ledger of replaced entries** (built; as measured in
 `papers/ground/measured-compaction.md` on `spikes/storage-survival`, before anything of it was
@@ -6859,16 +6872,18 @@ everything in force. **What it restates is the store's before the ledger**: comp
 store with its own ledger in it, every summary entry the ledger names would be out of force, and
 a version only such a summary entry restated would be dropped and its deletion record would make
 its object refuse, which the measured search found as a compaction changing an answer. It is
-refused on a store that is not whole, after another act of its write, where its write would leave
-no entry holding the store key, as every write is, and where there is nothing to compact: the
-next summary entry would name no more than the summary entries in force, and at most a single
-ledger is present, as right after a compaction or a seal. A second compaction folds the ledger of
+taken over a whole store, frozen or not, and refused on a store that is not whole, after another
+act of its write, where its write would leave no entry holding the store key, as every write is,
+where the store it leaves would still be full, as a store full for want of an item is, and where
+there is nothing to compact: the next summary entry would name no more than the summary entries in
+force, and at most a single ledger is present, as right after a compaction or a seal. A second
+compaction folds the ledger of
 the first. On the KPG tab it is composed again over the store at OK, so a summary entry that lands
 under the dialog is named by the ledger written there. **Every write after a ledger** names in
 `after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
-names. The seal writes a ledger as well (§625), so a store stopped for want of room in `after` is
-lifted by the seal; a store with no item left is not, until the drop of the certificates that
-expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
+names. The seal writes a ledger as well (§625), so a stopped store whose `after` has outgrown its
+room is lifted by the seal; a stopped store with no item left is not, until the drop of the
+certificates that expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests`
 and `StoreWriteShapeTests`, C1 to C16 of `tests/Shared/StoreWriteCompactionVectors.json`, C9
 and C9b, which start the store again, among the sequences of a store started again, and every
 sequence that holds Seal again printed with the seal's ledger: R1 to R21 and R3s of

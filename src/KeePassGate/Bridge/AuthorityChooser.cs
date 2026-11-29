@@ -523,7 +523,7 @@ namespace KeePassGate.Bridge
                 // Asked only of a store that is whole: several store keys are a store to keep, and
                 // a store that holds the gate back takes no answer, `STORE.md` §614. Decided since
                 // it was noticed is no question either, by the tab or by another save.
-                if (stored == null || stored.State != StoreState.Whole || reading.Presence != AuthorityPresence.Undecided)
+                if (stored == null || !stored.IsWhole || reading.Presence != AuthorityPresence.Undecided)
                 {
                     return null;
                 }

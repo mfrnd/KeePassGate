@@ -36,9 +36,11 @@ namespace KeePassGate.Tests
             var over = Naming(7942);
             Assert.That(over.Room.Named, Is.EqualTo(7942));
             Assert.That(over.Room.HasRoom, Is.False);
-            Assert.That(over.State, Is.EqualTo(StoreState.Stopped), "a store with no room is answered as a stopped store");
+            Assert.That(over.State, Is.EqualTo(StoreState.Frozen), "a store whole but for its room is frozen");
+            Assert.That(over.IsWhole, Is.True, "and whole by every condition of the stop");
             Assert.That(over.Reason, Does.Contain("no room").And.Contain("7942").And.Contain("262144"));
-            Assert.That(StoreWords.Of(over.State), Is.EqualTo("stopped"));
+            Assert.That(StoreWords.Of(over.State), Is.Null, "a frozen store holds back no request but a write into it");
+            Assert.That(StoreWords.Answered(over.State), Is.Null);
         }
 
         [Test]
@@ -53,7 +55,7 @@ namespace KeePassGate.Tests
             var over = Holding(9999);
             Assert.That(over.Room.Items, Is.EqualTo(9999));
             Assert.That(over.Room.HasRoom, Is.False, "no item name is left for a further item");
-            Assert.That(over.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(over.State, Is.EqualTo(StoreState.Frozen));
             Assert.That(over.Reason, Does.Contain("no room").And.Contain("9999"));
         }
 
@@ -82,7 +84,21 @@ namespace KeePassGate.Tests
             var reading = merged.Read();
             Assert.That(reading.Room.Named, Is.EqualTo(8000));
             Assert.That(reading.Room.HasRoom, Is.False);
-            Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(reading.State, Is.EqualTo(StoreState.Frozen));
+        }
+
+        [Test]
+        public void A_frozen_store_is_in_force_and_served_as_a_store_with_room_is()
+        {
+            // `STORE.md` §624 and §643: every condition of the stop holds, so what is in force is
+            // what a store with room would hold, and the authority standing alone is served.
+            var reading = Naming(7942);
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Frozen));
+            Assert.That(reading.InForce, Is.Not.Null);
+            Assert.That(reading.Answering, Has.Count.EqualTo(1));
+            Assert.That(KeePassGate.Authority.StoreAuthorities.Served(reading), Is.Not.Null, "the authority standing alone is served");
+            Assert.That(StoreLosses.Of(reading), Is.Null, "nothing was lost");
         }
 
         [Test]
@@ -335,9 +351,29 @@ namespace KeePassGate.Tests
             seal.Forget();
             lifting.Forget();
 
-            var full = Carrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
-            Assume.That(full.Room.HasRoom, Is.False);
+            var frozen = Carrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
+            Assume.That(frozen.Room.HasRoom, Is.False);
+            Assert.That(frozen.State, Is.EqualTo(StoreState.Frozen));
+            Assert.That(KeePassGate.Authority.SealActs.Seal(frozen, out refused), Is.Null, "a frozen store is not stopped");
+
+            var full = StoppedCarrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
+            Assume.That(full.State, Is.EqualTo(StoreState.Stopped), full.Reason);
+            Assume.That(full.Room.ItemsLeft, Is.EqualTo(0));
             Assert.That(KeePassGate.Authority.SealActs.Seal(full, out refused), Is.Null, "no item left");
+            Assert.That(refused, Does.Contain("no room for the seal's write"));
+        }
+
+        [Test]
+        public void A_frozen_store_that_is_also_stopped_is_stopped()
+        {
+            // `STORE.md` §656: `frozen` is asked only of a store that is otherwise served.
+            var reading = StoppedCarrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
+
+            Assert.That(reading.Room.HasRoom, Is.False);
+            Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
+            Assert.That(reading.IsWhole, Is.False);
+            Assert.That(StoreWords.Of(reading.State), Is.EqualTo("stopped"));
+            Assert.That(StoreLosses.Of(reading).Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }), "the room is no condition of the stop");
         }
 
         /// <summary>
@@ -349,6 +385,18 @@ namespace KeePassGate.Tests
             var store = new ComposedStore(One);
             store.Drop(store.Head);
             store.Add(Head(One, 1, Identifiers(0, named - 2)));
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 2, new string('5', 64)));
+            return store.Read();
+        }
+
+        /// <summary>
+        /// The same store stopped by a summary entry deleted that nothing replaces.
+        /// </summary>
+        private static StoreReading StoppedCarrying(string kind, int count)
+        {
+            var store = new ComposedStore(One);
+            store.Drop(store.Head);
+            store.Add(Head(One, 1, string.Empty, Enumerable.Range(0, count).Select(index => ItemOf(kind, index)).ToArray()));
             store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 2, new string('5', 64)));
             return store.Read();
         }

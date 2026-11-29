@@ -123,7 +123,7 @@ namespace KeePassGate.Bridge
                 return GrantTab.NoAuthorityYet;
             }
 
-            if (reading.State != StoreState.Whole)
+            if (!reading.IsWhole)
             {
                 return GrantTab.StoreUnusable;
             }

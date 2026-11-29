@@ -10,8 +10,8 @@ using NUnit.Framework;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The words the routing document declares for a `503` are the words the code can send, and
-    /// `frozen`, which it declares for a later gate, `STORE.md` §656.
+    /// The words the routing document declares for a `503` are the words the code can send,
+    /// `STORE.md` §656.
     /// </summary>
     /// <remarks>
     /// Read off the description of the `Unavailable` header, which names every word, and off the
@@ -21,9 +21,6 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class UnavailableWordsTests
     {
-        /// <summary>Declared so that a client knows it, and sent by no gate of this version, `STORE.md` §652.</summary>
-        private const string Declared = "frozen";
-
         [Test]
         public void The_document_names_every_word_the_code_sends_and_no_other()
         {
@@ -33,7 +30,7 @@ namespace KeePassGate.Tests
                 .Select(field => (string)field.GetRawConstantValue());
             var sent = new[] { LockedTarget.Error, HeldBackTarget.Undecided, "busy" }.Concat(store);
 
-            Assert.That(HeaderWords(), Is.EquivalentTo(sent.Concat(new[] { Declared })));
+            Assert.That(HeaderWords(), Is.EquivalentTo(sent));
         }
 
         private static string[] HeaderWords()

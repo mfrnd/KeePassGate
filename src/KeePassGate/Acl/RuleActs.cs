@@ -168,7 +168,7 @@ namespace KeePassGate.Acl
             }
 
             var inForce = reading == null ? null : reading.InForce;
-            if (inForce == null || reading.State != StoreState.Whole)
+            if (inForce == null || !reading.IsWhole)
             {
                 left = Every(node, changes, RuleLeftReason.Unread);
                 return null;

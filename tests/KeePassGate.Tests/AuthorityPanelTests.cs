@@ -510,23 +510,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_Delete_that_takes_the_last_of_the_room_leaves_Seal_store_again_offered_as_the_way_out()
+        public void A_Delete_that_takes_the_last_of_the_room_leaves_the_store_frozen_and_offers_no_seal()
         {
             // Room for a single write more: the Delete pressed takes it, and the store as OK would
-            // leave it has no room for its next write, which stops it. The seal's ledger takes what
-            // its summary entry would name, so the seal lifts it, and the page offers it beside a
-            // start, `STORE.md` §625.
+            // leave it has no room for its next write, which freezes it, `STORE.md` §643. A frozen
+            // store is whole, so there is no stop for a seal to lift.
             StoreRecords.NearlyFull(_database.Records, 1);
 
-            using (var panel = new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log))
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 panel.DeleteAuthority();
 
-                Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
-                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.True, "the seal lifts a stop for want of room in after");
-                Assert.That(Button(panel, GateTab.SealButtonName).Enabled, Is.True);
-                Assert.That(Shown(panel, Button(panel, GateTab.StartAgainButtonName)), Is.True);
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.EndWith(AuthorityDescription.SealLine));
+                using (var reading = pending.Store.Read())
+                {
+                    Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                }
+
+                Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.Not.EqualTo(AuthorityDescription.HeldBackHeadline(StoreWords.Stopped)));
+                Assert.That(Shown(panel, Button(panel, GateTab.SealButtonName)), Is.False, "a frozen store is not stopped");
             }
         }
 

@@ -372,7 +372,7 @@ namespace KeePassGate.Authority
         /// entry the next summary entry would name, everything the ledgers in force name and every
         /// ledger present, every summary entry and ledger present deleted with a deletion record,
         /// and a summary entry naming nothing over everything in force, in a single write. Refused
-        /// on a store that is not whole and on a store with nothing to compact.
+        /// on a store that is not whole, frozen or not, and on a store with nothing to compact.
         /// </summary>
         /// <remarks>
         /// **Composed over the store as it stands at the write**, `CompactActs`: on the KPG tab the
@@ -385,7 +385,7 @@ namespace KeePassGate.Authority
             int named;
             using (var reading = _store.Read())
             {
-                if (reading.State != StoreState.Whole)
+                if (!reading.IsWhole)
                 {
                     return HeldBack(reading)
                            ?? AuthorityChange.Refused("The store of this database is not whole, so it is not compacted.");
@@ -803,7 +803,7 @@ namespace KeePassGate.Authority
         /// </remarks>
         internal static bool CompactionMakesRoom(StoreReading reading)
         {
-            if (reading == null || reading.State != StoreState.Whole)
+            if (reading == null || !reading.IsWhole)
             {
                 return false;
             }

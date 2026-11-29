@@ -1097,12 +1097,12 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_seal_whose_store_would_still_be_stopped_is_refused_at_the_press_with_nothing_held()
+        public void A_seal_that_takes_the_last_item_is_held_and_written_at_OK_and_leaves_the_store_frozen()
         {
             // A store a start stopped, whose summary entry holds all but a single item of those it
             // has names for: the seal's keep record takes that item, so its write fits and leaves
-            // no item for the write after it, which stops the store again, `STORE.md` §643. The
-            // seal's ledger takes names and no item, so nothing it writes gives the item back.
+            // no item for the write after it, `STORE.md` §643. The seal's ledger takes names and no
+            // item, so the store it leaves is whole and frozen, which lifts the stop.
             var live = new FakeGateDatabase();
             StoreSeeds.Authority(live.Store);
             using (var reading = live.Store.Read())
@@ -1119,20 +1119,29 @@ namespace KeePassGate.Tests
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
                 Assert.That(reading.InForce.Room.ItemsLeft, Is.EqualTo(1), "an item left for the seal's keep record");
+                Assert.That(SealActs.Unsealable(reading), Is.Null, "the page offers the seal");
             }
 
             var log = new RecordingGateLog();
             var pending = new PendingDatabase(live, log);
             var pressed = new AuthorityService(pending.Store, log).Seal();
 
-            Assert.That(pressed.Succeeded, Is.False);
-            Assert.That(pressed.Message, Does.Contain("the sealed store would still be stopped: the store has no room for its next write: its summary entry would hold " + StoreFormat.MaxItems.ToString(CultureInfo.InvariantCulture) + " items"));
-            Assert.That(Held(pending), Is.Empty, "nothing waits for OK");
-            Assert.That(log.Entries.Select(entry => entry.Message), Has.Some.StartsWith("the store was not sealed again: the sealed store would still be stopped: "));
+            Assert.That(pressed.Succeeded, Is.True, pressed.Message);
+            Assert.That(Held(pending), Is.EqualTo(new[] { SealActs.Name }), "the seal waits for OK");
             using (var reading = live.Store.Read())
             {
-                Assert.That(SealActs.Unsealable(reading), Does.StartWith("the sealed store would still be stopped: "), "the page offers no seal");
+                Assert.That(reading.State, Is.EqualTo(StoreState.Stopped), "nothing reaches the store before OK");
             }
+
+            Assert.That(pending.Apply(), Is.True);
+
+            using (var reading = live.Store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assert.That(reading.InForce.Room.ItemsLeft, Is.EqualTo(0), "the seal's keep record took the last item");
+            }
+
+            Assert.That(pending.Sealed, Is.Not.Null);
         }
 
         [Test]
