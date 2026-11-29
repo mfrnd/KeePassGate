@@ -486,7 +486,9 @@ START_STOPS = True
 #     present, so that the write deletes every summary entry and every ledger present and its own summary
 #     entry names nothing; refused on a store that is not whole and on one where it has nothing to do;
 #   - Seal again writes a ledger too, naming everything its summary entry named until now, the deletion
-#     records of ledgers that nothing answers among it, so that its summary entry's `after` is empty.
+#     records of ledgers that nothing answers among it, so that its summary entry's `after` is empty;
+#   - ADDED (empty ledger): a write whose ledger would name nothing writes no ledger, the seal's and the
+#     compaction's alike, as the product's seal writes none (`write_ledger`).
 # FENCE, the control: the design paper's cut. A deleted summary entry more than 64 heights below the highest
 # summary entry in force is taken for an ancestor, each summary entry's `after` names its 64 nearest
 # ancestors, and `compact` is a write with nothing new. Kept only to replay the measured warning against it.
@@ -1560,6 +1562,16 @@ class World:
                          if u == eid and not ok and EL[eid].kind in ('head', 'led') and EL[eid].key in held)
         return frozenset(names)
 
+    def write_ledger(self, i, rep, names, t):
+        """ADDED (empty ledger): a ledger naming `names` written into copy i at `t`, and none where it would
+        name nothing, as the product's seal writes none (SealActs): a ledger with no strings is damage to
+        read.py, and a write with nothing to name has nothing to take out of force."""
+        if not names:
+            return
+        e = self.mk('led', 'store', after=names)
+        rep.entries[e.id] = [e.id, t, True]
+        self.K[i].add(e.id)
+
     def key_guard(self, i, write):
         """ADDED (compaction): a compaction whose write would leave no entry holding the store key is
         refused, as every write of the product is (StoreWrite.Plan) and as the seal is here: played, and
@@ -1609,9 +1621,7 @@ class World:
             srep, sv = rep, v
             if COMPACT_COMPOSE == 'shown' and i in getattr(self, 'compactshown', {}):
                 srep, sv = self.compactshown[i]      # the control: over what the press showed
-            e = self.mk('led', 'store', after=self.ledger_names(srep, sv))
-            rep.entries[e.id] = [e.id, t, True]
-            self.K[i].add(e.id)
+            self.write_ledger(i, rep, self.ledger_names(srep, sv), t)     # ADDED (empty ledger)
         self.K[i].add(self.write_head(rep, set(), pre=v if LEDGER else None))
         self.Kever[i] |= self.K[i]
         if not self.flags.pending:
@@ -1703,9 +1713,7 @@ class World:
             pre = None
             if LEDGER:      # ADDED (compaction): the seal writes a ledger too, its summary entry naming nothing
                 pre = self.fold(rep)
-                e = self.mk('led', 'store', after=self.ledger_names(rep, pre, seal=True))
-                rep.entries[e.id] = [e.id, t, True]
-                self.K[i].add(e.id)
+                self.write_ledger(i, rep, self.ledger_names(rep, pre, seal=True), t)     # ADDED (empty ledger)
             self.K[i].add(self.write_head(rep, set(), pre=pre))
             self.Kever[i] |= self.K[i]
 

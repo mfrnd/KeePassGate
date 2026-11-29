@@ -2933,6 +2933,7 @@ summary entry names nothing in `after`.
 | `seal-<part>` | every part of `-Seal` under the control | `recorded-seal\` |
 | `starts-cells`, `starts-random`, `starts-dialog`, `starts-model-hand` | T1 to T16 on files and in the model, T13, T14 and T15 holding Seal again; the random histories on files, Seal again among their acts; the seal's dialog over a store a start stopped | `recorded-starts\` |
 | `empty-ledger` | `model\seal_ledger_runs.py empty`: the histories of the bridges of Seal again (`two`, seed 71) and of a store started again (`hand`, seed 72), each through its own bridge, with the files as written and with every ledger that names nothing left out of the file read.py reads | its own record |
+| `shrunk` | `model\seal_ledger_runs.py shrunk`: `del 0 (head new) 0 ; reseal 0` in the configuration of the bridge of Seal again, every write saved at once, each step's file read by read.py beside the model's fold; exits 1 where the two read otherwise | its own record, `shrunk.txt`, not a part of `run.ps1` |
 
 After the parts, `compare_seal_ledger.py against` holds each part to the record it was run for
 before the ledger, line for line with `compare.py`'s masks, and tells apart a line that differs only
@@ -3044,6 +3045,14 @@ Each line added or changed carries "ADDED (seal's ledger)".
   twin of a part ending in `-ids` added only where the table holds no part of its name.
   `compare.py`: `--seal-ledger`.
 
+Added on 2026-11-29, each line carrying "ADDED (empty ledger)":
+
+- `crdt_model.py`: `write_ledger`, which writes no ledger where it would name nothing, called by
+  the seal's write and the compaction's; `probe\compact.py`'s seal of the store with no room
+  writes its ledger through it too.
+- `model\seal_runs.py`: `file_of`, the file a copy's view holds, moved out of `bridge_chunk`
+  unchanged. `model\seal_ledger_runs.py`: the part `shrunk`.
+
 ### Defects and limits of this configuration
 
 Reported, not fixed.
@@ -3058,6 +3067,18 @@ Reported, not fixed.
   would have written the file, and no step differs then. The ledger naming nothing
   is inert in the model: nothing deletes or edits a ledger in these alphabets, and it names nothing
   a write would delete. No vector holds one.
+
+  **Mended on 2026-11-29**: a write whose ledger would name nothing writes no ledger in the model,
+  the seal's and the compaction's alike (`write_ledger`), with `crdt_model.LEDGER` on; with it
+  off every act is as before. `seal_ledger_runs.py shrunk` plays the shortest history and holds
+  read.py to the model at each step: before the mend, step 1 read whole in the model and stopped
+  in read.py, with "entries of the store have no version that passes", and the part exited 1;
+  after it, both read the store whole at step 1 and the part exits 0 (`shrunk.txt`). Run after the
+  mend and held to their records line for line, the same: `seal_runs.py hand` with `SEAL_LEDGER`
+  unset (`recorded-seal\hand.txt`) and set (`seal-hand.txt`), `restates_runs.py hand` unset
+  (`recorded-restates\hand.txt`) and set (`hand.txt`), `compact_runs.py hand` and `warning`
+  (`recorded-compaction\`). The bridges, `empty-ledger`, the searches and the random parts were not
+  run again after the mend; their records here are those of the model before it.
 - **No ledger is deleted, edited or duplicated by hand here**, and nothing compacts: the alphabets
   are those before the ledger, by design; those acts are the compaction's own configuration's.
 - **The names of authorities** in an output move with every element the model makes, the ledger

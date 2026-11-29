@@ -630,6 +630,27 @@ def part_exhaustive(depth, workers):
 
 
 # ------------------------------------------------------------------ the bridge to read.py
+def file_of(rep, enc, nodes):
+    """ADDED (empty ledger): the file a copy's view holds, as read.py reads it, written by the Encoder `enc`:
+    a damaged entry with its check failing, an entry under an identifier the gate never gave it under an
+    identifier of its own (moved here from bridge_chunk unchanged)."""
+    entries = {}
+    for eid in sorted(eid for u, (eid, mt, ok) in rep.entries.items() if u == eid):
+        u, title, s, prot = enc.entry(eid)
+        ok = rep.entries[eid][2]
+        if not ok:      # damage: the check no longer passes
+            s = dict(s)
+            s['KPG.Data'] = s['KPG.Data'] + ' '
+        entries[u] = {'strings': s, 'history': [], 'place': 'S', 'parent': nodes['root'], 'title': title}
+    for u, (eid, mt, ok) in rep.entries.items():
+        if u != eid:    # an entry under an identifier the gate never gave it
+            uu, title, s, prot = enc.entry(eid)
+            entries['ee' + hashlib.sha256(u.encode()).hexdigest()[:30]] = {'strings': s, 'history': [], 'place': 'S',
+                                                                'parent': nodes['root'], 'title': title}
+    return {'root': nodes['root'], 'groups': {nodes['N']: {'parent': nodes['root']}},
+            'dels': {enc.u(x): 0 for x in rep.dels}, 'entries': entries}
+
+
 def bridge_chunk(args):
     config, seed, count, lo, hi = args
     setup()
@@ -651,21 +672,7 @@ def bridge_chunk(args):
                 continue
             compared += 1
             rep = W.view(i)
-            entries = {}
-            for eid in sorted(eid for u, (eid, mt, ok) in rep.entries.items() if u == eid):
-                u, title, s, prot = enc.entry(eid)
-                ok = rep.entries[eid][2]
-                if not ok:      # damage: the check no longer passes
-                    s = dict(s)
-                    s['KPG.Data'] = s['KPG.Data'] + ' '
-                entries[u] = {'strings': s, 'history': [], 'place': 'S', 'parent': nodes['root'], 'title': title}
-            for u, (eid, mt, ok) in rep.entries.items():
-                if u != eid:    # an entry under an identifier the gate never gave it
-                    uu, title, s, prot = enc.entry(eid)
-                    entries['ee' + hashlib.sha256(u.encode()).hexdigest()[:30]] = {'strings': s, 'history': [], 'place': 'S',
-                                                                        'parent': nodes['root'], 'title': title}
-            d = {'root': nodes['root'], 'groups': {nodes['N']: {'parent': nodes['root']}},
-                 'dels': {enc.u(x): 0 for x in rep.dels}, 'entries': entries}
+            d = file_of(rep, enc, nodes)    # ADDED (empty ledger): moved into a function of its own, unchanged
             r = RD.read(d, history=True)
             v = W.fold(rep)
             mine = (v['status'] == 'ok', sorted(enc.obj(o) for o in v['lost']))

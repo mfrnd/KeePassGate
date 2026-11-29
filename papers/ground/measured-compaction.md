@@ -377,7 +377,9 @@ again with every such ledger left out of the file read.py reads, as the product 
 it, differ at no step (`empty-ledger`, 26 readings with a ledger left out). It is inert in the model, since nothing in these alphabets deletes
 or edits a ledger and it names nothing a write would delete; no vector holds one. Reported, not
 fixed: the measured verdicts are the model's, whose store with that ledger reads as the product's
-with none.
+with none. Mended in the model on 2026-11-29: a write whose ledger would name nothing writes no
+ledger, and the two steps read whole in the model and in read.py alike (`seal_ledger_runs.py
+shrunk`, the family's `RUN.md`); the runs of this section predate the mend.
 
 **The vectors as the product plays them.** `vectors.py --seal-ledger` prints every family of the
 writes with the seal writing its ledger. Every sequence with no seal in it is the same bytes as

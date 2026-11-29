@@ -1,0 +1,4 @@
+== del 0 (head new) 0 ; reseal 0, in the configuration of the bridge of Seal again with its ledger, every write saved at once: each step's file read by read.py beside the model's fold
+   step 0, del 0 (head new) 0: applied; ledgers present none; model incomplete; read.py incomplete (no summary entry of the store is in force); alike
+   step 1, reseal 0: applied; ledgers present none; model ok; read.py ok; alike
+   the model and read.py read alike at every step

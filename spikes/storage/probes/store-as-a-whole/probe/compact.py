@@ -412,9 +412,7 @@ def part_ceiling(host, tag):
     before = rep.clone()
     t = W.now()
     v = W.fold(rep)
-    e = W.mk('led', 'store', after=W.ledger_names(rep, v, seal=True))
-    rep.entries[e.id] = [e.id, t, True]
-    W.K[0].add(e.id)
+    W.write_ledger(0, rep, W.ledger_names(rep, v, seal=True), t)     # ADDED (empty ledger)
     W.K[0].add(W.write_head(rep, set()))
     W.Kever[0] |= W.K[0]
     b.readcheck(0, b.gate_write(0, before), 1)
