@@ -1,0 +1,4 @@
+== read.py over a store whose ledger carries 30,000 statements of certificates taken away, composed in the probe and read from a dump (no KeePass), beside the same statements as records each restated by an item of the summary entry: the read, and its time, the median of 21 after a first
+   carried by the ledger: records 6; KPG.W strings 28, 7,139,961 characters; read ok, statements 30,000 (carried 30,000), the model ok, 30,000 statements; room has, items 2; the read 263.2 ms at the median of 21 after a first, 213.0 ms to 358.4 ms
+   records each restated by an item: records 30005; KPG.W strings 0, 0 characters; read incomplete, statements 30,000 (carried 0), the model ok, 30,000 statements; room NONE, items 30,002; the read 1575.3 ms at the median of 21 after a first, 1402.1 ms to 1803.1 ms
+== 47 s

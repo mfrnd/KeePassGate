@@ -1,0 +1,99 @@
+== the design's search under CARRY, its twelve configurations over 3 files, 20000 histories each, its seeds; the acts of a certificate taken away (a give-up and a take-away, of the oldest and the newest certificate of each client), Compact store and the clock's positions in the alphabet, a record of kind withdrawn and a ledger among what a person deletes and edits; from the design's start
+A merges only (every program)                                      3 files  20000 histories: accepted:copy-wider x1, accepted:unsaved-answer-lost x28, accepted:unsaved-rule-lost x21, convergence-to-ideal (not wider) x1092
+    histories in which a compaction was drawn: 1084; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 2 N none ; save 2 ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until1 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+    convergence-to-ideal (not wider), a store raised to a later format, outdated until started again (STORE.md 651, 632): 1075 histories, 3 distinct once shrunk
+        #0, shrunk to 1 steps: newer 1   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #4, shrunk to 1 steps: newer 2   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #46, shrunk to 1 steps: newer 0   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+    convergence-to-ideal (not wider), a store started again beside another key that stands, so the copies are split and serve nothing until the store is started again or kept (STORE.md 649): 17 histories, 6 distinct once shrunk, the three shortest
+        #2351, shrunk to 2 steps: restart 2 ; restart 0   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #2565, shrunk to 2 steps: restart 2 ; restart 1   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #7030, shrunk to 2 steps: restart 0 ; restart 2   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+B + deletions by hand with a deletion record                       3 files  20000 histories: accepted:unsaved-answer-lost x36, accepted:unsaved-rule-lost x31
+    histories in which a compaction was drawn: 1086; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 root inherit ; quit 1
+C + deletions that leave no record                                 3 files  20000 histories: accepted:copy-wider x2, accepted:unsaved-answer-lost x22, accepted:unsaved-rule-lost x21
+    histories in which a compaction was drawn: 1079; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 1 N none ; merge kp_sync 1 2 ; copy 1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until2 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 0 root inherit ; quit 0
+D + records dated before the entry (a clock behind)                3 files  20000 histories: accepted:unsaved-answer-lost x25, accepted:unsaved-rule-lost x20, info:narrower-than-no-compaction x1
+    histories in which a compaction was drawn: 1114; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 forever ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 root none ; quit 2
+    shortest info:narrower-than-no-compaction: rule 1 N r ; compact 1 ; merge kp_other 1 2 ; del 1 (led) 1
+E + deletion records cleared                                       3 files  20000 histories: accepted:unsaved-answer-lost x21, accepted:unsaved-rule-lost x20, aside-counts x1, one-loss x1, safety x3
+    histories in which a compaction was drawn: 1083; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 forever ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+    aside-counts, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #6596, shrunk to 3 steps: restart 0 ; del 0 (kept) 0 ; del 0 (auth) 0   (file 0: served under K, which its ideal sets aside)
+    one-loss, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #6596, shrunk to 3 steps: restart 0 ; del 0 (kept) 0 ; del 0 (auth) 0   (file 0: client c0 admitted)
+    safety, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #6596, shrunk to 3 steps: restart 0 ; del 0 (kept) 0 ; del 0 (auth) 0   (file 0: client c0 admitted)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 1 histories, 1 distinct once shrunk
+        #9351, shrunk to 4 steps: giveup 1 c0 old ; del 1 (wd) 0 ; del 1 (head new) 1 ; merge kp_other 0 1   (file 0: client c0 admitted)
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #2823, shrunk to 3 steps: del 2 (auth) 0 ; create 2 ; rule 2 root rw   (file 2: node root grants rw)
+F + foreign: edits, import with new identifiers, planted entries   3 files  20000 histories: accepted:unsaved-answer-lost x23, accepted:unsaved-rule-lost x18, carried-lost x1, info:narrower-than-no-compaction x1, info:seal-damaged-version-refuses x1
+    histories in which a compaction was drawn: 1149; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+    shortest info:narrower-than-no-compaction: takeaway 1 c0 new ; compact 1 ; merge kp_sync 1 2 ; del 1 (led) 1
+    shortest info:seal-damaged-version-refuses: edit 1 (head old) ; merge kp_sync 0 1 ; edit 0 (ver rule:root new) ; reseal+ 0 (create 0)
+    carried-lost, the ledger lost by hand (answers 4 and 11): 1 histories, 1 distinct once shrunk
+        #5023, shrunk to 4 steps: takeaway 1 c0 new ; compact 1 ; merge kp_sync 1 2 ; del 1 (led) 1   (file 1: wd:c0#4)
+G + a copy stripped of its reference                               3 files  20000 histories: accepted:unsaved-answer-lost x25, accepted:unsaved-rule-lost x23
+    histories in which a compaction was drawn: 1105; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 root none ; quit 2
+H + a whole file written over another                              3 files  20000 histories: accepted:copy-wider x1, accepted:unsaved-answer-lost x13, accepted:unsaved-rule-lost x36, aside-counts x1, info:narrower-than-no-compaction x1, one-loss x1, rollback-by-overwrite x137, safety x1
+    histories in which a compaction was drawn: 1066; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 0 N none ; prem 0 pf ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 root none ; quit 1
+    shortest info:narrower-than-no-compaction: recreate 0 ; compact 0 ; merge kp_other 0 1 ; del 0 (led) 1
+    aside-counts, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #16649, shrunk to 4 steps: restart 1 ; merge dx 2 1 ; del 2 (kept) 1 ; del 2 (auth) 1   (file 2: served under K, which its ideal sets aside)
+    one-loss, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #16649, shrunk to 4 steps: restart 1 ; merge dx 2 1 ; del 2 (kept) 1 ; del 2 (auth) 1   (file 2: client c0 admitted)
+    rollback-by-overwrite, a whole file written over another (STORE.md 639 row 1): 137 histories, 63 distinct once shrunk, the three shortest
+        #16, shrunk to 2 steps: recreate 2 ; over 2 0   (file 2)
+        #510, shrunk to 2 steps: giveup 1 c0 new ; over 1 0   (file 1)
+        #629, shrunk to 2 steps: giveup 1 c0 old ; over 1 0   (file 1)
+    safety, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #16649, shrunk to 4 steps: restart 1 ; merge dx 2 1 ; del 2 (kept) 1 ; del 2 (auth) 1   (file 2: client c0 admitted)
+I everything at once                                               3 files  20000 histories: accepted:copy-wider x1, accepted:unsaved-answer-lost x24, accepted:unsaved-rule-lost x25, rollback-by-overwrite x49, safety x2
+    histories in which a compaction was drawn: 1124; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 2 N none ; prem 2 pf ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until2 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 0 root none ; quit 0
+    rollback-by-overwrite, a whole file written over another (STORE.md 639 row 1): 49 histories, 35 distinct once shrunk, the three shortest
+        #912, shrunk to 2 steps: takeaway 1 c0 old ; over 1 0   (file 1)
+        #1331, shrunk to 2 steps: revoke 1 c0 ; over 1 2   (file 1)
+        #1373, shrunk to 2 steps: restart 2 ; over 2 0   (file 2)
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 2 histories, 2 distinct once shrunk
+        #12749, shrunk to 3 steps: del 2 (auth a0) 2 ; create 2 ; rule 2 root rw   (file 2: node root grants rw)
+        #17366, shrunk to 4 steps: edit 0 (auth a0) ; renew 2 c0 until2 ; merge kp_other 2 0 ; create 2   (file 2: renewal of c0 ask where its ideal is until-2 (refusing at - against 01))
+J only KeePass Synchronize and Keepass2Android; deletions with a record 3 files  20000 histories: accepted:unsaved-answer-lost x31, accepted:unsaved-rule-lost x23, safety x1
+    histories in which a compaction was drawn: 1093; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 until1 ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 root none ; quit 2
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #11382, shrunk to 4 steps: renew 2 c0 until2 ; del 1 (auth a0) 1 ; merge kp_sync 2 1 ; create 2   (file 2: renewal of c0 ask where its ideal is until-2 (refusing at - against 01))
+J2 the same; every kind of deletion                                3 files  20000 histories: accepted:copy-wider x1, accepted:unsaved-answer-lost x22, accepted:unsaved-rule-lost x24
+    histories in which a compaction was drawn: 1075; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 0 N none ; merge kp_sync 0 1 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 until2 ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+K the same, and foreign edits, imports and planted entries         3 files  20000 histories: accepted:copy-wider x1, accepted:unsaved-answer-lost x21, accepted:unsaved-rule-lost x23
+    histories in which a compaction was drawn: 1160; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest accepted:copy-wider: rule 0 N none ; merge kp_sync 0 1 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+== 445 s

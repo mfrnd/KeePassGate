@@ -1,0 +1,1104 @@
+== chain_runs.py product with crdt_model.CARRY on (nothing here compacts)
+## StoreAdmissionChainTests.A_renewal_a_statement_names_is_admitted_and_a_renewal_it_does_not_name_is_not(a record)
+                whole                                                      model ok        product ok
+                named, admitted                                            model True      product True
+                not named, admitted                                        model False     product False
+## StoreAdmissionChainTests.A_renewal_a_statement_names_is_admitted_and_a_renewal_it_does_not_name_is_not(an item)
+                whole                                                      model ok        product ok
+                named, admitted                                            model True      product True
+                not named, admitted                                        model False     product False
+## StoreAdmissionChainTests.A_renewal_onward_from_a_renewal_that_does_not_count_is_not_admitted_also_once_the_certificate_between_was_given_up
+                1 admitted                                                 model False     product False
+                2 admitted                                                 model False     product False
+                2 admitted once 1 given up                                 model False     product False
+## StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(True)
+                every act applies                                          model True      product True
+                newest admitted                                            model True      product True
+                between admitted                                           model False     product False
+                paired admitted                                            model False     product False
+## StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(False)
+                every act applies                                          model True      product True
+                newest admitted                                            model True      product True
+                between admitted                                           model False     product False
+                paired admitted                                            model False     product False
+## StoreAdmissionChainTests.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away: not replayed, the model holds no record that does not read
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_only_a_deletion_record_tells_of_is_not_admitted
+                0 taken away by the deletion record                        model True      product True
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_deletion_record_of_a_record_an_item_restates_changes_nothing
+                1 admitted                                                 model True      product True
+## StoreAdmissionChainTests.An_admission_whose_certificate_of_origin_is_nowhere_is_not_admitted
+                1 admitted, its origin nowhere                             model False     product False
+                1 admitted, its origin admitted                            model True      product True
+## StoreAdmissionChainTests.Statements_of_a_certificate_holding_other_origins_let_a_renewal_count_only_where_each_origin_passes
+                2 admitted, an origin nowhere                              model False     product False
+                2 admitted, each origin admitted                           model True      product True
+## StoreAdmissionChainTests.Where_several_statements_took_a_certificate_away_a_renewal_each_names_counts_and_a_renewal_any_does_not_name_does_not_in_every_order
+                in all 24 orders: whole, 1 admitted, 2 refused             model True      product True
+## StoreAdmissionChainTests.A_certificate_taken_away_while_its_admission_is_in_force_is_asked_of_both_origins
+                asked: 2 admitted                                          model False     product False
+                agreeing: 2 admitted                                       model True      product True
+                deleted: 2 admitted                                        model True      product True
+## StoreAdmissionChainTests.A_chain_that_leads_back_into_itself_admits_nobody
+                admissions: 1 admitted                                     model False     product False
+                admissions: 2 admitted                                     model False     product False
+                through a statement's origin: 2 admitted                   model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_several_admissions_name_and_that_was_not_taken_away_is_not_admitted_in_every_order
+                in all 6 orders: 1 refused                                 model True      product True
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_several_admissions_name_that_was_taken_away_is_answered_by_the_statements
+                before the write: 1 admitted                               model True      product True
+                after it: 1 admitted                                       model True      product True
+## StoreAdmissionChainTests.A_chain_of_admissions_several_times_longer_than_the_ceiling_on_items_is_answered_without_recursion
+                29997 admitted                                             model True      product True
+                its first listed twice: 29997 admitted                     model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_admitted_under_another_authority_is_not_admitted
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_whose_client_was_revoked_is_not_admitted
+                whole                                                      model ok        product ok
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_chain_through_as_many_statements_as_a_summary_entry_holds_is_answered_at_each_step
+                whole                                                      model ok        product ok
+                each statement names the next: 9998 admitted               model True      product True
+                a statement in the middle names none: admitted             model False     product False
+## StoreAdmissionChainTests.A_statement_whose_renewed_is_absent_names_no_renewal
+                whole                                                      model ok        product ok
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(nowhere)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(a loop)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(listed twice)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(further back)
+                2 admitted                                                 model False     product False
+## StoreAdmissionMergeTests.A_renewal_and_the_old_certificate_given_up_in_a_copy_meet_a_copy_from_before
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_renewal_made_meanwhile_in_the_other_copy_and_a_renewal_onward_from_it_are_refused
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_renewal_onward_is_refused_also_once_the_certificate_between_was_given_up_there
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.The_same_certificate_taken_away_in_both_copies_each_having_read_another_renewal_admits_neither
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.The_operator_s_single_removal_in_a_copy_refuses_a_renewal_made_in_the_other
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_renewal_given_up_in_a_copy_after_the_other_took_its_origin_away_refuses_what_was_renewed_onward_from_it
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_certificate_taken_away_after_a_statement_of_the_other_copy_arrived_names_what_that_statement_was_renewed_from_it
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model True      product True
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_statement_written_after_a_merge_about_an_origin_still_admitted_leaves_what_the_other_copy_renewed_refused
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model True      product True
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model True      product True
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model True      product True
+## StoreAdmissionMergeTests.The_operator_s_statement_and_the_holder_s_give_ups_in_the_other_copy_refuse_every_certificate_renewed_from_it
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: onward admitted          model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: onward admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: onward admitted         model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model True      product True
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_record_both_copies_hold_edited_in_a_copy_counts_by_the_version_written_or_stops_the_store_past_the_limit(0, false)
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model True      product True
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model True      product True
+## StoreAdmissionMergeTests.A_record_both_copies_hold_edited_in_a_copy_counts_by_the_version_written_or_stops_the_store_past_the_limit(10, false) (Synchronize and Overwrite if newer: the version written lost both ways)
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy: stopped                  model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy: stopped                 model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: stopped model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: stopped model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model True      product True
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model True      product True
+## StoreAdmissionMergeTests.A_record_both_copies_hold_deleted_for_good_in_a_copy_still_refuses_in_both
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model True      product True
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model True      product True
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_deleted_for_good_is_still_restated_by_its_summary_entry
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_deleted_for_good_with_its_summary_entry_reaches_only_what_Synchronize_carries
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy: stopped                  model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy: stopped                 model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: stopped model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_edited_to_name_another_renewal_counts_by_the_version_written (an edit within the history limit, which the model holds as no edit)
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: renewed admitted         model True      product True
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: renewed admitted        model True      product True
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_edited_past_the_history_limit_admits_nobody
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy: stopped                  model True      product True
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed elsewhere admitted model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy: stopped                 model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: stopped model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: stopped model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model True      product True
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.An_admission_whose_admission_of_origin_was_deleted_by_hand_counts_only_where_its_origin_does
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model True      product True
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model False     product False
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the second copy: paired admitted      model True      product True
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model True      product True
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests.A_revocation_of_the_client_beside_a_certificate_taken_away_refuses_every_certificate_of_it
+                Synchronize, into the first copy: paired admitted          model False     product False
+                Synchronize, into the first copy: renewed admitted         model False     product False
+                Synchronize, into the first copy, after the next write: paired admitted model False     product False
+                Synchronize, into the first copy, after the next write: renewed admitted model False     product False
+                Synchronize, into the second copy: paired admitted         model False     product False
+                Synchronize, into the second copy: renewed admitted        model False     product False
+                Synchronize, into the second copy, after the next write: paired admitted model False     product False
+                Synchronize, into the second copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the first copy, after the next write: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: paired admitted model False     product False
+                Overwrite if newer, Overwrite existing, Keep existing, into the second copy, after the next write: renewed admitted model False     product False
+                Create new IDs, into the first copy: paired admitted       model False     product False
+                Create new IDs, into the first copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy: onward admitted       model False     product False
+                Create new IDs, into the first copy: renewed admitted      model True      product True
+                Create new IDs, into the first copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the first copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the first copy, after the next write: renewed admitted model True      product True
+                Create new IDs, into the second copy: paired admitted      model False     product False
+                Create new IDs, into the second copy: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy: onward admitted      model False     product False
+                Create new IDs, into the second copy: renewed admitted     model False     product False
+                Create new IDs, into the second copy, after the next write: paired admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed elsewhere admitted model False     product False
+                Create new IDs, into the second copy, after the next write: onward admitted model False     product False
+                Create new IDs, into the second copy, after the next write: renewed admitted model False     product False
+## StoreAdmissionMergeTests: the sequences with an edit made within the second the record was written (sameSecond) and with Overwrite existing and Keep existing apart from Overwrite if newer are not replayed: the model holds no time finer than the step and merges the three methods as one
+== answers compared 706; differing 0
+== StoreAdmissionChainTests with every statement an item restates carried by a ledger alone instead
+## StoreAdmissionChainTests.A_renewal_a_statement_names_is_admitted_and_a_renewal_it_does_not_name_is_not(a record)
+                whole                                                      model ok        product ok
+                named, admitted                                            model True      product True
+                not named, admitted                                        model False     product False
+## StoreAdmissionChainTests.A_renewal_a_statement_names_is_admitted_and_a_renewal_it_does_not_name_is_not(an item)
+                whole                                                      model ok        product ok
+                named, admitted                                            model True      product True
+                not named, admitted                                        model False     product False
+## StoreAdmissionChainTests.A_renewal_onward_from_a_renewal_that_does_not_count_is_not_admitted_also_once_the_certificate_between_was_given_up
+                1 admitted                                                 model False     product False
+                2 admitted                                                 model False     product False
+                2 admitted once 1 given up                                 model False     product False
+## StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(True)
+                every act applies                                          model True      product True
+                newest admitted                                            model True      product True
+                between admitted                                           model False     product False
+                paired admitted                                            model False     product False
+## StoreAdmissionChainTests.Certificates_taken_away_in_either_order_leave_the_renewal_after_them_admitted(False)
+                every act applies                                          model True      product True
+                newest admitted                                            model True      product True
+                between admitted                                           model False     product False
+                paired admitted                                            model False     product False
+## StoreAdmissionChainTests.A_renewal_onward_from_a_certificate_whose_record_does_not_read_stays_refused_once_that_certificate_is_taken_away: not replayed, the model holds no record that does not read
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_only_a_deletion_record_tells_of_is_not_admitted
+                0 taken away by the deletion record                        model True      product True
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_deletion_record_of_a_record_an_item_restates_changes_nothing
+                1 admitted                                                 model True      product True
+## StoreAdmissionChainTests.An_admission_whose_certificate_of_origin_is_nowhere_is_not_admitted
+                1 admitted, its origin nowhere                             model False     product False
+                1 admitted, its origin admitted                            model True      product True
+## StoreAdmissionChainTests.Statements_of_a_certificate_holding_other_origins_let_a_renewal_count_only_where_each_origin_passes
+                2 admitted, an origin nowhere                              model False     product False
+                2 admitted, each origin admitted                           model True      product True
+## StoreAdmissionChainTests.Where_several_statements_took_a_certificate_away_a_renewal_each_names_counts_and_a_renewal_any_does_not_name_does_not_in_every_order
+                in all 24 orders: whole, 1 admitted, 2 refused             model True      product True
+## StoreAdmissionChainTests.A_certificate_taken_away_while_its_admission_is_in_force_is_asked_of_both_origins
+                asked: 2 admitted                                          model False     product False
+                agreeing: 2 admitted                                       model True      product True
+                deleted: 2 admitted                                        model True      product True
+## StoreAdmissionChainTests.A_chain_that_leads_back_into_itself_admits_nobody
+                admissions: 1 admitted                                     model False     product False
+                admissions: 2 admitted                                     model False     product False
+                through a statement's origin: 2 admitted                   model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_several_admissions_name_and_that_was_not_taken_away_is_not_admitted_in_every_order
+                in all 6 orders: 1 refused                                 model True      product True
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_several_admissions_name_that_was_taken_away_is_answered_by_the_statements
+                before the write: 1 admitted                               model True      product True
+                after it: 1 admitted                                       model True      product True
+## StoreAdmissionChainTests.A_chain_of_admissions_several_times_longer_than_the_ceiling_on_items_is_answered_without_recursion
+                29997 admitted                                             model True      product True
+                its first listed twice: 29997 admitted                     model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_admitted_under_another_authority_is_not_admitted
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_renewal_from_a_certificate_whose_client_was_revoked_is_not_admitted
+                whole                                                      model ok        product ok
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.A_chain_through_as_many_statements_as_a_summary_entry_holds_is_answered_at_each_step
+                whole                                                      model ok        product ok
+                each statement names the next: 9998 admitted               model True      product True
+                a statement in the middle names none: admitted             model False     product False
+## StoreAdmissionChainTests.A_statement_whose_renewed_is_absent_names_no_renewal
+                whole                                                      model ok        product ok
+                1 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(nowhere)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(a loop)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(listed twice)
+                2 admitted                                                 model False     product False
+## StoreAdmissionChainTests.The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(further back)
+                2 admitted                                                 model False     product False
+== answers compared 48; differing 0
+== StoreAdmissionMergeTests with copy 0 compacting after its acts, before the merge: each answer beside the product's and beside the same sequence with no compaction
+## StoreAdmissionMergeTests.A_renewal_and_the_old_certificate_given_up_in_a_copy_meet_a_copy_from_before, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_renewal_made_meanwhile_in_the_other_copy_and_a_renewal_onward_from_it_are_refused, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_renewal_onward_is_refused_also_once_the_certificate_between_was_given_up_there, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.The_same_certificate_taken_away_in_both_copies_each_having_read_another_renewal_admits_neither, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False no compaction False product False
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.The_operator_s_single_removal_in_a_copy_refuses_a_renewal_made_in_the_other, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_renewal_given_up_in_a_copy_after_the_other_took_its_origin_away_refuses_what_was_renewed_onward_from_it, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False no compaction False product False
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_certificate_taken_away_after_a_statement_of_the_other_copy_arrived_names_what_that_statement_was_renewed_from_it, copy 0 compacting
+   compact 0 does not apply
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: paired admitted       model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_statement_written_after_a_merge_about_an_origin_still_admitted_leaves_what_the_other_copy_renewed_refused, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False no compaction False product False
+   Create new IDs, into the first copy: paired admitted       model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed admitted     model True  no compaction True  product as before
+## StoreAdmissionMergeTests.The_operator_s_statement_and_the_holder_s_give_ups_in_the_other_copy_refuse_every_certificate_renewed_from_it, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: onward admitted          model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: onward admitted         model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: onward admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: onward admitted model False no compaction False product False
+   Create new IDs, into the second copy: onward admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_both_copies_hold_edited_in_a_copy_counts_by_the_version_written_or_stops_the_store_past_the_limit(0, false), copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed admitted     model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_both_copies_hold_edited_in_a_copy_counts_by_the_version_written_or_stops_the_store_past_the_limit(10, false) (Synchronize and Overwrite if newer: the version written lost both ways), copy 0 compacting
+   compact 0 does not apply
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False no compaction False product False
+   Create new IDs, into the second copy: renewed admitted     model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_both_copies_hold_deleted_for_good_in_a_copy_still_refuses_in_both, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed admitted     model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_deleted_for_good_is_still_restated_by_its_summary_entry, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_deleted_for_good_with_its_summary_entry_reaches_only_what_Synchronize_carries, copy 0 compacting
+   compact 0 does not apply
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_edited_to_name_another_renewal_counts_by_the_version_written (an edit within the history limit, which the model holds as no edit), copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model True  no compaction True  product True
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_record_taking_a_certificate_away_edited_past_the_history_limit_admits_nobody, copy 0 compacting
+   compact 0 does not apply
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed elsewhere admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False no compaction False product False
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+   Create new IDs, into the second copy: renewed elsewhere admitted model True  no compaction True  product as before
+## StoreAdmissionMergeTests.An_admission_whose_admission_of_origin_was_deleted_by_hand_counts_only_where_its_origin_does, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model True  no compaction True  product True
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model True  no compaction True  product True
+   Create new IDs, into the second copy: paired admitted      model True  no compaction True  product as before
+## StoreAdmissionMergeTests.A_revocation_of_the_client_beside_a_certificate_taken_away_refuses_every_certificate_of_it, copy 0 compacting
+   compact 0 applies
+   Synchronize, into the first copy: paired admitted          model False no compaction False product False
+   Synchronize, into the first copy: renewed admitted         model False no compaction False product False
+   Synchronize, into the second copy: paired admitted         model False no compaction False product False
+   Synchronize, into the second copy: renewed admitted        model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the first copy: renewed admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: paired admitted model False no compaction False product False
+   Overwrite if newer, Overwrite existing, Keep existing, into the second copy: renewed admitted model False no compaction False product False
+   Create new IDs, into the first copy: renewed admitted      model True  no compaction True  product as before
+== merge answers compared 240; differing from the product 0; unequal to no compaction 0
+== in all: the product's tests as they stand 706 answers, 0 differing; carried by a ledger alone 48, 0 differing

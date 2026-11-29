@@ -1,0 +1,10 @@
+== the model broken a rule at a time, in this process only, as a scratch copy of its source would break it;
+   for each break, the cells of d3s, d3 (with the next write), D9 (the stale summary entry brought back,
+   with the next write) and d6i (a statement an item alone carries at the compaction) that fail a
+   property of crdt_model.run, end unequal to the same cell with no compaction or beyond their own
+   ideal, or hold an item a ledger in force carries
+   as built: {'d3s': 0, 'd3': 0, 'd9': 0, 'd6i': 0}
+   unread (a carried statement left out of the statements the reading takes): {'d3s': 6, 'd3': 40, 'd9': 8, 'd6i': 8}
+   deletion (a deletion record a ledger carries read as a statement naming nothing): {'d3s': 0, 'd3': 40, 'd9': 8, 'd6i': 0}
+   items (an item written for a statement a ledger in force carries): {'d3s': 6, 'd3': 40, 'd9': 8, 'd6i': 8}
+   ledger-items (the compaction's ledger leaving out what only an item of a summary entry or a deletion record carried): {'d3s': 0, 'd3': 0, 'd9': 0, 'd6i': 0}

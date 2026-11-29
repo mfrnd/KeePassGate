@@ -1,0 +1,18 @@
+== C11: stores at the plugin's ceiling of a summary entry's content (StoreFormat.MaxWritten 262144 characters),
+   read, compacted and read again. The model holds no ceiling: read.py's room decides, as the product's
+   does, and C names the reads where the two differ for it.
+## a whole store: 7,939 summary entries deleted with deletion records, the summary entry over them naming 7,940
+   read: ok, served a0, admitted c0, N r; ledgers 0 naming 0, summary entries in force 1, after 7940; the next summary entry would name 7941 in 262,128 characters: room [entries 0, read 0]
+   compacted: applies; read: ok, served a0, admitted c0, N r; ledgers 1 naming 7941, summary entries in force 1, after 0; the next summary entry would name 1 in 108 characters: room [entries 0, read 0]
+   the ledger 77b41044: 1 strings of 262,052 characters, 7,941 names
+   1,000 summary entries more, each deleted with a deletion record, then compacted again: applies; read: ok, served a0, admitted c0, N r; ledgers 1 naming 8944, summary entries in force 1, after 0; the next summary entry would name 1 in 108 characters: room [entries 0, read 0]
+   the ledger 77b41044: 2 strings of 262,118, 33,032 characters, 8,944 names
+   a name and a pairing: apply; read: ok, served a0, admitted c0 c1, N r; ledgers 1 naming 8944, summary entries in force 1, after 2 [entries 0, read 0]
+## a store with no room: 7,940 summary entries deleted with deletion records, the summary entry over them naming 7,941
+   read: incomplete, served -, admitted -, N nothing; ledgers 0 naming 0, summary entries in force 1, after 7941; the next summary entry would name 7942 in 262,161 characters: NO ROOM; stopped because: the room [entries 0, read 1]
+   Compact store: refused, as on every stopped store (C10); the product asks the reading, which stops it
+   Seal again, its ledger written: read: ok, served a0, admitted c0, N r; ledgers 1 naming 7942, summary entries in force 1, after 0; the next summary entry would name 1 in 108 characters: room [entries 0, read 1]
+   the ledger 77b41044: 1 strings of 262,085 characters, 7,942 names
+      C read, step 0, file 0: model ('ok', 'a0', [('c0', ['pf'])], [('N', 'r'), ('root', 'r')], [], ['pf'], ['K'], [], 0, 0); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [], ['pf'], ['K'], [], 0, 0)
+   a summary entry naming more than 7,941 cannot be written: the plugin refuses the write before it
+== 4 s

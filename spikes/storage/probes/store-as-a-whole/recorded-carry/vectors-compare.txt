@@ -1,0 +1,47 @@
+﻿StoreMeaningVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreRecordVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteActsVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteAnswersVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteAutoVectors.json: the same bytes as recorded-auto\vectors but the line ends; not in tests\Shared at b976899a
+StoreWriteCompactionVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteFormVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteLostVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteRestatesVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteRulesVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteSealVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreWriteStartsVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
+StoreCarryVectors.json: added, 3 records, 7 stores, 24 sequences, 3,683,865 bytes
+   records: 3 ledgers, replaced with 1200 statements in 2 KPG.W strings, replaced with 2 statements in 1 KPG.W strings, replaced with 2 statements in 1 KPG.W strings
+   carried: a ledger whose KPG.W string does not read, damage: incomplete, admitted 0, deletion records naming nothing 1
+   carried: a record no item and no ledger restates, stopped: incomplete, admitted 0, deletion records naming nothing 0
+   carried: a statement a ledger alone carries, naming the first of two renewals; its record deleted and named: ok, admitted 1, deletion records naming nothing 0
+   carried: an item of a stale summary entry the ledger names, beside the ledger carrying it: ok, admitted 1, deletion records naming nothing 0
+   carried: the ledger lost with no deletion record, the record's deletion record naming nothing: ok, admitted 0, deletion records naming nothing 1
+   carried: the record and a ledger carrying the same statement: ok, admitted 1, deletion records naming nothing 0
+   carried: two ledgers in force carrying a statement each: ok, admitted 1, deletion records naming nothing 0
+   D10: 14 steps, the last Overwrite if newer: ok, admitted 72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d
+   D11: 14 steps, the last Synchronize: ok, admitted nobody
+   D12: 13 steps, the last Compact store: ok, admitted dff9f1f1e7dc2ad5e783986e7e027c8793ab90614350761d360a34ec684c6188
+   D13: 4 steps, the last Compact store: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D14: 2 steps, the last Compact store with Take away: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D15, the line at 2: 4 steps, the last Pair: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4, ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d
+   D1: 13 steps, the last Synchronize: ok, admitted dff9f1f1e7dc2ad5e783986e7e027c8793ab90614350761d360a34ec684c6188
+   D2: 8 steps, the last Synchronize: ok, admitted f7e9e829624f3722822695ae7d01bca8ed839c9df17646dc5bb2c3f4bcc52637
+   D3: 8 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D3g: 9 steps, the last Synchronize: ok, admitted nobody
+   D3n: 12 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D3ng: 13 steps, the last Synchronize: ok, admitted nobody
+   D3s-1: 6 steps, the last Overwrite if newer: ok, admitted nobody
+   D3s-2: 6 steps, the last Merge by KeePassXC: ok, admitted nobody
+   D3s-3: 6 steps, the last Synchronize: ok, admitted nobody
+   D3s-4: 6 steps, the last Synchronize: ok, admitted nobody
+   D3s-5: 6 steps, the last Merge by KeePassXC: ok, admitted nobody
+   D3s-6: 6 steps, the last Merge by KeePassXC: ok, admitted nobody
+   D3t: 8 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D4: 6 steps, the last Pair: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4, ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d
+   D5: 10 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4, fbfcf1fcde0ab10d374b20604a854a48c68c0dde00adb26427a03a8197fb257b
+   D6: 8 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D8: 8 steps, the last Synchronize: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4
+   D9: 6 steps, the last Pair: ok, admitted 622db31f7816fa4721430e19edd38cd96ebc580535852a08c0bbbcedc0a59ce4, ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d
+   checks failing: 0
+files held today: 12, of them differing from a file as it stands: 0; added: 1

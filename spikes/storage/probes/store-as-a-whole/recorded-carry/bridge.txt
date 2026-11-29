@@ -1,0 +1,3 @@
+== 2000 histories of the chain's alphabet over two copies, 4 to 12 steps, seed 91, under CARRY: after every step that applied, the file the copy it changed holds written by store.py's Encoder (records of kind withdrawn, admissions with from, items of kind withdrawn, a ledger's KPG.W strings), read by read.py and held to the model's fold: the state, the authority served, the clients admitted, the ledgers in force and how many names they hold, and the statements, those the ledgers present carry, the records and the items
+   steps compared 9522; steps that differ 0
+== 3 s

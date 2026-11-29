@@ -1,0 +1,28 @@
+== 200000 histories of the chain's alphabet over 2 copies, 4 to 12 steps, seed 81: 50 acts (a pairing, a renewal, a give-up and a take-away of the oldest and newest certificate of each client, a revocation, Compact store, its press and the compaction beside an act, Seal again and its dialog, the clock), 8 merges (Synchronize, Overwrite if newer, KeePassXC, Create new IDs) and 46 faults (a deletion by hand of each kind with a deletion record or with none, an edit of each kind, every deletion record cleared, a ledger duplicated); an act drawn with 0.45, a merge with 0.3, a fault with 0.25
+   histories: carried-lost x135, info:ledger-lost-sealed x8, info:narrower-than-no-compaction x317, info:served-where-no-compaction-stops x83, one-loss x12, safety x39, sealed-after-a-loss x2, wider-than-no-compaction x2
+    histories in which a compaction was drawn: 103050; with a compaction and every deletion record cleared, played again with no compaction: 0, wider with the ledger than without: 0
+    shortest info:ledger-lost-sealed: edit 0 (head old) ; merge kp_other 1 0 ; reseal 1 ; renewcert 1 c0 ; edit 1 (led) ; reseal 1
+    shortest info:narrower-than-no-compaction: pair 1 ; edit 0 (head new) ; compact+ 1 (renewcert 1 c0) ; merge kp_sync 1 0
+    shortest info:served-where-no-compaction-stops: takeaway 0 c0 new ; compact+ 0 (takeaway 0 c0 new) ; merge kp_other 0 1 ; edit 0 (wd) ; merge xc 1 0
+    carried-lost, the ledger lost by hand (answers 4 and 11): 135 histories, 119 distinct once shrunk, the three shortest
+        #351, shrunk to 4 steps: takeaway 1 c0 new ; compact 1 ; pair 1 ; del 1 (led) 1   (file 1: wd:c0#4)
+        #4323, shrunk to 4 steps: giveup 1 c0 new ; compact+ 1 (giveup 1 c0 old) ; import 1 0 ; del 1 (led) 1   (file 1: wd:c0#4)
+        #4687, shrunk to 4 steps: giveup 0 c0 old ; compact 0 ; pair 0 ; edit 0 (led)   (file 0: wd:c0#4)
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 12 histories, 12 distinct once shrunk, the three shortest
+        #614, shrunk to 4 steps: revoke 0 c0 ; del 0 (ref revoked) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #15198, shrunk to 4 steps: takeaway 0 c0 new ; del 0 (wd) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #29407, shrunk to 4 steps: giveup 1 c0 new ; merge kp_other 0 1 ; del 0 (head new) 0 ; del 0 (wd) 0   (file 0: client c0 admitted)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 38 histories, 37 distinct once shrunk, the three shortest
+        #614, shrunk to 4 steps: revoke 0 c0 ; del 0 (ref revoked) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #2944, shrunk to 4 steps: giveup 1 c0 old ; del 1 (wd) 1 ; del 1 (head old) 0 ; merge xc 0 1   (file 0: client c0 admitted)
+        #10584, shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_other 0 1   (file 0: client c0 admitted)
+    safety, the ledger lost by hand, the statements it alone carried with it (answer 11): 1 histories, 1 distinct once shrunk
+        #14497, shrunk to 6 steps: giveup 0 c0 new ; compact+ 0 (takeaway 0 c0 new) ; import 0 1 ; merge xc 0 1 ; del 0 (led) 0 ; merge kp_other 1 0   (file 1: client c0 admitted)
+    sealed-after-a-loss, Seal again after a loss in both carriers with no deletion record (STORE.md 639 row 5): 2 histories, 2 distinct once shrunk
+        #5348, shrunk to 5 steps: takeaway 1 c0 new ; merge xc 0 1 ; del 0 (wd) 0 ; edit 0 (head new) ; reseal 0   (file 0: client c0 admitted)
+        #42216, shrunk to 5 steps: takeaway 1 c0 new ; edit 1 (head new) ; del 1 (wd) 0 ; merge kp_other 0 1 ; reseal 0   (file 0: client c0 admitted)
+    wider-than-no-compaction, the ledger lost by hand and sealed over, failing the same with the record staying: the store it stops refuses an act the store with no compaction writes (answer 4): 1 histories, 1 distinct once shrunk
+        #89438, shrunk to 6 steps: renewcert 0 c0 ; compact+ 0 (renewcert 0 c0) ; merge kp_sync 0 1 ; edit 0 (led) ; takeaway 0 c0 old ; reseal 0   (file 0: client c0 admitted)
+    wider-than-no-compaction, the ledger lost by hand, the statements it alone carried with it (answer 11): 1 histories, 1 distinct once shrunk
+        #14497, shrunk to 6 steps: giveup 0 c0 new ; compact+ 0 (takeaway 0 c0 new) ; import 0 1 ; merge xc 0 1 ; del 0 (led) 0 ; merge kp_other 1 0   (file 1: client c0 admitted)
+== 392 s

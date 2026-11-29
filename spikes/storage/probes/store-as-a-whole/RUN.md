@@ -3385,3 +3385,162 @@ Reported, not fixed.
 - The drop and the versions' lists; the items' measure of the line; three copies on files beyond the
   merge; a merge other than Synchronize at the ceilings; the page and the line's text in a window;
   the slow key derivation; the product.
+
+## The statements carried in the ledger
+
+Added on 2026-11-29 for `papers\ground\measured-carry.md`. The compaction's third step as redesigned
+(`drop-plan\PLAN-DROP.md` of the compaction's work, with the maintainer's answers 10 to 13): nothing
+is dropped; at every compaction and every seal's ledger, every statement of a certificate taken away
+in force moves into the ledger, which carries it member for member in strings `KPG.W.nnnn`, and the
+record of kind `withdrawn` is deleted with a deletion record and named in the ledger (answer 11).
+`run.ps1 -Carry` runs it; its record is `recorded-carry\`, with the family file of vectors it adds
+in `recorded-carry\vectors\`.
+
+### What it runs
+
+`run.ps1 -Carry` runs `d3s` and then `d3` first and alone, and stops where either exits with a
+failure; then every other part, each into `out\carry\<part>.txt`, held to `recorded-carry\` by
+`compare.py --carry`; after them `compare_carry.py earlier` holds each part named `earlier-` to the
+record of the configuration it belongs to, in `earlier.txt`, `compare_carry.py print` writes the
+files `vectors.py --carry` prints into `out\carry\vectors\`, with `vectors-print.txt`, and
+`compare_carry.py vectors` holds each file held today to the branch's records and to the product's
+`tests\Shared` at `b976899a` and checks the family file, in `vectors-compare.txt`.
+
+| Part | What it is |
+| --- | --- |
+| `d3s` | `model\carry_runs.py d3s`: the six cells of `recorded-drop\d3-shrunk.txt`, replayed step by step, each copy beside the same history with no compaction, held by `crdt_model.run` |
+| `d3` | `model\carry_runs.py d3`: D3, D3t, D3g, D3n and D3ng as `drop_runs.py` has them, every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs, each merged copy held to its own ideal, every decision, both copies just before and the same cell with no compaction, then a pairing |
+| `hand` | `model\carry_runs.py hand`: D1 to D15 of the plan's 5.2, the same cells, and what each names checked; D10 and D11 with the record moving and with it staying, sealed and not |
+| `product` | `model\carry_runs.py product`: `chain_runs.py product` with CARRY on; `StoreAdmissionChainTests` with each statement an item restates carried by a ledger alone; `StoreAdmissionMergeTests` with copy 0 compacting before the merge, each answer beside the product's and beside the same sequence with no compaction |
+| `breaks` | `model\carry_runs.py breaks`: the model broken a rule of the move at a time, in the process alone, and the cells of `d3s`, `d3`, D9 and of a statement an item alone carries that each break makes fail |
+| `clock` | `model\carry_runs.py clock`: every read of a gate's clock while histories with compactions, seals and the compaction at the plugin's own write are played, by the operation it is read in; each history's fold at every position of the clock |
+| `search-2`, `search-3` | `model\carry_runs.py search`: the design's twelve configurations over two and three files, 20,000 histories each with the design's seeds, a give-up and a take-away of the oldest and newest certificate of each client in the alphabet beside Compact store and the clock, a record of kind withdrawn among what a person deletes |
+| `chain-two`, `chain-three` | `model\carry_runs.py chain`: the chain's alphabet (pair, renew, give up, take away, revoke, Compact store, its press and beside an act, Seal again and its dialog, the clock, a deletion by hand of each kind with and without a deletion record, an edit of each kind, every deletion record cleared, a ledger duplicated, four merges), 200,000 histories over two copies of 4 to 12 steps and 100,000 over three |
+| `chain-two-stays` | the same 200,000 histories with the record staying where it is, the control (the plan's question 2) |
+| `exhaustive-chain`, `exhaustive-carried` | `model\carry_runs.py exhaustive 4`: every sequence of 4 steps of an alphabet of 34 (renewals, give-ups, certificates taken away by the operator, Compact store, hand deletions of a record of kind withdrawn, of a ledger and of an admission, of the newest summary entry, every deletion record cleared, four merges) from a seeded chain of four certificates, and from the same with copy 0 compacted |
+| `bridge` | `model\carry_runs.py bridge 2000 91`: the Encoder's files of 2,000 histories of the chain's alphabet read by read.py and held to the model's fold, the statements by carrier among it |
+| `cells` | `probe\carry.py cells`: D3s, D3, D3g, D3ng, D1, D2, D4, D5, D9, D10 and D11 on two real databases, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, each cell beside the same cell with no compaction played on files as well, then a pairing |
+| `growth` | `probe\carry.py growth 10000 500`: ten clients each renewing and giving the certificate before up, in turn, a compaction every 500 writes |
+| `big` | `probe\carry.py big 30000`: read.py over a ledger carrying 30,000 statements, beside the same statements as records each restated by an item |
+| `earlier-<part>` | parts of earlier configurations run again with the carry's switches off: `crdt_model.py full`; `compact_runs.py` `warning`, `hand`, `bridge 2000 71` and `compact` two, three and long; `compact.py cells` and `ceiling`; `chain_runs.py product`, `drop_runs.py d3` and `drop_shrink.py`; `auto_runs.py hand 3`, `merge` and `bridge 2000 71 2`; `auto.py cells 3`; `store_runs.py scenarios` and `section6`; `answer_runs.py hand`; `seal_runs.py hand` and `bridge two 2000 71`; `restart_runs.py hand` and `bridge hand 2000 72`; `restates_runs.py hand` |
+
+**The store.** The configuration of the ledger (`compact_runs.py`: a store started again, the
+standing answers to a renewal, Seal again, the ledger, what a summary entry restates in the form
+`hashes`), with `crdt_model.CHAIN` and `CARRY` on, `DROP` off and `CARRY_RECORD` `moves` but where a
+part names the control; on files `bridge.carry()` with the databases under `work\ca-*`.
+
+**What a history is held to.** `crdt_model.run`, every copy at its own clock, with, under CARRY,
+`carried-item-written`, a summary entry a step writes that restates a statement a ledger in force
+carries; `carried-lost`, a statement a ledger the copy received carried that is no statement there;
+and every copy after every step beside the same history with every compaction left out, played
+alongside (`plain_step`): `wider-than-no-compaction` where the copy grants more,
+`info:served-where-no-compaction-stops` where the other copy is stopped and this copy is within its
+own ideal, `info:narrower-than-no-compaction` where it differs otherwise. In that history a press
+held beside acts that is not written writes its acts nowhere, and a compaction written at OK leaves
+the copy waiting for a save there as well, as it waits beside the compaction.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Carry -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --carry
+```
+
+A run of every part empties `out\carry\` and the databases `work\ca-*`; the parts named `earlier-`
+on files empty their own, as they always have. Each part whose command line in `run.ps1` ends in
+`'4'` draws on four processes of its own. Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-chain`, `exhaustive-carried` | 1,434, 1,228 | 1,760, 1,489 |
+| `earlier-design-full` | 1,033 | 1,028 |
+| `growth` | 752 | 727 |
+| `search-2`, `search-3` | 421, 446 | 331, 426 |
+| `earlier-cells`, `earlier-auto-cells-3` | 371, 366 | 423, 418 |
+| `chain-two`, `chain-two-stays`, `chain-three` | 396, 366, 276 | 321, 361, 266 |
+| `cells` | 161 | 140 |
+| `earlier-compact-two`, `-three`, `-long` | 141, 100, 105 | 140, 100, 106 |
+| `big` | 50 | 50 |
+| every other part | 5 to 10 | 5 to 21 |
+
+Run 1's times of the parts run again are those of their last run.
+
+**How the runs were made.** Run 1 was `run.ps1 -Carry -Parallel 4` with every part. Two defects of
+the run's own showed in it and were mended before anything was recorded: the part `hand` stopped at
+D9, whose check named its list of stale summary entries as the function that tells a copy that stays
+stale; and a failing history with the ledger lost by hand was classed by the hand fault alone, where
+the class that matters is whether the same history fails with the record staying, and an exhaustive
+history from the compacted start was classed from a fresh start rather than its own. The parts whose
+output those touch, `hand`, `chain-two`, `chain-two-stays`, `chain-three`, `search-2`, `search-3`,
+`exhaustive-chain` and `exhaustive-carried`, were run again with `-Parts`, and the two exhaustive
+parts once more after the second mend; every other part of run 1 prints the same with either. Those
+outputs, but the empty `.err` files and `times.txt`, are `recorded-carry\`, with the added file of
+vectors, `StoreCarryVectors.json`, in `recorded-carry\vectors\`. Run 2 was the same command with
+every part, after the mends.
+
+**Compared.** Every output of run 2 is the same as `recorded-carry\` line for line, with the masks
+of "Running it": 45 files, `earlier.txt` and the two listings of the vectors among them; and the
+family file of vectors is the same bytes but the line ends.
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `d3s`: cells; failing | 6; 0 | the same | yes |
+| `d3`: cells; beyond their own ideal, unequal to no compaction or failing a property | 40; 0 | the same | yes |
+| `product`: answers as they stand, carried by a ledger alone, with copy 0 compacting; differing | 706, 48, 240; 0 | the same | yes |
+| `hand`: D1 to D9 cells equal to no compaction; D10 and D11 with the record moving, wider and beyond the own ideal of 8 cells each | 72 of 72; 2 of 8 in each of the four | the same | yes |
+| `breaks`: cells failing as built, and under each break | 0; 62, 48, 62, 0 | the same | yes |
+| `clock`: reads outside the gate's own checks | 0 | the same | yes |
+| `chain-two`, `chain-three`, `chain-two-stays`: wider than no compaction; of answer 11's class | 2, 0, 1; 1, 0, 0 | the same | yes |
+| `exhaustive-chain`, `exhaustive-carried`: histories; wider than no compaction, each of answer 11's class | 1,336,336 each; 14 and 10 | the same | yes |
+| `search-2`, `search-3`: wider than no compaction | 0 | the same | yes |
+| `bridge`: steps compared; differing | 9,522; 0 | the same | yes |
+| `cells`: cells; beyond the own ideal, all D10 and D11; C | 234; 14; 0 | the same | yes |
+| `growth`: after 10,000 writes, the ledger's statements and strings; the summary entry's items | 4,997 in 5 strings; 1 | the same | yes |
+| `big`: 30,000 statements carried, read whole; as records with items, stopped for room | yes; yes | the same | yes |
+| `earlier`: the parts of earlier configurations, the same as their records | 24 of 24 | the same | yes |
+| vectors: files held today the same bytes; added | 12 of 12; `StoreCarryVectors.json`, 24 sequences | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (carry)".
+
+- `crdt_model.py`: `CARRY`, `CARRY_RECORD`; `statements` reading what every ledger present carries,
+  with `carried` and `carried_inforce`; the stop counting a record a ledger carries as restated;
+  `write_head` writing no item a ledger in force carries; `ledger_names` naming the records,
+  `carried_of`, `write_ledger` carrying statements, `compact_gives`; the compaction and the seal
+  carrying; a give-up, a take-away and a renewal by the oldest or newest certificate of a client; in
+  `run`, the store with no compaction beside every history (`plain_ops`, `plain_step`,
+  `wider_copy`, `plain_summary`, `carry_check`); the alphabets' acts and a record of kind withdrawn
+  among what a person deletes.
+- `probe\store.py`: the kind `withdrawn`, an admission's `from`, the item, the ledger's `KPG.W`
+  strings (`statement_fields`, `statement_members`, `carried_strings`). `probe\read.py`: `CHAIN`,
+  `ledger_carried`, `chain_of`, the statements and the rules, the stop, the room. `probe\bridge.py`:
+  `carry()`, the check over `KPG.W` strings, the statements in `readcheck`.
+- `model\carry_runs.py`, `probe\carry.py`, `compare_carry.py`: new.
+- `vectors.py`: `--carry`, `--carried`, `carry_vectors` and `chainRead`.
+- `run.ps1`: `-Carry`, with `d3s` and `d3` run first and alone. `compare.py`: `--carry`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The model holds no ceiling**: D12 is measured as items counted, and on files by `big`'s composed
+  dump rather than a store frozen by writes.
+- **A press held beside acts that has nothing to compact writes nothing in the model** with the
+  compaction at the plugin's own write off, where the product writes the acts; the store with no
+  compaction is held to the same.
+- **A hand fault picks its entry by description** (the newest summary entry, the ledger), so in the
+  two plays of a history it can land on different entries; the differences it makes are counted as
+  narrower or as served where the store with no compaction stops, and none is wider.
+- **The model merges Overwrite if newer, Overwrite existing and Keep existing as a single method**;
+  on files each ran apart.
+
+### Not run in this configuration
+
+- The product; the page, the dialog and the press in a window; three copies on files; a phone; the
+  cost of a hold beside the ledger in C#.
