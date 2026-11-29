@@ -373,7 +373,9 @@ namespace KeePassGate.Host.Tests.Live
         {
             var root = Root() + Path.DirectorySeparatorChar;
 
-            foreach (var process in Process.GetProcessesByName("KeePass"))
+            // Under the launcher's name as well, which is the process of a KeePass formatting as
+            // another culture, `ThrowawayKeePass.FormatAs`.
+            foreach (var process in Process.GetProcessesByName("KeePass").Concat(Process.GetProcessesByName(ThrowawayKeePass.LauncherName)))
             {
                 using (process)
                 {

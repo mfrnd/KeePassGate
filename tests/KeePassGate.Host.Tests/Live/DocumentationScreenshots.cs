@@ -158,6 +158,11 @@ namespace KeePassGate.Host.Tests.Live
 
             _session = LiveSession.Begin();
 
+            // In the formats of English (United States), whatever the account formats in: the
+            // documentation is read in English, and a count of thousands written with a period
+            // reads there as a decimal. Only for this KeePass's process, `ThrowawayKeePass.FormatAs`.
+            _session.KeePass.FormatAs("en-US");
+
             // The plugin's window shows the port twice, in the address and in its box, and every
             // example in the documentation uses this one. A session given another because this one
             // was taken would publish that instead, and the run would still end green.

@@ -37,7 +37,8 @@ namespace KeePassGate.Host.Tests.Live
     /// `CommonApplicationData`. Not `%TEMP%`, which carries the account name: the pictures the
     /// documentation is built from show the open database's path, so where the session lives is
     /// what makes them publishable. The account's regional format and time zone are no setting of
-    /// KeePass's, and reach what it shows whatever the copy holds.
+    /// KeePass's, and reach what it shows whatever the copy holds, unless <see cref="FormatAs"/>
+    /// names the formats of another culture for this KeePass's own process.
     /// </remarks>
     internal sealed class ThrowawayKeePass : IDisposable
     {
@@ -186,6 +187,129 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
+        /// What the program that starts KeePass in the formats of another culture is called, and
+        /// so the name of its process.
+        /// </summary>
+        internal const string LauncherName = "KeePass.Formats";
+
+        /// <summary>
+        /// The culture this KeePass formats numbers and dates in, or null for the account's own.
+        /// </summary>
+        public string Formats { get; private set; }
+
+        /// <summary>
+        /// From the next start on, runs this KeePass with the formats of <paramref name="culture"/>
+        /// rather than the account's, in its own process and nowhere else.
+        /// </summary>
+        /// <remarks>
+        /// For the pictures, which the documentation reads in English: an account formatting in
+        /// German shows a count of thousands with a period, which an English reader takes for a
+        /// decimal point. **No setting of the system or the account is changed for it.** KeePass is
+        /// started by a launcher beside it, which makes an application domain for KeePass, sets the
+        /// culture there and runs KeePass's own entry point in it, so that the entry assembly of
+        /// that domain, and every path KeePass works out from it, is KeePass's. The launcher carries
+        /// KeePass's own manifest and configuration, and the process is the launcher's, under
+        /// <see cref="LauncherName"/>.
+        /// </remarks>
+        public void FormatAs(string culture)
+        {
+            Formats = culture;
+        }
+
+        /// <summary>
+        /// The launcher <see cref="FormatAs"/> starts KeePass through, compiled beside KeePass on
+        /// first use.
+        /// </summary>
+        private string Launcher()
+        {
+            var path = Paths.Join(_root, LauncherName + ".exe");
+            if (File.Exists(path))
+            {
+                return path;
+            }
+
+            var manifest = Paths.Join(_root, LauncherName + ".exe.manifest");
+            File.WriteAllText(manifest, ManifestOf(ExePath), new UTF8Encoding(false));
+            File.Copy(ExePath + ".config", path + ".config");
+
+            var options = new System.CodeDom.Compiler.CompilerParameters(new[] { "System.dll" })
+            {
+                OutputAssembly = path,
+                GenerateExecutable = true,
+                GenerateInMemory = false,
+                // cspell:ignore winexe
+                CompilerOptions = "/target:winexe /win32manifest:\"" + manifest + "\"",
+            };
+
+            using (var compiler = new Microsoft.CSharp.CSharpCodeProvider())
+            {
+                var compiled = compiler.CompileAssemblyFromSource(options, LauncherSource.Replace("{culture}", Formats));
+                if (compiled.Errors.HasErrors)
+                {
+                    throw new InvalidOperationException("The launcher did not compile: " + string.Join(
+                        Environment.NewLine, compiled.Errors.Cast<System.CodeDom.Compiler.CompilerError>().Select(error => error.ToString())));
+                }
+            }
+
+            return path;
+        }
+
+        /// <summary>
+        /// The manifest KeePass's program carries, which says how Windows is to treat its windows:
+        /// aware of the display's scaling, and drawn with the common controls of version 6.
+        /// </summary>
+        /// <remarks>
+        /// Read out of the program rather than written here, so that a launcher of a later KeePass
+        /// carries what that KeePass asks for. The manifest is text in the program's resources.
+        /// </remarks>
+        private static string ManifestOf(string exe)
+        {
+            const string End = "</assembly>";
+            var text = Encoding.UTF8.GetString(File.ReadAllBytes(exe));
+            var start = text.IndexOf("<assembly ", StringComparison.Ordinal);
+            var end = start < 0 ? -1 : text.IndexOf(End, start, StringComparison.Ordinal);
+            if (end < 0)
+            {
+                throw new InvalidOperationException(exe + " carries no manifest.");
+            }
+
+            return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + text.Substring(start, end + End.Length - start);
+        }
+
+        /// <summary>
+        /// The launcher, with `{culture}` in place of the culture's name. The culture is set in its
+        /// own domain as well as in KeePass's, and on the thread that enters KeePass as well as for
+        /// every thread started after it.
+        /// </summary>
+        private const string LauncherSource =
+            "using System;\r\n" +
+            "using System.Globalization;\r\n" +
+            "using System.IO;\r\n" +
+            "using System.Threading;\r\n" +
+            "public static class Launcher\r\n" +
+            "{\r\n" +
+            "    [STAThread]\r\n" +
+            "    public static int Main(string[] args)\r\n" +
+            "    {\r\n" +
+            "        var directory = Path.GetDirectoryName(typeof(Launcher).Assembly.Location);\r\n" +
+            "        var exe = Path.Combine(directory, \"KeePass.exe\");\r\n" +
+            "        Use();\r\n" +
+            "        var setup = new AppDomainSetup { ApplicationBase = directory, ConfigurationFile = exe + \".config\", ApplicationName = \"KeePass\" };\r\n" +
+            "        var domain = AppDomain.CreateDomain(\"KeePass\", null, setup);\r\n" +
+            "        domain.DoCallBack(Use);\r\n" +
+            "        return domain.ExecuteAssembly(exe, args);\r\n" +
+            "    }\r\n" +
+            "    public static void Use()\r\n" +
+            "    {\r\n" +
+            "        var culture = new CultureInfo(\"{culture}\");\r\n" +
+            "        CultureInfo.DefaultThreadCurrentCulture = culture;\r\n" +
+            "        CultureInfo.DefaultThreadCurrentUICulture = culture;\r\n" +
+            "        Thread.CurrentThread.CurrentCulture = culture;\r\n" +
+            "        Thread.CurrentThread.CurrentUICulture = culture;\r\n" +
+            "    }\r\n" +
+            "}\r\n";
+
+        /// <summary>
         /// Builds the installation. The KeePass to copy is the one this test assembly was built
         /// against, so the live test and the in process tests can never drift onto two builds.
         /// </summary>
@@ -269,7 +393,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             var info = new ProcessStartInfo
             {
-                FileName = ExePath,
+                FileName = Formats == null ? ExePath : Launcher(),
                 // The password reaches the process list here. That is only ever acceptable because
                 // everything in this database is invented, and it lives in a session directory
                 // deleted when its fixture passes. The local
