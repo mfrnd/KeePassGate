@@ -864,7 +864,8 @@ namespace KeePassGate.Bridge
             {
                 // The store's word where it holds the gate back, `undecided` where several
                 // authorities stand, the connection's own among them, and `frozen` where the store
-                // has no room for its next write, `STORE.md` §656, as for a pairing.
+                // has no room for its next write that a compaction gives it, `STORE.md` §656, as
+                // for a pairing.
                 var word = StoreReadings.WriteWordOf(reading, authority);
                 if (word != null)
                 {
@@ -1806,8 +1807,8 @@ namespace KeePassGate.Bridge
                 // The store's word where it holds the gate back, `STORE.md` §656, as a connection
                 // is answered, `lost` among them for a file whose key went while this database was
                 // served, `undecided` where several authorities stand, the record's issuer among
-                // them, and `frozen` where the store has no room for its next write: before
-                // anything is planned, asked or spent.
+                // them, and `frozen` where the store has no room for its next write that a
+                // compaction gives it: before anything is planned, asked or spent.
                 var word = StoreReadings.WriteWordOf(reading, record.Issuer);
                 if (word != null)
                 {

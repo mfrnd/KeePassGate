@@ -404,13 +404,15 @@ by hand in another copy since cannot be told from.
 
 ## When the store is full
 
-**A store with no room left for its next write is full, and takes no write that needs room**: a
-change that adds a record to the store, and, once the store has no room left for the names of the
-summary entries it replaced, every change but a compaction. It is whole, so every program is
-served as before, reads and changes to the database's entries alike, but a pairing, a renewal and
-a certificate given up, each of which adds a record, are answered `503 frozen`. So a program that
-gives a certificate up keeps it admitted, and a program whose certificate expires is not renewed,
-until the store has room again. The Certificate Authority page reads, under the authority, **The
+**A store with no room left for its next write is full.** It is whole, so every program is served
+as before, reads and changes to the database's entries alike. **Where what it lacks is room for the
+names of the summary entries it replaced**, which is how a store fills, every change of the
+plugin's own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
+certificate given up among them. **Where it lacks room for an item**, which a compaction does not
+give back, it takes no change that adds a record: a pairing, a renewal and a certificate given up,
+each of which adds a record, are answered `503 frozen`. So there a program that gives a certificate
+up keeps it admitted, and a program whose certificate expires is not renewed, until the store has
+room again. The Certificate Authority page reads, under the authority, **The
 store is full, and takes no write that needs room. Compact store, on the Store page, makes
 room.**, and the Store page is headed **The store is full, and takes no write that needs room.**
 The plugin's log states it once, from the first request that finds the store full, and once when
@@ -428,10 +430,10 @@ Authority page, is the way out.** on the Clients page. A rule changed on a group
 tab, and a standing answer given on the renewal dialog, that the store has no room for are told in
 the same words once their dialog has closed.
 
-**Invite is off while the store is full**, since a program pairing with the code it hands out is
-answered `503 frozen` at its first request, and the Clients page states so over it: **Invite is
-off: the store is full.** After **Compact store** it stays off until **OK** has written the
-compaction, with **The compaction is not applied yet. Press OK and reopen this dialog to pair.**
+**Invite is off while the store is full for want of an item**, since a program pairing with the
+code it hands out is answered `503 frozen` at its first request, and the Clients page states so over
+it: **Invite is off: the store is full.** Over a store full for want of names it stays on, since the
+pairing's own change compacts the store first.
 
 **What gives the store room** is a compaction where what the store lacks is room for the names its
 summary entry holds, which is how a store fills in the ordinary course: the next change of the

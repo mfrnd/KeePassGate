@@ -451,27 +451,29 @@ none, since it releases both.
   authority is gone is answered `409 no invitation` or `401 unpaired`. None is waited out, since
   each ends by an act of the operator's. A 0.2 client takes each for the gate being unavailable,
   `API.md` §411. `STORE.md` §656.
-- **A store with no room left for its next write is frozen: served, and answered `503 frozen` to
-  a pairing, a renewal and a certificate given up, and PyKeePassGate raises `StoreFrozen` for
-  it.** Every read and every change to the database's own entries is served as before; a pairing
-  is answered at its hello and at its request, before the operator is asked and before the
-  invitation is spent, a renewal before its dialog, and each of the three where its write finds
-  the store full, with nothing issued or written. A certificate given up stays admitted, and a
-  client whose certificate expires is not renewed, until the operator gives the store room:
-  **Compact store** on the Store page where what the store lacks is room for the names of its
-  summary entry, and **Start store again** where it lacks room for an item, which a compaction
-  does not give back. The plugin's log warns of a store past half its room, once that the store is
-  full and takes no write that needs room until it has room again, and once that it has room
-  again. On the KPG tab the Certificate Authority page and the Store page state that the store is
-  full and what gives it room. Every write of the plugin's own over a store full for want of names
-  compacts it first (below), so a press there is taken; over a store full for want of an item, a
-  press whose write needs room, an item more, is refused at the press, Delete authority before it
-  asks, naming what makes room and the page it is on, and a press whose write fits, as **Allow
-  renewal**, is taken. **Invite** is off over a full store, and while a compaction over a full store
-  waits for OK, with a line stating why. A rule changed on a node's KPG tab and a standing answer
-  given on the renewal dialog that the store has no room for are told in the same words. Seal store
-  again is no press over a full store, which is not stopped. A store with no room was answered
-  `503 stopped` to every request before the compaction existed. `STORE.md` §643 and §656.
+- **A store with no room left for its next write is frozen: served, and where a compaction gives it
+  no room, answered `503 frozen` to a pairing, a renewal and a certificate given up, and
+  PyKeePassGate raises `StoreFrozen` for it.** Every read and every change to the database's own
+  entries is served as before. Where what the store lacks is room for the names of its summary
+  entry, the write of a pairing, a renewal or a certificate given up compacts it first (below) and
+  is written. Where it lacks room for an item, which a compaction does not give back, a pairing is
+  answered at its hello and at its request, before the operator is asked and before the invitation
+  is spent, a renewal before its dialog, and each of the three where its write finds the store full,
+  with nothing issued or written; a certificate given up stays admitted, and a client whose
+  certificate expires is not renewed, until the operator gives the store room with **Start store
+  again**. The plugin's log warns of a store past half its room, once that the store is full, that
+  the next write compacts it first where a compaction gives it room and that a write needing room is
+  answered `frozen` where none does, and once that it has room again. On the KPG tab the Certificate
+  Authority page and the Store page state that the store is full and what gives it room. Every write
+  of the plugin's own over a store full for want of names compacts it first (below), so a press
+  there is taken; over a store full for want of an item, a press whose write needs room, an item
+  more, is refused at the press, Delete authority before it asks, naming what makes room and the
+  page it is on, and a press whose write fits, as **Allow renewal**, is taken. **Invite** is off
+  over a store full for want of an item, with a line stating why. A rule changed on a node's KPG tab
+  and a standing answer given on the renewal dialog that the store has no room for are told in the
+  same words. Seal store again is no press over a full store, which is not stopped. A store with no
+  room was answered `503 stopped` to every request before the compaction existed. `STORE.md` §643
+  and §656.
 - **Fixed: a press on a heading of the clients list no longer puts its rows in another order.**
   The list sorted itself at such a press, as a grid's text columns do unless told otherwise, while
   each row was still acted on by its place before the press. The X beside a client then took
@@ -487,22 +489,21 @@ none, since it releases both.
   and a test that relied on the ten seconds, to see what a program does when the gate goes quiet,
   sets `quiet` itself.
 - **Create authority and Recreate authority are off where the change would leave the store full**,
-  and where the store would refuse it or be left held back for another reason. An authority made
-  by the change that takes the last of the store's room would have no client until the store had
-  room again, since a full store takes no pairing. The Certificate
-  Authority page states why under the buttons, and a press made all the same, as where the store
-  changed since the page was drawn, is refused with nothing held for OK. Where the store would be
-  left full, which past the store's line is only where it lacks an item, since the change's write
-  compacts first otherwise, the line and the refusal name what makes room: **Start store again**
-  where the page offers it, beside **Recreate authority** over a single authority, since a start
-  leaves room; beside **Create authority** and beside the chooser the page offers no start, and the
-  line states that nothing on the page makes room. A refusal
-  names each press with its page. The question
-  is asked at the press and not at OK, so a pairing that lands while the dialog is open can still
-  leave the store full once OK writes the change. Delete authority and keeping an authority are not
-  held back: either can take the last of the room, which leaves the store full, and the page then
-  names what gives it room. Over a store that is full already, the line of a full store takes the
-  place of the line naming the button. `STORE.md` §614 and §643.
+  and where the store would refuse it or be left held back for another reason. An authority made by
+  the change that takes the last of the store's room would have no client until the store had room
+  again, since a full store takes no pairing. The Certificate Authority page states why under the
+  buttons, and a press made all the same, as where the store changed since the page was drawn, is
+  refused with nothing held for OK. Where the store would be left full, which past the store's line
+  is only where it lacks an item, since the change's write compacts first otherwise, the line and
+  the refusal name what makes room: **Start store again** where the page offers it, beside
+  **Recreate authority** over a single authority, since a start leaves room; beside **Create
+  authority** and beside the chooser the page offers no start, and the line states that nothing on
+  the page makes room. A refusal names each press with its page. The question is asked at the press
+  and not at OK, so a pairing that lands while the dialog is open can still leave the store full
+  once OK writes the change. Delete authority and keeping an authority are not held back: either can
+  take the last of the room, which leaves the store full, and the page then names what gives it
+  room. Over a store that is full already, the line of a full store takes the place of the line
+  naming the button. `STORE.md` §614 and §643.
 - **Compact store gives the store its room back under the key it has.** On a fourth page of the KPG
   tab, **Store**, which states how many more changes the store has room for, the summary entries it
   names as replaced, the items of its summary entry, its entries and the database's deletion
@@ -525,15 +526,15 @@ none, since it releases both.
 - **Every write of the plugin's own compacts the store first once it is half full of names.** A
   pairing, a renewal, a certificate given up, a standing answer to a renewal, the choice of an
   authority, a rule set on a node's dialog and the KPG tab's changes at **OK** each compact the
-  store in the same write where its summary entry would name 3,970 summary entries replaced or
-  more, half the room for them, measured so that two copies of the database that each write that
-  far apart still meet with room. Nothing a client reaches changes. Never beside **Seal store
-  again** or **Start store again**, and never beside **Compact store** held, which is the
-  compaction of that write; a write that is refused or writes nothing compacts nothing. So a store
-  full for want of names takes the operator's changes again, compacting first, and only a store
-  with no item left refuses them for room. The log names the compaction, and the audit holds a
-  `compacted` line for it, with the member `automatic`, `true` for a compaction made so and `false`
-  for a compaction pressed. `STORE.md` §643.
+  store in the same write where the names of the summary entries replaced would fill half the room
+  for them or more, measured so that two copies of the database that each write that far apart still
+  meet with room. Nothing a client reaches changes. Never beside **Seal store again** or **Start
+  store again**, and never beside **Compact store** held, which is the compaction of that write; a
+  write that is refused or writes nothing compacts nothing. So a store full for want of names takes
+  the operator's changes again, compacting first, and only a store with no item left refuses them
+  for room. The log names the compaction, and the audit holds a `compacted` line for it, with the
+  member `automatic`, `true` for a compaction made so and `false` for a compaction pressed.
+  `STORE.md` §643.
 
 ## 0.2.0, 2026-11-17
 

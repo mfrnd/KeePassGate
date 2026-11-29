@@ -550,12 +550,31 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void Over_a_full_store_the_button_is_off_and_the_notice_states_why()
+        public void Over_a_store_full_for_want_of_names_the_button_is_on_since_a_pairing_compacts_first()
         {
-            // `STORE.md` §643: the gate answers a pairing `frozen` over a full store, so a code
-            // handed out there could only be refused at its hello.
+            // `STORE.md` §643 and §656: a pairing's write over a store full for want of the names
+            // of its summary entry compacts first and is taken, so the gate answers it.
             StoreSeeds.Authority(_database.Store);
             ToTheCeiling(_database);
+
+            using (var panel = NewPanel())
+            {
+                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.True);
+                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty);
+
+                panel.InviteClient();
+
+                Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "a code handed out");
+            }
+        }
+
+        [Test]
+        public void Over_a_store_full_for_want_of_an_item_the_button_is_off_and_the_notice_states_why()
+        {
+            // `STORE.md` §643 and §656: the gate answers a pairing `frozen` over a full store that
+            // a compaction gives no room, so a code handed out there could only be refused.
+            StoreSeeds.Authority(_database.Store);
+            ToTheCeilingOfItems(_database);
 
             using (var panel = NewPanel())
             {
@@ -569,38 +588,6 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        public void A_compaction_waiting_over_a_full_store_keeps_the_button_off_until_OK_has_written_it()
-        {
-            // The page reads the store the compaction leaves, which has room; the gate answers a
-            // pairing out of the store as it stands, full until OK.
-            StoreSeeds.Authority(_database.Store);
-            ToTheCeiling(_database);
-            var pending = new PendingDatabase(_database, _log);
-
-            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log, _book))
-            {
-                panel.AskToCompact = (before, after, moved) => true;
-                panel.CompactStore();
-
-                Assert.That(pending.ActWaiting(CompactActs.Name), Is.True, "the compaction waits for OK");
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Not.Contain(AuthorityDescription.FullStart), "the page reads the compacted store");
-                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.False);
-                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.EqualTo(GateTab.PendingCompactionNotice));
-
-                panel.InviteClient();
-
-                Assert.That(Label(panel, GateTab.ResultLabelName).Text, Is.EqualTo(InvitationText.CompactionWaiting));
-                Assert.That(_book.Outstanding(), Is.Empty);
-
-                Assert.That(pending.Apply(), Is.True);
-                panel.Describe();
-
-                Assert.That(Button(panel, GateTab.InviteButtonName).Enabled, Is.True, "the store the gate answers out of has room");
-                Assert.That(Label(panel, GateTab.InviteNoticeName).Text, Is.Empty);
-            }
-        }
-
         /// <summary>
         /// The store's summary entry replaced by a summary entry naming as many as its content
         /// holds and restating every item in force, so that the next write names a summary entry
@@ -608,12 +595,36 @@ namespace KeePassGate.Tests
         /// </summary>
         private static void ToTheCeiling(FakeGateDatabase database)
         {
+            Restated(database, 0);
+        }
+
+        /// <summary>
+        /// The store's summary entry replaced by a summary entry restating every item in force and
+        /// as many retirements of authorities no store holds as leave no item for a further item: a
+        /// store frozen for want of an item, which a compaction gives no room, `STORE.md` §643.
+        /// </summary>
+        private static void ToTheCeilingOfItems(FakeGateDatabase database)
+        {
+            Restated(database, StoreFormat.MaxItems);
+        }
+
+        /// <summary>
+        /// The store's summary entry replaced by a summary entry restating every item in force,
+        /// naming as many as its content holds where no further item is asked for, and otherwise
+        /// naming what it names and holding retirements up to this many items.
+        /// </summary>
+        private static void Restated(FakeGateDatabase database, int held)
+        {
             using (var reading = database.Store.Read())
             {
                 var key = (byte[])reading.InForce.Key.Bytes.Clone();
                 var named = reading.InForce.After.ToList();
-                named.AddRange(Enumerable.Range(0, StoreFormat.MaxWritten / 33 - named.Count + 1)
-                    .Select(index => index.ToString("x32", CultureInfo.InvariantCulture)));
+                if (held == 0)
+                {
+                    named.AddRange(Enumerable.Range(0, StoreFormat.MaxWritten / 33 - named.Count + 1)
+                        .Select(index => index.ToString("x32", CultureInfo.InvariantCulture)));
+                }
+
                 var after = string.Join(" ", named.OrderBy(id => id, StringComparer.Ordinal));
                 var height = reading.InForce.Room.Height;
                 var items = reading.InForce.Restated()
@@ -622,6 +633,8 @@ namespace KeePassGate.Tests
                         .OrderBy(member => member.Item1, StringComparer.Ordinal)
                         .ToArray()))
                     .ToList();
+                items.AddRange(Enumerable.Range(0, Math.Max(0, held - items.Count))
+                    .Select(index => StoreComposer.Item(("authority", index.ToString("x64", CultureInfo.InvariantCulture)), ("kind", "retired"))));
                 foreach (var head in reading.InForce.HeadsInForce)
                 {
                     database.Records.Drop(head.Hex);

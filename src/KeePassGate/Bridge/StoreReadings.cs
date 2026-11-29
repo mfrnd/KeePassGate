@@ -156,20 +156,23 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the store, read in a hold of KeePass's thread at the moment of asking, is
-        /// frozen, `STORE.md` §656: whole, served, and with no room for its next write. Throws as
-        /// <see cref="WordFor"/> does where the reading could not be made.
+        /// Whether the store, read in a hold of KeePass's thread at the moment of asking, answers
+        /// a client's write `frozen`, `STORE.md` §656: whole, served, with no room for its next
+        /// write, and none that the compaction the write makes first would give it,
+        /// `CompactActs.Frozen`. Throws as <see cref="WordFor"/> does where the reading could not
+        /// be made.
         /// </summary>
         public bool Frozen()
         {
-            return _hold.Hold(() => Now().State == StoreState.Frozen);
+            return _hold.Hold(() => CompactActs.Frozen(Now()));
         }
 
         /// <summary>
         /// The word a client's write into the store that belongs to this authority is answered
         /// with under `503`, or null where the write may be planned, `STORE.md` §656 and §627:
         /// <see cref="WordOf"/>, and `frozen` for a store that is otherwise served and has no room
-        /// for its next write.
+        /// for its next write that a compaction would give it, `CompactActs.Frozen`. A store full
+        /// for want of names is planned, and its write compacts first.
         /// </summary>
         /// <remarks>
         /// **Asked of a pairing's, a renewal's and a certificate given up's write in its own turn**,
@@ -179,7 +182,7 @@ namespace KeePassGate.Bridge
         /// </remarks>
         public static string WriteWordOf(StoreReading reading, string authority)
         {
-            return WordOf(reading, authority) ?? (reading.State == StoreState.Frozen ? StoreWords.Frozen : null);
+            return WordOf(reading, authority) ?? (CompactActs.Frozen(reading) ? StoreWords.Frozen : null);
         }
 
         /// <summary>
@@ -251,7 +254,8 @@ namespace KeePassGate.Bridge
             // with no remedy, since what gives the store room turns on what it lacks room for.
             if (serves && reading.State == StoreState.Frozen)
             {
-                _log.Warn("serving a database whose store is full; no write that needs room is taken until it has room again: " + reading.Room.Grown);
+                _log.Warn("serving a database whose store is full; the next write of the plugin's own compacts it first where a compaction gives it room, and a write that needs room is answered "
+                          + StoreWords.Frozen + " where a compaction gives it none: " + reading.Room.Grown);
             }
 
             // Logged inside the hold, which queues the line, `ControlUiThread.MayNotWait`. What

@@ -301,17 +301,10 @@ namespace KeePassGate.Ui
             "The seal is not applied yet. It takes effect when OK is pressed.";
 
         /// <summary>
-        /// What it shows while a compaction waits for OK over a store that is full, `STORE.md`
-        /// §643: the gate answers a pairing out of the full store until OK has written the
-        /// compaction, so a code handed out before then would be answered `frozen`.
-        /// </summary>
-        public const string PendingCompactionNotice =
-            "The compaction is not applied yet. Press OK and reopen this dialog to pair.";
-
-        /// <summary>
-        /// What it shows over a store that is full, `STORE.md` §643: the gate answers a pairing
-        /// `frozen` there, so the button that hands a code out is off, as every press the store
-        /// could only refuse is. What gives the store room is on the Certificate Authority page.
+        /// What it shows over a store that is full and given no room by a compaction, `STORE.md`
+        /// §643 and §656: the gate answers a pairing `frozen` there, so the button that hands a
+        /// code out is off, as every press the store could only refuse is. What gives the store
+        /// room is on the Certificate Authority page.
         /// </summary>
         public const string FullStoreNotice = "Invite is off: the store is full.";
 
@@ -356,7 +349,7 @@ namespace KeePassGate.Ui
         public static readonly IReadOnlyList<string> InviteNotices = new[]
         {
             PendingAuthorityNotice, PendingDeleteNotice, PendingSealNotice, PendingSealNoAuthorityNotice,
-            PendingCompactionNotice, FullStoreNotice, PendingProfilesNotice, PendingProfilesCodeOutNotice
+            FullStoreNotice, PendingProfilesNotice, PendingProfilesCodeOutNotice
         };
 
         /// <summary>The dialog raised when somebody asks to pair.</summary>

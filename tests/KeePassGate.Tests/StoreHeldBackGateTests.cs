@@ -1,3 +1,4 @@
+using System.Linq;
 using KeePassGate.Audit;
 using KeePassGate.Gate;
 using KeePassGate.Pairing;
@@ -112,6 +113,10 @@ namespace KeePassGate.Tests
                 {
                     Assert.That(reply.Raw, Does.Contain(HttpResponse.UnavailableField + ": frozen\r\n"));
                     Assert.That(reply.Body, Does.Contain("\"frozen\""));
+                    Assert.That(
+                        _log.Entries.Select(entry => entry.Message),
+                        Has.Some.EndsWith(" was answered frozen, since the store has no room for its next write and a compaction gives it none"),
+                        "the log names what frozen means");
                 }
                 else
                 {

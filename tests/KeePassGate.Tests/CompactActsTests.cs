@@ -426,6 +426,54 @@ namespace KeePassGate.Tests
             Assert.That(store.Writes, Is.EqualTo(writes), "nothing written");
         }
 
+        [TestCase("names", null)]
+        [TestCase("items", CompactActs.StillFull)]
+        [TestCase("names and items", CompactActs.StillFull)]
+        [TestCase("names and the key", StoreWrite.LeavesNoKey)]
+        [TestCase("items and nothing to compact", CompactActs.Nothing)]
+        public void Whether_a_client_s_write_is_answered_frozen_is_judged_as_the_compaction_composed_would_judge_it(string wanting, string expected)
+        {
+            // `STORE.md` §643 and §656: judged from what the reading counts and the key guard,
+            // with nothing composed, and the same answer as the compaction composed, planned and
+            // applied over a frozen store of each kind, `CompactActs.Withheld`.
+            var store = new MemoryStore();
+            var many = string.Join(" ", Enumerable.Range(0, 7941).Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+            var retired = Enumerable.Range(0, StoreFormat.MaxItems - 1)
+                .Select(index => StoreComposer.Item(("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired")))
+                .ToArray();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            switch (wanting)
+            {
+                case "names":
+                    store.Put(Head(One, 1, many));
+                    break;
+                case "items":
+                    store.Put(Head(One, 1, Hex('9').Substring(0, 32), retired));
+                    break;
+                case "names and items":
+                    store.Put(Head(One, 1, many, retired));
+                    break;
+                case "names and the key":
+                    // The retirement of the only authority, holding no store key, as a retirement
+                    // put by hand: the authority goes with the compaction's write.
+                    store.Put(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
+                    store.Put(Head(One, 1, many, StoreComposer.Item(("authority", Hex('a')), ("kind", "retired"))));
+                    break;
+                default:
+                    store.Put(Head(One, 1, string.Empty, retired));
+                    break;
+            }
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(CompactActs.Withheld(reading), Is.EqualTo(expected), "the compaction composed");
+
+                Assert.That(CompactActs.LeftWithoutRoom(reading), Is.EqualTo(expected));
+                Assert.That(CompactActs.Frozen(reading), Is.EqualTo(expected != null));
+            }
+        }
+
         [Test]
         public void A_Create_over_a_store_whose_compaction_alone_would_leave_no_key_is_written_with_the_compaction()
         {

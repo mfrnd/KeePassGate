@@ -43,13 +43,6 @@ namespace KeePassGate.Ui
         bool SealWaiting { get; }
 
         /// <summary>
-        /// Whether a compaction waits for the dialog's OK over a database whose own store is
-        /// full, `STORE.md` §643: the store the tab reads is the store the compaction leaves, and
-        /// the gate answers a pairing `frozen` out of the store as it stands until OK writes it.
-        /// </summary>
-        bool CompactionWaitsOverFullStore { get; }
-
-        /// <summary>
         /// The store a press of Compact store would be composed over at OK, read for the caller to
         /// let go, or null where a press would write nothing at OK, `STORE.md` §643.
         /// </summary>
@@ -172,27 +165,6 @@ namespace KeePassGate.Ui
             {
                 var acts = _records.Acts;
                 return acts.Any(act => act.Seals) && !acts.Any(Changes);
-            }
-        }
-
-        /// <summary>
-        /// Whether a compaction waits over a database whose own store is full, as
-        /// <see cref="IPendingChanges.CompactionWaitsOverFullStore"/> has it: the database's own
-        /// store read only where a compaction waits.
-        /// </summary>
-        public bool CompactionWaitsOverFullStore
-        {
-            get
-            {
-                if (!_records.Acts.Any(act => act.Compacts))
-                {
-                    return false;
-                }
-
-                using (var live = _database.Store.Read())
-                {
-                    return live.State == StoreState.Frozen;
-                }
             }
         }
 

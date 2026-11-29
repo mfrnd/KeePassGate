@@ -5286,7 +5286,7 @@ decision), and they are part of the contract.
 | Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
 | The store was raised above the plugin, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
-| The store has no room for its next write (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
+| The store has no room for its next write that a compaction would give it (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
 
 **They are made as today's are.** `locked`, `undecided` and `busy` each name, in a single word,
 the state that refuses. Like those, each is sent under `503`, in the body's `error` and in
@@ -5300,10 +5300,17 @@ The rule on a kind the plugin does not know is a second safeguard for the very c
 number covers (§621). The tab and the log tell the two apart for the operator, who is the person
 who can act on the difference.
 
-**`frozen` is the only word that not every request gets.** A store with no room for its next
-write (§643), and a store a gate with a newer plugin serves that was not raised (§652), are
-served, and refuse what needs a write into the store: a pairing, a renewal and a certificate
-given up. A read is served, and so is a change to the operator's own entries.
+**`frozen` is the only word that not every request gets.** A store with no room for its next write
+that a compaction would give it (§643), and a store a gate with a newer plugin serves that was not
+raised (§652), are served, and refuse what needs a write into the store: a pairing, a renewal and a
+certificate given up. A read is served, and so is a change to the operator's own entries. **A store
+full for want of the names of its summary entry is not answered `frozen`** (a later decision,
+measured in `measured-auto-compaction`): it is past every line, so the client's write compacts it
+first, `CompactActs.Planned`, and is written, as every write of the plugin's own is (§643). The word
+stays where a compaction would give no room, as where the store has no item left for a further
+record, which a compaction keeps, `CompactActs.Frozen`: judged from what the reading counts and from
+the entries holding the store key, with no compaction composed, since it is asked in every hold of a
+client's write (measured, `FINDINGS.md` section 22).
 
 **The requests `frozen` is answered to** (S16) are those of the operations `pairHello`,
 `pairRequest`, `renewCertificate` and `revokeCertificate` of the routing document, and of no
@@ -5412,20 +5419,21 @@ several when a connection that took the target asks: retired while others stand,
 operator has kept an authority. Each authority that stands answers `undecided` under its own
 host certificate, so a client of an authority that is gone finds no target on a new
 connection: its handshake is refused, while several authorities stand and after the operator
-has kept an authority. The words are answered to such a write as well. **`frozen` for a store
-with no room for its next write**: a connection to it is answered no word, and a guard of each
-operation listed above asks the target whether the store is frozen once the route is reached,
-after pairing's own guard, before the body is checked and before the handler judges the client's
-standing again, `FrozenStore`, and answers `503 frozen`, and `500` where no database is served on
-the request; a pairing's dialog, read in KeePass's turn, ends on the word as on the others, and a
-pairing's, a renewal's and a certificate given up's write answers it in its own turn, also where
-the store has room for a further item and none for that write. Every other operation serves a
-frozen store as a store with room. A line that a database is served again, the warning from half
-the room, the warning, once, that the store is full and takes no write that needs room until it
-has room again, and a line, once, that it has room again, are logged only where the reading
-serves, so not while several authorities stand.
-`frozen` for a store waiting to be raised comes with the release that first moves the format
-number (§652). *Held by*
+has kept an authority. The words are answered to such a write as well. **`frozen` for a store with
+no room for its next write that a compaction would give it**, `CompactActs.Frozen`: a connection to
+it is answered no word, and a guard of each operation listed above asks the target whether the store
+is frozen so once the route is reached, after pairing's own guard, before the body is checked and
+before the handler judges the client's standing again, `FrozenStore`, and answers `503 frozen`, and
+`500` where no database is served on the request; a pairing's dialog, read in KeePass's turn, ends
+on the word as on the others, and a pairing's, a renewal's and a certificate given up's write
+answers it in its own turn, also where the store has room for a further item and none for that
+write. Every other operation serves a frozen store as a store with room. A line that a database is
+served again, the warning from half the room, the warning, once, that the store is full, that the
+next write of the plugin's own compacts it first where a compaction gives it room and that a write
+needing room is answered `frozen` where a compaction gives it none, and a line, once, that it has
+room again, are logged only where the reading serves, so not while several authorities stand.
+`frozen` for a store waiting to be raised comes with the release that first moves the format number
+(§652). *Held by*
 `LockInRealDatabaseTests.A_candidate_whose_own_authority_went_while_several_others_stand_is_answered_busy`,
 `HeldBackGateTests.A_candidate_whose_own_authority_no_longer_stands_among_several_is_answered_busy`,
 `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`,
@@ -5434,17 +5442,16 @@ number (§652). *Held by*
 `LockInRealDatabaseTests.A_connection_whose_authority_went_while_several_others_came_to_stand_is_answered_as_its_authority_went`,
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
-`StoreWordsTests`,
-`StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`, `RouterAuthorizationTests`
-and `StoreInForceTests`, the order of the words by `StoreReadingStatesTests` and `StoreRoomTests`,
-`lost` by
-`LockInRealDatabaseTests` as well, where a served database whose key carrier is deleted answers
-`lost` with the host certificate and gate key it served with, and nothing once locked and unlocked
-or closed and opened again; a database whose authority was deleted answers nothing, also once the
-key goes with the Delete's retirements; an authority retired into a stopped store answers nothing;
-an authority whose record does not read in a stopped store answers `stopped` from the memory; and
-the memory carried through an undecided database answers `lost`. `stopped` is held in a real KeePass
-by `LiveStoreTests`, and `frozen` by `LiveFrozenStoreTests`.
+`StoreWordsTests`, `StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`,
+`RouterAuthorizationTests` and `StoreInForceTests`, the order of the words by
+`StoreReadingStatesTests` and `StoreRoomTests`, `lost` by `LockInRealDatabaseTests` as well, where a
+served database whose key carrier is deleted answers `lost` with the host certificate and gate key
+it served with, and nothing once locked and unlocked or closed and opened again; a database whose
+authority was deleted answers nothing, also once the key goes with the Delete's retirements; an
+authority retired into a stopped store answers nothing; an authority whose record does not read in a
+stopped store answers `stopped` from the memory; and the memory carried through an undecided
+database answers `lost`. `stopped` is held in a real KeePass by `LiveStoreTests`, and `frozen` by
+`LiveFrozenStoreTests`.
 
 ---
 
@@ -5538,9 +5545,9 @@ guard as product code, with its setting, was not run (§644).
   yet or is about to lose. A client revoked on the page, or a certificate taken away there,
   changes nothing about which authority a code pairs with. *Held by*
   `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`. **Over a full
-  store the invite button is off as well**, with its notice, and so while a compaction waits for
-  OK over a full store, since the gate answers a pairing `frozen` out of the store as it stands
-  until a write gives it room (§643). *Held by* `InvitationPanelTests`.
+  store that a compaction gives no room the invite button is off as well**, with its notice,
+  since the gate answers a pairing `frozen` there; over a store full for want of names it is on,
+  since a pairing's write compacts first (§643, §656). *Held by* `InvitationPanelTests`.
 - **Its Profiles page adds a name and takes a name off the list** (§616), each an act of the
   store that waits for OK (§627). Built: the row that adds a name, which refuses a name where
   no store key stands and states that the database has no certificate authority yet; the X on
@@ -6873,25 +6880,27 @@ refused and leaves the database as it was; and two stores that each fit, synchro
 judged by what the next write would name (§627).
 
 **A store that has no room for its next write is frozen** (a later decision, which reverses the
-answer below). It is whole (§624), so it is served for every read and every change of the
-operator's own entries, and every request through which a client writes into the store, a
-pairing, a renewal and a certificate given up, is answered `frozen` (§656) until a write of the
-operator's gives it room. What a frozen store serves is exactly what it served at its last write:
-no decision is widened by serving it, and the decisions the operator cannot write yet are written
-in the same sitting as the compaction, since the buffer plans the compaction first and every press
-after it over the store it leaves. **What it costs**: a client whose certificate expires while the
-store is frozen is not renewed until the operator gives the store room, and a client that gives a
-certificate up keeps it admitted until then; both are the operator's to end. **Compact store
-gives a frozen store room** where what it lacks is room for the names of its summary entry, since
-the compaction's ledger takes them and its summary entry names nothing (below); it gives none
-where what is missing is an item, since a compaction keeps every item, and there the command that
-starts the store again is the way back to room, since what it writes is under a new key and names
-nothing of the earlier store's summary entries (reasoning, §632). The reading judges the room at
-every hold, after every condition of §624, so a store that is stopped as well is stopped. *Held
-by* `StoreRoomTests`, and over a real database by `StoreInRealDatabaseTests`: a store written to
-its ceiling served, its pairing's write answered `frozen` with nothing written, Compact store
-written at OK through the real writer, and the same pairing written and kept by a save; in a real
-KeePass by `LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen`.
+answer below). It is whole (§624), so it is served for every read and every change of the operator's
+own entries. **Every write of the plugin's own over it compacts it first where a compaction gives it
+room** (below), as where what it lacks is room for the names of its summary entry, so a pairing, a
+renewal, a certificate given up and every press of the operator's are written; **every request
+through which a client writes into the store is answered `frozen`** (§656) only where a compaction
+gives it no room, as where it has no item left, until a write of the operator's gives it room. What
+a frozen store serves is exactly what it served at its last write: no decision is widened by serving
+it. **What it costs**: a client whose certificate expires while the store is frozen is not renewed
+until the operator gives the store room, and a client that gives a certificate up keeps it admitted
+until then; both are the operator's to end. **Compact store gives a frozen store room** where what
+it lacks is room for the names of its summary entry, since the compaction's ledger takes them and
+its summary entry names nothing (below); it gives none where what is missing is an item, since a
+compaction keeps every item, and there the command that starts the store again is the way back to
+room, since what it writes is under a new key and names nothing of the earlier store's summary
+entries (reasoning, §632). The reading judges the room at every hold, after every condition of §624,
+so a store that is stopped as well is stopped. *Held by* `StoreRoomTests`, and over a real database
+by `StoreInRealDatabaseTests`: a store written to its ceiling served, its pairing's write through
+the real writer compacted first, written down after the pairing's own line and kept by a save, and a
+store with no item left answering a pairing `frozen` with nothing written; in a real KeePass by
+`LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen` over a store with no
+item left.
 
 **The answer it reverses**: a store with no room was served nothing for, every request answered
 `stopped`, until the store was started again or, where what was missing was room for names, sealed

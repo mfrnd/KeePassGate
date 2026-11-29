@@ -91,13 +91,6 @@ namespace KeePassGate.Ui
         public const string StoreFull = "The store is full, so no code was made.";
 
         /// <summary>
-        /// Shown when a compaction waits for OK over a store that is full: the gate answers a
-        /// pairing out of the full store until OK has written the compaction.
-        /// </summary>
-        public const string CompactionWaiting =
-            "The compaction has not been applied yet. Press OK, reopen this dialog, and invite then.";
-
-        /// <summary>
         /// The code that is outstanding, and what an approval dialog will call it, or nothing when
         /// no code is out.
         /// </summary>

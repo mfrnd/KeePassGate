@@ -142,24 +142,14 @@ namespace KeePassGate.Authority
         /// <summary>The act compacting the store, pressed or made first by a write, or null with why.</summary>
         private static StoreAct Composed(StoreReading reading, bool automatic, out string refused)
         {
-            refused = null;
-            if (reading == null || !reading.IsWhole || reading.InForce == null)
+            refused = Refusal(reading);
+            if (refused != null)
             {
-                refused = reading == null || reading.InForce == null
-                    ? "the database holds no store to compact"
-                    : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
                 return null;
             }
 
             var inForce = reading.InForce;
             var names = Names(inForce);
-            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
-            if (inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1)
-            {
-                refused = Nothing;
-                return null;
-            }
-
             var key = (byte[])inForce.Key.Bytes.Clone();
             try
             {
@@ -170,6 +160,25 @@ namespace KeePassGate.Authority
             {
                 Array.Clear(key, 0, key.Length);
             }
+        }
+
+        /// <summary>
+        /// Why no compaction is composed over this reading, or null where one is: a store that is
+        /// not whole, and a store with nothing to compact, whose next summary entry would name no
+        /// more than the summary entries in force beside at most a single ledger.
+        /// </summary>
+        private static string Refusal(StoreReading reading)
+        {
+            if (reading == null || !reading.IsWhole || reading.InForce == null)
+            {
+                return reading == null || reading.InForce == null
+                    ? "the database holds no store to compact"
+                    : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
+            }
+
+            var inForce = reading.InForce;
+            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+            return inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1 ? Nothing : null;
         }
 
         /// <summary>
@@ -213,6 +222,70 @@ namespace KeePassGate.Authority
                 : "the compacted store would be " + (StoreWords.Of(compacted.State) ?? "without a store key") + ": " + compacted.Reason;
             compacted.Dispose();
             return null;
+        }
+
+        /// <summary>
+        /// Whether a client's write into the store this reading holds is answered `frozen`,
+        /// `STORE.md` §656: the store has no room for its next write, and the compaction a write of
+        /// the plugin's own makes first, `Planned`, gives it none, as for a store with no item
+        /// left, which a compaction keeps every item of, <see cref="LeftWithoutRoom"/>. A store full for
+        /// want of the names of its summary entry is past every line, so the client's write
+        /// compacts first and is taken.
+        /// </summary>
+        public static bool Frozen(StoreReading reading)
+        {
+            return reading != null && reading.State == StoreState.Frozen && LeftWithoutRoom(reading) != null;
+        }
+
+        /// <summary>
+        /// Why the compaction of the store this reading holds would leave it with no room for its
+        /// next write, or null where it would leave room, `STORE.md` §643: what
+        /// <see cref="Withheld"/> answers of a frozen store, judged with nothing composed, planned
+        /// or applied.
+        /// </summary>
+        /// <remarks>
+        /// **Asked in every hold of a client's write**, the guard's, the pairing dialog's and the
+        /// write's own turn, so it reads only what the reading counts: planning a compaction over a
+        /// store frozen for want of an item held KeePass's thread for most of a second
+        /// (`FINDINGS.md` section 22). **A compaction frees every name of the summary entry and no
+        /// item**, so the store it leaves has room exactly where an item is left; and of the
+        /// entries that hold the store key, its write deletes only an authority a retirement
+        /// names and an entry its ledger or a ledger in force names, `StoreWrite.Plan` step 4, so
+        /// the key guard is asked of the entries holding the key less those. *Held by*
+        /// `CompactActsTests`, against <see cref="Withheld"/> over frozen stores of each kind.
+        /// </remarks>
+        internal static string LeftWithoutRoom(StoreReading reading)
+        {
+            var refused = Refusal(reading);
+            if (refused != null)
+            {
+                return refused;
+            }
+
+            var inForce = reading.InForce;
+            if (!KeyStays(inForce))
+            {
+                return StoreWrite.LeavesNoKey;
+            }
+
+            return inForce.Room.ItemsLeft == 0 ? StillFull : null;
+        }
+
+        /// <summary>
+        /// Whether an entry holding the store key stays where a compaction's write is made over
+        /// this store, `STORE.md` §632: an entry holding it that the write does not delete.
+        /// </summary>
+        private static bool KeyStays(StoreInForce inForce)
+        {
+            var named = new HashSet<string>(inForce.After, StringComparer.Ordinal);
+            named.UnionWith(inForce.Ledger.Present.Select(ledger => ledger.Hex));
+            var retired = inForce.Taken(StoreKinds.Retired);
+            return inForce.Records.Any(record => record.Form.StoreKey != null
+                                                 && record.Form.StoreKey.Name == inForce.Key.Name
+                                                 && !record.Is(StoreKinds.Head)
+                                                 && !(record.Is(StoreKinds.Authority) && retired.Contains(record.Form.Member(StoreKinds.Id)))
+                                                 && !named.Contains(record.Hex)
+                                                 && !inForce.Ledger.Replaced(record.Hex));
         }
 
         /// <summary>

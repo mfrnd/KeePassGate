@@ -27,8 +27,9 @@ namespace KeePassGate.Host.Tests
     /// §615 and §648, and the names read beside it, §616, and what a write of the operator's and
     /// a pairing's write into it hold the thread for, §627, recorded in `FINDINGS.md` section 22,
     /// an OK above versions that follow among them, §617 and §643, what the standing answers to
-    /// a renewal cost a connection's hold, their write and the store, §618 and §643, and what a
-    /// ledger of replaced entries costs a hold and a compaction's write holds the thread for, §643.
+    /// a renewal cost a connection's hold, their write and the store, §618 and §643, what a
+    /// ledger of replaced entries costs a hold and a compaction's write holds the thread for, §643,
+    /// and what the guard of a client's write into a frozen store holds it for, §656.
     /// </summary>
     /// <remarks>
     /// **A measurement to read, and not a gate to pass**, since a time on a shared machine is no
@@ -167,6 +168,41 @@ namespace KeePassGate.Host.Tests
                 var store = new StoreReadings(database.Database, hold, null);
                 Assert.That(hold.Hold(() => store.Now()).Room.HasRoom, Is.True);
                 Report("the store's word at the plugin's ceilings", hold, () => hold.Hold(() => store.WordFor(Authority)), false);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void What_the_question_of_a_client_s_write_costs_over_a_frozen_store(bool forAnItem)
+        {
+            // `STORE.md` §656: a store frozen for want of an item beside a summary entry naming
+            // nearly as many summary entries as a string the plugin writes holds, which a
+            // compaction gives no room; or frozen for want of names beside half as many items as
+            // a summary entry has names for, which a compaction gives room. The guard of a
+            // client's write, `StoreReadings.Frozen`, asks which in a hold of its own, beside the
+            // hold the same store's word is read in.
+            using (var database = TemporaryDatabase.New())
+            {
+                Fill(database.Database, 0);
+                if (forAnItem)
+                {
+                    AtTheCeilings(database.Database, StoreFormat.MaxItems - 1);
+                }
+                else
+                {
+                    AtTheCeilings(database.Database, StoreFormat.MaxItems / 2, 7950);
+                }
+
+                var hold = new Timed();
+                var store = new StoreReadings(database.Database, hold, null);
+                var reading = hold.Hold(() => store.Now());
+                Assert.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assert.That(reading.Room.ItemsLeft == 0, Is.EqualTo(forAnItem), "no item left, or no room for names");
+                Assert.That(hold.Hold(() => store.Frozen()), Is.EqualTo(forAnItem), "a client's write is answered frozen where a compaction gives no room");
+                var what = (forAnItem ? "frozen for want of an item, " : "frozen for want of names, ")
+                           + reading.Room.Named + " summary entries named and " + reading.Room.Items + " items";
+                Report("the store's word over a store " + what, hold, () => hold.Hold(() => store.WordFor(Authority)), false);
+                Report("the guard of a client's write over the same store", hold, () => hold.Hold(() => store.Frozen()), false);
             }
         }
 
@@ -1547,12 +1583,10 @@ namespace KeePassGate.Host.Tests
         /// string the plugin writes holds, each of them deleted with a deletion record, and that
         /// restates nearly as many revocations as a summary entry has item names, a tenth of them
         /// with a deletion record of its own besides, `StoreFormat.MaxWritten` and
-        /// `StoreFormat.MaxItems`.
+        /// `StoreFormat.MaxItems`; or this many revocations and summary entries named.
         /// </summary>
-        private static void AtTheCeilings(PwDatabase database)
+        private static void AtTheCeilings(PwDatabase database, int revoked = 9000, int named = 7900)
         {
-            const int Named = 7900;
-            const int Revoked = 9000;
             var key = StoreComposer.Key("ceilings");
             var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
@@ -1561,7 +1595,7 @@ namespace KeePassGate.Host.Tests
                 StoreComposer.Content(("id", new string('a', 64)), ("storeKey", StoreComposer.HexOf(key))))), true);
 
             var after = new List<string>();
-            for (var height = 1; height <= Named; height++)
+            for (var height = 1; height <= named; height++)
             {
                 var replaced = StoreComposer.IdentifierOf(key, "head", "store", height, height.ToString("x64", CultureInfo.InvariantCulture));
                 database.DeletedObjects.Add(new PwDeletedObject(new PwUuid(replaced), DateTime.UtcNow));
@@ -1569,7 +1603,7 @@ namespace KeePassGate.Host.Tests
             }
 
             var items = new List<string> { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) };
-            for (var index = 0; index < Revoked; index++)
+            for (var index = 0; index < revoked; index++)
             {
                 var client = index.ToString("x64", CultureInfo.InvariantCulture);
                 items.Add(StoreComposer.Item(("client", client), ("kind", "revoked")));
@@ -1583,8 +1617,8 @@ namespace KeePassGate.Host.Tests
             after.Sort(StringComparer.Ordinal);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "head", "store",
-                StoreComposer.Content(("after", string.Join(" ", after)), ("height", (Named + 1).ToString(CultureInfo.InvariantCulture))),
-                Named + 1,
+                StoreComposer.Content(("after", string.Join(" ", after)), ("height", (named + 1).ToString(CultureInfo.InvariantCulture))),
+                named + 1,
                 items)), true);
         }
 

@@ -61,9 +61,10 @@ namespace KeePassGate.Store
         public const string Stopped = "stopped";
 
         /// <summary>
-        /// The store has no room for its next write, answered to a request through which a client
-        /// writes into the store and to no other, until the operator gives the store room,
-        /// `STORE.md` §656: never by <see cref="Of"/>, since every other request is served.
+        /// The store has no room for its next write and a compaction gives it none, answered to a
+        /// request through which a client writes into the store and to no other, until the operator
+        /// gives the store room, `STORE.md` §656: never by <see cref="Of"/>, since every other
+        /// request is served.
         /// </summary>
         public const string Frozen = "frozen";
 
