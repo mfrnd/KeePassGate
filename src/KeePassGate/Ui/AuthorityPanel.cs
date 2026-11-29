@@ -1201,11 +1201,7 @@ namespace KeePassGate.Ui
                     ? AuthorityService.IssueRefusal(stored, _database.Store.Line)
                     : null;
                 unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
-                // Asked only where the store would be left full or is full: whether Compact store,
-                // which the Store page offers then, leaves room for the press.
-                var compactionMakesRoom = (issueRefusal == AuthorityService.Full || (stored != null && stored.State == StoreState.Frozen))
-                                          && AuthorityService.CompactionMakesRoom(stored);
-                var description = described.Under(stored, unwritable, issueRefusal, unsealable, compactionMakesRoom);
+                var description = described.Under(stored, unwritable, issueRefusal, unsealable);
                 _status.Text = description.Headline;
 
                 Draw(description.Facts);

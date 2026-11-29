@@ -535,6 +535,17 @@ none, since it releases both.
   for room. The log names the compaction, and the audit holds a `compacted` line for it, with the
   member `automatic`, `true` for a compaction made so and `false` for a compaction pressed.
   `STORE.md` §643.
+- **The KPG tab states how full the store is, and the share at which it compacts itself.** The Store
+  page is headed by the fuller of the room for names and the room for items, in whole percent, as
+  **The store is 34% full. It compacts itself at 50%; a full store takes no write that needs
+  room.**, or, once the names have reached 50%, **The store is 63% full; its next write compacts it
+  first.**, a store full for want of names among it, or, where the items are the fuller past 50%,
+  which a compaction keeps, **The store is 63% full in items, which compaction keeps. A full store
+  takes no write that needs room.**, in the place of the headlines of a whole store and of a store
+  half full. The Certificate Authority page states the same line from 50% on, in the place of the
+  line of a store half full and how many changes still fit. A store a compaction gives no room is
+  headed full as before. The log states how full the store is once it reaches 50%, and that its next
+  write compacts it first or that a compaction keeps its items. `STORE.md` §636 and §643.
 
 ## 0.2.0, 2026-11-17
 

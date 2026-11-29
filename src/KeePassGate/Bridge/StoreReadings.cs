@@ -73,7 +73,7 @@ namespace KeePassGate.Bridge
         private long _rulesStamp;
         private StoredRules _rules;
 
-        // The state the log last named, and whether it last named the store past half its room,
+        // The state the log last named, and whether it last named the store past its share,
         // so that a state lasting over many requests is named once. Neither answers anything:
         // every request is judged by the reading of its own hold. Whole to start with, since a
         // word is asked only of a database the gate served or holds back, and a store with no key
@@ -225,10 +225,10 @@ namespace KeePassGate.Bridge
             // request asking, since several authorities standing serve nothing whoever asks.
             var serves = word == null && reading.Answering.Count < 2;
 
-            // A store served past half its room: the operator is told from there on, `STORE.md`
-            // §643, once for as long as it stays there, as a state is. Several authorities
+            // A store served past the share at which it compacts itself: the operator is told from
+            // there on, `STORE.md` §643, once for as long as it stays there, as a state is. Several authorities
             // standing serve nothing, so nothing is told as served while they do.
-            var half = serves && reading.Room != null && reading.Room.PastHalf;
+            var half = serves && reading.Room != null && reading.Room.PastShare;
 
             StoreState was;
             bool wasHalf;
@@ -242,7 +242,7 @@ namespace KeePassGate.Bridge
 
             if (half && !wasHalf)
             {
-                _log.Warn("serving a database whose store is past half its room: " + reading.Room.Grown);
+                _log.Warn(HalfLine(reading.Room));
             }
 
             if (was == reading.State)
@@ -282,6 +282,22 @@ namespace KeePassGate.Bridge
             }
 
             return answer;
+        }
+
+        /// <summary>
+        /// What the log tells of a store served past the share at which it compacts itself, true
+        /// of the store as the Store page's headline is, `STORE.md` §643: where the items are the
+        /// fuller, that a compaction keeps them, and otherwise that its next write compacts it
+        /// first, since its names have reached the line; with how far it has grown.
+        /// </summary>
+        internal static string HalfLine(StoreRoom room)
+        {
+            var full = "serving a database whose store is " + room.Full.ToString(CultureInfo.InvariantCulture) + "% full";
+            return (room.ItemsPast
+                       ? full + " in items, which compaction keeps"
+                       : full + ", past the " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture)
+                         + "% at which the next write of the plugin's own compacts it first")
+                   + ": " + room.Grown;
         }
 
         /// <summary>

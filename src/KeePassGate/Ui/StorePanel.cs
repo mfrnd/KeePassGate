@@ -14,9 +14,10 @@ namespace KeePassGate.Ui
     /// </summary>
     /// <remarks>
     /// **A headline, a table and the button, as the Certificate Authority page is drawn**, and
-    /// every explanation in a tooltip: the headline names the state and nothing else, but over a
-    /// store past half its room or full what a full store costs; the table counts the changes
-    /// left and what the store holds; and the button's tooltip states what Compact store does. A
+    /// every explanation in a tooltip: the headline names how full the store is, the share at
+    /// which it compacts itself and what a full store costs, or that its next write compacts it
+    /// first where its names have reached that share, or the state where it is held back or a
+    /// compaction gives it no room; the table counts the changes left and what the store holds; and the button's tooltip states what Compact store does. A
     /// line under the table appears only where the press is off, since a button that is off shows
     /// no tooltip, and under a stopped store whose seal the Certificate Authority page offers. A
     /// store that takes no write shows no table, as the Certificate Authority page does under the
@@ -27,7 +28,9 @@ namespace KeePassGate.Ui
     /// to compact, a store whose compaction would leave no entry holding the store key, and a
     /// store the compaction would leave full, as a store with no item left. **A full store is
     /// frozen, `STORE.md` §643, and the press reaches it**: its ledger takes the names of the
-    /// summary entry, which is what the store lacks room for where it lacks room for names.
+    /// summary entry, which is what the store lacks room for where it lacks room for names, and
+    /// which the next write of the plugin's own takes as well, so such a store is headed by how
+    /// full it is and that its next write compacts it first, <see cref="CompactsHelp"/>.
     ///
     /// **Asked of the store the compaction is composed over at OK**, and not of the store as the
     /// acts held leave it, `IPendingChanges.ReadCompactionGround`: the table shows the store as OK
@@ -44,26 +47,30 @@ namespace KeePassGate.Ui
         /// <summary>The headline where the store could not be read at all.</summary>
         public const string UnreadHeadline = "The store of this database could not be read.";
 
-        /// <summary>The headline of a whole store with no more than half its room taken.</summary>
-        public const string WholeHeadline = "The store is whole.";
-
-        /// <summary>What <see cref="WholeHeadline"/> means, in its tooltip.</summary>
+        /// <summary>
+        /// What a store headed by how full it is means, in its headline's tooltip,
+        /// `AuthorityDescription.Fullness`.
+        /// </summary>
         public const string WholeHelp = "Nothing of the store is missing or damaged, and its next write has room.";
 
-        /// <summary>The headline of a store past half its room, with what a full store costs, `STORE.md` §643.</summary>
-        public const string HalfHeadline = "The store is half full. A full store takes no write that needs room.";
+        /// <summary>
+        /// What a store headed by how full it is means where its next write compacts it first,
+        /// `StoreRoom.CompactsFirst`, in its headline's tooltip: a store full for want of names among
+        /// it, whose next write has room only once compacted.
+        /// </summary>
+        public const string CompactsHelp =
+            "Nothing of the store is missing or damaged. Its next write compacts it first, as Compact store does, and has room after that.";
 
-        /// <summary>The headline of a frozen store, `STORE.md` §643.</summary>
+        /// <summary>The headline of a store a compaction gives no room, `STORE.md` §643 and §656.</summary>
         public const string FullHeadline = "The store is full, and takes no write that needs room.";
 
         /// <summary>
         /// What <see cref="FullHeadline"/> costs, in its tooltip, `STORE.md` §656: what needs room
-        /// told in the words of the table's rows, an item more or a replaced entry more, which
-        /// every write but a compaction names.
+        /// told in the words of the table's rows, an item more, which a compaction keeps.
         /// </summary>
         public const string FullHelp =
             "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
-            + "Every other request is served. A press of this tab is refused where its write needs room: an item more, or a replaced entry more.";
+            + "Every other request is served. A press of this tab is refused where its write needs an item more.";
 
         /// <summary>The line under a stopped store whose seal the Certificate Authority page offers.</summary>
         public const string SealLine = "Seal store again, on the Certificate Authority page, lifts the stop.";
@@ -218,14 +225,13 @@ namespace KeePassGate.Ui
             // A line only where the press is off, since a button that is off shows no tooltip.
             var withheld = ground == null ? CompactActs.Nothing : CompactActs.Withheld(ground);
             var off = withheld == null ? string.Empty : OffLine(withheld);
-            if (stored.State == StoreState.Frozen)
+            if (CompactActs.Frozen(stored))
             {
                 return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp);
             }
 
-            return room.PastHalf
-                ? new StorePage(HalfHeadline, rows, off, true, withheld == null)
-                : new StorePage(WholeHeadline, rows, off, true, withheld == null, WholeHelp);
+            var help = !room.ItemsPast && room.CompactsFirst ? CompactsHelp : WholeHelp;
+            return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help);
         }
 
         /// <summary>
@@ -308,8 +314,9 @@ namespace KeePassGate.Ui
             var most = StoreFormat.MaxItems;
             var headlines = new[]
             {
-                WholeHeadline,
-                HalfHeadline,
+                AuthorityDescription.Fullness(new StoreRoom(1, 2, StoreFormat.MaxItems)),
+                AuthorityDescription.Fullness(new StoreRoom(7941, 9999, 0)),
+                AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line - 1, StoreRoom.Line, 0)),
                 FullHeadline,
                 AuthorityDescription.UnwritableHeadline,
                 UnreadHeadline,

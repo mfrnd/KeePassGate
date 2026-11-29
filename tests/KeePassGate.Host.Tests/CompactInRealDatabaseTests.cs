@@ -75,7 +75,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(StoreLedgers.Named(inForce), Is.EqualTo(named));
                 Assert.That(inForce.HeadsInForce.Single().Form.Member(StoreKinds.After), Is.Empty, "its summary entry names nothing");
                 Assert.That(inForce.Room.Named, Is.EqualTo(1), "the next write names the compaction's summary entry alone");
-                Assert.That(inForce.Room.PastHalf, Is.False);
+                Assert.That(inForce.Room.PastShare, Is.False);
                 Assert.That(inForce.Taken(StoreKinds.Revoked), Is.EquivalentTo(revoked), "nothing a client reaches changes");
                 Assert.That(Entries("head"), Has.Count.EqualTo(1));
                 Assert.That(Entries("replaced"), Has.Count.EqualTo(1), "the ledger is an entry of the plugin's group");

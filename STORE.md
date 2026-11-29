@@ -967,18 +967,17 @@ Its records are planned over the store as the page reads it and applied in memor
 with an `id` of a digest's length standing in for the authority not yet minted, and the store
 they leave is judged. Where the write would be refused or leave the store held back, the press
 is refused before anything is minted, written or held, and the page withholds the button with a
-line naming it and why, in the place of the line of a store past half its room. **Where the
-store would be left full, the line and the refusal name what makes room, and only a press the tab
-offers**: Compact store, on the Store page (§636, §643), where a compaction composed and planned
-over the store and applied in memory leaves room for the press, as it does where what the store
-lacks is room for the names of its summary entry; otherwise Start store again, which the page
-offers beside a Recreate where a single authority stands or is damaged (§632), and whose write
-leaves room, since its summary entry under the new key names no earlier summary entry and no
-summary entry restates the stops it writes under the keys it sets aside. Beside the chooser, where
-several authorities stand, and beside Create, which holds the place a start takes, no start is
-offered, and where no compaction leaves room either the line names no command: nothing on the page
-makes room. A compaction gives back no item, so a store left with no item for its next write is
-given no room by it (§643). On the settings dialog that store is the store as OK would leave it
+line naming it and why, in the place of the line of how full the store is. The write is planned
+as OK writes it, compacting first past the store's line (§643), so a press leaves the store full only where
+a compaction gives no room, as where the store would be left with no item for its next write, a
+compaction giving back no item. **Where the store would be left full, the line and the refusal
+name what makes room, and only a press the tab offers**: Start store again, which the page offers
+beside a Recreate where a single authority stands or is damaged (§632), and whose write leaves
+room, since its summary entry under the new key names no earlier summary entry and no summary entry
+restates the stops it writes under the keys it sets aside. Beside the chooser, where several
+authorities stand, and beside Create, which holds the place a start takes, no start is offered, and
+the line names no command: nothing on the page makes room. A compaction is never named, since a
+write it would give room compacts first. On the settings dialog that store is the store as OK would leave it
 with the presses held, so a press is judged as a write after them, as on the next dialog: OK
 writes them all in a single write, which names a summary entry fewer, so a press refused there
 would have left room for a single write more at the most; a compaction held is written first, so
@@ -986,11 +985,12 @@ a press after it is judged over the compacted store. **The question is asked at 
 at OK**: a write landing under the dialog, as a pairing, can still leave the store full at OK, and
 OK writes the Create or the Recreate all the same. **Delete and keeping an authority are not
 asked whether the store they leave has room.** Either can take the last of the room, which leaves
-the store frozen (§643), and the page then names what gives it room. **Over a frozen store the
-line of a full store takes the place of the line naming the button**: `The store is full, and
-takes no write that needs room.` and what gives it room, Compact store where a compaction gives the
-store room, else Start store again where the page offers it, else that nothing on the page makes
-room. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
+the store frozen (§643), and the page then names what gives it room. **Over a frozen store a
+compaction gives no room the line of a full store takes the place of the line naming the button**:
+`The store is full, and takes no write that needs room.` and what gives it room, Start store again
+where the page offers it, else that nothing on the page makes room. A store frozen for want of the
+names of its summary entry is drawn by how full it is, since every write over it compacts it
+first. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
 which every refusal naming the start asks as well. **Every press of the tab whose write needs room
 the store lacks is refused at the press** (this document's own): a write needs room where it adds
 an item or names a summary entry more in `after`, which over a store with no room for names is
@@ -4026,7 +4026,7 @@ narrowing above would not be written at all for as long as a version below stood
 ceiling. The same holds of a version of the act's own that does not fit (this document's own):
 it is not composed, its row stays as it stood, the log names it, and the operator is shown the
 message of §629 for the rows that were not written. *Held by* `RuleActsTests` and
-`StoreWriteTests`. From half of either
+`StoreWriteTests`. From `StoreRoom.CompactsAt` of either
 ceiling the reading states how far the store has grown, for the log where a reading first finds
 a store it serves there and at every write, and for the tab (§643). *Held by* `StoreRoomTests`:
 a store at each ceiling has no room, the same store a summary entry or an item short of it has
@@ -5570,9 +5570,18 @@ guard as product code, with its setting, was not run (§644).
   database a single edit of a record's content stops the database or loses the store key (§622).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
-  table and the button, every explanation in a tooltip. Over a whole store the headline names
-  the state, whole, from half of either ceiling half full with what a full store costs, and
-  full, with what that costs in its tooltip, over a frozen store; the
+  table and the button, every explanation in a tooltip. Over a whole store the headline states
+  how full the store is, the fuller of its two measures in whole percent, `StoreRoom.Full`, that
+  it compacts itself at `StoreRoom.CompactsAt` and what a full store takes: `The store is 34%
+  full. It compacts itself at 50%; a full store takes no write that needs room.`; where its names
+  have reached that share, `StoreRoom.CompactsFirst`, that its next write compacts it first, in the
+  place of the share, since that write takes it: `The store is 63% full; its next write compacts it
+  first.`, a store full for want of names among it; and where the items are the fuller past that
+  share, which a compaction keeps, `StoreRoom.ItemsPast`, `The store is 63% full in items, which
+  compaction keeps. A full store takes no write that needs room.`; what whole means in its
+  tooltip, and where the next write compacts the store first, that it does and has room after
+  that; over a store a compaction gives no room it is `The store is full, and takes no write
+  that needs room.`, with what that costs in its tooltip; the
   table counts the changes left, about how many more changes fit, the smaller of the writes its
   `after` has room for and the items its summary entry has names for, the summary entries the
   next summary entry names as replaced, its items of the most a summary entry has names for, the
@@ -6864,12 +6873,21 @@ together, and only the next write, which names them all, has to fit again. A sum
 beside a height of four digits and a nonce, passes the plugin's ceiling at 7,942 named (§627),
 which is about that many writes of the plugin's own into a store.
 
-**The operator is told from half of either ceiling.** From a summary entry whose `after` holds
-131,072 characters, which is about 3,970 writes, or which holds 5,000 items, the log states at
-every write how far the store has grown and what it has room for, and when a reading first finds
-a store it serves there, and the KPG tab states it beside the store's size (§636). That is the
-condition S13 set: the store does not reach a ceiling before the operator has been told for as
-many writes again.
+**The operator is told from `StoreRoom.CompactsAt` of either ceiling**, 50%. From a summary entry
+whose content would reach 131,072 characters, which is 3,970 summary entries named,
+`StoreRoom.Line`, or which holds 5,000 items, the log states at every write how far the store has
+grown and what it has room for, and when a reading first finds a store it serves there how full it
+is and, as the tab does, that its next write compacts it first, or where the items are the fuller
+that a compaction keeps them; and the KPG tab states how full the store is beside its size (§636):
+the Store page in its headline over every whole store, and the Certificate Authority page in a line
+from that share on, `The store is 50% full; its next write compacts it first.`, or the line of the
+items above. Each line is true of the store it is drawn over: below the share it states the share
+and what a full store takes, `takes no write that needs room` rather than that a full store serves
+nothing, since a frozen store serves every read (§656), and over a store whose next write compacts
+it first it states that in the place of both, since that store takes every write a compaction gives
+room. Measured on the content rather than the `after` alone, which put the warning at 3,972, so that
+the line the tab states and the line a write compacts at are one line. That is the condition S13
+set: the store does not reach a ceiling before the operator has been told for as many writes again.
 
 **A write that would pass a ceiling is refused whole, before anything is added**, since no
 listed program was measured with a longer string, and a record beyond the reader's ceiling

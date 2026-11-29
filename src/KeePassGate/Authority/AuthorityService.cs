@@ -52,16 +52,8 @@ namespace KeePassGate.Authority
         public const string IsFull = "the store is full";
 
         /// <summary>
-        /// What makes room for a write a full store, or a store a Create or a Recreate would leave
-        /// full, has no room for, where a compaction of the store leaves room for it, `STORE.md`
-        /// §643: the Store page offers Compact store there, and its ledger takes what the summary
-        /// entry names.
-        /// </summary>
-        public const string CompactMakesRoom = "Compact store, on the Store page, makes room.";
-
-        /// <summary>
-        /// What makes room on the Certificate Authority page, where no compaction leaves room and
-        /// the page offers Start store again: a start writes a store of its own under a new key,
+        /// What makes room on the Certificate Authority page, where the page offers Start store
+        /// again: a start writes a store of its own under a new key,
         /// `STORE.md` §632, whose summary entry names no earlier summary entry and restates
         /// nothing of the earlier store, so it leaves room, §643. It is also the way out of a
         /// store held back that only a start lifts.
@@ -72,8 +64,7 @@ namespace KeePassGate.Authority
         public const string StartThereMakesRoom = "Start store again, on the Certificate Authority page, is the way out.";
 
         /// <summary>
-        /// What the Certificate Authority page states where no compaction leaves room and the
-        /// page offers no start: nothing the page offers there makes room. The tab as a whole is
+        /// What the Certificate Authority page states where the page offers no start: nothing the page offers there makes room. The tab as a whole is
         /// not answered for beyond that, since a write that takes the last of the room leaves a
         /// frozen store, and the page names what gives it room over that.
         /// </summary>
@@ -813,13 +804,13 @@ namespace KeePassGate.Authority
         /// <summary>
         /// What makes room for a Create or a Recreate that would leave the store full, or for a
         /// write a full store has no room for, as a line of the Certificate Authority page names
-        /// it: Compact store where a compaction leaves room for the write, and otherwise Start
-        /// store again where the page offers it, and otherwise that nothing on the page does,
-        /// which names no press the tab does not offer.
+        /// it: Start store again where the page offers it, and otherwise that nothing on the page
+        /// does, which names no press the tab does not offer. A compaction is never named, as
+        /// <see cref="NoRoomFor"/> gives the reason.
         /// </summary>
-        internal static string RoomRemedy(bool compactionMakesRoom, bool startOffered)
+        internal static string RoomRemedy(bool startOffered)
         {
-            return compactionMakesRoom ? CompactMakesRoom : startOffered ? StartMakesRoom : NothingMakesRoom;
+            return startOffered ? StartMakesRoom : NothingMakesRoom;
         }
 
         /// <summary>
@@ -869,46 +860,6 @@ namespace KeePassGate.Authority
                 {
                     act.Forget();
                 }
-            }
-        }
-
-        /// <summary>
-        /// Whether a compaction of this store, `STORE.md` §643, would be written and leave room for
-        /// a Create or a Recreate after it: the compaction composed and planned over the reading,
-        /// applied in memory, and the press asked of the store it leaves, as
-        /// <see cref="IssueRefusal"/> asks it. Where it would, the Store page offers Compact store,
-        /// whose press the same composition and plan decide, `CompactActs.Withheld`.
-        /// </summary>
-        /// <remarks>
-        /// A compaction takes the names out of the summary entry and none of its items, so a store
-        /// full for want of item names is not given room by it, and the answer there is false.
-        /// </remarks>
-        internal static bool CompactionMakesRoom(StoreReading reading)
-        {
-            if (reading == null || !reading.IsWhole)
-            {
-                return false;
-            }
-
-            string refused;
-            var act = CompactActs.Compact(reading, out refused);
-            if (act == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                using (var compacted = CompactActs.Compacted(reading, act, out refused))
-                {
-                    // The compacted store's next summary entry names a single summary entry, so
-                    // no line a store holds compacts it again, `CompactActs.Planned`.
-                    return compacted != null && IssueRefusal(compacted, StoreRoom.Line) == null;
-                }
-            }
-            finally
-            {
-                act.Forget();
             }
         }
 

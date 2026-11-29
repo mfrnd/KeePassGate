@@ -47,7 +47,7 @@ namespace KeePassGate.Tests
             using (var reading = _database.Store.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assume.That(reading.Room.PastHalf, Is.False);
+                Assume.That(reading.Room.PastShare, Is.False);
                 changes = System.Math.Min(reading.Room.Writes, reading.Room.ItemsLeft);
                 replaced = reading.InForce.After.Count - 1;
                 items = reading.Room.Items;
@@ -60,7 +60,7 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is whole."));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 0% full. It compacts itself at 50%; a full store takes no write that needs room."));
                 Assert.That(Rows(panel), Is.EqualTo(new[]
                 {
                     "Changes left | " + N(changes),
@@ -125,7 +125,7 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_store_past_half_its_room_is_headed_half_full_with_what_a_full_store_costs_and_counts_the_changes_left()
+        public void A_store_past_its_share_is_headed_by_how_full_it_is_and_that_its_next_write_compacts_it_first_and_counts_the_changes_left()
         {
             // Over half of the longest string the plugin writes in `after`.
             _database.Records.Put(StoreRecords.Authority(One, 'a'));
@@ -134,15 +134,16 @@ namespace KeePassGate.Tests
             using (var reading = _database.Store.Read())
             {
                 Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assume.That(reading.Room.PastHalf, Is.True);
+                Assume.That(reading.Room.PastShare, Is.True);
                 changes = System.Math.Min(reading.Room.Writes, reading.Room.ItemsLeft);
             }
 
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is half full. A full store takes no write that needs room."));
-                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.Empty, "nothing to explain");
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 50% full; its next write compacts it first."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "Nothing of the store is missing or damaged. Its next write compacts it first, as Compact store does, and has room after that.")));
                 Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(changes)));
                 Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | " + N(4000)));
                 Assert.That(Line(panel).Visible, Is.False);
@@ -151,10 +152,11 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_full_store_is_headed_full_with_what_that_costs_and_offers_Compact_store()
+        public void A_store_full_for_want_of_names_is_headed_by_how_full_it_is_and_offers_Compact_store()
         {
             // `STORE.md` §643: a frozen store is whole, so the page shows its table, and the
-            // compaction's ledger takes the names its summary entry has no room for.
+            // compaction's ledger takes the names its summary entry has no room for, which the next
+            // write of the plugin's own makes first, so the store is not headed full.
             StoreRecords.NearlyFull(_database.Records, 0);
             using (var reading = _database.Store.Read())
             {
@@ -164,13 +166,34 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is full, and takes no write that needs room."));
-                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
-                    "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
-                    + "Every other request is served. A press of this tab is refused where its write needs room: an item more, or a replaced entry more.")));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 100% full; its next write compacts it first."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(StorePanel.CompactsHelp)),
+                    "no next write has room before it is compacted");
                 Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | 0"));
                 Assert.That(Line(panel).Visible, Is.False);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True, "the way out");
+            }
+        }
+
+        [Test]
+        public void A_store_past_its_share_in_items_is_headed_by_how_full_its_items_are_which_compaction_keeps()
+        {
+            // `STORE.md` §643: no write compacts a store whose names are below the line, and a
+            // compaction would keep its items, so the headline names neither the share nor a
+            // compaction made first.
+            StoreRecords.NearlyFullOfItems(_database.Records, 3700);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.Room.CompactsFirst, Is.False);
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 62% full in items, which compaction keeps. A full store takes no write that needs room."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "Nothing of the store is missing or damaged, and its next write has room.")));
             }
         }
 
@@ -189,6 +212,9 @@ namespace KeePassGate.Tests
             {
                 Front(panel);
                 Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is full, and takes no write that needs room."));
+                Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
+                    "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
+                    + "Every other request is served. A press of this tab is refused where its write needs an item more.")));
                 Assert.That(Line(panel).Text, Is.EqualTo("Compacting leaves the items as they are, so the store would still be full."));
                 Assert.That(Line(panel).Visible, Is.True);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
@@ -347,7 +373,7 @@ namespace KeePassGate.Tests
                 Assert.That(pending.ActWaiting(CompactActs.Name), Is.True, "held for OK");
                 Assert.That(_database.Records.Read().InForce.Ledger.Present, Is.Empty, "and nothing written before it");
 
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is whole."));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 0% full. It compacts itself at 50%; a full store takes no write that needs room."));
                 Assert.That(Rows(panel)[0], Is.EqualTo("Changes left | " + N(asked[1])), "the room OK leaves");
                 Assert.That(Rows(panel)[1], Is.EqualTo("Replaced entries | 0"));
                 Assert.That(Line(panel).Text, Is.EqualTo("Nothing to compact."));
@@ -477,8 +503,9 @@ namespace KeePassGate.Tests
             Assert.That(longest.ShowsButton, Is.True);
             foreach (var headline in new[]
             {
-                "The store is whole.",
-                "The store is half full. A full store takes no write that needs room.",
+                "The store is 49% full. It compacts itself at 50%; a full store takes no write that needs room.",
+                "The store is 100% full; its next write compacts it first.",
+                "The store is 100% full in items, which compaction keeps. A full store takes no write that needs room.",
                 "The store is full, and takes no write that needs room.",
                 "The store is outdated.",
                 "Nothing is written into the store of this database in this session.",

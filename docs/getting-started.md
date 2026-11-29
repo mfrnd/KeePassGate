@@ -265,11 +265,11 @@ a copy of the file from before, synchronized in later, cannot put it back into s
 **Create authority and Recreate authority are off where the change would leave the store full.** The
 store is what the Certificate Authority page calls the entries of [the plugin's
 group](#the-plugins-group). It has room for a number of changes, and the Certificate Authority page
-states how many are left once half of them are spent. A store that has no room left takes no
-pairing, so an authority made by the change that fills the store would have no program paired with
-it until the store had room again. The same holds where the store would not take the change for
-another reason. The Certificate Authority page then states why the button is off, in the place of
-the count of changes left. A change over a store half full of names [compacts it
+states how full it is once it is 50% full. A store that has no room left takes no pairing, so an
+authority made by the change that fills the store would have no program paired with it until the
+store had room again. The same holds where the store would not take the change for another reason.
+The Certificate Authority page then states why the button is off, in the place of the line of how
+full the store is. A change over a store 50% full of names [compacts it
 first](#compacting-the-store), so the store is left full only where it lacks room for an item, and
 the page then names what makes room: beside **Recreate authority** over a single authority, whole or
 damaged, **Start store again**, which leaves room, at the cost [Starting the store
@@ -404,19 +404,20 @@ by hand in another copy since cannot be told from.
 
 ## When the store is full
 
-**A store with no room left for its next write is full.** It is whole, so every program is served
-as before, reads and changes to the database's entries alike. **Where what it lacks is room for the
-names of the summary entries it replaced**, which is how a store fills, every change of the
-plugin's own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
+**A store with no room left for its next write is full.** It is whole, so every program is served as
+before, reads and changes to the database's entries alike. **Where what it lacks is room for the
+names of the summary entries it replaced**, which is how a store fills, every change of the plugin's
+own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
 certificate given up among them. **Where it lacks room for an item**, which a compaction does not
 give back, it takes no change that adds a record: a pairing, a renewal and a certificate given up,
 each of which adds a record, are answered `503 frozen`. So there a program that gives a certificate
 up keeps it admitted, and a program whose certificate expires is not renewed, until the store has
-room again. The Certificate Authority page reads, under the authority, **The
-store is full, and takes no write that needs room. Compact store, on the Store page, makes
-room.**, and the Store page is headed **The store is full, and takes no write that needs room.**
-The plugin's log states it once, from the first request that finds the store full, and once when
-the store has room again.
+room again. There the Certificate Authority page reads, under the authority, **The store is full,
+and takes no write that needs room. Start store again is the way out.**, where it offers the start,
+and the Store page is headed **The store is full, and takes no write that needs room.** A store full
+for want of names is headed by how full it is and what its next change does, as **The store is 100%
+full; its next write compacts it first.**, until that change compacts it. The plugin's log states it
+once, from the first request that finds the store full, and once when the store has room again.
 
 **A store full for want of names takes every press on the tab**, since its change at **OK**
 [compacts the store first](#compacting-the-store), and so does every other change of the plugin's
@@ -447,13 +448,21 @@ names, where it offers it. **Seal store again** is no press over a full store, w
 
 **The store grows with every change**, since each summary entry names every summary entry it
 replaced, and that is what fills it in the end. The **Store** page is a headline, a table and a
-button. The headline names the state: whole, half full once half of the room is taken, or full,
-with what a full store costs. The table counts the changes left, the summary entries replaced, the
-items of the summary entry of the most it has names for, the entries of the store and the deletion
-records of the database. Resting the pointer on the headline of a whole store states what whole
-means, on a row what it counts, and on **Compact store** what it does.
+button. The headline states how full the store is, the fuller of the room for names and the room for
+items, that it compacts itself at 50% and what a full store takes, as **The store is 34% full. It
+compacts itself at 50%; a full store takes no write that needs room.** Once the names have reached
+50%, where the next change compacts the store first, it reads **The store is 63% full; its next
+write compacts it first.** Where the items are the fuller past 50%, which a compaction does not give
+back, it reads **The store is 63% full in items, which compaction keeps. A full store takes no write
+that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no
+write that needs room.**, with what that costs. The Certificate Authority page states the same line,
+under the authority, from 50% on. The table counts the changes left, the summary entries replaced,
+the items of the summary entry of the most it has names for, the entries of the store and the
+deletion records of the database. Resting the pointer on the headline states what whole means where
+the store is whole, and that its next change compacts it first where it does, on a row what it
+counts, and on **Compact store** what it does.
 
-![The Store page of a store half full](images/store-page.png)
+![The Store page of a store at 50%](images/store-page.png)
 
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries. It opens a

@@ -186,23 +186,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_past_half_its_room_is_named_in_the_log_once_while_it_stays_there()
+        public void A_store_past_its_share_is_named_in_the_log_once_while_it_stays_there()
         {
             Add(_group, Authority(One, 'a'));
-            var head = Add(_group, HeadNaming(3971));
+            var head = Add(_group, HeadNaming(3969));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
             for (var request = 0; request < 10; request++)
             {
-                Assert.That(readings.WordFor(Hex('a')), Is.Null, "a store past half its room is served");
+                Assert.That(readings.WordFor(Hex('a')), Is.Null, "a store past its share is served");
             }
 
             Assert.That(log.Warnings, Has.Count.EqualTo(1));
-            Assert.That(log.Warnings[0], Does.Contain("past half its room").And.Contain("3972").And.Contain("262144"));
+            Assert.That(log.Warnings[0], Does.Contain("50% full, past the 50% at which the next write of the plugin's own compacts it first").And.Contain("3970").And.Contain("262144"));
             Assert.That(log.Infos, Is.Empty);
 
-            // Below half again, then past it again: named again.
+            // Below the share again, then past it again: named again.
             head.ParentGroup.Entries.Remove(head);
             Add(_group, HeadNaming(0));
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
@@ -212,10 +212,28 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_below_half_its_room_puts_nothing_in_the_log()
+        public void A_store_past_its_share_in_items_is_named_in_the_log_as_full_in_items_which_compaction_keeps()
+        {
+            // `STORE.md` §643: no write compacts a store whose names are below the line, so the
+            // log names no compaction made first, and states of the items what the Store page
+            // states, that a compaction keeps them.
+            Add(_group, Authority(One, 'a'));
+            Add(_group, HeadHolding(6300));
+            var log = new Lines();
+            var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
+
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(log.Warnings, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
+            Assert.That(log.Warnings[0], Does.StartWith("serving a database whose store is 63% full in items, which compaction keeps: "));
+            Assert.That(log.Warnings[0], Does.Not.Contain("compacts"));
+            Assert.That(log.Infos, Is.Empty);
+        }
+
+        [Test]
+        public void A_store_below_its_share_puts_nothing_in_the_log()
         {
             Add(_group, Authority(One, 'a'));
-            Add(_group, HeadNaming(3970));
+            Add(_group, HeadNaming(3968));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
@@ -555,6 +573,15 @@ namespace KeePassGate.Host.Tests
             return StoreComposer.Record(
                 One, "head", "store", StoreComposer.Content(("after", after), ("height", "1")), 1,
                 new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) });
+        }
+
+        /// <summary>A summary entry naming nothing and holding this many items, the retirements of authorities no store holds.</summary>
+        private static StoreComposer.Composed HeadHolding(int items)
+        {
+            var held = new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }
+                .Concat(Enumerable.Range(1, items - 1).Select(index => StoreComposer.Item(
+                    ("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired"))));
+            return StoreComposer.Record(One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", "1")), 1, held);
         }
 
         private static StoreComposer.Composed Revoked(byte[] key, char client)

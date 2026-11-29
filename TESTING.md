@@ -692,13 +692,13 @@ names the full store once.
 
 **A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
 summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the
-store is past half its room. The Certificate Authority page and the KPG tab's Store page state it
-half full, Compact store raises the compaction's dialog with the room before and after, the names it
-moves and what the compaction rests on, Compact there holds it, the page reads the compacted store,
-and the settings dialog's OK writes it: a client is served before, during and after, KeePass's title
-carries the mark of a change, and after a save the file holds the ledger and a summary entry naming
-nothing. `DocumentationScreenshots` takes the Store page and the compaction's dialog over the same
-seeded store.
+store is past the share at which it compacts itself. The Certificate Authority page and the KPG
+tab's Store page state it 50% full, Compact store raises the compaction's dialog with the room
+before and after, the names it moves and what the compaction rests on, Compact there holds it, the
+page reads the compacted store, and the settings dialog's OK writes it: a client is served before,
+during and after, KeePass's title carries the mark of a change, and after a save the file holds the
+ledger and a summary entry naming nothing. `DocumentationScreenshots` takes the Store page and the
+compaction's dialog over the same seeded store.
 
 The client half of pairing lives in `tests/Shared/PairingClient.cs` and is compiled into **both**
 test assemblies. That is deliberate: if the loopback tests and the end to end test each had their

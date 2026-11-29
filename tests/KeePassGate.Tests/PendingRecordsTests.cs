@@ -429,7 +429,7 @@ namespace KeePassGate.Tests
             using (var reading = live.Store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assert.That(reading.Room.PastHalf, Is.False);
+                Assert.That(reading.Room.PastShare, Is.False);
                 Assert.That(StoreAuthorities.Served(reading), Is.Not.Null);
             }
         }
@@ -510,7 +510,7 @@ namespace KeePassGate.Tests
             {
                 Assert.That(written.State, Is.EqualTo(StoreState.Whole), written.Reason);
                 Assert.That(written.Room.HasRoom, Is.True);
-                Assert.That(written.Room.PastHalf, Is.False, "the started store holds a single summary entry");
+                Assert.That(written.Room.PastShare, Is.False, "the started store holds a single summary entry");
                 Assert.That(AuthorityService.IssueRefusal(written, live.Store.Line), Is.Null, "and a Recreate after it is taken");
             }
         }

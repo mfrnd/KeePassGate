@@ -408,15 +408,15 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void A_store_past_half_its_room_adds_its_line_and_leaves_the_commands_as_they_are()
+        public void A_store_past_its_share_adds_the_line_of_how_full_it_is_and_leaves_the_commands_as_they_are()
         {
             _database = HeldBack.Database(HeldBack.Half);
-            Assume.That(_database.Store.Read().Room.PastHalf, Is.True);
+            Assume.That(_database.Store.Read().Room.PastShare, Is.True);
 
             using (var panel = NewPanel(true))
             {
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.PresentHeadline));
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain("The store is half full."));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain("The store is 50% full in items, which compaction keeps. A full store takes no write that needs room."));
                 Assert.That(Button(panel, GateTab.CreateButtonName).Enabled, Is.False);
                 Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.True);
                 Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.True);
