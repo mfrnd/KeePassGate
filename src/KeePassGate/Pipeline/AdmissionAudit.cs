@@ -286,13 +286,14 @@ namespace KeePassGate.Pipeline
         /// <summary>
         /// A compaction of the store, `STORE.md` §643: the operator's, once the settings dialog's
         /// OK has written it, or a compaction a write of the plugin's own made first at the line,
-        /// once that write stands. How many identifiers its ledger of replaced entries names, and
-        /// which of the two it was. Never paced, as the operator's revocation is not: a client's
+        /// once that write stands. How many identifiers its ledger of replaced entries names, how
+        /// many statements of certificates taken away it carries and how many of those it took out
+        /// of the summary entry, and which of the two it was. Never paced, as the operator's revocation is not: a client's
         /// write makes a compaction at most once in as many writes as the line names.
         /// </summary>
-        public void StoreCompacted(string databaseId, int named, bool automatic)
+        public void StoreCompacted(string databaseId, int named, int carried, int moved, bool automatic)
         {
-            _audit.Record(AuditEntry.Compaction(_clock(), databaseId, CompactedReason, named, automatic));
+            _audit.Record(AuditEntry.Compaction(_clock(), databaseId, CompactedReason, named, carried, moved, automatic));
         }
 
         /// <summary>

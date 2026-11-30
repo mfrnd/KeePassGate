@@ -315,13 +315,15 @@ namespace KeePassGate.Tests
         [Test]
         public void A_compaction_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
         {
-            // `STORE.md` §643 and `docs/audit.md`: the line names the database the store serves
-            // and how many identifiers the ledger of replaced entries names, and the log names the
-            // act with its count.
+            // `STORE.md` §643 and `docs/audit.md`: the line names the database the store serves,
+            // how many identifiers the ledger of replaced entries names and how many statements of
+            // certificates taken away it carries and moved, and the log names the act with its
+            // counts.
             var audit = new RecordingAudit();
             Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
             StoreSeeds.Name(_database.Store, "pf");
             StoreSeeds.Name(_database.Store, "pg");
+            StoreSeeds.TakeAway(_database.Store, new string('c', 64));
             string databaseId;
             int named;
             int replaced;
@@ -342,7 +344,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskToCompact = (before, after, moved) => true;
+                    panel.AskToCompact = (before, after, moved, statements) => true;
                     panel.CompactStore();
                     form.DialogResult = answer;
                     form.RaiseClosed();
@@ -370,11 +372,14 @@ namespace KeePassGate.Tests
             Assert.That(line.AdmissionKey, Is.Null);
             Assert.That(line.ClientKey, Is.Null);
             Assert.That(line.Automatic, Is.False, "pressed");
-            Assert.That(line.Line(), Does.Contain("\"decision\":\"compacted\"").And.Contain("\"reason\":\"store compacted\"").And.Contain("\"named\":" + named).And.Contain("\"automatic\":false"));
+            Assert.That(line.Carried, Is.EqualTo(1), "the statement of the certificate taken away");
+            Assert.That(line.Moved, Is.EqualTo(1), "taken out of the summary entry");
+            Assert.That(line.Line(), Does.Contain("\"decision\":\"compacted\"").And.Contain("\"reason\":\"store compacted\"").And.Contain("\"named\":" + named)
+                .And.Contain("\"carried\":1").And.Contain("\"moved\":1").And.Contain("\"automatic\":false"));
             Assert.That(
                 _log.Entries.Select(entry => entry.Message),
                 Has.Some.EqualTo(CompactActs.Name + ": the names of " + replaced + " summary entries replaced moved into the ledger of replaced entries, which names "
-                                 + named + " identifiers; ledgers folded none"));
+                                 + named + " identifiers; ledgers folded none; the statements of certificates taken away it carries 1, of them moved out of the summary entry 1"));
         }
 
         [Test]

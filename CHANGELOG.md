@@ -546,6 +546,21 @@ none, since it releases both.
   line of a store half full and how many changes still fit. A store a compaction gives no room is
   headed full as before. The log states how full the store is once it reaches 50%, and that its next
   write compacts it first or that a compaction keeps its items. `STORE.md` §636 and §643.
+- **A compaction moves the statements of certificates taken away into its ledger as well.** The
+  ledger of replaced entries carries every statement in force, each under the identifier of the
+  record it restates, and the summary entry after it holds no item for them, so a store that took
+  many certificates away keeps the items of its summary entry for what else it restates; a statement
+  written after a compaction is an item until the next. The record of each certificate taken away
+  stays where it is, an entry for good, so a ledger lost by hand loses none, and **Seal store
+  again** carries them again in its own ledger. No clock is read, and the admission of a certificate
+  that expired and was never taken away stays. A compaction has something to do while a statement is
+  carried by no ledger in force, gives room to a store full of such items, and is made first by a
+  write of the plugin's own once the items have reached 50% and the items it keeps are below that,
+  which brings the items back under it, or once no item is left beside such a statement. The window
+  of **Compact store** states how many statements move beside how many names, the log names both,
+  and the audit's `compacted` line gains `carried` and `moved`. The ledger's new strings
+  `KPG.W.nnnn` are part of the store's first format, before release 0.3.0. `STORE.md` §611, §625,
+  §627, §643 and §648.
 
 ## 0.2.0, 2026-11-17
 

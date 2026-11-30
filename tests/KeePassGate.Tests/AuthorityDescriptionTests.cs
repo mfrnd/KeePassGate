@@ -862,6 +862,20 @@ namespace KeePassGate.Tests
                 "the items the fuller, with the names past the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line + 1000, StoreRoom.Line + 1001, 5500)), Is.EqualTo(
                 "The store is 62% full; its next write compacts it first."), "the names the fuller, with the items past the share");
+
+            // Where the items past the share hold statements of certificates taken away, a
+            // compaction moves those into its ledger, `STORE.md` §611, and the next write of the
+            // plugin's own compacts first where that brings the items back under the share; where
+            // the items it keeps are past the share too, the line is that of items it keeps; below
+            // the share it waits for the share as the names do.
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 1400)), Is.EqualTo(
+                "The store is 63% full; its next write compacts it first."), "the items the fuller, a compaction moving them under the share");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 10)), Is.EqualTo(
+                "The store is 63% full in items, which compaction keeps. A full store takes no write that needs room."),
+                "the items the fuller, a compaction moving a few and keeping the items past the share");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 3400, 3000)), Is.EqualTo(
+                "The store is 34% full. It compacts itself at 50%; a full store takes no write that needs room."),
+                "the items the fuller and statements among them, below the share");
             Assert.That(AuthorityDescription.FullLine(true), Is.EqualTo(
                 "The store is full, and takes no write that needs room. Start store again is the way out."));
             Assert.That(AuthorityDescription.FullLine(false), Is.EqualTo(

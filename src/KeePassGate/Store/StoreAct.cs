@@ -281,17 +281,32 @@ namespace KeePassGate.Store
     /// <summary>
     /// What a write that compacted the store named, `STORE.md` §643, as the store it was planned
     /// over held it: how many identifiers its ledger of replaced entries names, how many of those
-    /// are summary entries replaced, and the ledgers it folded.
+    /// are summary entries replaced, how many statements of certificates taken away it carries and
+    /// how many of those it took out of the summary entry, and the ledgers it folded.
     /// </summary>
     public sealed class StoreCompacted
     {
-        internal StoreCompacted(int named, int replaced, IReadOnlyList<string> folded, bool automatic)
+        internal StoreCompacted(int named, int replaced, int carried, int moved, IReadOnlyList<string> folded, bool automatic)
         {
             Named = named;
             Replaced = replaced;
+            Carried = carried;
+            Moved = moved;
             Folded = folded;
             Automatic = automatic;
         }
+
+        /// <summary>
+        /// How many statements of certificates taken away the ledger the write added carries,
+        /// `STORE.md` §611: every statement in force, those the ledgers it folded carried among them.
+        /// </summary>
+        public int Carried { get; private set; }
+
+        /// <summary>
+        /// How many of those no ledger in force carried before the write, `StoreRoom.Movable`: the
+        /// items it took out of the summary entry, which the dialog of Compact store counts.
+        /// </summary>
+        public int Moved { get; private set; }
 
         /// <summary>
         /// Whether the write compacted first because the store reached its line, `STORE.md` §643,

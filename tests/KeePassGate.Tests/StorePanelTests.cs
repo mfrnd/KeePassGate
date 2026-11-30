@@ -358,7 +358,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 int[] asked = null;
-                panel.AskToCompact = (shownBefore, shownAfter, shownMoved) =>
+                panel.AskToCompact = (shownBefore, shownAfter, shownMoved, shownStatements) =>
                 {
                     asked = new[] { shownBefore, shownAfter, shownMoved };
                     return true;
@@ -407,7 +407,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
 
                 var asked = false;
-                panel.AskToCompact = (before, after, moved) => asked = true;
+                panel.AskToCompact = (before, after, moved, statements) => asked = true;
                 panel.CompactStore();
                 Assert.That(asked, Is.False, "no dialog over a compaction OK would leave out");
                 Assert.That(pending.ActWaiting(CompactActs.Name), Is.False);
@@ -461,7 +461,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
 
                 var shown = -1;
-                panel.AskToCompact = (before, after, moved) =>
+                panel.AskToCompact = (before, after, moved, statements) =>
                 {
                     shown = moved;
                     return true;
@@ -485,7 +485,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskToCompact = (before, after, moved) => false;
+                panel.AskToCompact = (before, after, moved, statements) => false;
 
                 panel.CompactStore();
 

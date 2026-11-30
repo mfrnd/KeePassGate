@@ -268,11 +268,15 @@ the settings dialog's **OK** it comes before the lines of what **OK** wrote, a r
 them. It changes nothing a client reaches; it is here so that an operator reading this file sees
 when the store got its room back. The line has `decision` `compacted`, `reason` `store compacted`,
 and `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt` as `null`; its `database` is
-the authority the store serves, or `null` where it serves none. Two members of its own follow:
+the authority the store serves, or `null` where it serves none. Four members of its own follow:
 `named`, how many identifiers the ledger of replaced entries the compaction wrote names, those of
-every earlier ledger it folded among them, and `automatic`, `true` for a compaction the plugin made
-first because the store reached half of its room for names, whatever write it was made for, a
-client's pairing among them, and `false` for a compaction pressed.
+every earlier ledger it folded among them; `carried`, how many statements of certificates taken
+away that ledger carries, those every earlier ledger carried among them; `moved`, how many of those
+the compaction took out of the summary entry, which no ledger in force carried before it; and
+`automatic`, `true` for a compaction the plugin made first because the store reached half of its
+room for names, or for items where the items a compaction keeps are below half or no item is left
+beside a statement it moves, whatever write it was made for, a client's pairing among them, and
+`false` for a compaction pressed.
 
 **Not everything that changes who is admitted is here yet.** Recreating or deleting the authority
 takes every record away and is not written down, and neither is a change to the rules or to the

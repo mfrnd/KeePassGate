@@ -129,7 +129,9 @@ namespace KeePassGate.Authority
         /// <summary>
         /// What the log tells of a compaction that landed, from the write itself: how many summary
         /// entries replaced its ledger took the names of, how many names its ledger took in all,
-        /// and each ledger it folded by the first characters of its identifier, `STORE.md` §643.
+        /// each ledger it folded by the first characters of its identifier, and how many statements
+        /// of certificates taken away its ledger carries and took out of the summary entry,
+        /// `STORE.md` §643.
         /// </summary>
         public static string Told(StoreCompacted compacted)
         {
@@ -140,7 +142,9 @@ namespace KeePassGate.Authority
                    + ": the names of " + compacted.Replaced.ToString(CultureInfo.InvariantCulture)
                    + " summary entries replaced moved into the ledger of replaced entries, which names "
                    + compacted.Named.ToString(CultureInfo.InvariantCulture)
-                   + " identifiers; ledgers folded " + (folded.Count == 0 ? "none" : string.Join(", ", folded));
+                   + " identifiers; ledgers folded " + (folded.Count == 0 ? "none" : string.Join(", ", folded))
+                   + "; the statements of certificates taken away it carries " + compacted.Carried.ToString(CultureInfo.InvariantCulture)
+                   + ", of them moved out of the summary entry " + compacted.Moved.ToString(CultureInfo.InvariantCulture);
         }
 
         /// <summary>The act compacting the store, pressed or made first by a write, or null with why.</summary>

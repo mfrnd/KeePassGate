@@ -363,6 +363,19 @@ namespace KeePassGate.Audit
         public int? Named { get; private set; }
 
         /// <summary>
+        /// How many statements of certificates taken away the ledger of a compaction carries, or
+        /// null on every other line, which then leaves the member out.
+        /// </summary>
+        public int? Carried { get; private set; }
+
+        /// <summary>
+        /// How many of the statements a compaction's ledger carries it took out of the summary
+        /// entry, no ledger in force carrying them before, or null on every other line, which then
+        /// leaves the member out.
+        /// </summary>
+        public int? Moved { get; private set; }
+
+        /// <summary>
         /// Whether the compaction was made first by a write of the plugin's own at the store's
         /// line, `STORE.md` §643, rather than pressed by the operator, or null on every other line,
         /// which then leaves the member out.
@@ -406,14 +419,17 @@ namespace KeePassGate.Audit
 
         /// <summary>
         /// The line of a compaction of the store, `STORE.md` §643: how many identifiers its ledger
-        /// of replaced entries names, and whether a write of the plugin's own made it first at the
-        /// store's line or the operator pressed it.
+        /// of replaced entries names, how many statements of certificates taken away it carries and
+        /// how many of those it took out of the summary entry, and whether a write of the plugin's
+        /// own made it first at the store's line or the operator pressed it.
         /// </summary>
-        internal static AuditEntry Compaction(DateTimeOffset at, string databaseId, string reason, int named, bool automatic)
+        internal static AuditEntry Compaction(DateTimeOffset at, string databaseId, string reason, int named, int carried, int moved, bool automatic)
         {
             return new AuditEntry(at, databaseId, null, null, null, null, null, Compacted, reason, null, null, null)
             {
                 Named = named,
+                Carried = carried,
+                Moved = moved,
                 Automatic = automatic,
             };
         }
@@ -504,6 +520,18 @@ namespace KeePassGate.Audit
                 {
                     json.WritePropertyName("named");
                     json.WriteValue(Named.Value);
+                }
+
+                if (Carried.HasValue)
+                {
+                    json.WritePropertyName("carried");
+                    json.WriteValue(Carried.Value);
+                }
+
+                if (Moved.HasValue)
+                {
+                    json.WritePropertyName("moved");
+                    json.WriteValue(Moved.Value);
                 }
 
                 if (Automatic.HasValue)

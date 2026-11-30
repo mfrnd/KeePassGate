@@ -7071,8 +7071,10 @@ write that needs room.`, with what that costs in the headline's tooltip, over it
 Certificate Authority page states the line of a full store (§614). The page names Seal store again
 under a stopped store the Certificate Authority page offers the seal for. The press asks the same
 at the press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write:
-the room before and after, how many summary entries replaced it moves the names of, counted over the
-store the compaction is composed over, and that nothing a client reaches
+the room before and after, how many summary entries replaced it moves the names of and how many
+statements of certificates taken away it moves out of the summary entry, each counted over the
+store the compaction is composed over, either alone where the other is none, and that nothing a
+client reaches
 changes, that a copy which has not taken the file in reads as before and that a copy which lost a
 summary entry stays stopped, both visible. **Compact** there holds the act in the dialog's buffer,
 before every act held but a seal or a start, so that OK writes it first and every act pressed
@@ -7080,10 +7082,12 @@ before it is composed again over the store it leaves; a second press takes the p
 and the pages read the compacted store from the press on, so a press after it is judged against
 the room it leaves. At OK the log names the act with how many summary entries replaced its ledger
 took the names of, the count the dialog showed where nothing changed under it, how many names its
-ledger took in all and the ledgers it folded, from the write itself; where it came to nothing,
+ledger took in all, the ledgers it folded, how many statements its ledger carries and how many of
+those it took out of the summary entry, from the write itself; where it came to nothing,
 `nothing was left to compact at OK` where a compaction landed under the dialog, and otherwise the
 state of the store that left it out. The audit holds a `compacted` line with the count of names the
-ledger took, `named`. *Held by* `StorePanelTests`,
+ledger took, `named`, the statements it carries, `carried`, and those it took out of the summary
+entry, `moved`. *Held by* `StorePanelTests`,
 `CompactFormTests`, `PendingRecordsTests` and `GateWiringTests`. **Over real databases**
 `CompactInRealDatabaseTests` compacts a store of a thousand writes at OK through the real writer,
 saved and reopened, the ledger naming every summary entry replaced, and holds the seal's ledger and

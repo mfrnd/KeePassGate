@@ -27,7 +27,7 @@ namespace KeePassGate.Tests
             var at = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
             foreach (var automatic in new[] { true, false })
             {
-                Assert.That(AuditEntry.Compaction(at, "d1e2f3", "store compacted", 7, automatic).Line(), Is.EqualTo(
+                Assert.That(AuditEntry.Compaction(at, "d1e2f3", "store compacted", 7, 3, 2, automatic).Line(), Is.EqualTo(
                     "{\"at\":\"2026-03-04T05:06:07Z\"," +
                     "\"database\":\"d1e2f3\"," +
                     "\"admissionKey\":null," +
@@ -38,6 +38,8 @@ namespace KeePassGate.Tests
                     "\"decision\":\"compacted\"," +
                     "\"reason\":\"store compacted\"," +
                     "\"named\":7," +
+                    "\"carried\":3," +
+                    "\"moved\":2," +
                     "\"automatic\":" + (automatic ? "true" : "false") + "}"));
             }
         }

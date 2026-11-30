@@ -370,7 +370,7 @@ namespace KeePassGate.Ui
             var compacted = database.Compacted;
             if (compacted != null)
             {
-                _audit.StoreCompacted(Served(live), compacted.Named, compacted.Automatic);
+                _audit.StoreCompacted(Served(live), compacted.Named, compacted.Carried, compacted.Moved, compacted.Automatic);
             }
 
             var revoked = Landed(database, AdmissionActs.RevokeName, StoreKinds.Revoked, StoreKinds.ClientMember);
