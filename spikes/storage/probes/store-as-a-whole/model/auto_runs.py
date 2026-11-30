@@ -97,12 +97,16 @@ def setup(line):
         M.CARRY, M.CARRY_RECORD = True, 'stays'
         M.AUTO_ITEMS, M.AUTO_ITEMS_FORM = ITEMS, ITEMS_FORM
     M.TRIM = TRIM       # ADDED (trimmed lists)
+    M.TRIM_SEAL = TRIM_SEAL     # ADDED (refusing seal)
 
 
 # ADDED (trimmed lists): with the environment variable TRIM set, every part runs with the versions' lists trimmed
 # (crdt_model.TRIM), and a failing history is classed by playing it again with them untrimmed: where it fails the
 # same, as before; where it does not, as a class of the trimmed lists, the ledger lost by hand or OTHER
 TRIM = bool(os.environ.get('TRIM'))
+# ADDED (refusing seal): the seal's form over a lost ledger from the environment variable TRIM_SEAL, `take` unless set
+TRIM_SEAL = os.environ.get('TRIM_SEAL') or 'take'
+assert TRIM_SEAL in ('take', 'refuse'), TRIM_SEAL
 
 
 def trim_kind(ops, prop, detail, plain_kind):
@@ -513,6 +517,9 @@ def part_search(nrep, count, line, workers):
     if TRIM:    # ADDED (trimmed lists)
         print('   ADDED (trimmed lists): with the versions\' lists trimmed (crdt_model.TRIM), a failing history classed'
               ' by playing it again with them untrimmed')
+    if TRIM and TRIM_SEAL != 'take':    # ADDED (refusing seal)
+        print('   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a'
+              ' lost version (crdt_model.TRIM_SEAL %s), the seal-granted-a-lost-object property held over it' % TRIM_SEAL)
     t0 = time.time()
     per = 1000
     for start in ('design', 'seeded'):

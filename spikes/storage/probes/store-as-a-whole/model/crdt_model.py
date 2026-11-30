@@ -3734,6 +3734,14 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None, plain=True):     # A
                 left = sorted(o for o in sealing[0]['lost'] if o in A['lost'])
                 fails.append(('info:trim-seal-took', k, 'file %d: %d objects refused before the seal, %d after%s' % (
                     i, len(sealing[0]['lost']), len(left), ': ' + ', '.join(left) if left else '')))
+            # ADDED (refusing seal): the seal over a lost ledger in the form that writes the refusals, counted, with
+            # how many objects refused before it and how many grant nothing after it
+            refused = TRIM and TRIM_SEAL == 'refuse' and LEDGER and sealing[0].get('ledger_lost')
+            if refused and sealing[0]['lost'] and 'info:trim-seal-refused' not in seen:
+                seen.add('info:trim-seal-refused')
+                nothing = sorted(o for o in sealing[0]['lost'] if grants_nothing(o, A['regval'].get(o)))
+                fails.append(('info:trim-seal-refused', k, 'file %d: %d objects refused before the seal, %d grant'
+                              ' nothing after it' % (i, len(sealing[0]['lost']), len(nothing))))
             for obj in sorted(sealing[0]['lost']):
                 if took:    # ADDED (trimmed lists)
                     continue

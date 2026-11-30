@@ -147,6 +147,9 @@ LEDGER = False
 # the seal's row for a lost ledger counts the deletion records of versions nothing answers, which the seal takes as
 # the plugin's own and writes no refusal for. Off, every reading as before.
 TRIM = False
+# ADDED (refusing seal): the seal's form over a lost ledger with TRIM: 'take' as above; 'refuse' takes none of those
+# deletion records and writes a refusal for every object refusing for them, as with the lists untrimmed.
+TRIM_SEAL = 'take'
 # ADDED (carry): STORE.md 648 read as StoreInForce and StoreAdmissions read it, and the ledger's statements of
 # drop-plan PLAN-DROP 2 and 3. With CHAIN, an admission holds `from`, the certificate it was renewed from; a
 # record of kind `withdrawn` takes its certificate away, holding `certificate`, `renewed` and, where it holds an origin,
@@ -1376,7 +1379,7 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         # ADDED (trimmed lists): over a lost ledger every deletion record of a version nothing answers is taken
         # as the plugin's own, and no refusal is written for an object that refuses for those alone
         ledger_gone = LEDGER and (bool(lost_ledgers) or any(kind == S.LEDGER_KIND for (u, kind, title) in damaged))
-        taken = set().union(*lost.values()) if TRIM and ledger_gone and lost else set()
+        taken = set().union(*lost.values()) if TRIM and TRIM_SEAL == 'take' and ledger_gone and lost else set()     # ADDED (refusing seal): TRIM_SEAL
         if status == 'incomplete' and held:
             for o, ids in sorted(lost.items()):
                 if taken and set(ids) <= taken:
