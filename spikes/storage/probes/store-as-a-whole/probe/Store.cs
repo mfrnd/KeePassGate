@@ -132,11 +132,16 @@ public static class Store
         return e;
     }
 
-    // patch <path> <spec>: lines "A ...", "R uuid" (removed, no record), "D uuid t" (a record).
+    // patch <path> <spec>: lines "A ...", "R uuid" (removed, no record), "D uuid t" (a record),
+    // ADDED (pruned deletions): "P uuid" (the record removed).
     static string Patch(string path, string spec)
     {
         var db = Open(path);
         var st = StoreGroup(db);
+        // ADDED (pruned deletions): the deletion records by identifier, so that a spec of hundreds of
+        // thousands of records is applied in one pass; the records and their order are as before
+        var byId = new Dictionary<string, PwDeletedObject>();
+        foreach (var o in db.DeletedObjects) { var h = Hex(o.Uuid.UuidBytes); if (!byId.ContainsKey(h)) byId[h] = o; }
         foreach (var line in File.ReadAllLines(spec))
         {
             if (line.Length == 0) continue;
@@ -155,9 +160,16 @@ public static class Store
             else if (p[0] == "D")
             {
                 var u = new PwUuid(Unhex(p[1]));
-                var ex = db.DeletedObjects.FirstOrDefault(o => o.Uuid.Equals(u));
-                if (ex != null) ex.DeletionTime = At(long.Parse(p[2]));
-                else db.DeletedObjects.Add(new PwDeletedObject(u, At(long.Parse(p[2]))));
+                PwDeletedObject ex;
+                if (byId.TryGetValue(Hex(u.UuidBytes), out ex)) ex.DeletionTime = At(long.Parse(p[2]));
+                else { ex = new PwDeletedObject(u, At(long.Parse(p[2]))); db.DeletedObjects.Add(ex); byId[Hex(u.UuidBytes)] = ex; }
+            }
+            else if (p[0] == "P")
+            {
+                // ADDED (pruned deletions): "P uuid", the deletion record of that identifier removed
+                var u = new PwUuid(Unhex(p[1]));
+                PwDeletedObject ex;
+                if (byId.TryGetValue(Hex(u.UuidBytes), out ex)) { db.DeletedObjects.Remove(ex); byId.Remove(Hex(u.UuidBytes)); }
             }
             else throw new InvalidOperationException(line);
         }

@@ -522,6 +522,9 @@ class Bridge:
         lines = [self.addline(u, after.entries[u]) for u in after.entries if u not in before.entries]
         lines += ['\t'.join(['R', self.uid(u)]) for u in before.entries if u not in after.entries]
         lines += [self.delline(u, t) for u, t in after.dels.items() if before.dels.get(u) != t]
+        # ADDED (pruned deletions): a deletion record the write removed, which only a compaction under
+        # crdt_model.PRUNE does
+        lines += ['\t'.join(['P', self.uid(u)]) for u in before.dels if u not in after.dels]
         self.patch(i, lines)
         return self.sync_file(i)
 
