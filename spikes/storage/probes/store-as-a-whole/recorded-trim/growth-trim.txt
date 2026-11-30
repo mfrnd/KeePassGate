@@ -1,0 +1,16 @@
+== the growth run of b-growth (growth.py: one gate, 10 clients, 5 names, 20 ruled nodes, writes drawn with seed 20261116) under the ledger's configuration, the statements carried with the record staying, a compaction after every 500 writes, to 10000 writes; the versions' lists trimmed
+start        head:   4280 bytes in  24 KPG. strings, its after list   33 identifiers,  21 restated items; store:  38 entries,   13370 bytes of KPG. strings, longest string   1165 characters, longest version after list   0; deletion records    33; file    8439 bytes; read ok, 2.4 ms (median of 7, Python)
+10 writes    head:   4929 bytes in  24 KPG. strings, its after list   43 identifiers,  21 restated items; store:  38 entries,   14338 bytes of KPG. strings, longest string   1495 characters, longest version after list   2; deletion records    53; file    8999 bytes; read ok, 2.8 ms (median of 7, Python)
+             versions 21, 4,981 bytes of their strings, `after` longest 2, median 0; summary entries 1, 4,929 bytes; ledgers 0, 0 bytes; read ok, ledger names 0
+             compactions so far 0
+100 writes   head:  12980 bytes in  47 KPG. strings, its after list  135 identifiers,  44 restated items; store:  60 entries,   29465 bytes of KPG. strings, longest string   4532 characters, longest version after list   7; deletion records   215; file   17335 bytes; read ok, 2.7 ms (median of 7, Python)
+             versions 33, 10,003 bytes of their strings, `after` longest 7, median 2; summary entries 1, 12,980 bytes; ledgers 0, 0 bytes; read ok, ledger names 0
+             compactions so far 0
+1000 writes  head:  43566 bytes in 251 KPG. strings, its after list    0 identifiers, 248 restated items; store: 265 entries,  183992 bytes of KPG. strings, longest string  60587 characters, longest version after list  25; deletion records  1994; file   98951 bytes; read ok, 17.3 ms (median of 7, Python)
+             versions 90, 35,568 bytes of their strings, `after` longest 25, median 2.0; summary entries 1, 43,566 bytes; ledgers 1, 60,744 bytes; read ok, ledger names 1,836
+             compactions so far 2
+10000 writes head: 311727 bytes in 2260 KPG. strings, its after list    0 identifiers, 2257 restated items; store: 2273 entries, 1537250 bytes of KPG. strings, longest string 262118 characters, longest version after list  23; deletion records 19848; file  856183 bytes; read ok, 174.7 ms (median of 7, Python)
+             versions 655, 210,366 bytes of their strings, `after` longest 23, median 1; summary entries 1, 311,727 bytes; ledgers 1, 602,292 bytes; read ok, ledger names 18,246
+             compactions so far 20
+== 1101 s
+== 1102 s

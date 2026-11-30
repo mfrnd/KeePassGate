@@ -1,0 +1,27 @@
+== stores of the shapes of STORE.md 643 (2,000 versions below the root naming 400,000 renewals, 9,000 naming
+   360,000), each renewal an identifier at its own version's place with its deletion record; composed in the
+   probe and read from a dump (no KeePass): before a compaction, after Compact store, and after a write above
+   that renews every version once, trimmed (naming the version it renews) and untrimmed (naming that version and
+   everything it names); the sizes of the strings, and read.py's read in this Python process, the median of 5
+   after a first
+## 2000 versions naming 400,000 renewals, the renewal trimmed
+   before a compaction                versions 2001, `after` longest 200, bytes of their strings 13,642,222; summary entry 13,486,343 bytes in 2001 items, an item's `after` longest 200; ledgers 0, 0 bytes; deletion records 400,001; longest string 6,733 characters
+                                      read ok, ledger names 0, 2036.4 ms
+   after Compact store                versions 2001, `after` longest 200, bytes of their strings 13,642,222; summary entry 13,486,311 bytes in 2001 items, an item's `after` longest 200; ledgers 1, 13,200,672 bytes; deletion records 400,002; longest string 262,118 characters
+                                      read ok, ledger names 400,002, 2315.0 ms
+   after the renewal that trims them  versions 2001, `after` longest 1, bytes of their strings 510,222; summary entry 354,343 bytes in 2001 items, an item's `after` longest 1; ledgers 1, 13,200,672 bytes; deletion records 402,003; longest string 262,118 characters
+                                      read ok, ledger names 400,002, 1931.7 ms
+## 2000 versions naming 400,000 renewals, the renewal untrimmed
+   after the renewal untrimmed        versions 2001, `after` longest 201, bytes of their strings 13,710,222; summary entry 13,554,343 bytes in 2001 items, an item's `after` longest 201; ledgers 1, 222 bytes; deletion records 402,003; longest string 6,767 characters
+                                      read ok, ledger names 2, 2058.1 ms
+## 9000 versions naming 360,000 renewals, the renewal trimmed
+   before a compaction                versions 9001, `after` longest 40, bytes of their strings 13,869,222; summary entry 13,167,343 bytes in 9001 items, an item's `after` longest 40; ledgers 0, 0 bytes; deletion records 360,001; longest string 1,453 characters
+                                      read ok, ledger names 0, 2197.3 ms
+   after Compact store                versions 9001, `after` longest 40, bytes of their strings 13,869,222; summary entry 13,167,311 bytes in 9001 items, an item's `after` longest 40; ledgers 1, 11,880,627 bytes; deletion records 360,002; longest string 262,118 characters
+                                      read ok, ledger names 360,002, 2549.0 ms
+   after the renewal that trims them  versions 9001, `after` longest 1, bytes of their strings 2,295,222; summary entry 1,593,343 bytes in 9001 items, an item's `after` longest 1; ledgers 1, 11,880,627 bytes; deletion records 369,003; longest string 262,118 characters
+                                      read ok, ledger names 360,002, 2353.8 ms
+## 9000 versions naming 360,000 renewals, the renewal untrimmed
+   after the renewal untrimmed        versions 9001, `after` longest 41, bytes of their strings 14,175,222; summary entry 13,473,343 bytes in 9001 items, an item's `after` longest 41; ledgers 1, 222 bytes; deletion records 369,003; longest string 1,487 characters
+                                      read ok, ledger names 2, 2270.5 ms
+== 217 s

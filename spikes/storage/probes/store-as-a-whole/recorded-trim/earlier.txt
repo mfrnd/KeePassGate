@@ -1,0 +1,6 @@
+﻿earlier-auto-bridge against recorded-items\earlier-auto-bridge.txt: 3 lines, the same
+earlier-auto-hand-3 against recorded-items\earlier-auto-hand-3.txt: 221 lines, the same
+earlier-carry-d3 against recorded-items\earlier-carry-d3.txt: 159 lines, the same
+earlier-carry-hand against recorded-items\earlier-carry-hand.txt: 567 lines, the same
+earlier-compaction-hand against recorded-compaction\hand.txt: 222 lines, the same
+earlier-lost-hand against recorded-lost\hand.txt: 539 lines, the same

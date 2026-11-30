@@ -1,0 +1,4 @@
+== 2000 histories of the search three over 3 copies, 4 to 12 steps, seed 842, the compaction at the plugin's own write at the line of 2 names: after every step that applied, the file of the copy it changed written by store.py's Encoder and read by read.py, held to the model's fold of it (what each node gives each profile, the rows and switches lost, whether the store is whole, the ledgers' names and, trimmed, the longest `after` of a version in force)
+   trim      steps compared 12466; steps that differ 0
+   untrimmed steps compared 12462; steps that differ 0
+== 11 s

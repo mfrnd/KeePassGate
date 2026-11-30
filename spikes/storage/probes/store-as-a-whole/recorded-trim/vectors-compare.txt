@@ -1,0 +1,25 @@
+﻿StoreCarryVectors.json: the same bytes as recorded-carry-stays\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreMeaningVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreRecordVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteActsVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteAnswersVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteAutoVectors.json: the same bytes as recorded-auto\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteCompactionVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteFormVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteLostVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteRestatesVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteRulesVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteSealVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteStartsVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreTrimVectors.json: added, 9 sequences, 5,124,875 bytes
+   L1: 25 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 1; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   L2: 28 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 1; deletion records of versions the seal takes as the plugin's own 25, objects refusing with the ledger lost 4; the last step ok
+   L2d: 31 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 2; deletion records of versions the seal takes as the plugin's own 28, objects refusing with the ledger lost 4; the last step ok
+   L2e: 27 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 1; deletion records of versions the seal takes as the plugin's own 25, objects refusing with the ledger lost 4; the last step ok
+   L2s: 27 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 2; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   L3: 18 steps; the longest after before the compaction 9, in copy 0 after the write that follows it 1; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   L4: 18 steps; the longest after before the compaction 8, in copy 0 after the write that follows it 1; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   L4h: 20 steps; the longest after before the compaction 8, in copy 0 after the write that follows it 2; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   L4l: 17 steps; the longest after before the compaction 8, in copy 0 after the write that follows it 2; deletion records of versions the seal takes as the plugin's own 0, objects refusing with the ledger lost 0; the last step ok
+   checks failing: 0
+files held today: 13, of them differing from a file as it stands: 0; added: 1

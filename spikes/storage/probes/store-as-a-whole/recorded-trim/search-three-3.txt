@@ -1,0 +1,12 @@
+== three: 20000 histories over 3 copies, 4 to 12 steps, seed 832; profiles r, p, q; nodes root, G, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger takes every lost version as the plugin's own
+   alphabet: 213 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   steps drawn 160167; histories with a compaction 9713; with a seal over a lost ledger 0; with the ledger by hand 3698
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0     295       7
+      info:narrower-than-untrimmed                       0      12       0
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 5): row 2 root p off ; row 2 root q  ; del 2 (led) 0
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): row 2 root p  ; compact+ 2 (row 2 N q00534 r) ; del 2 (led) 1
+   shortest, info:narrower-than-untrimmed, ledger by hand, not sealed (4 steps, shrunk from 8): row 2 root r rw ; merge kp_other 1 2 ; row 1 G r r ; del 1 (led) 1
+   no history fails a property outside the ledger's loss
+== 139 s

@@ -3733,3 +3733,139 @@ of "Running it": 41 files, `earlier.txt` among them (`compare.py --items`).
 
 - The items trigger on files (`probe\auto.py cells` and `merge`, the bridge), at the plugin's real
   ceilings, and in a window; the product.
+
+## The versions' lists trimmed
+
+Added on 2026-11-30 for `papers\ground\measured-trimmed-lists.md`. The compaction's plan, 2.4 and
+4.4: the ledger names every version a write of the plugin's own replaced, a write composes a
+version's `after` less what a ledger in force names, a deletion record under the tag of `version`
+that a ledger names is answered, and a version present that a ledger names is out of force; nothing
+is rewritten at a compaction. Measured on the model as the product on `master` builds it: the
+ledger, the statements carried with the record staying, and the compaction at the plugin's own
+write. `run.ps1 -Trim` runs it; its record is `recorded-trim\`, with the family file of the vectors
+in `recorded-trim\vectors\`.
+
+### What it runs
+
+`run.ps1 -Trim` runs these parts, each into `out\trim\<part>.txt`, held to `recorded-trim\` by
+`compare.py --trim`; after them `compare_trim.py earlier` holds each part named `earlier-` to its
+record in `earlier.txt`, `compare_trim.py print` writes the files `vectors.py --trim` prints into
+`out\trim\vectors\`, with `vectors-print.txt`, and `compare_trim.py vectors` holds every file held
+today to its record and to `tests\Shared` at `20429a1d`, and checks the family file, in
+`vectors-compare.txt`.
+
+| Part | What it is |
+| --- | --- |
+| `hand` | `model\trim_runs.py hand 400`: L1, L2, L2s, L2e, L2d, L3, L4, L4l and L4h over two copies, each step in the three worlds (trim, untrimmed, plain), with what the step flags, then every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs and a pairing |
+| `search-<c>-<n>` | `model\trim_runs.py search`: `measured-lost-settled`'s alphabets `two`, `three`, `zero`, `hand` and `long` over two and three copies, with the compaction's acts and the compaction at the plugin's own write at the line of 2 names, 20,000 histories each |
+| `control-<c>-<n>` | the same for `hand` and `long`, with `crdt_model.TRIM_SEAL refuse` |
+| `bridge-hand`, `bridge-three` | `model\trim_runs.py bridge`: 2,000 histories each, trimmed and untrimmed, every file the Encoder writes read by read.py and held to the model's fold |
+| `design-2`, `design-3` | `model\auto_runs.py search` with `TRIM` and `AUTO_ITEMS` 3 set: the design's twelve configurations over two and three files, the names' line at 2 |
+| `cells` | `probe\trim.py cells`: L1 to L4 on real files, L1 with 20 edits and renewals, in each world, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, then a pairing |
+| `growth-trim`, `growth-untrimmed` | `probe\trim.py growth`: the growth run of `b-growth` with a compaction every 500 writes to 10,000 writes |
+| `big` | `probe\trim.py big`: 2,000 and 9,000 versions naming 400,000 and 360,000 renewals, before and after a compaction and after the renewal that trims them, and the same renewal untrimmed |
+| `earlier-<part>` | with `TRIM` unset: `lost_runs.py hand`, `compact_runs.py hand`, `auto_runs.py hand 3` and `bridge`, `carry_runs.py hand` and `d3` |
+
+**What a step is held to** (`trim_runs.py`): every copy, by what it serves, to the store with no
+compaction (`wider-than-no-compaction` where the widening is the trimmed lists' own, the untrimmed
+world not serving the same beyond it; `info:wider-than-no-compaction-as-untrimmed` otherwise), to
+the untrimmed world, to the exact reading of its own file, to an unanswered deletion record of a
+summary entry or a ledger while it serves; a press of Compact store to the reading before it; a
+widening of its own to its own ideal (`beyond-own-ideal`); and a seal over a lost ledger counted
+with the deletion records it took and the objects that refused before and after it. A history is
+counted by whether it deletes or edits a ledger by hand and whether it seals over it.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Trim -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --trim
+```
+
+A run of every part empties `out\trim\` and the databases `work\tr-*`. The model parts draw on four
+processes of their own. Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `design-3`, `design-2` | 1,192, 1,097 | 1,570, 1,395 |
+| `growth-untrimmed`, `growth-trim` | 1,263, 1,108 | 1,253, 1,108 |
+| `hand` | 571 | 576 |
+| `big` | 220 | 220 |
+| `search-long-3`, `-long-2`, `-three-3`, `-three-2` | 211, 166, 141, 120 | 176, 140, 135, 105 |
+| `search-hand-3`, `-two-3`, `-zero-3`, `-two-2`, `-zero-2`, `-hand-2` | 100, 95, 90, 80, 80, 75 | 100, 100, 91, 85, 70, 80 |
+| `control-long-3`, `-long-2`, `-hand-3`, `-hand-2` | 171, 155, 105, 90 | 196, 145, 105, 85 |
+| `cells` | 95 | 100 |
+| `bridge-hand`, `bridge-three` | 10, 15 | 15, 15 |
+| every part named `earlier-` | 5 to 10 | 5 to 10 |
+
+The whole of run 2 took 2,184 seconds.
+
+**How the runs were made.** A first start of every model part, before the record, classed every
+widened history with the ledger lost by hand as a single class; the classing was split into the
+trimmed lists' own widening and the compaction as built, the seal's control was added, and its
+outputs were not kept. Run 1 was `run.ps1 -Trim -Parallel 4` with every part; L2d was added to the
+hand sequences before its parts `hand`, `cells` and the vectors started. Its `design-2` and
+`design-3` classed a failed convergence as the trimmed lists' own, the replay with the lists
+untrimmed having taken neither the mode that holds that property nor every copy of the seeded start;
+both were mended and the two parts run again with `-Parts`, `design-3` twice, and those outputs are
+the record's. Run 1's outputs, but the empty `.err` files and `times.txt`, are `recorded-trim\`. Run
+2 was the same command with every part.
+
+**Compared.** Every output of run 2 is the same as `recorded-trim\` line for line, with the masks of
+"Running it": 32 files, `earlier.txt` and the two listings of the vectors among them, and the 14
+files of vectors printed into `out\trim\vectors\` the same bytes as run 1's but the line ends
+(`compare.py --trim`). The record keeps `StoreTrimVectors.json` alone, every other file being the
+same bytes as the records named in `vectors-compare.txt` and as `tests\Shared` at `20429a1d`.
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| searches, 280,000 histories: wider than the store with no compaction by the trimmed lists' own widening with no ledger by hand; wider than the exact reading; an unanswered deletion record served; a compaction changing an answer; beyond its own ideal | 0; 0; 0; 0; 0 | the same | yes |
+| the same, with a ledger by hand: unsealed; sealed over (`two`, `three`, `zero`, `hand`, `long`, two and three copies) | 7; 19 | the same | yes |
+| seals over a lost ledger taking versions | 27 | the same | yes |
+| the control: histories widened after a seal in `hand` and `long` | 0 | the same | yes |
+| `hand`: L1's newest versions name, trimmed and untrimmed | 1; 401 and 402 | the same | yes |
+| `hand`: L2's seal, deletion records taken, objects refusing before and after; every object as before | 2,402; 4 and 0; yes | the same | yes |
+| `hand`: cells flagged, L2d; narrower, L2s; equal, the others | 8; 8; 56 | the same | yes |
+| `cells` on files: L2d wider; L2s narrower; every other cell equal; file and model disagree | 17; 17; 128; 1 step | the same | yes |
+| `design-2`, `design-3`: classes, each also failing with the lists untrimmed | as `recorded-items\search-2.txt` and `search-3.txt` | the same | yes |
+| bridges: steps compared trimmed and untrimmed; differing | 24,662 and 24,648; 0 | the same | yes |
+| `growth`: after 10,000 writes the longest version, trimmed and untrimmed | 23 and 332 | the same | yes |
+| `big`: versions' and items' strings after the renewal that trims them, 2,000 and 9,000 versions | 864,565 and 3,888,565 bytes | the same | yes |
+| vectors: files held today the same as the records and `tests\Shared` at `20429a1d`; added | 13 of 13; `StoreTrimVectors.json`, 9 sequences | the same | yes |
+| `earlier`: the parts with `TRIM` unset, the same as their records | 6 of 6 | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (trimmed lists)".
+
+- `crdt_model.py`: `TRIM` and `TRIM_SEAL`; in `fold`, the ledgers' names read for versions and the
+  versions they name out of force; `act` split into `act` and `act_one`, `trim_names`, and `mk`
+  composing a version's `after` less them; `judge_dels` taking those names; `version_names`,
+  `taken_of`, `write_ledger`'s `taken`; `ledger_names`, `compact_gives`, `seal_write` and `pick`
+  under `TRIM`; in `run`, the seal over a lost ledger counted (`info:trim-seal-took`).
+- `read.py`: `TRIM`; the ledgers' names in `deadall` and in `judged`, a version a ledger names out
+  of force, the seal's row counts and `versionAfter`.
+- `model\trim_runs.py`, `probe\trim.py`, `compare_trim.py`: new.
+- `auto_runs.py`: `TRIM` from the environment and `trim_kind`. `vectors.py`: `--trim`, `--trimmed`
+  and `trim_vectors`. `run.ps1`: `-Trim`. `compare.py`: `--trim`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The model holds no ceiling and no clock of the product's**: the gain is measured in sizes, and
+  read.py's times are Python's under the parts that run beside it.
+- **The oracle's `taken`** is the model's own bookkeeping, written to no file, so the bridge holds
+  read.py to the model's reading of a copy and never to its ideal.
+- **The seal's control** ran on `hand` and `long` alone, in the model alone.
+- **On files** L1 holds 20 edits and renewals where the model holds 400, and KeePassXC within a
+  sequence is 2.8.0.
+
+### Not run in this configuration
+
+- The product, a window, three copies on files, a phone and the slow key derivation.
