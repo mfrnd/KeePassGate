@@ -458,8 +458,8 @@ compacts itself at 50%; a full store takes no write that needs room.** Once the 
 certificates taken away among them, where the next change compacts the store first, it reads **The
 store is 63% full; its next write compacts it first.** Where the items are the fuller past 50% and
 the items a compaction keeps are past 50% too, so that no change compacts the store for them,
-it reads **The store is 63% full in items, which compaction keeps. A full store takes no write
-that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
+it reads **The store is 63% full in items; compacting leaves it past 50%. A full store takes no
+write that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
 needs room.**, with what that costs. The Certificate Authority page states the same line, under the
 authority, from 50% on. The table counts the changes left, the summary entries replaced, the items
 of the summary entry of the most it has names for, the entries of the store and the deletion records

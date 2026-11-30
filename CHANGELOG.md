@@ -540,12 +540,12 @@ none, since it releases both.
   **The store is 34% full. It compacts itself at 50%; a full store takes no write that needs
   room.**, or, once the names have reached 50%, **The store is 63% full; its next write compacts it
   first.**, a store full for want of names among it, or, where the items are the fuller past 50%,
-  which a compaction keeps, **The store is 63% full in items, which compaction keeps. A full store
-  takes no write that needs room.**, in the place of the headlines of a whole store and of a store
+  where a compaction would leave them past it, **The store is 63% full in items; compacting leaves
+  it past 50%. A full store takes no write that needs room.**, in the place of the headlines of a whole store and of a store
   half full. The Certificate Authority page states the same line from 50% on, in the place of the
   line of a store half full and how many changes still fit. A store a compaction gives no room is
   headed full as before. The log states how full the store is once it reaches 50%, and that its next
-  write compacts it first or that a compaction keeps its items. `STORE.md` §636 and §643.
+  write compacts it first or that compacting leaves its items past that share. `STORE.md` §636 and §643.
 - **A compaction moves the statements of certificates taken away into its ledger as well.** The
   ledger of replaced entries carries every statement in force, each under the identifier of the
   record it restates, and the summary entry after it holds no item for them, so a store that took

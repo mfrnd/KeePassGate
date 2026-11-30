@@ -287,14 +287,14 @@ namespace KeePassGate.Bridge
         /// <summary>
         /// What the log tells of a store served past the share at which it compacts itself, true
         /// of the store as the Store page's headline is, `STORE.md` §643: where the items are the
-        /// fuller, that a compaction keeps them, and otherwise that its next write compacts it
-        /// first, since its names have reached the line; with how far it has grown.
+        /// fuller, that a compaction leaves them past that share, and otherwise that its next write
+        /// compacts it first, since its names have reached the line; with how far it has grown.
         /// </summary>
         internal static string HalfLine(StoreRoom room)
         {
             var full = "serving a database whose store is " + room.Full.ToString(CultureInfo.InvariantCulture) + "% full";
             return (room.ItemsPast
-                       ? full + " in items, which compaction keeps"
+                       ? full + " in items; compacting leaves it past " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture) + "%"
                        : full + ", past the " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture)
                          + "% at which the next write of the plugin's own compacts it first")
                    + ": " + room.Grown;

@@ -5628,8 +5628,9 @@ guard as product code, with its setting, was not run (§644).
   have reached that share, `StoreRoom.CompactsFirst`, that its next write compacts it first, in the
   place of the share, since that write takes it: `The store is 63% full; its next write compacts it
   first.`, a store full for want of names among it; and where the items are the fuller past that
-  share, which a compaction keeps, `StoreRoom.ItemsPast`, `The store is 63% full in items, which
-  compaction keeps. A full store takes no write that needs room.`; what whole means in its
+  share and a compaction would leave them past it, `StoreRoom.ItemsPast`, `The store is 63% full in
+  items; compacting leaves it past 50%. A full store takes no write that needs room.`; what whole
+  means in its
   tooltip, and where the next write compacts the store first, that it does and has room after
   that; over a store a compaction gives no room it is `The store is full, and takes no write
   that needs room.`, with what that costs in its tooltip; the

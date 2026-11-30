@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 62% full in items, which compaction keeps. A full store takes no write that needs room."));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 62% full in items; compacting leaves it past 50%. A full store takes no write that needs room."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
                     "Nothing of the store is missing or damaged, and its next write has room.")));
             }
@@ -505,7 +505,7 @@ namespace KeePassGate.Tests
             {
                 "The store is 49% full. It compacts itself at 50%; a full store takes no write that needs room.",
                 "The store is 100% full; its next write compacts it first.",
-                "The store is 100% full in items, which compaction keeps. A full store takes no write that needs room.",
+                "The store is 100% full in items; compacting leaves it past 50%. A full store takes no write that needs room.",
                 "The store is full, and takes no write that needs room.",
                 "The store is outdated.",
                 "Nothing is written into the store of this database in this session.",

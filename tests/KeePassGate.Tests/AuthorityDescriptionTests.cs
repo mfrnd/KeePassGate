@@ -854,11 +854,11 @@ namespace KeePassGate.Tests
                 "The store is 34% full. It compacts itself at 50%; a full store takes no write that needs room."),
                 "the items the fuller, below the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300)), Is.EqualTo(
-                "The store is 63% full in items, which compaction keeps. A full store takes no write that needs room."));
+                "The store is 63% full in items; compacting leaves it past 50%. A full store takes no write that needs room."));
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(7942, 7943, 10)), Is.EqualTo(
                 "The store is 100% full; its next write compacts it first."), "full for want of names, which its next write compacts");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line, StoreRoom.Line + 1, 7000)), Is.EqualTo(
-                "The store is 70% full in items, which compaction keeps. A full store takes no write that needs room."),
+                "The store is 70% full in items; compacting leaves it past 50%. A full store takes no write that needs room."),
                 "the items the fuller, with the names past the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line + 1000, StoreRoom.Line + 1001, 5500)), Is.EqualTo(
                 "The store is 62% full; its next write compacts it first."), "the names the fuller, with the items past the share");
@@ -871,7 +871,7 @@ namespace KeePassGate.Tests
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 1400)), Is.EqualTo(
                 "The store is 63% full; its next write compacts it first."), "the items the fuller, a compaction moving them under the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300, 10)), Is.EqualTo(
-                "The store is 63% full in items, which compaction keeps. A full store takes no write that needs room."),
+                "The store is 63% full in items; compacting leaves it past 50%. A full store takes no write that needs room."),
                 "the items the fuller, a compaction moving a few and keeping the items past the share");
             Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 3400, 3000)), Is.EqualTo(
                 "The store is 34% full. It compacts itself at 50%; a full store takes no write that needs room."),
