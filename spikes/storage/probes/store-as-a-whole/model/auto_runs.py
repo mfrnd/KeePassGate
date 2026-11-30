@@ -96,6 +96,33 @@ def setup(line):
         M.CHAIN, M.DROP, M.ROOTS = True, False, True
         M.CARRY, M.CARRY_RECORD = True, 'stays'
         M.AUTO_ITEMS, M.AUTO_ITEMS_FORM = ITEMS, ITEMS_FORM
+    M.TRIM = TRIM       # ADDED (trimmed lists)
+
+
+# ADDED (trimmed lists): with the environment variable TRIM set, every part runs with the versions' lists trimmed
+# (crdt_model.TRIM), and a failing history is classed by playing it again with them untrimmed: where it fails the
+# same, as before; where it does not, as a class of the trimmed lists, the ledger lost by hand or OTHER
+TRIM = bool(os.environ.get('TRIM'))
+
+
+def trim_kind(ops, prop, detail, plain_kind):
+    """ADDED (trimmed lists): the class of a failing history under TRIM: the class the history has with the lists
+    untrimmed where it fails the same there; else the trimmed lists' own."""
+    saved = M.TRIM
+    M.TRIM = False
+    try:
+        flags = FLAGS.but()
+        flags.mode = 'clean' if prop == 'convergence-to-ideal' else ''     # the mode that property is held in
+        same = any(f[0] == prop for f in M.run(list(ops), CA.nrep_of(ops), flags,
+                                               check_conv=prop.startswith('convergence'), world=WORLD[0]))
+    finally:
+        M.TRIM = saved
+    if same:
+        return plain_kind()
+    if CA.ledger_hand(ops):
+        sealed = ' and sealed over' if any(op[0] in ('reseal', 'reseal+') for op in ops) else ''
+        return 'the trimmed lists: the ledger lost by hand%s, failing only with the lists trimmed' % sealed
+    return 'OTHER: the trimmed lists'
 
 
 def line_text(line):
@@ -116,6 +143,13 @@ def kind_of(ops, prop, detail=''):
     from and the store with no compaction played with AUTO off."""
     if prop == 'auto-reads-otherwise':
         return 'OTHER: a property of the compaction'
+    if TRIM:    # ADDED (trimmed lists)
+        return trim_kind(ops, prop, detail, lambda: untrimmed_kind(ops, prop, detail))
+    return untrimmed_kind(ops, prop, detail)
+
+
+def untrimmed_kind(ops, prop, detail=''):
+    """kind_of as it stood (ADDED (trimmed lists): split from it unchanged)."""
     if ITEMS is not None:
         if prop == 'wider-than-no-compaction' and not CA.ledger_hand(ops):
             return off(CA.kind_of, ops, prop, detail, WORLD[0], WORLD[0])
@@ -475,6 +509,9 @@ def part_search(nrep, count, line, workers):
           ' before, built with the line off)' % (line, nrep, count))
     if ITEMS is not None:   # ADDED (items trigger)
         print('   ADDED (items trigger): with %s' % line_text(line))
+    if TRIM:    # ADDED (trimmed lists)
+        print('   ADDED (trimmed lists): with the versions\' lists trimmed (crdt_model.TRIM), a failing history classed'
+              ' by playing it again with them untrimmed')
     t0 = time.time()
     per = 1000
     for start in ('design', 'seeded'):
