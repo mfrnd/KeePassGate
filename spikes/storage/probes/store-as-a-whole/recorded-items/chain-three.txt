@@ -1,0 +1,23 @@
+== 100000 histories of the chain's alphabet over 3 copies, 4 to 12 steps, seed 82, drawn as carry_runs.py chain draws them: 75 acts, 24 merges and 69 faults; every write of the plugin's own compacting first with the line off and the items' line of 3 items in the form full (a statement to move, and the items at their ceiling, twice the line, or at the line with the items a compaction keeps below it, the product's rule), the record staying
+   histories: carried-lost x8, info:auto-compacted x2225, info:auto-compacted-for-items x2225, info:ledger-lost-sealed x2, info:narrower-than-no-compaction x117, info:served-where-no-compaction-stops x8, one-loss x5, safety x12
+    histories in which a compaction was drawn: 51565; with a compaction and every deletion record cleared, played again with no compaction: 4169, wider with the ledger than without: 0
+    shortest info:auto-compacted: giveup 1 c0 new ; pair 1
+    shortest info:auto-compacted-for-items: giveup 1 c0 new ; pair 1
+    shortest info:ledger-lost-sealed: renewcert 0 c0 old ; compact 0 ; merge kp_sync 0 2 ; edit 0 (led) ; reseal 0
+    shortest info:narrower-than-no-compaction: compact+ 0 (giveup 0 c0 old) ; pair 0 ; del 0 (led) 0
+    shortest info:served-where-no-compaction-stops: compact+ 2 (giveup 2 c0 old) ; merge xc 2 1 ; edit 1 (head new) ; compact 2 ; merge kp_other 2 1
+    carried-lost, the ledger lost by hand (answers 4 and 11): 8 histories, 8 distinct once shrunk, the three shortest
+        #38106, shrunk to 4 steps: takeaway 2 c0 new ; pair 2 ; del 2 (led) 1 ; del 2 (wd) 0   (file 2: wd:c0#4)
+        #55379, shrunk to 4 steps: compact+ 2 (giveup 2 c0 old) ; del 2 (wd) 0 ; pair 2 ; edit 2 (led)   (file 2: wd:c0#4)
+        #55384, shrunk to 4 steps: giveup 0 c0 old ; del 0 (wd) 1 ; pair 0 ; del 0 (led) 1   (file 0: wd:c0#4)
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 5 histories, 5 distinct once shrunk, the three shortest
+        #730, shrunk to 4 steps: takeaway 1 c0 new ; del 1 (head new) 1 ; merge xc 0 1 ; del 0 (wd) 0   (file 0: client c0 admitted)
+        #14681, shrunk to 4 steps: takeaway 2 c0 new ; del 2 (wd) 1 ; merge kp_other 1 2 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #20336, shrunk to 4 steps: giveup 0 c0 old ; del 0 (head old) 0 ; merge xc 1 0 ; del 1 (wd) 0   (file 1: client c0 admitted)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 12 histories, 12 distinct once shrunk, the three shortest
+        #730, shrunk to 4 steps: takeaway 1 c0 new ; del 1 (head new) 1 ; merge xc 0 1 ; del 0 (wd) 0   (file 0: client c0 admitted)
+        #4019, shrunk to 4 steps: takeaway 1 c0 new ; del 1 (wd) 0 ; del 1 (head old) 1 ; merge xc 2 1   (file 2: client c0 admitted)
+        #14681, shrunk to 4 steps: takeaway 2 c0 new ; del 2 (wd) 1 ; merge kp_other 1 2 ; del 1 (head new) 0   (file 1: client c0 admitted)
+    histories with a write that compacted first: 2225
+    histories with a write that compacted for its items alone: 2225
+== 282 s

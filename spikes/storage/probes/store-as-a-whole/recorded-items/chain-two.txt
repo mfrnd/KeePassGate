@@ -1,0 +1,28 @@
+== 200000 histories of the chain's alphabet over 2 copies, 4 to 12 steps, seed 81, drawn as carry_runs.py chain draws them: 50 acts, 8 merges and 46 faults; every write of the plugin's own compacting first with the line off and the items' line of 3 items in the form full (a statement to move, and the items at their ceiling, twice the line, or at the line with the items a compaction keeps below it, the product's rule), the record staying
+   histories: carried-lost x36, info:auto-compacted x6159, info:auto-compacted-for-items x6159, info:ledger-lost-sealed x12, info:narrower-than-no-compaction x653, info:served-where-no-compaction-stops x107, one-loss x15, safety x46, sealed-after-a-loss x1, wider-than-no-compaction x2
+    histories in which a compaction was drawn: 103050; with a compaction and every deletion record cleared, played again with no compaction: 8828, wider with the ledger than without: 0
+    shortest info:auto-compacted: compact+ 1 (takeaway 1 c0 new) ; pair 1
+    shortest info:auto-compacted-for-items: compact+ 1 (takeaway 1 c0 new) ; pair 1
+    shortest info:ledger-lost-sealed: edit 0 (head old) ; merge kp_other 1 0 ; reseal 1 ; renewcert 1 c0 ; edit 1 (led) ; reseal 1
+    shortest info:narrower-than-no-compaction: pair 1 ; edit 0 (head new) ; compact+ 1 (renewcert 1 c0) ; merge kp_sync 1 0
+    shortest info:served-where-no-compaction-stops: pair 1 ; takeaway 0 c0 old ; compact+ 0 (giveup 0 c0 old) ; merge kp_sync 0 1 ; del 0 (head new) 0
+    carried-lost, the ledger lost by hand (answers 4 and 11): 36 histories, 36 distinct once shrunk, the three shortest
+        #7777, shrunk to 4 steps: takeaway 1 c0 new ; pair 1 ; del 1 (wd) 1 ; del 1 (led) 1   (file 1: wd:c0#4)
+        #28626, shrunk to 4 steps: takeaway 1 c0 new ; pair 1 ; del 1 (led) 1 ; del 1 (wd) 0   (file 1: wd:c0#4)
+        #92437, shrunk to 4 steps: giveup 0 c0 old ; pair 0 ; del 0 (led) 0 ; del 0 (wd) 0   (file 0: wd:c0#4)
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 15 histories, 15 distinct once shrunk, the three shortest
+        #614, shrunk to 4 steps: revoke 0 c0 ; del 0 (ref revoked) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #14208, shrunk to 4 steps: compact+ 1 (giveup 1 c0 old) ; merge xc 0 1 ; del 0 (head new) 0 ; del 0 (wd) 0   (file 0: client c0 admitted)
+        #15198, shrunk to 4 steps: takeaway 0 c0 new ; del 0 (wd) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 46 histories, 45 distinct once shrunk, the three shortest
+        #614, shrunk to 4 steps: revoke 0 c0 ; del 0 (ref revoked) 0 ; merge xc 1 0 ; del 1 (head new) 0   (file 1: client c0 admitted)
+        #2944, shrunk to 4 steps: giveup 1 c0 old ; del 1 (wd) 1 ; del 1 (head old) 0 ; merge xc 0 1   (file 0: client c0 admitted)
+        #10584, shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_other 0 1   (file 0: client c0 admitted)
+    sealed-after-a-loss, Seal again after a loss in both carriers with no deletion record (STORE.md 639 row 5): 1 histories, 1 distinct once shrunk
+        #42216, shrunk to 5 steps: takeaway 1 c0 new ; edit 1 (head new) ; del 1 (wd) 0 ; merge kp_other 0 1 ; reseal 0   (file 0: client c0 admitted)
+    wider-than-no-compaction, the ledger lost by hand and sealed over, failing the same with the record staying: the store it stops refuses an act the store with no compaction writes (answer 4): 2 histories, 2 distinct once shrunk
+        #88195, shrunk to 5 steps: takeaway 1 c0 new ; pair 1 ; del 1 (led) 0 ; revoke 1 c1 ; reseal 1   (file 1: client c1 admitted)
+        #89438, shrunk to 6 steps: renewcert 0 c0 ; compact+ 0 (renewcert 0 c0) ; merge kp_sync 0 1 ; edit 0 (led) ; takeaway 0 c0 old ; reseal 0   (file 0: client c0 admitted)
+    histories with a write that compacted first: 6159
+    histories with a write that compacted for its items alone: 6159
+== 403 s

@@ -1,0 +1,9 @@
+== every read of a gate's clock under CARRY, by the innermost operation it is read in, while these histories are played by World.step alone; a pairing and a renewal issue a certificate whose dates the gate's clock gives, a renewal, a give-up and a connection are the gate's own check of a certificate's dates (CA.md 219), and each reads it; nothing else may. Then each history's last fold of every copy, read at every position of the clock
+   the clock read: act:clock 6, act:giveup 105, act:pair 1, act:renewcert 321; elsewhere: never
+   D1, compacted twice: 107 steps, 106 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+   D3, every merge both ways: 12 steps, 12 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+   D10: 107 steps, 107 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+   D13: 4 steps, 4 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+   D14: 2 steps, 2 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+   D15, the line at 2: 4 steps, 4 applying; the fold of copy 0 and of copy 1 the same at every position: yes, yes
+== reads outside the gate's own checks: 0

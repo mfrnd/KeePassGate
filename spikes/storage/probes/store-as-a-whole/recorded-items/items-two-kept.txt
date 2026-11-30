@@ -1,0 +1,39 @@
+== 200000 histories of the compaction's alphabet over 2 copies, 4 to 12 steps, seed 61, from the design start, every write of the plugin's own compacting first at the line of 1000000 names: 82 acts, 8 merges and 78 faults, drawn as compact_runs.py compact draws them
+   ADDED (items trigger): with the line off and the items' line of 3 items in the form kept (a statement to move, the items at the line and the items a compaction keeps below it, a control), the record staying; the acts of a certificate taken away in the alphabet
+   histories: accepted:unsaved-answer-lost x169, accepted:unsaved-rule-lost x660, carried-lost x17, info:auto-compacted x13585, info:auto-compacted-for-items x13585, info:compact-refused-for-the-store-key x15, info:ledger-lost-sealed x5, info:narrower-than-no-compaction x587, info:seal-refused-for-the-store-key x1, info:served-where-no-compaction-stops x26, info:unsaved-lift-lost x1, one-loss x6, safety x25, wider-than-no-compaction x1
+    histories in which a compaction was drawn: 101481; with a compaction and every deletion record cleared, played again with no compaction: 5317, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+    shortest info:auto-compacted: compact+ 0 (giveup 0 c0 old) ; merge kp_other 1 0 ; padd 1 pg
+    shortest info:auto-compacted-for-items: compact+ 0 (giveup 0 c0 old) ; merge kp_other 1 0 ; padd 1 pg
+    shortest info:compact-refused-for-the-store-key: delauth 0 ; merge xc 0 1 ; del 0 (ref retired) 1 ; compact+ 0 (revoke 0 c1)
+    shortest info:ledger-lost-sealed: edit 1 (rec) ; reseal 1 ; merge kp_other 1 0 ; del 1 (led) 1 ; reseal 1
+    shortest info:narrower-than-no-compaction: takeaway 0 c0 old ; pair 0 ; edit 0 (led)
+    shortest info:seal-refused-for-the-store-key: recreate 1 ; merge xc 0 1 ; edit 0 (auth) ; reseal 0
+    shortest info:served-where-no-compaction-stops: prem 0 pf ; merge kp_sync 1 0 ; compact 0 ; del 1 (head new) 1 ; merge kp_sync 0 1
+    shortest info:unsaved-lift-lost: renew 0 c0 forever ; padd 0 pg ; renew 0 c0 ask ; quit 0
+    carried-lost, the ledger lost by hand (answers 4 and 11): 17 histories, 17 distinct once shrunk, the three shortest
+        #7339, shrunk to 4 steps: giveup 0 c0 old ; pair 0 ; edit 0 (led) ; del 0 (wd) 0   (file 0: wd:c0#4)
+        #27997, shrunk to 4 steps: compact+ 0 (takeaway 0 c0 new) ; pair 0 ; edit 0 (wd) ; del 0 (led) 1   (file 0: wd:c0#4)
+        #50239, shrunk to 4 steps: compact+ 1 (giveup 1 c0 old) ; prem 1 pf ; del 1 (led) 1 ; edit 1 (wd)   (file 1: wd:c0#4)
+    one-loss, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3): 1 histories, 1 distinct once shrunk
+        #13083, shrunk to 5 steps: compact+ 1 (rule 1 N none) ; compact+ 0 (recreate 0) ; merge kp_sync 1 0 ; del 1 (head old) 0 ; del 1 (ver rule:N new) 0   (file 1: node N grants r)
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 5 histories, 5 distinct once shrunk, the three shortest
+        #66444, shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; merge kp_other 0 1 ; del 0 (ref revoked) 0   (file 0: client c0 admitted)
+        #90079, shrunk to 4 steps: takeaway 0 c0 old ; del 0 (head new) 0 ; merge xc 1 0 ; del 1 (wd) 0   (file 1: client c0 admitted)
+        #97877, shrunk to 4 steps: compact+ 1 (takeaway 1 c0 new) ; merge xc 0 1 ; del 0 (head new) 0 ; del 0 (wd) 0   (file 0: client c0 admitted)
+    safety, a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3): 1 histories, 1 distinct once shrunk
+        #13083, shrunk to 5 steps: compact+ 1 (rule 1 N none) ; compact+ 0 (recreate 0) ; merge kp_sync 1 0 ; del 1 (head old) 0 ; del 1 (ver rule:N new) 0   (file 1: node N grants r)
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 13 histories, 13 distinct once shrunk, the three shortest
+        #66444, shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; merge kp_other 0 1 ; del 0 (ref revoked) 0   (file 0: client c0 admitted)
+        #69498, shrunk to 4 steps: delauth 0 ; del 0 (head new) 1 ; del 0 (ref retired) 0 ; merge xc 1 0   (file 1: client c0 admitted)
+        #74306, shrunk to 4 steps: compact+ 1 (giveup 1 c0 old) ; del 1 (wd) 0 ; del 1 (head old) 0 ; merge kp_other 0 1   (file 0: client c0 admitted)
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 11 histories, 10 distinct once shrunk, the three shortest
+        #58895, shrunk to 3 steps: edit 1 (auth) ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #125007, shrunk to 3 steps: edit 0 (auth) ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+        #144039, shrunk to 3 steps: del 1 (auth) 1 ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+    wider-than-no-compaction, the ledger lost by hand and sealed over, failing the same with the record staying: the store it stops refuses an act the store with no compaction writes (answer 4): 1 histories, 1 distinct once shrunk
+        #34352, shrunk to 6 steps: rule 1 N rw ; compact+ 1 (rule 1 N none) ; merge kp_sync 1 0 ; edit 1 (led) ; takeaway 1 c0 new ; reseal 1   (file 1: client c0 admitted)
+    histories with a write that compacted first: 13585
+    histories with a write that compacted for its items alone: 13585
+== 280 s

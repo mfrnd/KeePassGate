@@ -1,0 +1,11 @@
+== every sequence of 4 steps of compact_runs.py's narrow alphabet over two copies (40 steps wide), from the seeded compacted store built with the line off, every write of the plugin's own compacting first at the line of 1000000 names, the convergence checked at the end: 2560000 histories, 47840 with a write that compacted first
+   ADDED (items trigger): with the line off and the items' line of 3 items in the form full (a statement to move, and the items at their ceiling, twice the line, or at the line with the items a compaction keeps below it, the product's rule), the record staying, the take-away of the newest certificate of c0 at each copy in the alphabet; histories with a write that compacted for its items alone: 47840
+   histories with a compaction, pressed or written first, and every deletion record cleared, played again with no compaction at all: 74268; wider with the ledger than without: 0
+    info:auto-compacted x48343; first shortest (file 0): compact 0 ; compact 0 ; takeaway 0 c0 new ; padd 0 pg
+    info:auto-compacted-for-items x48343; first shortest (file 0): compact 0 ; compact 0 ; takeaway 0 c0 new ; padd 0 pg
+    info:ledger-lost-sealed x18831; first shortest (file 0): compact 0 ; compact 0 ; del 0 (led) 1 ; reseal 0
+    info:narrower-than-no-compaction x493; first shortest (file 1: ('incomplete', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf', 'pg')), with no compaction ('ok', 'a0', (), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf', 'pg'))): compact 0 ; takeaway 1 c0 new ; padd 1 pg ; del 1 (led) 0
+    info:served-where-no-compaction-stops x8; first shortest (file 0: node N grants r, with no compaction incomplete): takeaway 1 c0 new ; padd 1 pg ; del 1 (head new) 0 ; merge kp_sync 0 1
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x4; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; merge kp_other 0 1 ; del 0 (ref revoked) 0
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3) x20; first shortest (file 0: client c0 admitted): revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_other 0 1
+== 6338 s

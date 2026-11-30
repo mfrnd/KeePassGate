@@ -3595,9 +3595,9 @@ and for `stays-moving.txt` the last command over a directory holding a copy of
 `recorded-carry\vectors\StoreCarryVectors.json`. The print takes 31 seconds in run 1 and 26 in run
 2.
 
-**How the runs were made.** A first print kept answer 11's ledger among the records under its own
-name, and was the same bytes as the product's print at `9147217c`; it was not kept, since that record
-names a ledger no compaction writes with the record staying. Run 1 was the commands into
+**How the runs were made.** A first print kept answer 11's ledger among the records under its
+own name, and was the same bytes as the product's print at `9147217c`; it was not kept, since that
+record names a ledger no compaction writes with the record staying. Run 1 was the commands into
 `out\carry-stays\`; its outputs are `recorded-carry-stays\`. Run 2 was the same commands into
 `out\carry-stays-2\`, and every file it printed is the same bytes as run 1's, the thirteen files of
 vectors and the four listings.
@@ -3611,3 +3611,125 @@ vectors and the four listings.
 | stores of the family `carried:` whose ledger names a record whose statement it carries, answer 11's form, kept as reading vectors | 5 of 7 | the same | yes |
 | the same check over the print with the record moving | 108 | the same | yes |
 | beside the product's print at `9147217c` | differs in the compaction's ledger among the records alone: answer 11's there, the record staying here | the same | yes |
+
+### The items trigger
+
+The product compacts first at a write of its own also where the summary entry's items are past
+their line and a compaction moves statements out of them (`StoreRoom.ItemsDue`). Its rule is
+`Movable > 0 && (Items >= MaxItems || (ItemsFull >= 50% && Items - Movable below 50%))`: a
+statement to move, and the items either at their ceiling or past half of it with the items a
+compaction keeps below half, so that the compaction brings the items back under the line and the
+trigger fires again only once new statements cross it. `run.ps1 -Items` runs it in the model,
+with the statements carried in the ledger and the record of kind `withdrawn` staying where it is;
+its record is `recorded-items\`.
+
+**In the model** (`crdt_model.py`, each addition marked "ADDED (items trigger)"; with the switch
+unset every output prints as before, the ten parts named `earlier-`): `AUTO_ITEMS`, the items'
+line, a count of items since the model holds no ceiling; `AUTO_ITEMS_MAX`, the ceiling, twice the
+line unless set; `AUTO_ITEMS_FORM`, `full` the product's rule, `kept` the second clause alone (a
+statement to move, the items at the line and the items a compaction keeps below it) and `any`
+the first form measured (a statement to move and the items at the line), both kept as controls.
+`World.auto_items` counts the next summary entry's items as read.py's room counts them (its
+format, every refusal, every profile name, every standing version, every keep record, and an
+item for each statement no ledger in force carries) and how many of them a compaction moves;
+`auto_items_due` is the form; `auto_due` is due at the names' line or by the form; a write that
+compacted for its items alone is counted apart (`info:auto-compacted-for-items`).
+
+**In the runner** (`model\auto_runs.py`): `AUTO_ITEMS` in the environment, the line and its form
+after a colon (`3`, `3:kept`, `3:any`), turns on `CHAIN` and `CARRY` with `CARRY_RECORD` `stays`
+for every part and every worker; the compaction's alphabet and the narrow alphabet of
+`exhaustive` then hold the acts of a certificate taken away (a give-up and a take-away of the
+oldest and the newest certificate of each client, each beside Compact store as well, a record of
+kind withdrawn deleted and edited by hand; in `exhaustive` the take-away of the newest
+certificate of `c0` at each copy), and a failing history is classed as `carry_runs.py` classes
+it, replayed from the start it was drawn from. Three parts are new: `fires`, `carried` and
+`chain`.
+
+**Two defects of the model's own**, met on the way and mended before anything was recorded: with
+`AUTO` and `CARRY` both on, the store with no compaction wrote the acts of a press with nothing
+left to compact as waiting beside a compaction, where `World.act` writes them as each alone, so a
+first smoke run counted four histories wider than the store with no compaction that were the
+same acts saved at different moments (`run` plays them alone there as well); and `wider_copy`
+compared an answer to a renewal with the value `FOREVER` where it meant the token `forever`,
+which `answer_rank` does not read, and the compaction's alphabet, whose renewal answers the
+chain's alphabet lacks, crashed on it. Neither touches an earlier output.
+
+| Part | What it is |
+| --- | --- |
+| `fires` | `auto_runs.py fires`: the names' line off, twenty rounds at copy 0 of a renewal, the give-up of the certificate before it and a profile name added or removed, in each form: at the items' line of 3 and its ceiling of 6 from the design's start, whose kept items are below the line, and from the seeded start, whose kept items are past the ceiling; at the line of 30 and the ceiling of 60 from the seeded start, whose kept items are past the line and below the ceiling |
+| `hand-3`, `hand-6` | `auto_runs.py hand`: C1 to C16 as `-Auto` plays them, at the names' line of 3 and 6 |
+| `carried-2`, `carried-off`, `carried-off-kept`, `carried-off-any` | `auto_runs.py carried`: the sequences of `measured-carry` (D3s 1 to 6, D3, D3g, D3t, D3n, D3ng, D1 with and without its press, D2, D4, D5, D6 with a deletion record and with none, D8, D9, D9 cleared, D10 and D11 sealed and not) with the writes that compacted first counted, then every merge both ways as `carry_runs.py` cells hold them, beside the same cell with no compaction; at the names' line of 2 and off |
+| `search-2`, `search-3` | `auto_runs.py search`: the design's twelve configurations over two and three files, 20,000 histories each from the design's start and from the seeded start, the names' line at 2 |
+| `compact-two`, `-three`, `-long`, `-seeded`, `-seeded-three`, `lines-3`, `lines-5`, `lines-3-seeded-three` | `auto_runs.py compact`: `-Auto`'s random parts with their seeds, counts and names' lines, the acts of a certificate taken away in the alphabet |
+| `items-two`, `items-seeded`, each also `-kept` and `-any` | the same as `compact-two` and `compact-seeded` with the names' line off, the items trigger alone, in each form |
+| `chain-two`, `chain-two-kept`, `chain-two-any`, `chain-three`, `chain-two-lines` | `auto_runs.py chain`: `carry_runs.py chain`'s alphabet, seeds and draws, 200,000 histories over two copies and 100,000 over three, the names' line off, and at 2 for `chain-two-lines` |
+| `exhaustive-4`, `items-exhaustive-4` | `auto_runs.py exhaustive 4`: every sequence of 4 steps of the narrow alphabet of 40 steps from the seeded compacted store, the names' line at 2 and off |
+| `earlier-<part>` | with `AUTO_ITEMS` unset: `-Auto`'s `hand-3`, `hand-6`, `merge`, `compact-two` and `bridge`, and `-Carry`'s `d3s`, `d3`, `hand`, `clock` and `chain-two-stays`, held to their records by `compare_items.py earlier` (`earlier.txt`) |
+
+Every part but `earlier-` runs at the items' line of 3, in the form `full` unless its name ends
+in `-kept` or `-any`. A history is held by `crdt_model.run` as `-Auto` and `-Carry` hold it: the
+properties of the compaction at every write that compacted first (`compact-left-stopped`,
+`compact-changed-an-answer`, `auto-reads-otherwise`), `ledger-unanswered-and-served`, and under
+`CARRY` `carried-item-written`, `carried-lost` and every copy after every step beside the same
+history with every compaction left out (`wider-than-no-compaction`).
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with
+`PSModulePath` removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Items -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --items
+```
+
+A run of every part empties `out\items\`. Each part whose command line in `run.ps1` ends in `'4'`
+draws on four processes of its own. Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-4`, `items-exhaustive-4` | 6,419, 6,339 | 6,418, 6,283 |
+| `search-3`, `search-2` | 1,910, 1,644 | 1,915, 1,725 |
+| `compact-seeded`, `items-seeded`, `-kept`, `-any` | 1,279, 1,254, 1,259, 1,244 | 1,268, 1,233, 1,233, 1,213 |
+| `compact-seeded-three` | 708 | 662 |
+| `chain-two`, `-kept`, `-any`, `-lines`, `chain-three` | 406, 376, 381, 376, 286 | 406, 386, 396, 381, 266 |
+| `compact-two`, `items-two`, `-kept`, `-any` | 371, 336, 281, 281 | 356, 341, 276, 281 |
+| `lines-3-seeded-three`, `earlier-carry-chain-two-stays` | 297, 282 | 286, 276 |
+| `compact-long`, `compact-three` | 246, 206 | 251, 211 |
+| `earlier-auto-compact-two`, `lines-5`, `lines-3` | 191, 181, 176 | 206, 181, 156 |
+| every other part | 5 to 10 | 5 to 10 |
+
+The whole run took 1 hour 52 minutes, both times.
+
+**How the runs were made.** A first start of run 1 measured the form `kept` as the trigger and
+was stopped after a few minutes, when the product's rule gained its first clause; nothing of it
+was kept. Run 1 was `run.ps1 -Items -Parallel 4` with every part, from 04:08 to 06:01; its
+outputs, but the empty `.err` files and `times.txt`, are `recorded-items\`. Run 2 was the same
+command.
+
+**Compared.** Every output of run 2 is the same as `recorded-items\` line for line, with the masks
+of "Running it": 41 files, `earlier.txt` among them (`compare.py --items`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| properties of the compaction, `ledger-unanswered-and-served`, `carried-item-written`, in every part | none | the same | yes |
+| `carried-lost`: histories, and of them with the ledger lost by hand | 305 and 305, in nineteen parts | the same | yes |
+| beyond their own ideal, by class | only §639 rows 1 to 4, decision 9 and the start's accepted class (`measured-started-again` 9) | the same | yes |
+| wider than the store with no compaction outside the ledger's loss (answer 4) | 3: `chain-two-lines` #197613, `compact-two` #72855, `compact-long` #7831 | the same | yes |
+| `carried-*`: cells; beyond their own ideal or wider than the store with no compaction | 200 each; 0 | the same | yes |
+| `hand-3`, `hand-6`: cells; writes that compacted first; held to the store with no compaction | 152 and 152; 82 and 39; 112 | the same | yes |
+| histories with a write that compacted for its items alone: `items-two` full, kept, any | 13,598, 13,585, 15,331 of 200,000 | the same | yes |
+| the same: `items-seeded` full, kept, any | 18,892, 3,908, 19,223 of 200,000 | the same | yes |
+| the same: `chain-two` full, kept, any | 6,159, 6,159, 6,191 of 200,000 | the same | yes |
+| the same with the names' line at 2: `compact-two`, `compact-seeded`, `exhaustive-4` | 1,264, 2,854, 1,422 of 2,560,000 | the same | yes |
+| `items-exhaustive-4`: histories with a write that compacted, all for their items | 47,840 of 2,560,000 | the same | yes |
+| every deletion record cleared beside a compaction, wider with the ledger than without | 0 in every part | the same | yes |
+| `fires`, the writes that compacted for their items in 60, full, kept, any: kept items below the line | 18, 2, 20 | the same | yes |
+| the same: kept items past the ceiling (line 3, ceiling 6) | 20, 0, 20 | the same | yes |
+| the same: kept items past the line, below the ceiling (line 30, ceiling 60) | 1 (moving 16 statements), 0, 20 | the same | yes |
+| `earlier`: the parts with the switch unset, the same as their records | 10 of 10 | the same | yes |
+
+### Not run in this configuration
+
+- The items trigger on files (`probe\auto.py cells` and `merge`, the bridge), at the plugin's real
+  ceilings, and in a window; the product.

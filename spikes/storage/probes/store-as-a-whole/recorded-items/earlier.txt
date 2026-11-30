@@ -1,0 +1,10 @@
+﻿earlier-auto-bridge against recorded-auto\bridge.txt: 3 lines, the same
+earlier-auto-compact-two against recorded-auto\compact-two.txt: 29 lines, the same
+earlier-auto-hand-3 against recorded-auto\hand-3.txt: 221 lines, the same
+earlier-auto-hand-6 against recorded-auto\hand-6.txt: 221 lines, the same
+earlier-auto-merge against recorded-auto\merge.txt: 26 lines, the same
+earlier-carry-chain-two-stays against recorded-carry\chain-two-stays.txt: 24 lines, the same
+earlier-carry-clock against recorded-carry\clock.txt: 9 lines, the same
+earlier-carry-d3 against recorded-carry\d3.txt: 159 lines, the same
+earlier-carry-d3s against recorded-carry\d3s.txt: 52 lines, the same
+earlier-carry-hand against recorded-carry\hand.txt: 567 lines, the same

@@ -1,0 +1,29 @@
+== 200000 histories of the compaction's alphabet over 2 copies, 4 to 12 steps, seed 61, from the design start, every write of the plugin's own compacting first at the line of 2 names: 62 acts, 8 merges and 72 faults, drawn as compact_runs.py compact draws them
+   histories: accepted:unsaved-answer-lost x339, accepted:unsaved-rule-lost x1047, info:auto-compacted x60740, info:auto-refused-for-the-store-key x2, info:auto-refused-for-the-store-key, the act alone leaving no key either x22, info:compact-refused-for-the-store-key x14, info:ledger-lost-sealed x15, info:seal-refused-for-the-store-key x5, one-loss x5, safety x33, sealed-after-a-loss x1
+    histories in which a compaction was drawn: 100794; with a compaction and every deletion record cleared, played again with no compaction: 6895, wider with the ledger than without: 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+    shortest info:auto-compacted: compact+ 0 (rule 0 N none) ; rule 0 root none
+    shortest info:auto-refused-for-the-store-key: delauth 0 ; merge xc 0 1 ; del 0 (ref retired) 0 ; create 0
+    shortest info:auto-refused-for-the-store-key, the act alone leaving no key either: recreate 1 ; merge xc 1 0 ; del 1 (auth) 0 ; prem 1 pf
+    shortest info:compact-refused-for-the-store-key: recreate 1 ; del 1 (auth) 1 ; merge xc 1 0 ; compact+ 1 (padd 1 pg)
+    shortest info:ledger-lost-sealed: rule 1 N rw ; pair 1 ; edit 1 (led) ; reseal 1
+    shortest info:seal-refused-for-the-store-key: compact+ 1 (recreate 1) ; merge xc 1 0 ; edit 1 (auth) ; reseal 1
+    one-loss, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 5 histories, 4 distinct once shrunk, the three shortest
+        #56872, shrunk to 4 steps: prem 0 pf ; del 0 (head new) 1 ; merge xc 1 0 ; del 1 (prem) 0   (file 1: client c0 holds ['pf'])
+        #66671, shrunk to 4 steps: delauth 1 ; merge kp_other 0 1 ; del 0 (head new) 0 ; del 0 (ref retired) 0   (file 0: client c0 admitted)
+        #30070, shrunk to 5 steps: renew 1 c0 forever ; merge kp_sync 1 0 ; merge kp_other 0 1 ; del 0 (head new) 0 ; del 0 (ver renew:c0 new) 0   (file 0: renewal of c0 ask where the copy before the step is forever (refusing at - against 012))
+    safety, a decision and its summary entry deleted, and a merge that carries no deletion record (STORE.md 639 rows 2 and 3): 7 histories, 6 distinct once shrunk, the three shortest
+        #56872, shrunk to 4 steps: prem 0 pf ; del 0 (head new) 1 ; merge xc 1 0 ; del 1 (prem) 0   (file 1: client c0 holds ['pf'])
+        #62894, shrunk to 4 steps: prem 1 pf ; del 1 (head new) 1 ; del 1 (prem) 0 ; merge xc 0 1   (file 0: client c0 holds ['pf'])
+        #66671, shrunk to 4 steps: delauth 1 ; merge kp_other 0 1 ; del 0 (head new) 0 ; del 0 (ref retired) 0   (file 0: client c0 admitted)
+    safety, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 25 histories, 16 distinct once shrunk, the three shortest
+        #11216, shrunk to 3 steps: edit 1 (auth) ; create 1 ; rule 1 root rw   (file 1: node root grants rw)
+        #21950, shrunk to 3 steps: edit 0 (auth) ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+        #52351, shrunk to 3 steps: del 0 (auth) 1 ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+    safety, every deletion record removed while a loss stands (STORE.md 639 row 4): 1 histories, 1 distinct once shrunk
+        #163348, shrunk to 5 steps: prem 1 pf ; del 1 (head old) 1 ; merge xc 1 0 ; del 1 (prem) 1 ; clear 1   (file 1: client c0 holds ['pf'])
+    sealed-after-a-loss, Seal again after a loss in both carriers with no deletion record (STORE.md 639 row 5): 1 histories, 1 distinct once shrunk
+        #58361, shrunk to 5 steps: renew 0 c0 forever ; merge kp_other 0 1 ; del 0 (head old) 1 ; del 0 (ver renew:c0 new) 0 ; reseal 0   (file 0: renewal of c0 ask where its ideal is forever (refusing at - against 012))
+    histories with a write that compacted first: 60740
+== 191 s
