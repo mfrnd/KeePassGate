@@ -98,6 +98,34 @@ def setup(line):
         M.AUTO_ITEMS, M.AUTO_ITEMS_FORM = ITEMS, ITEMS_FORM
     M.TRIM = TRIM       # ADDED (trimmed lists)
     M.TRIM_SEAL = TRIM_SEAL     # ADDED (refusing seal)
+    M.PRUNE = PRUNE     # ADDED (pruned deletions)
+
+
+# ADDED (pruned deletions): with the environment variable PRUNE set, every part runs with the deletion records a ledger
+# in force answers removed at every compaction (crdt_model.PRUNE), and a failing history is classed by playing it again
+# with the pruning off: where it fails the same, as before; where it does not, as a class of the pruning or OTHER
+PRUNE = bool(os.environ.get('PRUNE'))
+
+
+def prune_kind(ops, prop, detail, unpruned_kind):
+    """ADDED (pruned deletions): the class of a failing history under PRUNE: its class with the pruning off where it
+    fails the same there; else the pruning's own."""
+    saved = M.PRUNE
+    M.PRUNE = False
+    try:
+        flags = FLAGS.but()
+        flags.mode = 'clean' if prop.startswith('convergence-to-ideal') else ''
+        nrep = len(WORLD[0].reps) if WORLD[0] is not None else CA.nrep_of(ops)
+        same = any(f[0] == prop for f in M.run(list(ops), nrep, flags,
+                                               check_conv=prop.startswith('convergence'), world=WORLD[0]))
+    finally:
+        M.PRUNE = saved
+    if same:
+        return unpruned_kind()
+    if CA.ledger_hand(ops):
+        sealed = ' and sealed over' if any(op[0] in ('reseal', 'reseal+') for op in ops) else ''
+        return 'OTHER: the pruned deletion records, the ledger lost by hand%s, failing only with them pruned' % sealed
+    return 'OTHER: the pruned deletion records'
 
 
 # ADDED (trimmed lists): with the environment variable TRIM set, every part runs with the versions' lists trimmed
@@ -148,6 +176,13 @@ def kind_of(ops, prop, detail=''):
     from and the store with no compaction played with AUTO off."""
     if prop == 'auto-reads-otherwise':
         return 'OTHER: a property of the compaction'
+    if PRUNE:   # ADDED (pruned deletions)
+        return prune_kind(ops, prop, detail, lambda: unpruned_kind(ops, prop, detail))
+    return unpruned_kind(ops, prop, detail)
+
+
+def unpruned_kind(ops, prop, detail=''):
+    """kind_of as it stood (ADDED (pruned deletions): split from it unchanged)."""
     if TRIM:    # ADDED (trimmed lists)
         return trim_kind(ops, prop, detail, lambda: untrimmed_kind(ops, prop, detail))
     return untrimmed_kind(ops, prop, detail)
@@ -520,6 +555,9 @@ def part_search(nrep, count, line, workers):
     if TRIM and TRIM_SEAL != 'take':    # ADDED (refusing seal)
         print('   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a'
               ' lost version (crdt_model.TRIM_SEAL %s), the seal-granted-a-lost-object property held over it' % TRIM_SEAL)
+    if PRUNE:   # ADDED (pruned deletions)
+        print('   ADDED (pruned deletions): at every compaction the deletion records a ledger in force answers removed'
+              ' (crdt_model.PRUNE), a failing history classed by playing it again with the pruning off')
     t0 = time.time()
     per = 1000
     for start in ('design', 'seeded'):

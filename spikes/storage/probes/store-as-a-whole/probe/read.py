@@ -150,6 +150,10 @@ TRIM = False
 # ADDED (refusing seal): the seal's form over a lost ledger with TRIM: 'take' as above; 'refuse' takes none of those
 # deletion records and writes a refusal for every object refusing for them, as with the lists untrimmed.
 TRIM_SEAL = 'take'
+# ADDED (pruned deletions): the ledger taking over the deletion records it answers. The reading is the same; with
+# PRUNE, LEDGER and TRIM the answer's `ledger` holds `deletions`, the deletion records the file holds, and `answered`,
+# those of a summary entry or a version that a ledger in force names, which a compaction would remove.
+PRUNE = False
 # ADDED (carry): STORE.md 648 read as StoreInForce and StoreAdmissions read it, and the ledger's statements of
 # drop-plan PLAN-DROP 2 and 3. With CHAIN, an admission holds `from`, the certificate it was renewed from; a
 # record of kind `withdrawn` takes its certificate away, holding `certificate`, `renewed` and, where it holds an origin,
@@ -1433,6 +1437,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         if TRIM:    # ADDED (trimmed lists): the most identifiers a version in force names in `after`
             extra['ledger']['versionAfter'] = max([len(after) for V in vers.values() for (after, f) in V.values()]
                                                   + [0])
+        if PRUNE:   # ADDED (pruned deletions): the deletion records, and those a ledger in force answers
+            extra['ledger']['deletions'] = len(dels)
+            extra['ledger']['answered'] = len([u for u in dels if u in replaced
+                                               and (tagged(u, 'head') or tagged(u, 'version'))])
     return dict(**extra,status=status, served=served, auths=auths, adm=adm if serve else {}, valid=valid,
                 names=sorted(on), words={n: (w if serve else frozenset()) for n, w in raw.items()},
                 words_raw=raw, renew=renew, refusals=refusals, counts=counts,

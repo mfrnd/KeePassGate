@@ -592,6 +592,20 @@ TRIM = False
 # deletion record of a version nothing answers as the plugin's own; 'refuse', the control, writes a refusal for every
 # object that refuses for a lost version, as with the lists untrimmed.
 TRIM_SEAL = 'take'
+# ADDED (pruned deletions): the ledger taking over the deletion records it answers, measured before anything of it is
+# built in the product. PRUNE, with LEDGER: at a compaction (Compact store, the press beside acts, the compaction at
+# the plugin's own write), once its write stands, every deletion record (KeePass's DeletedObjects) of an entry a ledger
+# in force names is removed, where that entry is of a kind in PRUNE_KINDS: a summary entry, and a version of a row, of
+# a switch, of a rule or of an answer to a renewal (a pin among them). A deletion record of a ledger is never removed,
+# whatever names it, and nothing a ledger in force does not name is removed. Seal again writes a ledger and removes
+# nothing. Off, every output as before.
+PRUNE = False
+PRUNE_KINDS = ('head', 'ver', 'pin')
+# ADDED (pruned deletions): a write writes no deletion record for an identifier a ledger in force names that the copy
+# does not hold, as the product's StoreWrite does (step 5): the model wrote a deletion record for such a name, or set
+# its time again, at every write for every name in `after` of a version in force. On under PRUNE whatever this holds; HELD_NO_RECORD turns it
+# on with PRUNE off, a control.
+HELD_NO_RECORD = False
 
 
 def seal_ledger():
@@ -1748,9 +1762,15 @@ class World:
                 if SEAL and SEAL_NAME_DAMAGED and self.EL[u].kind == 'head' and own(self.EL[u].key) \
                         and not (LEDGER and u in v['replaced']):    # ADDED (compaction): what a ledger names is not named again
                     anc.add(u)
+        held_names = v.get('replaced', frozenset()) if (PRUNE or HELD_NO_RECORD) and LEDGER else frozenset()     # ADDED (pruned deletions)
         for d in dead:
             if d in rep.entries and rep.entries[d][0] == d:
                 del rep.entries[d]
+            elif d in held_names:
+                # ADDED (pruned deletions): as the product writes (StoreWrite, step 5), no deletion record for a name a
+                # ledger in force holds that the copy does not hold: what comes back under it is out of force by the
+                # ledger. Under PRUNE or HELD_NO_RECORD alone, so that every earlier output prints as before.
+                continue
             rep.dels[d] = t      # also for what is not here: the record keeps it out and dead
         if self.flags.witness:      # ADDED (store-as-a-whole): the witness can be left out
             for (rk, subj) in v['refusals']:
@@ -1984,10 +2004,15 @@ class World:
         snap = (rep.clone(), set(self.K[i]), set(self.Kever[i]),
                 set(self.Kdisk[i]) if self.Kdisk[i] is not None else None)
         was = (self.n, self.t, getattr(self, 'wkey', 'K'), set(self.EL))
+        pruned0 = self.stats.get('pruned-deletion-records')     # ADDED (pruned deletions)
         if not write():
             return False
         if self.fold(rep)['held']:
             return True
+        if pruned0 is None:     # ADDED (pruned deletions): a write put back prunes nothing
+            self.stats.pop('pruned-deletion-records', None)
+        else:
+            self.stats['pruned-deletion-records'] = pruned0
         rep.__dict__.update(snap[0].__dict__)
         self.K[i], self.Kever[i], self.Kdisk[i] = snap[1:]
         self.n, self.t, self.wkey = was[:3]
@@ -2052,9 +2077,33 @@ class World:
             self.write_ledger(i, rep, frozenset(names), t, self.carried_of(sv))     # ADDED (empty ledger); (carry): carried_of
         self.K[i].add(self.write_head(rep, set(), pre=pre if LEDGER else None))
         self.Kever[i] |= self.K[i]
+        if not getattr(self, 'prune_held', False) and not getattr(self, 'auto_busy', False):
+            self.prune_dels(i, rep)     # ADDED (pruned deletions): once the write stands
         if not self.flags.pending:
             self.flush(i)
         return True
+
+    def prunable(self, rep, v=None):
+        """ADDED (pruned deletions): the deletion records of copy `rep` that a ledger in force names, of an entry of a
+        kind in PRUNE_KINDS under a store key held; never a ledger's."""
+        if not LEDGER:
+            return []
+        v = v if v is not None else self.fold(rep)
+        names, held, EL = v.get('replaced', frozenset()), v['held'], self.EL
+        return sorted(u for u in rep.dels if u in names and u in EL and EL[u].kind in PRUNE_KINDS
+                      and EL[u].key in held)
+
+    def prune_dels(self, i, rep):
+        """ADDED (pruned deletions): under PRUNE, the deletion records a ledger in force answers removed from copy i,
+        at a compaction whose write stands; counted in `stats` as `pruned-deletion-records`."""
+        if not (PRUNE and LEDGER):
+            return 0
+        gone = self.prunable(rep)
+        for u in gone:
+            del rep.dels[u]
+        if gone:
+            self.stats['pruned-deletion-records'] = self.stats.get('pruned-deletion-records', 0) + len(gone)
+        return len(gone)
 
     def compact_with(self, i, ops):
         """ADDED (compaction): the compaction and the acts `ops` at gate i in a single write, as seal_with
@@ -2067,11 +2116,16 @@ class World:
         snap = rep.clone()
         K0, Kever0 = set(self.K[i]), set(self.Kever[i])
         Kdisk0 = set(self.Kdisk[i]) if self.Kdisk[i] is not None else None
-        if not self.act(i, ('compact', i)):
-            return False
-        for op in ops:
-            if op[1] == i:
-                self.act(i, op)
+        held0 = getattr(self, 'prune_held', False)     # ADDED (pruned deletions): pruned once, after the single write
+        self.prune_held = True
+        try:
+            if not self.act(i, ('compact', i)):
+                return False
+            for op in ops:
+                if op[1] == i:
+                    self.act(i, op)
+        finally:
+            self.prune_held = held0
         new = set(u for u in rep.entries if u not in snap.entries and self.EL[u].kind != 'head')
         rep.entries = {u: list(x) for u, x in snap.entries.items()}
         rep.dels = dict(snap.dels)
@@ -2094,6 +2148,8 @@ class World:
                 self.K[i].add(u)
         self.K[i].add(self.write_head(rep, new, pre=pre))
         self.Kever[i] |= self.K[i]
+        if not held0 and not getattr(self, 'auto_busy', False):
+            self.prune_dels(i, rep)     # ADDED (pruned deletions): once the single write stands
         if not self.flags.pending:
             self.flush(i)
         return True
@@ -2234,6 +2290,7 @@ class World:
             self.put_back(snap)
             self.auto_key_refused(i, op, snap)
             return None
+        self.prune_dels(i, rep)     # ADDED (pruned deletions): once the single write stands
         waits = (kind == 'rule' or (ROWS is not None and kind in ('row', 'switch', 'drop', 'lift', 'settle'))
                  or (ANSWERS and kind == 'renew'))
         if not (waits and self.flags.pending):
