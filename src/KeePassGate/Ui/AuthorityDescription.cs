@@ -224,7 +224,8 @@ namespace KeePassGate.Ui
         /// This description as the page shows it beside the store it was read from, `STORE.md`
         /// §636: under a store that holds the gate back, the word, why, and no command offered;
         /// under a store nothing is written into in this session, that and why, and no command
-        /// offered; under a store past half its room, a line with how many changes still fit.
+        /// offered; under a store past the share at which it compacts itself, a line with how full
+        /// it is, <see cref="Fullness"/>.
         /// </summary>
         /// <remarks>
         /// **Every command is off while the store holds the gate back**, Create among them, since
@@ -239,17 +240,18 @@ namespace KeePassGate.Ui
         /// **Create and Recreate are off where the store would refuse the write or be left held
         /// back by it**, a store left full among it, `AuthorityService.IssueRefusal`, with a line
         /// naming the button and why: the page offers no press that could only be refused. Where
-        /// the store would be left full, the line names Compact store where a compaction leaves
-        /// room for the press, else Start store again where the page offers it, since a start
+        /// the store would be left full, which past the line is only where a compaction gives it
+        /// no room, the line names Start store again where the page offers it, since a start
         /// leaves room, and otherwise names no command, <see cref="Off"/>. The
         /// panel offers no second start while a start waits for OK, and the store it reads then
         /// is the store the start leaves, which no single Create or Recreate leaves full.
         ///
-        /// **Over a frozen store the line states that the store is full** and what gives it room,
-        /// in the place of the line naming the button, <see cref="FullLine"/>: every press whose
-        /// write needs room is refused at the press until it has room, `STORE.md` §643, and Delete
-        /// stays on, since a compaction held before it makes room for it, and is asked before its
-        /// question whether the store has room for it.
+        /// **Over a store a compaction gives no room the line states that the store is full** and
+        /// what gives it room, in the place of the line naming the button, <see cref="FullLine"/>:
+        /// every press whose write needs room is refused at the press until it has room, `STORE.md`
+        /// §643, and Delete stays on, and is asked before its question whether the store has room
+        /// for it. A store full for want of names is drawn by how full it is, since every write of
+        /// the plugin's own over it compacts it first.
         ///
         /// **Whether the page offers Start store again over a whole store** is
         /// `AuthorityService.StartOffered`, the question every refusal naming the start asks.
@@ -264,12 +266,7 @@ namespace KeePassGate.Ui
         /// null where it can, `STORE.md` §625: a stopped store whose seal OK would write is the one
         /// store held back that the page offers a command on.
         /// </param>
-        /// <param name="compactionMakesRoom">
-        /// Whether a compaction of the store leaves room for the write of Create or Recreate where
-        /// the store would be left full, `AuthorityService.CompactionMakesRoom`: the line then names
-        /// Compact store, which the Store page offers.
-        /// </param>
-        internal AuthorityDescription Under(StoreReading store, string unwritable, string issueRefusal, string unsealable, bool compactionMakesRoom = false)
+        internal AuthorityDescription Under(StoreReading store, string unwritable, string issueRefusal, string unsealable)
         {
             var word = store == null ? null : StoreWords.Of(store.State);
             // A store started again sets aside whatever holds the gate back, wherever its keys
@@ -316,25 +313,27 @@ namespace KeePassGate.Ui
             // Over a whole store, where an authority stands or is damaged: Create has nothing to
             // do there, and the chooser takes its place where several stand.
             var room = store.Room;
-            var half = room != null && room.PastHalf;
+            var past = room != null && room.PastShare;
             var off = issueRefusal != null && (_canCreate || _canRecreate);
             var startOffered = AuthorityService.StartOffered(store);
 
             // Create is offered only where no authority stands and Recreate only where an
             // authority stands, so the line names the button the page holds back. It takes the
-            // place of the line of a store past half its room, since it tells of the room left.
+            // place of the line of how full the store is, since it tells of the room left. A store
+            // full for want of names is drawn by how full it is, since its next write compacts it
+            // first, `CompactActs.Planned`.
             var details = new List<string>(_details);
-            if (store.State == StoreState.Frozen)
+            if (CompactActs.Frozen(store))
             {
-                details.Add(FullLine(compactionMakesRoom, startOffered));
+                details.Add(FullLine(startOffered));
             }
             else if (off)
             {
-                details.Add(Off(_canCreate ? GateTab.CreateButtonText : GateTab.RecreateButtonText, issueRefusal, startOffered, compactionMakesRoom));
+                details.Add(Off(_canCreate ? GateTab.CreateButtonText : GateTab.RecreateButtonText, issueRefusal, startOffered));
             }
-            else if (half)
+            else if (past)
             {
-                details.Add(HalfLine(Math.Min(room.Writes, room.ItemsLeft)));
+                details.Add(Fullness(room));
             }
 
             return new AuthorityDescription(
@@ -381,29 +380,56 @@ namespace KeePassGate.Ui
         /// <summary>
         /// The line of a page that withholds a button, Create or Recreate, whose write the store
         /// would refuse or that would leave the store held back: the button and why, and where
-        /// the store would be left full, what makes room: Compact store where a compaction leaves
-        /// room for the write (`STORE.md` §643), else Start store again where the page offers it,
-        /// since a start leaves room (§632), and otherwise that nothing on the page does, which
-        /// names no command the tab does not hold.
+        /// the store would be left full, what makes room: Start store again where the page offers
+        /// it, since a start leaves room (§632), and otherwise that nothing on the page does, which
+        /// names no command the tab does not hold. A compaction is never named: the write of
+        /// either button compacts first past the store's line, `CompactActs.Planned`, so a store
+        /// it would leave full is a store a compaction gives no room (`STORE.md` §643).
         /// </summary>
         /// <param name="offersStart">Whether the page offers Start store again beside the button.</param>
-        /// <param name="compactionMakesRoom">
-        /// Whether a compaction of the store leaves room for the button's write, where the Store
-        /// page offers Compact store, `AuthorityService.CompactionMakesRoom`.
-        /// </param>
-        internal static string Off(string button, string reason, bool offersStart, bool compactionMakesRoom = false)
+        internal static string Off(string button, string reason, bool offersStart)
         {
             return reason == AuthorityService.Full
-                ? button + " is off: " + AuthorityService.Full + ". "
-                  + AuthorityService.RoomRemedy(compactionMakesRoom, offersStart)
+                ? button + " is off: " + AuthorityService.Full + ". " + AuthorityService.RoomRemedy(offersStart)
                 : button + " is off: " + NotTaken + ".";
         }
 
-        /// <summary>The line of a store past half its room, `STORE.md` §643.</summary>
-        internal static string HalfLine(int changes)
+        /// <summary>
+        /// The line of how full the store is, `STORE.md` §643, true of the store it is drawn over:
+        /// the fuller of its two measures, in whole percent, `StoreRoom.Full`. Below the share at
+        /// which the store compacts itself, `StoreRoom.CompactsAt`, that share and what a full store
+        /// takes; where its names have reached it, that its next write compacts it first, in the
+        /// place of the share, since that write takes it, `StoreRoom.CompactsFirst`; and where the
+        /// items are the fuller and past that share, which a compaction keeps, that instead,
+        /// `StoreRoom.ItemsPast`. The Store page's headline over a store that is not full, and the
+        /// Certificate Authority page's line from that share on.
+        /// </summary>
+        internal static string Fullness(StoreRoom room)
         {
-            return "The store is half full. About " + changes.ToString("N0", CultureInfo.CurrentCulture)
-                   + " more changes fit, and then it takes no write that needs room.";
+            if (room.ItemsPast)
+            {
+                return "The store is " + Percent(room.ItemsFull) + " full in items, which compaction keeps. " + FullCost;
+            }
+
+            return room.CompactsFirst
+                ? "The store is " + Percent(room.Full) + " full; its next write compacts it first."
+                : "The store is " + Percent(room.Full) + " full. It compacts itself at " + Percent(StoreRoom.CompactsAt)
+                  + "; a full store " + FullCostTail;
+        }
+
+        /// <summary>What a full store costs, at the end of <see cref="Fullness"/>, `STORE.md` §643 and §656.</summary>
+        internal const string FullCost = "A full store " + FullCostTail;
+
+        /// <summary>
+        /// What a full store takes: no write that needs room, which is what is true of a store
+        /// that serves every read and refuses a pairing, a renewal and a certificate given up.
+        /// </summary>
+        private const string FullCostTail = "takes no write that needs room.";
+
+        /// <summary>A share in whole percent, as the lines write it.</summary>
+        private static string Percent(int share)
+        {
+            return share.ToString(CultureInfo.CurrentCulture) + "%";
         }
 
         /// <summary>
@@ -414,13 +440,13 @@ namespace KeePassGate.Ui
         public const string FullStart = "The store is full, and takes no write that needs room.";
 
         /// <summary>
-        /// The line of a frozen store: <see cref="FullStart"/> and what gives it room, Compact
-        /// store where a compaction leaves room, else Start store again where the page offers it,
-        /// and otherwise that nothing on the page does, as <see cref="Off"/> names it.
+        /// The line of a store that answers a client's write `frozen`, `CompactActs.Frozen`:
+        /// <see cref="FullStart"/> and what gives it room, Start store again where the page offers
+        /// it, and otherwise that nothing on the page does, as <see cref="Off"/> names it.
         /// </summary>
-        internal static string FullLine(bool compactionMakesRoom, bool offersStart)
+        internal static string FullLine(bool offersStart)
         {
-            return FullStart + " " + AuthorityService.RoomRemedy(compactionMakesRoom, offersStart);
+            return FullStart + " " + AuthorityService.RoomRemedy(offersStart);
         }
 
         public static AuthorityDescription NoDatabase()
@@ -675,19 +701,19 @@ namespace KeePassGate.Ui
                 facts = LongestFacts(values);
             }
 
-            // The line of a store past half its room beside the longest warnings, with as many
-            // changes as fit in a store just past half of its room, and the store that holds the
-            // gate back, by each word, with the longest reason a page shows.
+            // The line of how full the store is beside the longest warnings, at the fullest it
+            // states either measure, and the store that holds the gate back, by each word, with the
+            // longest reason a page shows.
             // And beside each page that offers Create or Recreate, the line that withholds it where
-            // it shows, in the place of the line of a store past half its room, whichever of the
-            // lines is longer.
+            // it shows, in the place of the line of how full the store is, whichever of the lines
+            // is longer.
             // A page that offers Start store again beside Recreate names it in that line, and the
-            // chooser's page and every page that offers Create offer no start. Each names Compact
-            // store where a compaction leaves room. Over a frozen store the line of a full store
-            // takes the place of either.
-            var recreateRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, true), Off(GateTab.RecreateButtonText, AuthorityService.Full, true, true), Off(GateTab.RecreateButtonText, NotTaken, true), FullLine(true, true), FullLine(false, true));
-            var chooserRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.RecreateButtonText, AuthorityService.Full, false), Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true), Off(GateTab.RecreateButtonText, NotTaken, false), FullLine(true, false), FullLine(false, false));
-            var createRoom = LongestOf(HalfLine(StoreFormat.MaxItems), Off(GateTab.CreateButtonText, AuthorityService.Full, false), Off(GateTab.CreateButtonText, AuthorityService.Full, false, true), Off(GateTab.CreateButtonText, NotTaken, false), FullLine(true, false), FullLine(false, false));
+            // chooser's page and every page that offers Create offer no start. Over a store a
+            // compaction gives no room the line of a full store takes the place of either.
+            var fullest = LongestOf(Fullness(new StoreRoom(1, 2, StoreFormat.MaxItems)), Fullness(new StoreRoom(7941, 9999, 0)));
+            var recreateRoom = LongestOf(fullest, Off(GateTab.RecreateButtonText, AuthorityService.Full, true), Off(GateTab.RecreateButtonText, NotTaken, true), FullLine(true));
+            var chooserRoom = LongestOf(fullest, Off(GateTab.RecreateButtonText, AuthorityService.Full, false), Off(GateTab.RecreateButtonText, NotTaken, false), FullLine(false));
+            var createRoom = LongestOf(fullest, Off(GateTab.CreateButtonText, AuthorityService.Full, false), Off(GateTab.CreateButtonText, NotTaken, false), FullLine(false));
 
             var present = OneLine(warnings);
             present.Add(recreateRoom);

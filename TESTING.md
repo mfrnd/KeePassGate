@@ -233,15 +233,17 @@ a single write, composed again at OK, and the press that comes to nothing there.
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts
 and of the names, and a file for each family whose names begin with `rules`, `form`, `lost`,
-`answers`, `seal`, `starts`, `restates` or `compaction` and a comma. They are what the same script
-writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and answers
-as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`, where
-`compare_families.py` holds each sequence to be the same bytes as in the single file `--writes`
-prints; the families of the seal, of a store started again, of what the seal restates and of the
-compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
-`recorded-seal-ledger`. Each file's `about` is the text every family shares and the family's own
-part. `StoreWriteShapeTests` plays every sequence of every file of the writes `tests/Shared/`
-holds, and fails where a file holds a sequence no case plays or a case plays a sequence twice.
+`answers`, `seal`, `starts`, `restates`, `compaction` or `auto` and a comma. They are what the same
+script writes with `--writes --split`: `Acts` and the families of rules, form, lost versions and
+answers as `--restates` writes them at its commit `dc0ef020`, into its record `recorded-families`,
+where `compare_families.py` holds each sequence to be the same bytes as in the single file
+`--writes` prints; the families of the seal, of a store started again, of what the seal restates and
+of the compaction as `--seal-ledger` writes them, with the seal writing its ledger, into its record
+`recorded-seal-ledger`; and the family of the compaction at the plugin's own write as `--auto`
+writes it, into its record `recorded-auto`. Each file's `about` is the text every family shares and
+the family's own part. `StoreWriteShapeTests` plays every sequence of every file of the writes
+`tests/Shared/` holds, and fails where a file holds a sequence no case plays or a case plays a
+sequence twice.
 
 **The vectors of a store started again are those of `papers/ground/measured-started-again.md`**,
 printed with `--starts` into its record `recorded-starts`, every member the files held before
@@ -280,6 +282,19 @@ as such where the fifth rule of `STORE.md` §648 alone refuses it: the renewal's
 counting, and its origin neither admitted nor taken away. A renewal the product refuses for any
 other reason fails.
 
+**The vectors of the compaction at the plugin's own write are those of
+`papers/ground/measured-auto-compaction.md`**, printed with `--auto` into its record
+`recorded-auto`, every file held before unchanged: `tests/Shared/StoreWriteAutoVectors.json`, U1 to
+U6, the family `Auto`. `StoreWriteShapeTests` plays them as it plays a seal, each at the sequence's
+own line, `autoLine`, a count of the summary entries the next summary entry names, which the test
+store holds as `MemoryStore.Line`, `IGateStore.Line`, as a database's store holds `StoreRoom.Line`,
+and which the tab's buffer and the authority over it plan their writes at; before each step the
+summary entries a write would name are held to `namedBefore`, and after it whether its write
+compacted first to `compactedFirst`. Where a write before it compacted already, U6 holds Compact
+store beside a name with nothing left to compact; the Store page offers no press there, so the name
+is pressed alone and written alone, as the model writes it. Every other sequence is played at the
+plugin's own line, which none of them reaches.
+
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and
@@ -312,18 +327,24 @@ in both directions, a copy merged into by new identifiers held to how it read, a
 `OpenDatabaseTargetsTests` refuses the handshake of a client of the earlier authority.
 `StoreReadingCostTests` holds, explicitly, a reading beside the entries of three earlier stores.
 
-**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on
-the KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the
-real writer, then saves and reopens the file: the ledger names every summary entry replaced, the
-summary entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger,
-a ledger deleted for good that the seal's row takes as the plugin's own, and a compaction never
-saved. `StoreWritesUnderDialogsTests` refuses the compaction under each window that would take it
-back, and `StoreCompactionMergeTests` plays C2 to C9 of `measured-compaction` over real databases
-by each of KeePass's five merge methods in both directions: the warning C3 under the ledger alone,
-the compacted copy a synchronize brings the stale copy's lost summary entry into stopped and its
-seal listing it, and with the deletion records cleared no cell wider with the ledger than without
-it. `StoreReadingCostTests` holds, explicitly, a hold beside a ledger of 30,000 and of 300,000
-names and the compaction's write at the most names a summary entry holds.
+**It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
+KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
+writer, then saves and reopens the file: the ledger names every summary entry replaced, the summary
+entry names nothing, and nothing a client reaches changes; it holds the seal's own ledger, a ledger
+deleted for good that the seal's row takes as the plugin's own, a compaction never saved, and a name
+added at OK over a store seeded past its line, whose write compacts first through the real writer,
+which writes the line of a compaction made first, `automatic`, once the write stands, the tab
+holding none. `StoreInRealDatabaseTests` holds a pairing's write through the real writer over a
+store written to its ceiling of names, compacting first and kept by a save, and over a store with no
+item left, answered `frozen`. `StoreWritesUnderDialogsTests` refuses the compaction under each
+window that would take it back, and `StoreCompactionMergeTests` plays C2 to C9 of
+`measured-compaction` over real databases by each of KeePass's five merge methods in both
+directions: the warning C3 under the ledger alone, the compacted copy a synchronize brings the stale
+copy's lost summary entry into stopped and its seal listing it, and with the deletion records
+cleared no cell wider with the ledger than without it. `StoreReadingCostTests` holds, explicitly, a
+hold beside a ledger of 30,000 and of 300,000 names, the compaction's write at the most names a
+summary entry holds, and the guard of a client's write over a store frozen for want of an item and
+over a store frozen for want of names.
 
 **Who a store admits is held in both tiers.** In the unit tier `StoreAdmissionsTests` reads stores
 the test composes, each rule of `STORE.md` §615 on its own, and `AdmissionActsTests` holds what
@@ -675,15 +696,21 @@ a summary entry has names for, put in before KeePass opens the file, so the stor
 client that reads is served, its renewal is answered `503 frozen` before any dialog, and the log
 names the full store once.
 
+**A store compacted by a client's write**, in `LiveAutoCompactTests`: a store seeded past its line
+before KeePass opens the file, and a client giving its certificate up; the write compacts first,
+the plugin's log names the compaction as made first by a write of the plugin's own, the audit holds
+its `compacted` line with `automatic` `true` after the line of the certificate given up, and
+another client is served after it.
+
 **A store compacted**, in `LiveCompactTests`: a seeded store's summary entry names thousands of
 summary entries replaced, each with a deletion record, put in before KeePass opens the file, so the
-store is past half its room. The Certificate Authority page and the KPG tab's Store page state it
-half full, Compact store raises the compaction's dialog with the room before and after, the names it
-moves and what the compaction rests on, Compact there holds it, the page reads the compacted store,
-and the settings dialog's OK writes it: a client is served before, during and after, KeePass's title
-carries the mark of a change, and after a save the file holds the ledger and a summary entry naming
-nothing. `DocumentationScreenshots` takes the Store page and the compaction's dialog over the same
-seeded store.
+store is past the share at which it compacts itself. The Certificate Authority page and the KPG
+tab's Store page state it 50% full, Compact store raises the compaction's dialog with the room
+before and after, the names it moves and what the compaction rests on, Compact there holds it, the
+page reads the compacted store, and the settings dialog's OK writes it: a client is served before,
+during and after, KeePass's title carries the mark of a change, and after a save the file holds the
+ledger and a summary entry naming nothing. `DocumentationScreenshots` takes the Store page and the
+compaction's dialog over the same seeded store.
 
 The client half of pairing lives in `tests/Shared/PairingClient.cs` and is compiled into **both**
 test assemblies. That is deliberate: if the loopback tests and the end to end test each had their

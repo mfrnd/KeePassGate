@@ -990,17 +990,12 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            // **Nor over a store the gate answers a pairing `frozen` over**, `STORE.md` §643: full,
-            // or full until OK writes the compaction waiting. The button refuses both, and a store
-            // can fill under the dialog after the clients page was last drawn.
+            // **Nor over a store the gate answers a pairing `frozen` over**, `STORE.md` §643 and
+            // §656: full, and given no room by the compaction a pairing's write makes first, as a
+            // store with no item left. The button refuses it, and a store can fill under the
+            // dialog after the clients page was last drawn.
             try
             {
-                if (CompactionWaitsOverFullStore)
-                {
-                    Said(InvitationText.CompactionWaiting);
-                    return;
-                }
-
                 string databaseId;
                 StoreReading stored;
                 using (var reading = _service.Read(out stored))
@@ -1012,7 +1007,7 @@ namespace KeePassGate.Ui
                         return;
                     }
 
-                    if (stored != null && stored.State == StoreState.Frozen)
+                    if (CompactActs.Frozen(stored))
                     {
                         Said(InvitationText.StoreFull);
                         return;
@@ -1203,14 +1198,10 @@ namespace KeePassGate.Ui
                 var described = DescribeNow(reading, admitted, reaches);
                 var issueRefusal = stored != null && unwritable == null && StoreWords.Of(stored.State) == null
                                  && (described.CanCreate || described.CanRecreate)
-                    ? AuthorityService.IssueRefusal(stored)
+                    ? AuthorityService.IssueRefusal(stored, _database.Store.Line)
                     : null;
                 unsealable = stored != null && stored.State == StoreState.Stopped ? SealActs.Unsealable(stored) : null;
-                // Asked only where the store would be left full or is full: whether Compact store,
-                // which the Store page offers then, leaves room for the press.
-                var compactionMakesRoom = (issueRefusal == AuthorityService.Full || (stored != null && stored.State == StoreState.Frozen))
-                                          && AuthorityService.CompactionMakesRoom(stored);
-                var description = described.Under(stored, unwritable, issueRefusal, unsealable, compactionMakesRoom);
+                var description = described.Under(stored, unwritable, issueRefusal, unsealable);
                 _status.Text = description.Headline;
 
                 Draw(description.Facts);
@@ -1242,11 +1233,10 @@ namespace KeePassGate.Ui
                 // what to do; the button being dead is what stops somebody doing it anyway.
                 //
                 // And a store that takes a pairing. The gate answers a pairing `frozen` over a full
-                // store, `STORE.md` §643, and the page reads the store the acts held leave, so a
-                // compaction waiting over a full store reads as room the gate does not have yet.
+                // store whose compaction gives it no room, `STORE.md` §643 and §656, and a pairing
+                // over a store full for want of names compacts first, as every write does.
                 _storeNotice = !description.CanInvite ? null
-                    : stored != null && stored.State == StoreState.Frozen ? GateTab.FullStoreNotice
-                    : CompactionWaitsOverFullStore ? GateTab.PendingCompactionNotice
+                    : CompactActs.Frozen(stored) ? GateTab.FullStoreNotice
                     : null;
                 _invite.Enabled = _invitations != null && description.CanInvite
                     && !AuthorityIsWaiting && !ProfilesAreWaiting && _storeNotice == null;
@@ -1440,19 +1430,6 @@ namespace KeePassGate.Ui
             {
                 var pending = _database as IPendingChanges;
                 return pending != null && pending.ProfilesWaiting;
-            }
-        }
-
-        /// <summary>
-        /// Whether a compaction waits for this dialog's OK over a database whose own store is
-        /// full, `IPendingChanges.CompactionWaitsOverFullStore`.
-        /// </summary>
-        private bool CompactionWaitsOverFullStore
-        {
-            get
-            {
-                var pending = _database as IPendingChanges;
-                return pending != null && pending.CompactionWaitsOverFullStore;
             }
         }
 

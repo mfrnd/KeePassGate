@@ -186,23 +186,23 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_past_half_its_room_is_named_in_the_log_once_while_it_stays_there()
+        public void A_store_past_its_share_is_named_in_the_log_once_while_it_stays_there()
         {
             Add(_group, Authority(One, 'a'));
-            var head = Add(_group, HeadNaming(3971));
+            var head = Add(_group, HeadNaming(3969));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
             for (var request = 0; request < 10; request++)
             {
-                Assert.That(readings.WordFor(Hex('a')), Is.Null, "a store past half its room is served");
+                Assert.That(readings.WordFor(Hex('a')), Is.Null, "a store past its share is served");
             }
 
             Assert.That(log.Warnings, Has.Count.EqualTo(1));
-            Assert.That(log.Warnings[0], Does.Contain("past half its room").And.Contain("3972").And.Contain("262144"));
+            Assert.That(log.Warnings[0], Does.Contain("50% full, past the 50% at which the next write of the plugin's own compacts it first").And.Contain("3970").And.Contain("262144"));
             Assert.That(log.Infos, Is.Empty);
 
-            // Below half again, then past it again: named again.
+            // Below the share again, then past it again: named again.
             head.ParentGroup.Entries.Remove(head);
             Add(_group, HeadNaming(0));
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
@@ -212,10 +212,28 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_store_below_half_its_room_puts_nothing_in_the_log()
+        public void A_store_past_its_share_in_items_is_named_in_the_log_as_full_in_items_which_compaction_keeps()
+        {
+            // `STORE.md` §643: no write compacts a store whose names are below the line, so the
+            // log names no compaction made first, and states of the items what the Store page
+            // states, that a compaction keeps them.
+            Add(_group, Authority(One, 'a'));
+            Add(_group, HeadHolding(6300));
+            var log = new Lines();
+            var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
+
+            Assert.That(readings.WordFor(Hex('a')), Is.Null);
+            Assert.That(log.Warnings, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
+            Assert.That(log.Warnings[0], Does.StartWith("serving a database whose store is 63% full in items, which compaction keeps: "));
+            Assert.That(log.Warnings[0], Does.Not.Contain("compacts"));
+            Assert.That(log.Infos, Is.Empty);
+        }
+
+        [Test]
+        public void A_store_below_its_share_puts_nothing_in_the_log()
         {
             Add(_group, Authority(One, 'a'));
-            Add(_group, HeadNaming(3970));
+            Add(_group, HeadNaming(3968));
             var log = new Lines();
             var readings = new StoreReadings(_database.Database, CurrentThread.Instance, log);
 
@@ -234,13 +252,14 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(readings.WordFor(Hex('a')), Is.Null, "a frozen store holds back no connection");
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
-            Assert.That(readings.Frozen(), Is.True, "and a client's write into it is answered frozen");
             Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen));
+            Assert.That(readings.Frozen(), Is.False, "a client's write into it compacts first, `STORE.md` §656, and is not answered frozen");
 
             var full = log.Warnings.Where(line => line.Contains("store is full")).ToList();
             Assert.That(full, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
             Assert.That(full[0], Does.StartWith(
-                "serving a database whose store is full; no write that needs room is taken until it has room again: ").And.Contain("7942"));
+                "serving a database whose store is full; the next write of the plugin's own compacts it first where a compaction gives it room, "
+                + "and a write that needs room is answered frozen where a compaction gives it none: ").And.Contain("7942"));
             Assert.That(log.Infos, Is.Empty);
 
             // Given room, as a compaction merged in from another copy gives it: named once.
@@ -255,46 +274,44 @@ namespace KeePassGate.Host.Tests
 
         [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
-        public void A_store_written_to_its_ceiling_is_served_frozen_until_it_is_compacted_and_then_takes_a_pairing()
+        public void A_store_written_to_its_ceiling_is_served_frozen_and_a_pairing_compacts_it_first_and_is_kept_by_a_save()
         {
             // `STORE.md` §643 and §656: a store whose next summary entry would name more than a
-            // string holds is served, its pairing's write is answered `frozen` with nothing
-            // written, and once Compact store is written at OK through the real writer the same
-            // pairing is written and kept by a save.
+            // string holds is served, and its pairing's write through the real writer compacts
+            // first, is written, is kept by a save, and is written down with the compaction after
+            // the pairing's own line.
             using (var database = TemporaryDatabase.New())
             {
                 var created = DatabaseAuthority.Of(database.Database, null).Create();
                 Assume.That(created.Succeeded, Is.True, created.Message);
                 var store = DatabaseAuthority.Store(database.Database);
                 StoreSeeds.Revoke(store, new string('c', 64));
-                ToTheCeiling(database, store);
+                ToTheCeiling(database, store, 0);
                 var authority = StoreSeeds.Served(store);
                 var log = new Lines();
                 var readings = new StoreReadings(database.Database, CurrentThread.Instance, log);
 
                 Assert.That(readings.WordFor(authority), Is.Null, "served");
-                Assert.That(readings.Frozen(), Is.True);
                 Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen), readings.Now().Reason);
+                Assert.That(readings.Frozen(), Is.False, "a client's write is not answered frozen");
                 Assert.That(log.Warnings, Has.Some.StartsWith("serving a database whose store is full"));
 
-                var writer = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, NullGateLog.Instance);
+                var writerLog = new Lines();
+                var lines = new System.Collections.Generic.List<string>();
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, writerLog)
+                {
+                    CompactionAudit = (databaseId, made) => lines.Add("compacted " + databaseId + " " + made.Named + " " + made.Automatic),
+                };
                 using (var certificate = Issue(database))
                 {
                     var record = KeePassGate.Authority.AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, new[] { "ops" }, authority);
-                    var refused = writer.WriteAdmission(database.Database, record);
-                    Assert.That(refused.Ok, Is.False);
-                    Assert.That(refused.Word, Is.EqualTo("frozen"), refused.Reason);
-                    Assert.That(new StoredAdmissions(database.Database).Find(record.AdmissionKey), Is.Null, "nothing written");
-
-                    var pending = new PendingDatabase(new OpenDatabase(database.Database, delegate { }, writer, NullGateLog.Instance), NullGateLog.Instance);
-                    var compacted = new KeePassGate.Authority.AuthorityService(pending.Store, NullGateLog.Instance).Compact();
-                    Assert.That(compacted.Succeeded, Is.True, compacted.Message);
-                    Assert.That(pending.Apply(), Is.True, "OK wrote the compaction");
-
-                    Assert.That(readings.Frozen(), Is.False, "the compaction gave the store room");
-                    Assert.That(readings.WordFor(authority), Is.Null);
-                    var written = writer.WriteAdmission(database.Database, record);
+                    var written = writer.WriteAdmission(database.Database, record, () => lines.Add("paired"));
                     Assert.That(written.Ok, Is.True, written.Reason);
+                    Assert.That(lines, Has.Count.EqualTo(2), string.Join(" | ", lines));
+                    Assert.That(lines[0], Is.EqualTo("paired"), "the pairing's own line first");
+                    Assert.That(lines[1], Does.StartWith("compacted " + authority + " ").And.EndWith(" True"));
+                    Assert.That(writerLog.Infos, Has.Some.StartsWith(KeePassGate.Authority.CompactActs.Name + ", made first by a write of the plugin's own"));
+                    Assert.That(readings.Frozen(), Is.False);
                     database.SaveCloseAndReopen();
                     Assert.That(new StoredAdmissions(database.Database).Find(record.AdmissionKey), Is.Not.Null, "kept by the save");
                     using (var reading = DatabaseAuthority.Store(database.Database).Read())
@@ -306,12 +323,46 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        [Apartment(System.Threading.ApartmentState.STA)]
+        public void A_store_with_no_item_left_answers_a_pairing_frozen_with_nothing_written()
+        {
+            // `STORE.md` §656: a compaction keeps every item, so the compaction a pairing's write
+            // would make first gives the store no room, and the gate answers `frozen` before
+            // anything is planned or spent.
+            using (var database = TemporaryDatabase.New())
+            {
+                var created = DatabaseAuthority.Of(database.Database, null).Create();
+                Assume.That(created.Succeeded, Is.True, created.Message);
+                var store = DatabaseAuthority.Store(database.Database);
+                StoreSeeds.Name(store, "ops");
+                ToTheCeiling(database, store, KeePassGate.Store.StoreFormat.MaxItems);
+                var authority = StoreSeeds.Served(store);
+                var readings = new StoreReadings(database.Database, CurrentThread.Instance, new Lines());
+
+                Assert.That(readings.Now().State, Is.EqualTo(KeePassGate.Store.StoreState.Frozen), readings.Now().Reason);
+                Assert.That(readings.Frozen(), Is.True, "a client's write is answered frozen");
+
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => saved.Save(null), null, null, NullGateLog.Instance);
+                using (var certificate = Issue(database))
+                {
+                    var record = KeePassGate.Authority.AdmissionRecord.For(certificate, DateTimeOffset.UtcNow, new[] { "ops" }, authority);
+                    var refused = writer.WriteAdmission(database.Database, record);
+                    Assert.That(refused.Ok, Is.False);
+                    Assert.That(refused.Word, Is.EqualTo("frozen"), refused.Reason);
+                    Assert.That(new StoredAdmissions(database.Database).Find(record.AdmissionKey), Is.Null, "nothing written");
+                }
+            }
+        }
+
         /// <summary>
         /// The store of this database given a summary entry over the one in force that names as
-        /// many summary entries as leave its next write no room, `STORE.md` §643, restating what
-        /// the summary entry in force restates, and the summary entry it replaces deleted for good.
+        /// many summary entries as leave its next write no room, where <paramref name="held"/> is
+        /// none, and otherwise names what it names and holds retirements of authorities no store
+        /// holds up to that many items, `STORE.md` §643, restating what the summary entry in force
+        /// restates, and the summary entry it replaces deleted for good.
         /// </summary>
-        private static void ToTheCeiling(TemporaryDatabase database, KeePassGate.Store.IGateStore store)
+        private static void ToTheCeiling(TemporaryDatabase database, KeePassGate.Store.IGateStore store, int held)
         {
             byte[] key;
             string after;
@@ -322,8 +373,12 @@ namespace KeePassGate.Host.Tests
             {
                 key = (byte[])reading.InForce.Key.Bytes.Clone();
                 var named = reading.InForce.After.ToList();
-                named.AddRange(Enumerable.Range(0, KeePassGate.Store.StoreFormat.MaxWritten / 33 - named.Count + 1)
-                    .Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+                if (held == 0)
+                {
+                    named.AddRange(Enumerable.Range(0, KeePassGate.Store.StoreFormat.MaxWritten / 33 - named.Count + 1)
+                        .Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+                }
+
                 after = string.Join(" ", named.OrderBy(id => id, StringComparer.Ordinal));
                 height = reading.InForce.Room.Height;
                 items = reading.InForce.Restated()
@@ -332,6 +387,8 @@ namespace KeePassGate.Host.Tests
                         .OrderBy(member => member.Item1, StringComparer.Ordinal)
                         .ToArray()))
                     .ToList();
+                items.AddRange(Enumerable.Range(0, Math.Max(0, held - items.Count))
+                    .Select(index => StoreComposer.Item(("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired"))));
                 var heads = new System.Collections.Generic.HashSet<string>(reading.InForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
                 replaced = database.RootGroup.GetEntries(true).Where(entry => heads.Contains(KeePassGate.Hex.Of(entry.Uuid.UuidBytes))).ToList();
             }
@@ -516,6 +573,15 @@ namespace KeePassGate.Host.Tests
             return StoreComposer.Record(
                 One, "head", "store", StoreComposer.Content(("after", after), ("height", "1")), 1,
                 new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) });
+        }
+
+        /// <summary>A summary entry naming nothing and holding this many items, the retirements of authorities no store holds.</summary>
+        private static StoreComposer.Composed HeadHolding(int items)
+        {
+            var held = new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }
+                .Concat(Enumerable.Range(1, items - 1).Select(index => StoreComposer.Item(
+                    ("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired"))));
+            return StoreComposer.Record(One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", "1")), 1, held);
         }
 
         private static StoreComposer.Composed Revoked(byte[] key, char client)

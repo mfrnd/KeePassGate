@@ -172,14 +172,54 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void From_half_of_either_ceiling_the_store_is_past_half_its_room()
+        public void From_the_share_of_either_ceiling_the_store_is_past_its_share()
         {
-            // 3,971 identifiers are 131,042 characters, 3,972 are 131,075: half of 262,144 is 131,072.
-            Assert.That(Naming(3971).Room.PastHalf, Is.False);
-            Assert.That(Naming(3972).Room.PastHalf, Is.True);
+            // The content measure of the line: 3,969 names fall short of half of 262,144 in the
+            // content of the next summary entry, and 3,970 reach it, `StoreRoom.Line`.
+            Assert.That(Naming(3969).Room.NamesFull, Is.EqualTo(49));
+            Assert.That(Naming(3969).Room.PastShare, Is.False);
+            Assert.That(Naming(3970).Room.NamesFull, Is.EqualTo(50));
+            Assert.That(Naming(3970).Room.PastShare, Is.True);
+            Assert.That(Holding(4999).Room.ItemsFull, Is.EqualTo(49));
+            Assert.That(Holding(5000).Room.ItemsFull, Is.EqualTo(50));
 
-            Assert.That(Holding(4999).Room.PastHalf, Is.False);
-            Assert.That(Holding(5000).Room.PastHalf, Is.True);
+            Assert.That(Holding(4999).Room.PastShare, Is.False);
+            Assert.That(Holding(5000).Room.PastShare, Is.True);
+        }
+
+        [Test]
+        public void The_line_a_write_compacts_at_is_where_the_content_first_reaches_half_the_longest_string()
+        {
+            // `STORE.md` §643, `measured-auto-compaction` 9: the content against the longest
+            // string, 3,970 names, the measure at which two copies that each wrote up to just
+            // below the line meet with room; the `after` alone would put it at 3,972.
+            Assert.That(StoreRoom.CompactsAt, Is.EqualTo(50));
+            Assert.That(StoreRoom.Line, Is.EqualTo(3970));
+            Assert.That(Naming(3970).Room.Content * 2, Is.GreaterThanOrEqualTo(StoreFormat.MaxWritten));
+            Assert.That(Naming(3969).Room.Content * 2, Is.LessThan(StoreFormat.MaxWritten));
+            Assert.That(2 * (StoreRoom.Line - 1) + 1, Is.LessThanOrEqualTo(7941), "two copies at the line meet within the most a summary entry names and still fits");
+            Assert.That(Naming(2 * (StoreRoom.Line - 1) + 1).Room.HasRoom, Is.True);
+        }
+
+        [TestCase(1)]
+        [TestCase(9)]
+        [TestCase(3970)]
+        [TestCase(65535)]
+        public void The_room_for_names_reaches_the_share_where_the_next_write_compacts_first_whatever_the_height(int height)
+        {
+            // `STORE.md` §643: what the pages and the log state of the room for names, how full it
+            // is, and what the trigger asks, how many it names, agree at every height a summary
+            // entry can have, since the height takes the content a few characters at the most.
+            foreach (var named in new[] { StoreRoom.Line - 1, StoreRoom.Line })
+            {
+                var room = new StoreRoom(named, height, 10);
+                Assert.That(room.CompactsFirst, Is.EqualTo(named >= StoreRoom.Line), named + " named at height " + height);
+                Assert.That(room.NamesFull >= StoreRoom.CompactsAt, Is.EqualTo(room.CompactsFirst), named + " named at height " + height);
+            }
+
+            Assert.That(new StoreRoom(StoreRoom.Line, height, 7000).ItemsPast, Is.True, "the items the fuller");
+            Assert.That(new StoreRoom(StoreRoom.Line + 1000, height, 5500).ItemsPast, Is.False, "the names the fuller");
+            Assert.That(new StoreRoom(1, height, 4999).ItemsPast, Is.False, "below the share");
         }
 
         [Test]

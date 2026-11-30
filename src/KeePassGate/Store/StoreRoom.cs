@@ -27,6 +27,27 @@ namespace KeePassGate.Store
         /// </summary>
         private const int Listed = ((StoreFormat.TagLength + StoreFormat.SubjectLength + StoreFormat.HeightLength + StoreFormat.CheckLength) * 2) + 1;
 
+        /// <summary>
+        /// The share of the room for names, in percent, at which a write of the plugin's own
+        /// compacts the store first, `STORE.md` §643: the share every text that names it reads.
+        /// </summary>
+        public const int CompactsAt = 50;
+
+        /// <summary>
+        /// The line of that share in names: how many summary entries the next summary entry names
+        /// where its content first reaches <see cref="CompactsAt"/> percent of the longest string
+        /// the plugin writes, 3,970, which a write of the plugin's own reaching compacts first.
+        /// </summary>
+        /// <remarks>
+        /// **The measure that fits twice**: two copies that each write apart up to just below this
+        /// line meet with room for their next write, however far apart they wrote, since a summary
+        /// entry names at most 7,941 and still fits. Measured on the `after` alone, the line is
+        /// 3,972, and two copies at it meet two names over the ceiling, frozen
+        /// (`measured-auto-compaction` 5 and 9). <see cref="NamesFull"/> reaches
+        /// <see cref="CompactsAt"/> at this line.
+        /// </remarks>
+        public static readonly int Line = LineAt(CompactsAt);
+
         public StoreRoom(int named, int height, int items)
         {
             Named = named;
@@ -61,13 +82,57 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Whether the store has grown to half of either ceiling, from which the operator is told,
-        /// `STORE.md` §643: an `after` of half the longest string the plugin writes, or half its
-        /// item names.
+        /// How full the room for names is, in whole percent rounded down, 100 at most: the next
+        /// summary entry's content against the longest string the plugin writes, the measure of
+        /// <see cref="Line"/>, `STORE.md` §643.
         /// </summary>
-        public bool PastHalf
+        public int NamesFull
         {
-            get { return After >= StoreFormat.MaxWritten / 2 || Items >= (StoreFormat.MaxItems + 1) / 2; }
+            get { return (int)Math.Min(100, (long)Content * 100 / StoreFormat.MaxWritten); }
+        }
+
+        /// <summary>
+        /// How full the room for items is, in whole percent rounded down, 100 at most: the next
+        /// summary entry's items against the most a summary entry has names for.
+        /// </summary>
+        public int ItemsFull
+        {
+            get { return (int)Math.Min(100, (long)Items * 100 / StoreFormat.MaxItems); }
+        }
+
+        /// <summary>The fuller of the two measures, which the KPG tab states, `STORE.md` §643.</summary>
+        public int Full
+        {
+            get { return Math.Max(NamesFull, ItemsFull); }
+        }
+
+        /// <summary>
+        /// Whether either measure has reached <see cref="CompactsAt"/>, from which the operator is
+        /// told, `STORE.md` §643: the share at which a write compacts the store first, where the
+        /// measure is the room for names, and the same share of the item names.
+        /// </summary>
+        public bool PastShare
+        {
+            get { return Full >= CompactsAt; }
+        }
+
+        /// <summary>
+        /// Whether the next write of the plugin's own compacts the store first, `STORE.md` §643:
+        /// its summary entry would name <see cref="Line"/> or more, which is where
+        /// <see cref="NamesFull"/> reaches <see cref="CompactsAt"/>, whatever the height.
+        /// </summary>
+        public bool CompactsFirst
+        {
+            get { return Named >= Line; }
+        }
+
+        /// <summary>
+        /// Whether the items are the fuller measure and past <see cref="CompactsAt"/>, which a
+        /// compaction keeps, so that what is true of the store is told of them, `STORE.md` §643.
+        /// </summary>
+        public bool ItemsPast
+        {
+            get { return ItemsFull > NamesFull && ItemsFull >= CompactsAt; }
         }
 
         /// <summary>
@@ -125,6 +190,26 @@ namespace KeePassGate.Store
                     StoreFormat.MaxItems,
                     Writes,
                     ItemsLeft);
+            }
+        }
+
+        /// <summary>
+        /// The fewest summary entries named whose next summary entry's content reaches this share
+        /// of the longest string the plugin writes, beside the height that many writes reach.
+        /// </summary>
+        private static int LineAt(int share)
+        {
+            var reached = ((long)StoreFormat.MaxWritten * share + 99) / 100;
+            var named = 1;
+            for (var height = 1; ; height = named + 1)
+            {
+                var next = (int)Math.Max(1, (reached - Beside(height) + 1 + Listed - 1) / Listed);
+                if (next == named && height == named + 1)
+                {
+                    return named;
+                }
+
+                named = next;
             }
         }
 

@@ -362,10 +362,12 @@ class StoreFrozen(GateUnavailable):
     """`503 frozen`: the database's store has no room for its next write, so nothing is written.
 
     Answered to pairing, to a renewal and to giving a certificate up, and to nothing else: every
-    other route is served as before. A certificate given up meeting it stays admitted, and the
-    certificate a renewal meets it with still works. It lasts until the operator gives the store
-    room at KeePass, with Compact store on the KPG tab's Store page or by starting the store
-    again. Nothing waits it out.
+    other route is served as before. Sent only where a compaction would give the store no room,
+    as where it has no item left for a further record: a store full for want of the names of its
+    summary entry is compacted first by the request's own write, which is written. A certificate
+    given up meeting it stays admitted, and the certificate a renewal meets it with still works.
+    It lasts until the operator gives the store room at KeePass, by starting the store again.
+    Nothing waits it out.
     """
 
     #: The word the gate sends with this refusal.

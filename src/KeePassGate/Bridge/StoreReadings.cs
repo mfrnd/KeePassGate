@@ -73,7 +73,7 @@ namespace KeePassGate.Bridge
         private long _rulesStamp;
         private StoredRules _rules;
 
-        // The state the log last named, and whether it last named the store past half its room,
+        // The state the log last named, and whether it last named the store past its share,
         // so that a state lasting over many requests is named once. Neither answers anything:
         // every request is judged by the reading of its own hold. Whole to start with, since a
         // word is asked only of a database the gate served or holds back, and a store with no key
@@ -156,20 +156,23 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether the store, read in a hold of KeePass's thread at the moment of asking, is
-        /// frozen, `STORE.md` §656: whole, served, and with no room for its next write. Throws as
-        /// <see cref="WordFor"/> does where the reading could not be made.
+        /// Whether the store, read in a hold of KeePass's thread at the moment of asking, answers
+        /// a client's write `frozen`, `STORE.md` §656: whole, served, with no room for its next
+        /// write, and none that the compaction the write makes first would give it,
+        /// `CompactActs.Frozen`. Throws as <see cref="WordFor"/> does where the reading could not
+        /// be made.
         /// </summary>
         public bool Frozen()
         {
-            return _hold.Hold(() => Now().State == StoreState.Frozen);
+            return _hold.Hold(() => CompactActs.Frozen(Now()));
         }
 
         /// <summary>
         /// The word a client's write into the store that belongs to this authority is answered
         /// with under `503`, or null where the write may be planned, `STORE.md` §656 and §627:
         /// <see cref="WordOf"/>, and `frozen` for a store that is otherwise served and has no room
-        /// for its next write.
+        /// for its next write that a compaction would give it, `CompactActs.Frozen`. A store full
+        /// for want of names is planned, and its write compacts first.
         /// </summary>
         /// <remarks>
         /// **Asked of a pairing's, a renewal's and a certificate given up's write in its own turn**,
@@ -179,7 +182,7 @@ namespace KeePassGate.Bridge
         /// </remarks>
         public static string WriteWordOf(StoreReading reading, string authority)
         {
-            return WordOf(reading, authority) ?? (reading.State == StoreState.Frozen ? StoreWords.Frozen : null);
+            return WordOf(reading, authority) ?? (CompactActs.Frozen(reading) ? StoreWords.Frozen : null);
         }
 
         /// <summary>
@@ -222,10 +225,10 @@ namespace KeePassGate.Bridge
             // request asking, since several authorities standing serve nothing whoever asks.
             var serves = word == null && reading.Answering.Count < 2;
 
-            // A store served past half its room: the operator is told from there on, `STORE.md`
-            // §643, once for as long as it stays there, as a state is. Several authorities
+            // A store served past the share at which it compacts itself: the operator is told from
+            // there on, `STORE.md` §643, once for as long as it stays there, as a state is. Several authorities
             // standing serve nothing, so nothing is told as served while they do.
-            var half = serves && reading.Room != null && reading.Room.PastHalf;
+            var half = serves && reading.Room != null && reading.Room.PastShare;
 
             StoreState was;
             bool wasHalf;
@@ -239,7 +242,7 @@ namespace KeePassGate.Bridge
 
             if (half && !wasHalf)
             {
-                _log.Warn("serving a database whose store is past half its room: " + reading.Room.Grown);
+                _log.Warn(HalfLine(reading.Room));
             }
 
             if (was == reading.State)
@@ -251,7 +254,8 @@ namespace KeePassGate.Bridge
             // with no remedy, since what gives the store room turns on what it lacks room for.
             if (serves && reading.State == StoreState.Frozen)
             {
-                _log.Warn("serving a database whose store is full; no write that needs room is taken until it has room again: " + reading.Room.Grown);
+                _log.Warn("serving a database whose store is full; the next write of the plugin's own compacts it first where a compaction gives it room, and a write that needs room is answered "
+                          + StoreWords.Frozen + " where a compaction gives it none: " + reading.Room.Grown);
             }
 
             // Logged inside the hold, which queues the line, `ControlUiThread.MayNotWait`. What
@@ -278,6 +282,22 @@ namespace KeePassGate.Bridge
             }
 
             return answer;
+        }
+
+        /// <summary>
+        /// What the log tells of a store served past the share at which it compacts itself, true
+        /// of the store as the Store page's headline is, `STORE.md` §643: where the items are the
+        /// fuller, that a compaction keeps them, and otherwise that its next write compacts it
+        /// first, since its names have reached the line; with how far it has grown.
+        /// </summary>
+        internal static string HalfLine(StoreRoom room)
+        {
+            var full = "serving a database whose store is " + room.Full.ToString(CultureInfo.InvariantCulture) + "% full";
+            return (room.ItemsPast
+                       ? full + " in items, which compaction keeps"
+                       : full + ", past the " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture)
+                         + "% at which the next write of the plugin's own compacts it first")
+                   + ": " + room.Grown;
         }
 
         /// <summary>

@@ -75,7 +75,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(StoreLedgers.Named(inForce), Is.EqualTo(named));
                 Assert.That(inForce.HeadsInForce.Single().Form.Member(StoreKinds.After), Is.Empty, "its summary entry names nothing");
                 Assert.That(inForce.Room.Named, Is.EqualTo(1), "the next write names the compaction's summary entry alone");
-                Assert.That(inForce.Room.PastHalf, Is.False);
+                Assert.That(inForce.Room.PastShare, Is.False);
                 Assert.That(inForce.Taken(StoreKinds.Revoked), Is.EquivalentTo(revoked), "nothing a client reaches changes");
                 Assert.That(Entries("head"), Has.Count.EqualTo(1));
                 Assert.That(Entries("replaced"), Has.Count.EqualTo(1), "the ledger is an entry of the plugin's group");
@@ -170,6 +170,47 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void A_name_added_at_OK_over_a_store_past_its_line_compacts_it_first_and_the_writer_writes_the_compaction_down()
+        {
+            // `STORE.md` §643: the tab's write at OK through the real writer, over a store whose
+            // summary entry names more than the line, compacts first in the same write; the tab
+            // holds no compaction and writes none down, and the writer writes the line of a
+            // compaction made first, `automatic`, once the write stands.
+            Live.LiveCompactTests.PastHalf(_database.Database, Live.LiveCompactTests.Seeded);
+            string served;
+            using (var reading = Seeds().Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.InForce.Room.Named, Is.GreaterThanOrEqualTo(StoreRoom.Line));
+                served = StoreAuthorities.Served(reading);
+            }
+
+            var log = new RecordingLog();
+            var lines = new System.Collections.Generic.List<string>();
+            var writer = new DatabaseWriter(CurrentThread.Instance, database => database.Save(null), null, null, log)
+            {
+                CompactionAudit = (databaseId, compacted) => lines.Add(databaseId + " " + compacted.Automatic),
+            };
+            var pending = new PendingDatabase(new OpenDatabase(_database.Database, delegate { }, writer, log), log);
+            var added = new KeePassGate.Ui.DatabaseProfiles(pending, log).Add("ops");
+            Assert.That(added, Is.Null, added);
+
+            Assert.That(pending.Apply(), Is.True, "OK wrote the name");
+
+            Assert.That(pending.Compacted, Is.Null, "the tab held no compaction");
+            Assert.That(lines, Is.EqualTo(new[] { served + " True" }), "the writer's line of the compaction made first");
+            Assert.That(log.Infos, Has.Some.StartsWith(CompactActs.Name + ", made first by a write of the plugin's own, since the store reached 50% of its room"));
+            _database.SaveCloseAndReopen();
+            using (var reading = Seeds().Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1), "the ledger kept by the save");
+                Assert.That(reading.InForce.Room.Named, Is.EqualTo(1), "the write's summary entry names nothing");
+                Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Does.Contain("ops"), "and the name written beside it");
+            }
+        }
+
         /// <summary>Compact store pressed on the tab's buffer over the live database, and the dialog's OK.</summary>
         private PendingDatabase CompactAtOk()
         {
@@ -192,6 +233,29 @@ namespace KeePassGate.Host.Tests
             Assert.That(pressed.Succeeded, Is.True, pressed.Message);
             Assert.That(pending.Apply(), Is.True, "OK wrote the seal");
             Assert.That(State(), Is.EqualTo(StoreState.Whole), "the seal lifted the stop");
+        }
+
+        /// <summary>A log that keeps its lines, the information apart.</summary>
+        private sealed class RecordingLog : KeePassGate.Diagnostics.IGateLog
+        {
+            public System.Collections.Generic.List<string> Infos { get; } = new System.Collections.Generic.List<string>();
+
+            public void Info(string message)
+            {
+                Infos.Add(message);
+            }
+
+            public void Warn(string message)
+            {
+            }
+
+            public void Error(string message, Exception error)
+            {
+            }
+
+            public void Unexpected(string message, Exception error)
+            {
+            }
         }
 
         private static string Client(int index)

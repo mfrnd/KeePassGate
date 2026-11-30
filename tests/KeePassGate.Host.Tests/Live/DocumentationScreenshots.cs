@@ -622,7 +622,7 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(settings, Is.Not.Null, "The database settings dialog never opened. " + driver.Diagnostics);
             driver.SelectGateTab(settings);
             Assert.That(driver.SelectPage(settings, GateTab.StorePageText), Is.Not.Null, driver.Diagnostics);
-            Assert.That(driver.TextStartingWith(settings, StorePanel.HalfHeadline), Is.Not.Null, "the store is not half full. " + driver.Diagnostics);
+            Assert.That(driver.TextStartingWith(settings, AuthorityDescription.Fullness(new KeePassGate.Store.StoreRoom(LiveCompactTests.Seeded + 1, 2, 1))), Is.Not.Null, "the store is not past its share. " + driver.Diagnostics);
             Assert.That(LiveCompactTests.CompactOffered(settings), Is.True, "the page offers no compaction. " + driver.Diagnostics);
 
             // Let the page finish drawing, as the pages before it are given.

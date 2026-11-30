@@ -21,6 +21,28 @@ namespace KeePassGate.Tests
     public sealed class AuditEntryTests
     {
         [Test]
+        public void A_compaction_s_line_says_whether_a_write_made_it_first_or_the_operator_pressed_it()
+        {
+            // `STORE.md` §643, `docs/audit.md`: the members of the line of a compaction.
+            var at = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
+            foreach (var automatic in new[] { true, false })
+            {
+                Assert.That(AuditEntry.Compaction(at, "d1e2f3", "store compacted", 7, automatic).Line(), Is.EqualTo(
+                    "{\"at\":\"2026-03-04T05:06:07Z\"," +
+                    "\"database\":\"d1e2f3\"," +
+                    "\"admissionKey\":null," +
+                    "\"clientKey\":null," +
+                    "\"operation\":null," +
+                    "\"node\":null," +
+                    "\"decidedAt\":null," +
+                    "\"decision\":\"compacted\"," +
+                    "\"reason\":\"store compacted\"," +
+                    "\"named\":7," +
+                    "\"automatic\":" + (automatic ? "true" : "false") + "}"));
+            }
+        }
+
+        [Test]
         public void A_decision_is_one_flat_object_with_every_member_present()
         {
             var line = Entry(true, "a rule here grants it").Line();

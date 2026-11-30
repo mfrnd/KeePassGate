@@ -223,9 +223,10 @@ namespace KeePassGate.Gate
         string Unavailable { get; }
 
         /// <summary>
-        /// Whether the database's store is frozen, `STORE.md` §643 and §656: whole and served, and
-        /// with no room for its next write, so that a request through which a client writes into
-        /// the store is answered `503 frozen`, read at the moment of asking.
+        /// Whether the database's store is frozen, `STORE.md` §643 and §656: whole and served, with
+        /// no room for its next write, and none that the compaction the write makes first would give
+        /// it, so that a request through which a client writes into the store is answered `503
+        /// frozen`, read at the moment of asking.
         /// </summary>
         /// <remarks>
         /// **Asked once <see cref="Unavailable"/> has no word and the route is reached**, before

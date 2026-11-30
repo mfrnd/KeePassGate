@@ -539,7 +539,8 @@ namespace KeePassGate.Store
                     ? new StoreCompacted(
                         taken[0].Records.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(LedgerNames).Distinct(StringComparer.Ordinal).Count(),
                         inForce.HeadsReplaced,
-                        inForce.Ledger.Present.Select(ledger => ledger.Hex).ToList())
+                        inForce.Ledger.Present.Select(ledger => ledger.Hex).ToList(),
+                        taken[0].Automatic)
                     : null,
             };
         }

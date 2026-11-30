@@ -91,10 +91,10 @@ namespace KeePassGate.Host.Tests.Live
                 Assert.That(dialog, Is.Not.Null, "The database settings dialog never opened. " + driver.Diagnostics);
                 Assert.That(driver.SelectGateTab(dialog), Is.Not.Null, driver.Diagnostics);
                 Assert.That(driver.SelectPage(dialog, GateTab.AuthorityPageText), Is.Not.Null, driver.Diagnostics);
-                _halfLine = driver.TextStartingWith(dialog, "The store is half full.");
+                _halfLine = driver.TextStartingWith(dialog, AuthorityDescription.Fullness(new StoreRoom(Seeded + 1, 2, 1)));
 
                 Assert.That(driver.SelectPage(dialog, GateTab.StorePageText), Is.Not.Null, driver.Diagnostics);
-                _storeHeadline = driver.TextStartingWith(dialog, StorePanel.HalfHeadline);
+                _storeHeadline = driver.TextStartingWith(dialog, AuthorityDescription.Fullness(new StoreRoom(Seeded + 1, 2, 1)));
                 _changesLeft = ChangesLeft(dialog);
                 _compactOffered = CompactOffered(dialog);
 
@@ -115,7 +115,7 @@ namespace KeePassGate.Host.Tests.Live
                     "The compaction's dialog was still open after Compact. " + driver.Diagnostics);
 
                 _whileTheSettingsDialogStood = Ask(keePass, admitted);
-                _storeHeadlineAfterThePress = driver.TextStartingWith(dialog, StorePanel.WholeHeadline);
+                _storeHeadlineAfterThePress = driver.TextStartingWith(dialog, AuthorityDescription.Fullness(new StoreRoom(1, 2, 1)));
                 _changesLeftAfterThePress = ChangesLeft(dialog);
                 _storeLineAfterThePress = driver.TextMatching(dialog, Regex.Escape(StorePanel.NothingLine));
 
@@ -169,7 +169,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_Certificate_Authority_page_and_the_Store_page_state_the_store_half_full()
         {
-            Assert.That(_halfLine, Is.Not.Null, "the Certificate Authority page's half line");
+            Assert.That(_halfLine, Is.Not.Null, "the Certificate Authority page's line of how full the store is");
             Assert.That(_storeHeadline, Is.Not.Null, "the Store page's headline");
             Assert.That(_changesLeft, Is.GreaterThan(0), "the changes left, in the table");
             Assert.That(_compactOffered, Is.True, "Compact store on");
@@ -189,7 +189,7 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void The_page_reads_the_compacted_store_from_the_press_on()
         {
-            Assert.That(_storeHeadlineAfterThePress, Is.Not.Null, "the store OK leaves, no longer half full");
+            Assert.That(_storeHeadlineAfterThePress, Is.Not.Null, "the store OK leaves, emptied of names");
             Assert.That(_changesLeftAfterThePress, Is.GreaterThan(_changesLeft), "the room OK leaves");
             Assert.That(_storeLineAfterThePress, Is.Not.Null, "nothing left to compact");
         }
@@ -240,8 +240,9 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Nothing_was_reported_but_the_store_past_half()
         {
+            // The store seeded past its line is told of by how full it is, `StoreReadings.HalfLine`.
             var unexpected = LiveSession.FailuresIn(_pluginLog)
-                .Where(line => !line.Contains("half"))
+                .Where(line => !(line.Contains("serving a database whose store is ") && line.Contains("% full")))
                 .ToArray();
 
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));
@@ -298,7 +299,7 @@ namespace KeePassGate.Host.Tests.Live
             using (var reading = store.Read())
             {
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-                Assert.That(reading.Room.PastHalf, Is.True, "the store is past half its room");
+                Assert.That(reading.Room.PastShare, Is.True, "the store is past the share at which it compacts itself");
             }
         }
 

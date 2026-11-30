@@ -12,6 +12,10 @@ namespace KeePassGate.Pipeline
     /// the operator is asked and before anything is spent.
     /// </summary>
     /// <remarks>
+    /// **Frozen is a store a compaction gives no room**, `IGateTarget.IsFrozen`: a store full for
+    /// want of the names of its summary entry is let through, and the request's write compacts it
+    /// first, `Authority.CompactActs.Planned`.
+    ///
     /// **A guard of the operations through which a client writes into the store**, which
     /// `STORE.md` §656 lists, and of no other, `Spec.GateOperations.Guards`: every other route
     /// serves a frozen store as a store with room, a change to the operator's own entries among
@@ -69,7 +73,7 @@ namespace KeePassGate.Pipeline
             }
 
             ServedDatabase.LogOf(context).Info("a write into the store of " + CertificateDigest.Shorten(target.DatabaseId)
-                                               + " was answered " + StoreWords.Frozen + ", since the store has no room for its next write");
+                                               + " was answered " + StoreWords.Frozen + ", since the store has no room for its next write and a compaction gives it none");
             context.Respond(503, HttpResponse.ErrorBody(StoreWords.Frozen));
             return false;
         }

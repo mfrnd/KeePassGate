@@ -58,18 +58,16 @@ namespace KeePassGate.Tests
             new Dictionary<string, X509Certificate2>(StringComparer.Ordinal);
 
         [Test]
-        public void A_name_added_over_a_frozen_store_is_refused_naming_what_makes_room()
+        public void A_name_added_over_a_store_full_for_want_of_names_is_held_since_its_write_compacts_first()
         {
-            // `STORE.md` §643: refused at the press, with nothing held, since no compaction is
-            // held before it.
+            // `STORE.md` §643: the write at OK compacts first, which gives it room.
             var live = new FakeGateDatabase();
             StoreRecords.NearlyFull(live.Records, 0);
             var pending = new PendingDatabase(live, KeePassGate.Diagnostics.NullGateLog.Instance);
             var profiles = new DatabaseProfiles(pending, KeePassGate.Diagnostics.NullGateLog.Instance);
 
-            Assert.That(profiles.Add("ops"), Is.EqualTo(
-                "That could not be written: the store is full. Compact store, on the Store page, makes room."));
-            Assert.That(((PendingRecords)pending.Store).Waiting, Is.False);
+            Assert.That(profiles.Add("ops"), Is.Null);
+            Assert.That(((PendingRecords)pending.Store).Waiting, Is.True);
         }
 
         [OneTimeSetUp]

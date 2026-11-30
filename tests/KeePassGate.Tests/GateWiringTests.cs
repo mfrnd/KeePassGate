@@ -369,7 +369,8 @@ namespace KeePassGate.Tests
             Assert.That(line.Named, Is.EqualTo(named));
             Assert.That(line.AdmissionKey, Is.Null);
             Assert.That(line.ClientKey, Is.Null);
-            Assert.That(line.Line(), Does.Contain("\"decision\":\"compacted\"").And.Contain("\"reason\":\"store compacted\"").And.Contain("\"named\":" + named));
+            Assert.That(line.Automatic, Is.False, "pressed");
+            Assert.That(line.Line(), Does.Contain("\"decision\":\"compacted\"").And.Contain("\"reason\":\"store compacted\"").And.Contain("\"named\":" + named).And.Contain("\"automatic\":false"));
             Assert.That(
                 _log.Entries.Select(entry => entry.Message),
                 Has.Some.EqualTo(CompactActs.Name + ": the names of " + replaced + " summary entries replaced moved into the ledger of replaced entries, which names "

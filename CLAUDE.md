@@ -27,14 +27,16 @@ all versions allow, and a group or an entry whose rule was removed is given at m
 reached it then, until the operator settles either on the tab. A locked database answers `503
 locked`, and a store that is not whole answers `503 stopped` until the operator seals it again on
 the KPG tab, after a window of its own lists what the deletion records show as lost, or starts it
-again under a new key, which sets every earlier store aside and stops it. A store that has
-grown is given its room back by Compact store, on the tab's Store page, which moves the names of
-the summary entries every write replaced into a ledger of their own, and a store with no room left
-is frozen: served, with a pairing, a renewal and a certificate given up answered `503 frozen`,
-and every press of the tab whose write needs room refused, until it has room. PyKeePassGate
-is the reference client, a library and a command line covering every route, and a `v` tag publishes
-the two, the plugin's zip as a GitHub release and the client on PyPI. [`docs/`](docs/README.md) is
-the operator's account of all of it.
+again under a new key, which sets every earlier store aside and stops it. A store that has grown is
+given its room back by Compact store, on the tab's Store page, which moves the names of the summary
+entries every write replaced into a ledger of their own, and which every write of the plugin's own
+makes first once the store is half full of names, and a store with no room left is frozen: served,
+with a pairing, a renewal and a certificate given up compacting it first where a compaction gives it
+room, and answered `503 frozen` and every press of the tab whose write needs an item more refused
+where a compaction gives it none, until it has room.
+PyKeePassGate is the reference client, a library and a command line covering every route, and a `v`
+tag publishes the two, the plugin's zip as a GitHub release and the client on PyPI.
+[`docs/`](docs/README.md) is the operator's account of all of it.
 
 ## Read these before proposing anything
 
@@ -169,8 +171,9 @@ designing around them.
   those decisions closed**, which §612, §630 and §634 list with the measurement behind each. **What
   of it is built**: the API's guard, §633; the store's reading, §620 to §624, with what is in force
   and the room a store has for its next write, read once for each hold and answered `503 split`,
-  `outdated` or `stopped` before a route is chosen, §656, and a store with no room frozen, served
-  and answering `503 frozen` to the operations through which a client writes into it, §643, §656;
+  `outdated` or `stopped` before a route is chosen, §656, and a store with no room that a compaction
+  would give it frozen, served and answering `503 frozen` to the operations through which a client
+  writes into it, §643, §656;
   and the authority, §614, read from the store, served from what stands in it and written into
   it by the KPG tab's commands at the settings dialog's OK and by keeping an authority, §627, with
   every record edited in KeePass set back at the next write, §628, and every write refused while an

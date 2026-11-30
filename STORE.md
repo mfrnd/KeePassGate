@@ -967,18 +967,17 @@ Its records are planned over the store as the page reads it and applied in memor
 with an `id` of a digest's length standing in for the authority not yet minted, and the store
 they leave is judged. Where the write would be refused or leave the store held back, the press
 is refused before anything is minted, written or held, and the page withholds the button with a
-line naming it and why, in the place of the line of a store past half its room. **Where the
-store would be left full, the line and the refusal name what makes room, and only a press the tab
-offers**: Compact store, on the Store page (§636, §643), where a compaction composed and planned
-over the store and applied in memory leaves room for the press, as it does where what the store
-lacks is room for the names of its summary entry; otherwise Start store again, which the page
-offers beside a Recreate where a single authority stands or is damaged (§632), and whose write
-leaves room, since its summary entry under the new key names no earlier summary entry and no
-summary entry restates the stops it writes under the keys it sets aside. Beside the chooser, where
-several authorities stand, and beside Create, which holds the place a start takes, no start is
-offered, and where no compaction leaves room either the line names no command: nothing on the page
-makes room. A compaction gives back no item, so a store left with no item for its next write is
-given no room by it (§643). On the settings dialog that store is the store as OK would leave it
+line naming it and why, in the place of the line of how full the store is. The write is planned
+as OK writes it, compacting first past the store's line (§643), so a press leaves the store full only where
+a compaction gives no room, as where the store would be left with no item for its next write, a
+compaction giving back no item. **Where the store would be left full, the line and the refusal
+name what makes room, and only a press the tab offers**: Start store again, which the page offers
+beside a Recreate where a single authority stands or is damaged (§632), and whose write leaves
+room, since its summary entry under the new key names no earlier summary entry and no summary entry
+restates the stops it writes under the keys it sets aside. Beside the chooser, where several
+authorities stand, and beside Create, which holds the place a start takes, no start is offered, and
+the line names no command: nothing on the page makes room. A compaction is never named, since a
+write it would give room compacts first. On the settings dialog that store is the store as OK would leave it
 with the presses held, so a press is judged as a write after them, as on the next dialog: OK
 writes them all in a single write, which names a summary entry fewer, so a press refused there
 would have left room for a single write more at the most; a compaction held is written first, so
@@ -986,11 +985,12 @@ a press after it is judged over the compacted store. **The question is asked at 
 at OK**: a write landing under the dialog, as a pairing, can still leave the store full at OK, and
 OK writes the Create or the Recreate all the same. **Delete and keeping an authority are not
 asked whether the store they leave has room.** Either can take the last of the room, which leaves
-the store frozen (§643), and the page then names what gives it room. **Over a frozen store the
-line of a full store takes the place of the line naming the button**: `The store is full, and
-takes no write that needs room.` and what gives it room, Compact store where a compaction gives the
-store room, else Start store again where the page offers it, else that nothing on the page makes
-room. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
+the store frozen (§643), and the page then names what gives it room. **Over a frozen store a
+compaction gives no room the line of a full store takes the place of the line naming the button**:
+`The store is full, and takes no write that needs room.` and what gives it room, Start store again
+where the page offers it, else that nothing on the page makes room. A store frozen for want of the
+names of its summary entry is drawn by how full it is, since every write over it compacts it
+first. Whether the page offers the start is a single question, `AuthorityService.StartOffered`,
 which every refusal naming the start asks as well. **Every press of the tab whose write needs room
 the store lacks is refused at the press** (this document's own): a write needs room where it adds
 an item or names a summary entry more in `after`, which over a store with no room for names is
@@ -4026,7 +4026,7 @@ narrowing above would not be written at all for as long as a version below stood
 ceiling. The same holds of a version of the act's own that does not fit (this document's own):
 it is not composed, its row stays as it stood, the log names it, and the operator is shown the
 message of §629 for the rows that were not written. *Held by* `RuleActsTests` and
-`StoreWriteTests`. From half of either
+`StoreWriteTests`. From `StoreRoom.CompactsAt` of either
 ceiling the reading states how far the store has grown, for the log where a reading first finds
 a store it serves there and at every write, and for the tab (§643). *Held by* `StoreRoomTests`:
 a store at each ceiling has no room, the same store a summary entry or an item short of it has
@@ -5286,7 +5286,7 @@ decision), and they are part of the contract.
 | Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
 | The store was raised above the plugin, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
-| The store has no room for its next write (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
+| The store has no room for its next write that a compaction would give it (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
 
 **They are made as today's are.** `locked`, `undecided` and `busy` each name, in a single word,
 the state that refuses. Like those, each is sent under `503`, in the body's `error` and in
@@ -5300,10 +5300,17 @@ The rule on a kind the plugin does not know is a second safeguard for the very c
 number covers (§621). The tab and the log tell the two apart for the operator, who is the person
 who can act on the difference.
 
-**`frozen` is the only word that not every request gets.** A store with no room for its next
-write (§643), and a store a gate with a newer plugin serves that was not raised (§652), are
-served, and refuse what needs a write into the store: a pairing, a renewal and a certificate
-given up. A read is served, and so is a change to the operator's own entries.
+**`frozen` is the only word that not every request gets.** A store with no room for its next write
+that a compaction would give it (§643), and a store a gate with a newer plugin serves that was not
+raised (§652), are served, and refuse what needs a write into the store: a pairing, a renewal and a
+certificate given up. A read is served, and so is a change to the operator's own entries. **A store
+full for want of the names of its summary entry is not answered `frozen`** (a later decision,
+measured in `measured-auto-compaction`): it is past every line, so the client's write compacts it
+first, `CompactActs.Planned`, and is written, as every write of the plugin's own is (§643). The word
+stays where a compaction would give no room, as where the store has no item left for a further
+record, which a compaction keeps, `CompactActs.Frozen`: judged from what the reading counts and from
+the entries holding the store key, with no compaction composed, since it is asked in every hold of a
+client's write (measured, `FINDINGS.md` section 22).
 
 **The requests `frozen` is answered to** (S16) are those of the operations `pairHello`,
 `pairRequest`, `renewCertificate` and `revokeCertificate` of the routing document, and of no
@@ -5412,20 +5419,21 @@ several when a connection that took the target asks: retired while others stand,
 operator has kept an authority. Each authority that stands answers `undecided` under its own
 host certificate, so a client of an authority that is gone finds no target on a new
 connection: its handshake is refused, while several authorities stand and after the operator
-has kept an authority. The words are answered to such a write as well. **`frozen` for a store
-with no room for its next write**: a connection to it is answered no word, and a guard of each
-operation listed above asks the target whether the store is frozen once the route is reached,
-after pairing's own guard, before the body is checked and before the handler judges the client's
-standing again, `FrozenStore`, and answers `503 frozen`, and `500` where no database is served on
-the request; a pairing's dialog, read in KeePass's turn, ends on the word as on the others, and a
-pairing's, a renewal's and a certificate given up's write answers it in its own turn, also where
-the store has room for a further item and none for that write. Every other operation serves a
-frozen store as a store with room. A line that a database is served again, the warning from half
-the room, the warning, once, that the store is full and takes no write that needs room until it
-has room again, and a line, once, that it has room again, are logged only where the reading
-serves, so not while several authorities stand.
-`frozen` for a store waiting to be raised comes with the release that first moves the format
-number (§652). *Held by*
+has kept an authority. The words are answered to such a write as well. **`frozen` for a store with
+no room for its next write that a compaction would give it**, `CompactActs.Frozen`: a connection to
+it is answered no word, and a guard of each operation listed above asks the target whether the store
+is frozen so once the route is reached, after pairing's own guard, before the body is checked and
+before the handler judges the client's standing again, `FrozenStore`, and answers `503 frozen`, and
+`500` where no database is served on the request; a pairing's dialog, read in KeePass's turn, ends
+on the word as on the others, and a pairing's, a renewal's and a certificate given up's write
+answers it in its own turn, also where the store has room for a further item and none for that
+write. Every other operation serves a frozen store as a store with room. A line that a database is
+served again, the warning from half the room, the warning, once, that the store is full, that the
+next write of the plugin's own compacts it first where a compaction gives it room and that a write
+needing room is answered `frozen` where a compaction gives it none, and a line, once, that it has
+room again, are logged only where the reading serves, so not while several authorities stand.
+`frozen` for a store waiting to be raised comes with the release that first moves the format number
+(§652). *Held by*
 `LockInRealDatabaseTests.A_candidate_whose_own_authority_went_while_several_others_stand_is_answered_busy`,
 `HeldBackGateTests.A_candidate_whose_own_authority_no_longer_stands_among_several_is_answered_busy`,
 `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`,
@@ -5434,17 +5442,16 @@ number (§652). *Held by*
 `LockInRealDatabaseTests.A_connection_whose_authority_went_while_several_others_came_to_stand_is_answered_as_its_authority_went`,
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
-`StoreWordsTests`,
-`StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`, `RouterAuthorizationTests`
-and `StoreInForceTests`, the order of the words by `StoreReadingStatesTests` and `StoreRoomTests`,
-`lost` by
-`LockInRealDatabaseTests` as well, where a served database whose key carrier is deleted answers
-`lost` with the host certificate and gate key it served with, and nothing once locked and unlocked
-or closed and opened again; a database whose authority was deleted answers nothing, also once the
-key goes with the Delete's retirements; an authority retired into a stopped store answers nothing;
-an authority whose record does not read in a stopped store answers `stopped` from the memory; and
-the memory carried through an undecided database answers `lost`. `stopped` is held in a real KeePass
-by `LiveStoreTests`, and `frozen` by `LiveFrozenStoreTests`.
+`StoreWordsTests`, `StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`,
+`RouterAuthorizationTests` and `StoreInForceTests`, the order of the words by
+`StoreReadingStatesTests` and `StoreRoomTests`, `lost` by `LockInRealDatabaseTests` as well, where a
+served database whose key carrier is deleted answers `lost` with the host certificate and gate key
+it served with, and nothing once locked and unlocked or closed and opened again; a database whose
+authority was deleted answers nothing, also once the key goes with the Delete's retirements; an
+authority retired into a stopped store answers nothing; an authority whose record does not read in a
+stopped store answers `stopped` from the memory; and the memory carried through an undecided
+database answers `lost`. `stopped` is held in a real KeePass by `LiveStoreTests`, and `frozen` by
+`LiveFrozenStoreTests`.
 
 ---
 
@@ -5538,9 +5545,9 @@ guard as product code, with its setting, was not run (§644).
   yet or is about to lose. A client revoked on the page, or a certificate taken away there,
   changes nothing about which authority a code pairs with. *Held by*
   `AuthorityPanelTests.A_revocation_waiting_for_OK_leaves_inviting_as_it_was`. **Over a full
-  store the invite button is off as well**, with its notice, and so while a compaction waits for
-  OK over a full store, since the gate answers a pairing `frozen` out of the store as it stands
-  until a write gives it room (§643). *Held by* `InvitationPanelTests`.
+  store that a compaction gives no room the invite button is off as well**, with its notice,
+  since the gate answers a pairing `frozen` there; over a store full for want of names it is on,
+  since a pairing's write compacts first (§643, §656). *Held by* `InvitationPanelTests`.
 - **Its Profiles page adds a name and takes a name off the list** (§616), each an act of the
   store that waits for OK (§627). Built: the row that adds a name, which refuses a name where
   no store key stands and states that the database has no certificate authority yet; the X on
@@ -5563,9 +5570,18 @@ guard as product code, with its setting, was not run (§644).
   database a single edit of a record's content stops the database or loses the store key (§622).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
-  table and the button, every explanation in a tooltip. Over a whole store the headline names
-  the state, whole, from half of either ceiling half full with what a full store costs, and
-  full, with what that costs in its tooltip, over a frozen store; the
+  table and the button, every explanation in a tooltip. Over a whole store the headline states
+  how full the store is, the fuller of its two measures in whole percent, `StoreRoom.Full`, that
+  it compacts itself at `StoreRoom.CompactsAt` and what a full store takes: `The store is 34%
+  full. It compacts itself at 50%; a full store takes no write that needs room.`; where its names
+  have reached that share, `StoreRoom.CompactsFirst`, that its next write compacts it first, in the
+  place of the share, since that write takes it: `The store is 63% full; its next write compacts it
+  first.`, a store full for want of names among it; and where the items are the fuller past that
+  share, which a compaction keeps, `StoreRoom.ItemsPast`, `The store is 63% full in items, which
+  compaction keeps. A full store takes no write that needs room.`; what whole means in its
+  tooltip, and where the next write compacts the store first, that it does and has room after
+  that; over a store a compaction gives no room it is `The store is full, and takes no write
+  that needs room.`, with what that costs in its tooltip; the
   table counts the changes left, about how many more changes fit, the smaller of the writes its
   `after` has room for and the items its summary entry has names for, the summary entries the
   next summary entry names as replaced, its items of the most a summary entry has names for, the
@@ -6641,8 +6657,9 @@ database (§621). *What covers it:* updating the plugin. Refusing. *Measured:* n
 ## 12. Growth, and what is deferred §643
 
 **The store grows without bound, and release 0.3.0 ships without pruning** (decision 21). The
-operator's documentation states the growth, and the KPG tab shows the store's size (§636). No
-automatic pruning rule is planned.
+operator's documentation states the growth, and the KPG tab shows the store's size (§636). Every
+write of the plugin's own compacts the store first once it reaches half of its room for names
+(below), which moves names and prunes no record; no rule that deletes a record by itself is planned.
 
 **What was measured** (`measured-store-as-a-whole` 3.8; the same sizes when run again as decided,
 `measured-decided-store` 4), for a single gate with 10 clients, 5 names and 20 ruled nodes, in a
@@ -6856,12 +6873,21 @@ together, and only the next write, which names them all, has to fit again. A sum
 beside a height of four digits and a nonce, passes the plugin's ceiling at 7,942 named (§627),
 which is about that many writes of the plugin's own into a store.
 
-**The operator is told from half of either ceiling.** From a summary entry whose `after` holds
-131,072 characters, which is about 3,970 writes, or which holds 5,000 items, the log states at
-every write how far the store has grown and what it has room for, and when a reading first finds
-a store it serves there, and the KPG tab states it beside the store's size (§636). That is the
-condition S13 set: the store does not reach a ceiling before the operator has been told for as
-many writes again.
+**The operator is told from `StoreRoom.CompactsAt` of either ceiling**, 50%. From a summary entry
+whose content would reach 131,072 characters, which is 3,970 summary entries named,
+`StoreRoom.Line`, or which holds 5,000 items, the log states at every write how far the store has
+grown and what it has room for, and when a reading first finds a store it serves there how full it
+is and, as the tab does, that its next write compacts it first, or where the items are the fuller
+that a compaction keeps them; and the KPG tab states how full the store is beside its size (§636):
+the Store page in its headline over every whole store, and the Certificate Authority page in a line
+from that share on, `The store is 50% full; its next write compacts it first.`, or the line of the
+items above. Each line is true of the store it is drawn over: below the share it states the share
+and what a full store takes, `takes no write that needs room` rather than that a full store serves
+nothing, since a frozen store serves every read (§656), and over a store whose next write compacts
+it first it states that in the place of both, since that store takes every write a compaction gives
+room. Measured on the content rather than the `after` alone, which put the warning at 3,972, so that
+the line the tab states and the line a write compacts at are one line. That is the condition S13
+set: the store does not reach a ceiling before the operator has been told for as many writes again.
 
 **A write that would pass a ceiling is refused whole, before anything is added**, since no
 listed program was measured with a longer string, and a record beyond the reader's ceiling
@@ -6872,25 +6898,27 @@ refused and leaves the database as it was; and two stores that each fit, synchro
 judged by what the next write would name (§627).
 
 **A store that has no room for its next write is frozen** (a later decision, which reverses the
-answer below). It is whole (§624), so it is served for every read and every change of the
-operator's own entries, and every request through which a client writes into the store, a
-pairing, a renewal and a certificate given up, is answered `frozen` (§656) until a write of the
-operator's gives it room. What a frozen store serves is exactly what it served at its last write:
-no decision is widened by serving it, and the decisions the operator cannot write yet are written
-in the same sitting as the compaction, since the buffer plans the compaction first and every press
-after it over the store it leaves. **What it costs**: a client whose certificate expires while the
-store is frozen is not renewed until the operator gives the store room, and a client that gives a
-certificate up keeps it admitted until then; both are the operator's to end. **Compact store
-gives a frozen store room** where what it lacks is room for the names of its summary entry, since
-the compaction's ledger takes them and its summary entry names nothing (below); it gives none
-where what is missing is an item, since a compaction keeps every item, and there the command that
-starts the store again is the way back to room, since what it writes is under a new key and names
-nothing of the earlier store's summary entries (reasoning, §632). The reading judges the room at
-every hold, after every condition of §624, so a store that is stopped as well is stopped. *Held
-by* `StoreRoomTests`, and over a real database by `StoreInRealDatabaseTests`: a store written to
-its ceiling served, its pairing's write answered `frozen` with nothing written, Compact store
-written at OK through the real writer, and the same pairing written and kept by a save; in a real
-KeePass by `LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen`.
+answer below). It is whole (§624), so it is served for every read and every change of the operator's
+own entries. **Every write of the plugin's own over it compacts it first where a compaction gives it
+room** (below), as where what it lacks is room for the names of its summary entry, so a pairing, a
+renewal, a certificate given up and every press of the operator's are written; **every request
+through which a client writes into the store is answered `frozen`** (§656) only where a compaction
+gives it no room, as where it has no item left, until a write of the operator's gives it room. What
+a frozen store serves is exactly what it served at its last write: no decision is widened by serving
+it. **What it costs**: a client whose certificate expires while the store is frozen is not renewed
+until the operator gives the store room, and a client that gives a certificate up keeps it admitted
+until then; both are the operator's to end. **Compact store gives a frozen store room** where what
+it lacks is room for the names of its summary entry, since the compaction's ledger takes them and
+its summary entry names nothing (below); it gives none where what is missing is an item, since a
+compaction keeps every item, and there the command that starts the store again is the way back to
+room, since what it writes is under a new key and names nothing of the earlier store's summary
+entries (reasoning, §632). The reading judges the room at every hold, after every condition of §624,
+so a store that is stopped as well is stopped. *Held by* `StoreRoomTests`, and over a real database
+by `StoreInRealDatabaseTests`: a store written to its ceiling served, its pairing's write through
+the real writer compacted first, written down after the pairing's own line and kept by a save, and a
+store with no item left answering a pairing `frozen` with nothing written; in a real KeePass by
+`LiveFrozenStoreTests`, a client served and its renewal answered `503 frozen` over a store with no
+item left.
 
 **The answer it reverses**: a store with no room was served nothing for, every request answered
 `stopped`, until the store was started again or, where what was missing was room for names, sealed
@@ -6983,6 +7011,67 @@ ledger under a key set aside passed over. A hold beside a ledger of 30,000 names
 the 30,000 deletion records it answers cost, `FINDINGS.md`. In a real KeePass the page, the dialog
 and the press are run by the end to end tier's `LiveCompactTests`, over a store seeded past half
 its room, a client served throughout.
+
+**The compaction at the plugin's own write** (built; as measured in
+`papers/ground/measured-auto-compaction.md` on `spikes/storage-survival`, before anything of it was
+built). Every write of the plugin's own compacts first where its store has reached the line: a
+pairing, a renewal, a certificate given up, a standing answer given on the renewal dialog, the
+answer of the chooser, a rule set on a node's dialog and every act of the KPG tab at OK. **The
+line** is `StoreRoom.CompactsAt`, 50% of the room for the names of the summary entry, measured on
+the content of the next summary entry against the longest string the plugin writes: 3,970 summary
+entries named, `StoreRoom.Line`. The measure is chosen so that two copies that each write apart up
+to just below the line meet with room for their next write, however far apart they wrote, since a
+summary entry names at most 7,941 and still fits; measured on the `after` alone, as the half-full
+warning above measures it, the line is 3,972, and two copies at it meet two names over the ceiling,
+frozen (`measured-auto-compaction` 5). Three copies that each write apart up to the line can meet
+over the ceiling whichever measure sets it, and are then a frozen store, which the next write of
+the plugin's own compacts (below). **The trigger**, `CompactActs.Planned`: where the reading of
+the write is whole, frozen or not, the next summary entry names the line or more, and the
+compaction has something to compact, the compaction is
+composed over that very reading and written first, as Compact store held before other acts is
+written, in a single write with a single summary entry; never beside Compact store held, which is
+the compaction of that write, nor beside Seal store again, which writes a ledger of its own, or
+Start store again, which sets aside the store it would compact. **A write that does not apply
+compacts nothing**: the acts are planned alone first, a write refused for anything but its room, or
+with nothing left to write, is answered as it was, and the compaction is written only where every
+act the write takes alone is taken beside it. So a store full for want of the names of its summary
+entry gives every write of the plugin's own that is planned room, and a store full for want of an
+item, which a compaction keeps, refuses as before. **Safe wherever the line sits** (measured): the
+compaction composed there is the press's over the write's own reading, it changes no answer, and
+beside the act it reads as the two written apart, in every part run; no failing history of the
+searches held a write that compacted first. The line decides only how many names copies apart bring
+to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
+histories where the authority or its retirement was deleted by hand and a merge by KeePassXC
+followed, the compaction alone would leave no entry holding the store key and a Create's own
+authority holds it; the model, which plays the compaction first, writes the Create alone, and the
+plan, which holds the key over the whole write, takes both. That is neither wider nor narrower: the
+store the two leave serves the same authority and answers alike, and differs only in that its
+summary entries are compacted. *Held by*
+`CompactActsTests.A_Create_over_a_store_whose_compaction_alone_would_leave_no_key_is_written_with_the_compaction`.
+**Compact store stays a press**: held beside acts, it is the compaction of their write; where a
+write before it compacted already, nothing is left, the Store page offers no press, and a press held
+when a compaction lands under the dialog is left out at OK and the acts written, as before. **The
+pages read the store as OK would write it**, the compaction a write past the line makes among it, so
+a press over a store full for want of names is held, and every press whose write the store refuses
+for its room is a press a compaction gives no room. **Planned at the line of the store the write
+goes into**, `IGateStore.Line`, which a database's store holds as `StoreRoom.Line`: the tab's
+presses, its pages and the authority's own questions plan their writes at the line OK writes at.
+**Told and written down once the write stands**: the log names the compaction as made first by a
+write of the plugin's own, with the counts a pressed compaction names, and the audit holds a
+`compacted` line with `automatic` `true`, written by the writer as the write lands: after the line
+of the pairing, the renewal, the certificate given up or the standing answer it was made for, and
+at the KPG tab's OK before the lines the tab writes of what OK wrote, the revocations among them. A
+compaction pressed holds `automatic` `false`, and is written among those lines of the tab's.
+*Held by* `CompactActsTests`, `StoreRoomTests`, `PendingRecordsTests`, `AuthorityPanelTests`,
+`GateWiringTests`, `AuditEntryTests` and `StoreWriteShapeTests`, U1 to U6 of
+`tests/Shared/StoreWriteAutoVectors.json`, each played at the sequence's own line, `autoLine`, with
+every step held to how many summary entries the write before it would name, `namedBefore`, and to
+whether it compacted first, `compactedFirst`. **Over real databases** `CompactInRealDatabaseTests`
+holds a name added at OK over a store seeded past its line, its write through the real writer
+compacting first, written down by the writer with `automatic` `true` and kept by a save, and
+`StoreInRealDatabaseTests` a pairing's write over a store written to its ceiling of names; **in a
+real KeePass** `LiveAutoCompactTests` holds a client giving its certificate up over such a store,
+the log and the audit naming the compaction, another client served after it.
 
 **What the compaction guarantees** (reasoning, evaluation 8, and measured for the ledger in
 `measured-compaction` 7 and 10): a copy that is further behind than the compacted store reaches ends

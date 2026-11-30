@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using KeePassGate.Store;
 
@@ -45,34 +46,139 @@ namespace KeePassGate.Authority
         /// </summary>
         public static StoreAct Compact(StoreReading reading, out string refused)
         {
-            refused = null;
-            if (reading == null || !reading.IsWhole || reading.InForce == null)
+            return Composed(reading, false, out refused);
+        }
+
+        /// <summary>
+        /// The plan of a write of the plugin's own, `STORE.md` §643: where the store has reached
+        /// <paramref name="line"/>, the compaction composed over this very reading and written
+        /// first, before these acts, in a single write with a single summary entry; these acts
+        /// alone otherwise.
+        /// </summary>
+        /// <remarks>
+        /// **Due where the write's own reading is whole**, frozen or not, the next summary entry
+        /// names <paramref name="line"/> or more summary entries, and the compaction has something
+        /// to do, `Compact`; **never beside a compaction already among the acts**, which is the
+        /// compaction of that write, **nor beside Seal store again or Start store again**, the
+        /// first writing a ledger of its own over a stopped store and the second setting aside
+        /// the store it would compact.
+        ///
+        /// **A write that does not apply compacts nothing**: the acts are planned alone first, and
+        /// a write refused for anything but its room, or with nothing left to write, is answered
+        /// as it was. **Written with the compaction only where every act the write takes alone is
+        /// taken beside it**, and the compaction is left out otherwise and the acts planned alone,
+        /// a compaction whose write the key or a ceiling refuses among them; so a store full for
+        /// want of names is given room by a write of the plugin's own, and a store full for want of
+        /// an item, which a compaction keeps, refuses as before.
+        /// </remarks>
+        /// <param name="plugin">The plugin's own version, as <see cref="StoreWrite.Plan"/> takes it.</param>
+        /// <param name="line">
+        /// How many summary entries the next summary entry names at which a write compacts first:
+        /// <see cref="StoreRoom.Line"/> wherever the plugin writes.
+        /// </param>
+        public static StoreWrite Planned(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, int line)
+        {
+            var compaction = Due(reading, acts, line);
+            if (compaction == null)
             {
-                refused = reading == null || reading.InForce == null
-                    ? "the database holds no store to compact"
-                    : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
+                return StoreWrite.Plan(reading, acts, plugin);
+            }
+
+            try
+            {
+                var alone = StoreWrite.Plan(reading, acts, plugin);
+                if ((alone.Refused != null && !alone.NoRoom) || alone.Empty)
+                {
+                    return alone;
+                }
+
+                var first = StoreWrite.Plan(reading, new[] { compaction }.Concat(acts).ToList(), plugin);
+                var taken = alone.Refused == null ? alone.Taken.Count : acts.Count - alone.LeftOut.Count;
+                return first.Refused == null && first.Compacted != null && first.Taken.Count == taken + 1 ? first : alone;
+            }
+            finally
+            {
+                compaction.Forget();
+            }
+        }
+
+        /// <summary>
+        /// The compaction a write of these acts over this reading makes first, `Planned`, or null
+        /// where none is due.
+        /// </summary>
+        private static StoreAct Due(StoreReading reading, IReadOnlyList<StoreAct> acts, int line)
+        {
+            if (reading == null || acts == null || acts.Count == 0 || acts.Any(act => act.Compacts || act.Seals || act.Starts))
+            {
+                return null;
+            }
+
+            if (!reading.IsWhole || reading.InForce == null || reading.InForce.Room.Named < line)
+            {
+                return null;
+            }
+
+            string refused;
+            return Composed(reading, true, out refused);
+        }
+
+        /// <summary>
+        /// What the log tells of a compaction that landed, from the write itself: how many summary
+        /// entries replaced its ledger took the names of, how many names its ledger took in all,
+        /// and each ledger it folded by the first characters of its identifier, `STORE.md` §643.
+        /// </summary>
+        public static string Told(StoreCompacted compacted)
+        {
+            var folded = compacted.Folded.Select(CertificateDigest.Shorten).ToList();
+            return Name + (compacted.Automatic
+                       ? ", made first by a write of the plugin's own, since the store reached " + StoreRoom.CompactsAt.ToString(CultureInfo.InvariantCulture) + "% of its room"
+                       : string.Empty)
+                   + ": the names of " + compacted.Replaced.ToString(CultureInfo.InvariantCulture)
+                   + " summary entries replaced moved into the ledger of replaced entries, which names "
+                   + compacted.Named.ToString(CultureInfo.InvariantCulture)
+                   + " identifiers; ledgers folded " + (folded.Count == 0 ? "none" : string.Join(", ", folded));
+        }
+
+        /// <summary>The act compacting the store, pressed or made first by a write, or null with why.</summary>
+        private static StoreAct Composed(StoreReading reading, bool automatic, out string refused)
+        {
+            refused = Refusal(reading);
+            if (refused != null)
+            {
                 return null;
             }
 
             var inForce = reading.InForce;
             var names = Names(inForce);
-            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
-            if (inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1)
-            {
-                refused = Nothing;
-                return null;
-            }
-
             var key = (byte[])inForce.Key.Bytes.Clone();
             try
             {
                 var ledger = StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names);
-                return new StoreAct(Name, key, inForce.Key.Name, new[] { ledger }, null, Again, compacts: true);
+                return new StoreAct(Name, key, inForce.Key.Name, new[] { ledger }, null, automatic ? null : (Func<StoreReading, StoreAct>)Again, compacts: true, automatic: automatic);
             }
             finally
             {
                 Array.Clear(key, 0, key.Length);
             }
+        }
+
+        /// <summary>
+        /// Why no compaction is composed over this reading, or null where one is: a store that is
+        /// not whole, and a store with nothing to compact, whose next summary entry would name no
+        /// more than the summary entries in force beside at most a single ledger.
+        /// </summary>
+        private static string Refusal(StoreReading reading)
+        {
+            if (reading == null || !reading.IsWhole || reading.InForce == null)
+            {
+                return reading == null || reading.InForce == null
+                    ? "the database holds no store to compact"
+                    : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
+            }
+
+            var inForce = reading.InForce;
+            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+            return inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1 ? Nothing : null;
         }
 
         /// <summary>
@@ -116,6 +222,70 @@ namespace KeePassGate.Authority
                 : "the compacted store would be " + (StoreWords.Of(compacted.State) ?? "without a store key") + ": " + compacted.Reason;
             compacted.Dispose();
             return null;
+        }
+
+        /// <summary>
+        /// Whether a client's write into the store this reading holds is answered `frozen`,
+        /// `STORE.md` §656: the store has no room for its next write, and the compaction a write of
+        /// the plugin's own makes first, `Planned`, gives it none, as for a store with no item
+        /// left, which a compaction keeps every item of, <see cref="LeftWithoutRoom"/>. A store full for
+        /// want of the names of its summary entry is past every line, so the client's write
+        /// compacts first and is taken.
+        /// </summary>
+        public static bool Frozen(StoreReading reading)
+        {
+            return reading != null && reading.State == StoreState.Frozen && LeftWithoutRoom(reading) != null;
+        }
+
+        /// <summary>
+        /// Why the compaction of the store this reading holds would leave it with no room for its
+        /// next write, or null where it would leave room, `STORE.md` §643: what
+        /// <see cref="Withheld"/> answers of a frozen store, judged with nothing composed, planned
+        /// or applied.
+        /// </summary>
+        /// <remarks>
+        /// **Asked in every hold of a client's write**, the guard's, the pairing dialog's and the
+        /// write's own turn, so it reads only what the reading counts: planning a compaction over a
+        /// store frozen for want of an item held KeePass's thread for most of a second
+        /// (`FINDINGS.md` section 22). **A compaction frees every name of the summary entry and no
+        /// item**, so the store it leaves has room exactly where an item is left; and of the
+        /// entries that hold the store key, its write deletes only an authority a retirement
+        /// names and an entry its ledger or a ledger in force names, `StoreWrite.Plan` step 4, so
+        /// the key guard is asked of the entries holding the key less those. *Held by*
+        /// `CompactActsTests`, against <see cref="Withheld"/> over frozen stores of each kind.
+        /// </remarks>
+        internal static string LeftWithoutRoom(StoreReading reading)
+        {
+            var refused = Refusal(reading);
+            if (refused != null)
+            {
+                return refused;
+            }
+
+            var inForce = reading.InForce;
+            if (!KeyStays(inForce))
+            {
+                return StoreWrite.LeavesNoKey;
+            }
+
+            return inForce.Room.ItemsLeft == 0 ? StillFull : null;
+        }
+
+        /// <summary>
+        /// Whether an entry holding the store key stays where a compaction's write is made over
+        /// this store, `STORE.md` §632: an entry holding it that the write does not delete.
+        /// </summary>
+        private static bool KeyStays(StoreInForce inForce)
+        {
+            var named = new HashSet<string>(inForce.After, StringComparer.Ordinal);
+            named.UnionWith(inForce.Ledger.Present.Select(ledger => ledger.Hex));
+            var retired = inForce.Taken(StoreKinds.Retired);
+            return inForce.Records.Any(record => record.Form.StoreKey != null
+                                                 && record.Form.StoreKey.Name == inForce.Key.Name
+                                                 && !record.Is(StoreKinds.Head)
+                                                 && !(record.Is(StoreKinds.Authority) && retired.Contains(record.Form.Member(StoreKinds.Id)))
+                                                 && !named.Contains(record.Hex)
+                                                 && !inForce.Ledger.Replaced(record.Hex));
         }
 
         /// <summary>

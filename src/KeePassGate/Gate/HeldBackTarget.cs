@@ -58,13 +58,13 @@ namespace KeePassGate.Gate
 
         /// <summary>
         /// Why a database is answered this word under `503`, for the log: several authorities
-        /// standing for <see cref="Undecided"/>, a store with no room for its next write for
-        /// `frozen`, and the plugin's store holding the gate back for the store's other words.
+        /// standing for <see cref="Undecided"/>, a store with no room for its next write that a
+        /// compaction would give it for `frozen`, and the plugin's store holding the gate back for the store's other words.
         /// </summary>
         public static string Why(string word)
         {
             return word == Undecided ? "several authorities stand and the operator has kept none"
-                : word == StoreWords.Frozen ? "the plugin's store has no room for its next write: " + word
+                : word == StoreWords.Frozen ? "the plugin's store has no room for its next write, and a compaction gives it none: " + word
                 : "the plugin's store holds the gate back: " + word;
         }
 

@@ -747,29 +747,29 @@ namespace KeePassGate.Tests
             var lines = damaged.DetailText.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
             var problems = AuthorityRecord.LongestProblems(string.Empty);
 
-            // The line of a store past half its room, or the line that holds Recreate back in its
-            // place, whichever is longer, naming Compact store where a compaction leaves room and
-            // Start store again where the page offers it and no compaction does.
+            // The line of how full the store is, the line that holds Recreate back in its place, or
+            // the line of a full store, whichever is longer, naming Start store again where the
+            // page offers it, and never a compaction, which a write past the line makes first.
             var room = new[]
             {
-                AuthorityDescription.HalfLine(StoreFormat.MaxItems),
+                AuthorityDescription.Fullness(new StoreRoom(1, 2, StoreFormat.MaxItems)),
+                AuthorityDescription.Fullness(new StoreRoom(7941, 9999, 0)),
                 AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true),
-                AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true, true),
                 AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityDescription.NotTaken, true),
+                AuthorityDescription.FullLine(true),
             }.OrderByDescending(line => line.Length).First();
-            Assert.That(room, Does.EndWith(AuthorityService.CompactMakesRoom), "the longest of them names the compaction");
             Assert.That(
                 AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, true),
                 Does.EndWith(AuthorityDescription.StartLine),
-                "and the start where no compaction leaves room");
+                "the start where the page offers it");
 
             // Beside the chooser and beside Create no start is offered, and none is named.
             var undecided = longest.Single(description => description.Headline == AuthorityDescription.UndecidedHeadline);
-            Assert.That(undecided.Details[undecided.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true)));
+            Assert.That(undecided.Details[undecided.Details.Count - 1], Is.EqualTo(Longest(GateTab.RecreateButtonText)));
             foreach (var headline in new[] { AuthorityDescription.AbsentHeadline, AuthorityDescription.RetiredHeadline })
             {
                 var created = longest.Single(description => description.Headline == headline);
-                Assert.That(created.Details[created.Details.Count - 1], Is.EqualTo(AuthorityDescription.Off(GateTab.CreateButtonText, AuthorityService.Full, false, true)), headline);
+                Assert.That(created.Details[created.Details.Count - 1], Is.EqualTo(Longest(GateTab.CreateButtonText)), headline);
                 Assert.That(created.DetailText, Does.Not.Contain(GateTab.StartAgainButtonText), headline);
             }
 
@@ -790,6 +790,22 @@ namespace KeePassGate.Tests
             Assert.That(whole.DetailText, Does.Not.Contain("Authority"),
                 "the authority and its host certificate are not warned about, CA.md §219");
             Assert.That(whole.Facts, Is.Not.Empty);
+        }
+
+        /// <summary>
+        /// The longest line under a page that offers no start beside this button: how full the
+        /// store is at the fullest of either measure, the button off, or the line of a full store.
+        /// </summary>
+        private static string Longest(string button)
+        {
+            return new[]
+            {
+                AuthorityDescription.Fullness(new StoreRoom(1, 2, StoreFormat.MaxItems)),
+                AuthorityDescription.Fullness(new StoreRoom(7941, 9999, 0)),
+                AuthorityDescription.Off(button, AuthorityService.Full, false),
+                AuthorityDescription.Off(button, AuthorityDescription.NotTaken, false),
+                AuthorityDescription.FullLine(false),
+            }.OrderByDescending(line => line.Length).First();
         }
 
         [TestCase("Microsoft Sans Serif", 8.25f)]
@@ -818,23 +834,41 @@ namespace KeePassGate.Tests
         }
 
         [Test]
-        public void The_lines_of_a_store_past_half_its_room_and_of_a_full_store_state_that_it_takes_no_write_that_needs_room()
+        public void The_line_of_how_full_the_store_is_names_the_share_it_compacts_itself_at_and_what_a_full_store_takes()
         {
-            // `STORE.md` §643: a full store is frozen and served, so what stops is a write that
-            // needs room, and each line of a full store is of a single shape: that, and what gives
-            // it room, as the line holding a press back names it.
-            Assert.That(AuthorityDescription.HalfLine(3120), Is.EqualTo(
-                "The store is half full. About " + 3120.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)
-                + " more changes fit, and then it takes no write that needs room."));
-            Assert.That(AuthorityDescription.FullLine(true, true), Is.EqualTo(
-                "The store is full, and takes no write that needs room. Compact store, on the Store page, makes room."));
-            Assert.That(AuthorityDescription.FullLine(false, true), Is.EqualTo(
+            // `STORE.md` §643: the fuller of the two measures in whole percent, the share at which
+            // the store compacts itself, and what a full store takes: a full store is frozen and
+            // served for reads, so what stops is a write that needs room. Where the names have
+            // reached the share, the next write compacts first, which the line states in the place
+            // of the share, full for want of names among it; and where the items are the fuller
+            // past the share, which a compaction keeps, the line states that instead.
+            var names = new StoreRoom(2000, 2001, 10);
+            Assume.That(names.NamesFull, Is.EqualTo(25));
+            Assert.That(AuthorityDescription.Fullness(names), Is.EqualTo(
+                "The store is 25% full. It compacts itself at 50%; a full store takes no write that needs room."));
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line, StoreRoom.Line + 1, 10)), Is.EqualTo(
+                "The store is 50% full; its next write compacts it first."), "at the line");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line - 1, StoreRoom.Line, 10)), Is.EqualTo(
+                "The store is 49% full. It compacts itself at 50%; a full store takes no write that needs room."), "just below it");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 3400)), Is.EqualTo(
+                "The store is 34% full. It compacts itself at 50%; a full store takes no write that needs room."),
+                "the items the fuller, below the share");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(100, 101, 6300)), Is.EqualTo(
+                "The store is 63% full in items, which compaction keeps. A full store takes no write that needs room."));
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(7942, 7943, 10)), Is.EqualTo(
+                "The store is 100% full; its next write compacts it first."), "full for want of names, which its next write compacts");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line, StoreRoom.Line + 1, 7000)), Is.EqualTo(
+                "The store is 70% full in items, which compaction keeps. A full store takes no write that needs room."),
+                "the items the fuller, with the names past the share");
+            Assert.That(AuthorityDescription.Fullness(new StoreRoom(StoreRoom.Line + 1000, StoreRoom.Line + 1001, 5500)), Is.EqualTo(
+                "The store is 62% full; its next write compacts it first."), "the names the fuller, with the items past the share");
+            Assert.That(AuthorityDescription.FullLine(true), Is.EqualTo(
                 "The store is full, and takes no write that needs room. Start store again is the way out."));
-            Assert.That(AuthorityDescription.FullLine(false, false), Is.EqualTo(
+            Assert.That(AuthorityDescription.FullLine(false), Is.EqualTo(
                 "The store is full, and takes no write that needs room. Nothing on this page makes room."));
-            Assert.That(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false, true), Is.EqualTo(
+            Assert.That(AuthorityDescription.Off(GateTab.RecreateButtonText, AuthorityService.Full, false), Is.EqualTo(
                 "Recreate authority is off: the store would be left full, and no client pairs then. "
-                + "Compact store, on the Store page, makes room."));
+                + "Nothing on this page makes room."));
             Assert.That(AuthorityDescription.HeldBackLine(StoreWords.Stopped), Is.EqualTo("It is not whole. Nothing is served for this database."));
         }
 

@@ -70,6 +70,12 @@ namespace KeePassGate.Bridge
             _holding = holding;
         }
 
+        /// <summary>The plugin's own line, at which every write into a database's store compacts it first.</summary>
+        public int Line
+        {
+            get { return StoreRoom.Line; }
+        }
+
         /// <summary>The store as the database holds it now, for the caller to let go.</summary>
         /// <exception cref="DatabaseShut">The database has no tree: locked or closed.</exception>
         public StoreReading Read()
@@ -141,7 +147,7 @@ namespace KeePassGate.Bridge
             _forWrite = null;
             _walked = null;
 
-            var write = StoreWrite.Plan(reading, acts, _plugin);
+            var write = CompactActs.Planned(reading, acts, _plugin, Line);
             if (write.Refused != null || write.Empty)
             {
                 return new StagedWrite(_database, write, reading, null, null);
@@ -216,12 +222,13 @@ namespace KeePassGate.Bridge
         /// <summary>Plans these acts against this reading and applies them, or answers why not.</summary>
         private StoreWritten Written(StoreReading reading, IReadOnlyList<StoreAct> acts)
         {
+            Automatic = null;
             var staged = Stage(reading, acts);
             if (staged.Refused != null && staged.Write.NoRoom)
             {
                 // A write the store has no room for, `STORE.md` §643: what the operator is told
                 // of it names what makes room, as the KPG tab's refusals do.
-                return StoreWritten.NoRoom(staged.Refused, AuthorityService.NoRoomFor(reading, acts), staged.Write.LeftOut);
+                return StoreWritten.NoRoom(staged.Refused, AuthorityService.NoRoomFor(reading), staged.Write.LeftOut);
             }
 
             var refused = staged.Refused ?? staged.Held;
@@ -237,8 +244,24 @@ namespace KeePassGate.Bridge
                 _log.Warn("an act on the plugin's store was left out, because what it was composed against went: " + left);
             }
 
+            // A compaction the write made first is the write's own, and nobody pressed it, so it
+            // is told here, `STORE.md` §643; a compaction pressed is told by whoever pressed it.
+            var compacted = staged.Write.Compacted;
+            Automatic = compacted != null && compacted.Automatic ? compacted : null;
+            if (Automatic != null)
+            {
+                _log.Info(CompactActs.Told(Automatic));
+            }
+
             return StoreWritten.Done(staged.Write.Taken, staged.Write.LeftOut, !staged.Write.Empty, staged.Write.Sealed, staged.Write.Started, staged.Write.Compacted);
         }
+
+        /// <summary>
+        /// What the last write this store made compacted first at the store's line, `STORE.md`
+        /// §643, or null where it compacted nothing of its own accord: what the writer writes to
+        /// the audit for a write whose answer tells it nothing of that.
+        /// </summary>
+        public StoreCompacted Automatic { get; private set; }
 
         /// <summary>Null: this writes whenever it is asked, and the questions before it are the writer's.</summary>
         public string Unwritable

@@ -288,6 +288,275 @@ namespace KeePassGate.Tests
             }
         }
 
+        [Test]
+        public void A_write_of_the_plugin_s_own_at_the_line_compacts_first_in_the_same_write()
+        {
+            // `STORE.md` §643: the compaction composed over the write's own reading and written
+            // first, a single write with a single summary entry naming nothing.
+            var store = new MemoryStore { Line = 2 };
+            StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            IReadOnlyCollection<string> named;
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.InForce.Room.Named, Is.EqualTo(2));
+                named = CompactActs.Names(reading.InForce).ToList();
+            }
+
+            var writes = store.Writes;
+            StoreSeeds.Name(store, "pg");
+
+            Assert.That(store.Writes, Is.EqualTo(writes + 1), "a single write");
+            Assert.That(store.CompactedFirst, Is.EqualTo(1));
+            Assert.That(store.LastPlan.Compacted.Automatic, Is.True);
+            Assert.That(store.LastPlan.Taken.Select(act => act.Name), Is.EqualTo(new[] { CompactActs.Name, ProfileActs.AddName }), "the compaction first");
+            Assert.That(store.LastPlan.Add.Count(record => record.Kind == StoreKinds.Head), Is.EqualTo(1), "a single summary entry");
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Heads.Single().Form.Member("after"), Is.Empty, "the summary entry names nothing");
+                Assert.That(reading.InForce.Ledger.Names().Select(identifier => identifier.ToString()), Is.EquivalentTo(named));
+                Assert.That(reading.InForce.Room.Named, Is.EqualTo(1));
+                Assert.That(KeePassGate.Acl.ProfileNames.Of(reading).Names, Is.EqualTo(new[] { "pf", "pg" }), "the act written");
+            }
+
+            // The next write is below the line again, and compacts nothing.
+            StoreSeeds.Name(store, "ph");
+            Assert.That(store.CompactedFirst, Is.EqualTo(1));
+            Assert.That(store.LastPlan.Compacted, Is.Null);
+        }
+
+        [Test]
+        public void A_write_below_the_line_and_a_write_that_does_not_apply_compact_nothing()
+        {
+            var store = new MemoryStore { Line = 4 };
+            StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            StoreSeeds.Name(store, "pg");
+            Assert.That(store.CompactedFirst, Is.Zero, "the line not reached");
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.InForce.Room.Named, Is.EqualTo(3), "below the line of 4");
+
+                // An act whose ground went is left out, and a write of nothing writes no compaction.
+                var named = ProfileActs.Add(reading, "ph");
+                var key = named.Key();
+                var gone = new StoreAct(named.Name, key, named.Against, named.Records, ground => "its ground went");
+                Array.Clear(key, 0, key.Length);
+                var write = CompactActs.Planned(reading, new[] { gone }, "0.3.0", 3);
+                Assert.That(write.Refused, Is.EqualTo(named.Name + ": its ground went"));
+                Assert.That(write.Compacted, Is.Null);
+                named.Forget();
+                gone.Forget();
+            }
+        }
+
+        [Test]
+        public void A_compaction_pressed_beside_acts_is_the_compaction_of_their_write()
+        {
+            var store = new MemoryStore { Line = 2 };
+            StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            Assume.That(store.CompactedFirst, Is.EqualTo(0));
+            StoreAct compaction;
+            StoreAct name;
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.InForce.Room.Named, Is.GreaterThanOrEqualTo(2));
+                string refused;
+                compaction = CompactActs.Compact(reading, out refused);
+                name = ProfileActs.Add(reading, "pg");
+            }
+
+            var done = store.Write(new[] { compaction, name });
+            Assert.That(done.Taken, Is.True, done.Reason);
+            Assert.That(done.Acts, Is.EqualTo(new[] { compaction, name }), "no second compaction");
+            Assert.That(done.Compacted.Automatic, Is.False);
+            Assert.That(store.CompactedFirst, Is.Zero);
+        }
+
+        [Test]
+        public void A_store_full_for_want_of_names_is_compacted_by_a_write_of_the_plugin_s_own_and_the_write_taken()
+        {
+            // `STORE.md` §643 and §656: a frozen store is whole and past every line, and its
+            // compaction gives the write room.
+            var store = new MemoryStore();
+            StoreRecords.NearlyFull(store, 0);
+            StoreAct revocation;
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(StoreWrite.Plan(reading, new[] { AdmissionActs.Revoke(reading, Hex('c')) }, "0.3.0").NoRoom, Is.True, "the write alone has no room");
+                revocation = AdmissionActs.Revoke(reading, Hex('c'));
+            }
+
+            var done = store.Write(new[] { revocation });
+
+            Assert.That(done.Taken, Is.True, done.Reason);
+            Assert.That(done.Compacted.Automatic, Is.True);
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Taken(StoreKinds.Revoked), Does.Contain(Hex('c')));
+            }
+        }
+
+        [Test]
+        public void A_store_full_for_want_of_an_item_refuses_a_write_of_the_plugin_s_own_as_before_and_compacts_nothing()
+        {
+            var store = new MemoryStore { Line = 1 };
+            StoreRecords.NearlyFullOfItems(store, 1);
+            StoreSeeds.Revoke(store, new string('c', 64));
+            Assume.That(store.CompactedFirst, Is.Zero, "the revocation's write had nothing to compact");
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+            }
+
+            var writes = store.Writes;
+            StoreAct revocation;
+            using (var reading = store.Read())
+            {
+                revocation = AdmissionActs.Revoke(reading, new string('e', 64));
+            }
+
+            var done = store.Write(new[] { revocation });
+            Assert.That(done.Taken, Is.False);
+            Assert.That(store.Writes, Is.EqualTo(writes), "nothing written");
+        }
+
+        [TestCase("names", null)]
+        [TestCase("items", CompactActs.StillFull)]
+        [TestCase("names and items", CompactActs.StillFull)]
+        [TestCase("names and the key", StoreWrite.LeavesNoKey)]
+        [TestCase("items and nothing to compact", CompactActs.Nothing)]
+        public void Whether_a_client_s_write_is_answered_frozen_is_judged_as_the_compaction_composed_would_judge_it(string wanting, string expected)
+        {
+            // `STORE.md` §643 and §656: judged from what the reading counts and the key guard,
+            // with nothing composed, and the same answer as the compaction composed, planned and
+            // applied over a frozen store of each kind, `CompactActs.Withheld`.
+            var store = new MemoryStore();
+            var many = string.Join(" ", Enumerable.Range(0, 7941).Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
+            var retired = Enumerable.Range(0, StoreFormat.MaxItems - 1)
+                .Select(index => StoreComposer.Item(("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired")))
+                .ToArray();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            switch (wanting)
+            {
+                case "names":
+                    store.Put(Head(One, 1, many));
+                    break;
+                case "items":
+                    store.Put(Head(One, 1, Hex('9').Substring(0, 32), retired));
+                    break;
+                case "names and items":
+                    store.Put(Head(One, 1, many, retired));
+                    break;
+                case "names and the key":
+                    // The retirement of the only authority, holding no store key, as a retirement
+                    // put by hand: the authority goes with the compaction's write.
+                    store.Put(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
+                    store.Put(Head(One, 1, many, StoreComposer.Item(("authority", Hex('a')), ("kind", "retired"))));
+                    break;
+                default:
+                    store.Put(Head(One, 1, string.Empty, retired));
+                    break;
+            }
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(CompactActs.Withheld(reading), Is.EqualTo(expected), "the compaction composed");
+
+                Assert.That(CompactActs.LeftWithoutRoom(reading), Is.EqualTo(expected));
+                Assert.That(CompactActs.Frozen(reading), Is.EqualTo(expected != null));
+            }
+        }
+
+        [Test]
+        public void A_Create_over_a_store_whose_compaction_alone_would_leave_no_key_is_written_with_the_compaction()
+        {
+            // `measured-auto-compaction` 7: in histories where the compaction alone would leave no
+            // entry holding the store key and Create's own authority holds it, the model writes the
+            // Create alone. The plan holds the key over the whole write, so the product writes both;
+            // the store it leaves answers as the Create alone leaves it.
+            // Beside the retirement, an admission, a revocation, a name and a rule, so that the two
+            // stores are held to what each answers of every kind a client reaches.
+            var store = new ComposedStore(One);
+            store.Add(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
+            store.Add(StoreComposer.Record(One, "client", "client:" + Hex('c'), StoreComposer.Content(("certificate", Hex('c')), ("client", Hex('c')))));
+            store.Add(StoreComposer.Record(One, "revoked", "client:" + Hex('d'), StoreComposer.Content(("client", Hex('d')))));
+            store.Add(StoreComposer.Record(One, "profile", "profile:pf", StoreComposer.Content(("after", string.Empty), ("name", "pf"))));
+            var rule = StoreComposer.RowObject(new string('1', 32), "pf");
+            var version = store.Add(StoreComposer.RuleVersion(One, rule, "row:R"));
+            store.RestateAll(new[]
+            {
+                StoreComposer.Item(("authority", Hex('a')), ("kind", "retired")),
+                StoreComposer.Item(("client", Hex('d')), ("kind", "revoked")),
+                StoreComposer.RuleVersionItem(version, rule, "row:R"),
+            });
+            var reading = store.Read();
+            Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assume.That(CompactActs.Withheld(reading), Is.EqualTo(StoreWrite.LeavesNoKey), "the compaction alone would leave no entry holding the key");
+
+            var key = (byte[])reading.InForce.Key.Bytes.Clone();
+            var id = Hex('b');
+            var create = new StoreAct("Create", key, reading.InForce.Key.Name, new[]
+            {
+                StoreRecord.Compose(key, StoreKinds.Authority, new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    { StoreKinds.Id, id },
+                    { StoreKinds.StoreKey, KeePassGate.Hex.Of(key) },
+                }),
+            }, null);
+            Array.Clear(key, 0, key.Length);
+
+            var alone = StoreWrite.Plan(reading, new[] { create }, "0.3.0");
+            var both = CompactActs.Planned(reading, new[] { create }, "0.3.0", reading.InForce.Room.Named);
+
+            Assert.That(alone.Refused, Is.Null, alone.Refused);
+            Assert.That(both.Refused, Is.Null, both.Refused);
+            Assert.That(both.Compacted, Is.Not.Null, "the compaction written");
+            Assert.That(both.Compacted.Automatic, Is.True);
+            Assert.That(both.Taken.Select(act => act.Name), Is.EqualTo(new[] { CompactActs.Name, "Create" }));
+            using (var afterAlone = Applied(reading, alone))
+            using (var afterBoth = Applied(reading, both))
+            {
+                Assert.That(afterBoth.State, Is.EqualTo(afterAlone.State), afterBoth.Reason);
+                Assert.That(StoreAuthorities.Served(afterBoth), Is.EqualTo(id).And.EqualTo(StoreAuthorities.Served(afterAlone)), "the same authority served");
+                Assert.That(afterBoth.InForce.Room.Named, Is.EqualTo(1), "and the store compacted");
+
+                Assert.That(Admitted(afterBoth), Is.EqualTo(new[] { Hex('c') }).And.EqualTo(Admitted(afterAlone)), "the same admissions");
+                Assert.That(afterBoth.InForce.Taken(StoreKinds.Revoked), Is.EquivalentTo(new[] { Hex('d') }).And.EquivalentTo(afterAlone.InForce.Taken(StoreKinds.Revoked)), "the same revocations");
+                Assert.That(ProfileNames.Of(afterBoth).Names, Is.EqualTo(new[] { "pf" }).And.EqualTo(ProfileNames.Of(afterAlone).Names), "the same names");
+                Assert.That(Docs(afterBoth, rule), Is.EqualTo(new[] { "row:R" }).And.EqualTo(Docs(afterAlone, rule)), "the same rule");
+            }
+
+            create.Forget();
+        }
+
+        /// <summary>The client keys of the admissions in force, in order.</summary>
+        private static IReadOnlyList<string> Admitted(StoreReading reading)
+        {
+            return reading.InForce.Admissions
+                .Select(admission => admission.Form.Member(StoreKinds.ClientMember))
+                .OrderBy(key => key, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        /// <summary>What every standing version of this rule's object grants.</summary>
+        private static IReadOnlyList<string> Docs(StoreReading reading, string rule)
+        {
+            return reading.InForce.VersionsOf(rule).Select(standing => standing.Members[StoreKinds.Doc]).ToList();
+        }
+
+        private static StoreReading Applied(StoreReading reading, StoreWrite write)
+        {
+            var applied = write.Applied(reading.Candidates, reading.Deletions);
+            return StoreReading.Afresh(applied.Key, applied.Value);
+        }
+
         private static void Write(MemoryStore store)
         {
             StoreAct act;
