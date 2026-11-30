@@ -1,0 +1,22 @@
+﻿StoreCarryVectors.json: 24 sequences, 0 differ but for the trimmed reading's fields
+StoreMeaningVectors.json: the same but for the trimmed reading's fields
+StoreRecordVectors.json: the same but for the trimmed reading's fields
+StoreWriteActsVectors.json: 4 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteAnswersVectors.json: 14 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteAutoVectors.json: 6 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteCompactionVectors.json: 19 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteFormVectors.json: 12 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteLostVectors.json: 14 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteRestatesVectors.json: 45 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteRulesVectors.json: 19 sequences, 0 differ but for the trimmed reading's fields
+StoreWriteSealVectors.json: 22 sequences, 8 differ but for the trimmed reading's fields; the about differs
+   seal, R10: first at step 11 (Seal again)
+   seal, R12: first at step 12 (Seal again)
+   seal, R14: first at step 13 (Seal again)
+   seal, R16: first at step 12 (Seal again with Revoke)
+   seal, R18: first at step 12 (Seal again with Set row)
+   seal, R19: first at step 16 (Seal again)
+   seal, R20: first at step 12 (Seal again)
+   seal, R3: first at step 12 (Seal again)
+StoreWriteStartsVectors.json: 16 sequences, 0 differ but for the trimmed reading's fields
+sequences and files differing: 8

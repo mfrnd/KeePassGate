@@ -384,7 +384,7 @@ def hand_sequences(n, seal='take'):
     """(label, what, acts, merges after). A merge list names the merges played after the acts, each into a
     clone. ADDED (refusing seal): with `seal` refuse, each of L2, L2s, L2e and L2d once more with its label and a
     plus, every object the seal left granting nothing set again after it (set_again_of)."""
-    seqs = hand_sequences_of(n)
+    seqs = hand_sequences_of(n, seal)
     if seal != 'refuse':
         return seqs
     out = []
@@ -398,8 +398,9 @@ def hand_sequences(n, seal='take'):
     return out
 
 
-def hand_sequences_of(n):
-    """hand_sequences as it stood (ADDED (refusing seal): renamed, unchanged)."""
+def hand_sequences_of(n, seal='take'):
+    """hand_sequences as it stood (ADDED (refusing seal): renamed; ADDED (refusing seal's vectors): `seal`, which
+    words what L2d's seal does in the form played)."""
     seqs = []
     l1 = l1_ops(n)
     seqs.append(('L1', 'a row edited %d times (q at N) and a version below a root renewed %d times (p at N, by the '
@@ -413,9 +414,13 @@ def hand_sequences_of(n):
                  'again', l1 + [('del', 0, ('led',), 0), ('reseal', 0)], True))
     seqs.append(('L2e', 'L1, then the ledger edited past the history limit at copy 0 (damage), Seal again',
                  l1 + [('edit', 0, ('led',)), ('reseal', 0)], True))
+    # ADDED (refusing seal's vectors): in the refusing form the seal writes a refusal for the lost narrowing's
+    # objects with the rest, where the form taking the records takes it as the plugin's own
+    l2d = ('the seal takes the lost narrowing as the plugin\'s own with the rest' if seal != 'refuse' else
+           'the seal writes a refusal for every object refusing, the lost narrowing\'s among them')
     seqs.append(('L2d', 'L1, then p\'s row at N emptied at copy 0, and that version, the summary entry restating it '
-                 'and the ledger each deleted for good with a deletion record, the seal\'s dialog, Seal again: the '
-                 'seal takes the lost narrowing as the plugin\'s own with the rest', l1 + [
+                 'and the ledger each deleted for good with a deletion record, the seal\'s dialog, Seal again: '
+                 + l2d, l1 + [
                      ('row', 0, 'N', P, ''), ('del', 0, ('ver', rp('N', P), 'new'), 1), ('del', 0, ('head', 'new'), 1),
                      ('del', 0, ('led',), 1), ('sealsee', 0), ('reseal', 0)], True))
     l3 = [('row', 0, 'N', P, 'r'), ('row', 0, 'N', Q, 'r'), INTO_1, ('lose', 0, rp('N', P)),

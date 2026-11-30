@@ -1,0 +1,42 @@
+﻿StoreCarryVectors.json: the same bytes as recorded-carry-stays\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreMeaningVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreRecordVectors.json: the same bytes as recorded-compaction\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteActsVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteAnswersVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteAutoVectors.json: the same bytes as recorded-auto\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteCompactionVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteFormVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteLostVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteRestatesVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteRulesVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteSealVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreWriteStartsVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at 20429a1d but the line ends
+StoreTrimVectors.json: 13 sequences, 8,867,108 bytes; beside recorded-trim\vectors, the seal taking the records, 9 sequences:
+   L1: 25 steps against 25; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+   L2: 28 steps against 28; a seal over a lost ledger at 25 (25 in the other form); first step that differs: 23 (Delete by hand); steps before the seal differing in the seal's rows alone: 23, 24
+   L2+: 32 steps; the same as L2 up to its merges (26 steps): yes; then 4 acts setting again: Remove row 0 N q00331 off ; Set row 0 N q00534 r ; Set row 0 root q00331 rw ; Set row 0 root q00534 r
+   L2d: 31 steps against 31; a seal over a lost ledger at 28 (28 in the other form); first step that differs: 26 (Delete by hand); steps before the seal differing in the seal's rows alone: 26, 27
+   L2d+: 33 steps; the same as L2d up to its merges (29 steps): yes; then 2 acts setting again: Set row 0 root q00331 rw ; Set row 0 root q00534 r
+   L2e: 27 steps against 27; a seal over a lost ledger at 24 (24 in the other form); first step that differs: 23 (Edit by hand); steps before the seal differing in the seal's rows alone: 23
+   L2e+: 31 steps; the same as L2e up to its merges (25 steps): yes; then 4 acts setting again: Remove row 0 N q00331 off ; Set row 0 N q00534 r ; Set row 0 root q00331 rw ; Set row 0 root q00534 r
+   L2s: 27 steps against 27; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+   L2s+: 31 steps; the same as L2s up to its merges (25 steps): yes; then 4 acts setting again: Remove row 0 N q00331 off ; Set row 0 N q00534 r ; Set row 0 root q00331 rw ; Set row 0 root q00534 r
+   L3: 18 steps against 18; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+   L4: 18 steps against 18; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+   L4h: 20 steps against 20; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+   L4l: 17 steps against 17; a seal over a lost ledger at None (None in the other form); first step that differs: none; steps before the seal differing in the seal's rows alone: none
+StoreTrimVectors.json, read as the refusing form:
+   L1: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L2+: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2d+: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2d: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2e+: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2e: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger 4; the two last steps ok, ok
+   L2s+: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L2s: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L3: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L4: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L4h: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+   L4l: deletion records of versions taken as the plugin's own 0; objects refusing before the seal over a lost ledger -; the two last steps ok, ok
+files held today: 13, of them differing from a file as it stands: 0; checks failing: 0

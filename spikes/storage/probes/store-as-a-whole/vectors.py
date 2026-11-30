@@ -227,6 +227,23 @@ TRIMMED = '--trimmed' in ARGS
 if TRIMMED:
     ARGS.remove('--trimmed')
     assert TRIMMING, '--trimmed goes with --trim'
+# ADDED (refusing seal's vectors): `--refuse` beside `--trim` makes the family file with Seal again over a lost ledger
+# writing a refusal for every object refusing for a lost version (crdt_model.TRIM_SEAL and read.TRIM_SEAL `refuse`, the
+# form the product builds, the maintainer's answer 17), and with L2, L2s, L2e and L2d once more with a plus as
+# trim_runs.py's hand plays them in that form; the `about` then names that form, and every other file prints as before.
+REFUSING = '--refuse' in ARGS
+if REFUSING:
+    ARGS.remove('--refuse')
+    assert TRIMMING, '--refuse goes with --trim'
+# ADDED (refusing seal's vectors): `--trim-writes` beside `--trim --refuse` makes every vector with the versions' lists
+# trimmed and the seal writing the refusals (crdt_model.TRIM and read.TRIM on, TRIM_SEAL refuse), not only the family
+# file of the trimmed lists: the form the product builds for every family whose sequences hold a ledger beside versions.
+TRIM_WRITES = '--trim-writes' in ARGS
+if TRIM_WRITES:
+    ARGS.remove('--trim-writes')
+    assert REFUSING, '--trim-writes goes with --trim --refuse'
+    M.TRIM = R.TRIM = True
+    M.TRIM_SEAL = R.TRIM_SEAL = 'refuse'
 SPLIT = None
 STAYS = '--stays' in ARGS
 if STAYS:
@@ -2228,7 +2245,13 @@ if SEALING:
         'STORE.md 639 row 5, which the sequence ends in: the copy merged into admits the client whose '
         'revocation was lost with no deletion record before the seal, and a test holds it as accepted, never '
         'as decided. A7 of the answers is played past the seal already above, and with Seal again on it '
-        'gives the same.')
+        'gives the same.'
+        # ADDED (refusing seal's vectors): the form the product builds
+        + (' Every sequence is played with the versions\' lists trimmed and the seal writing the refusals '
+           '(crdt_model.TRIM and read.TRIM on, TRIM_SEAL refuse), as measured-trimmed-lists section 14 measured '
+           'them: the seal\'s ledger names as well every version a version of the store names in after, the '
+           'versions the seal\'s own versions replace among them, and every version a write composes names in after '
+           'only what no ledger in force names.' if TRIM_WRITES else ''))
 
 
 def starts_vectors():
@@ -2919,23 +2942,36 @@ TRIM_ABOUT = (
     'names is replaced, out of force wherever versions are read; a deletion record under the tag of version that a '
     'ledger in force names is answered for every object it tells of; every version a write composes names in after only '
     'what no ledger in force names, so that a version is written short when its row is edited or a write above renews '
-    'it, nothing being rewritten at a compaction; and Seal again over a store whose ledger was lost takes every deletion '
-    'record of a version that nothing answers as the plugin\'s own, its ledger naming them, and writes no refusal for an '
-    'object that refuses for those alone. Each step is read by read.py with read.TRIM as the writes file reads its '
-    'sequences, with ledgerRead, whose versionAfter is the most identifiers a version in force names in after, and '
-    'losses, whose ledger row holds versionsTakenAsOwn, the deletion records of versions the seal takes as the '
-    'plugin\'s own, and objectsRefusing, the objects that refuse while the ledger is lost. Set row and Remove row are '
+    'it, nothing being rewritten at a compaction; and %s. Each step is read by read.py with read.TRIM as the writes '
+    'file reads its sequences, with ledgerRead, whose versionAfter is the most identifiers a version in force names in '
+    'after, and losses, whose ledger row holds versionsTakenAsOwn, the deletion records of versions the seal takes as '
+    'the plugin\'s own%s, and objectsRefusing, the objects that refuse while the ledger is lost. Set row and Remove row are '
     'the model\'s row act at the node the step names, Compact store its press, Delete by hand and Edit by hand an entry '
     'of the store deleted for good, with a deletion record or with none, or edited past the history limit, Lose version '
     'a deletion record of a version whose content no file holds, Show seal the seal\'s dialog, Seal again the seal, '
     'Synchronize and Merge by KeePassXC the model\'s merges, and Create new IDs its import. Each sequence ends with a '
     'Synchronize of copy 1 into copy 0 and of copy 0 into copy 1. In L1 to L2e the row is edited %d times and the '
-    'version below renewed %d times by a write above, where the measurement made 400 of each.')
+    'version below renewed %d times by a write above, where the measurement made 400 of each.%s')
+# ADDED (refusing seal's vectors): the parts of the `about` that name the seal's form over a lost ledger
+TRIM_SEAL_ABOUT = {
+    'take': ('Seal again over a store whose ledger was lost takes every deletion record of a version that nothing '
+             'answers as the plugin\'s own, its ledger naming them, and writes no refusal for an object that refuses '
+             'for those alone', '', ''),
+    'refuse': ('Seal again over a store whose ledger was lost takes no deletion record of a version as the plugin\'s '
+               'own and writes, for every object refusing for a lost version, the refusal it writes with the lists '
+               'untrimmed, so that each such object grants nothing until its row or switch is set again '
+               '(crdt_model.TRIM_SEAL and read.TRIM_SEAL refuse, the form measured-trimmed-lists section 14 measured)',
+               ', none in this form',
+               ' L2+, L2s+, L2e+ and L2d+ are L2, L2s, L2e and L2d with every object the seal left granting nothing set '
+               'again after it, one Set row or Remove row each to its value just before the ledger went, as '
+               'trim_runs.py set_again_of finds them.'),
+}
 
 
-def trim_vectors(rounds=8):
+def trim_vectors(rounds=8, seal='take'):
     """ADDED (trimmed lists): the sequences L1 to L4 of measured-trimmed-lists, with TRIM and read.TRIM on while they
-    are made; returns the family file."""
+    are made; returns the family file. ADDED (refusing seal's vectors): `seal`, the seal's form over a lost ledger,
+    crdt_model.TRIM_SEAL and read.TRIM_SEAL while they are made, and with `refuse` the sequences with a plus."""
     import lost_runs as LR      # noqa: E402
     import trim_runs as TR      # noqa: E402
     kinds, form = S.KINDS, M.SEAL_RESTATES
@@ -2945,8 +2981,11 @@ def trim_vectors(rounds=8):
     M.CARRY_RECORD = 'stays'
     M.SEAL_RESTATES = 'hashes'
     M.TRIM = R.TRIM = True
+    M.TRIM_SEAL = R.TRIM_SEAL = seal    # ADDED (refusing seal's vectors)
     M.TAG_OF = LR.tag
-    made = {'about': TRIM_ABOUT % (LR.P, LR.Q, LR.tag(LR.P), rounds, rounds), 'key': ONE.hex(), 'sequences': {}}
+    sealed, taken, plus = TRIM_SEAL_ABOUT[seal]
+    made = {'about': TRIM_ABOUT % (LR.P, LR.Q, LR.tag(LR.P), sealed, taken, rounds, rounds, plus), 'key': ONE.hex(),
+            'sequences': {}}
     names = {'compact': 'Compact store', 'reseal': 'Seal again', 'sealsee': 'Show seal', 'lose': 'Lose version',
              'import': 'Create new IDs', 'pair': 'Pair'}
 
@@ -2960,16 +2999,20 @@ def trim_vectors(rounds=8):
         if op[0] == 'edit':
             return 'Edit by hand'
         return names[op[0]]
-    for label, what, ops, merges in TR.hand_sequences(rounds):
+    configure(('pf', LR.P, LR.Q), 'rw', 2)     # ADDED (refusing seal's vectors): set_again_of plays the model
+    for label, what, ops, merges in TR.hand_sequences(rounds, seal):
         seq = ops + [TR.INTO_0, TR.INTO_1]
         made_seq = play(2, [(command(op), op) for op in seq], (('pf', LR.P, LR.Q), 'rw', 2))
         made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2', 'c3')}
         made_seq['clock'] = list(M.CLOCK)
-        made['sequences']['%s: %s; then Synchronize both ways' % (label, what.split(';')[0])] = made_seq
+        # ADDED (refusing seal's vectors): a sequence with a plus is named by what it adds to the one it repeats
+        shown = what.split(' (')[0].replace('; then', ', then', 1) if label.endswith('+') else what.split(';')[0]
+        made['sequences']['%s: %s; then Synchronize both ways' % (label, shown)] = made_seq
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = False
     M.CHAIN = M.CARRY = R.CHAIN = False
     M.CARRY_RECORD = 'moves'
-    M.TRIM = R.TRIM = False
+    M.TRIM = R.TRIM = TRIM_WRITES     # ADDED (refusing seal's vectors): TRIM_WRITES for False
+    M.TRIM_SEAL = R.TRIM_SEAL = 'refuse' if TRIM_WRITES else 'take'     # ADDED (refusing seal's vectors)
     M.TAG_OF = None
     M.SEAL_RESTATES = form
     S.KINDS = kinds
@@ -2977,7 +3020,7 @@ def trim_vectors(rounds=8):
     return made
 
 
-trimmed_out = trim_vectors() if TRIMMING else None
+trimmed_out = trim_vectors(seal='refuse' if REFUSING else 'take') if TRIMMING else None
 
 
 def product(readings):

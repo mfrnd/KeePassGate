@@ -534,4 +534,10 @@ where the other form took the records. `seal-granted-a-lost-object` never fails.
 - **`handw` with the seal taking the records**: its widenings in that form are those of section 6.
 - **Three copies on files**, and the sequences set again with values other than those just before
   the ledger went.
-- **The vectors** in this form: `StoreTrimVectors.json` holds the seal taking the records.
+- **The vectors** in this form were printed afterwards, for the product (`RUN.md`, "The vectors in
+  this form"): `StoreTrimVectors.json` with the seal writing the refusals and the sequences with a
+  plus, in `recorded-trim-refuse\vectors\`, differing from the form taking the records only from a
+  seal over a lost ledger on. Printed with the lists trimmed, every other vector is the same as
+  `tests\Shared` at `20429a1d` but the members the trimmed reading adds, except eight sequences of
+  Seal again (R3, R10, R12, R14, R16, R18, R19, R20), whose seal's ledger names the versions as
+  well; that `StoreWriteSealVectors.json` is kept beside it.

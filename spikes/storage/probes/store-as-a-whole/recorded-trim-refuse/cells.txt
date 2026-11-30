@@ -566,7 +566,7 @@
       untrimmed served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 48; longest after -; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 48; longest after -
       plain     served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; longest after -; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; longest after -
 
-## L2d: L1, then p's row at N emptied at copy 0, and that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again: the seal takes the lost narrowing as the plugin's own with the rest
+## L2d: L1, then p's row at N emptied at copy 0, and that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again: the seal writes a refusal for every object refusing, the lost narrowing's among them
    trim      before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 54; longest after 2 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; longest after 1 [C entries 0, read 0]
       before the seal at 52: store incomplete; reasons: no summary entry of the store is in force, the ledger of replaced entries was deleted; the ledger told lost yes, versions taken as the plugin's own 0, objects refusing 4; the seal would write a refusal for rule:ab00112233445566778899aabbccddee/q00331, rule:ab00112233445566778899aabbccddee/q00534, rule:ab03112233445566778899aabbccddee/q00331, rule:ab03112233445566778899aabbccddee/q00534
    untrimmed before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 49; longest after - | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; longest after - [C entries 0, read 0]

@@ -3886,7 +3886,14 @@ the form unset every addition is off, which the parts named `earlier-trim-` hold
 holds each part named `earlier-trim-` to its record in `recorded-trim\` (`earlier.txt`), `control`
 holds the searches of `hand` and `long` to the control parts of the same seeds (`control.txt`), and
 `take` sets every search beside the search of the same seed with the seal taking the records
-(`against-take.txt`).
+(`against-take.txt`). ADDED (refusing seal's vectors): then `print` writes the files `vectors.py
+--trim --refuse` prints into `out\trim-refuse\vectors\` (`vectors-print.txt`), `vectors` holds every
+file but `StoreTrimVectors.json` to its record and to `tests\Shared` at `20429a1d`, and
+`StoreTrimVectors.json` to the same file in `recorded-trim\vectors\` (`vectors-compare.txt`); and
+`print-trimmed-writes` writes the files `vectors.py --trim --refuse --trim-writes` prints, every
+vector with the lists trimmed and the seal writing the refusals, into `out\trim-refuse\trimmed-writes\`
+(`trimmed-writes-print.txt`), which `trimmed-writes` holds to `tests\Shared` at `20429a1d` sequence
+for sequence (`trimmed-writes-compare.txt`).
 
 | Part | What it is |
 | --- | --- |
@@ -3971,12 +3978,46 @@ Each line added or changed carries "ADDED (refusing seal)".
   for `cells`, the sequences with a plus and read.py's read before each seal (`dialog_line`).
 - `run.ps1`: `-TrimRefuse`. `compare.py`: `--trim-refuse`. `compare_trim_refuse.py`: new.
 
+### The vectors in this form
+
+Added on 2026-11-30, after the maintainer's answer 17 took this form for the product. Each line
+added or changed carries "ADDED (refusing seal's vectors)".
+
+- `vectors.py`: `--refuse` beside `--trim` makes `StoreTrimVectors.json` with
+  `crdt_model.TRIM_SEAL` and `read.TRIM_SEAL` `refuse`, its `about` naming that form, and with L2,
+  L2s, L2e and L2d once more with a plus as `hand` plays them (`trim_runs.hand_sequences` with the
+  seal's form); `--trim-writes` beside `--trim --refuse` makes every vector with the lists trimmed and
+  the seal writing the refusals, the seal family's `about` then naming that form.
+- `model\trim_runs.py`: `hand_sequences_of` words what L2d's seal does by the seal's form; the form
+  taking the records prints as before.
+- `compare_trim_refuse.py`: `print`, `vectors`, `print-trimmed-writes` and `trimmed-writes`, as
+  "What it runs" has them. `run.ps1 -TrimRefuse`: those four after the comparisons.
+
+**Run** on 2026-11-30 as the four steps of a whole run, alone, under an ordinary user token, each
+twice with the same outputs; `hand` and `cells` were run again with `-Parts hand,cells` for L2d's
+words. **Compared**: `hand.txt` and `cells.txt` the same as the record but L2d's line, in each;
+`StoreTrimVectors.json` the same bytes in both prints, 13 sequences, 8,867,108 bytes; with the seal
+taking the records (`recorded-trim\vectors\`), every sequence with no seal over a lost ledger the
+same step for step, L2, L2d and L2e differing before their seal only in the seal's rows of `losses`
+and in what the seal would take, and the four sequences with a plus the same as the sequences they
+repeat up to those sequences' merges; no deletion record of a version taken as the plugin's own;
+every sequence ending whole; every other file of the print the same bytes as its record and as
+`tests\Shared` at `20429a1d` but the line ends, 13 of 13 (`vectors-compare.txt`). **Every vector
+with the lists trimmed** (`trimmed-writes-compare.txt`): every file the same as `tests\Shared` at
+`20429a1d` sequence for sequence, but the members reading with the lists trimmed adds
+(`versionAfter`, and in the seal's row `versionsTakenAsOwn` and `objectsRefusing`), except
+`StoreWriteSealVectors.json`, where R3, R10, R12, R14, R16, R18, R19 and R20 differ from their
+first Seal again on: the seal's ledger names the versions as well. The record keeps
+`StoreTrimVectors.json` and that `StoreWriteSealVectors.json` in `recorded-trim-refuse\vectors\`,
+the files the product reads in this form.
+
 ### Defects and limits of this configuration
 
 Reported, not fixed.
 
-- **L2d's description** in `hand.txt` and `cells.txt` keeps the words of `-Trim` ("the seal takes
-  the lost narrowing as the plugin's own"), which the refusing seal does not do.
+- **L2d's description** in `hand.txt` and `cells.txt` kept the words of `-Trim` ("the seal takes
+  the lost narrowing as the plugin's own"), which the refusing seal does not do; fixed with the
+  vectors, the two files printed again.
 - **The values set again** are those of the copy just before its ledger was first told lost; an
   operator choosing others is not played.
 - **`beyond-own-ideal`** is held where a copy is wider than the store with no compaction by the
@@ -3986,4 +4027,4 @@ Reported, not fixed.
 
 ### Not run in this configuration
 
-- The product, a window, three copies on files, a phone, the slow key derivation and the vectors.
+- The product, a window, three copies on files, a phone and the slow key derivation.

@@ -1205,6 +1205,18 @@ if ($TrimRefuse -and $Parts.Count -eq $all.Count) {     # ADDED (refusing seal):
         & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') $what $out |
             Set-Content -Encoding UTF8 (Join-Path $out $name)
     }
+    # ADDED (refusing seal's vectors): the family file with the seal writing the refusals, and how it holds
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') vectors $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+    # ADDED (refusing seal's vectors): every vector printed in the form the product builds, held to tests\Shared
+    $written = Join-Path $out 'trimmed-writes'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') print-trimmed-writes $written |
+        Set-Content -Encoding UTF8 (Join-Path $out 'trimmed-writes-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') trimmed-writes $written |
+        Set-Content -Encoding UTF8 (Join-Path $out 'trimmed-writes-compare.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors

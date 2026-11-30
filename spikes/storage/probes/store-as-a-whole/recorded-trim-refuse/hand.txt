@@ -859,7 +859,7 @@
          plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
    8 cells
 
-## L2d: L1, then p's row at N emptied at copy 0, and that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again: the seal takes the lost narrowing as the plugin's own with the rest
+## L2d: L1, then p's row at N emptied at copy 0, and that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again: the seal writes a refusal for every object refusing, the lost narrowing's among them
      0 row 0 N p r
          copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
          copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
