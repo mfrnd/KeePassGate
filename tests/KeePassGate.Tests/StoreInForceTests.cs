@@ -151,6 +151,83 @@ namespace KeePassGate.Tests
             Assert.That(ledger.Replaced(new string('1', 32)) || ledger.Replaced(new string('4', 32)), Is.False, "named by ledgers out of force alone");
         }
 
+        [Test]
+        public void A_version_a_ledger_in_force_names_is_out_of_force_and_its_deletion_record_is_answered()
+        {
+            // `STORE.md` §617 and §623, the versions' lists trimmed: the row's first version was
+            // deleted with a deletion record, its second came back with a copy that never saw its
+            // deletion, and the version standing names neither, both being in the ledger. The
+            // version brought back does not stand beside it, needs no summary entry restating it,
+            // and the deletion record refuses nothing.
+            var node = new string('b', 32);
+            var row = StoreComposer.RowObject(node, "pf");
+            var first = StoreComposer.RuleVersion(One, row, "row:R");
+            var second = StoreComposer.RuleVersion(One, row, "row:RU", first.Hex);
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var store = new ComposedStore(One);
+            store.Deleted.Add(first.Identifier);
+            store.Add(second);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            store.Add(Ledger(One, first.Hex, second.Hex));
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.VersionsOf(row).Select(version => version.Id), Is.EqualTo(new[] { standing.Hex }), "the version brought back stands nowhere");
+            Assert.That(reading.InForce.LostOf(row), Is.Empty, "the deletion record the ledger names is answered");
+        }
+
+        [Test]
+        public void A_deletion_record_of_a_version_the_ledger_does_not_name_still_refuses_beside_trimmed_versions()
+        {
+            // The control: a deletion record at the same row's place that no ledger and no version
+            // names is a lost version, the lists trimmed or not, `STORE.md` §617.
+            var node = new string('b', 32);
+            var row = StoreComposer.RowObject(node, "pf");
+            var first = StoreComposer.RuleVersion(One, row, "row:R");
+            var lost = StoreComposer.RuleVersion(One, row, "row:RL");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var store = new ComposedStore(One);
+            store.Deleted.Add(first.Identifier);
+            store.Deleted.Add(lost.Identifier);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            store.Add(Ledger(One, first.Hex));
+
+            var reading = store.Read();
+
+            Assert.That(reading.InForce.LostOf(row), Is.EqualTo(new[] { lost.Hex }), "only the deletion record the ledger does not name");
+        }
+
+        [Test]
+        public void A_version_the_ledger_names_brought_back_still_answers_a_deletion_record_its_lost_settles()
+        {
+            // `STORE.md` §617, as `measured-trimmed-lists` read it: the model and the reading of its
+            // files both answer a deletion record by every version present that no deletion record
+            // names, a version a ledger in force names among them, and take that version out of
+            // force only after. A version brought back that the ledger names, settling in `lost` a
+            // deletion record that the version standing does not name, settles it, as the version
+            // would were a later version to name it in `after` in the place of the ledger.
+            var node = new string('b', 32);
+            var row = StoreComposer.RowObject(node, "pf");
+            var lost = StoreComposer.RuleVersion(One, row, "row:RL");
+            var settling = StoreComposer.RuleVersion(One, row, "row:R", System.Array.Empty<string>(), new[] { lost.Hex });
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var store = new ComposedStore(One);
+            store.Deleted.Add(lost.Identifier);
+            store.Add(settling);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            store.Add(Ledger(One, settling.Hex));
+
+            var reading = store.Read();
+
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.InForce.VersionsOf(row).Select(version => version.Id), Is.EqualTo(new[] { standing.Hex }), "the version brought back stands nowhere");
+            Assert.That(reading.InForce.LostOf(row), Is.Empty, "the deletion record its lost settles is answered");
+        }
+
         private static StoreComposer.Composed Ledger(byte[] key, params string[] names)
         {
             return StoreComposer.Record(

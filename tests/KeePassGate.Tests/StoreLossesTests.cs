@@ -115,6 +115,65 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_seal_names_no_version_a_ledger_in_force_names_and_takes_no_deletion_record_of_a_version()
+        {
+            // `STORE.md` §617 and §625, the versions' lists trimmed: a version the ledger names,
+            // brought back by a copy, is out of force and the seal's version does not name it in
+            // `after`; a deletion record no ledger names refuses and is named in `lost`.
+            var node = new string('b', 32);
+            var row = StoreComposer.RowObject(node, "pf");
+            var replaced = StoreComposer.RuleVersion(One, row, "row:RU");
+            var lost = StoreComposer.RuleVersion(One, row, "row:RL");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var store = new ComposedStore(One);
+            store.Add(replaced);
+            store.Add(standing);
+            store.Deleted.Add(lost.Identifier);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { replaced.Hex }));
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
+
+            var losses = StoreLosses.Of(store.Read());
+
+            Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.SummaryEntryDeleted }));
+            Assert.That(losses.LedgerLost, Is.False);
+            Assert.That(losses.Lost.Select(loss => loss.Object + " " + string.Join(" ", loss.Lost)), Is.EqualTo(new[] { row + " " + lost.Hex }));
+            Assert.That(losses.Lost[0].After, Is.EqualTo(new[] { standing.Hex }), "the version the ledger names is in no seal's after");
+            Assert.That(losses.Lost[0].Settles, Is.EqualTo(new[] { lost.Hex }));
+        }
+
+        [Test]
+        public void A_ledger_lost_over_trimmed_versions_leaves_each_deletion_record_of_a_version_refusing_its_objects()
+        {
+            // `STORE.md` §625, the seal writing refusals: the ledger named the row's replaced
+            // versions, each deleted with a deletion record, and the ledger is deleted for good with
+            // its own. Nothing answers those deletion records: the row refuses, the seal's row
+            // counts it among the objects refusing, and the seal's version names them in `lost`.
+            var node = new string('b', 32);
+            var row = StoreComposer.RowObject(node, "pf");
+            var first = StoreComposer.RuleVersion(One, row, "row:R");
+            var second = StoreComposer.RuleVersion(One, row, "row:RU");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var store = new ComposedStore(One);
+            var before = store.Head;
+            store.Deleted.Add(first.Identifier);
+            store.Deleted.Add(second.Identifier);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { string.Join(" ", new[] { before.Hex, first.Hex, second.Hex }.OrderBy(hex => hex, StringComparer.Ordinal)) }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            var losses = StoreLosses.Of(store.Read());
+
+            Assert.That(losses.LedgerLost, Is.True);
+            Assert.That(losses.Lost.Select(loss => loss.Object), Is.EqualTo(new[] { row }), "the row refuses while the ledger is lost");
+            Assert.That(losses.Lost[0].Lost, Is.EquivalentTo(new[] { first.Hex, second.Hex }));
+            Assert.That(losses.Lost[0].After, Is.EqualTo(new[] { standing.Hex }));
+            Assert.That(losses.Lost[0].Settles, Is.EquivalentTo(new[] { first.Hex, second.Hex }), "named as settled, never taken as the plugin's own");
+        }
+
+        [Test]
         public void A_ledger_deleted_with_a_deletion_record_is_a_condition_of_its_own_and_every_summary_entry_it_answered_is_taken_as_the_plugin_s()
         {
             // The ledger named the summary entry before the compaction's, deleted with a

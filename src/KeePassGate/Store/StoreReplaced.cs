@@ -128,14 +128,20 @@ namespace KeePassGate.Store
             made._namers.AddRange(own);
             made._namers.AddRange(inForceVersions.Where(version => !candidates.Contains(version.Id)));
 
+            // A ledger in force names what it names for good, so each of its names counts as named
+            // by something that stays, `STORE.md` §617.
             var kept = new HashSet<string>(StringComparer.Ordinal);
             if (candidates.Count > 0)
             {
                 var staying = new HashSet<StoreId>(made._namers.SelectMany(made.Held));
+                var ledger = inForce != null && inForce.Ledger.Naming ? inForce.Ledger : null;
+                Func<StoreId, bool> named = ledger == null
+                    ? (Func<StoreId, bool>)staying.Contains
+                    : identifier => staying.Contains(identifier) || ledger.Replaced(identifier);
                 while (true)
                 {
                     var failing = candidates
-                        .Where(id => !kept.Contains(id) && versions[id].InForce && !made.Held(versions[id]).All(staying.Contains))
+                        .Where(id => !kept.Contains(id) && versions[id].InForce && !made.Held(versions[id]).All(named))
                         .ToList();
                     if (failing.Count == 0)
                     {
@@ -175,13 +181,17 @@ namespace KeePassGate.Store
                 return made;
             }
 
+            // A name a ledger in force holds is told of by nothing more: a version that comes back
+            // under it is out of force by the ledger.
             var tag = StoreFormat.Tag(key, StoreKinds.Version);
             var places = new Dictionary<string, StoreId>(StringComparer.Ordinal);
             var told = new SortedSet<StoreId>();
+            var ledger = inForce != null && inForce.Ledger.Naming ? inForce.Ledger : null;
             foreach (var namer in made._namers)
             {
                 foreach (var identifier in made.Held(namer)
-                             .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)))
+                             .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)
+                                                  && (ledger == null || !ledger.Replaced(identifier))))
                 {
                     StoreId place;
                     if (!places.TryGetValue(namer.Object, out place))

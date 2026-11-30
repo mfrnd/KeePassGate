@@ -684,9 +684,11 @@ either. **A ledger is in force** where it is a record, no deletion record names 
 and no other ledger present names it, and several in force are a union. **What the reading does
 with it**: a summary entry present that a ledger in force names is out of force (§623 step 4),
 its items still united for what takes access away as every summary entry present's are; a
-deletion record of a summary entry that a ledger in force names passes (§624); `after` names
-nothing a ledger in force names; and a deletion record that tells of a ledger that no ledger in
-force names stops the store (§624). A ledger is restated by no item and held to no restating: its
+deletion record of a summary entry that a ledger in force names passes (§624); a version present
+that a ledger in force names is out of force, and a deletion record of a version that a ledger in
+force names refuses nothing (§617); `after` names nothing a ledger in force names; and a deletion
+record that tells of a ledger that no ledger in force names stops the store (§624). A ledger is
+restated by no item and held to no restating: its
 names are bookkeeping and no decision, and its loss shows as deletion records that nothing
 answers. It names identifiers and no height, so a deletion record of a summary entry that a stale
 copy made and lost is never taken for a summary entry the plugin replaced, which a cut of `after`
@@ -791,7 +793,7 @@ is left to the pull request that brings its meaning, under the item the last col
 | `withdrawn` | `certificate:` and `certificate` | `certificate`, and `renewed` and `from` where it holds them | counts | an item `withdrawn` whose `id` is the record's identifier, with the same `certificate`, `renewed` and `from`, or a ledger present carrying the same under that identifier (§611) | nothing: §648 |
 | `profile` | `profile:` and `name` | `name`, `after` | out of force | nothing | nothing: §616 |
 | `removed` | `profile:` and `name` | `name` | counts | an item `removed` with the same `name`, whose `id` is the record's identifier, or an item `removed` with no subject whose `id` is the record's identifier (§611) | nothing |
-| `version` | the `object`; for an object of type `rule`, its text before the first `/`, with the tag of the text after it in bytes 9 and 10 (§609) | `object`, `after`, `doc`, and `lost` where it holds it | out of force | an item `version` whose `id` is the record's identifier, with `lost` where the record holds it, where no version in force names the record in `after` | nothing: §617 for a rule and a switch, §618 for an answer to a renewal |
+| `version` | the `object`; for an object of type `rule`, its text before the first `/`, with the tag of the text after it in bytes 9 and 10 (§609) | `object`, `after`, `doc`, and `lost` where it holds it | out of force | an item `version` whose `id` is the record's identifier, with `lost` where the record holds it, where no version in force names the record in `after` and no ledger in force names it | nothing: §617 for a rule and a switch, §618 for an answer to a renewal |
 | `kept` | `key:` and `key` | `key`, `after` | counts | an item `kept` whose `id` is the record's identifier | nothing |
 | `format` | `format:` and `format` | `format`, `plugin` | counts | the item `format` of a summary entry that states a format number at least the record's | nothing |
 | `head` | `store` | `height`, `after`, and every item | out of force | nothing | nothing |
@@ -2503,7 +2505,9 @@ store again (§625) writes the same for each object that refuses for a lost vers
 version holds none.
 
 **What a deletion record under the tag of `version` refuses.** Where an item of a summary entry
-in force carries its identifier as `id`, nothing: the version's text is held. Otherwise, **where
+in force carries its identifier as `id`, nothing: the version's text is held. Where a ledger in
+force names its identifier, nothing either: a write of the plugin's own replaced it (below).
+Otherwise, **where
 the record of a version is present under its identifier**, beside it, it is told of by that
 version's own object alone, with nothing hashed, and refuses that object unless a version in
 force of that object names it in `after` or in `lost` (read from the measured code, which counts
@@ -2543,6 +2547,26 @@ version made apart does, and with them can only narrow.
 This corrects "a present version": a version present beside a deletion record is out of force,
 by step 1 of §623, and replaces nothing. Every standing version is restated whole by the
 summary entry.
+
+**What a ledger in force does to versions** (built; as measured in
+`papers/ground/measured-trimmed-lists.md` on `spikes/storage-survival`, the seal writing the
+refusals, before anything of it was built). A ledger of replaced entries (§611) names, beside the
+summary entries, every version a write of the plugin's own replaced. **A version present**, as a
+record or as an item of a summary entry, whose identifier a ledger in force names is replaced and
+out of force wherever versions are read: it stands nowhere, names nothing that stands, the seal's
+version of its object names it nowhere, and no summary entry has to restate it, as a summary
+entry a ledger names is out of force (§623). So a replaced version that a copy which never saw
+its deletion record brings back, by a merge that carries no deletion record, stands beside
+nothing. **While present it still answers deletion records at its place**: its `after` and its
+`lost` refuse nothing they name, as those of a version a later version names in `after` do, as
+measured. **A deletion record under the tag of `version`** whose identifier a ledger in force names
+refuses nothing, for every object it tells of, as where a version in force of any of them names it
+in `after`: a write of the plugin's own replaced it, whosever it was. **A write counts a ledger's
+names as named by something that stays**, so a version present whose own `after` names only what a
+ledger holds is deleted where a version names it, and no deletion record is written for a name a
+ledger holds (§627). **`lost` is untouched**: a ledger names identifiers of `after` and never of
+`lost`, so a loss settled for a single name stays settled for that name alone. *Held by*
+`StoreInForceTests` and `StoreLossesTests`.
 
 **What a node's place does.** A node under its own rule keeps it wherever it is moved: a node
 with a rule granting nothing under a root that grants gave nothing in every cell of 90 where it
@@ -3424,8 +3448,9 @@ taken away, a keep record and a version record they are proposed.
    whose content is nowhere, and is a statement of its own that names no renewal (§648). A keep
    record is united under the rules of §649.
 3. **The versions of an object** are the records of kind `version` in force and the versions
-   that the summary entries in force restate. Those that no version names stand, and the
-   object's value is what all standing versions allow (§617). An object refuses as §617 states,
+   that the summary entries in force restate, less every version a ledger in force names (§617).
+   Those that no version names stand, and the object's value is what all standing versions allow
+   (§617). An object refuses as §617 states,
    which has what a deletion record tells of a version of a rule and of a switch (S8); §618 has
    what it tells of an answer to a renewal, and what the versions of an answer give.
 4. **A summary entry is in force** when it is a record, no deletion record names it and no

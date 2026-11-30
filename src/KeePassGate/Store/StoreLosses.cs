@@ -314,8 +314,10 @@ namespace KeePassGate.Store
         /// </summary>
         private static StoreLoss Loss(StoreInForce inForce, string objectText)
         {
+            // A version a ledger in force names is out of force, and the seal's version names it
+            // nowhere: the ledger names it already, `STORE.md` §617.
             var inForceOf = inForce.Versions.Values
-                .Where(version => version.InForce && string.Equals(version.Object, objectText, StringComparison.Ordinal))
+                .Where(version => version.InForce && !inForce.OutByLedger(version.Id) && string.Equals(version.Object, objectText, StringComparison.Ordinal))
                 .ToList();
             var after = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var version in inForceOf)
