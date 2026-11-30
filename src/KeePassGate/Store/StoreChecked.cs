@@ -81,6 +81,7 @@ namespace KeePassGate.Store
         private static readonly Dictionary<string, string> NoMembers = new Dictionary<string, string>(StringComparer.Ordinal);
 
         private readonly Dictionary<string, Under> _under = new Dictionary<string, Under>(StringComparer.Ordinal);
+        private HashSet<string> _carriedIds;
         private byte[] _text;
 
         private StoreChecked(StoreVersion version)
@@ -138,6 +139,18 @@ namespace KeePassGate.Store
         /// form, `STORE.md` §611; null for every other kind.
         /// </summary>
         public StoreNames Replaces { get; private set; }
+
+        /// <summary>
+        /// The statements a ledger's strings `KPG.W.nnnn` carry, ascending by identifier, read once
+        /// with the rest of it and kept with the form, `STORE.md` §611; null for every other kind.
+        /// </summary>
+        public IReadOnlyList<StoreCarried> Carried { get; private set; }
+
+        /// <summary>Whether a ledger's strings carry a statement under this identifier.</summary>
+        public bool Carries(string id)
+        {
+            return _carriedIds != null && id != null && _carriedIds.Contains(id);
+        }
 
         /// <summary>The store key an authority's or a retirement's content holds, or null.</summary>
         public FoundKey StoreKey { get; private set; }
@@ -345,6 +358,7 @@ namespace KeePassGate.Store
             object data = null;
             object check = null;
             var items = new SortedDictionary<string, object>(StringComparer.Ordinal);
+            var carried = new SortedDictionary<string, object>(StringComparer.Ordinal);
             var names = Version.Names;
 
             for (var index = 0; index < names.Count; index++)
@@ -364,12 +378,23 @@ namespace KeePassGate.Store
                 }
                 else if (name != null && name.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal))
                 {
-                    if (!IsItemName(name))
+                    if (!IsItemName(name, StoreFormat.ItemPrefix))
                     {
                         return "a string named " + StoreFormat.ItemPrefix + " and something other than four digits";
                     }
 
                     items[name] = Version.Values[index];
+                }
+                else if (name != null && name.StartsWith(StoreFormat.CarriedPrefix, StringComparison.Ordinal))
+                {
+                    // Part of the check of every record, as the items' strings are, `STORE.md`
+                    // §608; read only for a ledger, whose statements they are.
+                    if (!IsItemName(name, StoreFormat.CarriedPrefix))
+                    {
+                        return "a string named " + StoreFormat.CarriedPrefix + " and something other than four digits";
+                    }
+
+                    carried[name] = Version.Values[index];
                 }
             }
 
@@ -385,7 +410,7 @@ namespace KeePassGate.Store
                 return "a string longer than the reader takes";
             }
 
-            if (items.Values.Any(Long))
+            if (items.Values.Any(Long) || carried.Values.Any(Long))
             {
                 return "a string longer than the reader takes";
             }
@@ -395,6 +420,7 @@ namespace KeePassGate.Store
             Check = Version.Strings.Read(check) ?? string.Empty;
             var row = StoreKinds.Find(Kind);
             var listed = row != null && row.Listed;
+            var carries = row != null && row.Carries;
 
             if (Kind.IndexOf('\n') >= 0 || content.IndexOf('\n') >= 0)
             {
@@ -435,13 +461,38 @@ namespace KeePassGate.Store
                 text.Append('\n').Append(item.Key).Append('\n').Append(value);
             }
 
+            // The strings of statements follow every item's, since their names come after in
+            // ordinal order, and each is a line of the check whatever the kind.
+            var statements = new List<KeyValuePair<string, string>>(carried.Count);
+            foreach (var pair in carried)
+            {
+                var value = Version.Strings.Read(pair.Value) ?? string.Empty;
+                if (value.IndexOf('\n') >= 0)
+                {
+                    return "a line feed in a part of the check";
+                }
+
+                statements.Add(new KeyValuePair<string, string>(pair.Key, value));
+                text.Append('\n').Append(pair.Key).Append('\n').Append(value);
+            }
+
             if (listed)
             {
-                Replaces = Ledger(items.Keys, lists);
+                // A ledger that carries statements may name nothing, and then holds no string
+                // `KPG.S.nnnn`; a ledger that does neither does not read, `STORE.md` §611.
+                Carried = carries ? Statements(statements) : Array.Empty<StoreCarried>();
+                if (Carried == null)
+                {
+                    return "a ledger whose statements do not read a single way";
+                }
+
+                Replaces = lists.Count == 0 && Carried.Count > 0 ? StoreNames.None : Ledger(items.Keys, lists);
                 if (Replaces == null)
                 {
                     return "a ledger whose names do not read a single way";
                 }
+
+                _carriedIds = new HashSet<string>(Carried.Select(statement => statement.Id), StringComparer.Ordinal);
             }
 
             _text = Encoding.UTF8.GetBytes(text.ToString());
@@ -469,6 +520,56 @@ namespace KeePassGate.Store
             }
 
             return number == 0 ? null : StoreNames.ReadAscending(lists, StoreFormat.MaxWritten);
+        }
+
+        /// <summary>
+        /// The statements a ledger's strings `KPG.W.nnnn` carry, `STORE.md` §611, none where it
+        /// holds no such string, or null where they do not read a single way: strings numbered
+        /// from `KPG.W.0001` with no gap, each of at most `StoreFormat.MaxWritten` characters and
+        /// each a flat object read as a content is read, with at least one member; every name an
+        /// identifier, 32 lowercase hexadecimal characters, ascending by ordinal across the whole
+        /// record; every value an array of two or three texts, the certificate, `renewed` and
+        /// `from` where the statement holds it.
+        /// </summary>
+        private static IReadOnlyList<StoreCarried> Statements(IReadOnlyList<KeyValuePair<string, string>> strings)
+        {
+            var carried = new List<StoreCarried>();
+            string last = null;
+            for (var index = 0; index < strings.Count; index++)
+            {
+                var expected = StoreFormat.CarriedPrefix + (index + 1).ToString("D" + StoreFormat.ItemDigits, CultureInfo.InvariantCulture);
+                var value = strings[index].Value;
+                if (!string.Equals(strings[index].Key, expected, StringComparison.Ordinal)
+                    || value.Length == 0
+                    || value.Length > StoreFormat.MaxWritten)
+                {
+                    return null;
+                }
+
+                var read = JsonBody.Read(value, StoreFormat.MaxCarried);
+                if (read == null || read.Count == 0)
+                {
+                    return null;
+                }
+
+                foreach (var id in read.Names)
+                {
+                    var members = read.Array(id);
+                    if (!IsHex(id, StoreId.TextLength)
+                        || (last != null && string.CompareOrdinal(last, id) >= 0)
+                        || members == null
+                        || members.Count < 2
+                        || members.Count > 3)
+                    {
+                        return null;
+                    }
+
+                    carried.Add(new StoreCarried(id, members[0], members[1], members.Count == 3 ? members[2] : null));
+                    last = id;
+                }
+            }
+
+            return carried;
         }
 
         private bool Long(object value)
@@ -757,14 +858,14 @@ namespace KeePassGate.Store
             return bytes;
         }
 
-        private static bool IsItemName(string name)
+        private static bool IsItemName(string name, string prefix)
         {
-            if (name.Length != StoreFormat.ItemPrefix.Length + StoreFormat.ItemDigits)
+            if (name.Length != prefix.Length + StoreFormat.ItemDigits)
             {
                 return false;
             }
 
-            for (var index = StoreFormat.ItemPrefix.Length; index < name.Length; index++)
+            for (var index = prefix.Length; index < name.Length; index++)
             {
                 if (!Ascii.IsDigit(name[index]))
                 {

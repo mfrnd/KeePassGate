@@ -29,8 +29,10 @@ locked`, and a store that is not whole answers `503 stopped` until the operator 
 the KPG tab, after a window of its own lists what the deletion records show as lost, or starts it
 again under a new key, which sets every earlier store aside and stops it. A store that has grown is
 given its room back by Compact store, on the tab's Store page, which moves the names of the summary
-entries every write replaced into a ledger of their own, and which every write of the plugin's own
-makes first once the store is half full of names, and a store with no room left is frozen: served,
+entries every write replaced into a ledger of their own, with the statements of certificates taken
+away, whose records stay where they are, and which every write of the plugin's own makes first once
+the store is half full of names, or of items that a compaction brings back under half, and a store
+with no room left is frozen: served,
 with a pairing, a renewal and a certificate given up compacting it first where a compaction gives it
 room, and answered `503 frozen` and every press of the tab whose write needs an item more refused
 where a compaction gives it none, until it has room.

@@ -936,7 +936,7 @@ namespace KeePassGate
 
             // A compaction a write made first at the store's line, `STORE.md` §643, written down
             // with the gate's own lines once its write stands, as the tab's compaction is at OK.
-            writer.CompactionAudit = (databaseId, compacted) => access.Admissions.StoreCompacted(databaseId, compacted.Named, compacted.Automatic);
+            writer.CompactionAudit = (databaseId, compacted) => access.Admissions.StoreCompacted(databaseId, compacted.Named, compacted.Carried, compacted.Moved, compacted.Automatic);
 
             // KeePass's word about each save, which the writer keeps for its own save alone, for a
             // database closed inside it.

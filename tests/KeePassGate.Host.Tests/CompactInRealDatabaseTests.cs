@@ -153,6 +153,58 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_compaction_at_OK_moves_the_statements_of_certificates_taken_away_into_its_ledger_and_a_seal_carries_them_again()
+        {
+            // `STORE.md` §611, §625 and §643: certificates taken away, each a record with its item,
+            // compacted at OK through the real writer and kept by a save: the ledger carries every
+            // statement, the summary entry holds no item for them, and the records stay. The ledger
+            // deleted for good stops the store, and the seal's ledger carries them again.
+            var taken = Enumerable.Range(0, 20).Select(Client).ToList();
+            foreach (var certificate in taken)
+            {
+                StoreSeeds.TakeAway(Seeds(), certificate);
+            }
+
+            int items;
+            using (var reading = Seeds().Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                items = reading.InForce.Room.Items;
+                Assert.That(reading.InForce.Room.Movable, Is.EqualTo(taken.Count));
+            }
+
+            var pending = CompactAtOk();
+
+            Assert.That(pending.Compacted.Carried, Is.EqualTo(taken.Count), "the count the audit's line carries");
+            Assert.That(pending.Compacted.Moved, Is.EqualTo(taken.Count));
+            _database.SaveCloseAndReopen();
+            using (var reading = Seeds().Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var inForce = reading.InForce;
+                Assert.That(StoreLedgers.InForce(inForce).Single().Form.Carried, Has.Count.EqualTo(taken.Count), "every statement carried");
+                Assert.That(inForce.HeadsInForce.Single().Form.Items.Count(item => item.Kind == StoreKinds.Withdrawn), Is.Zero, "no item for them");
+                Assert.That(inForce.Room.Items, Is.EqualTo(items - taken.Count), "the items down by as many");
+                Assert.That(Entries("withdrawn"), Has.Count.EqualTo(taken.Count), "every record stays");
+                Assert.That(inForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(taken), "nothing a client reaches changes");
+            }
+
+            DeleteForGood(Entries("replaced").Single());
+            Assume.That(State(), Is.EqualTo(StoreState.Stopped));
+
+            SealAtOk();
+
+            _database.SaveCloseAndReopen();
+            using (var reading = Seeds().Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(StoreLedgers.InForce(reading.InForce).Single().Form.Carried, Has.Count.EqualTo(taken.Count), "the seal's ledger carries every record present again");
+                Assert.That(reading.InForce.HeadsInForce.Single().Form.Items.Count(item => item.Kind == StoreKinds.Withdrawn), Is.Zero);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(taken));
+            }
+        }
+
+        [Test]
         public void A_compaction_written_and_never_saved_is_gone_once_reopened()
         {
             // The settings dialog's OK marks the database; the operator's save keeps the ledger.

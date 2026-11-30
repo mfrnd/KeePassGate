@@ -295,6 +295,19 @@ store beside a name with nothing left to compact; the Store page offers no press
 is pressed alone and written alone, as the model writes it. Every other sequence is played at the
 plugin's own line, which none of them reaches.
 
+**The vectors of the statements a ledger carries are those of `papers/ground/measured-carry.md`
+with the record staying where it is**, its control and the form built (`STORE.md` §611): the
+family file `tests/Shared/StoreCarryVectors.json`, holding its own `records`, `meanings` and
+`sequences`, printed by the script with `--carry --stays --carried`, the model's `CARRY_RECORD`
+`stays`, into the measurement's record `recorded-carry-stays`, where `recorded-carry` holds the
+same file printed with the record moving. Beside that print every store is the same member for
+member, and of the records the ledger a compaction writes names the summary entry it replaces
+alone and carries the same statements; a check of the print holds that no ledger names a record
+of kind `withdrawn` and no step of a sequence deletes such a record but a deletion by hand or a
+merge. The stores of the family `carried:` whose ledger names a record whose statement it
+carries, a form no compaction writes with the record staying, are kept as vectors of what a
+reading makes of such a ledger. `StoreCarriedTests` reads the records and the stores.
+
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and
@@ -360,11 +373,14 @@ certificate taken away over such copies, `STORE.md` §648: two copies written ap
 product's own acts, the operator's removal through the tab's buffer, its press and its OK, and
 a client's giving up through the writer, each merged into the other from its file opened
 afresh, under each of KeePass's merge methods, with the copy merged into asked which
-certificates it admits, of the gate's own target for it, and asked again after its next write;
-some sequences take a certificate away in the copy merged into after the merge, and where a
-sequence leaves a store stopped, that state is held. The edits of a record past the history
-limit are run a second apart and within the second the record was written, since KeePass
-compares modification times to the second and the two merge otherwise, `STORE.md` §622.
+certificates it admits, of the gate's own target for it, and asked again after its next write,
+every sequence a second time with the first copy compacted before the copies meet and the same
+answers asked of it, a sequence among them whose compacted copy then loses its ledger by hand,
+with a deletion record and with none, and is sealed again; some sequences take a certificate
+away in the copy merged into after the merge, and where a sequence leaves a store stopped, that
+state is held. The edits of a record past the history limit are run a second apart and within
+the second the record was written, since KeePass compares modification times to the second and
+the two merge otherwise, `STORE.md` §622.
 
 **Which names a store lists is held as who it admits is**, `STORE.md` §616. In the unit tier
 `ProfileNamesTests` reads stores the test composes, each rule of that section on its own,
@@ -709,8 +725,10 @@ tab's Store page state it 50% full, Compact store raises the compaction's dialog
 before and after, the names it moves and what the compaction rests on, Compact there holds it, the
 page reads the compacted store, and the settings dialog's OK writes it: a client is served before,
 during and after, KeePass's title carries the mark of a change, and after a save the file holds the
-ledger and a summary entry naming nothing. `DocumentationScreenshots` takes the Store page and the
-compaction's dialog over the same seeded store.
+ledger and a summary entry naming nothing. A certificate given up before KeePass opens the file,
+its renewal admitted beside it, is refused and the renewal served before and after, and the file
+holds the ledger carrying its statement and its record. `DocumentationScreenshots` takes the Store
+page and the compaction's dialog over the same seeded store.
 
 The client half of pairing lives in `tests/Shared/PairingClient.cs` and is compiled into **both**
 test assemblies. That is deliberate: if the loopback tests and the end to end test each had their

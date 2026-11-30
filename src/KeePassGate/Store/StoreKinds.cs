@@ -110,7 +110,8 @@ namespace KeePassGate.Store
             string restatedBy,
             IReadOnlyList<StoreMember> item,
             IReadOnlyList<StoreMember> unnamed = null,
-            bool listed = false)
+            bool listed = false,
+            bool carries = false)
         {
             Name = name;
             SubjectPrefix = subjectPrefix;
@@ -123,6 +124,7 @@ namespace KeePassGate.Store
             Item = item;
             Unnamed = unnamed;
             Listed = listed;
+            Carries = carries;
         }
 
         /// <summary>The kind, as `KPG.Kind` and an item's `kind` name it.</summary>
@@ -168,6 +170,12 @@ namespace KeePassGate.Store
         /// ledger of replaced entries, `STORE.md` §607 and §611.
         /// </summary>
         public bool Listed { get; private set; }
+
+        /// <summary>
+        /// Whether its strings `KPG.W.nnnn` hold the statements it carries, each a flat object of
+        /// statements by identifier: the ledger of replaced entries, `STORE.md` §611.
+        /// </summary>
+        public bool Carries { get; private set; }
     }
 
     /// <summary>
@@ -399,11 +407,12 @@ namespace KeePassGate.Store
                 Members(new StoreMember(Height, StoreForm.Number), new StoreMember(After, StoreForm.Identifiers)),
                 false, StoreRestated.Not, null, null),
             // The ledger of replaced entries: its content holds a nonce and nothing the core reads,
-            // and its strings `KPG.S.nnnn` the identifiers it names, `STORE.md` §611.
+            // its strings `KPG.S.nnnn` the identifiers it names and its strings `KPG.W.nnnn` the
+            // statements it carries, `STORE.md` §611.
             new StoreKind(
                 Replaced, StoreSubject, null, StoreNumber.None,
                 Members(),
-                false, StoreRestated.Not, null, null, listed: true),
+                false, StoreRestated.Not, null, null, listed: true, carries: true),
         });
 
         /// <summary>The row of this kind, or null for a kind the plugin does not know.</summary>

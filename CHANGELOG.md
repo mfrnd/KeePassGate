@@ -540,12 +540,27 @@ none, since it releases both.
   **The store is 34% full. It compacts itself at 50%; a full store takes no write that needs
   room.**, or, once the names have reached 50%, **The store is 63% full; its next write compacts it
   first.**, a store full for want of names among it, or, where the items are the fuller past 50%,
-  which a compaction keeps, **The store is 63% full in items, which compaction keeps. A full store
-  takes no write that needs room.**, in the place of the headlines of a whole store and of a store
+  where a compaction would leave them past it, **The store is 63% full in items; compacting leaves
+  it past 50%. A full store takes no write that needs room.**, in the place of the headlines of a whole store and of a store
   half full. The Certificate Authority page states the same line from 50% on, in the place of the
   line of a store half full and how many changes still fit. A store a compaction gives no room is
   headed full as before. The log states how full the store is once it reaches 50%, and that its next
-  write compacts it first or that a compaction keeps its items. `STORE.md` §636 and §643.
+  write compacts it first or that compacting leaves its items past that share. `STORE.md` §636 and §643.
+- **A compaction moves the statements of certificates taken away into its ledger as well.** The
+  ledger of replaced entries carries every statement in force, each under the identifier of the
+  record it restates, and the summary entry after it holds no item for them, so a store that took
+  many certificates away keeps the items of its summary entry for what else it restates; a statement
+  written after a compaction is an item until the next. The record of each certificate taken away
+  stays where it is, an entry for good, so a ledger lost by hand loses none, and **Seal store
+  again** carries them again in its own ledger. No clock is read, and the admission of a certificate
+  that expired and was never taken away stays. A compaction has something to do while a statement is
+  carried by no ledger in force, gives room to a store full of such items, and is made first by a
+  write of the plugin's own once the items have reached 50% and the items it keeps are below that,
+  which brings the items back under it, or once no item is left beside such a statement. The window
+  of **Compact store** states how many statements move beside how many names, the log names both,
+  and the audit's `compacted` line gains `carried` and `moved`. The ledger's new strings
+  `KPG.W.nnnn` are part of the store's first format, before release 0.3.0. `STORE.md` §611, §625,
+  §627, §643 and §648.
 
 ## 0.2.0, 2026-11-17
 

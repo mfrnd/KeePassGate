@@ -482,8 +482,8 @@ namespace KeePassGate.Ui
         /// <summary>
         /// Logs a seal held that came to nothing at OK, naming the state the store is in: a store
         /// that is whole, frozen or not, has nothing to seal, and any other is named by its word
-        /// and why, a stopped store with no item left by its room, which no seal lifts, `STORE.md`
-        /// §643.
+        /// and why, a stopped store with no item left by its room once its statements are moved,
+        /// which no seal lifts, `STORE.md` §643.
         /// </summary>
         private void CameToNothing(StoreReading live)
         {
@@ -493,7 +493,7 @@ namespace KeePassGate.Ui
                 return;
             }
 
-            var why = live.State == StoreState.Stopped && live.InForce != null && live.InForce.Room.ItemsLeft == 0
+            var why = live.State == StoreState.Stopped && live.InForce != null && live.InForce.Room.ItemsLeftCompacted == 0
                 ? live.InForce.Room.Reason
                 : live.Reason;
             _log.Warn(SealActs.Name + ": not written at OK, the store being "

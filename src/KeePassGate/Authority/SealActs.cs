@@ -46,8 +46,10 @@ namespace KeePassGate.Authority
     /// its summary entry would name, the damaged summary entries it deletes among them, every name
     /// of the ledgers in force, every ledger present or damaged, and every deletion record of a
     /// ledger that nothing answers, so that its summary entry names nothing. So a stopped store
-    /// whose `after` has outgrown its room is lifted by the seal, and only a stopped store with no
-    /// item left is not.
+    /// whose `after` has outgrown its room is lifted by the seal. **And it carries every statement
+    /// of a certificate taken away in force**, as a compaction's ledger does, so its summary entry
+    /// holds no item for them, a stopped store whose items are those statements is lifted as well,
+    /// and only a stopped store with no item left once they are moved is not.
     /// </remarks>
     internal static class SealActs
     {
@@ -71,7 +73,7 @@ namespace KeePassGate.Authority
                 return null;
             }
 
-            if (reading.InForce.Room.ItemsLeft == 0)
+            if (reading.InForce.Room.ItemsLeftCompacted == 0)
             {
                 refused = "the store has no room for the seal's write: " + reading.InForce.Room.Reason;
                 return null;
@@ -126,9 +128,9 @@ namespace KeePassGate.Authority
                 }
 
                 var names = LedgerNames(reading, losses);
-                if (names.Count > 0)
+                if (names.Count > 0 || inForce.Carrying.Count > 0)
                 {
-                    records.Add(StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names));
+                    records.Add(StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names, statements: inForce.Carrying));
                 }
 
                 return new StoreAct(Name, key, inForce.Key.Name, records, null, Again, seals: true, leftOut: left);

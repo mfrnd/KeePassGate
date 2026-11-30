@@ -39,11 +39,25 @@ namespace KeePassGate.Host.Tests
     /// record**, so what was deleted for good where it was made reaches the other copy only by a
     /// Synchronize, `STORE.md` §639; the sequences that delete by hand state where that decides an
     /// answer.
+    ///
+    /// **Every sequence is played twice**: as it is, and with the first copy compacted once its
+    /// steps are made and before the copies are saved, `STORE.md` §643, its ledger carrying every
+    /// statement of a certificate taken away, which answers every cell as the same sequence with no
+    /// compaction does, `STORE.md` §611: the expected answers are the same in both.
     /// </remarks>
-    [TestFixture]
+    [TestFixture(false)]
+    [TestFixture(true)]
     [Apartment(ApartmentState.STA)]
     public sealed class StoreAdmissionMergeTests
     {
+        /// <summary>Whether the first copy is compacted before the copies meet.</summary>
+        private readonly bool _compacted;
+
+        public StoreAdmissionMergeTests(bool compacted)
+        {
+            _compacted = compacted;
+        }
+
         private const string Paired = "the certificate paired";
         private const string Renewed = "its renewal in the first copy";
         private const string RenewedElsewhere = "its renewal in the second copy";
@@ -251,6 +265,35 @@ namespace KeePassGate.Host.Tests
                 });
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Renewals_each_giving_the_certificate_before_up_answer_as_with_no_compaction_once_the_ledger_is_lost_and_the_store_sealed(bool deletionRecord)
+        {
+            // D10 and D11 of the carried statements: renewals in the first copy, each certificate
+            // before given up, then, in the copy compacted, its ledger deleted by hand, with a
+            // deletion record or with none, and the store sealed again before the copies meet.
+            // Every record of a certificate taken away stays, so the seal's ledger carries every
+            // statement again, and every cell answers as the same sequence with no compaction,
+            // `STORE.md` §611 and §625.
+            var chain = new[] { Paired }.Concat(Enumerable.Range(1, 5).Select(index => "renewal " + index)).ToArray();
+            Run(
+                first =>
+                {
+                    for (var at = 1; at < chain.Length; at++)
+                    {
+                        first.Renew(chain[at - 1], chain[at]);
+                        first.GiveUp(chain[at - 1]);
+                    }
+                },
+                second => { },
+                (method, intoFirst) => Answers(chain.SelectMany(name => new object[] { name, name == chain[chain.Length - 1] }).ToArray()),
+                afterTheCompaction: first =>
+                {
+                    first.DeleteTheLedger(deletionRecord);
+                    first.SealOnTheTab();
+                });
+        }
+
         /// <summary>
         /// Whether the copy merged into is left without the version written of an entry both
         /// copies hold, edited past the history limit in the first copy, as measured. Edited a
@@ -392,14 +435,19 @@ namespace KeePassGate.Host.Tests
         /// What is done in the copy merged into once the copies met, before it is asked; not done
         /// after Create new IDs, and refused as wrong where the merge leaves the store not whole.
         /// </param>
-        private static void Run(
+        /// <param name="afterTheCompaction">
+        /// What is done in the first copy once it is compacted, where the sequence is played with
+        /// the compaction, and before the copies are saved.
+        /// </param>
+        private void Run(
             Action<Copy> inFirst,
             Action<Copy> inSecond,
             Func<PwMergeMethod, bool, IDictionary<string, bool>> expected,
             Action<Copy> afterTheSecond = null,
             Func<PwMergeMethod, bool, bool> stops = null,
             Action<Copy> before = null,
-            Action<Copy> afterTheMerge = null)
+            Action<Copy> afterTheMerge = null,
+            Action<Copy> afterTheCompaction = null)
         {
             using (var copies = Copies.Made(before))
             {
@@ -408,6 +456,15 @@ namespace KeePassGate.Host.Tests
                 if (afterTheSecond != null)
                 {
                     afterTheSecond(copies.First);
+                }
+
+                if (_compacted)
+                {
+                    Compacted(copies.First.Database);
+                    if (afterTheCompaction != null)
+                    {
+                        afterTheCompaction(copies.First);
+                    }
                 }
 
                 copies.First.Database.Save();
@@ -508,6 +565,20 @@ namespace KeePassGate.Host.Tests
             System.IO.File.Copy(saved.Path, copy.Path, true);
             copy.Reopen();
             return copy;
+        }
+
+        /// <summary>
+        /// The store of a copy compacted by the act the Store page holds, written through the store
+        /// of the database, where the copy's store is whole and the compaction has something to do.
+        /// </summary>
+        private static void Compacted(TemporaryDatabase database)
+        {
+            var written = Store(database).Write(reading =>
+            {
+                string refused;
+                return reading.IsWhole ? CompactActs.Compact(reading, out refused) : null;
+            });
+            Assert.That(written.Taken || written.Acts.Count == 0, Is.True, "the compaction before the merge: " + written.Reason);
         }
 
         private static KdbxStore Store(TemporaryDatabase database)
@@ -666,6 +737,41 @@ namespace KeePassGate.Host.Tests
                 }
 
                 Assert.That(pending.Apply(), Is.True, "the OK wrote the certificate taken away");
+            }
+
+            /// <summary>
+            /// The single ledger of replaced entries deleted by hand, with a deletion record as
+            /// KeePass's delete without the recycle bin leaves it, or with none as a script can
+            /// remove it; either way the store stops.
+            /// </summary>
+            public void DeleteTheLedger(bool deletionRecord)
+            {
+                if (deletionRecord)
+                {
+                    DeleteForGood(StoreKinds.Replaced, null);
+                }
+                else
+                {
+                    var entry = Entry(StoreKinds.Replaced, null);
+                    entry.ParentGroup.Entries.Remove(entry);
+                    Database.Database.Modified = true;
+                }
+
+                Assert.That(State(Database), Is.EqualTo(StoreState.Stopped), "the ledger lost stops the store");
+            }
+
+            /// <summary>
+            /// Seal store again pressed on the KPG tab, held by the dialog's buffer and written at
+            /// its OK, which lifts the stop.
+            /// </summary>
+            public void SealOnTheTab()
+            {
+                var writer = new DatabaseWriter(CurrentThread.Instance, database => database.Save(null), null, null, NullGateLog.Instance);
+                var pending = new PendingDatabase(new OpenDatabase(Database.Database, null, writer, NullGateLog.Instance), NullGateLog.Instance);
+                var pressed = new AuthorityService(pending.Store, NullGateLog.Instance).Seal();
+                Assert.That(pressed.Succeeded, Is.True, pressed.Message);
+                Assert.That(pending.Apply(), Is.True, "the OK wrote the seal");
+                Assert.That(State(Database), Is.EqualTo(StoreState.Whole), "the seal lifted the stop");
             }
 
             /// <summary>The client of a certificate revoked, as the clients page revokes.</summary>

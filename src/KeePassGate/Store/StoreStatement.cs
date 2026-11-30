@@ -6,14 +6,17 @@ namespace KeePassGate.Store
 {
     /// <summary>
     /// A statement that took a certificate away, `STORE.md` §648: a record of kind `withdrawn`
-    /// present, an item of that kind, or a deletion record that tells of such a record and that
-    /// nothing present answers for, which names no renewal and holds no origin.
+    /// present, an item of that kind, a statement a ledger present carries, `STORE.md` §611, or a
+    /// deletion record that tells of such a record and that nothing present answers for, which
+    /// names no renewal and holds no origin.
     /// </summary>
     internal sealed class StoreStatement
     {
         private readonly HashSet<string> _renewed = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>A statement of what a record, an item or a deletion record holds.</summary>
+        /// <summary>
+        /// A statement of what a record, an item, a ledger or a deletion record holds.
+        /// </summary>
         /// <param name="renewed">
         /// The text of its `renewed`: admission keys separated by single spaces.
         /// </param>

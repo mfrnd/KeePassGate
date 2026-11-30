@@ -95,23 +95,34 @@ namespace KeePassGate.Transport
 
         private readonly Dictionary<string, string> _text;
         private readonly Dictionary<string, IReadOnlyList<string>> _arrays;
+        private readonly List<string> _names;
 
-        private JsonBody(Dictionary<string, string> text, Dictionary<string, IReadOnlyList<string>> arrays)
+        private JsonBody(Dictionary<string, string> text, Dictionary<string, IReadOnlyList<string>> arrays, List<string> names)
         {
             _text = text;
             _arrays = arrays;
+            _names = names;
         }
 
         public int Count
         {
-            get { return _text.Count + _arrays.Count; }
+            get { return _names.Count; }
         }
 
         /// <summary>Null for anything that is not exactly one flat object of strings and arrays.</summary>
         public static JsonBody Read(string body)
         {
+            return Read(body, MaxMembers);
+        }
+
+        /// <summary>
+        /// The same, with a ceiling of members of the caller's own: for a text whose length its
+        /// caller has bounded already, as a string of the store is, `STORE.md` §611.
+        /// </summary>
+        public static JsonBody Read(string body, int maxMembers)
+        {
             var parsed = Parse(body);
-            return parsed == null ? null : Check(parsed);
+            return parsed == null ? null : Check(parsed, maxMembers);
         }
 
         /// <summary>The value of a string member, or null when it is absent or is an array.</summary>
@@ -139,21 +150,11 @@ namespace KeePassGate.Transport
         /// <remarks>
         /// Reading a body is asking it for what was expected; checking one is asking it what it
         /// brought. Without this, a member nobody declared would be a member nobody looked at.
+        /// In the order the text holds them, which is what a reader holding them to an order asks.
         /// </remarks>
-        public IEnumerable<string> Names
+        public IReadOnlyList<string> Names
         {
-            get
-            {
-                foreach (var name in _text.Keys)
-                {
-                    yield return name;
-                }
-
-                foreach (var name in _arrays.Keys)
-                {
-                    yield return name;
-                }
-            }
+            get { return _names; }
         }
 
         /// <summary>
@@ -221,12 +222,13 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>What this wire is allowed to carry, which is the part worth writing here.</summary>
-        private static JsonBody Check(JObject parsed)
+        private static JsonBody Check(JObject parsed, int maxMembers)
         {
             var strings = new Dictionary<string, string>(StringComparer.Ordinal);
             var arrays = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            var names = new List<string>(parsed.Count);
 
-            if (parsed.Count > MaxMembers)
+            if (parsed.Count > maxMembers)
             {
                 return null;
             }
@@ -238,6 +240,7 @@ namespace KeePassGate.Transport
                     return null;
                 }
 
+                names.Add(member.Name);
                 var value = member.Value;
 
                 if (value.Type == JTokenType.String)
@@ -279,7 +282,7 @@ namespace KeePassGate.Transport
                 arrays[member.Name] = items;
             }
 
-            return new JsonBody(strings, arrays);
+            return new JsonBody(strings, arrays, names);
         }
 
         /// <summary>

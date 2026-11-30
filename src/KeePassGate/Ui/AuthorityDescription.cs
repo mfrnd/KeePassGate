@@ -400,7 +400,7 @@ namespace KeePassGate.Ui
         /// which the store compacts itself, `StoreRoom.CompactsAt`, that share and what a full store
         /// takes; where its names have reached it, that its next write compacts it first, in the
         /// place of the share, since that write takes it, `StoreRoom.CompactsFirst`; and where the
-        /// items are the fuller and past that share, which a compaction keeps, that instead,
+        /// items are the fuller and a compaction leaves them past that share, that instead,
         /// `StoreRoom.ItemsPast`. The Store page's headline over a store that is not full, and the
         /// Certificate Authority page's line from that share on.
         /// </summary>
@@ -408,7 +408,7 @@ namespace KeePassGate.Ui
         {
             if (room.ItemsPast)
             {
-                return "The store is " + Percent(room.ItemsFull) + " full in items, which compaction keeps. " + FullCost;
+                return "The store is " + Percent(room.ItemsFull) + " full in items; compacting leaves it past " + Percent(StoreRoom.CompactsAt) + ". " + FullCost;
             }
 
             return room.CompactsFirst

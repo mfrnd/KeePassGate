@@ -130,8 +130,9 @@ namespace KeePassGate.Authority
         /// <remarks>
         /// **Renewed from it** is the certificate of every admission in force that reads and holds
         /// it in `from`, whatever else refuses that admission, and of every statement that took a
-        /// certificate away and holds it in `from`, a record of kind `withdrawn` present or an
-        /// item of that kind. A deletion record holds no origin, so nothing it tells of is named.
+        /// certificate away and holds it in `from`, a record of kind `withdrawn` present, an item
+        /// of that kind or a statement a ledger present carries. A deletion record holds no
+        /// origin, so nothing it tells of is named.
         /// A certificate between that was taken away first is named so, and what was renewed from
         /// it keeps counting; a renewal another copy made after this statement is named by no
         /// statement written before it reached this copy, and stays refused.

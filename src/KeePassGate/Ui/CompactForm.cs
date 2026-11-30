@@ -7,8 +7,9 @@ namespace KeePassGate.Ui
 {
     /// <summary>
     /// The dialog the Store page's Compact store opens, `STORE.md` §643: the room the store has
-    /// and the room a compaction leaves, how many names it moves, and what it rests on; and the
-    /// press that holds the compaction for the settings dialog's OK.
+    /// and the room a compaction leaves, how many names and how many statements of certificates
+    /// taken away it moves, and what it rests on; and the press that holds the compaction for the
+    /// settings dialog's OK.
     /// </summary>
     /// <remarks>
     /// **A dialog of its own**, sized like the seal's, so that nothing it states takes the tab's
@@ -30,13 +31,13 @@ namespace KeePassGate.Ui
             "Nothing a client reaches changes. A copy of this database that has not taken this file in reads as "
             + "before, and a copy that lost a summary entry stays stopped.";
 
-        /// <summary>What the line counting the names moved begins with, the count following it.</summary>
-        public const string MovedStart = "Names of replaced summary entries moved into a record of their own: ";
+        /// <summary>What the line counting what moves begins with, the counts following it.</summary>
+        public const string MovedStart = "Moved into a record of their own: ";
 
         private readonly int _wrap;
 
-        internal CompactForm(int before, int after, int moved)
-            : this(before, after, moved, null)
+        internal CompactForm(int before, int after, int moved, int statements)
+            : this(before, after, moved, statements, null)
         {
         }
 
@@ -44,8 +45,9 @@ namespace KeePassGate.Ui
         /// <param name="before">About how many changes the store has room for at the press.</param>
         /// <param name="after">About how many it has room for once compacted.</param>
         /// <param name="moved">How many summary entries replaced the compaction moves the names of into its ledger.</param>
+        /// <param name="statements">How many statements of certificates taken away it moves out of the summary entry into its ledger.</param>
         /// <param name="font">The font to build at, or null for the system's.</param>
-        internal CompactForm(int before, int after, int moved, Font font)
+        internal CompactForm(int before, int after, int moved, int statements, Font font)
         {
             if (font != null)
             {
@@ -80,7 +82,7 @@ namespace KeePassGate.Ui
             };
 
             layout.Controls.Add(Line("KpgCompactRoom", RoomLine(before, after), LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line("KpgCompactMoved", MovedStart + Count(moved) + ".", LogicalToDeviceUnits(Spacing.Gap)));
+            layout.Controls.Add(Line("KpgCompactMoved", MovedLine(moved, statements), LogicalToDeviceUnits(Spacing.Gap)));
             layout.Controls.Add(Line("KpgCompactConsequence", Consequence, 0));
 
             var footer = new TableLayoutPanel
@@ -153,6 +155,19 @@ namespace KeePassGate.Ui
         {
             return "The store has room for about " + Count(before) + " more changes. Compacted, it has room for about "
                    + Count(after) + ".";
+        }
+
+        /// <summary>
+        /// The second line: what the compaction moves into its ledger, the names of the summary
+        /// entries replaced and the statements of certificates taken away, each with its count,
+        /// worded for any number, and either alone where the other is none; the names where both
+        /// are none, as where the compaction only folds ledgers.
+        /// </summary>
+        public static string MovedLine(int moved, int statements)
+        {
+            var names = "the names of replaced summary entries, " + Count(moved);
+            var carried = "the statements of certificates taken away, " + Count(statements);
+            return MovedStart + (statements == 0 ? names : moved == 0 ? carried : names + ", and " + carried) + ".";
         }
 
         /// <summary>Holds the compaction, exactly as the button does.</summary>

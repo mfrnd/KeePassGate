@@ -174,9 +174,11 @@ namespace KeePassGate.Tests.Fakes
 
         /// <summary>
         /// Another copy brought into this store as KeePass's Overwrite if newer brings it: every
-        /// entry of both, and the deletion records this copy held. An entry both copies hold is
-        /// taken as this copy holds it, which is the newer only where the two are the same entry:
-        /// the store holds no times, so an entry the two copies changed apart is refused.
+        /// entry of both but those this copy's own deletion records name, which KeePass applies
+        /// after every method, and the deletion records this copy held, none of the other's. An
+        /// entry both copies hold is taken as this copy holds it, which is the newer only where the
+        /// two are the same entry: the store holds no times, so an entry the two copies changed
+        /// apart is refused.
         /// </summary>
         /// <exception cref="InvalidOperationException">An entry the two copies hold apart under a single identifier.</exception>
         public void OverwriteIfNewer(MemoryStore other)
@@ -189,6 +191,8 @@ namespace KeePassGate.Tests.Fakes
             }
 
             MergeWithoutDeletions(other);
+            var deleted = new HashSet<string>(_deletions.Select(KeePassGate.Hex.Of), StringComparer.Ordinal);
+            _candidates = _candidates.Where(candidate => !deleted.Contains(candidate.Hex)).ToList();
         }
 
         /// <summary>Every deletion record taken out, as KeePass's Database Maintenance takes them out.</summary>

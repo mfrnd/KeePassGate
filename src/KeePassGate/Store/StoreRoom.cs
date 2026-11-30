@@ -48,13 +48,59 @@ namespace KeePassGate.Store
         /// </remarks>
         public static readonly int Line = LineAt(CompactsAt);
 
-        public StoreRoom(int named, int height, int items)
+        /// <summary>The room of a next summary entry naming and holding this many.</summary>
+        /// <param name="movable">
+        /// How many of those items are statements a compaction moves into its ledger, `STORE.md`
+        /// §611: none where every statement in force is carried already.
+        /// </param>
+        public StoreRoom(int named, int height, int items, int movable = 0)
         {
             Named = named;
             Height = height;
             Items = items;
+            Movable = movable;
             After = named == 0 ? 0 : (named * Listed) - 1;
             Content = After + Beside(height);
+        }
+
+        /// <summary>
+        /// How many items of the next summary entry are statements of certificates taken away that
+        /// no ledger in force carries and a compaction's ledger would, `STORE.md` §611 and §643:
+        /// what a compaction gives back of the items.
+        /// </summary>
+        public int Movable { get; private set; }
+
+        /// <summary>
+        /// How many further items the summary entry after a compaction has names for, `STORE.md`
+        /// §643: a compaction moves the statements into its ledger and keeps every other item.
+        /// </summary>
+        public int ItemsLeftCompacted
+        {
+            get { return Math.Max(0, StoreFormat.MaxItems - (Items - Movable)); }
+        }
+
+        /// <summary>
+        /// Whether the room for items calls for the next write of the plugin's own to compact
+        /// first, `STORE.md` §643: it has reached <see cref="CompactsAt"/> where the items a
+        /// compaction keeps are below that share, which the compaction brings the items back
+        /// under; or it has no item name left and a compaction moves a statement out of it, which
+        /// gives the write room, `STORE.md` §656.
+        /// </summary>
+        /// <remarks>
+        /// **Not at every statement over items kept past the share**: there a compaction leaves
+        /// the items past it, and a trigger on the share alone would compact at each certificate
+        /// taken away, writing the whole ledger again each time. So the items call for a
+        /// compaction again only once statements written after the last cross the share, or once
+        /// the store has no item left for the write.
+        /// </remarks>
+        public bool ItemsDue
+        {
+            get
+            {
+                return Movable > 0
+                       && (Items >= StoreFormat.MaxItems
+                           || (ItemsFull >= CompactsAt && (long)(Items - Movable) * 100 / StoreFormat.MaxItems < CompactsAt));
+            }
         }
 
         /// <summary>How many summary entries the next summary entry names in its `after`.</summary>
@@ -119,20 +165,23 @@ namespace KeePassGate.Store
         /// <summary>
         /// Whether the next write of the plugin's own compacts the store first, `STORE.md` §643:
         /// its summary entry would name <see cref="Line"/> or more, which is where
-        /// <see cref="NamesFull"/> reaches <see cref="CompactsAt"/>, whatever the height.
+        /// <see cref="NamesFull"/> reaches <see cref="CompactsAt"/>, whatever the height; or its
+        /// items have reached that share and those a compaction keeps are below it,
+        /// <see cref="ItemsDue"/>.
         /// </summary>
         public bool CompactsFirst
         {
-            get { return Named >= Line; }
+            get { return Named >= Line || ItemsDue; }
         }
 
         /// <summary>
-        /// Whether the items are the fuller measure and past <see cref="CompactsAt"/>, which a
-        /// compaction keeps, so that what is true of the store is told of them, `STORE.md` §643.
+        /// Whether the items are the fuller measure and past <see cref="CompactsAt"/> where the
+        /// items a compaction keeps are past it too, so that a compaction leaves the items past it
+        /// and what is true of the store is told of them, `STORE.md` §643.
         /// </summary>
         public bool ItemsPast
         {
-            get { return ItemsFull > NamesFull && ItemsFull >= CompactsAt; }
+            get { return ItemsFull > NamesFull && ItemsFull >= CompactsAt && !ItemsDue; }
         }
 
         /// <summary>

@@ -229,6 +229,64 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void What_a_hold_costs_beside_a_ledger_carrying_30000_statements()
+        {
+            // `STORE.md` §611 and §643: a ledger carrying this many statements of certificates
+            // taken away, beside a summary entry holding no item for them and 10,000 entries. The
+            // first hold reads the ledger's strings of statements; every later hold finds them kept
+            // with the checked form, and unites them with the store's statements.
+            using (var database = TemporaryDatabase.New())
+            {
+                Fill(database.Database, 0);
+                WithACarryingLedger(database.Database, 30000, 0);
+
+                var hold = new Timed();
+                var store = new StoreReadings(database.Database, hold, null);
+                var reading = hold.Hold(() => store.Now());
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Count.EqualTo(30000));
+                Assert.That(reading.InForce.Room.Items, Is.EqualTo(1), "no item for a statement the ledger carries");
+                Report("the store's word beside a ledger carrying 30000 statements", hold, () => hold.Hold(() => store.WordFor(Authority)), true);
+            }
+        }
+
+        [Test]
+        public void What_a_compaction_s_write_carrying_30000_statements_holds_the_thread_for()
+        {
+            // `STORE.md` §643: a ledger carrying 29,000 statements and a summary entry holding an
+            // item for 1,000 more, beside 10,000 entries; the compaction's write, whose ledger
+            // carries all 30,000, timed on the thread that makes it. Each run is a database of its
+            // own.
+            var writes = new List<double>();
+            for (var run = 0; run <= SealRuns; run++)
+            {
+                using (var database = TemporaryDatabase.New())
+                {
+                    Fill(database.Database, 0);
+                    WithACarryingLedger(database.Database, 29000, 1000);
+                    var plain = new KdbxStore(database.Database, GateVersion.Current, null, entry => null);
+
+                    var clock = Stopwatch.StartNew();
+                    var written = plain.Write(reading =>
+                    {
+                        string refused;
+                        return CompactActs.Compact(reading, out refused);
+                    });
+                    writes.Add(clock.Elapsed.TotalMilliseconds);
+                    Assert.That(written.Taken, Is.True, written.Reason);
+                    using (var reading = plain.Read())
+                    {
+                        Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                        Assert.That(StoreLedgers.InForce(reading.InForce).Single().Form.Carried, Has.Count.EqualTo(30000));
+                        Assert.That(reading.InForce.Room.Items, Is.EqualTo(1));
+                    }
+                }
+            }
+
+            Print("the compaction's write carrying 30000 statements", writes);
+        }
+
+        [Test]
         public void What_a_compaction_s_write_at_the_most_names_a_summary_entry_holds_holds_the_thread_for()
         {
             // `STORE.md` §643, C11 of the measured code: a summary entry naming as many summary
@@ -1620,6 +1678,37 @@ namespace KeePassGate.Host.Tests
                 StoreComposer.Content(("after", string.Join(" ", after)), ("height", (named + 1).ToString(CultureInfo.InvariantCulture))),
                 named + 1,
                 items)), true);
+        }
+
+        /// <summary>
+        /// An authority, a ledger carrying this many statements of certificates taken away, each
+        /// under an identifier of its own with an invented certificate and an empty `renewed`, and
+        /// a summary entry holding an item for this many further statements that no ledger
+        /// carries, `STORE.md` §611.
+        /// </summary>
+        private static void WithACarryingLedger(PwDatabase database, int carried, int items)
+        {
+            var key = StoreComposer.Key("ceilings");
+            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            database.RootGroup.AddGroup(group, true);
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "authority", "authority:" + new string('a', 64),
+                StoreComposer.Content(("id", new string('a', 64)), ("storeKey", StoreComposer.HexOf(key))))), true);
+
+            var statements = Enumerable.Range(0, carried)
+                .Select(index => new StoreCarried(index.ToString("x32", CultureInfo.InvariantCulture), index.ToString("x64", CultureInfo.InvariantCulture), string.Empty, null))
+                .ToList();
+            group.AddEntry(KeePassGate.Bridge.StoreEntries.Of(StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: Enumerable.Empty<string>(), statements: statements)), true);
+            group.AddEntry(StoreEntries.Of(StoreComposer.Record(
+                key, "head", "store",
+                StoreComposer.Content(("after", string.Empty), ("height", "2")),
+                2,
+                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }
+                    .Concat(Enumerable.Range(carried, items).Select(index => StoreComposer.Item(
+                        ("certificate", index.ToString("x64", CultureInfo.InvariantCulture)),
+                        ("id", index.ToString("x32", CultureInfo.InvariantCulture)),
+                        ("kind", "withdrawn"),
+                        ("renewed", string.Empty)))))), true);
         }
 
         /// <summary>

@@ -1722,9 +1722,23 @@ namespace KeePassGate.Tests
             /// </summary>
             public AdmissionRecord Renewed(string name, string issuer)
             {
-                var from = _admitted[name];
-                var renewed = name + ".1";
-                return Admit(renewed, AdmissionRecord.For(Issue(renewed), Then, from.Profiles, issuer, from.ClientKey, from.AdmissionKey));
+                return RenewedAs(name, name + ".1", issuer);
+            }
+
+            /// <summary>
+            /// A renewal's admission from the certificate of this name to a certificate of the name
+            /// given, with its profiles and its client key.
+            /// </summary>
+            public AdmissionRecord RenewedAs(string from, string renewed, string issuer)
+            {
+                var origin = _admitted[from];
+                return Admit(renewed, AdmissionRecord.For(Issue(renewed), Then, origin.Profiles, issuer, origin.ClientKey, origin.AdmissionKey));
+            }
+
+            /// <summary>Every name a certificate was issued for, in the order they were issued.</summary>
+            public IEnumerable<string> Names
+            {
+                get { return _admitted.Keys.ToList(); }
             }
 
             public void Dispose()

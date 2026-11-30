@@ -224,7 +224,7 @@ namespace KeePassGate.Host.Tests
 
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
             Assert.That(log.Warnings, Has.Count.EqualTo(1), string.Join(" | ", log.Warnings));
-            Assert.That(log.Warnings[0], Does.StartWith("serving a database whose store is 63% full in items, which compaction keeps: "));
+            Assert.That(log.Warnings[0], Does.StartWith("serving a database whose store is 63% full in items; compacting leaves it past 50%: "));
             Assert.That(log.Warnings[0], Does.Not.Contain("compacts"));
             Assert.That(log.Infos, Is.Empty);
         }

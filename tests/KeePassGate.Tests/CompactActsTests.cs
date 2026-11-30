@@ -426,11 +426,245 @@ namespace KeePassGate.Tests
             Assert.That(store.Writes, Is.EqualTo(writes), "nothing written");
         }
 
+        [Test]
+        public void A_compaction_carries_every_statement_in_force_and_the_summary_entry_after_it_holds_no_item_for_them()
+        {
+            // `STORE.md` §611 and §643: the statement of a record present, of an item alone and of
+            // a deletion record nothing answers for, each carried once by the ledger, which a
+            // summary entry after it restates by no item; the record stays where it is.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            store.Put(StoreComposer.Record(One, "client", "client:" + Hex('9'), StoreComposer.Content(("certificate", Hex('e')), ("client", Hex('9')))));
+            var record = Withdrawn(Hex('c'), Hex('d'), null);
+            store.Put(record);
+            var alone = Withdrawn(Hex('d'), string.Empty, Hex('c'));
+            var told = Withdrawn(Hex('e'), Hex('f'), null);
+            store.Delete(told.Identifier);
+            store.Put(Head(One, 1, string.Empty, ItemOf(record), ItemOf(alone)));
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Movable, Is.EqualTo(3), "a statement of a record, of an item alone and of a deletion record");
+            }
+
+            Write(store);
+
+            using (var reading = store.Read())
+            {
+                var inForce = reading.InForce;
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(
+                    inForce.Ledger.Present.Single().Form.Carried.Select(statement => statement.Id + " " + statement.Certificate + " " + statement.Renewed + " " + statement.From),
+                    Is.EquivalentTo(new[]
+                    {
+                        record.Hex + " " + Hex('c') + " " + Hex('d') + " ",
+                        alone.Hex + " " + Hex('d') + "  " + Hex('c'),
+                        told.Hex + " " + Hex('e') + "  ",
+                    }),
+                    "every statement in force, each as its carrier held it, a deletion record's naming nothing");
+                Assert.That(inForce.Heads.Single().Form.Items.Where(item => item.Kind == StoreKinds.Withdrawn), Is.Empty, "no item for what the ledger carries");
+                Assert.That(inForce.Records.Where(found => found.Is(StoreKinds.Withdrawn)).Select(found => found.Hex), Is.EqualTo(new[] { record.Hex }), "the record stays");
+                Assert.That(inForce.Ledger.Replaced(record.Hex), Is.False, "and is named by no ledger");
+                Assert.That(inForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(new[] { Hex('c'), Hex('d'), Hex('e') }));
+                Assert.That(inForce.Room.Movable, Is.Zero);
+
+                string refused;
+                Assert.That(CompactActs.Compact(reading, out refused), Is.Null, "nothing left to compact");
+                Assert.That(refused, Is.EqualTo(CompactActs.Nothing));
+            }
+
+            // A statement written after the compaction is a record with its item, and a compaction
+            // has something to do again: carrying it.
+            StoreSeeds.TakeAway(store, Hex('b'));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Heads.Single(head => head.InForce && !reading.InForce.Ledger.Replaced(head.Hex)).Form.Items.Count(item => item.Kind == StoreKinds.Withdrawn), Is.EqualTo(1), "the item of the statement no ledger carries");
+                Assert.That(reading.InForce.Room.Movable, Is.EqualTo(1));
+                string refused;
+                var act = CompactActs.Compact(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(act.Records.Single().Carried, Is.EquivalentTo(new[] { record.Hex, alone.Hex, told.Hex }.Concat(reading.InForce.Records.Where(found => found.Is(StoreKinds.Withdrawn) && found.Form.Member(StoreKinds.Certificate) == Hex('b')).Select(found => found.Hex))), "the new ledger carries everything the folded ledger did, and the statement after it");
+                act.Forget();
+            }
+        }
+
+        [Test]
+        public void A_store_whose_items_reach_the_share_with_statements_among_them_is_compacted_by_a_write_of_the_plugin_s_own()
+        {
+            // `STORE.md` §643: the items have reached the share at which the store compacts itself,
+            // and a compaction moves statements out of them, so the next write compacts first.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            var half = (StoreFormat.MaxItems * StoreRoom.CompactsAt / 100) + 1;
+            store.Put(Head(One, 1, string.Empty, Enumerable.Range(0, half)
+                .Select(index => StoreComposer.Item(
+                    ("certificate", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("id", index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("kind", "withdrawn"),
+                    ("renewed", string.Empty)))
+                .ToArray()));
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.InForce.Room.Named, Is.LessThan(StoreRoom.Line), "the names far below their line");
+                Assert.That(reading.InForce.Room.ItemsDue, Is.True);
+                Assert.That(reading.InForce.Room.CompactsFirst, Is.True);
+            }
+
+            StoreSeeds.Name(store, "pf");
+
+            Assert.That(store.CompactedFirst, Is.EqualTo(1));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Items, Is.LessThan(10), "the statements moved into the ledger");
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Count.EqualTo(half));
+                Assert.That(reading.InForce.Room.ItemsDue, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_store_whose_items_a_compaction_keeps_reach_the_share_compacts_at_no_certificate_given_up()
+        {
+            // `STORE.md` §643: the retirements a compaction keeps have reached the share, so a
+            // compaction would leave the items past it. Each certificate given up adds a statement
+            // a compaction moves, and no write compacts first, which would write the whole ledger
+            // again at every statement.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            store.Put(Head(One, 1, string.Empty, Retirements(StoreFormat.MaxItems * StoreRoom.CompactsAt / 100)));
+
+            foreach (var certificate in new[] { 'b', 'c', 'd' })
+            {
+                StoreSeeds.TakeAway(store, Hex(certificate));
+                using (var reading = store.Read())
+                {
+                    Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                    Assert.That(reading.InForce.Room.ItemsFull, Is.GreaterThanOrEqualTo(StoreRoom.CompactsAt));
+                    Assert.That(reading.InForce.Room.Movable, Is.GreaterThan(0), "the statements a compaction would move");
+                    Assert.That(reading.InForce.Room.ItemsDue, Is.False, "after the certificate " + certificate + " given up");
+                    Assert.That(reading.InForce.Room.CompactsFirst, Is.False);
+                }
+            }
+
+            Assert.That(store.CompactedFirst, Is.Zero);
+        }
+
+        [Test]
+        public void A_store_full_of_items_a_compaction_keeps_beside_a_statement_compacts_at_a_certificate_given_up_and_takes_it()
+        {
+            // `STORE.md` §643 and §656: past the share the items kept call for no compaction, but
+            // a store with no item left beside a statement a compaction moves is given room by
+            // the next write of the plugin's own, which compacts first and is taken.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            store.Put(Head(One, 1, Hex('9').Substring(0, 32), Statements(1).Concat(Retirements(StoreFormat.MaxItems - 2)).ToArray()));
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Frozen), reading.Reason);
+                Assume.That(CompactActs.Frozen(reading), Is.False, "a compaction gives it room");
+                Assert.That(reading.InForce.Room.ItemsDue, Is.True);
+            }
+
+            StoreSeeds.TakeAway(store, Hex('b'));
+
+            Assert.That(store.CompactedFirst, Is.EqualTo(1));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Does.Contain(Hex('b')));
+            }
+        }
+
+        [Test]
+        public void A_store_whose_items_a_compaction_keeps_are_below_the_share_compacts_at_a_certificate_given_up_and_not_at_the_next()
+        {
+            // `STORE.md` §643: the retirements below the share and the statements bringing the items
+            // past it. The certificate given up compacts first, which brings the items back under
+            // the share, and the next certificate given up compacts nothing.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            var kept = (StoreFormat.MaxItems * StoreRoom.CompactsAt / 100) - 1000;
+            store.Put(Head(One, 1, string.Empty, Retirements(kept).Concat(Statements(1100)).ToArray()));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Room.ItemsFull, Is.GreaterThanOrEqualTo(StoreRoom.CompactsAt));
+                Assert.That(reading.InForce.Room.ItemsDue, Is.True);
+            }
+
+            StoreSeeds.TakeAway(store, Hex('b'));
+
+            Assert.That(store.CompactedFirst, Is.EqualTo(1));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.ItemsFull, Is.LessThan(StoreRoom.CompactsAt), "the items back under the share");
+                Assert.That(reading.InForce.Room.ItemsDue, Is.False);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Count.EqualTo(1101));
+            }
+
+            StoreSeeds.TakeAway(store, Hex('c'));
+
+            Assert.That(store.CompactedFirst, Is.EqualTo(1), "the next certificate given up compacts nothing");
+        }
+
+        [Test]
+        public void A_store_whose_items_a_compaction_keeps_are_past_the_share_gathers_statements_to_the_ceiling_and_compacts_at_the_write_there()
+        {
+            // `STORE.md` §643 and §656: the retirements past the share and below the ceiling, so a
+            // certificate given up compacts nothing while an item is left, and the statements
+            // gather as items. The write that fills the last item name is taken alone; the store
+            // then has no item left, a client's write into it is not answered frozen, and the next
+            // write of the plugin's own compacts first, moving every statement gathered, and is
+            // taken.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            var kept = (StoreFormat.MaxItems * StoreRoom.CompactsAt / 100) + 1000;
+            var gathering = new[] { 'b', 'c', 'd' };
+            var statements = StoreFormat.MaxItems - 1 - kept - gathering.Length;
+            store.Put(Head(One, 1, string.Empty, Retirements(kept).Concat(Statements(statements)).ToArray()));
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Items, Is.EqualTo(StoreFormat.MaxItems - gathering.Length), "the item format, the retirements and the statements");
+                Assert.That(reading.InForce.Room.Items - reading.InForce.Room.Movable, Is.EqualTo(kept + 1), "the items a compaction keeps, past the share");
+            }
+
+            foreach (var certificate in gathering)
+            {
+                StoreSeeds.TakeAway(store, Hex(certificate));
+                Assert.That(store.CompactedFirst, Is.Zero, "after the certificate " + certificate + " given up");
+            }
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.InForce.Room.Items, Is.EqualTo(StoreFormat.MaxItems), "the statements gathered as items to the ceiling");
+                Assert.That(reading.InForce.Room.ItemsLeft, Is.Zero);
+                Assert.That(CompactActs.Frozen(reading), Is.False, "a compaction gives it room");
+                Assert.That(reading.InForce.Room.ItemsDue, Is.True);
+            }
+
+            StoreSeeds.TakeAway(store, Hex('e'));
+
+            Assert.That(store.CompactedFirst, Is.EqualTo(1), "the write at the ceiling compacts first");
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.Room.Items, Is.EqualTo(kept + 2), "every statement gathered moved into the ledger, the write's own an item");
+                Assert.That(reading.InForce.Room.Movable, Is.EqualTo(1));
+                Assert.That(reading.InForce.Room.ItemsDue, Is.False);
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Has.Count.EqualTo(statements + gathering.Length + 1));
+                Assert.That(CompactActs.Frozen(reading), Is.False);
+            }
+        }
+
         [TestCase("names", null)]
         [TestCase("items", CompactActs.StillFull)]
         [TestCase("names and items", CompactActs.StillFull)]
         [TestCase("names and the key", StoreWrite.LeavesNoKey)]
         [TestCase("items and nothing to compact", CompactActs.Nothing)]
+        [TestCase("items of statements", null)]
+        [TestCase("items, a single of them a statement", null)]
         public void Whether_a_client_s_write_is_answered_frozen_is_judged_as_the_compaction_composed_would_judge_it(string wanting, string expected)
         {
             // `STORE.md` §643 and §656: judged from what the reading counts and the key guard,
@@ -440,6 +674,13 @@ namespace KeePassGate.Tests
             var many = string.Join(" ", Enumerable.Range(0, 7941).Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
             var retired = Enumerable.Range(0, StoreFormat.MaxItems - 1)
                 .Select(index => StoreComposer.Item(("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired")))
+                .ToArray();
+            var statements = Enumerable.Range(0, StoreFormat.MaxItems - 1)
+                .Select(index => StoreComposer.Item(
+                    ("certificate", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("id", index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("kind", "withdrawn"),
+                    ("renewed", string.Empty)))
                 .ToArray();
             store.Put(StoreRecords.Authority(One, 'a'));
             switch (wanting)
@@ -458,6 +699,15 @@ namespace KeePassGate.Tests
                     // put by hand: the authority goes with the compaction's write.
                     store.Put(StoreComposer.Record(One, "retired", "authority:" + Hex('a'), StoreComposer.Content(("authority", Hex('a')))));
                     store.Put(Head(One, 1, many, StoreComposer.Item(("authority", Hex('a')), ("kind", "retired"))));
+                    break;
+                case "items of statements":
+                    // Every item a statement a compaction moves into its ledger, `STORE.md` §611.
+                    store.Put(Head(One, 1, Hex('9').Substring(0, 32), statements));
+                    break;
+                case "items, a single of them a statement":
+                    // The retirements kept and the single statement moved, which leaves the room
+                    // of a single item.
+                    store.Put(Head(One, 1, Hex('9').Substring(0, 32), statements.Take(1).Concat(retired.Skip(1)).ToArray()));
                     break;
                 default:
                     store.Put(Head(One, 1, string.Empty, retired));
@@ -569,6 +819,60 @@ namespace KeePassGate.Tests
 
             var done = store.Write(new[] { act });
             Assert.That(done.Taken, Is.True, done.Reason);
+        }
+
+        /// <summary>A record of kind `withdrawn` under <see cref="One"/>, holding `from` where a `from` is given.</summary>
+        private static StoreComposer.Composed Withdrawn(string certificate, string renewed, string from)
+        {
+            var members = new List<(string Name, string Value)> { ("certificate", certificate), ("renewed", renewed) };
+            if (from != null)
+            {
+                members.Add(("from", from));
+            }
+
+            return StoreComposer.Record(One, "withdrawn", "certificate:" + certificate, StoreComposer.Content(members.ToArray()));
+        }
+
+        /// <summary>Items of retirements of authorities no store holds, which a compaction keeps.</summary>
+        private static string[] Retirements(int count)
+        {
+            return Enumerable.Range(0, count)
+                .Select(index => StoreComposer.Item(("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired")))
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Items of statements of certificates taken away with no record, each under an identifier
+        /// of its own and from the retirements' authorities apart, which a compaction moves.
+        /// </summary>
+        private static string[] Statements(int count)
+        {
+            return Enumerable.Range(0, count)
+                .Select(index => StoreComposer.Item(
+                    ("certificate", (index + 0x100000).ToString("x64", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("id", (index + 0x100000).ToString("x32", System.Globalization.CultureInfo.InvariantCulture)),
+                    ("kind", "withdrawn"),
+                    ("renewed", string.Empty)))
+                .ToArray();
+        }
+
+        /// <summary>The item that restates a record of kind `withdrawn`, with its identifier.</summary>
+        private static string ItemOf(StoreComposer.Composed record)
+        {
+            var content = Newtonsoft.Json.Linq.JObject.Parse(record.Strings[StoreComposer.Data]);
+            var members = new List<(string Name, string Value)>
+            {
+                ("certificate", (string)content["certificate"]),
+                ("id", record.Hex),
+                ("kind", "withdrawn"),
+                ("renewed", (string)content["renewed"]),
+            };
+            if (content["from"] != null)
+            {
+                members.Add(("from", (string)content["from"]));
+            }
+
+            return StoreComposer.Item(members.ToArray());
         }
 
         /// <summary>The text of the version of `pf`'s row that stands at a node.</summary>

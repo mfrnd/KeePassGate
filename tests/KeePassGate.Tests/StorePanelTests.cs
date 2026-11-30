@@ -191,7 +191,7 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel())
             {
                 Front(panel);
-                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 62% full in items, which compaction keeps. A full store takes no write that needs room."));
+                Assert.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo("The store is 62% full in items; compacting leaves it past 50%. A full store takes no write that needs room."));
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
                     "Nothing of the store is missing or damaged, and its next write has room.")));
             }
@@ -215,7 +215,7 @@ namespace KeePassGate.Tests
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
                     "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
                     + "Every other request is served. A press of this tab is refused where its write needs an item more.")));
-                Assert.That(Line(panel).Text, Is.EqualTo("Compacting leaves the items as they are, so the store would still be full."));
+                Assert.That(Line(panel).Text, Is.EqualTo("The items compacting keeps would still fill the store."));
                 Assert.That(Line(panel).Visible, Is.True);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
             }
@@ -358,7 +358,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 int[] asked = null;
-                panel.AskToCompact = (shownBefore, shownAfter, shownMoved) =>
+                panel.AskToCompact = (shownBefore, shownAfter, shownMoved, shownStatements) =>
                 {
                     asked = new[] { shownBefore, shownAfter, shownMoved };
                     return true;
@@ -407,7 +407,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
 
                 var asked = false;
-                panel.AskToCompact = (before, after, moved) => asked = true;
+                panel.AskToCompact = (before, after, moved, statements) => asked = true;
                 panel.CompactStore();
                 Assert.That(asked, Is.False, "no dialog over a compaction OK would leave out");
                 Assert.That(pending.ActWaiting(CompactActs.Name), Is.False);
@@ -461,7 +461,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
 
                 var shown = -1;
-                panel.AskToCompact = (before, after, moved) =>
+                panel.AskToCompact = (before, after, moved, statements) =>
                 {
                     shown = moved;
                     return true;
@@ -485,7 +485,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskToCompact = (before, after, moved) => false;
+                panel.AskToCompact = (before, after, moved, statements) => false;
 
                 panel.CompactStore();
 
@@ -505,7 +505,7 @@ namespace KeePassGate.Tests
             {
                 "The store is 49% full. It compacts itself at 50%; a full store takes no write that needs room.",
                 "The store is 100% full; its next write compacts it first.",
-                "The store is 100% full in items, which compaction keeps. A full store takes no write that needs room.",
+                "The store is 100% full in items; compacting leaves it past 50%. A full store takes no write that needs room.",
                 "The store is full, and takes no write that needs room.",
                 "The store is outdated.",
                 "Nothing is written into the store of this database in this session.",
@@ -519,7 +519,7 @@ namespace KeePassGate.Tests
             {
                 "Nothing to compact.",
                 "Compacting would leave no entry holding the store key.",
-                "Compacting leaves the items as they are, so the store would still be full.",
+                "The items compacting keeps would still fill the store.",
                 "Seal store again, on the Certificate Authority page, lifts the stop.",
             })
             {

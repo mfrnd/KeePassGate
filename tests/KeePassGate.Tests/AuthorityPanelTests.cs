@@ -416,7 +416,7 @@ namespace KeePassGate.Tests
             using (var panel = NewPanel(true))
             {
                 Assert.That(Label(panel, GateTab.StatusLabelName).Text, Is.EqualTo(AuthorityDescription.PresentHeadline));
-                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain("The store is 50% full in items, which compaction keeps. A full store takes no write that needs room."));
+                Assert.That(Label(panel, GateTab.DetailLabelName).Text, Does.Contain("The store is 50% full in items; compacting leaves it past 50%. A full store takes no write that needs room."));
                 Assert.That(Button(panel, GateTab.CreateButtonName).Enabled, Is.False);
                 Assert.That(Button(panel, GateTab.RecreateButtonName).Enabled, Is.True);
                 Assert.That(Button(panel, GateTab.DeleteButtonName).Enabled, Is.True);

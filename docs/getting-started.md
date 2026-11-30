@@ -408,16 +408,18 @@ by hand in another copy since cannot be told from.
 before, reads and changes to the database's entries alike. **Where what it lacks is room for the
 names of the summary entries it replaced**, which is how a store fills, every change of the plugin's
 own [compacts it first](#compacting-the-store) and is written, a pairing, a renewal and a
-certificate given up among them. **Where it lacks room for an item**, which a compaction does not
-give back, it takes no change that adds a record: a pairing, a renewal and a certificate given up,
-each of which adds a record, are answered `503 frozen`. So there a program that gives a certificate
-up keeps it admitted, and a program whose certificate expires is not renewed, until the store has
-room again. There the Certificate Authority page reads, under the authority, **The store is full,
-and takes no write that needs room. Start store again is the way out.**, where it offers the start,
-and the Store page is headed **The store is full, and takes no write that needs room.** A store full
-for want of names is headed by how full it is and what its next change does, as **The store is 100%
-full; its next write compacts it first.**, until that change compacts it. The plugin's log states it
-once, from the first request that finds the store full, and once when the store has room again.
+certificate given up among them, and so does a store whose items are the statements of certificates
+taken away, which a compaction moves out of the summary entry. **Where it lacks room for an item**
+that a compaction keeps, a revocation's or a rule's, it takes no change that adds a record: a
+pairing, a renewal and a certificate given up, each of which adds a record, are answered
+`503 frozen`. So there a program that gives a certificate up keeps it admitted, and a program whose
+certificate expires is not renewed, until the store has room again. There the Certificate Authority
+page reads, under the authority, **The store is full, and takes no write that needs room. Start
+store again is the way out.**, where it offers the start, and the Store page is headed **The store
+is full, and takes no write that needs room.** A store full for want of names is headed by how full
+it is and what its next change does, as **The store is 100% full; its next write compacts it
+first.**, until that change compacts it. The plugin's log states it once, from the first request
+that finds the store full, and once when the store has room again.
 
 **A store full for want of names takes every press on the tab**, since its change at **OK**
 [compacts the store first](#compacting-the-store), and so does every other change of the plugin's
@@ -437,10 +439,11 @@ it: **Invite is off: the store is full.** Over a store full for want of names it
 pairing's own change compacts the store first.
 
 **What gives the store room** is a compaction where what the store lacks is room for the names its
-summary entry holds, which is how a store fills in the ordinary course: the next change of the
-plugin's own compacts first, and [**Compact store**](#compacting-the-store) does the same at once.
-Where it lacks room for items, which every revocation, certificate taken away and retirement adds, a
-compaction gives none back, the Store page states so under its table, and the Certificate Authority
+summary entry holds, which is how a store fills in the ordinary course, or for the statements of
+certificates taken away among its items: the next change of the plugin's own compacts first, and
+[**Compact store**](#compacting-the-store) does the same at once. Where it lacks room for the items
+a compaction keeps, which every revocation and retirement adds, a compaction gives none back, the
+Store page states so under its table, and the Certificate Authority
 page names [**Start store again**](#starting-the-store-again) instead, at the cost that section
 names, where it offers it. **Seal store again** is no press over a full store, which is not stopped.
 
@@ -451,50 +454,65 @@ replaced, and that is what fills it in the end. The **Store** page is a headline
 button. The headline states how full the store is, the fuller of the room for names and the room for
 items, that it compacts itself at 50% and what a full store takes, as **The store is 34% full. It
 compacts itself at 50%; a full store takes no write that needs room.** Once the names have reached
-50%, where the next change compacts the store first, it reads **The store is 63% full; its next
-write compacts it first.** Where the items are the fuller past 50%, which a compaction does not give
-back, it reads **The store is 63% full in items, which compaction keeps. A full store takes no write
-that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no
-write that needs room.**, with what that costs. The Certificate Authority page states the same line,
-under the authority, from 50% on. The table counts the changes left, the summary entries replaced,
-the items of the summary entry of the most it has names for, the entries of the store and the
-deletion records of the database. Resting the pointer on the headline states what whole means where
-the store is whole, and that its next change compacts it first where it does, on a row what it
-counts, and on **Compact store** what it does.
+50%, or the items have and a compaction would bring them back under it by moving the statements of
+certificates taken away among them, where the next change compacts the store first, it reads **The
+store is 63% full; its next write compacts it first.** Where the items are the fuller past 50% and
+the items a compaction keeps are past 50% too, so that no change compacts the store for them,
+it reads **The store is 63% full in items; compacting leaves it past 50%. A full store takes no
+write that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
+needs room.**, with what that costs. The Certificate Authority page states the same line, under the
+authority, from 50% on. The table counts the changes left, the summary entries replaced, the items
+of the summary entry of the most it has names for, the entries of the store and the deletion records
+of the database. Resting the pointer on the headline states what whole means where the store is
+whole, and that its next change compacts it first where it does, on a row what it counts, and on
+**Compact store** what it does.
 
 ![The Store page of a store at 50%](images/store-page.png)
 
 **Compact store** gives the store its room back under the key it has, by moving the names of
-replaced summary entries into a record of their own, a ledger of replaced entries. It opens a
-window stating the room before and after, how many summary entries replaced have their names
-moved, and that nothing a client reaches changes: a copy of the database that has not taken the
+replaced summary entries into a record of their own, a ledger of replaced entries, and with them
+the statements of certificates taken away, which the summary entry held an item for each of. It
+opens a window stating the room before and after, how many summary entries replaced have their
+names moved and how many statements of certificates taken away move, and that nothing a client
+reaches changes: a copy of the database that has not taken the
 file in reads as before, and a copy that lost a summary entry stays stopped. **Compact** there holds
 the compaction, like every other press on the tab, and the settings dialog's **OK** writes it first,
 with whatever else the dialog holds, in a single write; **Cancel** on either takes it away. The
 pages read the store as the compaction leaves it from the press on, so the changes left are those
 **OK** leaves, and a press on another page after it is judged against that. A pairing that lands
-while the dialog stands is named by the ledger **OK** writes. The audit records it,
+while the dialog stands is named by the ledger **OK** writes, and a certificate given up while
+it stands is carried by it. The audit records it,
 [Compacting the store](audit.md#compacting-the-store).
+
+**What a compaction moves of the certificates taken away is their statement, never the record**: a
+certificate given up or taken away keeps its record in the store for good, an entry of its own,
+and the summary entry stops holding an item for it once a ledger carries it. So a ledger deleted by
+hand loses none of them, and **Seal store again** carries them again. Nothing reads a clock: the
+statement of a certificate that has expired moves as any other, and the admission of a certificate
+that expired and was never taken away stays, listed as expired on the Clients page until it is
+taken away there.
 
 ![The window Compact store opens](images/compact-store.png)
 
 **The store compacts itself at 50%.** Once the names of the summary entries it replaced would fill
-half of the room for them, every change of the plugin's own compacts the store first, in the same
-write: a pairing, a renewal, a certificate given up, a standing answer given on the renewal dialog,
-the choice of an authority, a rule set on a group's or an entry's KPG tab, and the changes the
-settings dialog's **OK** writes. Nothing a client reaches changes, and nothing is asked. The share
-is measured so that two copies of the database that each go that far apart still meet with room. It
-is never made beside **Seal store again** or **Start store again**, nor beside **Compact store**
-held, which is the compaction of that write, and a change that is refused or writes nothing compacts
-nothing. The plugin's log names it, and the audit records it with `automatic` `true`, [Compacting
-the store](audit.md#compacting-the-store). **Compact store** stays for an operator who wants the
-room back sooner; where a change on the dialog compacted already, or a change of a program did while
-the dialog stood, nothing is left, and **OK** writes the other changes alone.
+half of the room for them, or its items half of theirs with statements of certificates taken away
+among them, every change of the plugin's own compacts the store first, in the same write: a pairing,
+a renewal, a certificate given up, a standing answer given on the renewal dialog, the choice of an
+authority, a rule set on a group's or an entry's KPG tab, and the changes the settings dialog's
+**OK** writes. Nothing a client reaches changes, and nothing is asked. The share is measured so that
+two copies of the database that each go that far apart still meet with room. It is never made beside
+**Seal store again** or **Start store again**, nor beside **Compact store** held, which is the
+compaction of that write, and a change that is refused or writes nothing compacts nothing. The
+plugin's log names it, and the audit records it with `automatic` `true`, [Compacting the
+store](audit.md#compacting-the-store). **Compact store** stays for an operator who wants the room
+back sooner; where a change on the dialog compacted already, or a change of a program did while the
+dialog stood, nothing is left, and **OK** writes the other changes alone.
 
 **Compact store is off** where there is nothing to compact, as right after a compaction or a seal,
 where the compaction's own write would leave no entry holding the store's key, and where it would
-leave the store full, as a store with no item left; a line under the table then states which, and
-appears nowhere else, since a button that is off shows no tooltip.
+leave the store full, as a store with no item left once the statements of certificates taken away
+are moved; a line under the table then states which, and appears nowhere else, since a button that
+is off shows no tooltip.
 **Whether there is something to compact is asked of the store as it stands**, since **OK** writes
 the compaction before anything else the dialog holds: a name added on the dialog does not make a
 store written once worth compacting, though the table, which shows the store as **OK** would leave

@@ -55,8 +55,8 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// What a store headed by how full it is means where its next write compacts it first,
-        /// `StoreRoom.CompactsFirst`, in its headline's tooltip: a store full for want of names among
-        /// it, whose next write has room only once compacted.
+        /// `StoreRoom.CompactsFirst`, in its headline's tooltip: a store full for want of names, or of
+        /// items a compaction moves, among it, whose next write has room only once compacted.
         /// </summary>
         public const string CompactsHelp =
             "Nothing of the store is missing or damaged. Its next write compacts it first, as Compact store does, and has room after that.";
