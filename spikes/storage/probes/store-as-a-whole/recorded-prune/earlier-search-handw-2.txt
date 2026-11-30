@@ -1,0 +1,31 @@
+== handw: 20000 histories over 2 copies, 4 to 12 steps, seed 826; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes a refusal for every lost version, as with the lists untrimmed (the control)
+   alphabet: 128 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 6 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   ADDED (refusing seal): `hand`'s alphabet and draw, each history with three acts placed in it at random, in this order, at a copy drawn: Compact store, the ledger deleted with a deletion record (0.75) or edited (0.25), Seal again; so that seals over a lost ledger are drawn
+   ADDED (refusing seal): every seal over a lost ledger counted with its cost, each object it left granting nothing set again on clones to its value just before the ledger was told lost; a history failing a property with the ledger by hand shrunk and classed with the rest
+   steps drawn 219705; histories with a compaction 20000; objects granting nothing after them 1852; objects refusing before them 1852; refusing seals 1101; set again: acts 732; set again: narrower than untrimmed 1; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 122; the same, untrimmed 1625; with a seal over a lost ledger 1101; with the ledger by hand 20000
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0       0    4168
+      info:narrower-than-untrimmed                       0       0     243
+      info:trim-seal-refused                             0       0    1101
+      info:wider-than-no-compaction-as-untrimmed         0       0     292
+      info:wider-than-untrimmed                          0       0      19
+      wider-than-no-compaction                           0       0       9
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 7): compact+ 1 (row 1 N q00534 r) ; compact 1 ; edit 1 (led)
+   shortest, info:narrower-than-untrimmed, ledger by hand, sealed (4 steps, shrunk from 7): row 0 root q  ; merge xc 1 0 ; compact 1 ; del 1 (led) 1
+   shortest, info:trim-seal-refused, ledger by hand, sealed (5 steps, shrunk from 7): lose 1 sw:root ; row 1 root q rw ; compact 1 ; del 1 (led) 1 ; reseal 1
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, sealed (5 steps, shrunk from 7): row 0 N q r ; compact 0 ; edit 0 (led) ; row 0 root q off ; reseal 0
+   shortest, info:wider-than-untrimmed, ledger by hand, sealed (6 steps, shrunk from 9): row 1 root p rw ; merge xc 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 root q  ; reseal 0
+   shortest, wider-than-no-compaction, ledger by hand, sealed (6 steps, shrunk from 9): row 1 root p rw ; merge xc 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 root q  ; reseal 0
+      at step 5, copy 0: N q q00534 r, root q q00534 r; within its own ideal
+   every history failing a property, shrunk and classed:
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root q off), holding with it left out): row 1 root p rw ; merge kp_other 0 1 ; row 0 N r r ; edit 0 (led) ; row 0 root q off ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root p ), holding with it left out): row 1 root r rw ; merge kp_other 0 1 ; compact 0 ; edit 0 (led) ; row 0 root p  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root r ), holding with it left out): row 1 root q rw ; merge kp_other 0 1 ; compact 0 ; edit 0 (led) ; row 0 root r  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 N r ), holding with it left out): row 1 root p rw ; merge kp_other 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 N r  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 1 root q ), holding with it left out): row 0 root r rw ; merge xc 1 0 ; row 1 N p rw ; del 1 (led) 1 ; row 1 root q  ; reseal 1
+      wider-than-no-compaction (7 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (5 row 0 N p ), holding with it left out): row 1 root p off ; row 1 root p rw ; row 0 N q  ; merge kp_sync 0 1 ; del 0 (led) 1 ; row 0 N p  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root q ), holding with it left out): row 1 root p rw ; merge xc 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 root q  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 1 N r ), holding with it left out): row 0 root q  ; merge xc 1 0 ; row 1 N p  ; del 1 (led) 1 ; row 1 N r  ; reseal 1
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root q ), holding with it left out): row 1 root p off ; merge kp_other 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 root q  ; reseal 0
+== 69 s

@@ -1,0 +1,31 @@
+== two: 20000 histories over 3 copies, 4 to 12 steps, seed 831; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes the refusals; the prune world removes at every compaction the deletion records a ledger in force answers
+   alphabet: 150 acts (trim_runs.py's for this configuration) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   steps drawn 160403
+   deletion records held at the end, pruned                       60559
+   deletion records held at the end, unpruned                     89791
+   deletion records pruned                                        28436
+   histories that pruned                                          8625
+   histories with a compaction                                    9982
+   ledgers told lost, pruned                                      306
+   ledgers told lost, unpruned                                    306
+   objects refusing as the ledger is told lost, pruned            91
+   objects refusing as the ledger is told lost, unpruned          126
+   with the ledger by hand                                        5100
+   histories flagged, by property: with no ledger deleted or edited by hand; with a ledger by hand, not sealed over; with a ledger by hand, sealed over:
+      info:narrower-than-no-compaction                   0     245      21
+      info:narrower-than-unpruned                        0       3       0
+      info:pruned                                     6447    1984     194
+      info:served-where-unpruned-stops                   0      95      11
+      info:wider-than-no-compaction-as-unpruned          0       2       0
+      info:wider-than-unpruned                           0      94      11
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 4): row 0 N r  ; row 0 root q rw ; del 0 (led) 1
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): row 2 root p off ; row 2 N p  ; del 2 (led) 1
+   shortest, info:narrower-than-unpruned, ledger by hand, not sealed (5 steps, shrunk from 9): row 0 N q r ; switch 0 root deny ; del 0 (led) 0 ; row 0 N q  ; merge kp_other 1 0
+   shortest, info:served-where-unpruned-stops, ledger by hand, not sealed (3 steps, shrunk from 4): row 1 root q  ; row 1 N p r ; del 1 (led) 0
+   shortest, info:served-where-unpruned-stops, ledger by hand, sealed (3 steps, shrunk from 5): row 1 root p  ; row 1 root q rw ; del 1 (led) 0
+   shortest, info:wider-than-no-compaction-as-unpruned, ledger by hand, not sealed (5 steps, shrunk from 11): row 0 N r rw ; switch 0 N deny ; del 0 (led) 1 ; row 0 N r  ; merge kp_other 1 0
+   shortest, info:wider-than-unpruned, ledger by hand, not sealed (3 steps, shrunk from 4): row 1 root q  ; row 1 N p r ; del 1 (led) 0
+   shortest, info:wider-than-unpruned, ledger by hand, sealed (3 steps, shrunk from 5): row 1 root p  ; row 1 root q rw ; del 1 (led) 0
+   no history fails a property
+== 79 s

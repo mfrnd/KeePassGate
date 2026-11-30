@@ -1,0 +1,27 @@
+== three: 20000 histories over 3 copies, 4 to 12 steps, seed 832; profiles r, p, q; nodes root, G, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes the refusals; the prune world removes at every compaction the deletion records a ledger in force answers
+   alphabet: 213 acts (trim_runs.py's for this configuration) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   steps drawn 160167
+   deletion records held at the end, pruned                       58148
+   deletion records held at the end, unpruned                     86345
+   deletion records pruned                                        27244
+   histories that pruned                                          8728
+   histories with a compaction                                    9713
+   ledgers told lost, pruned                                      258
+   ledgers told lost, unpruned                                    258
+   objects refusing as the ledger is told lost, pruned            74
+   objects refusing as the ledger is told lost, unpruned          80
+   with the ledger by hand                                        3698
+   histories flagged, by property: with no ledger deleted or edited by hand; with a ledger by hand, not sealed over; with a ledger by hand, sealed over:
+      info:narrower-than-no-compaction                   0     231       5
+      info:pruned                                     7127    1493     108
+      info:served-where-unpruned-stops                   0      66       2
+      info:wider-than-unpruned                           0      65       2
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 5): switch 0 N deny ; row 0 root r rw ; edit 0 (led)
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): row 2 root p  ; compact+ 2 (row 2 N q00534 r) ; del 2 (led) 1
+   shortest, info:served-where-unpruned-stops, ledger by hand, not sealed (3 steps, shrunk from 5): row 2 root p off ; row 2 root q  ; del 2 (led) 0
+   shortest, info:served-where-unpruned-stops, ledger by hand, sealed (3 steps, shrunk from 12): row 0 G q r ; row 0 root r  ; del 0 (led) 0
+   shortest, info:wider-than-unpruned, ledger by hand, not sealed (3 steps, shrunk from 5): row 2 root p off ; row 2 root q  ; del 2 (led) 0
+   shortest, info:wider-than-unpruned, ledger by hand, sealed (3 steps, shrunk from 12): row 0 G q r ; row 0 root r  ; del 0 (led) 0
+   no history fails a property
+== 95 s

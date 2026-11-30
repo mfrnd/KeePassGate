@@ -1,0 +1,21 @@
+== what each merge program does with KeePass's deletion records (DeletedObjects): copy 0 deletes an entry (the newest version of the root's row of r) with a deletion record and holds a deletion record of a version no file holds; copy 1, synchronized before, holds that entry and neither record. Each program merges each way into a fork of the two files; the target's records and that entry after it, read from the file
+   copy 0: 4 deletion records; copy 1: 2; the entry copy 0 deleted 2293649f; copy 0's records copy 1 lacks 2293649f, 229364bb
+   KeePass Synchronize          into 1: source records arriving 2 of 2, the target's own kept 2 of 2 (dropped none); the entry not held after it; C 0
+   KeePass Synchronize          into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry not held after it; C 0
+   KeePass OverwriteIfNewer     into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePass OverwriteIfNewer     into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry not held after it; C 0
+   KeePass OverwriteExisting    into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePass OverwriteExisting    into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry not held after it; C 0
+   KeePass KeepExisting         into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePass KeepExisting         into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry not held after it; C 0
+   KeePass CreateNewUuids       into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePass CreateNewUuids       into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry not held after it; C 0
+   KeePassXC 2.4.2              into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePassXC 2.4.2              into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry held after it; C 0
+   KeePassXC 2.6.6              into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePassXC 2.6.6              into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry held after it; C 0
+   KeePassXC 2.7.12             into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePassXC 2.7.12             into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry held after it; C 0
+   KeePassXC 2.8.0              into 1: source records arriving 0 of 2, the target's own kept 2 of 2 (dropped none); the entry held after it; C 0
+   KeePassXC 2.8.0              into 0: source records arriving 0 of 0, the target's own kept 4 of 4 (dropped none); the entry held after it; C 0
+== 3 s

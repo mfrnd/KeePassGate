@@ -1,0 +1,26 @@
+== hand: 20000 histories over 3 copies, 4 to 12 steps, seed 834; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes the refusals; the prune world removes at every compaction the deletion records a ledger in force answers
+   alphabet: 192 acts (trim_runs.py's for this configuration) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   the control `held`: the prune world writes no deletion record for a name a ledger holds, as the product writes, and removes nothing (crdt_model.HELD_NO_RECORD); `pruned` below is that world
+   steps drawn 160175
+   deletion records held at the end, pruned                       74854
+   deletion records held at the end, unpruned                     74888
+   deletion records pruned                                        0
+   histories that pruned                                          0
+   histories with a compaction                                    7462
+   ledgers told lost, pruned                                      165
+   ledgers told lost, unpruned                                    165
+   objects refusing as the ledger is told lost, pruned            69
+   objects refusing as the ledger is told lost, unpruned          69
+   with the ledger by hand                                        4140
+   histories flagged, by property: with no ledger deleted or edited by hand; with a ledger by hand, not sealed over; with a ledger by hand, sealed over:
+      info:beyond-own-ideal-as-unpruned                  3       1       0
+      info:narrower-than-no-compaction                   0     196      11
+      info:wider-than-no-compaction-as-unpruned          0       1       0
+   shortest, info:beyond-own-ideal-as-unpruned, ledger by hand, not sealed (4 steps, shrunk from 7): row 2 N q  ; del 2 (head new) 0 ; merge kp_other 1 2 ; del 1 (ver rule:N/q00534 new) 0
+   shortest, info:beyond-own-ideal-as-unpruned, no ledger by hand (4 steps, shrunk from 9): row 1 root r  ; del 1 (ver rule:root/pf new) 0 ; merge xc 0 1 ; del 0 (head new) 0
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 4): row 0 root p rw ; compact 0 ; edit 0 (led)
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): row 2 N p  ; row 2 root p  ; edit 2 (led)
+   shortest, info:wider-than-no-compaction-as-unpruned, ledger by hand, not sealed (6 steps, shrunk from 12): row 2 root q  ; merge kp_other 0 2 ; row 0 root r off ; del 0 (led) 0 ; row 0 root p off ; merge kp_other 1 0
+   no history fails a property
+== 73 s

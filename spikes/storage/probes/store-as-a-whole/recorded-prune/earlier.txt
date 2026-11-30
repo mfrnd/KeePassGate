@@ -1,0 +1,6 @@
+﻿earlier-auto-hand-3 against recorded-trim\earlier-auto-hand-3.txt: 221 lines, the same
+earlier-bridge-hand against recorded-trim-refuse\bridge-hand.txt: 5 lines, the same
+earlier-cells against recorded-trim-refuse\cells.txt: 1065 lines, the same
+earlier-compaction-hand against recorded-trim\earlier-compaction-hand.txt: 222 lines, the same
+earlier-search-handw-2 against recorded-trim-refuse\search-handw-2.txt: 31 lines, the same
+earlier-search-long-2 against recorded-trim-refuse\search-long-2.txt: 25 lines, the same

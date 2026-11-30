@@ -1,0 +1,137 @@
+﻿== design-2.txt, pruned beside the record with the pruning off: per start and configuration, every property whose count of histories differs, and every class of a failing history held by one side alone
+   design, B + deletions by hand with a deletion record:
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, C + deletions that leave no record:
+      info:narrower-than-no-compaction                 pruned     25, unpruned     34
+      info:served-where-no-compaction-stops            pruned      5, unpruned      0
+   design, D + records dated before the entry (a clock behind):
+      info:narrower-than-no-compaction                 pruned     28, unpruned     27
+      info:served-where-no-compaction-stops            pruned      8, unpruned      0
+   design, E + deletion records cleared:
+      info:narrower-than-no-compaction                 pruned     21, unpruned     32
+      info:served-where-no-compaction-stops            pruned      6, unpruned      1
+   design, F + foreign: edits, import with new identifiers, planted entries:
+      info:auto-compacted-for-items                    pruned     37, unpruned     38
+      info:narrower-than-no-compaction                 pruned     45, unpruned     41
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, G + a copy stripped of its reference:
+      info:served-where-no-compaction-stops            pruned      3, unpruned      0
+   design, H + a whole file written over another:
+      info:served-where-no-compaction-stops            pruned     10, unpruned      0
+   design, I everything at once:
+      info:auto-compacted-for-items                    pruned     31, unpruned     32
+      info:narrower-than-no-compaction                 pruned     26, unpruned     27
+      info:served-where-no-compaction-stops            pruned      6, unpruned      1
+   design, J only KeePass Synchronize and Keepass2Android; deletions with a record 2 files:
+      info:narrower-than-no-compaction                 pruned     25, unpruned     24
+      info:served-where-no-compaction-stops            pruned      7, unpruned      0
+   design, J2 the same; every kind of deletion:
+      info:auto-compacted-for-items                    pruned     39, unpruned     38
+      info:narrower-than-no-compaction                 pruned     14, unpruned     18
+      info:served-where-no-compaction-stops            pruned      5, unpruned      0
+   design, K the same, and foreign edits, imports and planted entries:
+      info:narrower-than-no-compaction                 pruned     26, unpruned     24
+      info:served-where-no-compaction-stops            pruned      3, unpruned      0
+   seeded, B + deletions by hand with a deletion record:
+      info:auto-compacted                              pruned   3947, unpruned   3940
+   seeded, C + deletions that leave no record:
+      info:auto-compacted                              pruned   3990, unpruned   3969
+      info:auto-compacted-for-items                    pruned     80, unpruned     79
+      info:narrower-than-no-compaction                 pruned     16, unpruned     10
+      info:served-where-no-compaction-stops            pruned      3, unpruned      1
+   seeded, D + records dated before the entry (a clock behind):
+      info:auto-compacted                              pruned   3895, unpruned   3891
+      info:served-where-no-compaction-stops            pruned      6, unpruned      3
+   seeded, E + deletion records cleared:
+      info:auto-compacted                              pruned   3957, unpruned   3929
+      info:narrower-than-no-compaction                 pruned     15, unpruned     12
+      info:served-where-no-compaction-stops            pruned      7, unpruned      5
+   seeded, F + foreign: edits, import with new identifiers, planted entries:
+      info:auto-compacted                              pruned   3823, unpruned   3821
+      info:served-where-no-compaction-stops            pruned      2, unpruned      1
+   seeded, G + a copy stripped of its reference:
+      info:auto-compacted                              pruned   3924, unpruned   3918
+      info:auto-compacted-for-items                    pruned    102, unpruned    103
+      info:served-where-no-compaction-stops            pruned      3, unpruned      1
+   seeded, H + a whole file written over another:
+      info:auto-compacted                              pruned   4030, unpruned   4025
+      info:served-where-no-compaction-stops            pruned      8, unpruned      2
+   seeded, I everything at once:
+      info:auto-compacted                              pruned   3888, unpruned   3874
+      info:narrower-than-no-compaction                 pruned      9, unpruned      5
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   seeded, J only KeePass Synchronize and Keepass2Android; deletions with a record 2 files:
+      info:auto-compacted                              pruned   4034, unpruned   4028
+      info:narrower-than-no-compaction                 pruned      5, unpruned      4
+      info:served-where-no-compaction-stops            pruned      3, unpruned      1
+   seeded, J2 the same; every kind of deletion:
+      info:auto-compacted                              pruned   3853, unpruned   3831
+      info:auto-compacted-for-items                    pruned     88, unpruned     86
+      info:narrower-than-no-compaction                 pruned      8, unpruned      7
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, K the same, and foreign edits, imports and planted entries:
+      info:auto-compacted                              pruned   3738, unpruned   3720
+      info:narrower-than-no-compaction                 pruned     11, unpruned      8
+== design-3.txt, pruned beside the record with the pruning off: per start and configuration, every property whose count of histories differs, and every class of a failing history held by one side alone
+   design, B + deletions by hand with a deletion record:
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, C + deletions that leave no record:
+      info:narrower-than-no-compaction                 pruned     12, unpruned     14
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, D + records dated before the entry (a clock behind):
+      info:narrower-than-no-compaction                 pruned     17, unpruned     16
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, E + deletion records cleared:
+      info:narrower-than-no-compaction                 pruned      4, unpruned      5
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, F + foreign: edits, import with new identifiers, planted entries:
+      info:narrower-than-no-compaction                 pruned     22, unpruned     18
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, H + a whole file written over another:
+      info:served-where-no-compaction-stops            pruned      3, unpruned      0
+   design, I everything at once:
+      info:narrower-than-no-compaction                 pruned     14, unpruned     15
+   design, J only KeePass Synchronize and Keepass2Android; deletions with a record 3 files:
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   design, J2 the same; every kind of deletion:
+      info:auto-compacted-for-items                    pruned     25, unpruned     24
+      info:narrower-than-no-compaction                 pruned      7, unpruned     15
+      info:served-where-no-compaction-stops            pruned      4, unpruned      0
+   design, K the same, and foreign edits, imports and planted entries:
+      info:narrower-than-no-compaction                 pruned     11, unpruned     16
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, B + deletions by hand with a deletion record:
+      info:auto-compacted                              pruned   3089, unpruned   3086
+   seeded, C + deletions that leave no record:
+      info:auto-compacted                              pruned   3041, unpruned   3033
+      info:narrower-than-no-compaction                 pruned      9, unpruned     10
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, D + records dated before the entry (a clock behind):
+      info:auto-compacted                              pruned   3036, unpruned   3035
+      info:narrower-than-no-compaction                 pruned     11, unpruned     10
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, E + deletion records cleared:
+      info:auto-compacted                              pruned   3056, unpruned   3043
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, F + foreign: edits, import with new identifiers, planted entries:
+      info:narrower-than-no-compaction                 pruned      7, unpruned      6
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   seeded, G + a copy stripped of its reference:
+      info:auto-compacted                              pruned   3150, unpruned   3149
+   seeded, H + a whole file written over another:
+      info:auto-compacted                              pruned   3095, unpruned   3093
+      info:served-where-no-compaction-stops            pruned      2, unpruned      0
+   seeded, I everything at once:
+      info:auto-compacted                              pruned   3054, unpruned   3048
+      info:narrower-than-no-compaction                 pruned      6, unpruned      8
+      rollback-by-overwrite                            pruned     48, unpruned     47
+   seeded, J only KeePass Synchronize and Keepass2Android; deletions with a record 3 files:
+      info:auto-compacted                              pruned   3105, unpruned   3104
+      info:served-where-no-compaction-stops            pruned      1, unpruned      0
+   seeded, J2 the same; every kind of deletion:
+      info:auto-compacted                              pruned   2988, unpruned   2977
+      info:auto-compacted-for-items                    pruned     41, unpruned     40
+      info:served-where-no-compaction-stops            pruned      4, unpruned      0
+   seeded, K the same, and foreign edits, imports and planted entries:
+      info:auto-compacted                              pruned   3037, unpruned   3032
+      info:narrower-than-no-compaction                 pruned      5, unpruned      6

@@ -1,0 +1,14 @@
+== the growth run of b-growth (growth.py: one gate, 10 clients, 5 names, 20 ruled nodes, writes drawn with seed 20261116) under the ledger's configuration, the statements carried with the record staying, the versions' lists trimmed, a compaction after every 500 writes, to 10000 writes; the deletion records a ledger answers removed at every compaction
+start        head:   4280 bytes in  24 KPG. strings, its after list   33 identifiers,  21 restated items; store:  38 entries,   13370 bytes of KPG. strings, longest string   1165 characters, longest version after list   0; deletion records    33; file    8439 bytes; read ok, 2.5 ms (median of 7, Python)
+1000 writes  head:  61913 bytes in 251 KPG. strings, its after list  556 identifiers, 248 restated items; store: 265 entries,  172408 bytes of KPG. strings, longest string  30656 characters, longest version after list  25; deletion records  1063; file   85591 bytes; read ok, 12.6 ms (median of 7, Python)
+             deletion records by kind: head 556, padd 66, rec 92, ver 349; answered by a ledger in force 0
+compacted    head:  43566 bytes in 251 KPG. strings, its after list    0 identifiers, 248 restated items; store: 265 entries,  183992 bytes of KPG. strings, longest string  60587 characters, longest version after list  25; deletion records   159; file   78087 bytes; read ok, 10.6 ms (median of 7, Python)
+             deletion records by kind: led 1, padd 66, rec 92; answered by a ledger in force 0; pruned so far 1835
+             compactions so far 2
+10000 writes head: 329975 bytes in 2260 KPG. strings, its after list  553 identifiers, 2257 restated items; store: 2273 entries, 1524940 bytes of KPG. strings, longest string 262118 characters, longest version after list  23; deletion records  2544; file  651191 bytes; read ok, 114.8 ms (median of 7, Python)
+             deletion records by kind: head 553, led 18, padd 597, rec 1005, ver 371; answered by a ledger in force 0
+compacted    head: 311727 bytes in 2260 KPG. strings, its after list    0 identifiers, 2257 restated items; store: 2273 entries, 1537250 bytes of KPG. strings, longest string 262118 characters, longest version after list  23; deletion records  1621; file  643447 bytes; read ok, 113.5 ms (median of 7, Python)
+             deletion records by kind: led 19, padd 597, rec 1005; answered by a ledger in force 0; pruned so far 18227
+             compactions so far 20
+== 517 s
+== 518 s

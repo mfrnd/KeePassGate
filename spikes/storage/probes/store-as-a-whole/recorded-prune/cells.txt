@@ -1,0 +1,964 @@
+== P1 to P7 on real files, two copies, 20 rounds; each sequence in the three worlds (prune: the deletion
+   records a ledger in force answers removed at every compaction; trim: the store as the fifth pull request
+   builds it; plain: the store with no compaction), then every merge both ways by KeePassLib's five methods
+   and four keepassxc-cli releases and a pairing in the copy merged into. Each cell: read.py's read of the
+   merged file in each world, with the deletion records the file holds; the prune world held to the plain and
+   the trim world by what each serves; C, steps where the file and the model disagreed, entry by entry (the
+   deletion records among them) and in the read
+
+## P1: a compaction pruning the deletion records of 20 rounds of edits and renewals; copy 1, a copy from before the second half, holds the replaced versions and summary entries of the first
+   prune  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 109, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 109, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104, answered by a ledger 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114, answered by a ledger 108
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 114
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 10, answered by a ledger 4
+      trim   served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 210; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 205; deletion records 211
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P2: P1, then the ledger deleted for good at copy 0 with a deletion record, the seal's dialog, Seal again (the refusing seal)
+   prune  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 111, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 111, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r; then paired wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 8, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P2e: P1, then the ledger edited past the history limit at copy 0 (damage), Seal again
+   prune  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 111, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 111, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r; then paired wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:rw q:r; refusing 0; ledgers 1 naming 7; deletion records 8, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 7, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 7; deletion records 113, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P2m: P1, then copy 1 synchronized into copy 0 first, bringing the replaced entries back with no deletion record where the deletion records were pruned; then the ledger deleted for good with a deletion record, Seal again
+   prune  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 104, answered by a ledger 104; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 106, answered by a ledger 105
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 112, answered by a ledger 111; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 112; deletion records 113, answered by a ledger 111
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 216; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 95; deletion records 217
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P3: P1, then the ledger deleted at copy 0 with no deletion record, as a script deletes (L2s's shape), Seal again
+   prune  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r; then paired wider than unpruned: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 5, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P3m: P1, then copy 1 synchronized into copy 0, then the ledger deleted with no deletion record, Seal again
+   prune  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 113
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 109, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 111, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 215; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 216
+      plain  served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 209; then served; N r:r p:rw q:r; refusing 0; ledgers 0 naming 0; deletion records 210
+
+## P4: P2 with a narrowing lost by hand beside it (L2d's shape): p's row at N emptied, that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again
+   prune  before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 115, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePass Synchronize          into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 115, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePass KeepExisting         into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePass KeepExisting         into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 104; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 105
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: root p q00331 r q00331 w, root q q00534 r; then paired wider than unpruned: root p q00331 r q00331 w, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 12, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 104, answered by a ledger 0; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 106, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 111
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 104; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 149
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: root p q00331 r, root q q00534 r; merged narrower than no compaction; then paired wider than unpruned: root p q00331 r, root q q00534 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 11, answered by a ledger 7; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 8; deletion records 117, answered by a ledger 7
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 218; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 94; deletion records 219
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 214; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 87; deletion records 215
+
+## P5: two compactions apart: after a common start and a Synchronize, copy 0 edits 20 rounds and copy 1 edits two rounds of its own, each compacts, pruning, and edits once more
+   prune  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 2, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 117 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 116 [C entries 0, read 0]
+   KeePass Synchronize          into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 4, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 216; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 218
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass Synchronize          into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 4, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 216; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 218
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteIfNewer     into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteIfNewer     into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteExisting    into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteExisting    into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass KeepExisting         into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass KeepExisting         into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 2, answered by a ledger 0; then served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 117; then served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 118
+      plain  served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 117
+   KeePass CreateNewUuids       into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 208
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 207
+   KeePassXC 2.4.2              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.4.2              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.6.6              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.6.6              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.7.12             into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.7.12             into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.8.0              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 117; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 159
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.8.0              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 6, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 2 naming 212; deletion records 213
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+
+## P5l: P5, then copy 1 synchronized into copy 0, so that both ledgers stand there, then a ledger deleted for good there with a deletion record (the last by identifier) and Seal again
+   prune  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 2, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 117 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214 | copy 1 served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 116 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass Synchronize          into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteIfNewer     into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteIfNewer     into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteExisting    into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass OverwriteExisting    into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass KeepExisting         into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass KeepExisting         into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 2, answered by a ledger 0; then served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 117; then served; N r:r p:rw q:rw; refusing 0; ledgers 1 naming 115; deletion records 118
+      plain  served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:rw q:rw; refusing 0; ledgers 0 naming 0; deletion records 117
+   KeePass CreateNewUuids       into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.4.2              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.4.2              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.6.6              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.6.6              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.7.12             into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.7.12             into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.8.0              into 1: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 2, answered by a ledger 2; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 5, answered by a ledger 3
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 117; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 144
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 116; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+   KeePassXC 2.8.0              into 0: merged wider than unpruned: N p q00331 r, N q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 8, answered by a ledger 6; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 215; deletion records 9, answered by a ledger 6
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 224; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 223; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 214; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 216
+
+## P6: a copy that never saw the compaction: after a Synchronize, copy 0 edits 20 rounds and compacts, pruning; copy 1 writes two rounds of its own and never compacts
+   prune  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206 | copy 1 served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124 [C entries 0, read 0]
+   KeePass Synchronize          into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 126, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 223; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 222; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass Synchronize          into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 126, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 223; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 222; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass OverwriteIfNewer     into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass OverwriteIfNewer     into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass OverwriteExisting    into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass OverwriteExisting    into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass KeepExisting         into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass KeepExisting         into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124, answered by a ledger 0; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 125, answered by a ledger 0
+      trim   served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 125
+      plain  served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:rw; refusing 0; ledgers 0 naming 0; deletion records 125
+   KeePass CreateNewUuids       into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 208
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 207
+   KeePassXC 2.4.2              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.4.2              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.6.6              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.6.6              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.7.12             into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.7.12             into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.8.0              into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124, answered by a ledger 108; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 128, answered by a ledger 108
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 166
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 124; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+   KeePassXC 2.8.0              into 0: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 2, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 20, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 207; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 205; deletion records 225
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 206; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 224
+
+## P7: the shrunk history beyond its own ideal: q's row at the root taken off, Compact store, which prunes the deletion record of the version it replaced; that newest version deleted with no deletion record, the ledger with a deletion record and the summary entry with none; Seal again; copy 1, which holds the version replaced, merged in
+   prune  before the merges: copy 0 served; N r:r p:r q:-; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass Synchronize          into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass OverwriteIfNewer     into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass OverwriteIfNewer     into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass OverwriteExisting    into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass OverwriteExisting    into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass KeepExisting         into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass KeepExisting         into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1
+   KeePass CreateNewUuids       into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.4.2              into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.4.2              into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.6.6              into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.6.6              into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.7.12             into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.7.12             into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.8.0              into 1: merged WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; merged wider than unpruned: N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, root p q00331 r; then paired wider than unpruned: N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.8.0              into 0: merged WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; merged wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired WIDER THAN NO COMPACTION: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r; then paired wider than unpruned: N p q00331 r, N q q00534 r, root p q00331 r, root q q00534 r [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 1 naming 1; deletion records 3, answered by a ledger 0
+      trim   served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 5; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 4; deletion records 6
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+
+## P7k: P7 with the ledger kept: the newest version and the summary entry deleted with no deletion record, Seal again
+   prune  before the merges: copy 0 served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0, answered by a ledger 0 [C entries 0, read 0]
+   trim   before the merges: copy 0 served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0 [C entries 0, read 0]
+   plain  before the merges: copy 0 served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3 | copy 1 served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0 [C entries 0, read 0]
+   KeePass Synchronize          into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass Synchronize          into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass OverwriteIfNewer     into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass OverwriteIfNewer     into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass OverwriteExisting    into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass OverwriteExisting    into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass KeepExisting         into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePass KeepExisting         into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePass CreateNewUuids       into 1: equal across the worlds [C 0, 0]
+      prune  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1, answered by a ledger 0
+      trim   served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1
+      plain  served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 0; then served; N r:r p:r q:r; refusing 0; ledgers 0 naming 0; deletion records 1
+   KeePass CreateNewUuids       into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 2, answered by a ledger 0
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 0; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.4.2              into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.4.2              into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 1; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.6.6              into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.6.6              into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 1; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.7.12             into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.7.12             into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 1; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+   KeePassXC 2.8.0              into 1: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; merged narrower than no compaction; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired narrower than no compaction [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 3
+      plain  served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 0; then served; N r:r p:- q:r; refusing 0; ledgers 1 naming 1; deletion records 3
+   KeePassXC 2.8.0              into 0: merged WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r; then paired WIDER THAN NO COMPACTION (as unpruned): N p q00331 r, root p q00331 r [C 0, 0]
+      prune  served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 1, answered by a ledger 0; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 4, answered by a ledger 2
+      trim   served; N r:r p:r q:-; refusing 1; ledgers 1 naming 4; deletion records 4; then served; N r:r p:r q:-; refusing 0; ledgers 1 naming 4; deletion records 5
+      plain  served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 3; then served; N r:r p:- q:-; refusing 1; ledgers 1 naming 1; deletion records 4
+
+== the cells by sequence, the prune world against the other two after the merge and after the pairing:
+   C | plain: 0
+   C | prune: 0
+   C | trim: 0
+   P1 | equal: 18
+   P2 | equal: 1
+   P2 | narrower: 16
+   P2 | wider than unpruned: 1
+   P2e | equal: 1
+   P2e | narrower: 16
+   P2e | wider than unpruned: 1
+   P2m | equal: 1
+   P2m | narrower: 17
+   P3 | equal: 1
+   P3 | narrower: 16
+   P3 | wider than unpruned: 1
+   P3m | equal: 1
+   P3m | narrower: 17
+   P4 | equal: 1
+   P4 | narrower: 16
+   P4 | wider than unpruned: 1
+   P5 | equal: 18
+   P5l | equal: 1
+   P5l | wider than unpruned: 17
+   P6 | equal: 18
+   P7 | equal: 1
+   P7 | wider: 17
+   P7k | equal: 1
+   P7k | wider as unpruned: 17
+   deletion records after the merge | prune: 10840
+   deletion records after the merge | trim: 30268
+== 159 s
