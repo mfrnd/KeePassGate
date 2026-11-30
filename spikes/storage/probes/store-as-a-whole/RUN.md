@@ -3869,3 +3869,121 @@ Reported, not fixed.
 ### Not run in this configuration
 
 - The product, a window, three copies on files, a phone and the slow key derivation.
+
+## The seal writing the refusals
+
+Added on 2026-11-30 for `papers\ground\measured-trimmed-lists.md`, section 14. The versions'
+lists trimmed as in "The versions' lists trimmed", with Seal again over a lost ledger writing a
+refusal for every object refusing for a lost version (`crdt_model.TRIM_SEAL` and `read.TRIM_SEAL`
+`refuse`, the control of that configuration) in every part. `run.ps1 -TrimRefuse` runs it; its
+record is `recorded-trim-refuse\`. Nothing here changes what the earlier configurations print: with
+the form unset every addition is off, which the parts named `earlier-trim-` hold.
+
+### What it runs
+
+`run.ps1 -TrimRefuse` runs these parts, each into `out\trim-refuse\<part>.txt`, held to
+`recorded-trim-refuse\` by `compare.py --trim-refuse`; after them `compare_trim_refuse.py earlier`
+holds each part named `earlier-trim-` to its record in `recorded-trim\` (`earlier.txt`), `control`
+holds the searches of `hand` and `long` to the control parts of the same seeds (`control.txt`), and
+`take` sets every search beside the search of the same seed with the seal taking the records
+(`against-take.txt`).
+
+| Part | What it is |
+| --- | --- |
+| `hand` | `model\trim_runs.py hand 400 refuse`: the sequences of `-Trim`'s `hand`, and L2, L2s, L2e and L2d once more with a plus, every object the seal left granting nothing set again by one act each to its value just before the ledger went; each seal counted beside the untrimmed world and the seal taking the records |
+| `search-<c>-<n>` | `model\trim_runs.py search ... refuse`: `-Trim`'s searches with their seeds, and `handw` (`hand`'s alphabet with Compact store, the ledger lost by hand and Seal again placed in every history at a copy) with seeds 826 and 836, 20,000 histories each; every seal over a lost ledger counted and set again on clones, every history failing a property shrunk and classed, the ledger by hand included |
+| `bridge-hand`, `bridge-three` | `model\trim_runs.py bridge ... refuse`: `-Trim`'s bridges, read.py with the seal's row in this form |
+| `design-2`, `design-3` | `model\auto_runs.py search` with `TRIM`, `TRIM_SEAL` `refuse` and `AUTO_ITEMS` 3 |
+| `cells` | `probe\trim.py cells 20 - refuse`: every sequence of `hand` on real files, the four set again among them, with read.py's read of each file before its seal |
+| `earlier-trim-<part>` | `-Trim`'s `search-long-2`, `search-zero-2`, `cells` and `bridge-hand` with the seal taking the records |
+
+**What a step is held to** is `-Trim`'s, and besides: a seal over a lost ledger counted with the
+objects that refused before it and grant nothing after it, the untrimmed world's at the same seal,
+and the same seal taking the records played on a clone; every object it left granting nothing that
+granted in the copy's reading just before its ledger was first told lost set again on clones of the
+three worlds, then held to the store with no compaction and the untrimmed world; and a history
+failing a property with the ledger by hand classed by `stopped_class`: every act on rules that the
+trim world refused and the store with no compaction made left out of every world, the history
+holding then or not.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -TrimRefuse -Parallel 2
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --trim-refuse
+```
+
+A run of every part empties `out\trim-refuse\` and the databases `work\trr-*`; the parts named
+`earlier-trim-` write `work\tr-*` as `-Trim` does. The model parts draw on four processes of their
+own. Nothing shows a window.
+
+**How long**, in seconds, two parts at once on twelve logical processors, beside another
+measurement's runs:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `design-3`, `design-2` | 1,328, 1,163 | 1,258, 1,097 |
+| `hand` | 1,168 | 1,147 |
+| `cells`, `earlier-trim-cells` | 125, 85 | 125, 85 |
+| `search-long-3`, `-long-2`, `-handw-3`, `-handw-2` | 115, 90, 90, 70 | 110, 90, 90, 70 |
+| `search-three-3`, `-three-2`, `-hand-3`, `-hand-2`, `-two-3`, `-two-2`, `-zero-3`, `-zero-2` | 85, 70, 70, 55, 70, 60, 65, 50 | 85, 65, 65, 50, 70, 60, 60, 50 |
+| `earlier-trim-search-long-2`, `-search-zero-2` | 90, 50 | 90, 55 |
+| `bridge-hand`, `bridge-three`, `earlier-trim-bridge-hand` | 15, 15, 10 | 10, 15, 10 |
+
+Run 1 took from 17:33 to 18:15; run 2 from 18:16 to 18:56.
+
+**How the runs were made.** A first start of run 1 stopped at once: started from PowerShell 7 with
+`PSModulePath` kept, KeePass's signature check found no `Get-AuthenticodeSignature`; nothing of it
+was kept. Run 1 was `run.ps1 -TrimRefuse -Parallel 2` with every part; its outputs, but the empty
+`.err` files and `times.txt`, are `recorded-trim-refuse\`. Run 2 was the same command with every
+part.
+
+**Compared.** Every output of run 2 is the same as `recorded-trim-refuse\` line for line, with the
+masks of "Running it": 25 files, `earlier.txt`, `control.txt` and `against-take.txt` among them
+(`compare.py --trim-refuse`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| searches, 240,000 histories: sealed over a lost ledger and wider than the store with no compaction, the seal taking the records against refusing (`against-take.txt`) | 19 against 0 in the searches both forms ran | the same | yes |
+| every history wider than the store with no compaction, classed: a write the stopped store refused; `measured-carry` 8's exception with no ledger by hand; other | 20; 1; 0 | the same | yes |
+| beyond its own ideal, wider than the exact reading, an unanswered deletion record served, a compaction changing an answer | 0 | the same | yes |
+| refusing seals; objects granting nothing after them; the untrimmed world at the same seals; the seal taking the records; set again, still granting nothing, wider after | 1,622; 2,688; 2,336; 168; 1,060, 0, 0 | the same | yes |
+| `control.txt`: the searches of `hand` and `long` against the control parts of `-Trim` | 4 of 4 the same | the same | yes |
+| `hand`: L2, L2s, L2e, L2d objects granting nothing after the seal; set again, the acts; then every object as just before the ledger went, or as untrimmed where a version was lost by hand | 4, 4, 4, 4; 4, 4, 4, 2; yes | the same | yes |
+| `cells`: L2, L2s, L2e, L2d narrower; the four set again equal and narrower; wider; file and model disagree | 17 each; 11 and 7 each; 0; 1 step | the same | yes |
+| `design-2`, `design-3`: classes and counts against `recorded-trim\` | the same but the header and J's seal | the same | yes |
+| bridges: steps compared trimmed and untrimmed; differing | 12,196 and 12,186, 12,466 and 12,462; 0 | the same | yes |
+| `earlier.txt`: the parts with the seal taking the records against `recorded-trim\` | 4 of 4 the same | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (refusing seal)".
+
+- `crdt_model.py`: in `run`, a seal over a lost ledger in this form counted
+  (`info:trim-seal-refused`). `read.py`: `TRIM_SEAL`, the seal's row taking no deletion record of a
+  version in this form. `auto_runs.py`: `TRIM_SEAL` from the environment.
+- `model\trim_runs.py`: the seal's form for `hand`, `search` and `bridge`; `Play.refused`,
+  `Play.seal_taking`, the reading before a ledger is told lost; `set_again_ops`, `set_again_of` and
+  the sequences with a plus; `stopped_class`; the alphabet `handw`. `probe\trim.py`: the seal's form
+  for `cells`, the sequences with a plus and read.py's read before each seal (`dialog_line`).
+- `run.ps1`: `-TrimRefuse`. `compare.py`: `--trim-refuse`. `compare_trim_refuse.py`: new.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **L2d's description** in `hand.txt` and `cells.txt` keeps the words of `-Trim` ("the seal takes
+  the lost narrowing as the plugin's own"), which the refusing seal does not do.
+- **The values set again** are those of the copy just before its ledger was first told lost; an
+  operator choosing others is not played.
+- **`beyond-own-ideal`** is held where a copy is wider than the store with no compaction by the
+  trimmed lists' own widening, as in `-Trim`.
+- **`handw`** places its three acts at random positions: a history may lose the ledger before any
+  version was trimmed, and then counts no refusing seal.
+
+### Not run in this configuration
+
+- The product, a window, three copies on files, a phone, the slow key derivation and the vectors.

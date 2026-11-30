@@ -2765,6 +2765,32 @@ beyond the copy's own ideal (L2d; 19 histories of the searches, none beyond the 
 the seal's control writing the refusals instead); a ledger deleted with no deletion record leaves
 every trimmed rule refusing after the seal. Reported for a decision before the product is built.
 
+### 4.26 The seal writing the refusals
+
+`store-as-a-whole`, run with its switch `-TrimRefuse`; its record is `recorded-trim-refuse\` and its
+report section 14 of `papers\ground\measured-trimmed-lists.md`. The versions' lists trimmed, with
+Seal again over a lost ledger writing a refusal for every object refusing for a lost version, as
+with the lists untrimmed, in the place of taking those deletion records as the plugin's own. In the
+model (L1 to L4, 240,000 histories of six alphabets over two and three copies, the design's twelve
+configurations) and on files made and changed by KeePassLib 2.62 and merged by KeePassLib or
+`keepassxc-cli`; nothing ran in a window or on a phone. Every part ran twice with the same outputs.
+
+**No seal over a lost ledger leaves a copy wider than the store with no compaction**, a ledger lost
+by hand included: L2d, wider in 17 of 18 cells on files with the seal taking the records, is
+narrower in 17; the 19 histories of the searches widened by that seal are none; no copy is beyond
+its own ideal. **What stays wider is not the seal's**: 20 histories in which a copy stopped by its
+lost ledger refused a write the store with no compaction made (the stop of answer 4, the same in
+both forms), and a history with no ledger by hand in which a ledger answers a summary entry deleted
+by hand and the copy serves where the store with no compaction stops, within its own ideal
+(`measured-carry` 8's counted exception, reached sooner with the lists trimmed). **The cost**:
+every object whose replaced versions only the lost ledger named grants nothing after the seal, the
+same for a ledger deleted with a deletion record, edited or deleted with none (L2, L2e, L2s: 4
+objects where the lists untrimmed cost none); each is set back in force by a single act of its row
+or switch, after which no copy is wider and only a copy from before merged in without its deletion
+records reads narrower. Over 1,622 refusing seals of the searches, 2,688 objects grant nothing
+after them against 2,336 in the untrimmed world at the same seals; 1,060 are set again, every
+object back in force.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

@@ -45,6 +45,10 @@ five methods and four `keepassxc-cli` releases both ways agree with the model in
 step and entry by entry but at a single import, and no cell is wider than the store with no
 compaction outside the ledger's loss.
 
+**Section 14 measures the seal in the form that writes the refusals**, and holds a history this
+verdict did not draw: with no ledger by hand, a copy with the lists trimmed served where the store
+with no compaction stops, within its own ideal (section 14.6).
+
 **The ledger's loss costs more than question 5 names.** The plan named the class as rules that
 refuse until the seal's row takes their deletion records as the plugin's own. Measured, it has three
 parts:
@@ -339,3 +343,195 @@ whichever the maintainer takes; commit 3 owes `StoreReadingCostTests`.
 - **L1 on files with 400 edits**: 20 on files, 400 in the model; the vectors hold 8.
 - **A deletion record landing under an open dialog**, three copies on files, a phone, the slow key
   derivation, and a merge program outside KeePassLib and `keepassxc-cli`.
+
+## 14. The seal writing the refusals
+
+Answer 16 asks for the seal over a lost ledger in the form that writes refusals (`TRIM_SEAL
+refuse`, the control of section 6) measured as the form the product would build, before anything is
+decided. In that form Seal again over a lost ledger takes no deletion record of a version as the
+plugin's own and writes, for every object refusing for a lost version, the refusal it writes with
+the lists untrimmed; read.py's seal row reads the same form (`versionsTakenAsOwn` 0). Run on
+2026-11-30 as `run.ps1 -TrimRefuse`, its record `recorded-trim-refuse\`; `RUN.md`, section "The seal
+writing the refusals", has the commands, both runs' times and the comparisons.
+
+### 14.1 The verdict
+
+**Never wider through the seal, the ledger lost by hand included.** No seal over a lost ledger in
+the refusing form leaves a copy wider than the store with no compaction, in the model (L2, L2d,
+L2e, L2s and the four sequences set again after them; 1,622 refusing seals in the searches) or on
+files (no cell of any sequence wider); no copy is ever beyond its own ideal, and no seal grants an
+object it found refusing (`seal-granted-a-lost-object`, held in the design's twelve configurations).
+Where the seal taking the records widened (L2d, 17 of 18 cells on files; 19 histories of the
+searches), the refusing seal is narrower or equal.
+
+**What is still wider than the store with no compaction**, every history shrunk and classed, none
+beyond its own ideal and none through the seal:
+
+- **A write refused by a store stopped by the ledger's loss**: 20 histories (`hand` 1 and 1,
+  `long` 1 and 3, `zero` over three copies 1, `handw` 9 and 4), each wider by an act on a rule that
+  the copy stopped by its lost ledger refused and the store with no compaction made, and holding
+  once that act is left out of every world. Answer 4's stop; the searches run in both forms fail
+  the same with the seal taking the records, and the untrimmed world reaches the same class
+  wherever its compaction has run (`info:wider-than-no-compaction-as-untrimmed`, shortest `row 0 N
+  r  ; row 0 root p rw ; del 0 (led) 1 ; row 0 root r off ; merge kp_other 1 0`). The trimmed lists
+  reach it sooner because their compaction has something to do sooner (section 6).
+- **One history with no ledger lost by hand** (section 14.6): a copy served where the store with no
+  compaction stops, within its own ideal, `measured-carry` 8's counted exception, the same in both
+  forms of the seal. It holds against section 1's verdict as worded.
+
+**The cost**: every object whose replaced versions only the lost ledger named refuses after the
+seal until the operator sets it again, one act of its row or switch each, which puts it back in
+force. The ledger's loss by its deletion record, by damage and with no deletion record (L2, L2e,
+L2s) then costs the same.
+
+### 14.2 L1 to L4 in the model
+
+`hand`: the sequences of section 5, L1 with 400 edits and 400 renewals, and L2, L2s, L2e and L2d
+once more with a plus, every object the seal left granting nothing set again by one act each to its
+value just before the ledger went. L1, L3, L4, L4l and L4h print as with the seal taking the
+records.
+
+| Sequence | Objects refusing before the seal | Granting nothing after it: refusing seal, seal taking the records, untrimmed | Set again | Cells: refusing seal (taking) |
+| --- | --- | --- | --- | --- |
+| L2 | N/p, N/q, root/p, root/q | 4, 0, 0 | | narrower 8 (equal 8) |
+| L2+ | | | 4 acts (`row 0 N p off ; row 0 N q r ; row 0 root p rw ; row 0 root q r`): every object as before the ledger went | equal 6, narrower 2 |
+| L2s | the same, the ledger told lost by nothing | 4 in both forms, 0 untrimmed | | narrower 8 (narrower 8) |
+| L2s+ | | | 4 acts, every object as before | equal 6, narrower 2 |
+| L2e | the same | 4, 0, 0 | | narrower 8 (equal 8) |
+| L2e+ | | | 4 acts, every object as before | equal 6, narrower 2 |
+| L2d | the same, N/p and N/q for the lost empty rule as well | 4, 0 and wider, 2 | | narrower 8 (wider 8) |
+| L2d+ | | | 2 acts (root/p, root/q); N/p and N/q stay empty rules, as untrimmed and with no compaction | equal 6, narrower 2 |
+
+Every cell of the sequences set again is equal but two: copy 1, the copy from before, merged into by
+Overwrite if newer and by KeePassXC, which carry no deletion record, keeps the replaced version of
+root/p that the lost ledger named and nothing in force names any more; it stands beside the row set
+again and the two read together give p read where the other worlds give read and write. Narrower,
+fail closed, and set right by setting the row in that copy.
+
+### 14.3 The searches
+
+The five alphabets of section 7 over two and three copies with the seeds of section 7, and `handw`:
+`hand`'s alphabet with Compact store, the ledger deleted with a deletion record (or edited, a
+quarter of the time) and Seal again placed at random in every history, in that order, at a copy
+drawn, since `hand` drew no seal over a lost ledger that versions were lost under. 20,000 histories
+each. Every seal over a lost ledger is counted with the objects it found refusing and left granting
+nothing, beside the same seal in the untrimmed world and the same seal taking the records played on
+a clone; then every object it left granting nothing that granted in the copy's reading just before
+its ledger was first told lost is set again on clones of the three worlds.
+
+| Search | Sealed and wider than the store with no compaction: taking, refusing | Ledger by hand, not sealed, wider: both forms | Refusing seals |
+| --- | --- | --- | --- |
+| `two`, two and three copies | 0 and 0, 0 and 0 | 0 and 0 | 1 and 0 |
+| `three` | 0 and 0, 0 and 0 | 0 and 0 | 0 and 0 |
+| `zero` | 2 and 2, 0 and 0 | 0 and 1 | 3 and 3 |
+| `hand` | 0 and 0, 0 and 0 | 1 and 1 | 0 and 0 |
+| `long` | 13 and 2, 0 and 0 | 1 and 3 | 17 and 3 |
+| `handw` | not run taking, 9 and 5 | none drawn | 1,101 and 494 |
+
+The searches of `hand` and `long` print every row and every shortest history of section 6's control
+of the same seed (`control.txt`), and every search with no seal over a lost ledger prints as with
+the seal taking the records but for the lines of the refusing seal. Wider than the exact reading of
+its own file, served with a deletion record of a summary entry or a ledger unanswered, a press of
+Compact store changing an answer, beyond its own ideal: never. The sealed widenings of `handw` are
+13 writes refused by the stopped store and the history of section 14.6.
+
+### 14.4 The cost, counted
+
+Over the 1,622 refusing seals of the searches:
+
+| | `handw` over two and three copies | The other searches |
+| --- | --- | --- |
+| objects refusing before the seal | 1,852 and 793 | 43 |
+| granting nothing after the refusing seal | 1,852 and 793 | 43 |
+| the same seal taking the records: refusing or granting nothing after it | 122 and 44 | 2 |
+| the untrimmed world at the same seal | 1,625 and 677 | 34 |
+| objects set again, one act each | 732 and 307 | 21 |
+| still granting nothing after the act; wider than the store with no compaction after it | 0; 0 | 0; 0 |
+| narrower than the untrimmed world after the acts | 1 history | 0 |
+
+Every object the refusing seal leaves granting nothing either refused or granted nothing in the copy
+just before its ledger was first told lost (1,120 and 486, and 22), or is set back in force by a
+single act (732 and 307, and 21). The refusing seal leaves 227 and 116 objects granting nothing in
+`handw`, and 9 elsewhere, beyond what the untrimmed world leaves at the same seals: the price of the
+objects whose replaced versions only the lost ledger named. The seal taking the records leaves fewer
+than the untrimmed world, since it takes versions lost by hand as well, which is the widening of
+section 6.
+
+**How the operator sets them again**: the refusal is what the seal writes with the lists untrimmed,
+an empty rule for a row and a refusing switch for a switch; choosing the row's value again writes a
+version naming the refusal, carrying the lost names in `lost`, and that version is in force at
+once. One act per object, including the row of a name whose tag meets a trimmed name's (root/q in
+L2, whose own versions were never trimmed); no compaction, seal or second act is needed.
+
+### 14.5 L2s, the ledger deleted with no deletion record
+
+**The store shows a stop, and nothing names the ledger.** Read by read.py on files before the
+seal, the copy is stopped with the reason "a summary entry was deleted that nothing in force
+replaces": the ledger named the summary entries it replaced, and their deletion records are
+unanswered once it is gone. The seal's ledger row reads no ledger lost (`versionsTakenAsOwn` 0 and
+`objectsRefusing` 0 in that row), and the seal's list holds a refusal for each of the four trimmed
+rows. With the lists untrimmed the same deletion stops the copy with the same reason and the seal
+writes no refusal. The operator sees the stop and the four refusals Seal again writes; after the
+seal the four rows grant nothing until each is set again (L2s+), in either form of the seal. With
+the refusing seal L2 and L2e cost exactly what L2s costs.
+
+### 14.6 The history with no ledger lost by hand
+
+Drawn in `handw` over three copies and shrunk to six steps with no act on a ledger:
+
+```text
+row 0 root q rw ; merge kp_other 2 0 ; compact 2 ; merge xc 1 0 ; del 1 (head new) 1 ; merge xc 1 2
+```
+
+Copy 1's newest summary entry deleted by hand with a deletion record stops copy 1 in every world.
+KeePassXC brings copy 2's ledger into it; that ledger names the summary entry copy 1 deleted, so
+the deletion record is answered and copy 1 serves again, with every rule it served before the
+deletion. In the untrimmed world and with no compaction the press at copy 2 had nothing to compact
+and wrote no ledger, so copy 1 stays stopped and serves nothing: the copy with the lists trimmed is
+wider by serving where the store with no compaction stops, within its own ideal. Replayed: the same
+with the seal taking the records and with the compaction at the plugin's own write off; without
+the press, nothing flagged. This is `measured-carry` 8's counted exception (a ledger answering a
+deletion record of a summary entry deleted by hand), reached with the lists trimmed because their
+press has something to do where the untrimmed press has nothing; it grants nothing the copy did not
+grant before the deletion. The first run's searches drew no such history with no ledger by hand.
+
+### 14.7 On files
+
+`cells`: every sequence of section 14.2 on two real databases in each world, L1 with 20 edits and
+renewals, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, then
+a pairing, 18 cells a sequence.
+
+| Sequence | The trim world against the untrimmed and the plain worlds, refusing seal (taking) |
+| --- | --- |
+| L1, L3, L4, L4l, L4h | equal in 18 of 18 each (the same) |
+| L2, L2e | narrower in 17 of 18, equal in Create new IDs into the copy from before (equal in 18) |
+| L2s | narrower in 17 of 18 (the same) |
+| L2d | narrower in 17 of 18 (wider in 17) |
+| L2+, L2s+, L2e+, L2d+ | equal in 11, narrower in 7: into the copy from before by every method but Synchronize and Create new IDs, the replaced version standing beside the row set again |
+
+File and model agree at every step but the single cell of section 8 (L4, Create new IDs into copy 0,
+the read the same). The bridges with the refusing seal (`bridge-hand`, `bridge-three`): 12,196 and
+12,186, 12,466 and 12,462 steps, trimmed and untrimmed, none differing.
+
+### 14.8 The design's twelve configurations
+
+`design-2` and `design-3` with the lists trimmed, the refusing seal and the items' line at 3 print
+every class and count of the record with the seal taking the records, line for line, but the
+header and a single seal over a lost ledger in configuration J over two files (`del 0 (led) 1 ; del
+0 (head new) 1 ; del 0 (ver rule:root new) 1 ; reseal+ 0 (revoke 0 c0)`), which writes the refusals
+where the other form took the records. `seal-granted-a-lost-object` never fails.
+
+### 14.9 What the product needs, in this form
+
+- `SealActs` over a lost ledger writing a refusal for every object refusing for a lost version, as
+  with the lists untrimmed; the seal's row counts the objects refusing, and its sentences tell that
+  each such row grants nothing until set again.
+- Nothing else of section 12 changes.
+
+### 14.10 What was not run
+
+- **The product**, its hold and OK (the other half of answer 16), a window and a phone.
+- **`handw` with the seal taking the records**: its widenings in that form are those of section 6.
+- **Three copies on files**, and the sequences set again with values other than those just before
+  the ledger went.
+- **The vectors** in this form: `StoreTrimVectors.json` holds the seal taking the records.
