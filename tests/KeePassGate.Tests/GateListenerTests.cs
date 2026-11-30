@@ -887,7 +887,7 @@ namespace KeePassGate.Tests
             // to leave the flag set, so the tab reported a gate that was listening and `Start`
             // returned true without binding anything.
             var port = _listener.Port;
-            Underneath(_listener).Stop();
+            FailUnderneath(_listener);
 
             Assert.That(Waited(delegate { return !_listener.IsListening; }), Is.True,
                 "the loop ended and the listener still says it is listening");
@@ -979,7 +979,7 @@ namespace KeePassGate.Tests
                     peer.Connect(IPAddress.Loopback, listener.Port);
                     Assert.That(Waited(() => Conversations(listener) == 1), Is.True, "the connection was never taken");
 
-                    Underneath(listener).Stop();
+                    FailUnderneath(listener);
                     Assert.That(Waited(() => !listener.IsListening), Is.True, "the accept loop did not end");
 
                     listener.Stop();
@@ -1549,6 +1549,24 @@ namespace KeePassGate.Tests
             var field = typeof(GateListener).GetField(
                 "_listener", BindingFlags.Instance | BindingFlags.NonPublic);
             return (TcpListener)field.GetValue(listener);
+        }
+
+        /// <summary>
+        /// Ends a running listener's accept loop for a reason the listener did not choose, by
+        /// closing the socket it accepts on.
+        /// </summary>
+        /// <remarks>
+        /// **Closing the socket, never `TcpListener.Stop`.** `Stop` empties the field holding its
+        /// socket for a moment, and an accept entering then throws a `NullReferenceException` out
+        /// of `AcceptTcpClient`: an accept thread ending with no line in the log, measured once in
+        /// a thousand runs, and an end the plugin cannot meet, since it closes its own socket
+        /// rather than stopping the listener (see `Release`). Closed, the socket ends the loop
+        /// with a socket error or an `ObjectDisposedException`, depending on whether the accept
+        /// had begun, and the loop reports either.
+        /// </remarks>
+        private static void FailUnderneath(GateListener listener)
+        {
+            Underneath(listener).Server.Close();
         }
 
         /// <summary>
