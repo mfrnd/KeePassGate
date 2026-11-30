@@ -1053,11 +1053,22 @@ namespace KeePassGate.Acl
                 var settling = shownLost.Concat(versions.SelectMany(version => version.Lost)).ToList();
                 if (settling.Count == 0)
                 {
-                    return new Named(after, Array.Empty<string>());
+                    return new Named(Trimmed(after), Array.Empty<string>());
                 }
 
                 var replacing = new HashSet<string>(after, StringComparer.Ordinal);
-                return new Named(after, OfObject(objectText, settling.Where(id => !replacing.Contains(id))));
+                return new Named(Trimmed(after), OfObject(objectText, settling.Where(id => !replacing.Contains(id))));
+            }
+
+            /// <summary>
+            /// What a version names in `after`, less every identifier a ledger in force names,
+            /// `STORE.md` §617: the ledger names it for good, so the list stays short in every
+            /// version written after a compaction. `lost` is never cut so.
+            /// </summary>
+            private IReadOnlyCollection<string> Trimmed(IReadOnlyCollection<string> after)
+            {
+                var ledger = _inForce.Ledger;
+                return ledger.Naming ? after.Where(id => !ledger.Replaced(id)).ToList().AsReadOnly() : after;
             }
 
             /// <summary>

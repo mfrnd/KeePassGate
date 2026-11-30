@@ -86,6 +86,7 @@ namespace KeePassGate.Ui
         {
             "Changes left",
             "Replaced entries",
+            "Replaced versions",
             "Items",
             "Entries",
             "Deletion records",
@@ -96,6 +97,7 @@ namespace KeePassGate.Ui
         {
             "About how many more changes fit before the store is full.",
             "Summary entries the next summary entry of the store names as replaced. Compact store moves their names into a record of their own.",
+            "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier compaction moved their names. Compact store moves their names into a record of their own.",
             "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
             "Entries of the database that hold the store's strings.",
             "Deletion records the database holds, which KeePass keeps for good.",
@@ -217,9 +219,10 @@ namespace KeePassGate.Ui
             {
                 new Fact(RowNames[0], Count(Changes(room))),
                 new Fact(RowNames[1], Count(inForce.HeadsReplaced)),
-                new Fact(RowNames[2], Count(room.Items) + " of " + Count(StoreFormat.MaxItems)),
-                new Fact(RowNames[3], Count(stored.Candidates.Count)),
-                new Fact(RowNames[4], Count(stored.Deletions.Count)),
+                new Fact(RowNames[2], Count(inForce.VersionsReplaced())),
+                new Fact(RowNames[3], Count(room.Items) + " of " + Count(StoreFormat.MaxItems)),
+                new Fact(RowNames[4], Count(stored.Candidates.Count)),
+                new Fact(RowNames[5], Count(stored.Deletions.Count)),
             };
 
             // A line only where the press is off, since a button that is off shows no tooltip.
@@ -335,9 +338,10 @@ namespace KeePassGate.Ui
             {
                 new Fact(RowNames[0], Count(most)),
                 new Fact(RowNames[1], Count(31775)),
-                new Fact(RowNames[2], Count(most) + " of " + Count(most)),
-                new Fact(RowNames[3], Count(9999999)),
+                new Fact(RowNames[2], Count(9999999)),
+                new Fact(RowNames[3], Count(most) + " of " + Count(most)),
                 new Fact(RowNames[4], Count(9999999)),
+                new Fact(RowNames[5], Count(9999999)),
             };
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),

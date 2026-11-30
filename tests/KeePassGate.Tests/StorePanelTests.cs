@@ -65,6 +65,7 @@ namespace KeePassGate.Tests
                 {
                     "Changes left | " + N(changes),
                     "Replaced entries | " + N(replaced),
+                    "Replaced versions | 0",
                     "Items | " + N(items) + " of " + N(StoreFormat.MaxItems),
                     "Entries | " + N(entries),
                     "Deletion records | " + N(deletions),
@@ -81,8 +82,9 @@ namespace KeePassGate.Tests
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
                     "Nothing of the store is missing or damaged, and its next write has room.")));
                 Assert.That(Tip(panel, compact), Is.EqualTo(Tooltips.Wrapped(
-                    "Moves the names of replaced summary entries into a record of their own, which takes in any earlier "
-                    + "such record, and gives the store its room back under the key it has. Nothing a client reaches changes.")));
+                    "Moves the names of replaced summary entries and of replaced versions into a record of their own, which "
+                    + "takes in any earlier such record, and gives the store its room back under the key it has. Nothing a client "
+                    + "reaches changes.")));
             }
         }
 
@@ -99,6 +101,12 @@ namespace KeePassGate.Tests
                     "KpgFactReplacedEntries",
                     "Summary entries the next summary entry of the store names as replaced. Compact store moves their names "
                     + "into a record of their own.",
+                },
+                new[]
+                {
+                    "KpgFactReplacedVersions",
+                    "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier "
+                    + "compaction moved their names. Compact store moves their names into a record of their own.",
                 },
                 new[]
                 {
@@ -358,7 +366,7 @@ namespace KeePassGate.Tests
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
                 int[] asked = null;
-                panel.AskToCompact = (shownBefore, shownAfter, shownMoved, shownStatements) =>
+                panel.AskToCompact = (shownBefore, shownAfter, shownMoved, shownVersions, shownStatements) =>
                 {
                     asked = new[] { shownBefore, shownAfter, shownMoved };
                     return true;
@@ -407,7 +415,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
 
                 var asked = false;
-                panel.AskToCompact = (before, after, moved, statements) => asked = true;
+                panel.AskToCompact = (before, after, moved, versions, statements) => asked = true;
                 panel.CompactStore();
                 Assert.That(asked, Is.False, "no dialog over a compaction OK would leave out");
                 Assert.That(pending.ActWaiting(CompactActs.Name), Is.False);
@@ -461,7 +469,7 @@ namespace KeePassGate.Tests
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
 
                 var shown = -1;
-                panel.AskToCompact = (before, after, moved, statements) =>
+                panel.AskToCompact = (before, after, moved, versions, statements) =>
                 {
                     shown = moved;
                     return true;
@@ -478,6 +486,42 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_rule_set_after_a_compaction_is_counted_as_a_version_whose_name_the_press_moves()
+        {
+            // `STORE.md` §617 and §643: a row set three times and compacted, then set again, names
+            // in `after` the version it replaces, which no ledger names yet. The table counts that
+            // name, and the press asks with it, which is all the compaction would move of versions.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            var node = new string('b', 32);
+            StoreSeeds.Rule(_database.Store, node, ("pf", "R"));
+            StoreSeeds.Rule(_database.Store, node, ("pf", "RU"));
+            StoreSeeds.Rule(_database.Store, node, ("pf", "RUD"));
+            var compacting = new PendingDatabase(_database, _log);
+            Assume.That(new AuthorityService(compacting.Store, _log).Compact().Succeeded, Is.True);
+            Assume.That(compacting.Apply(), Is.True);
+            StoreSeeds.Rule(_database.Store, node, ("pf", "R"));
+
+            var pending = new PendingDatabase(_database, _log);
+            using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
+            {
+                Front(panel);
+                panel.Describe();
+                Assert.That(Rows(panel)[2], Is.EqualTo("Replaced versions | 1"));
+                Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.True);
+
+                var shown = -1;
+                panel.AskToCompact = (before, after, moved, versions, statements) =>
+                {
+                    shown = versions;
+                    return true;
+                };
+                panel.CompactStore();
+                Assert.That(shown, Is.EqualTo(1), "the dialog counts the version's name the compaction moves");
+            }
+        }
+
+        [Test]
         public void A_press_answered_with_Cancel_holds_nothing()
         {
             StoreSeeds.Authority(_database.Store);
@@ -485,7 +529,7 @@ namespace KeePassGate.Tests
             var pending = new PendingDatabase(_database, _log);
             using (var panel = new AuthorityPanel(pending, new FakePrompt(true), _log))
             {
-                panel.AskToCompact = (before, after, moved, statements) => false;
+                panel.AskToCompact = (before, after, moved, versions, statements) => false;
 
                 panel.CompactStore();
 
@@ -499,7 +543,7 @@ namespace KeePassGate.Tests
         {
             var longest = StorePanel.Longest();
 
-            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Items", "Entries", "Deletion records" }));
+            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Deletion records" }));
             Assert.That(longest.ShowsButton, Is.True);
             foreach (var headline in new[]
             {

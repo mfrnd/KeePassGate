@@ -461,8 +461,9 @@ the items a compaction keeps are past 50% too, so that no change compacts the st
 it reads **The store is 63% full in items; compacting leaves it past 50%. A full store takes no
 write that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
 needs room.**, with what that costs. The Certificate Authority page states the same line, under the
-authority, from 50% on. The table counts the changes left, the summary entries replaced, the items
-of the summary entry of the most it has names for, the entries of the store and the deletion records
+authority, from 50% on. The table counts the changes left, the summary entries replaced, the
+versions of rules and of answers replaced whose names no compaction moved yet, the items of the
+summary entry of the most it has names for, the entries of the store and the deletion records
 of the database. Resting the pointer on the headline states what whole means where the store is
 whole, and that its next change compacts it first where it does, on a row what it counts, and on
 **Compact store** what it does.
@@ -471,9 +472,11 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries, and with them
-the statements of certificates taken away, which the summary entry held an item for each of. It
-opens a window stating the room before and after, how many summary entries replaced have their
-names moved and how many statements of certificates taken away move, and that nothing a client
+the names of the versions of rules and of answers replaced since the last compaction, which each
+version written after it then leaves out, and the statements of certificates taken away, which the
+summary entry held an item for each of. It opens a window stating the room before and after, how
+many summary entries replaced and how many versions replaced have their names moved and how many
+statements of certificates taken away move, and that nothing a client
 reaches changes: a copy of the database that has not taken the
 file in reads as before, and a copy that lost a summary entry stays stopped. **Compact** there holds
 the compaction, like every other press on the tab, and the settings dialog's **OK** writes it first,

@@ -308,6 +308,22 @@ merge. The stores of the family `carried:` whose ledger names a record whose sta
 carries, a form no compaction writes with the record staying, are kept as vectors of what a
 reading makes of such a ledger. `StoreCarriedTests` reads the records and the stores.
 
+**The vectors of the versions' lists trimmed are those of `papers/ground/measured-trimmed-lists.md`
+with the seal writing the refusals**, the form built (`STORE.md` §617 and §625): the family file
+`tests/Shared/StoreTrimVectors.json`, printed by the script with `--trim --refuse --trimmed` into
+the measurement's record `recorded-trim-refuse`, where `recorded-trim` holds the same file printed
+with the seal taking the records. It holds L1 to L4 with L2's variants, and L2, L2s, L2e and L2d
+once more with a plus, every object the seal left granting nothing set again by one act each.
+`StoreWriteShapeTests` plays every sequence as it plays a seal, the two names whose tags meet under
+the model's key taken for two that meet under the store's as for the lost versions, every step held
+besides to the most identifiers a version in force names in `after` and, over a stopped store, to
+the objects refusing while the ledger is lost. **With the lists trimmed the seal's ledger names the
+versions as well**, so R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json` are printed
+the same way, with `--trim --refuse --trim-writes`, into the same record; every other file the
+script prints so is the same, sequence for sequence, as the file held, but for the members the
+reading with the lists trimmed adds (`versionAfter`, and in the seal's row `versionsTakenAsOwn` and
+`objectsRefusing`), and stays as it was printed.
+
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and

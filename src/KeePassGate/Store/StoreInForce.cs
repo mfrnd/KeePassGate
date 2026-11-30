@@ -496,6 +496,32 @@ namespace KeePassGate.Store
             return _outByLedger.Contains(id);
         }
 
+        /// <summary>
+        /// What the versions in force name in `after`, a version a ledger in force names aside,
+        /// as often as each is named: what a ledger written over this store names of versions,
+        /// `STORE.md` §617 and §643. Worked out where asked: at a compaction and on the Store page,
+        /// and at a hold only over a frozen store whose compaction would leave room for an item and
+        /// an entry holding the store key, where it decides whether anything is left to compact,
+        /// `CompactActs.Frozen`.
+        /// </summary>
+        internal IEnumerable<StoreId> VersionNames()
+        {
+            return Versions.Values
+                .Where(version => version.InForce && !_outByLedger.Contains(version.Id))
+                .SelectMany(version => version.Named.All);
+        }
+
+        /// <summary>
+        /// How many identifiers the versions in force name in `after` that no ledger in force
+        /// names, each once: the names of versions a compaction moves into its ledger, `STORE.md`
+        /// §617 and §643, which the Store page and the compaction's dialog count. Worked out where
+        /// asked, as <see cref="VersionNames"/> is.
+        /// </summary>
+        internal int VersionsReplaced()
+        {
+            return new HashSet<StoreId>(VersionNames().Where(identifier => !Ledger.Replaced(identifier))).Count;
+        }
+
         /// <summary>What the items of the summary entries present restate, by kind, `STORE.md` §658.</summary>
         private HashSet<(string Kind, string Value, string Id)> Restating { get; set; }
 

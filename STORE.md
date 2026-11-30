@@ -2564,9 +2564,19 @@ refuses nothing, for every object it tells of, as where a version in force of an
 in `after`: a write of the plugin's own replaced it, whosever it was. **A write counts a ledger's
 names as named by something that stays**, so a version present whose own `after` names only what a
 ledger holds is deleted where a version names it, and no deletion record is written for a name a
-ledger holds (§627). **`lost` is untouched**: a ledger names identifiers of `after` and never of
-`lost`, so a loss settled for a single name stays settled for that name alone. *Held by*
-`StoreInForceTests` and `StoreLossesTests`.
+ledger holds (§627). **Every version a write composes names in `after` only what no ledger in
+force names**, in the reading the write is composed over: a row set, taken off or settled, the
+switch, a single version removed, the renewals of a write above, an answer to a renewal and the
+seal's versions alike. The compaction's ledger, and the seal's, name every version a version in
+force names in `after` (§643), so a version is written short the first time its row is edited or a
+write above renews it after a compaction, and nothing is rewritten at the compaction itself.
+**`lost` is untouched**: a ledger names identifiers of `after` and never of `lost`, so a loss
+settled for a single name stays settled for that name alone. **The ledger's loss costs rules**
+(§625): with the ledger lost, a deletion record of a version only the ledger answered is answered
+by nothing, and every object it tells of refuses until the seal, which writes a version granting
+nothing for each, so that each such rule grants nothing until it is set again. *Held by*
+`StoreInForceTests`, `StoreLossesTests`, `CompactActsTests`, and `StoreWriteShapeTests` against L1
+to L4 of `tests/Shared/StoreTrimVectors.json`, played with the seal writing the refusals.
 
 **What a node's place does.** A node under its own rule keeps it wherever it is moved: a node
 with a rule granting nothing under a root that grants gave nothing in every cell of 90 where it
@@ -2766,8 +2776,10 @@ deletion record; it is a class of its own beside those of §639, and nothing is 
   left to end does: every version its press was shown was replaced since. It writes nothing.
 - **A version is composed only where its content and its item fit** the plugin's ceiling of a
   string (§627). By the client key each further answer about a client replaces the earlier
-  version, so a client has a single standing version however often it is answered, and its
-  `after` reaches the ceiling at about 7,940 answers about that client.
+  version, so a client has a single standing version however often it is answered. **Its `after`
+  names nothing a ledger in force names** (§617), so after a compaction it names the answers
+  given since, and no count of answers about a client reaches the ceiling, the compaction at the
+  plugin's own write coming first (§643).
 
 **Sealing the store again** (§625) writes `refuse:forever` for an answer that refuses for a lost
 version, as it writes an empty rule (built, `SealActs`, `RenewalText.Forever`). A lift of it, Allow
@@ -3566,17 +3578,30 @@ force. **It writes a ledger of replaced entries as well** (§611; built, as meas
 `papers/ground/measured-compaction.md`): every summary entry its summary entry would name, the
 damaged summary entries it deletes among them, every name of the ledgers in force, every ledger
 present or damaged, and every deletion record of a ledger that no ledger in force names, so that its
-summary entry names nothing. **It carries every statement of a certificate taken away in force**,
-as a compaction's ledger does (§643; as measured in `papers/ground/measured-carry.md`, the record
-staying), so its summary entry holds no item for them: a ledger lost by hand loses no statement
-whose record stands, the seal's ledger carries every such record present again, with no clock, and
-a stopped store whose items are those statements is lifted. Where the ledger was lost, by its
-deletion record or by damage, the
-seal's dialog has a row for it, counting every deletion record of a summary entry that nothing
-answers, each taken as the plugin's own: a summary entry deleted by hand in a stale copy after the
-ledger went cannot be told from a summary entry the plugin replaced long ago, the class of §639 row
-5. A ledger deleted with no deletion record has no row: what shows is the summary entries it
-answered, deleted that nothing in force replaces. The
+summary entry names nothing; and, the versions' lists trimmed (§617), every version a version in
+force names in `after`, the versions its own versions replace among them, its ledger being written
+over the store with those versions in it. **It carries every statement of a certificate taken away
+in force**, as a compaction's ledger does (§643; as measured in `papers/ground/measured-carry.md`,
+the record staying), so its summary entry holds no item for them: a ledger lost by hand loses no
+statement whose record stands, the seal's ledger carries every such record present again, with no
+clock, and a stopped store whose items are those statements is lifted. Where the ledger was lost, by
+its deletion record or by damage, the seal's dialog has a row for it, counting every deletion record
+of a summary entry that nothing answers, each taken as the plugin's own: a summary entry deleted by
+hand in a stale copy after the ledger went cannot be told from a summary entry the plugin replaced
+long ago, the class of §639 row
+5. **A deletion record of a version is never taken as the plugin's own** (built; as measured in
+`papers/ground/measured-trimmed-lists.md` section 14, the seal writing the refusals): the file
+cannot tell a version a write of the plugin's own replaced, which the lost ledger named, from a
+narrowing deleted by hand, and taking the first would take the second and grant what it took away,
+wider than the store with no compaction and than the copy's own ideal (L2d there). So every object a
+deletion record of a version tells of that nothing answers refuses, the seal writes a version
+granting nothing for it as for any lost version, naming the deletion records in `lost`, and each
+such rule grants nothing until the operator sets it again, one act of its row or switch each, which
+puts it back in force. This is the cost
+accepted for the trimmed lists: with them untrimmed, a ledger's loss costs no rule. A ledger
+deleted with no deletion record has no row: what shows is the summary entries it answered, deleted
+that nothing in force replaces, and the objects its names answered for, each refusing, for each of
+which the seal writes the same refusal (L2s there). The
 press writes no version below anew: the row or the switch it writes for refused already while
 its version was lost, so nothing that arrives below changes with the press (§617, as run).
 
@@ -4091,23 +4116,23 @@ is served. Measured for the probe's strings (`measured-rules-owed-forms` 7): the
 takes a row's item past the ceiling comes while the content of the summary entry still fits.
 **A version that no longer fits is left without its renewal, and the rest of the write is
 written** (a later decision). A version's `after` grows by 33 characters with every edit of
-its row and with every renewal by a write above (§617), and passes the ceiling at about 7,940
-identifiers, a figure computed from the strings of the measured code over 400 edits and 400
-renewals on files, and reached in no file (`measured-rules-owed-forms` 7,
-`measured-rules-across-levels` 9; §643). At that ceiling the write above leaves that single
-version as it is, the log names its node, and every other version of the write is written: the
-OK is not refused as a whole. The version left goes on cutting to what it recorded, which is
-narrower under a widening, and under a narrowing the node gives what arrives. Refused whole, a
-narrowing above would not be written at all for as long as a version below stood at the
-ceiling. The same holds of a version of the act's own that does not fit (this document's own):
+its row and with every renewal by a write above (§617), and names nothing a ledger in force
+names, so it holds what was replaced since the last compaction and no more: every such edit and
+renewal is a write whose summary entry the next summary entry names, and the compaction at the
+plugin's own write comes at the line of §643, far below a list that would not fit
+(`measured-trimmed-lists` 9; §643). Should a version not fit all the same, the write above
+leaves that single version as it is, the log names its node, and every other version of the
+write is written: the OK is not refused as a whole. The version left goes on cutting to what it
+recorded, which is narrower under a widening, and under a narrowing the node gives what arrives.
+Refused whole, a narrowing above would not be written at all for as long as a version below stood at
+the ceiling. The same holds of a version of the act's own that does not fit (this document's own):
 it is not composed, its row stays as it stood, the log names it, and the operator is shown the
-message of §629 for the rows that were not written. *Held by* `RuleActsTests` and
-`StoreWriteTests`. From `StoreRoom.CompactsAt` of either
-ceiling the reading states how far the store has grown, for the log where a reading first finds
-a store it serves there and at every write, and for the tab (§643). *Held by* `StoreRoomTests`:
-a store at each ceiling has no room, the same store a summary entry or an item short of it has
-room, and two stores that each have room, synchronized, are judged by what the next write would
-name.
+message of §629 for the rows that were not written. *Held by* `RuleActsTests` and `StoreWriteTests`.
+From `StoreRoom.CompactsAt` of either ceiling the reading states how far the store has grown, for
+the log where a reading first finds a store it serves there and at every write, and for the tab
+(§643). *Held by* `StoreRoomTests`: a store at each ceiling has no room, the same store a summary
+entry or an item short of it has room, and two stores that each have room, synchronized, are judged
+by what the next write would name.
 
 **A write that does not land is taken back out**, as today: the entries it added are removed
 with no deletion record (the design paper 10), and the entries it deleted are put back with
@@ -5661,7 +5686,8 @@ guard as product code, with its setting, was not run (§644).
   that needs room.`, with what that costs in its tooltip; the
   table counts the changes left, about how many more changes fit, the smaller of the writes its
   `after` has room for and the items its summary entry has names for, the summary entries the
-  next summary entry names as replaced, its items of the most a summary entry has names for, the
+  next summary entry names as replaced, the versions the versions in force name as replaced that
+  no ledger in force names (§617), its items of the most a summary entry has names for, the
   entries of the store and the deletion records of the database, each row's tooltip stating what
   it counts; and **Compact store** (§643) states what it does in its tooltip, with a line under
   the table only where it is off, since a button that is off shows no tooltip. Over a store held
@@ -6812,10 +6838,14 @@ none is settled; every later version of the object carries it on (`measured-lost
 A row edited 400 times in a copy held 399 identifiers in 13,295 characters of content, and its
 item 13,301 (`measured-rules-owed-forms` 7); a version below a row of the root edited 400 times was
 renewed 400 times and held 401 identifiers in 13,361 characters, with three deletion records
-left for each edit above. So a version reaches the plugin's ceiling of 262,144 characters at
-about 7,940 identifiers, by its row's own edits and by the changes above it alike, with no
-edit of its own where the rule above is changed often: computed from those strings, and
-reached in no file. What a write does there is in §627. The item names of a summary entry are
+left for each edit above. **Those lists are trimmed by the ledger** (built; as measured in
+`papers/ground/measured-trimmed-lists.md`, the seal writing the refusals): a version names in
+`after` nothing a ledger in force names, and the compaction's ledger names every version a version
+in force names there (§617), so a list holds what was replaced since the last compaction. In the
+growth run of 10,000 writes with a compaction every 500, the longest list named 23 identifiers
+where untrimmed it named 332, and the compaction at the plugin's own write comes far below a list
+the plugin's ceiling of 262,144 characters would not hold. What a write does with a version that
+does not fit is in §627. The item names of a summary entry are
 not approached by renewals, a renewal replacing an item and adding none, and a write is a
 single write whatever it renews, so the summary entry's own `after` grows by a single
 identifier (read from the measured code).
@@ -6892,8 +6922,8 @@ a version of `refuse:until:` and a moment 305 and a version of `ask` 275, or 427
 with the entry's other strings, and the items that restate them 206, 225 and 195 bytes
 (`What_an_answer_adds_to_the_store`). Each further answer about the client adds 33 characters to
 the `after` of the version and of its item and leaves a deletion record for the version it
-replaces (computed from those texts), so `after` reaches the plugin's ceiling at about 7,940
-answers about a single client. Nothing of it is pruned. **What it adds to a hold**
+replaces (computed from those texts), until a compaction, after which the next answer names only
+the answers given since (§617). The deletion records are not pruned. **What it adds to a hold**
 (`What_a_connection_s_hold_costs_beside_standing_answers`): beside 10,000 entries without
 history, the store the growth run left and a single admission, whose client is among those
 answered, the hold a connection is judged in took 2.75 ms beside no answer, 3.40 ms beside 100
@@ -7018,32 +7048,38 @@ before then.
 **Compact store, the ledger of replaced entries** (built; as measured in
 `papers/ground/measured-compaction.md` on `spikes/storage-survival`, before anything of it was
 built). The compaction is a write of the plugin's own whose first act is a ledger (§611) naming
-every summary entry the next summary entry would name, everything the ledgers in force name and
-every ledger present. Its write deletes every summary entry and every ledger present with a
-deletion record, writes no deletion record of step 5 for an identifier the ledger names, and adds
-a summary entry that names nothing, its height one more than the highest seen and its items
-everything in force. **What it restates is the store's before the ledger**: composed over the
-store with its own ledger in it, every summary entry the ledger names would be out of force, and
-a version only such a summary entry restated would be dropped and its deletion record would make
-its object refuse, which the measured search found as a compaction changing an answer. It is
-taken over a whole store, frozen or not, and refused on a store that is not whole, after another
-act of its write, where its write would leave no entry holding the store key, as every write is,
-where the store it leaves would still be full, as a store full of items a compaction keeps is, and
-where there is nothing to compact: the next summary entry would name no more than the summary
-entries in force, at most a single ledger is present, and a ledger in force carries every statement
-in force, as right after a compaction or a seal. A second compaction folds the ledger of the first,
-and carries everything the first carried. On the KPG tab it is composed again over the store at OK,
-so a summary entry that lands under the dialog is named by the ledger written there. **Every write
-after a ledger** names in `after` only what no ledger in force names, and deletes an entry present
-whose identifier a ledger names. The seal writes a ledger as well (§625), so a stopped store whose
-`after` has outgrown its room is lifted by the seal, and so is a stopped store whose items are
-statements, which the seal's ledger carries; a stopped store with no item left once those are moved
-is not. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests` and
-`StoreWriteShapeTests`, C1 to C16 of
+every summary entry the next summary entry would name, everything the ledgers in force name,
+every ledger present and, the versions' lists trimmed, every version a version in force names in
+`after` (§617). Nothing is rewritten at a compaction: a version keeps its list until its row is
+edited or a write above renews it, and is then written short. Its write deletes every summary entry
+and every ledger present with a deletion record, writes no deletion record of step 5 for an
+identifier the ledger names, and adds a summary entry that names nothing, its height one more than
+the highest seen and its items everything in force. **What it restates is the store's before the
+ledger**: composed over the store with its own ledger in it, every summary entry the ledger names
+would be out of force, and a version only such a summary entry restated would be dropped and its
+deletion record would make its object refuse, which the measured search found as a compaction
+changing an answer. It is taken over a whole store, frozen or not, and refused on a store that is
+not whole, after another act of its write, where its write would leave no entry holding the store
+key, as every write is, where the store it leaves would still be full, as a store full of items a
+compaction keeps is, and where there is nothing to compact: the next summary entry would name no
+more than the summary entries in force, at most a single ledger is present, a ledger in force
+carries every statement in force, and a ledger in force names everything a version in force names in
+`after`, as right after a compaction or a seal. A version written since names what no ledger names,
+so a compaction has something to do after any such write, which brings compactions earlier than with
+the lists untrimmed and changes no answer (`measured-trimmed-lists` 11). A second compaction folds
+the ledger of the first, and carries everything the first carried. On the KPG tab it is composed
+again over the store at OK, so a summary entry that lands under the dialog is named by the ledger
+written there. **Every write after a ledger** names in `after` only what no ledger in force names,
+and deletes an entry present whose identifier a ledger names. The seal writes a ledger as well
+(§625), so a stopped store whose `after` has outgrown its room is lifted by the seal, and so is a
+stopped store whose items are statements, which the seal's ledger carries; a stopped store with no
+item left once those are moved is not. *Held by* `CompactActsTests`, `SealActsTests`,
+`StoreWriteTests`, `StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
 `tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
 sequences of a store started again, and every sequence that holds Seal again printed with the seal's
-ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, those of what the seal
-restates, and T13 to T15 of a store started again.
+ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, printed with the versions'
+lists trimmed, those of what the seal restates, and T13 to T15 of a store started again; and L1 to
+L4 of `tests/Shared/StoreTrimVectors.json`, the versions' lists trimmed.
 
 **What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md`
 on `spikes/storage-survival`, the record staying where it is, its control, before anything of it was
@@ -7108,10 +7144,10 @@ write that needs room.`, with what that costs in the headline's tooltip, over it
 Certificate Authority page states the line of a full store (§614). The page names Seal store again
 under a stopped store the Certificate Authority page offers the seal for. The press asks the same
 at the press and opens a dialog of its own, `CompactForm`, over no compaction OK could not write:
-the room before and after, how many summary entries replaced it moves the names of and how many
-statements of certificates taken away it moves out of the summary entry, each counted over the
-store the compaction is composed over, either alone where the other is none, and that nothing a
-client reaches
+the room before and after, how many summary entries replaced and how many versions replaced it
+moves the names of and how many statements of certificates taken away it moves out of the summary
+entry, each counted over the store the compaction is composed over, a count of none left out beside
+the others, and that nothing a client reaches
 changes, that a copy which has not taken the file in reads as before and that a copy which lost a
 summary entry stays stopped, both visible. **Compact** there holds the act in the dialog's buffer,
 before every act held but a seal or a start, so that OK writes it first and every act pressed
@@ -7686,8 +7722,17 @@ that finds a measurement against a decision reports it and does not design aroun
     seconds. **The ledger of replaced entries** (§611) is the list neither as a digest nor as a
     chain: moved out of every summary entry into a record written once, read once and kept with
     its checked form, so a deletion record of a summary entry is answered by a search of each
-    ledger in force and the list stops growing in the summary entry. It leaves the versions'
-    lists as they are.
+    ledger in force and the list stops growing in the summary entry. **The versions' lists are
+    trimmed by it as well** (built; as measured in `papers/ground/measured-trimmed-lists.md`, the
+    seal writing the refusals): the ledger names every version a version in force names in
+    `after`, a version names nothing a ledger in force names, and a deletion record of a version
+    a ledger names is answered by a search of the ledger in the place of the lists (§617). So the
+    lists stop growing in every version written after a compaction, and an OK above many versions
+    reads, checks, composes and writes again what was replaced since the last compaction and no
+    more. **The deletion records stay**: every hold still passes over each, answered by the
+    ledger's names in the place of the lists, at about the cost the lists had, so a hold's line
+    stays as it was (§643 has the figures). What would take that line away is the index of the
+    first point above, kept between holds, and stays owed.
 34. **The standing answers to a renewal** (§618). Run in the model and on real files before
     anything of them was built, `papers/ground/measured-renewal-answers.md` on
     `spikes/storage-survival`: the object, the texts, the meet over the chain of answers at

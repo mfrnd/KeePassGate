@@ -19,7 +19,8 @@ namespace KeePassGate.Authority
     /// §618. An object of no type the plugin writes gets no version, and goes on refusing.
     ///
     /// **What each version names is the store's at the write**, `StoreLosses`: in `after` every
-    /// version of its object in force and what those name there, and in `lost` what was lost and
+    /// version of its object in force and what those name there, less what a ledger in force
+    /// names, and in `lost` what was lost and
     /// what those name there, no identifier in both. The act holds what is to be done and is
     /// composed again over every later reading, `StoreAct.Again`: a version whose text a merge
     /// brought back is no loss there and gets nothing, a further loss gets its version, and over
@@ -55,6 +56,8 @@ namespace KeePassGate.Authority
     {
         /// <summary>What the log calls the act.</summary>
         public const string Name = "Seal again";
+
+        private static readonly char[] Space = { ' ' };
 
         /// <summary>
         /// The act sealing the store this reading holds, or null with why in
@@ -94,10 +97,14 @@ namespace KeePassGate.Authority
                         continue;
                     }
 
+                    // What a ledger in force names is named for good, `STORE.md` §617; over a
+                    // ledger lost nothing is cut, and every deletion record of a version nothing
+                    // answers is named in `lost`, settled for its object and never taken as the
+                    // plugin's own.
                     var members = new Dictionary<string, string>(StringComparer.Ordinal)
                     {
                         { StoreKinds.ObjectMember, loss.Object },
-                        { StoreKinds.After, string.Join(" ", loss.After) },
+                        { StoreKinds.After, string.Join(" ", inForce.Ledger.Naming ? loss.After.Where(id => !inForce.Ledger.Replaced(id)) : loss.After) },
                         { StoreKinds.Doc, doc },
                     };
                     if (loss.Settles.Count > 0)
@@ -127,7 +134,7 @@ namespace KeePassGate.Authority
                     }));
                 }
 
-                var names = LedgerNames(reading, losses);
+                var names = LedgerNames(reading, losses, records);
                 if (names.Count > 0 || inForce.Carrying.Count > 0)
                 {
                     records.Add(StoreRecord.Compose(key, StoreKinds.Replaced, new Dictionary<string, string>(StringComparer.Ordinal), names: names, statements: inForce.Carrying));
@@ -143,12 +150,19 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// What the seal's ledger names, `STORE.md` §625: everything a compaction's ledger names,
-        /// every damaged summary entry and ledger, and every deletion record of a ledger that no
-        /// ledger in force names.
+        /// every version a version in force names in `after` among it, every damaged summary
+        /// entry and ledger, and every deletion record of a ledger that no ledger in force names.
+        /// No deletion record of a version nothing answers: the seal writes a refusal for every
+        /// object it tells of, and names it in that refusal's `lost`. And what each version the
+        /// seal writes names in `after`, the versions it replaces: the ledger is written over the
+        /// store with those versions in it, so that a version they replace is named for good.
         /// </summary>
-        private static IReadOnlyCollection<string> LedgerNames(StoreReading reading, StoreLosses losses)
+        private static IReadOnlyCollection<string> LedgerNames(StoreReading reading, StoreLosses losses, IEnumerable<StoreRecord> written)
         {
             var names = new HashSet<string>(CompactActs.Names(reading.InForce), StringComparer.Ordinal);
+            names.UnionWith(written
+                .Where(record => record.Kind == StoreKinds.Version)
+                .SelectMany(record => (record.Member(StoreKinds.After) ?? string.Empty).Split(Space, StringSplitOptions.RemoveEmptyEntries)));
             names.UnionWith(reading.Damaged
                 .Where(damaged => damaged.Kind == StoreKinds.Head || damaged.Kind == StoreKinds.Replaced)
                 .Select(damaged => damaged.Hex));
