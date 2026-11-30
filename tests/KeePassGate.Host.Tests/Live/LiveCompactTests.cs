@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Automation;
+using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Spec;
 using KeePassGate.Store;
@@ -50,6 +51,13 @@ namespace KeePassGate.Host.Tests.Live
 
         private LiveSession _session;
         private LiveReply _before;
+        private LiveReply _givenUpBefore;
+        private LiveReply _renewedBefore;
+        private LiveReply _givenUpAfter;
+        private LiveReply _renewedAfter;
+        private string _givenUpKey;
+        private int _carriedInTheFile;
+        private int _withdrawnInTheFile;
         private string _halfLine;
         private string _storeHeadline;
         private int? _changesLeft;
@@ -78,14 +86,21 @@ namespace KeePassGate.Host.Tests.Live
             var keePass = _session.KeePass;
 
             using (var admitted = keePass.IssueClientCertificate("agent-fictitious"))
+            using (var givenUp = keePass.IssueClientCertificate("agent-renewing"))
+            using (var renewed = keePass.IssueClientCertificate("agent-renewing"))
             {
+                _givenUpKey = CertificateDigest.Shorten(CertificateDigest.Of(givenUp));
                 keePass.Admit(admitted, Profile);
+                keePass.Admit(givenUp, Profile);
+                keePass.ChangeTheStore(database => RenewedAndGivenUp(database, givenUp, renewed));
                 keePass.ChangeTheStore(database => PastHalf(database, Seeded));
 
                 var driver = KeePassDriver.Start(keePass);
                 LivePairingTests.WaitUntilServing(keePass, driver);
 
                 _before = Ask(keePass, admitted);
+                _givenUpBefore = Ask(keePass, givenUp);
+                _renewedBefore = Ask(keePass, renewed);
 
                 var dialog = driver.OpenDatabaseSettings();
                 Assert.That(dialog, Is.Not.Null, "The database settings dialog never opened. " + driver.Diagnostics);
@@ -124,6 +139,8 @@ namespace KeePassGate.Host.Tests.Live
                     "The plugin never reported the compaction written.");
 
                 _afterOk = Ask(keePass, admitted);
+                _givenUpAfter = Ask(keePass, givenUp);
+                _renewedAfter = Ask(keePass, renewed);
                 _titleAfterOk = WaitForTitle(driver, true);
 
                 driver.Save();
@@ -141,6 +158,8 @@ namespace KeePassGate.Host.Tests.Live
                     _ledgersInTheFile = reading.InForce == null ? 0 : StoreLedgers.InForce(reading.InForce).Count;
                     _namedInTheFile = reading.InForce == null ? 0 : StoreLedgers.Named(reading.InForce);
                     _afterInTheFile = reading.InForce == null ? null : reading.InForce.HeadsInForce.Single().Form.Member(StoreKinds.After);
+                    _carriedInTheFile = reading.InForce == null ? 0 : StoreLedgers.InForce(reading.InForce).Sum(ledger => ledger.Form.Carried.Count);
+                    _withdrawnInTheFile = reading.InForce == null ? 0 : reading.InForce.Records.Count(record => record.Is(StoreKinds.Withdrawn));
                 }
             });
 
@@ -180,10 +199,23 @@ namespace KeePassGate.Host.Tests.Live
         {
             Assert.That(_compactDialogAppeared, Is.True);
             Assert.That(_room, Does.Contain(" more changes. Compacted, it has room for about "));
-            Assert.That(_moved, Is.Not.Null, "the line counting the names moved");
-            var moved = int.Parse(new string(_moved.Substring(CompactForm.MovedStart.Length).Where(char.IsDigit).ToArray()), CultureInfo.InvariantCulture);
-            Assert.That(moved, Is.GreaterThan(Seeded), "every summary entry the seeded summary entry names, and those the store wrote");
+            Assert.That(_moved, Is.Not.Null, "the line counting what moves");
+            Assert.That(CountAfter(_moved, "summary entries, "), Is.GreaterThan(Seeded), "every summary entry the seeded summary entry names, and those the store wrote");
+            Assert.That(CountAfter(_moved, "taken away, "), Is.EqualTo(1), "the statement of the certificate given up");
             Assert.That(_consequence, Is.Not.Null, "the sentences on what the compaction rests on, visible");
+        }
+
+        [Test]
+        public void A_certificate_given_up_before_the_compaction_stays_refused_and_its_renewal_served_after_it()
+        {
+            // `STORE.md` §611 and §643: the compaction moves the statement of the certificate given
+            // up into its ledger and changes nothing a client reaches; the record stays.
+            Assert.That(_renewedBefore.Status, Is.EqualTo(200), Said(_renewedBefore));
+            Assert.That(_renewedAfter.Status, Is.EqualTo(200), Said(_renewedAfter));
+            Assert.That(_givenUpBefore.Status, Is.Not.EqualTo(200), Said(_givenUpBefore));
+            Assert.That(_givenUpAfter.Status, Is.Not.EqualTo(200), Said(_givenUpAfter));
+            Assert.That(_carriedInTheFile, Is.EqualTo(1), "the ledger in the file carries the statement");
+            Assert.That(_withdrawnInTheFile, Is.EqualTo(1), "and the record stays");
         }
 
         [Test]
@@ -240,9 +272,11 @@ namespace KeePassGate.Host.Tests.Live
         [Test]
         public void Nothing_was_reported_but_the_store_past_half()
         {
-            // The store seeded past its line is told of by how full it is, `StoreReadings.HalfLine`.
+            // The store seeded past its line is told of by how full it is, `StoreReadings.HalfLine`,
+            // and the certificate given up is refused each time it is presented, as it is meant to be.
             var unexpected = LiveSession.FailuresIn(_pluginLog)
                 .Where(line => !(line.Contains("serving a database whose store is ") && line.Contains("% full")))
+                .Where(line => !line.Contains("refused a certificate with no admission record: " + _givenUpKey))
                 .ToArray();
 
             Assert.That(unexpected, Is.Empty, string.Join(Environment.NewLine, unexpected));
@@ -301,6 +335,34 @@ namespace KeePassGate.Host.Tests.Live
                 Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
                 Assert.That(reading.Room.PastShare, Is.True, "the store is past the share at which it compacts itself");
             }
+        }
+
+        /// <summary>
+        /// A renewal of a client's certificate to another of the same client, admitted from it,
+        /// and the first certificate given up, each written by the product's own act into the
+        /// file's store before KeePass starts, `STORE.md` §648.
+        /// </summary>
+        private static void RenewedAndGivenUp(PwDatabase database, X509Certificate2 givenUp, X509Certificate2 renewed)
+        {
+            var store = new KdbxStore(database, GateVersion.Current, null);
+            AdmissionRecord origin;
+            using (var reading = store.Read())
+            {
+                origin = StoreAdmissions.Admitted(reading, CertificateDigest.Of(givenUp));
+                Assert.That(origin, Is.Not.Null, "the certificate to give up is admitted");
+            }
+
+            StoreSeeds.Admit(store, AdmissionRecord.For(renewed, DateTimeOffset.UtcNow, origin.Profiles, origin.Issuer, origin.ClientKey, origin.AdmissionKey));
+            StoreSeeds.TakeAway(store, origin.AdmissionKey);
+        }
+
+        /// <summary>The number following this text in a line, its separators of thousands passed over.</summary>
+        private static int CountAfter(string line, string text)
+        {
+            var at = line.IndexOf(text, StringComparison.Ordinal);
+            Assert.That(at, Is.GreaterThanOrEqualTo(0), "'" + text + "' in '" + line + "'");
+            var digits = new string(line.Substring(at + text.Length).TakeWhile(character => char.IsDigit(character) || character == ',' || character == '.' || character == '\u00a0').Where(char.IsDigit).ToArray());
+            return int.Parse(digits, CultureInfo.InvariantCulture);
         }
 
         /// <summary>What the log calls the act, `CompactActs.Name`.</summary>

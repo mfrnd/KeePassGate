@@ -7049,7 +7049,18 @@ the 9,999 items of a summary entry. *Held by* `CompactActsTests`, the compaction
 statement and its summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and
 D8 to D15 of `tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step
 held to the model's file and answer; D7, a renewal approved before a compaction lands after it, is
-measured in the model alone.
+measured in the model alone. **Over real databases** `CompactInRealDatabaseTests` compacts
+certificates taken away at OK through the real writer, saved and reopened, the ledger carrying every
+statement, the summary entry holding no item for them and every record present, and the seal's
+ledger carrying them again once the ledger is deleted for good; and `StoreAdmissionMergeTests` plays
+every sequence of certificates taken away by each of KeePass's five merge methods in both directions
+a second time with the first copy compacted before the copies meet, each cell answered as without
+the compaction, D10 and D11 among them: renewals each giving the certificate before up, the ledger
+then deleted by hand, with a deletion record and with none, and the store sealed again before the
+copies meet. A hold beside a ledger carrying 30,000 statements costs about two microseconds a
+statement, and a compaction carrying 30,000 its write about three tenths of a second, `FINDINGS.md`.
+In a real KeePass `LiveCompactTests` compacts over a certificate given up and its renewal, the
+renewal served and the certificate refused before and after.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
 store, frozen or not, where its write would be taken and leave the store whole with room, the
