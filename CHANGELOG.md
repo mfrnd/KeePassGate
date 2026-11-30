@@ -561,6 +561,12 @@ none, since it releases both.
   and the audit's `compacted` line gains `carried` and `moved`. The ledger's new strings
   `KPG.W.nnnn` are part of the store's first format, before release 0.3.0. `STORE.md` §611, §625,
   §627, §643 and §648.
+- **Fixed: an accept loop that ends for a reason nobody chose is named in the log however it
+  ends.** Only a socket error was written down. A socket closed or a listener stopped before the
+  loop's next accept had begun ends it with another exception, which the loop took for the
+  plugin's own stop: the gate stopped listening and the log held no reason. Which of the two the
+  same failure reaches is up to the scheduler, so the reason was missing at random. 0.2.0 and
+  0.1.0 have the fault.
 
 ## 0.2.0, 2026-11-17
 

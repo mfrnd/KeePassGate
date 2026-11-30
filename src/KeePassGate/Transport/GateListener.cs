@@ -478,21 +478,25 @@ namespace KeePassGate.Transport
                         // could be, had the reason and threw it away. An accept refused for want
                         // of buffers or of handles is what this is for, and the socket error code
                         // is the whole of what distinguishes one.
-                        if (_running)
-                        {
-                            _log.Error(
-                                "the accept loop failed: socket error " + error.SocketErrorCode,
-                                error);
-                        }
-
+                        Ended("socket error " + error.SocketErrorCode, error);
                         return;
                     }
-                    catch (ObjectDisposedException)
+                    catch (ObjectDisposedException error)
                     {
+                        // **The same end, met before the accept began rather than during it.**
+                        // Which of the two a socket closed underneath the loop reaches is the
+                        // scheduler's choice, so these were taken for the plugin's own stop at
+                        // random, and the log was left without a reason whenever the accept had
+                        // not begun yet. Only `_running` tells a stop from a failure, whichever exception
+                        // arrives.
+                        Ended("its socket was closed", error);
                         return;
                     }
-                    catch (InvalidOperationException)
+                    catch (InvalidOperationException error)
                     {
+                        // `AcceptTcpClient` refuses a listener that is already stopped this way,
+                        // and so does the accept of the unbound socket a stop leaves in its place.
+                        Ended("its listener was stopped", error);
                         return;
                     }
 
@@ -771,6 +775,22 @@ namespace KeePassGate.Transport
             catch (Exception error) when (Expected.OfConnection(error))
             {
                 // Already gone, which is the outcome being asked for.
+            }
+        }
+
+        /// <summary>
+        /// Writes down why the accept loop ended, unless the plugin asked for that end.
+        /// </summary>
+        /// <remarks>
+        /// `Retire` clears `_running` before it closes the listener, so a flag still set is an end
+        /// nobody chose, whatever exception carried it. Total, since it runs on the accept thread:
+        /// the log guards its own writes (see `Drop`).
+        /// </remarks>
+        private void Ended(string why, Exception error)
+        {
+            if (_running)
+            {
+                _log.Error("the accept loop failed: " + why, error);
             }
         }
 

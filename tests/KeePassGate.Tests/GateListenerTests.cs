@@ -893,9 +893,11 @@ namespace KeePassGate.Tests
                 "the loop ended and the listener still says it is listening");
 
             // And the reason is written down. Stopping and failing arrive here as the same
-            // exception, and only the running flag tells them apart: `Stop` clears it first, so a
+            // exceptions, and only the running flag tells them apart: `Stop` clears it first, so a
             // failure while it is still set is the case this test is standing in for. The log is
-            // the one place that reason could be kept, and it used to be dropped there.
+            // the one place that reason could be kept, and it used to be dropped there. Which
+            // exception arrives depends on whether the accept had begun, which the two tests below
+            // decide rather than leave to the scheduler.
             Assert.That(
                 Waited(delegate { return _log.Errors.Any(e => e.Message.Contains("the accept loop failed")); }),
                 Is.True, "an accept that ended for a reason nobody chose said nothing about it");
@@ -904,6 +906,52 @@ namespace KeePassGate.Tests
             Assert.That(_listener.IsListening, Is.True);
             Assert.That(_listener.Port, Is.Not.EqualTo(0));
             Assert.That(port, Is.Not.EqualTo(0));
+        }
+
+        [Test]
+        public void An_accept_loop_that_finds_its_listener_stopped_logs_why()
+        {
+            // A listener stopped underneath the loop reaches it in one of two ways, and which is up
+            // to the scheduler: a blocked accept fails with a socket error, and an accept not yet
+            // begun is refused with an `InvalidOperationException`, which the loop took for its own
+            // stop and kept quiet about. Run here on the test's thread against a listener stopped
+            // before the loop begins, which is the second way every time.
+            var underneath = new TcpListener(IPAddress.Loopback, 0);
+            underneath.Start();
+            underneath.Stop();
+
+            using (var listener = new GateListener(
+                new GateOptions { Port = 0 }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
+            {
+                AcceptOnThisThread(listener, underneath);
+
+                Assert.That(listener.IsListening, Is.False);
+                Assert.That(
+                    _log.Errors.Any(e => e.Message.Contains("the accept loop failed")),
+                    Is.True, "an accept refused by a stopped listener left the log without a reason");
+            }
+        }
+
+        [Test]
+        public void An_accept_loop_that_finds_its_socket_closed_logs_why()
+        {
+            // The same race with the socket closed rather than the listener stopped: an accept not
+            // yet begun meets a disposed socket, and the `ObjectDisposedException` it raises was
+            // taken for the loop's own stop as well.
+            var underneath = new TcpListener(IPAddress.Loopback, 0);
+            underneath.Start();
+            underneath.Server.Close();
+
+            using (var listener = new GateListener(
+                new GateOptions { Port = 0 }, new GateResolver(_targets, _log), GateOperations.Router("9.9.9"), _log))
+            {
+                AcceptOnThisThread(listener, underneath);
+
+                Assert.That(listener.IsListening, Is.False);
+                Assert.That(
+                    _log.Errors.Any(e => e.Message.Contains("the accept loop failed")),
+                    Is.True, "an accept on a closed socket left the log without a reason");
+            }
         }
 
         [Test]
@@ -1501,6 +1549,23 @@ namespace KeePassGate.Tests
             var field = typeof(GateListener).GetField(
                 "_listener", BindingFlags.Instance | BindingFlags.NonPublic);
             return (TcpListener)field.GetValue(listener);
+        }
+
+        /// <summary>
+        /// Runs a listener's accept loop on the calling thread over the listener given, as though
+        /// `Start` had bound it.
+        /// </summary>
+        /// <remarks>
+        /// What the loop meets first is then decided by the test rather than by the scheduler: the
+        /// accept thread `Start` makes may or may not have reached its accept by the time a test
+        /// does anything to the socket underneath.
+        /// </remarks>
+        private static void AcceptOnThisThread(GateListener listener, TcpListener underneath)
+        {
+            const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(GateListener).GetField("_listener", Private).SetValue(listener, underneath);
+            typeof(GateListener).GetField("_running", Private).SetValue(listener, true);
+            typeof(GateListener).GetMethod("Accept", Private).Invoke(listener, null);
         }
 
         /// <summary>Waits for something a background thread does, rather than for a duration.</summary>
