@@ -112,7 +112,7 @@ def trim_kind(ops, prop, detail, plain_kind):
     M.TRIM = False
     try:
         flags = FLAGS.but()
-        flags.mode = 'clean' if prop == 'convergence-to-ideal' else ''     # the mode that property is held in
+        flags.mode = 'clean' if prop.startswith('convergence-to-ideal') else ''     # the mode that property is held in
         same = any(f[0] == prop for f in M.run(list(ops), CA.nrep_of(ops), flags,
                                                check_conv=prop.startswith('convergence'), world=WORLD[0]))
     finally:
