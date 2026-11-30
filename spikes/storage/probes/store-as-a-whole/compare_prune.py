@@ -5,7 +5,8 @@ Run:  uv run --no-project python -I -X utf8 compare_prune.py WHAT OUT
   earlier OUT   each part named earlier- in OUT (out\\prune) held to the record it repeats with PRUNE unset: the
                 searches, the bridge and the cells of `recorded-trim-refuse`, and the hand parts of `recorded-trim`
   design OUT    design-2 and design-3 in OUT beside the same parts of `recorded-trim-refuse`, run with the pruning
-                off: every line that differs, the header and the counts of the pruning aside
+                off: every count of histories that differs and every class held by one side alone, the
+                pruning's own count aside
 
 Lines are masked as compare.py masks them. Exits 0 when every earlier part is its record line for line.
 """
@@ -41,25 +42,51 @@ def earlier(out):
     return bad
 
 
-def pruning_line(line):
-    return 'pruned-deletion-records' in line or 'ADDED (pruned deletions)' in line
-
-
 def design(out):
     for name in ('design-2.txt', 'design-3.txt'):
         a, b = os.path.join(out, name), os.path.join(FAMILY, 'recorded-trim-refuse', name)
-        x = [ln for ln in CMP.lines(a) if not pruning_line(ln)]
-        y = CMP.lines(b)
-        print('== %s, pruned (%d lines, the pruning\'s own lines aside) beside the record with the pruning off (%d lines)'
-              % (name, len(x), len(y)))
-        sx, sy = set(x), set(y)
-        only_x = [ln for ln in x if ln not in sy]
-        only_y = [ln for ln in y if ln not in sx]
-        print('   lines only pruned: %d; lines only unpruned: %d' % (len(only_x), len(only_y)))
-        for ln in only_x:
-            print('   + ' + ln)
-        for ln in only_y:
-            print('   - ' + ln)
+        x, y = parsed(CMP.lines(a)), parsed(CMP.lines(b))
+        print('== %s, pruned beside the record with the pruning off: per start and configuration, every property whose'
+              ' count of histories differs, and every class of a failing history held by one side alone' % name)
+        same = True
+        for key in sorted(set(x) | set(y)):
+            cx, kx = x.get(key, ({}, set()))
+            cy, ky = y.get(key, ({}, set()))
+            props = sorted(p for p in set(cx) | set(cy) if cx.get(p, 0) != cy.get(p, 0))
+            if props or kx != ky:
+                same = False
+                print('   %s, %s:' % key)
+                for p in props:
+                    print('      %-48s pruned %6d, unpruned %6d' % (p, cx.get(p, 0), cy.get(p, 0)))
+                for k in sorted(kx - ky):
+                    print('      class pruned alone: %s' % k)
+                for k in sorted(ky - kx):
+                    print('      class unpruned alone: %s' % k)
+        if same:
+            print('   every count and every class the same')
+
+
+def parsed(lines):
+    """{(start, configuration): ({property: histories}, {class line})} of a design part, the pruning's own count
+    aside."""
+    out, start, key = {}, None, None
+    for ln in lines:
+        if ln.startswith('-- start: '):
+            start = ln[len('-- start: '):]
+            continue
+        if ln[:1].isalpha() and ' histories: ' in ln and start is not None:
+            key = (start, ln.split('  ')[0].strip())
+            counts = {}
+            for part in ln.split(' histories: ', 1)[1].split(', '):
+                if ' x' in part:
+                    p, n = part.rsplit(' x', 1)
+                    if p != 'info:pruned-deletion-records' and n.isdigit():
+                        counts[p] = int(n)
+            out[key] = (counts, set())
+            continue
+        if key is not None and ln.startswith('    ') and ' distinct once shrunk' in ln:
+            out[key][1].add(ln.strip().rsplit(':', 1)[0])
+    return out
 
 
 def main():

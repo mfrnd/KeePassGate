@@ -14,7 +14,7 @@ Parts:
   records            what each merge program does with KeePass's deletion records, both ways: a file holding an
                      entry against a file holding its deletion record, and a deletion record whose entry no file
                      holds, merged by KeePassLib's five methods and four keepassxc-cli releases
-  cells [N] [ONLY]   P1 to P6 of prune_runs.py's hand part on real files (N rounds, 20 unless given), each in the
+  cells [N] [ONLY]   P1 to P7 of prune_runs.py's hand part on real files (N rounds, 20 unless given), each in the
                      three worlds (prune, trim, plain), then every merge both ways by KeePassLib's five methods and
                      four keepassxc-cli releases and a pairing in the copy merged into; each cell's read held across
                      the worlds, with the deletion records the file holds; C, steps where file and model disagreed.
@@ -124,7 +124,7 @@ def part_records(host):
 # ------------------------------------------------------------------ the cells
 def part_cells(host, n, only=None):
     setup_cells()
-    print('== P1 to P6 on real files, two copies, %d rounds; each sequence in the three worlds (prune: the deletion' % n)
+    print('== P1 to P7 on real files, two copies, %d rounds; each sequence in the three worlds (prune: the deletion' % n)
     print('   records a ledger in force answers removed at every compaction; trim: the store as the fifth pull request')
     print('   builds it; plain: the store with no compaction), then every merge both ways by KeePassLib\'s five methods')
     print('   and four keepassxc-cli releases and a pairing in the copy merged into. Each cell: read.py\'s read of the')
@@ -366,7 +366,8 @@ def part_big(host):
                     r = RD.read(d, history=True)
                     times.append(time.perf_counter() - t0)
                 times = sorted(times[1:])
-                print('   %-34s %s' % (label, TP.describe(d)))
+                store = dict(d, entries=dict((u, e) for u, e in d['entries'].items() if 'KPG.Kind' in e['strings']))
+                print('   %-34s %s' % (label, TP.describe(store)))
                 print('   %-34s file %s bytes; read %s, ledger names %s, deletion records a ledger answers %s, %.1f ms' % (
                     '', '{:,}'.format(size), r['status'], '{:,}'.format(r['ledger']['names']),
                     '{:,}'.format(r['ledger'].get('answered', 0)), times[2] * 1000))

@@ -377,7 +377,7 @@
     `recorded-prune\`; then `compare_prune.py earlier` holds each part named earlier- to its record
     (`earlier.txt`) and `design` sets design-2 and design-3 beside -TrimRefuse's (`against-unpruned.txt`):
 
-      hand                 model\prune_runs.py hand 200: P1 to P6 in three worlds (prune, trim, plain), every
+      hand                 model\prune_runs.py hand 200: P1 to P7 in three worlds (prune, trim, plain), every
                            merge both ways and a pairing
       search-<c>-<n>       model\prune_runs.py search: -TrimRefuse's alphabets and seeds, 20,000 histories each
       control-<c>-<n>      the same for hand and long in the form `held`: no deletion record for a name a
@@ -386,7 +386,7 @@
                            model\prune_runs.py bridge: every file of the prune world read by read.py
       design-2, design-3   auto_runs.py search with TRIM, TRIM_SEAL refuse, AUTO_ITEMS 3 and PRUNE set
       records              probe\prune.py records: what each merge program does with deletion records
-      cells                probe\prune.py cells 20: P1 to P6 on real files by KeePassLib's five methods and
+      cells                probe\prune.py cells 20: P1 to P7 on real files by KeePassLib's five methods and
                            four keepassxc-cli releases, both ways, in the three worlds
       growth-prune, growth-trim
                            probe\prune.py growth: the growth run of b-growth with a compaction every 500

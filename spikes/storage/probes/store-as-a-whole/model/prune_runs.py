@@ -17,7 +17,7 @@ removed at every compaction (crdt_model.PRUNE). Every history is played in three
             compaction at the plugin's own write.
 
 Parts:
-  hand [N]                    P1 to P6 over two copies (N rounds of edits and renewals, 40 unless given), each step of
+  hand [N]                    P1 to P7 over two copies (N rounds of edits and renewals, 40 unless given), each step of
                               each world side by side, then every merge both ways by Synchronize, Overwrite if newer,
                               KeePassXC and Create new IDs and a pairing
   search CONFIG NREP COUNT SEED LINE [WORKERS]
@@ -214,15 +214,21 @@ class Play:
             elif not v.get('ledger_lost'):
                 self.told[w].discard(i)
         sa, st, sn = serves(A), serves(T), serves(N)
+        with world('prune'):
+            beyond = M.narrower(A, self.W['prune'].ideal(i), LR.nodes_of())
         w = wider(sa, sn)
         if w:
             own = sorted(set(w) - set(wider(st, sn)))
-            if own:
-                self.flags.append((k, 'wider-than-no-compaction', 'copy %d: %s' % (i, ', '.join(own))))
+            if own and not (N['status'] == 'ok' and N['served']) and not beyond:
+                # the store with no compaction stops and decides nothing: a copy that serves there within its own
+                # ideal is counted, as measured-carry 8 counts it
+                self.flags.append((k, 'info:served-where-no-compaction-stops', 'copy %d: %s, with no compaction %s'
+                                   % (i, ', '.join(own), N['status'])))
+            elif own:
+                self.flags.append((k, 'wider-than-no-compaction', 'copy %d: %s; %s' % (
+                    i, ', '.join(own), 'beyond its own ideal' if beyond else 'within its own ideal')))
             else:
                 self.flags.append((k, 'info:wider-than-no-compaction-as-unpruned', 'copy %d: %s' % (i, ', '.join(w))))
-        with world('prune'):
-            beyond = M.narrower(A, self.W['prune'].ideal(i), LR.nodes_of())
         if beyond:
             with world('trim'):
                 tb = M.narrower(T, self.W['trim'].ideal(i), LR.nodes_of())
@@ -315,6 +321,16 @@ def hand_sequences(n):
     p6 = START + rounds(n) + [INTO_1] + rounds(n, 0) + rounds(4, 1) + [('compact', 0), ('row', 0, 'N', Q, 'r')]
     seqs.append(('P6', 'a copy that never saw the compaction: after a Synchronize, copy 0 edits %d rounds and '
                  'compacts, pruning; copy 1 writes two rounds of its own and never compacts' % n, p6))
+    # the shrunk history of the searches that ends beyond its own ideal (search-handw-2), with its merge moved after
+    # the seal so that every method plays it, and its control with the ledger kept
+    p7 = [('row', 0, 'root', Q, 'off'), ('compact', 0), ('del', 0, ('ver', rp('root', Q), 'new'), 0)]
+    seqs.append(('P7', 'the shrunk history beyond its own ideal: q\'s row at the root taken off, Compact store, which '
+                 'prunes the deletion record of the version it replaced; that newest version deleted with no deletion '
+                 'record, the ledger with a deletion record and the summary entry with none; Seal again; copy 1, which '
+                 'holds the version replaced, merged in', p7 + [('del', 0, ('led',), 1), ('del', 0, ('head', 'new'), 0),
+                                                                ('sealsee', 0), ('reseal', 0)]))
+    seqs.append(('P7k', 'P7 with the ledger kept: the newest version and the summary entry deleted with no deletion '
+                 'record, Seal again', p7 + [('del', 0, ('head', 'new'), 0), ('sealsee', 0), ('reseal', 0)]))
     return seqs
 
 
@@ -343,7 +359,7 @@ def print_flags(pl, indent='   '):
 
 def part_hand(n=40):
     setup()
-    print('== P1 to P6 in the model, two copies; profiles r (pf), p and q, p and q two names whose tags meet under the')
+    print('== P1 to P7 in the model, two copies; profiles r (pf), p and q, p and q two names whose tags meet under the')
     print('   model\'s store key; each step in the three worlds: prune (the deletion records a ledger in force answers')
     print('   removed at every compaction), trim (the store as the fifth pull request builds it: the lists trimmed, the')
     print('   refusing seal) and plain (the store with no compaction). A copy: what N and the root give each profile by')
@@ -425,6 +441,18 @@ def classify(ops, prop):
             T.step(op)
         if prop in T.props():
             return 'failing the same with the pruning off%s' % hand
+    if prop == 'wider-than-no-compaction':
+        # every act on rules that the prune world refused and the store with no compaction made, left out of every
+        # world: where the history then holds, the widening is a write the stopped store refused (answer 4's stop)
+        ks = [k for k, a in enumerate(pl.applied) if a['plain'] and not a['prune'] and ops[k][0] in TR.WRITES]
+        if ks:
+            rest = [op for k, op in enumerate(ops) if k not in ks]
+            R = Play(max(TR.nrep_of(rest), NREP[0]))
+            for op in rest:
+                R.step(op)
+            if prop not in R.props():
+                return 'a write the stopped store refused and the store with no compaction made (%s), holding with ' \
+                    'it left out%s' % (', '.join('%d %s' % (k, op_text(ops[k])) for k in ks), hand)
     return 'OTHER: the pruning\'s own%s' % hand
 
 
