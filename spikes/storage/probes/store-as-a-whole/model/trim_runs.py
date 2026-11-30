@@ -15,14 +15,25 @@ trimmed (crdt_model.TRIM). Every history is played in three worlds over the same
             compaction at the plugin's own write.
 
 Parts:
-  hand [N]                    L1 to L4 of PLAN 4.4 over two copies, N edits and renewals for L1 (400 unless given),
+  hand [N] [SEAL]             L1 to L4 of PLAN 4.4 over two copies, N edits and renewals for L1 (400 unless given),
                               each step of each world side by side, the ledger's loss and the seal in L2 with its
                               control, L3 and L4 with two names whose tags meet
-  search CONFIG NREP COUNT SEED LINE [WORKERS]
+  search CONFIG NREP COUNT SEED LINE [WORKERS] [SEAL]
                               random histories of measured-lost-settled's alphabets (two, three, zero, hand, long)
                               over NREP copies with Compact store, the ledger deleted and edited by hand, Seal again
                               and the compaction at the plugin's own write at LINE names (0: off) in the alphabet,
                               held after every step as section `check` names
+  bridge CONFIG NREP COUNT SEED LINE [WORKERS] [SEAL]
+                              the files of random histories read by read.py and held to the model's fold
+
+ADDED (refusing seal): SEAL is the seal's form over a lost ledger, crdt_model.TRIM_SEAL and read.TRIM_SEAL: `take`
+unless given, or `refuse`, which writes a refusal for every object refusing for a lost version. With `refuse`, `hand`
+plays L2, L2s, L2e and L2d once more with a plus, every object the seal left granting nothing set again after it by
+one act each (set_again_of); `search` counts every seal over a lost ledger with its cost, sets each object it left
+granting nothing again on clones of the three worlds (Play.refused), and shrinks and classes a history failing a
+property with the ledger by hand as well (stopped_class); and CONFIG `handw` is `hand`'s alphabet with Compact store,
+the ledger lost by hand and Seal again placed in every history at a copy, since `hand` drew no seal over a lost
+ledger that versions were lost under.
   all OUT [WORKERS] [PARTS]   every part of PARTS, each into OUT\\<part>.txt
 
 What a step is held to, in every copy (`check`): the trim world beside the plain world, by what each serves
@@ -66,6 +77,7 @@ def setup(profs=('pf', P, Q), levels=2, line=0, seal='take'):
     M.TRIM_SEAL = seal
     LR.RD.LEDGER = LR.RD.SEAL = LR.RD.CHAIN = True
     LR.RD.TRIM = False
+    LR.RD.TRIM_SEAL = seal      # ADDED (refusing seal): read.py's seal row in the same form
     for kind in (LR.S.LEDGER_KIND, LR.S.WITHDRAWN):
         if kind not in LR.S.KINDS:
             LR.S.KINDS = LR.S.KINDS + (kind,)
@@ -149,6 +161,11 @@ class Play:
         self.k = 0
         self.flags = []
         self.applied = []
+        # ADDED (refusing seal): each copy's trim reading after the last step, the reading just before its ledger was
+        # first told lost, and each seal over a lost ledger in the form that writes the refusals
+        self.last = dict((i, fold('trim', self.W['trim'], i)) for i in range(nrep)) if M.TRIM_SEAL == 'refuse' else {}
+        self.before = {}
+        self.seals = []
         for op in ops:
             self.step(op)
 
@@ -156,16 +173,21 @@ class Play:
         k = self.k
         self.k += 1
         T = self.W['trim']
-        compacting = sealing = None
+        compacting = sealing = usealing = taking = None
         if op[0] == 'compact' and op[1] < self.nrep:
             compacting = fold('trim', T, op[1])
         if op[0] in ('reseal', 'reseal+') and op[1] < self.nrep:
             sealing = fold('trim', T, op[1])
+            if M.TRIM_SEAL == 'refuse' and sealing.get('ledger_lost') and sealing['lost']:     # ADDED (refusing seal)
+                usealing = fold('untrimmed', self.W['untrimmed'], op[1])
+                taking = self.seal_taking(op)
         stats0 = dict(T.stats)
         applied = {}
         for name in WORLDS:
             applied[name] = step(name, self.W[name], op)
         self.applied.append(applied)
+        if usealing is not None and applied['trim']:      # ADDED (refusing seal)
+            self.refused(k, op, sealing, usealing, applied, taking)
         if compacting is not None and applied['trim']:
             A = fold('trim', T, op[1])
             if (M.summary(A), A['regval'], A['lost']) != (M.summary(compacting), compacting['regval'],
@@ -181,8 +203,71 @@ class Play:
             self.check(k, i)
         return applied['trim']
 
+    def seal_taking(self, op):
+        """ADDED (refusing seal): the same seal in the form that takes the records, played on a clone of the trim
+        world before the seal: how many objects that refused before it grant nothing or still refuse after it."""
+        i = op[1]
+        C = self.W['trim'].clone()
+        v0 = fold('trim', C, i)
+        saved = M.TRIM_SEAL
+        M.TRIM_SEAL = 'take'
+        try:
+            done = step('trim', C, op)
+        finally:
+            M.TRIM_SEAL = saved
+        if not done:
+            return None
+        A = fold('trim', C, i)
+        return len([o for o in v0['lost'] if o in A['lost'] or M.grants_nothing(o, A['regval'].get(o))])
+
+    def refused(self, k, op, sealing, usealing, applied, taking):
+        """ADDED (refusing seal): a seal over a lost ledger in the form that writes the refusals. Counted: the objects
+        that refused before it and grant nothing after it, beside the untrimmed world's at the same seal and the same
+        seal taking the records; then each such object set again, by one act of its row or switch to what it held in
+        the copy's reading just before its ledger was first told lost, played on clones of the three worlds: the
+        objects still granting nothing after it, and the copy beside the store with no compaction and the untrimmed
+        world."""
+        i = op[1]
+        A = fold('trim', self.W['trim'], i)
+        nothing = sorted(o for o in sealing['lost'] if M.grants_nothing(o, A['regval'].get(o)))
+        unothing = []
+        if applied['untrimmed']:
+            U = fold('untrimmed', self.W['untrimmed'], i)
+            unothing = sorted(o for o in usealing['lost'] if M.grants_nothing(o, U['regval'].get(o)))
+        before = self.before.get(i)
+        again = set_again_ops(i, before, A) if before is not None else None
+        rec = dict(copy=i, before=len(sealing['lost']), refused=len(nothing), untrimmed=len(unothing), taking=taking,
+                   edits=None if again is None else len(again), left=None, wider=None, narrower=None)
+        if again:
+            Wc = dict((w, self.W[w].clone()) for w in WORLDS)
+            for x in again:
+                for w in WORLDS:
+                    step(w, Wc[w], x)
+            A2, U2, N2 = (fold(w, Wc[w], i) for w in WORLDS)
+            objs = set(obj_of(x) for x in again)
+            rec['left'] = len([o for o in objs if M.grants_nothing(o, A2['regval'].get(o))
+                               or o in A2['lost']])
+            own = sorted(set(wider(serves(A2), serves(N2))) - set(wider(serves(U2), serves(N2))))
+            rec['wider'] = own
+            rec['narrower'] = wider(serves(U2), serves(A2))
+        self.seals.append(rec)
+        self.flags.append((k, 'info:trim-seal-refused', 'copy %d: %d objects refused before the seal, %d grant nothing'
+                           ' after it; the untrimmed world %d refused before its seal, %d grant nothing after it; the'
+                           ' seal taking the records leaves %s; set again: %s' % (
+                               i, len(sealing['lost']), len(nothing), len(usealing['lost']), len(unothing),
+                               '-' if taking is None else taking,
+                               'no reading before the loss' if again is None else
+                               '%d acts, %d objects still granting nothing, wider than no compaction %s, narrower than'
+                               ' untrimmed %s' % (len(again), rec['left'] or 0, ', '.join(rec['wider'] or []) or 'none',
+                                                   ', '.join(rec['narrower'] or []) or 'none'))))
+
     def check(self, k, i):
         A, U, N = (fold(name, self.W[name], i) for name in WORLDS)
+        if M.TRIM_SEAL == 'refuse':     # ADDED (refusing seal): the reading just before the ledger was told lost
+            prev = self.last.get(i)
+            if A.get('ledger_lost') and prev is not None and not prev.get('ledger_lost'):
+                self.before[i] = prev
+            self.last[i] = A
         sa, su, sn = serves(A), serves(U), serves(N)
         # wider than the store with no compaction: the trimmed lists' own where the untrimmed world does not grant
         # the same beyond the plain world, else the compaction as built (measured before, answer 4's class among it)
@@ -223,6 +308,55 @@ def ledger_hand(ops):
     return any(op[0] in ('del', 'edit') and op[2] == ('led',) for op in ops)
 
 
+# ADDED (refusing seal): an object set again by the operator after a seal over a lost ledger in the form that writes
+# the refusals
+def restore_op(i, o, f):
+    """The act at copy i that sets object `o` to the value `f` it held: a row (taken off where it held none or was
+    taken off), a switch, or the plain rule of the node with no slash."""
+    if o.startswith('sw:'):
+        return ('switch', i, o[3:], 'deny' if f is not None and 'deny' in f[1] else 'inherit')
+    body = o[len('rule:'):]
+    if '/' in body:
+        node, p = body.split('/', 1)
+        return ('row', i, node, p, 'off' if f is None or f[1] is None else ''.join(sorted(f[1])))
+    return ('plain', i, body, '' if f is None or f[1] is None else ''.join(sorted(f[1])))
+
+
+def obj_of(x):
+    if x[0] == 'switch':
+        return 'sw:' + x[2]
+    if x[0] == 'row':
+        return rp(x[2], x[3])
+    return 'rule:' + x[2]
+
+
+def set_again_ops(i, before, after):
+    """Every row and switch of copy i that grants nothing in the reading `after` and granted in the reading `before`
+    (not refusing there and not granting nothing), set again to its value in `before`, one act each."""
+    out = []
+    for o in sorted(set(after['regval']) | set(before['regval'])):
+        if not (o.startswith('rule:') or o.startswith('sw:')):
+            continue
+        f0, f1 = before['regval'].get(o), after['regval'].get(o)
+        if not M.grants_nothing(o, f1) or M.grants_nothing(o, f0) or (f0 is not None and f0[0] == 'const'):
+            continue
+        out.append(restore_op(i, o, f0))
+    return out
+
+
+def set_again_of(ops, nrep=2):
+    """The acts that set again every object a seal over a lost ledger left granting nothing, from the trim world of
+    `ops` played alone: each to its value just before the first deletion or edit of a ledger at the copy sealed."""
+    W = M.World(nrep, FLAGS)
+    before = None
+    for op in ops:
+        if op[0] in ('del', 'edit') and op[2] == ('led',) and before is None:
+            before = fold('trim', W, op[1])
+        step('trim', W, op)
+    i = ops[-1][1]
+    return set_again_ops(i, before, fold('trim', W, i))
+
+
 # ------------------------------------------------------------------ hand
 INTO_1, INTO_0 = ('merge', 'kp_sync', 1, 0), ('merge', 'kp_sync', 0, 1)
 MERGES_HAND = (('Synchronize', 'kp_sync'), ('Overwrite if newer', 'kp_other'), ('KeePassXC', 'xc'))
@@ -246,9 +380,26 @@ def l1_ops(n):
     return ops
 
 
-def hand_sequences(n):
+def hand_sequences(n, seal='take'):
     """(label, what, acts, merges after). A merge list names the merges played after the acts, each into a
-    clone."""
+    clone. ADDED (refusing seal): with `seal` refuse, each of L2, L2s, L2e and L2d once more with its label and a
+    plus, every object the seal left granting nothing set again after it (set_again_of)."""
+    seqs = hand_sequences_of(n)
+    if seal != 'refuse':
+        return seqs
+    out = []
+    for label, what, ops, merges in seqs:
+        out.append((label, what, ops, merges))
+        if label in ('L2', 'L2s', 'L2e', 'L2d'):
+            again = set_again_of(ops)
+            out.append((label + '+', '%s; then every object the seal left granting nothing set again by the operator,'
+                        ' one act each to its value just before the ledger went (%s)' % (
+                            label, ' ; '.join(op_text(x) for x in again) or 'none'), ops + again, merges))
+    return out
+
+
+def hand_sequences_of(n):
+    """hand_sequences as it stood (ADDED (refusing seal): renamed, unchanged)."""
     seqs = []
     l1 = l1_ops(n)
     seqs.append(('L1', 'a row edited %d times (q at N) and a version below a root renewed %d times (p at N, by the '
@@ -322,15 +473,19 @@ def print_step(pl, k, op, show):
             print('         copy %d %-9s %s' % (i, name, view(v)))
 
 
-def part_hand(n=400):
-    setup()
+def part_hand(n=400, seal='take'):
+    setup(seal=seal)
     print('== L1 to L4 of PLAN 4.4 in the model, two copies; profiles r (pf), p and q, p and q two names whose tags')
     print('   meet under the model\'s store key; each step in the three worlds: trim (the versions\' lists trimmed),')
     print('   untrimmed (the ledger naming summary entries alone, the control) and plain (the store with no')
     print('   compaction). A copy: what N and the root give each profile by the rules, the objects that refuse, the')
     print('   most identifiers a version present or restated names in `after`, the ledgers in force')
+    if seal == 'refuse':    # ADDED (refusing seal)
+        print('   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a')
+        print('   lost version (crdt_model.TRIM_SEAL refuse); L2, L2s, L2e and L2d once more with a plus, every object the')
+        print('   seal left granting nothing set again by the operator after it')
     tally = {}
-    for label, what, ops, merges in hand_sequences(n):
+    for label, what, ops, merges in hand_sequences(n, seal):
         print()
         print('## %s: %s' % (label, what))
         pl = Play(2)
@@ -340,6 +495,11 @@ def part_hand(n=400):
             if op[0] in ('del', 'edit') and op[2] == ('led',):
                 # what copy 0 gives by the rules, every node and profile, just before its ledger goes
                 before_loss = rules_of(fold('trim', pl.W['trim'], 0))
+            if seal == 'refuse' and op[0] == 'reseal':  # ADDED (refusing seal): what the seal's dialog reads
+                v = fold('trim', pl.W['trim'], op[1])
+                print('   before the seal at %d, copy %d: store %s; a ledger told lost %s; objects refusing: %s' % (
+                    k, op[1], v['status'], 'yes' if v.get('ledger_lost') else 'no',
+                    ', '.join(LR.obj_text(o) for o in sorted(v['lost'])) or 'none'))
             pl.step(op)
             show = not big or k < 3 or k >= len(ops) - 8
             if big and k == 3:
@@ -351,6 +511,16 @@ def part_hand(n=400):
         print('   flagged before the merges: %s' % (', '.join('%s at %d (%s)' % (p, k, d) for k, p, d in flags) or 'none'))
         for p, d in infos[:6]:
             print('   counted: %s (%s)' % (p, d))
+        for kk, p, d in pl.flags:   # ADDED (refusing seal): every seal over a lost ledger, whatever the six above hold
+            if p == 'info:trim-seal-refused':
+                print('   the seal at %d: %s' % (kk, d))
+        if seal == 'refuse' and before_loss is not None:    # ADDED (refusing seal): the objects the seal left
+            # granting nothing in copy 0, against just before the ledger went
+            v = fold('trim', pl.W['trim'], 0)
+            nothing = sorted(o for o, f in v['regval'].items() if (o.startswith('rule:') or o.startswith('sw:'))
+                             and M.grants_nothing(o, f))
+            print('   copy 0 after the last step, rows and switches granting nothing: %s' % (
+                ', '.join(LR.obj_text(o) for o in nothing) or 'none'))
         if before_loss is not None:
             after = rules_of(fold('trim', pl.W['trim'], 0))
             differ = ['%s %s %s before, %s after' % (n, al(p), LR.objs(before_loss[(n, p)]), LR.objs(after[(n, p)]))
@@ -376,6 +546,7 @@ def part_hand(n=400):
         for name, m in merges_of():
             X = Play.__new__(Play)
             X.nrep, X.k, X.flags, X.applied = 2, pl.k, [], list(pl.applied)
+            X.last, X.before, X.seals = dict(pl.last), dict(pl.before), []     # ADDED (refusing seal)
             X.W = dict((w, pl.W[w].clone()) for w in WORLDS)
             X.step(m)
             d = m[2] if m[0] == 'merge' else m[1]
@@ -417,6 +588,9 @@ CONFIGS = {
     'zero': (('pf', Z), 2, 4, 12),
     'hand': (('pf', P, Q), 2, 4, 12),
     'long': (('pf', P, Q), 2, 8, 16),
+    # ADDED (refusing seal): `hand`'s alphabet, each history with Compact store, the ledger lost by hand and Seal
+    # again placed in it at a copy (draw), since `hand` drew no seal over a lost ledger that versions were lost under
+    'handw': (('pf', P, Q), 2, 4, 12),
 }
 VALUES = ('rw', 'r', '', 'off')
 
@@ -435,7 +609,7 @@ def alphabet(config, nrep):
         if config == 'zero':
             acts += [('plain', r, 'N', x) for x in ('rw', 'r', '')]
             acts.append(('lose', r, 'rule:N'))
-        if config == 'hand':
+        if config in ('hand', 'handw'):     # ADDED (refusing seal): handw
             for node in nodes:
                 acts += [('del', r, ('ver', rp(node, p), 'new'), rec) for p in profs for rec in (0, 1)]
             acts += [('del', r, ('head', 'new'), rec) for rec in (0, 1)]
@@ -449,8 +623,23 @@ def alphabet(config, nrep):
     return acts, merges
 
 
-def draw(rng, acts, merges, lo, hi):
-    return [rng.choice(acts if rng.random() < 0.6 else merges) for _ in range(rng.randint(lo, hi))]
+def draw(rng, acts, merges, lo, hi, nrep=None):
+    ops = [rng.choice(acts if rng.random() < 0.6 else merges) for _ in range(rng.randint(lo, hi))]
+    if nrep:    # ADDED (refusing seal): `handw`, the history drawn as `hand` draws it with three acts placed in it
+        # at random, in this order, at a copy drawn: Compact store, the ledger deleted with a deletion record or
+        # edited, Seal again
+        r = rng.randrange(nrep)
+        at = sorted(rng.randint(0, len(ops)) for _ in range(3))
+        lose = ('del', r, ('led',), 1) if rng.random() < 0.75 else ('edit', r, ('led',))
+        for pos, x in reversed(list(zip(at, (('compact', r), lose, ('reseal', r))))):
+            ops.insert(pos, x)
+    return ops
+
+
+def heavy_of(config, nrep):
+    """ADDED (refusing seal): the copies a `handw` history places its three acts among, None for every other
+    alphabet."""
+    return nrep if config == 'handw' else None
 
 
 def detail_of(ops, prop):
@@ -470,6 +659,8 @@ def classify(ops, prop):
     the compaction as built; else OTHER, a counterexample of the trimmed lists."""
     if ledger_hand(ops):
         sealed = ' and sealed over' if any(op[0] in ('reseal', 'reseal+') for op in ops) else ''
+        if M.TRIM_SEAL == 'refuse':     # ADDED (refusing seal): the class within the ledger's loss
+            return 'the ledger lost by hand%s: %s' % (sealed, stopped_class(ops, prop))
         return 'the ledger lost by hand%s' % sealed
     if prop == 'wider-than-no-compaction':
         pl = Play(nrep_of(ops))
@@ -484,6 +675,30 @@ def classify(ops, prop):
                 return 'the untrimmed world wider than the plain world as well (a class of the compaction as built)'
         return 'OTHER: the trimmed lists' if same else 'OTHER: not reproduced'
     return 'OTHER: the trimmed lists'
+
+
+WRITES = ('row', 'switch', 'settle', 'plain')     # ADDED (refusing seal): the acts of the operator on rules
+
+
+def stopped_class(ops, prop):
+    """ADDED (refusing seal): a history failing `prop` with the ledger lost by hand, classed by what makes it fail:
+    every act on rules that the trim world refused and the store with no compaction made (the trim world's store
+    stopped by the ledger's loss, answer 4) left out of every world; where the history then holds, the widening is
+    the operator's writes the stopped store refused; else OTHER, a counterexample of the refusing seal."""
+    pl = Play(max(nrep_of(ops), NREP[0]))
+    for op in ops:
+        pl.step(op)
+    ks = [k for k, a in enumerate(pl.applied) if a['plain'] and not a['trim'] and ops[k][0] in WRITES]
+    if not ks:
+        return 'OTHER: no act refused by the stopped store'
+    rest = [op for k, op in enumerate(ops) if k not in ks]
+    pl = Play(max(nrep_of(rest), NREP[0]))
+    for op in rest:
+        pl.step(op)
+    if prop in pl.props():
+        return 'OTHER: failing with the %d acts the stopped store refused left out' % len(ks)
+    return 'a write the store stopped by the ledger\'s loss refused and the store with no compaction made (%s), ' \
+        'holding with it left out' % ', '.join('%d %s' % (k, op_text(ops[k])) for k in ks)
 
 
 def cls_of(ops):
@@ -504,10 +719,11 @@ def chunk(args):
     setup(profs, levels, line, seal)
     rng = random.Random(seed)
     acts, merges = alphabet(config, nrep)
+    heavy = heavy_of(config, nrep)      # ADDED (refusing seal)
     hist, shortest, every, steps = {}, {}, [], 0
     counts = {'histories with a compaction': 0, 'with the ledger by hand': 0, 'with a seal over a lost ledger': 0}
     for _ in range(count):
-        ops = draw(rng, acts, merges, lo, hi)
+        ops = draw(rng, acts, merges, lo, hi, heavy)
         steps += len(ops)
         pl = Play(nrep)
         for op in ops:
@@ -519,12 +735,26 @@ def chunk(args):
         hand = ledger_hand(ops)
         counts['with the ledger by hand'] += hand
         counts['with a seal over a lost ledger'] += 'info:trim-seal-took' in props
+        if seal == 'refuse':    # ADDED (refusing seal): every seal over a lost ledger, and its cost
+            counts['with a seal over a lost ledger'] += 'info:trim-seal-refused' in props
+            for rec in pl.seals:
+                for key, n in (('refusing seals', 1), ('objects refusing before them', rec['before']),
+                               ('objects granting nothing after them', rec['refused']),
+                               ('the same, untrimmed', rec['untrimmed']),
+                               ('the same, the seal taking the records', rec['taking'] or 0),
+                               ('set again: acts', rec['edits'] or 0),
+                               ('set again: no reading before the loss', rec['edits'] is None),
+                               ('set again: objects still granting nothing', rec['left'] or 0),
+                               ('set again: wider than no compaction', bool(rec['wider'])),
+                               ('set again: narrower than untrimmed', bool(rec['narrower']))):
+                    counts[key] = counts.get(key, 0) + n
         for p in props:
             key = (p, cls_of(ops))
             hist[key] = hist.get(key, 0) + 1
             if key not in shortest or len(ops) < len(shortest[key]):
                 shortest[key] = ops
-            if not p.startswith('info:') and not hand:
+            # ADDED (refusing seal): with the seal refusing, a history failing a property with the ledger by hand too
+            if not p.startswith('info:') and (not hand or seal == 'refuse'):
                 every.append((p, ops))
     return hist, shortest, every, steps, counts
 
@@ -580,6 +810,14 @@ def part_search(config, nrep, count, seed, line, workers, seal='take'):
           ' press beside a row, the ledger deleted with a deletion record and with none and edited, the seal\'s'
           ' dialog, Seal again and every deletion record cleared) and %d merges (Synchronize, Overwrite if newer,'
           ' KeePassXC, every pair of copies), an act drawn with 0.6' % (len(acts), len(merges)))
+    if config == 'handw':   # ADDED (refusing seal)
+        print('   ADDED (refusing seal): `hand`\'s alphabet and draw, each history with three acts placed in it at random,'
+              ' in this order, at a copy drawn: Compact store, the ledger deleted with a deletion record (0.75) or'
+              ' edited (0.25), Seal again; so that seals over a lost ledger are drawn')
+    if seal == 'refuse':    # ADDED (refusing seal)
+        print('   ADDED (refusing seal): every seal over a lost ledger counted with its cost, each object it left granting'
+              ' nothing set again on clones to its value just before the ledger was told lost; a history failing a'
+              ' property with the ledger by hand shrunk and classed with the rest')
     print('   steps drawn %d; %s' % (steps, '; '.join('%s %d' % (k, counts[k]) for k in sorted(counts))))
     print('   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over;'
           ' with one, sealed over:')
@@ -597,7 +835,8 @@ def part_search(config, nrep, count, seed, line, workers, seal='take'):
         if not p.startswith('info:'):
             print('      %s' % detail_of(small, p))
     if every:
-        print('   every history failing a property outside the ledger\'s loss, shrunk and classed:')
+        print('   every history failing a property%s, shrunk and classed:' % (
+            '' if seal == 'refuse' else ' outside the ledger\'s loss'))     # ADDED (refusing seal)
         seen = set()
         for p, ops in every:
             small = tuple(shrink(ops, p))
@@ -606,7 +845,7 @@ def part_search(config, nrep, count, seed, line, workers, seal='take'):
                 print('      %s (%d steps; %s): %s' % (p, len(small), classify(list(small), p),
                                                       ' ; '.join(op_text(o) for o in small)))
     else:
-        print('   no history fails a property outside the ledger\'s loss')
+        print('   no history fails a property%s' % ('' if seal == 'refuse' else ' outside the ledger\'s loss'))
     print('== %.0f s' % (time.time() - t0))
 
 
@@ -645,14 +884,14 @@ def longest_in_force(v):
 
 
 def bridge_chunk(args):
-    config, nrep, seed, count, line = args
+    config, nrep, seed, count, line, seal = args     # ADDED (refusing seal): seal
     profs, levels, lo, hi = CONFIGS[config]
     rng = random.Random(seed)
-    setup(profs, levels, line)
+    setup(profs, levels, line, seal)
     acts, merges = alphabet(config, nrep)
     compared, differs = {}, {}
     for _ in range(count):
-        ops = draw(rng, acts, merges, lo, hi)
+        ops = draw(rng, acts, merges, lo, hi, heavy_of(config, nrep))     # ADDED (refusing seal): heavy_of
         for name in ('trim', 'untrimmed'):
             W = M.World(nrep, FLAGS)
             enc = LR.S.Encoder(W, LR.tree()[0])
@@ -668,10 +907,11 @@ def bridge_chunk(args):
     return compared, differs
 
 
-def part_bridge(config, nrep, count, seed, line, workers):
+def part_bridge(config, nrep, count, seed, line, workers, seal='take'):
     t0 = time.time()
     per = 100
-    jobs = [(config, nrep, seed * 100003 + c, min(per, count - c * per), line) for c in range((count + per - 1) // per)]
+    jobs = [(config, nrep, seed * 100003 + c, min(per, count - c * per), line, seal)
+            for c in range((count + per - 1) // per)]     # ADDED (refusing seal): seal
     compared, differs = {}, {}
     with multiprocessing.Pool(workers) as pool:
         for c, d in pool.imap(bridge_chunk, jobs):
@@ -680,12 +920,15 @@ def part_bridge(config, nrep, count, seed, line, workers):
             for k, xs in d.items():
                 differs.setdefault(k, []).extend(xs)
     profs, levels, lo, hi = CONFIGS[config]
-    setup(profs, levels, line)
+    setup(profs, levels, line, seal)
     print('== %d histories of the search %s over %d copies, %d to %d steps, seed %d, the compaction at the plugin\'s'
           ' own write %s: after every step that applied, the file of the copy it changed written by store.py\'s'
           ' Encoder and read by read.py, held to the model\'s fold of it (what each node gives each profile, the rows'
           ' and switches lost, whether the store is whole, the ledgers\' names and, trimmed, the longest `after` of a'
           ' version in force)' % (count, config, nrep, lo, hi, seed, 'at the line of %d names' % line if line else 'off'))
+    if seal == 'refuse':    # ADDED (refusing seal)
+        print('   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a'
+              ' lost version, read.py\'s seal row in the same form')
     for name in ('trim', 'untrimmed'):
         print('   %-9s steps compared %d; steps that differ %d' % (name, compared.get(name, 0),
                                                                     len(differs.get(name, []))))
@@ -722,14 +965,16 @@ def main():
     part = sys.argv[1] if len(sys.argv) > 1 else 'hand'
     sys.stdout.reconfigure(newline='\n')
     if part == 'hand':
-        part_hand(int(sys.argv[2]) if len(sys.argv) > 2 else 400)
+        part_hand(int(sys.argv[2]) if len(sys.argv) > 2 else 400,
+                  sys.argv[3] if len(sys.argv) > 3 else 'take')     # ADDED (refusing seal): the seal's form
     elif part == 'search':
         config, nrep, count, seed, line = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6])
         workers = int(sys.argv[7]) if len(sys.argv) > 7 else 1
         part_search(config, nrep, count, seed, line, workers, sys.argv[8] if len(sys.argv) > 8 else 'take')
     elif part == 'bridge':
         config, nrep, count, seed, line = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6])
-        part_bridge(config, nrep, count, seed, line, int(sys.argv[7]) if len(sys.argv) > 7 else 1)
+        part_bridge(config, nrep, count, seed, line, int(sys.argv[7]) if len(sys.argv) > 7 else 1,
+                    sys.argv[8] if len(sys.argv) > 8 else 'take')     # ADDED (refusing seal): the seal's form
     elif part == 'all':
         part_all(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1,
                  sys.argv[4].split(',') if len(sys.argv) > 4 else None)

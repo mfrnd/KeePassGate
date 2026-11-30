@@ -10,10 +10,14 @@ through bridge.Bridge under the history rule; every edit, deletion and merge is 
 every file is read by read.py, with read.TRIM in the trim world.
 
 Parts:
-  cells [N]          L1 to L4 of trim_runs.py's hand part on real files (L1 with N rounds, 20 unless given), each in
+  cells [N] [ONLY] [SEAL]
+                     L1 to L4 of trim_runs.py's hand part on real files (L1 with N rounds, 20 unless given), each in
                      the three worlds (trim, untrimmed, plain: the store with no compaction), then every merge both
                      ways by KeePassLib's five methods and four keepassxc-cli releases and a pairing in the copy
-                     merged into; each cell's read held across the worlds; C, steps where file and model disagreed
+                     merged into; each cell's read held across the worlds; C, steps where file and model disagreed.
+                     ONLY names sequences, comma separated, `-` for every one; ADDED (refusing seal): SEAL `take`
+                     unless given, or `refuse`, the seal over a lost ledger writing the refusals, with the four
+                     sequences set again after the seal and read.py's read of each file before its seal
   growth WORLD TOTAL EVERY
                      the growth run of b-growth (growth.py: one gate, 10 clients, 5 names, 20 ruled nodes) under the
                      ledger's configuration with a compaction every EVERY writes, to TOTAL writes, the lists trimmed
@@ -42,10 +46,10 @@ import trim_runs as TR  # noqa: E402
 P, Q = TR.P, TR.Q
 
 
-def setup_cells():
-    TR.setup()
+def setup_cells(seal='take'):
+    TR.setup(seal=seal)     # ADDED (refusing seal): the seal's form, read.py's seal row with it
     B.decide()
-    B.PREFIX = 'tr-'
+    B.PREFIX = 'tr-' if seal == 'take' else 'trr-'     # ADDED (refusing seal): databases of their own
     B.ROWS = 'off'
 
 
@@ -113,28 +117,48 @@ def read(b, i):
     return b.as_model(B.rd(b.dump(i), B.DECIDED))
 
 
-def part_cells(host, n, only=None):
-    setup_cells()
+def dialog_line(r):
+    """ADDED (refusing seal): what read.py reads of a stopped store, as the seal's dialog shows it: the status, the
+    reasons, the ledger's row and the refusals the seal would write."""
+    L = r.get('losses') or {}
+    led = L.get('ledger') or {}
+    return 'store %s; reasons: %s; the ledger told lost %s, versions taken as the plugin\'s own %s, objects refusing' \
+        ' %s; the seal would write a refusal for %s' % (
+            r['status'], ', '.join(L.get('reasons', [])) or 'none', 'yes' if led.get('lost') else 'no',
+            led.get('versionsTakenAsOwn', '-'), led.get('objectsRefusing', '-'),
+            ', '.join(s.get('object', s.get('kind', '?')) for s in L.get('seal', [])) or 'nothing')
+
+
+def part_cells(host, n, only=None, seal='take'):
+    setup_cells(seal)
     print('== L1 to L4 on real files, two copies, L1 with %d rounds; each sequence in the three worlds (trim: the' % (n // 2))
     print('   versions\' lists trimmed; untrimmed: the ledger naming summary entries and statements alone; plain: the')
     print('   store with no compaction), then every merge both ways by KeePassLib\'s five methods and four')
     print('   keepassxc-cli releases and a pairing in the copy merged into. Each cell: read.py\'s read of the merged')
     print('   file in each world; the trim world held to the plain and the untrimmed world by what each serves; C,')
     print('   steps where the file and the model disagreed, entry by entry and in the read')
+    if seal == 'refuse':    # ADDED (refusing seal)
+        print('   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a')
+        print('   lost version, read.py\'s seal row in the same form; L2, L2s, L2e and L2d once more with a plus, every')
+        print('   object the seal left granting nothing set again after it; before each seal, read.py\'s read of the')
+        print('   file sealed in each world')
     tally = {}
-    for label, what, ops, merges in TR.hand_sequences(n):
+    for label, what, ops, merges in TR.hand_sequences(n, seal):
         if only and label not in only:
             continue
         print()
         print('## %s: %s' % (label, what))
         reads = {}
         notes = {}
+        dialogs = {}    # ADDED (refusing seal)
         for name in TR.WORLDS:
             world_on(name)
             b = B.Bridge(host, 2, 'cells-' + name)
             b.W.maxclients = 6
             steps = ops_of(name, ops)
             for k, op in enumerate(steps):
+                if seal == 'refuse' and op[0] == 'reseal':     # ADDED (refusing seal)
+                    dialogs[name] = (k, dialog_line(B.rd(b.dump(op[1]), B.DECIDED)))
                 if not CP.step(b, k, op):
                     b.log.append('%2d %s (does not apply)' % (k, TR.op_text(op)))
             notes[name] = (len(b.disagree), len(b.readdiff), C.c_lines(b, '      '))
@@ -156,6 +180,8 @@ def part_cells(host, n, only=None):
                 name, line(reads[(name, 'before')][0]), line(reads[(name, 'before')][1]), dis, rdd))
             for x in lines[:4]:
                 print(x)
+            if name in dialogs:     # ADDED (refusing seal)
+                print('      before the seal at %d: %s' % dialogs[name])
         for prog_label, prog in C.PROGRAMS:
             for d, s in ((1, 0), (0, 1)):
                 rt, rt2, ce, cr, cl = reads[('trim', prog, d)]
@@ -366,7 +392,8 @@ def main():
     try:
         if part == 'cells':
             part_cells(host, int(sys.argv[2]) if len(sys.argv) > 2 else 20,
-                       sys.argv[3].split(',') if len(sys.argv) > 3 else None)
+                       sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] != '-' else None,
+                       sys.argv[4] if len(sys.argv) > 4 else 'take')     # ADDED (refusing seal): the seal's form
         elif part == 'growth':
             part_growth(host, sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
         else:
