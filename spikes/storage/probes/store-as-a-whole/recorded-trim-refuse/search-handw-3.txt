@@ -1,0 +1,27 @@
+== handw: 20000 histories over 3 copies, 4 to 12 steps, seed 836; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes a refusal for every lost version, as with the lists untrimmed (the control)
+   alphabet: 192 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   ADDED (refusing seal): `hand`'s alphabet and draw, each history with three acts placed in it at random, in this order, at a copy drawn: Compact store, the ledger deleted with a deletion record (0.75) or edited (0.25), Seal again; so that seals over a lost ledger are drawn
+   ADDED (refusing seal): every seal over a lost ledger counted with its cost, each object it left granting nothing set again on clones to its value just before the ledger was told lost; a history failing a property with the ledger by hand shrunk and classed with the rest
+   steps drawn 220228; histories with a compaction 20000; objects granting nothing after them 793; objects refusing before them 793; refusing seals 494; set again: acts 307; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 44; the same, untrimmed 677; with a seal over a lost ledger 494; with the ledger by hand 20000
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0       0    2825
+      info:narrower-than-untrimmed                       0       0     156
+      info:trim-seal-refused                             0       0     494
+      info:wider-than-no-compaction-as-untrimmed         0       0      98
+      info:wider-than-untrimmed                          0       0       8
+      wider-than-no-compaction                           0       0       5
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 7): switch 2 N deny ; compact 2 ; edit 2 (led)
+   shortest, info:narrower-than-untrimmed, ledger by hand, sealed (4 steps, shrunk from 7): row 0 root r  ; row 0 root r r ; del 0 (led) 1 ; reseal 0
+   shortest, info:trim-seal-refused, ledger by hand, sealed (5 steps, shrunk from 7): lose 0 root/r ; row 0 root q off ; compact 0 ; edit 0 (led) ; reseal 0
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, sealed (5 steps, shrunk from 7): switch 0 N deny ; switch 0 N inherit ; del 0 (led) 1 ; row 0 N r  ; reseal 0
+   shortest, info:wider-than-untrimmed, ledger by hand, sealed (6 steps, shrunk from 11): row 1 root r  ; merge kp_other 2 1 ; compact 2 ; del 2 (led) 1 ; switch 2 N deny ; reseal 2
+   shortest, wider-than-no-compaction, ledger by hand, sealed (6 steps, shrunk from 11): row 1 root r  ; merge kp_other 2 1 ; compact 2 ; del 2 (led) 1 ; switch 2 N deny ; reseal 2
+      at step 5, copy 2: N p q00331 r, N q q00534 r; within its own ideal
+   every history failing a property, shrunk and classed:
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 1 root q ), holding with it left out): row 0 root r  ; merge kp_other 1 0 ; compact 1 ; del 1 (led) 1 ; row 1 root q  ; reseal 1
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 1 root q ), holding with it left out): row 2 root p rw ; merge kp_other 1 2 ; compact 1 ; edit 1 (led) ; row 1 root q  ; reseal 1
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 0 root r ), holding with it left out): row 1 root p  ; merge xc 0 1 ; compact 0 ; del 0 (led) 1 ; row 0 root r  ; reseal 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand and sealed over: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 switch 2 N deny), holding with it left out): row 1 root r  ; merge kp_other 2 1 ; compact 2 ; del 2 (led) 1 ; switch 2 N deny ; reseal 2
+      wider-than-no-compaction (6 steps; OTHER: the trimmed lists): row 0 root q rw ; merge kp_other 2 0 ; compact 2 ; merge xc 1 0 ; del 1 (head new) 1 ; merge xc 1 2
+== 87 s

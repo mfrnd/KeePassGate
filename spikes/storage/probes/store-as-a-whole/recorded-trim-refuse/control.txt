@@ -1,0 +1,5 @@
+﻿search-hand-2 against recorded-trim\control-hand-2.txt: 5 rows, 9 shortest histories; the same
+search-hand-3 against recorded-trim\control-hand-3.txt: 4 rows, 6 shortest histories; the same
+search-long-2 against recorded-trim\control-long-2.txt: 5 rows, 8 shortest histories; the same
+search-long-3 against recorded-trim\control-long-3.txt: 5 rows, 8 shortest histories; the same
+every search the same as its control

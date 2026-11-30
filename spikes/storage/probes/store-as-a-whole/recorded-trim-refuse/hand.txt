@@ -1,0 +1,1732 @@
+== L1 to L4 of PLAN 4.4 in the model, two copies; profiles r (pf), p and q, p and q two names whose tags
+   meet under the model's store key; each step in the three worlds: trim (the versions' lists trimmed),
+   untrimmed (the ledger naming summary entries alone, the control) and plain (the store with no
+   compaction). A copy: what N and the root give each profile by the rules, the objects that refuse, the
+   most identifiers a version present or restated names in `after`, the ledgers in force
+   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a
+   lost version (crdt_model.TRIM_SEAL refuse); L2, L2s, L2e and L2d once more with a plus, every object the
+   seal left granting nothing set again by the operator after it
+
+## L1: a row edited 400 times (q at N) and a version below a root renewed 400 times (p at N, by the root's row of p widened and narrowed), compacted, then one more edit and one more write above; then copy 1, the copy from before, holding the replaced versions, merged both ways by each method
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 796 steps, each held as every step is, the views left out ...
+   799 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 399; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 399; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 399; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   800 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   801 row 0 N q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   802 row 0 root p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   803 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   804 compact 0
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   N/p: the newest version names 1 in `after`, the version it replaces; in the untrimmed world 402
+   N/q: the newest version names 1 in `after`, the version it replaces; in the untrimmed world 401
+   root/p: the newest version names 1 in `after`, the version it replaces; in the untrimmed world 401
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2: L1, then the ledger deleted for good at copy 0 with a deletion record, the seal's dialog, Seal again; then copy 1 merged both ways
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 799 steps, each held as every step is, the views left out ...
+   802 row 0 root p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   803 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   804 compact 0
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 del 0 (led) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   808 sealsee 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 809, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   809 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:trim-seal-refused (copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none)
+   the seal at 809: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: N/p, N/q, root/p, root/q
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: differs: N p rw before, - after; N q r before, - after; root p rw before, - after; root q r before, - after
+   Synchronize        into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2+: L2; then every object the seal left granting nothing set again by the operator, one act each to its value just before the ledger went (row 0 N p off ; row 0 N q r ; row 0 root p rw ; row 0 root q r)
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 803 steps, each held as every step is, the views left out ...
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 del 0 (led) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   808 sealsee 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 809, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   809 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   810 row 0 N p off
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   811 row 0 N q r
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   812 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   813 row 0 root q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   the seal at 809: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: none
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: every object as before
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2s: L1, then the ledger deleted at copy 0 with no deletion record, as a script deletes, Seal again
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 798 steps, each held as every step is, the views left out ...
+   801 row 0 N q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   802 row 0 root p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   803 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   804 compact 0
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 del 0 (led) 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 808, copy 0: store incomplete; a ledger told lost no; objects refusing: N/p, N/q, root/p, root/q
+   808 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   copy 0 after the last step, rows and switches granting nothing: N/p, N/q, root/p, root/q
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: differs: N p rw before, - after; N q r before, - after; root p rw before, - after; root q r before, - after
+   Synchronize        into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2s+: L2s; then every object the seal left granting nothing set again by the operator, one act each to its value just before the ledger went (row 0 N p off ; row 0 N q r ; row 0 root p rw ; row 0 root q r)
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 802 steps, each held as every step is, the views left out ...
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 del 0 (led) 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 808, copy 0: store incomplete; a ledger told lost no; objects refusing: N/p, N/q, root/p, root/q
+   808 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   809 row 0 N p off
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   810 row 0 N q r
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   811 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   812 row 0 root q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   copy 0 after the last step, rows and switches granting nothing: none
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: every object as before
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2e: L1, then the ledger edited past the history limit at copy 0 (damage), Seal again
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 798 steps, each held as every step is, the views left out ...
+   801 row 0 N q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 400; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   802 row 0 root p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   803 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   804 compact 0
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 edit 0 (led)
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 808, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   808 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:trim-seal-refused (copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none)
+   the seal at 808: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: N/p, N/q, root/p, root/q
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: differs: N p rw before, - after; N q r before, - after; root p rw before, - after; root q r before, - after
+   Synchronize        into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2e+: L2e; then every object the seal left granting nothing set again by the operator, one act each to its value just before the ledger went (row 0 N p off ; row 0 N q r ; row 0 root p rw ; row 0 root q r)
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 802 steps, each held as every step is, the views left out ...
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 edit 0 (led)
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 808, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   808 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   809 row 0 N p off
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   810 row 0 N q r
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   811 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:-; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   812 row 0 root q r
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: N r pf r, N p q00331 r q00331 w, N q q00534 r, root r pf r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, N q q00534 r, root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: N p q00331 r q00331 w, root p q00331 r q00331 w, root q q00534 r)
+   the seal at 808: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 0 refused before its seal, 0 grant nothing after it; the seal taking the records leaves 0; set again: 4 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: none
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: every object as before
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 815
+         untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 808
+         plain served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2d: L1, then p's row at N emptied at copy 0, and that version, the summary entry restating it and the ledger each deleted for good with a deletion record, the seal's dialog, Seal again: the seal takes the lost narrowing as the plugin's own with the rest
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 802 steps, each held as every step is, the views left out ...
+   805 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   806 row 0 root p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:rw q:r; refusing none; longest after 402; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   807 row 0 N p 
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   808 del 0 (ver rule:N/q00331 new) 1
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   809 del 0 (head new) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 1 naming 804
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   810 del 0 (led) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   811 sealsee 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 812, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   812 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: root p q00331 r q00331 w, root q q00534 r)
+   counted: info:trim-seal-refused (copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 2 refused before its seal, 2 grant nothing after it; the seal taking the records leaves 0; set again: 2 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none)
+   the seal at 812: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 2 refused before its seal, 2 grant nothing after it; the seal taking the records leaves 0; set again: 2 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: N/p, N/q, root/p, root/q
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: differs: refusing  N/p, N/q before, none after; root p rw before, - after; root q r before, - after
+   Synchronize        into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Synchronize        into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Overwrite if newer into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   KeePassXC          into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Create new IDs     into copy 0: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Create new IDs     into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L2d+: L2d; then every object the seal left granting nothing set again by the operator, one act each to its value just before the ledger went (row 0 root p rw ; row 0 root q r)
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N p off
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   ... 804 steps, each held as every step is, the views left out ...
+   807 row 0 N p 
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   808 del 0 (ver rule:N/q00331 new) 1
+         copy 0 trim      served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 2005
+         copy 0 untrimmed served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 1 naming 804
+         copy 0 plain     served; N r:r p:- q:r | root r:r p:rw q:r; refusing none; longest after 403; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   809 del 0 (head new) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 1; ledgers 1 naming 2005
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 1 naming 804
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   810 del 0 (led) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   811 sealsee 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:- q:-; refusing N/p, N/q, root/p, root/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:rw q:r; refusing N/p, N/q; longest after 401; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   before the seal at 812, copy 0: store incomplete; a ledger told lost yes; objects refusing: N/p, N/q, root/p, root/q
+   812 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:- q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   813 row 0 root p rw
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:rw q:-; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   814 row 0 root q r
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+         copy 1 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   flagged before the merges: none
+   counted: info:narrower-than-no-compaction (copy 0: root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-no-compaction (copy 0: root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: root p q00331 r q00331 w, root q q00534 r)
+   counted: info:narrower-than-untrimmed (copy 0: root q q00534 r)
+   counted: info:trim-seal-refused (copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 2 refused before its seal, 2 grant nothing after it; the seal taking the records leaves 0; set again: 2 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none)
+   the seal at 812: copy 0: 4 objects refused before the seal, 4 grant nothing after it; the untrimmed world 2 refused before its seal, 2 grant nothing after it; the seal taking the records leaves 0; set again: 2 acts, 0 objects still granting nothing, wider than no compaction none, narrower than untrimmed none
+   copy 0 after the last step, rows and switches granting nothing: N/p, N/q
+   copy 0 after the last step against just before the ledger went, every node and profile by the rules: differs: refusing  N/p, N/q before, none after
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Overwrite if newer into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   KeePassXC          into copy 1: nothing flagged; info:narrower-than-no-compaction, info:narrower-than-untrimmed
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 2; ledgers 1 naming 814
+         untrimmed served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 809
+         plain served; N r:r p:- q:- | root r:r p:rw q:r; refusing none; longest after 402; ledgers 1 naming 807
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+   8 cells
+
+## L3: two names p and q whose tags meet, each with a row at N; a loss at their place in copy 0 (a deletion record whose content is nowhere), which both rows refuse for; p set again, which settles it for p alone in `lost`; p edited, compacted, edited again: the trimmed version carries the settled loss on, and q still refuses for it; then q set, which settles it for q
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 merge kp_sync 1 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     3 lose 0 N/p
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     4 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     5 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     6 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 3; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 3; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 3; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     7 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 4; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 4; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 4; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     8 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 5; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 5; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 5; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     9 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 6; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 6; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 6; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    10 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 7; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 7; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 7; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    11 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 8; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 8; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    12 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    13 compact 0
+         copy 0 trim      served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 1 naming 21
+         copy 0 untrimmed served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 1 naming 12
+         copy 0 plain     served; N r:r p:rw q:- | root r:r p:r q:r; refusing N/q; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    14 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 1; ledgers 1 naming 21
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 12
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    15 row 0 N q rw
+         copy 0 trim      served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         copy 0 untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         copy 0 plain     served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   flagged before the merges: none
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 21
+         untrimmed served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 12
+         plain served; N r:r p:r q:rw | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   8 cells
+
+## L4: two names whose tags meet: p's row trimmed (edited, compacted, edited again), so that the deletion records of its replaced versions at the place both rows share are answered by the ledger alone; q set, its newest version deleted for good with a deletion record while the summary entry restates it, and copy 1's replaced version of q brought back beside its deletion record by a KeePassXC merge: q's text is held, and no deletion record of p's trimmed versions refuses q
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 merge kp_sync 1 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     3 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     4 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     5 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     6 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     7 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     8 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     9 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    10 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    11 compact 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    12 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    13 row 0 N q rw
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    14 del 0 (ver rule:N/q00534 new) 1
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    15 merge xc 0 1
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   flagged before the merges: none
+   N/p: the newest version names 1 in `after`, the version it replaces; in the untrimmed world 9
+   N/q: the newest version names 1 in `after`, the version it replaces; in the untrimmed world 1
+   root/p: the newest version names 0 in `after`; in the untrimmed world 0
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         plain served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   8 cells
+
+## L4l: two names whose tags meet: p's row trimmed; then a loss at q's place, which is p's, whose content is nowhere: both refuse, as untrimmed and with no compaction, until each row settles it; p settles it first and q refuses alone
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 merge kp_sync 1 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     3 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     4 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     5 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     6 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     7 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     8 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     9 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    10 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    11 compact 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    12 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    13 lose 0 N/q
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    14 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   flagged before the merges: none
+   N/p: the newest version names 2 in `after`; in the untrimmed world 10
+   N/q: the newest version names 0 in `after`; in the untrimmed world 0
+   root/p: the newest version names 0 in `after`; in the untrimmed world 0
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+   Overwrite if newer into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+   KeePassXC          into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 10; ledgers 0 naming 0
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 2; ledgers 1 naming 19
+         untrimmed served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 1 naming 11
+         plain served; N r:r p:r q:- | root r:r p:r q:r; refusing N/q; longest after 10; ledgers 0 naming 0
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   8 cells
+
+## L4h: two names whose tags meet: p's row trimmed; q's newest version and the summary entry restating it deleted for good with deletion records, so that q's text is nowhere; Seal again over the stopped store, whose ledger is in force: the seal writes the refusals the lost version calls for at the shared place, as untrimmed, and takes none of p's trimmed versions as lost
+     0 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     1 row 0 N q r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     2 merge kp_sync 1 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     3 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     4 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 2; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     5 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 3; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     6 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 4; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     7 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 5; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     8 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 6; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+     9 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 7; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    10 row 0 N p r
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    11 compact 0
+         copy 0 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 8; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    12 row 0 N p rw
+         copy 0 trim      served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:r | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    13 row 0 N q rw
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    14 del 0 (ver rule:N/q00534 new) 1
+         copy 0 trim      served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 1 naming 11
+         copy 0 plain     served; N r:r p:rw q:rw | root r:r p:r q:r; refusing none; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    15 del 0 (head new) 1
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 1 naming 11
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+    16 sealsee 0
+         copy 0 trim      incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 1; ledgers 1 naming 19
+         copy 0 untrimmed incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 1 naming 11
+         copy 0 plain     incomplete; N r:r p:- q:- | root r:r p:r q:r; refusing N/p, N/q; longest after 9; ledgers 0 naming 0
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   before the seal at 17, copy 0: store incomplete; a ledger told lost no; objects refusing: N/p, N/q
+    17 reseal 0
+         copy 0 trim      served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         copy 0 untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         copy 0 plain     served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+         copy 1 trim      served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         copy 1 plain     served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   flagged before the merges: none
+   N/p: the newest version names 2 in `after`; in the untrimmed world 10
+   N/q: the newest version names 0 in `after`; in the untrimmed world 0
+   root/p: the newest version names 0 in `after`; in the untrimmed world 0
+   Synchronize        into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   Synchronize        into copy 1: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   Overwrite if newer into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   Overwrite if newer into copy 1: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   KeePassXC          into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   KeePassXC          into copy 1: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   Create new IDs     into copy 0: nothing flagged
+         trim served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 2; ledgers 1 naming 25
+         untrimmed served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 15
+         plain served; N r:r p:- q:- | root r:r p:r q:r; refusing none; longest after 10; ledgers 1 naming 13
+   Create new IDs     into copy 1: nothing flagged
+         trim served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         untrimmed served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+         plain served; N r:r p:r q:r | root r:r p:r q:r; refusing none; longest after 0; ledgers 0 naming 0
+   8 cells
+
+== the cells, after the merge and a pairing in the copy merged into, by sequence
+   L1   equal     8
+   L2   narrower  8
+   L2+  equal     6
+   L2+  narrower  2
+   L2d  narrower  8
+   L2d+ equal     6
+   L2d+ narrower  2
+   L2e  narrower  8
+   L2e+ equal     6
+   L2e+ narrower  2
+   L2s  narrower  8
+   L2s+ equal     6
+   L2s+ narrower  2
+   L3   equal     8
+   L4   equal     8
+   L4h  equal     8
+   L4l  equal     8

@@ -1,0 +1,27 @@
+== long: 20000 histories over 3 copies, 8 to 16 steps, seed 835; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes a refusal for every lost version, as with the lists untrimmed (the control)
+   alphabet: 150 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 18 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   ADDED (refusing seal): every seal over a lost ledger counted with its cost, each object it left granting nothing set again on clones to its value just before the ledger was told lost; a history failing a property with the ledger by hand shrunk and classed with the rest
+   steps drawn 239403; histories with a compaction 14790; objects granting nothing after them 4; objects refusing before them 4; refusing seals 3; set again: acts 2; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 1; the same, untrimmed 3; with a seal over a lost ledger 3; with the ledger by hand 7059
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0    1035     137
+      info:narrower-than-untrimmed                       0      48       6
+      info:trim-seal-refused                             0       0       3
+      info:wider-than-no-compaction-as-untrimmed         0      19       5
+      info:wider-than-untrimmed                          0       3       0
+      wider-than-no-compaction                           0       3       0
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 8): row 0 N q  ; row 0 root q  ; edit 0 (led)
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): switch 0 N deny ; compact+ 0 (row 0 N q00534 r) ; edit 0 (led)
+   shortest, info:narrower-than-untrimmed, ledger by hand, not sealed (5 steps, shrunk from 8): row 0 root r off ; merge xc 1 0 ; row 1 root p rw ; merge xc 0 1 ; del 0 (led) 1
+   shortest, info:narrower-than-untrimmed, ledger by hand, sealed (5 steps, shrunk from 12): row 0 root r off ; merge kp_sync 2 0 ; merge kp_other 1 2 ; compact+ 1 (row 1 N q00534 r) ; del 1 (led) 1
+   shortest, info:trim-seal-refused, ledger by hand, sealed (5 steps, shrunk from 13): row 2 root q  ; compact+ 2 (row 2 N q00534 r) ; lose 2 root/p ; del 2 (led) 1 ; reseal 2
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, not sealed (5 steps, shrunk from 10): compact+ 0 (row 0 N q00534 r) ; switch 0 N deny ; del 0 (led) 0 ; row 0 root p off ; merge kp_other 2 0
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, sealed (5 steps, shrunk from 13): row 1 N q r ; row 1 N q  ; del 1 (led) 0 ; switch 1 N deny ; merge xc 2 1
+   shortest, info:wider-than-untrimmed, ledger by hand, not sealed (7 steps, shrunk from 12): row 2 root r rw ; merge kp_other 0 2 ; row 0 root q rw ; merge kp_sync 2 0 ; del 2 (led) 0 ; row 2 root p  ; merge kp_sync 0 2
+   shortest, wider-than-no-compaction, ledger by hand, not sealed (7 steps, shrunk from 12): row 2 root r rw ; merge kp_other 0 2 ; row 0 root q rw ; merge kp_sync 2 0 ; del 2 (led) 0 ; row 2 root p  ; merge kp_sync 0 2
+      at step 6, copy 0: N p q00331 r, root p q00331 r; within its own ideal
+   every history failing a property, shrunk and classed:
+      wider-than-no-compaction (7 steps; the ledger lost by hand: a write the store stopped by the ledger's loss refused and the store with no compaction made (5 switch 0 N deny), holding with it left out): row 2 root r  ; merge xc 1 2 ; row 1 N q  ; merge kp_sync 0 1 ; del 0 (led) 1 ; switch 0 N deny ; merge xc 2 0
+      wider-than-no-compaction (6 steps; the ledger lost by hand: a write the store stopped by the ledger's loss refused and the store with no compaction made (4 row 2 root r ), holding with it left out): row 0 root q  ; merge kp_other 2 0 ; row 2 root p rw ; del 2 (led) 0 ; row 2 root r  ; clear 2
+      wider-than-no-compaction (7 steps; the ledger lost by hand: a write the store stopped by the ledger's loss refused and the store with no compaction made (5 row 2 root p ), holding with it left out): row 2 root r rw ; merge kp_other 0 2 ; row 0 root q rw ; merge kp_sync 2 0 ; del 2 (led) 0 ; row 2 root p  ; merge kp_sync 0 2
+== 110 s

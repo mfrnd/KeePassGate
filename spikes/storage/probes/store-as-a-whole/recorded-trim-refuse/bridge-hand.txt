@@ -1,0 +1,5 @@
+== 2000 histories of the search hand over 2 copies, 4 to 12 steps, seed 841, the compaction at the plugin's own write at the line of 2 names: after every step that applied, the file of the copy it changed written by store.py's Encoder and read by read.py, held to the model's fold of it (what each node gives each profile, the rows and switches lost, whether the store is whole, the ledgers' names and, trimmed, the longest `after` of a version in force)
+   ADDED (refusing seal): Seal again over a lost ledger writes a refusal for every object refusing for a lost version, read.py's seal row in the same form
+   trim      steps compared 12196; steps that differ 0
+   untrimmed steps compared 12186; steps that differ 0
+== 10 s

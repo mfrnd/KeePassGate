@@ -1,0 +1,4 @@
+﻿earlier-trim-bridge-hand against recorded-trim\bridge-hand.txt: 4 lines, the same
+earlier-trim-cells against recorded-trim\cells.txt: 716 lines, the same
+earlier-trim-search-long-2 against recorded-trim\search-long-2.txt: 26 lines, the same
+earlier-trim-search-zero-2 against recorded-trim\search-zero-2.txt: 24 lines, the same

@@ -1,0 +1,57 @@
+﻿Every search with the seal writing the refusals beside the same search with the seal taking the records (recorded-trim); three counts are: with no ledger deleted or edited by hand, with one not sealed over, with one sealed over
+search-hand-2:
+   wider than the store with no compaction, its own widening: take 0 1 0, refuse 0 1 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 0, refuse 0
+   the refusing seals: none
+search-hand-3:
+   wider than the store with no compaction, its own widening: take 0 1 0, refuse 0 1 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 0, refuse 0
+   the refusing seals: none
+search-handw-2:
+   no search with the seal taking the records; refuse: wider than the store with no compaction 0 0 9, beyond its own ideal 0 0 0, seals over a lost ledger with versions lost 1101
+   the refusing seals: objects granting nothing after them 1852; objects refusing before them 1852; refusing seals 1101; set again: acts 732; set again: narrower than untrimmed 1; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 122; the same, untrimmed 1625
+search-handw-3:
+   no search with the seal taking the records; refuse: wider than the store with no compaction 0 0 5, beyond its own ideal 0 0 0, seals over a lost ledger with versions lost 494
+   the refusing seals: objects granting nothing after them 793; objects refusing before them 793; refusing seals 494; set again: acts 307; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 44; the same, untrimmed 677
+search-long-2:
+   wider than the store with no compaction, its own widening: take 0 1 13, refuse 0 1 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 17, refuse 17
+   the refusing seals: objects granting nothing after them 31; objects refusing before them 31; refusing seals 17; set again: acts 13; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 1; the same, untrimmed 26
+search-long-3:
+   wider than the store with no compaction, its own widening: take 0 3 2, refuse 0 3 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 3, refuse 3
+   the refusing seals: objects granting nothing after them 4; objects refusing before them 4; refusing seals 3; set again: acts 2; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 1; the same, untrimmed 3
+search-three-2:
+   wider than the store with no compaction, its own widening: take 0 0 0, refuse 0 0 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 0, refuse 0
+   the refusing seals: none
+search-three-3:
+   wider than the store with no compaction, its own widening: take 0 0 0, refuse 0 0 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 0, refuse 0
+   the refusing seals: none
+search-two-2:
+   wider than the store with no compaction, its own widening: take 0 0 0, refuse 0 0 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 1, refuse 1
+   the refusing seals: objects granting nothing after them 1; objects refusing before them 1; refusing seals 1; set again: acts 1; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 0; the same, untrimmed 0
+search-two-3:
+   wider than the store with no compaction, its own widening: take 0 0 0, refuse 0 0 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 0, refuse 0
+   the refusing seals: none
+search-zero-2:
+   wider than the store with no compaction, its own widening: take 0 0 2, refuse 0 0 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 3, refuse 3
+   the refusing seals: objects granting nothing after them 3; objects refusing before them 3; refusing seals 3; set again: acts 2; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 0; the same, untrimmed 2
+search-zero-3:
+   wider than the store with no compaction, its own widening: take 0 1 2, refuse 0 1 0
+   beyond its own ideal: take 0 0 0, refuse 0 0 0
+   seals over a lost ledger with versions lost: take 3, refuse 3
+   the refusing seals: objects granting nothing after them 4; objects refusing before them 4; refusing seals 3; set again: acts 3; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 0; the same, untrimmed 3

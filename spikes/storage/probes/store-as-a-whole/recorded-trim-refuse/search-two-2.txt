@@ -1,0 +1,20 @@
+== two: 20000 histories over 2 copies, 4 to 12 steps, seed 821; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger writes a refusal for every lost version, as with the lists untrimmed (the control)
+   alphabet: 100 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 6 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   ADDED (refusing seal): every seal over a lost ledger counted with its cost, each object it left granting nothing set again on clones to its value just before the ledger was told lost; a history failing a property with the ledger by hand shrunk and classed with the rest
+   steps drawn 160192; histories with a compaction 11581; objects granting nothing after them 1; objects refusing before them 1; refusing seals 1; set again: acts 1; set again: narrower than untrimmed 0; set again: no reading before the loss 0; set again: objects still granting nothing 0; set again: wider than no compaction 0; the same, the seal taking the records 0; the same, untrimmed 0; with a seal over a lost ledger 1; with the ledger by hand 5066
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0     665      72
+      info:narrower-than-untrimmed                       0      14       2
+      info:trim-seal-refused                             0       0       1
+      info:wider-than-no-compaction-as-untrimmed         0       5       0
+      info:wider-than-untrimmed                          0       3       0
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (3 steps, shrunk from 4): switch 1 root deny ; row 1 root r rw ; edit 1 (led)
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 6): row 1 N q  ; row 1 N p  ; del 1 (led) 0
+   shortest, info:narrower-than-untrimmed, ledger by hand, not sealed (4 steps, shrunk from 6): row 0 root q  ; merge xc 1 0 ; row 1 N q rw ; del 1 (led) 0
+   shortest, info:narrower-than-untrimmed, ledger by hand, sealed (4 steps, shrunk from 9): row 1 root r rw ; merge xc 0 1 ; row 0 root p off ; edit 0 (led)
+   shortest, info:trim-seal-refused, ledger by hand, sealed (5 steps, shrunk from 12): row 1 root r off ; merge kp_sync 0 1 ; row 0 root r r ; edit 0 (led) ; reseal 0
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, not sealed (6 steps, shrunk from 10): switch 1 root deny ; row 1 N r  ; merge xc 0 1 ; del 1 (led) 0 ; row 1 N p  ; merge kp_sync 1 0
+   shortest, info:wider-than-untrimmed, ledger by hand, not sealed (6 steps, shrunk from 11): row 1 root p rw ; row 1 root p off ; merge kp_sync 0 1 ; compact 1 ; del 0 (led) 1 ; merge kp_sync 1 0
+   no history fails a property
+== 56 s

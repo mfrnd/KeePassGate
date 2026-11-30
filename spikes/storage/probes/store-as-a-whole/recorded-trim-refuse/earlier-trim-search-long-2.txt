@@ -1,0 +1,26 @@
+== long: 20000 histories over 2 copies, 8 to 16 steps, seed 825; profiles r, p, q; nodes root, N; read and write;
+   the compaction at the plugin's own write at the line of 2 names; Seal again over a lost ledger takes every lost version as the plugin's own
+   alphabet: 100 acts (measured-lost-settled's for this configuration, and in each copy Compact store, the press beside a row, the ledger deleted with a deletion record and with none and edited, the seal's dialog, Seal again and every deletion record cleared) and 6 merges (Synchronize, Overwrite if newer, KeePassXC, every pair of copies), an act drawn with 0.6
+   steps drawn 240163; histories with a compaction 16238; with a seal over a lost ledger 17; with the ledger by hand 7040
+   histories flagged, by property: with no ledger deleted or edited by hand; with one, not sealed over; with one, sealed over:
+      info:narrower-than-no-compaction                   0    1740     263
+      info:narrower-than-untrimmed                       0      67      11
+      info:trim-seal-took                                0       0      17
+      info:wider-than-no-compaction-as-untrimmed         0      37       9
+      info:wider-than-untrimmed                          0      10      15
+      wider-than-no-compaction                           0       1      13
+   shortest, info:narrower-than-no-compaction, ledger by hand, not sealed (4 steps, shrunk from 8): switch 0 root deny ; row 0 root q off ; merge xc 1 0 ; del 1 (led) 1
+   shortest, info:narrower-than-no-compaction, ledger by hand, sealed (3 steps, shrunk from 8): row 1 N q rw ; compact 1 ; edit 1 (led)
+   shortest, info:narrower-than-untrimmed, ledger by hand, not sealed (4 steps, shrunk from 8): row 1 root q  ; merge kp_other 0 1 ; row 0 N q r ; del 0 (led) 1
+   shortest, info:narrower-than-untrimmed, ledger by hand, sealed (4 steps, shrunk from 11): row 0 root q off ; merge kp_other 1 0 ; row 1 N q  ; edit 1 (led)
+   shortest, info:trim-seal-took, ledger by hand, sealed (5 steps, shrunk from 9): lose 1 sw:N ; row 1 root q rw ; compact 1 ; del 1 (led) 1 ; reseal 1
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, not sealed (5 steps, shrunk from 9): row 0 N r  ; row 0 root p rw ; del 0 (led) 1 ; row 0 root r off ; merge kp_other 1 0
+   shortest, info:wider-than-no-compaction-as-untrimmed, ledger by hand, sealed (5 steps, shrunk from 14): row 1 root p  ; row 1 N q r ; del 1 (led) 0 ; row 1 N q  ; merge xc 0 1
+   shortest, info:wider-than-untrimmed, ledger by hand, not sealed (8 steps, shrunk from 10): row 1 N r  ; row 1 root r rw ; row 1 N q rw ; row 1 root q off ; merge kp_other 0 1 ; compact 0 ; del 1 (led) 1 ; merge xc 1 0
+   shortest, info:wider-than-untrimmed, ledger by hand, sealed (5 steps, shrunk from 9): lose 1 sw:N ; row 1 root q rw ; compact 1 ; del 1 (led) 1 ; reseal 1
+   shortest, wider-than-no-compaction, ledger by hand, not sealed (6 steps, shrunk from 16): row 1 root p off ; merge kp_other 0 1 ; row 0 root p r ; del 0 (led) 1 ; row 0 root p  ; merge xc 1 0
+      at step 5, copy 1: N p q00331 r, root p q00331 r; within its own ideal
+   shortest, wider-than-no-compaction, ledger by hand, sealed (5 steps, shrunk from 9): lose 1 sw:N ; row 1 root q rw ; compact 1 ; del 1 (led) 1 ; reseal 1
+      at step 4, copy 1: N p q00331 r, N q q00534 r q00534 w, N r pf r; within its own ideal
+   no history fails a property outside the ledger's loss
+== 87 s
