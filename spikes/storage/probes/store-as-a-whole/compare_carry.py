@@ -61,6 +61,12 @@ EARLIER = {
     'earlier-auto-cells-3': os.path.join('recorded-auto', 'cells-3.txt'),
 }
 CARRIED = 'StoreCarryVectors.json'
+# ADDED (carry stays): the compaction's ledger among the records, as each print names it
+COMPACTION_MOVES = ('replaced, the ledger a compaction writes, naming the summary entry it replaces and both withdrawn '
+                    'records, carrying their statements, the first with no from and the second with a from')
+COMPACTION_STAYS = ('replaced, the ledger a compaction writes, naming the summary entry it replaces and carrying the '
+                    'statements of both withdrawn records, which stay where they are, the first with no from and the '
+                    'second with a from')
 
 
 def earlier(out):
@@ -205,9 +211,37 @@ def stays(target, commit):
         moves = json.loads(lf(f.read()))
     d = json.loads(mine)
     bad = []
-    for part in ('key', 'records', 'meanings'):
+    for part in ('key', 'meanings'):
         if moves[part] != d[part]:
             bad.append('%s differ from the print with the record moving' % part)
+    # the compaction's ledger: answer 11's names the withdrawn records it deletes, the record staying names none
+    # of them and carries the same statements; every other record the same
+    rm, rs = dict(moves['records']), dict(d['records'])
+    ledger_m, ledger_s = rm.pop(COMPACTION_MOVES, None), rs.pop(COMPACTION_STAYS, None)
+    if rm != rs:
+        bad.append('records other than the compaction\'s ledger differ from the print with the record moving')
+    if ledger_m is None or ledger_s is None:
+        bad.append('the compaction\'s ledger is not in both prints')
+    elif not (set(ledger_s['names']) < set(ledger_m['names']) and ledger_s['statements'] == ledger_m['statements']
+              and set(ledger_m['names']) - set(ledger_s['names']) == set(s[0] for s in ledger_s['statements'])):
+        bad.append('the compaction\'s ledger with the record staying is not answer 11\'s less the records it names')
+    naming = []     # stores whose ledger names a record whose statement it carries: answer 11's form, read
+    for name, m in sorted(d['meanings'].items()):
+        for e in m['entries'].values():
+            s = e['strings']
+            if s.get('KPG.Kind') != 'replaced':
+                continue
+            named = set(x for n, v in s.items() if n.startswith('KPG.S.') for x in v.split(' '))
+            carried = set()
+            for n, v in s.items():
+                if n.startswith('KPG.W.'):
+                    try:
+                        carried |= set(json.loads(v))
+                    except ValueError:
+                        pass
+            if named & carried:
+                naming.append(name)
+                break
     if sorted(moves['sequences']) != sorted(d['sequences']):
         bad.append('the sequences are not those of the print with the record moving')
     differing = 0
@@ -247,11 +281,19 @@ def stays(target, commit):
                     bad.append('%s: a deletion record of a record of kind withdrawn the copy held' % where)
             held[st['copy']] = present
     print('%s with the record staying: %d records, %d stores, %d sequences, %s bytes; beside the print with the'
-          ' record moving (recorded-carry\\vectors): records, stores and steps %s, %d sequences differing in what'
+          ' record moving (recorded-carry\\vectors): records but the compaction\'s ledger, stores and steps %s, %d'
+          ' sequences differing in what'
           ' they write' % (CARRIED, len(d['records']), len(d['meanings']), len(d['sequences']),
                            '{:,}'.format(len(mine)), 'the same' if not bad else 'see below', differing))
+    print('   the compaction\'s ledger (records): %s' % (
+        'answer 11\'s less the %d withdrawn records it names, the same statements carried' % (
+            len(set(ledger_m['names']) - set(ledger_s['names']))) if ledger_m is not None and ledger_s is not None
+        else 'MISSING'))
     print('   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of'
           ' one written by a write of the plugin\'s own: %d%s' % (len(bad), ''.join('\n      ' + x for x in bad)))
+    print('   stores of the family carried: whose ledger names a record whose statement it carries, a form no'
+          ' compaction writes with the record staying, held as read.py reads it: %d%s' % (
+              len(naming), ''.join('\n      ' + x for x in naming)))
     prod = product(CARRIED, commit)
     if prod is None:
         print('   not in tests\\Shared at %s' % commit)
@@ -262,6 +304,10 @@ def stays(target, commit):
         parts = [x for x in sorted(set(p) | set(d)) if p.get(x) != d.get(x)]
         seqs = sorted(n for n in set(p.get('sequences', {})) | set(d['sequences'])
                       if p.get('sequences', {}).get(n) != d['sequences'].get(n))
+        seqs = ['records: %s %s' % ('only here' if n not in p.get('records', {}) else 'only there' if n not in
+                                    d['records'] else 'differs', n)
+                for n in sorted(set(p.get('records', {})) | set(d['records']))
+                if p.get('records', {}).get(n) != d['records'].get(n)] + seqs
         print('   DIFFERS from tests\\Shared at %s: %s%s' % (commit, ', '.join(parts),
                                                            ''.join('\n      ' + n for n in seqs)))
 

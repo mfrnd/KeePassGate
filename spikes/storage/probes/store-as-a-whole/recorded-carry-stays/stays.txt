@@ -1,3 +1,12 @@
-﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,735,098 bytes; beside the print with the record moving (recorded-carry\vectors): records, stores and steps the same, 23 sequences differing in what they write
+﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,734,971 bytes; beside the print with the record moving (recorded-carry\vectors): records but the compaction's ledger, stores and steps the same, 23 sequences differing in what they write
+   the compaction's ledger (records): answer 11's less the 2 withdrawn records it names, the same statements carried
    ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of one written by a write of the plugin's own: 0
-   the same bytes as tests\Shared at 9147217c but the line ends
+   stores of the family carried: whose ledger names a record whose statement it carries, a form no compaction writes with the record staying, held as read.py reads it: 5
+      carried: a ledger whose KPG.W string does not read, damage
+      carried: a statement a ledger alone carries, naming the first of two renewals; its record deleted and named
+      carried: an item of a stale summary entry the ledger names, beside the ledger carrying it
+      carried: the record and a ledger carrying the same statement
+      carried: two ledgers in force carrying a statement each
+   DIFFERS from tests\Shared at 9147217c: records
+      records: only there replaced, the ledger a compaction writes, naming the summary entry it replaces and both withdrawn records, carrying their statements, the first with no from and the second with a from
+      records: only here replaced, the ledger a compaction writes, naming the summary entry it replaces and carrying the statements of both withdrawn records, which stay where they are, the first with no from and the second with a from

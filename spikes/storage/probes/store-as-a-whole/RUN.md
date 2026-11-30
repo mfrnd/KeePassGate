@@ -3560,20 +3560,27 @@ print.
 `vectors.py --carry --stays` prints the family file `StoreCarryVectors.json` with
 `crdt_model.CARRY_RECORD` `stays`, its `about` naming that form ("leave every record of kind
 withdrawn present where it is and name none of them in that ledger") where the print of `--carry`
-alone names the record moving; every other file prints as `--carry` prints it. The record is
-`recorded-carry-stays\`: `vectors\StoreCarryVectors.json`, the file; `vectors-print.txt`, what
-`compare_carry.py print` listed; `vectors-compare.txt`, every other file held to the records and to
-the product's `tests\Shared` at `b976899a` and the family file checked as `-Carry` checks it;
+alone names the record moving, and with the ledger a compaction writes in that form among its
+`records`: the record "replaced, the ledger a compaction writes, naming the summary entry it
+replaces and carrying the statements of both withdrawn records, which stay where they are" takes the
+place of answer 11's, which names both withdrawn records beside the summary entry and which no
+compaction writes with the record staying. Every other file prints as `--carry` prints it. The
+record is `recorded-carry-stays\`: `vectors\StoreCarryVectors.json`, the file; `vectors-print.txt`,
+what `compare_carry.py print` listed; `vectors-compare.txt`, every other file held to the records
+and to the product's `tests\Shared` at `b976899a` and the family file checked as `-Carry` checks it;
 `stays.txt`, the family file held to the form the product builds; and `stays-moving.txt`, the same
 check over the print with the record moving (`recorded-carry\vectors\`), which has to fail it.
 
-**The check** (`compare_carry.py stays`): beside the print with the record moving, the records and
-the stores the same member for member and every sequence the same steps; at every step of every
-sequence no ledger names a record of kind withdrawn, no Compact store, compaction beside acts or
-Seal again takes such a record away from its copy, and no step but a deletion by hand or a merge
-writes a deletion record of such a record that its copy held; then the file beside the product's
-print, `tests\Shared\StoreCarryVectors.json` at `9147217c` on `feature/store-carried-statements`,
-byte for byte but the line ends.
+**The check** (`compare_carry.py stays`): beside the print with the record moving, the stores the
+same member for member, every record but the compaction's ledger the same, that ledger answer 11's
+less the withdrawn records it names and carrying the same statements, and every sequence the same
+steps; at every step of every sequence no ledger names a record of kind withdrawn, no Compact
+store, compaction beside acts or Seal again takes such a record away from its copy, and no step but
+a deletion by hand or a merge writes a deletion record of such a record that its copy held; the
+stores of the family `carried:` whose ledger names a record whose statement it carries, listed; then
+the file beside the product's print, `tests\Shared\StoreCarryVectors.json` at `9147217c` on
+`feature/store-carried-statements`, byte for byte but the line ends, and where it differs, which
+records and sequences.
 
 From the branch root, in Windows PowerShell 5.1, under an ordinary user token:
 
@@ -3585,18 +3592,22 @@ uv run --no-project python -I -X utf8 $family\compare_carry.py stays $family\out
 ```
 
 and for `stays-moving.txt` the last command over a directory holding a copy of
-`recorded-carry\vectors\StoreCarryVectors.json`. The print takes 26 seconds in run 1 and 25 in run
+`recorded-carry\vectors\StoreCarryVectors.json`. The print takes 31 seconds in run 1 and 26 in run
 2.
 
-**How the runs were made.** Run 1 was the commands into `out\carry-stays\`; its outputs are
-`recorded-carry-stays\`. Run 2 was the same commands into `out\carry-stays-2\`, and every file it
-printed is the same bytes as run 1's, the thirteen files of vectors and the four listings.
+**How the runs were made.** A first print kept answer 11's ledger among the records under its own
+name, and was the same bytes as the product's print at `9147217c`; it was not kept, since that record
+names a ledger no compaction writes with the record staying. Run 1 was the commands into
+`out\carry-stays\`; its outputs are `recorded-carry-stays\`. Run 2 was the same commands into
+`out\carry-stays-2\`, and every file it printed is the same bytes as run 1's, the thirteen files of
+vectors and the four listings.
 
 | Figure | Run 1 | Run 2 | Reproduced |
 | --- | --- | --- | --- |
 | files held today printed with `--stays`, the same bytes as the records and as `tests\Shared` | 12 of 12 (`StoreWriteAutoVectors.json` held to `recorded-auto\vectors\` alone) | the same | yes |
-| the family file: records, stores, sequences, bytes | 3, 7, 24, 3,735,098 | the same | yes |
-| beside the print with the record moving: records, stores and steps; sequences differing in what they write | the same; 23 of 24, D14 alone the same (its compaction is beside the take-away and leaves the record with its item either way) | the same | yes |
+| the family file: records, stores, sequences, bytes | 3, 7, 24, 3,734,971 | the same | yes |
+| beside the print with the record moving: stores, the other records and steps; the compaction's ledger; sequences differing in what they write | the same; answer 11's less the 2 withdrawn records it names, the same statements; 23 of 24, D14 alone the same (its compaction is beside the take-away and leaves the record with its item either way) | the same | yes |
 | ledgers naming a record of kind withdrawn, records taken away by a compaction or a seal, deletion records of one written by the plugin | 0 | the same | yes |
-| the same check over the print with the record moving | 106 | the same | yes |
-| beside the product's print at `9147217c` | the same bytes but the line ends | the same | yes |
+| stores of the family `carried:` whose ledger names a record whose statement it carries, answer 11's form, kept as reading vectors | 5 of 7 | the same | yes |
+| the same check over the print with the record moving | 108 | the same | yes |
+| beside the product's print at `9147217c` | differs in the compaction's ledger among the records alone: answer 11's there, the record staying here | the same | yes |

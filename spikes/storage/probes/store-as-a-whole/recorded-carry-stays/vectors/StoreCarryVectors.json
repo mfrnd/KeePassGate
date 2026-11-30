@@ -8030,19 +8030,17 @@
       },
       "subject": "store"
     },
-    "replaced, the ledger a compaction writes, naming the summary entry it replaces and both withdrawn records, carrying their statements, the first with no from and the second with a from": {
-      "check": "c5bc4b319c3d2e1696076777462e3768d8fffd99e1e426e50675e0e6c734f49b",
+    "replaced, the ledger a compaction writes, naming the summary entry it replaces and carrying the statements of both withdrawn records, which stay where they are, the first with no from and the second with a from": {
+      "check": "d36689894e0b7ef2b8b024048ba2aabf600d3d93c2d90080a652d3d9bc78b793",
       "content": "{\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "d1ae7b9d4d36de780000c5bc4b319c3d",
+      "id": "d1ae7b9d4d36de780000d36689894e0b",
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
       "kind": "replaced",
       "members": {
         "nonce": "00112233445566778899aabbccddeeff"
       },
       "names": [
-        "e34b4d9d4d36de780001a492c8316e34",
-        "e3e857884569126f0000757d9fc339d8",
-        "e3e857dda31bc16100001b33c924d874"
+        "e34b4d9d4d36de780001a492c8316e34"
       ],
       "number": 0,
       "statements": [
@@ -8062,8 +8060,8 @@
       "strings": {
         "KPG.Data": "{\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "replaced",
-        "KPG.Mac": "c5bc4b319c3d2e1696076777462e3768d8fffd99e1e426e50675e0e6c734f49b",
-        "KPG.S.0001": "e34b4d9d4d36de780001a492c8316e34 e3e857884569126f0000757d9fc339d8 e3e857dda31bc16100001b33c924d874",
+        "KPG.Mac": "d36689894e0b7ef2b8b024048ba2aabf600d3d93c2d90080a652d3d9bc78b793",
+        "KPG.S.0001": "e34b4d9d4d36de780001a492c8316e34",
         "KPG.W.0001": "{\"e3e857884569126f0000757d9fc339d8\":[\"cbeb1b2e5e943a9f5fbee268808ea4352f99a4bfbd4fd3f2a94d18a6e9dd2c5d\",\"45c258b369ba672883e307000d57ecbb8026f18d2f1120feb9832e5237434d58 cd0f5b36fc5627ce71842b25ddb40178d7a57d9ae53521ba6305827639a60f6a\",\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"],\"e3e857dda31bc16100001b33c924d874\":[\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\",\"\"]}"
       },
       "subject": "store"

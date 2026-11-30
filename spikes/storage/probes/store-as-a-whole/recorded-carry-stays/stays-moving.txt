@@ -1,5 +1,8 @@
-﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,683,865 bytes; beside the print with the record moving (recorded-carry\vectors): records, stores and steps see below, 0 sequences differing in what they write
-   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of one written by a write of the plugin's own: 106
+﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,683,865 bytes; beside the print with the record moving (recorded-carry\vectors): records but the compaction's ledger, stores and steps see below, 0 sequences differing in what they write
+   the compaction's ledger (records): MISSING
+   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of one written by a write of the plugin's own: 108
+      records other than the compaction's ledger differ from the print with the record moving
+      the compaction's ledger is not in both prints
       D10, step 11 (Compact store): a ledger names a record of kind withdrawn
       D10, step 11 (Compact store): 5 records of kind withdrawn taken away
       D10, step 11 (Compact store): a deletion record of a record of kind withdrawn the copy held
@@ -106,6 +109,12 @@
       D9, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
       D9, step 5 (Overwrite if newer): a ledger names a record of kind withdrawn
       D9, step 6 (Pair): a ledger names a record of kind withdrawn
+   stores of the family carried: whose ledger names a record whose statement it carries, a form no compaction writes with the record staying, held as read.py reads it: 5
+      carried: a ledger whose KPG.W string does not read, damage
+      carried: a statement a ledger alone carries, naming the first of two renewals; its record deleted and named
+      carried: an item of a stale summary entry the ledger names, beside the ledger carrying it
+      carried: the record and a ledger carrying the same statement
+      carried: two ledgers in force carrying a statement each
    DIFFERS from tests\Shared at 9147217c: about, sequences
       D10: the ledger deleted for good with a deletion record after D1, Seal again, then the copy from before by Overwrite if newer: the class measured-carry reports
       D11: the ledger deleted with no deletion record after D1, Seal again, then Synchronize

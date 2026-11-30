@@ -2769,6 +2769,14 @@ def carry_vectors():
         'replaced, carrying statements and naming nothing, its strings KPG.W alone': ledger([], both, NONCE2),
         'replaced, carrying as many statements as a string holds and the rest in a second string': full,
     }
+    if STAYS:   # ADDED (carry stays): the ledger a compaction writes with the records staying, in the place of
+        # answer 11's, which names the withdrawn records it deletes and which no compaction writes in this form
+        del made['records']['replaced, the ledger a compaction writes, naming the summary entry it replaces and both '
+                            'withdrawn records, carrying their statements, the first with no from and the second '
+                            'with a from']
+        made['records']['replaced, the ledger a compaction writes, naming the summary entry it replaces and carrying '
+                        'the statements of both withdrawn records, which stay where they are, the first with no '
+                        'from and the second with a from'] = ledger([h1[0]], both)
     made['about'] += (' The ledger carrying 1,200 invented statements fills its first KPG.W string with %d of them, '
                       'in %d characters, and holds the other %d in a second.' % (
                           len(json.loads(full['strings']['KPG.W.0001'])), len(full['strings']['KPG.W.0001']),

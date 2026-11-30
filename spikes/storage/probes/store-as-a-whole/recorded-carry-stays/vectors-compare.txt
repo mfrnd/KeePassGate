@@ -10,7 +10,7 @@ StoreWriteRestatesVectors.json: the same bytes as recorded-seal-ledger\vectors b
 StoreWriteRulesVectors.json: the same bytes as recorded-families\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
 StoreWriteSealVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
 StoreWriteStartsVectors.json: the same bytes as recorded-seal-ledger\vectors but the line ends; the same bytes as tests\Shared at b976899a but the line ends
-StoreCarryVectors.json: added, 3 records, 7 stores, 24 sequences, 3,735,098 bytes
+StoreCarryVectors.json: added, 3 records, 7 stores, 24 sequences, 3,734,971 bytes
    records: 3 ledgers, replaced with 1200 statements in 2 KPG.W strings, replaced with 2 statements in 1 KPG.W strings, replaced with 2 statements in 1 KPG.W strings
    carried: a ledger whose KPG.W string does not read, damage: incomplete, admitted 0, deletion records naming nothing 1
    carried: a record no item and no ledger restates, stopped: incomplete, admitted 0, deletion records naming nothing 0
