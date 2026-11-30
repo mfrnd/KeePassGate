@@ -574,6 +574,24 @@ AUTO_ACTS = frozenset(('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 're
 # the record where it is and leaves it unnamed (the control). Off, every output as before.
 CARRY = False
 CARRY_RECORD = 'moves'
+# ADDED (trimmed lists): the versions' lists, the compaction's PLAN 2.4, measured before anything of it is built in
+# the product. TRIM, with LEDGER and JUDGE 'lost': every ledger a compaction or a seal writes names, beside what it
+# names already, every version a version of the reading names in `after`; a version a ledger in force names is
+# replaced, out of force wherever versions are read, as a summary entry a ledger names is; a deletion record under
+# the tag of `version` a ledger in force names is answered for every object it tells of, as where a version in force
+# of one of them names it in `after`; every version a write composes names in `after` only what no ledger in force
+# names (`World.trim_names`, the writer's reading); nothing is rewritten at a compaction, so a version is written
+# short when its row is edited or a write above renews it; a compaction has something to do where a version names
+# in `after` what no ledger in force names. A seal over a store whose ledger was lost (by its deletion record or
+# damage) takes every deletion record under the tag of `version` that nothing answers as the plugin's own: its
+# ledger names them, and it writes no refusal for an object that refuses for those alone; those names are kept in
+# the ledger's data as `taken` (never written to a file), so that the oracle, which reads every ledger the copy
+# received less what a seal took, does not take them as replaced. Off, every output as before.
+TRIM = False
+# ADDED (trimmed lists): what Seal again does over a lost ledger under TRIM: 'take', as PLAN 2.5 designs it, takes every
+# deletion record of a version nothing answers as the plugin's own; 'refuse', the control, writes a refusal for every
+# object that refuses for a lost version, as with the lists untrimmed.
+TRIM_SEAL = 'take'
 
 
 def seal_ledger():
@@ -940,6 +958,8 @@ class World:
     def mk(self, kind, obj, after=(), data=None, height=0, key=None, lost=()):     # ADDED (lost settled): `lost`
         if key is None:
             key = getattr(self, 'wkey', 'K')
+        if TRIM and kind in ('ver', 'pin') and getattr(self, 'trim_names', None):     # ADDED (trimmed lists)
+            after = frozenset(after) - self.trim_names
         self.n += 1
         if kind == 'head':
             id = 'H%03d.%d' % (height, self.n)      # keyed tag and height, readable off the uuid
@@ -982,6 +1002,15 @@ class World:
             ledgers = [e for e in leds if e.id not in named and e.id not in byothers]
             replaced = frozenset().union(*[e.after for e in ledgers]) if ledgers else frozenset()
             heads_live = [h for h in heads_live if h.id not in replaced]
+        # ADDED (trimmed lists): the versions a ledger names as replaced: in a copy, the names of the ledgers in
+        # force; in the oracle, every ledger the copy received, less what a seal took as the plugin's own
+        vrep = frozenset()
+        if TRIM and LEDGER:
+            if fl.idealkeys:
+                vrep = frozenset().union(*[e.after - (e.data or {}).get('taken', frozenset()) for e in leds]) \
+                    if leds else frozenset()
+            else:
+                vrep = replaced
         refusals, prem = set(), set()
         for e in ents.values():
             if e.kind == 'ref':
@@ -1037,6 +1066,7 @@ class World:
             for V in vers.values():
                 for e in V.values():
                     deadall |= e.after
+            deadall |= vrep     # ADDED (trimmed lists): what a ledger names is replaced
             # ADDED (owed forms): the names the file knows, as read.py has them
             known = rown = present = None
             if KNOWN or TAG_OF is not None:
@@ -1087,7 +1117,12 @@ class World:
                     lost.setdefault(e.obj, set()).add(u)   # a version nothing replaced or carries
             if JUDGE is not None or exact:      # ADDED (lost settled)
                 lost.update(self.judge_dels(rep, ents, vers, supers, held, known, rown, exact,
-                                            known_keys))     # ADDED (renewal answers): known_keys
+                                            known_keys, vrep))     # ADDED (renewal answers): known_keys; (trimmed lists): vrep
+        # ADDED (trimmed lists): a version a ledger names is out of force wherever versions are read, as a summary
+        # entry a ledger names is
+        if vrep:
+            vers = dict((o, V) for o, V in ((o, dict((i, e) for i, e in V.items() if i not in vrep))
+                                            for o, V in vers.items()) if V)
         stm = self.statements(rep, ents, heads, held, replaced, fl, ledgers) if CHAIN else None     # ADDED (drop); (carry): ledgers
         store = bool(ents) or any(u[0] in 'HT' for u in rep.dels)
         if STARTS:      # ADDED (started again): with no key found nothing is the store's, STORE.md 632
@@ -1131,6 +1166,7 @@ class World:
             for V in vers.values():
                 for e in V.values():
                     deadall |= e.after
+            deadall |= vrep     # ADDED (trimmed lists): a version present a ledger names is replaced
             for e in ents.values():
                 # ADDED (renewal answers): with ANSWERS a revocation is held to what it refuses, the
                 # client's key, which is what the summary entry restates; read as its certificate, a
@@ -1322,6 +1358,8 @@ class World:
                               for u, (eid, mt, ok) in rep.entries.items() if u == eid))
         if CHAIN:       # ADDED (drop)
             out.update(chain=chain, stm=stm)
+        if TRIM:        # ADDED (trimmed lists): the versions a ledger names as replaced
+            out['vrep'] = vrep
         return out
 
     # ------------------------------------------------------------ ADDED (drop): STORE.md 648
@@ -1585,7 +1623,8 @@ class World:
         return dict(found=frozenset(found), standing=frozenset(standing), aside=frozenset(aside),
                     keptread=frozenset(r[2] for r in rels), rels=tuple(rels))
 
-    def judge_dels(self, rep, ents, vers, supers, held, known, rown, exact, known_keys=None):     # ADDED (renewal answers): known_keys
+    def judge_dels(self, rep, ents, vers, supers, held, known, rown, exact, known_keys=None,     # ADDED (renewal answers): known_keys
+                   vrep=frozenset()):     # ADDED (trimmed lists): what a ledger in force names, answered for every object
         """ADDED (lost settled): the objects each deletion record of a version is lost to, under
         JUDGE, as {object: identifiers}. A deletion record of a version a summary entry in force
         restates is lost to nothing: its text is held. With `exact`, the reading that knows whose
@@ -1638,6 +1677,8 @@ class World:
                 for o in told:
                     named |= after_of.get(o, set())
             for o in told:
+                if u in vrep:       # ADDED (trimmed lists): a ledger names it as replaced, whosever it was
+                    continue
                 if exact:
                     ok = u in named
                 elif JUDGE == 'union':
@@ -1761,7 +1802,18 @@ class World:
         return h.id
 
     def act(self, i, op):
-        """A decision made through the gate on file i. False when it does not apply."""
+        """A decision made through the gate on file i. False when it does not apply. ADDED (trimmed lists): under
+        TRIM every version the act writes names in `after` nothing a ledger in force names in its reading."""
+        if not TRIM:
+            return self.act_one(i, op)
+        prev = getattr(self, 'trim_names', None)
+        try:
+            return self.act_one(i, op)
+        finally:
+            self.trim_names = prev
+
+    def act_one(self, i, op):
+        """The act itself (ADDED (trimmed lists): split from `act` unchanged but for `trim_names`)."""
         if op[0] == 'clock':    # ADDED (renewal answers): ('clock', gate, position), the gate's clock set
             if not ANSWERS or self.clock[i] == op[2]:
                 return False
@@ -1770,6 +1822,8 @@ class World:
         rep = self.reps[i]
         v = self.fold(rep)
         self.wkey = sorted(v['held'])[0] if v['held'] else 'K'     # ADDED (store-as-a-whole)
+        if TRIM:    # ADDED (trimmed lists): the names a version this act writes leaves out of `after`
+            self.trim_names = v.get('replaced', frozenset())
         kind = op[0]
         # ADDED (auto compaction): a write of the plugin's own compacts first where the store is past the line
         if AUTO and LEDGER and kind in AUTO_ACTS and not getattr(self, 'auto_busy', False):
@@ -1871,7 +1925,29 @@ class World:
                          if u == eid and not ok and EL[eid].kind in ('head', 'led') and EL[eid].key in held)
         if CARRY and CHAIN and CARRY_RECORD == 'moves':     # ADDED (carry): answer 11, the records move too
             names |= set(u for u, e in v['ents'].items() if e.kind == 'wd')
+        if TRIM:        # ADDED (trimmed lists): every version a version of the reading names in `after`
+            names |= self.version_names(v)
         return frozenset(names)
+
+    @staticmethod
+    def version_names(v):
+        """ADDED (trimmed lists): what the versions of the reading `v` name in `after`, every version present or
+        restated by a summary entry in force that no ledger in force names."""
+        out = set()
+        for V in v['vers'].values():
+            for e in V.values():
+                out |= e.after
+        return out
+
+    def taken_of(self, rep):
+        """ADDED (trimmed lists): the names a seal took as the plugin's own that the ledgers present carry, which a
+        ledger folding them carries on as taken."""
+        out = set()
+        for u, (eid, mt, ok) in rep.entries.items():
+            e = self.EL.get(eid)
+            if e is not None and u == eid and e.kind == 'led' and e.data:
+                out |= e.data.get('taken', frozenset())
+        return out
 
     def carried_of(self, v):
         """ADDED (carry): what a ledger written over the reading `v` carries: every statement in force there,
@@ -1881,16 +1957,22 @@ class World:
             return frozenset()
         return frozenset(v['stm']['stmts'])
 
-    def write_ledger(self, i, rep, names, t, wd=frozenset()):     # ADDED (carry): wd
+    def write_ledger(self, i, rep, names, t, wd=frozenset(), taken=frozenset()):     # ADDED (carry): wd; (trimmed lists): taken
         """ADDED (empty ledger): a ledger naming `names` written into copy i at `t`, and none where it would
         name nothing, as the product's seal writes none (SealActs): a ledger with no strings is damage to
         read.py, and a write with nothing to name has nothing to take out of force. ADDED (carry): carrying
-        the statements `wd`, and written where it carries any though it names nothing."""
+        the statements `wd`, and written where it carries any though it names nothing. ADDED (trimmed lists):
+        under TRIM, `taken` and what the ledgers present carry as taken, of its names, kept in its data for the
+        oracle alone."""
         if not names and not wd:
             return
+        if TRIM:
+            taken = (frozenset(taken) | self.taken_of(rep)) & frozenset(names)
         e = self.mk('led', 'store', after=names)
         if wd:      # ADDED (carry): no data where it carries nothing, so that every other ledger is as it was
             e.data = {'wd': frozenset(wd)}
+        if TRIM and taken:      # ADDED (trimmed lists)
+            e.data = dict(e.data or {}, taken=taken)
         rep.entries[e.id] = [e.id, t, True]
         self.K[i].add(e.id)
 
@@ -1931,6 +2013,8 @@ class World:
                 return True
             if CARRY_RECORD == 'moves' and any(e.kind == 'wd' and u not in v['replaced'] for u, e in v['ents'].items()):
                 return True
+        if TRIM and self.version_names(v) - v['replaced']:     # ADDED (trimmed lists): a version's names to move
+            return True
         return bool(anc) or len([e for e in v['ents'].values() if e.kind == 'led']) > 1
 
     def compact_write(self, i, rep, v):
@@ -2169,7 +2253,17 @@ class World:
             if SEAL and SEAL_COMPOSE == 'shown':   # ADDED (seal again): the control, over the store shown
                 shown = getattr(self, 'sealshown', {}).get(i, v)
             t = self.now()
+            # ADDED (trimmed lists): over a store whose ledger was lost, every deletion record of a version that
+            # nothing answers is taken as the plugin's own, named by the seal's ledger, and no refusal is written
+            # for an object that refuses for those alone
+            taken = frozenset()
+            if TRIM and TRIM_SEAL == 'take' and LEDGER and shown.get('ledger_lost'):
+                taken = frozenset().union(*shown['lost'].values()) if shown['lost'] else frozenset()
+                if taken:
+                    self.stats['trim-seal-took-names'] = self.stats.get('trim-seal-took-names', 0) + len(taken)
             for obj, ids in sorted(shown['lost'].items()):     # ADDED (seal again): shown for v
+                if taken and set(ids) <= taken:     # ADDED (trimmed lists)
+                    continue
                 # a version was deleted here and nothing holds its text: the press writes the
                 # refusal down, naming what was lost
                 after = set(ids) | set(shown['vers'].get(obj, {}))     # ADDED (seal again): shown for v
@@ -2203,7 +2297,8 @@ class World:
             pre = None
             if LEDGER:      # ADDED (compaction): the seal writes a ledger too, its summary entry naming nothing
                 pre = self.fold(rep)
-                self.write_ledger(i, rep, self.ledger_names(rep, pre, seal=True), t, self.carried_of(pre))     # ADDED (empty ledger); (carry): carried_of
+                self.write_ledger(i, rep, self.ledger_names(rep, pre, seal=True) | taken, t, self.carried_of(pre),
+                                  taken)     # ADDED (empty ledger); (carry): carried_of; (trimmed lists): taken
             self.K[i].add(self.write_head(rep, set(), pre=pre))
             self.Kever[i] |= self.K[i]
 
@@ -2939,6 +3034,10 @@ class World:
             dead = set()
             for e in V:
                 dead |= e.after
+            if TRIM:    # ADDED (trimmed lists): a version a ledger present names is no newest version
+                for e in present:
+                    if e.kind == 'led':
+                        dead |= e.after
             c = [e for e in V if (e.id not in dead) == (sel[2] == 'new')]
         else:
             c = [e for e in present if e.kind == k]
@@ -3627,7 +3726,17 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None, plain=True):     # A
                 A = alone.fold(alone.reps[i])
                 if A['status'] != 'ok':
                     fails.append(('seal-left-stopped', k, 'file %d: store %s after the seal alone' % (i, A['status'])))
+            took = TRIM and TRIM_SEAL == 'take' and LEDGER and sealing[0].get('ledger_lost')     # ADDED (trimmed lists)
+            if took and sealing[0]['lost'] and 'info:trim-seal-took' not in seen:
+                # the seal over a lost ledger takes every lost version as the plugin's own: counted, with how
+                # many objects refused before it, and any that still refuses after it
+                seen.add('info:trim-seal-took')
+                left = sorted(o for o in sealing[0]['lost'] if o in A['lost'])
+                fails.append(('info:trim-seal-took', k, 'file %d: %d objects refused before the seal, %d after%s' % (
+                    i, len(sealing[0]['lost']), len(left), ': ' + ', '.join(left) if left else '')))
             for obj in sorted(sealing[0]['lost']):
+                if took:    # ADDED (trimmed lists)
+                    continue
                 if not grants_nothing(obj, A['regval'].get(obj)):
                     fails.append(('seal-granted-a-lost-object', k, 'file %d: %s' % (i, obj)))
             told = sorted(o for o, ids in A['lost'].items() if ids & sealing[1])
