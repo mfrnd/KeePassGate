@@ -400,7 +400,16 @@ again** is the way out there.
 stops the store in this copy and in every copy its deletion record reaches, and the seal's window
 then lists it as **Ledger of replaced entries**, lost, with how many deletion records of summary
 entries that nothing else answers sealing takes as the plugin's own, which a summary entry deleted
-by hand in another copy since cannot be told from.
+by hand in another copy since cannot be told from. **The ledger also names the earlier versions of
+every rule**, which keeps what each later change of a rule writes short. Lost, it leaves the
+deletion records of those versions answered by nothing, and every rule they tell of refuses: the
+window lists it a second time, with how many such deletion records there are and **N rules grant
+nothing until set again**. Sealing takes none of them as the plugin's own, since a version deleted
+by hand cannot be told from them, and writes each of those rules as granting nothing, listed as a
+rule of its own below. Each grants nothing from then on, until it is set again in the grant editor
+or, for an answer to a renewal, lifted on the Clients page: setting it puts it back in force at
+once. A ledger deleted with no deletion record has no row, and the rules it answered for are listed
+each as a rule of its own all the same.
 
 ## When the store is full
 

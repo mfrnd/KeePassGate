@@ -66,6 +66,94 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_ledger_lost_over_trimmed_versions_has_a_row_counting_their_deletion_records_and_the_rules_that_grant_nothing()
+        {
+            // `STORE.md` §625, the seal writing the refusals: the ledger named the row's replaced
+            // versions, each deleted with a deletion record, and is deleted for good with its own.
+            // A row under the ledger's counts the deletion records of versions nothing answers and
+            // the rules that refuse for them, which the seal writes granting nothing.
+            var store = new ComposedStore(One);
+            var row = StoreComposer.RowObject(Node, "ops");
+            var first = StoreComposer.RuleVersion(One, row, "row:R");
+            var second = StoreComposer.RuleVersion(One, row, "row:RU");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            store.Deleted.Add(first.Identifier);
+            store.Deleted.Add(second.Identifier);
+            store.Add(standing);
+            store.Restate(StoreComposer.RuleVersionItem(standing, row, "row:RUD"));
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { string.Join(" ", new[] { first.Hex, second.Hex }.OrderBy(hex => hex, StringComparer.Ordinal)) }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var rows = SealRows.Of(StoreLosses.Of(reading), Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
+
+                Assert.That(
+                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
+                    Is.EqualTo(new[]
+                    {
+                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
+                        "Ledger of replaced entries | 2 deletion records of versions | 1 rule grants nothing until set again",
+                        "Rule of a profile | Banking, ops | an empty rule",
+                    }));
+                Assert.That(rows[1].Tip, Does.StartWith(ledger.Hex));
+                Assert.That(rows[1].Tip, Does.EndWith(
+                    "No deletion record of a version is taken as the plugin's own, since a version deleted by hand cannot be told apart from a version the ledger named. "
+                    + "Each rule such a deletion record tells of is written granting nothing, and grants nothing until it is set again."));
+            }
+        }
+
+        [Test]
+        public void The_row_of_a_ledger_lost_counts_deletion_records_alone_and_the_rules_they_leave_refusing()
+        {
+            // `STORE.md` §617 and §625: beside the deletion records of versions the lost ledger
+            // named, a version of another row whose record and item differ refuses that row too. The
+            // ledger's second row counts the deletion records and the rule they tell of; the row
+            // refusing for the version that differs is a row of its own, and of neither count.
+            var store = new ComposedStore(One);
+            var row = StoreComposer.RowObject(Node, "ops");
+            var other = StoreComposer.RowObject(Node, "pg");
+            var first = StoreComposer.RuleVersion(One, row, "row:R");
+            var second = StoreComposer.RuleVersion(One, row, "row:RU");
+            var standing = StoreComposer.RuleVersion(One, row, "row:RUD");
+            var differing = StoreComposer.RuleVersion(One, other, "row:R");
+            store.Deleted.Add(first.Identifier);
+            store.Deleted.Add(second.Identifier);
+            store.Add(standing);
+            store.Add(differing);
+            store.RestateAll(new[] { StoreComposer.RuleVersionItem(standing, row, "row:RUD"), StoreComposer.RuleVersionItem(differing, other, "row:RU") });
+            var ledger = store.Add(StoreComposer.Record(One, "replaced", "store", StoreComposer.Content(), 0, new[] { string.Join(" ", new[] { first.Hex, second.Hex }.OrderBy(hex => hex, StringComparer.Ordinal)) }));
+            store.Drop(ledger);
+            store.Delete(ledger);
+
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assume.That(losses.Lost.Select(loss => loss.Object), Is.EqualTo(new[] { row, other }), "both rows refuse");
+                var rows = SealRows.Of(losses, Array.Empty<string>(), node => node == Node ? "Banking" : null, client => null);
+
+                Assert.That(
+                    rows.Select(seal => seal.Kind + " | " + seal.Of + " | " + seal.After),
+                    Is.EqualTo(new[]
+                    {
+                        "Ledger of replaced entries | lost | no deletion record is taken as the plugin's own",
+                        "Ledger of replaced entries | 2 deletion records of versions | 1 rule grants nothing until set again",
+                        "Rule of a profile | Banking, ops | an empty rule",
+                        "Rule of a profile | Banking, pg | an empty rule",
+                    }));
+            }
+        }
+
+        [Test]
+        public void The_row_of_a_ledger_lost_counts_each_number_in_any_count()
+        {
+            Assert.That(SealRows.VersionsLine(1), Is.EqualTo("1 deletion record of a version"));
+            Assert.That(SealRows.VersionsLine(2402), Is.EqualTo(2402.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) + " deletion records of versions"));
+            Assert.That(SealRows.GrantNothingLine(4), Is.EqualTo("4 rules grant nothing until set again"));
+        }
+
+        [Test]
         public void The_row_of_a_ledger_lost_counts_the_deletion_records_taken_as_the_plugin_s_own_for_any_number()
         {
             // `STORE.md` §625: two summary entries the ledger named, each deleted with a deletion

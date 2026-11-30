@@ -3597,7 +3597,9 @@ wider than the store with no compaction and than the copy's own ideal (L2d there
 deletion record of a version tells of that nothing answers refuses, the seal writes a version
 granting nothing for it as for any lost version, naming the deletion records in `lost`, and each
 such rule grants nothing until the operator sets it again, one act of its row or switch each, which
-puts it back in force. This is the cost
+puts it back in force. The dialog shows it in a row of its own under the ledger's, `Ledger of
+replaced entries`, the count of those deletion records and `N rules grant nothing until set
+again`, and each such object in its own row as every lost version's (§625's page). This is the cost
 accepted for the trimmed lists: with them untrimmed, a ledger's loss costs no rule. A ledger
 deleted with no deletion record has no row: what shows is the summary entries it answered, deleted
 that nothing in force replaces, and the objects its names answered for, each refusing, for each of
