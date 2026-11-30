@@ -554,7 +554,7 @@ namespace KeePassGate.Store
         }
 
         /// <summary>The identifiers a ledger this write adds names, from the strings it was composed with.</summary>
-        private static IEnumerable<string> LedgerNames(StoreRecord ledger)
+        internal static IEnumerable<string> LedgerNames(StoreRecord ledger)
         {
             return ledger.Strings
                 .Where(pair => pair.Key.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal))

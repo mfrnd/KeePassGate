@@ -66,6 +66,8 @@ namespace KeePassGate.Store
         private IReadOnlyDictionary<StoreId, StoreNaming> _versions = NoVersionsById;
         private IReadOnlyDictionary<StoreId, string> _ownObjects = new Dictionary<StoreId, string>();
         private ISet<StoreId> _others = NoIdentifiers;
+        private StoreLedger _ledger;
+        private ISet<StoreId> _written = NoIdentifiers;
 
         private StoreReplaced()
         {
@@ -128,14 +130,21 @@ namespace KeePassGate.Store
             made._namers.AddRange(own);
             made._namers.AddRange(inForceVersions.Where(version => !candidates.Contains(version.Id)));
 
+            // A ledger in force, or a ledger of the write, names what it names for good, so each of
+            // its names counts as named by something that stays, `STORE.md` §617.
+            made._ledger = inForce != null && inForce.Ledger.Naming ? inForce.Ledger : null;
+            made._written = Written(added);
             var kept = new HashSet<string>(StringComparer.Ordinal);
             if (candidates.Count > 0)
             {
                 var staying = new HashSet<StoreId>(made._namers.SelectMany(made.Held));
+                Func<StoreId, bool> named = made._ledger == null && made._written.Count == 0
+                    ? (Func<StoreId, bool>)staying.Contains
+                    : identifier => staying.Contains(identifier) || made.NamedByLedger(identifier);
                 while (true)
                 {
                     var failing = candidates
-                        .Where(id => !kept.Contains(id) && versions[id].InForce && !made.Held(versions[id]).All(staying.Contains))
+                        .Where(id => !kept.Contains(id) && versions[id].InForce && !made.Held(versions[id]).All(named))
                         .ToList();
                     if (failing.Count == 0)
                     {
@@ -175,13 +184,16 @@ namespace KeePassGate.Store
                 return made;
             }
 
+            // A name a ledger in force or a ledger of the write holds is told of by nothing more: a
+            // version that comes back under it is out of force by the ledger.
             var tag = StoreFormat.Tag(key, StoreKinds.Version);
             var places = new Dictionary<string, StoreId>(StringComparer.Ordinal);
             var told = new SortedSet<StoreId>();
             foreach (var namer in made._namers)
             {
                 foreach (var identifier in made.Held(namer)
-                             .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)))
+                             .Where(identifier => !made.Carried(identifier) && !present.Contains(identifier) && !held.Contains(identifier)
+                                                  && !made.NamedByLedger(identifier)))
                 {
                     StoreId place;
                     if (!places.TryGetValue(namer.Object, out place))
@@ -202,6 +214,28 @@ namespace KeePassGate.Store
 
             made.Told = told.Select(identifier => identifier.ToString()).ToList();
             return made;
+        }
+
+        /// <summary>Whether a ledger in force or a ledger the write adds names this identifier.</summary>
+        private bool NamedByLedger(StoreId identifier)
+        {
+            return (_ledger != null && _ledger.Replaced(identifier)) || _written.Contains(identifier);
+        }
+
+        /// <summary>The identifiers the ledgers among these records name, from the strings each was composed with.</summary>
+        private static ISet<StoreId> Written(IEnumerable<StoreRecord> added)
+        {
+            var written = new HashSet<StoreId>();
+            foreach (var hex in added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(StoreWrite.LedgerNames))
+            {
+                StoreId identifier;
+                if (StoreId.TryParse(hex, out identifier))
+                {
+                    written.Add(identifier);
+                }
+            }
+
+            return written;
         }
 
         /// <summary>The version present under this identifier, or null.</summary>

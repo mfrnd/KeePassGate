@@ -825,6 +825,7 @@ namespace KeePassGate.Ui
                 int before;
                 int after;
                 int moved;
+                int versions;
                 int statements;
                 using (var reading = _database.Store.Read())
                 using (var ground = CompactionGround(reading))
@@ -837,6 +838,7 @@ namespace KeePassGate.Ui
                     }
 
                     moved = ground.Reading.InForce.HeadsReplaced;
+                    versions = ground.Reading.InForce.VersionsReplaced();
                     statements = ground.Reading.InForce.Room.Movable;
                     act.Forget();
                     act = CompactActs.Compact(reading, out refused);
@@ -864,21 +866,21 @@ namespace KeePassGate.Ui
                     }
                 }
 
-                return AskToCompact(before, after, moved, statements) ? _service.Compact() : null;
+                return AskToCompact(before, after, moved, versions, statements) ? _service.Compact() : null;
             });
         }
 
         /// <summary>
         /// Shows what a compaction moves, the room before and after it, how many summary entries
-        /// replaced it moves the names of and how many statements of certificates taken away it moves
-        /// out of the summary entry, and answers whether the operator pressed Compact. Settable for
-        /// the reason <see cref="AskWhichToKeep"/> is.
+        /// replaced and how many versions replaced it moves the names of and how many statements of
+        /// certificates taken away it moves out of the summary entry, and answers whether the
+        /// operator pressed Compact. Settable for the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
-        internal Func<int, int, int, int, bool> AskToCompact { get; set; }
+        internal Func<int, int, int, int, int, bool> AskToCompact { get; set; }
 
-        private bool ShowCompactForm(int before, int after, int moved, int statements)
+        private bool ShowCompactForm(int before, int after, int moved, int versions, int statements)
         {
-            using (var form = new CompactForm(before, after, moved, statements))
+            using (var form = new CompactForm(before, after, moved, versions, statements))
             {
                 form.ShowDialog(FindForm());
                 return form.Compacted;

@@ -344,7 +344,7 @@ namespace KeePassGate.Tests
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
                 {
-                    panel.AskToCompact = (before, after, moved, statements) => true;
+                    panel.AskToCompact = (before, after, moved, versions, statements) => true;
                     panel.CompactStore();
                     form.DialogResult = answer;
                     form.RaiseClosed();

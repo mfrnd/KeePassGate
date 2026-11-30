@@ -66,6 +66,23 @@ namespace KeePassGate.Store
             return new StoreLedger(present, inForce);
         }
 
+        /// <summary>Whether a ledger in force names anything, so that asking it of an identifier can answer yes.</summary>
+        public bool Naming
+        {
+            get
+            {
+                for (var index = 0; index < _names.Count; index++)
+                {
+                    if (_names[index].Count > 0)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>Whether a ledger in force names this identifier.</summary>
         public bool Replaced(StoreId identifier)
         {

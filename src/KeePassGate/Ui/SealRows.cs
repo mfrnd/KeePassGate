@@ -87,6 +87,9 @@ namespace KeePassGate.Ui
         public const string StoreKept = "this store kept";
         public const string TakenAsOwn = "taken as the plugin's own";
 
+        /// <summary>The words the row of the versions a ledger lost may have named stands for.</summary>
+        public const string GrantNothing = "grant nothing until set again";
+
         /// <summary>What the second column of a ledger lost holds.</summary>
         public const string Lost = "lost";
 
@@ -134,6 +137,17 @@ namespace KeePassGate.Ui
             if (losses.LedgerLost)
             {
                 rows.Add(new SealRow(Ledger, Lost, TakenAsOwnLine(losses.TakenAsOwn), TakenAsOwn, losses.LedgerDeletions.ToArray()));
+
+                // The deletion records of versions nothing answers, which the ledger may have
+                // named, are taken as nothing: each object such a deletion record tells of refuses,
+                // with a row of its own below, and the seal writes it granting nothing,
+                // `STORE.md` §625. A version present that refuses its object, beside its record
+                // or restated otherwise, is of neither count, its object a row of its own.
+                if (losses.VersionDeletions.Count > 0)
+                {
+                    rows.Add(new SealRow(
+                        Ledger, VersionsLine(losses.VersionDeletions.Count), GrantNothingLine(losses.LostToDeletions), GrantNothing, losses.LedgerDeletions.ToArray()));
+                }
             }
 
             foreach (var head in losses.Heads)
@@ -183,6 +197,26 @@ namespace KeePassGate.Ui
                 : count.ToString("N0", CultureInfo.CurrentCulture) + " deletion records are " + TakenAsOwn;
         }
 
+        /// <summary>
+        /// The second column of the row for the versions a ledger lost may have named: how many
+        /// deletion records of versions nothing answers, worded for any count.
+        /// </summary>
+        public static string VersionsLine(int count)
+        {
+            return count == 1 ? "1 deletion record of a version"
+                : count.ToString("N0", CultureInfo.CurrentCulture) + " deletion records of versions";
+        }
+
+        /// <summary>
+        /// The third column of that row: how many rules refuse for those deletion records, each
+        /// written granting nothing, `StoreLosses.LostToDeletions`, worded for any count.
+        /// </summary>
+        public static string GrantNothingLine(int count)
+        {
+            return count == 1 ? "1 rule grants nothing until set again"
+                : count.ToString("N0", CultureInfo.CurrentCulture) + " rules grant nothing until set again";
+        }
+
         /// <summary>The sentence a third column's words stand for, which its tooltip holds.</summary>
         public static string Sentence(string after)
         {
@@ -192,6 +226,8 @@ namespace KeePassGate.Ui
                     return "The seal's ledger of replaced entries names it.";
                 case TakenAsOwn:
                     return "Every summary entry deleted that nothing answers is taken as replaced by the plugin. A summary entry deleted by hand in another copy since cannot be told apart from those.";
+                case GrantNothing:
+                    return "No deletion record of a version is taken as the plugin's own, since a version deleted by hand cannot be told apart from a version the ledger named. Each rule such a deletion record tells of is written granting nothing, and grants nothing until it is set again.";
                 case EmptyRule:
                     return "A rule granting nothing is written for the profile at the node.";
                 case SwitchRefusing:

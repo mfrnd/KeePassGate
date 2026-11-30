@@ -23,7 +23,7 @@ namespace KeePassGate.Tests
         [Test]
         public void It_states_the_room_before_and_after_what_moves_and_what_the_compaction_rests_on()
         {
-            using (var form = new CompactForm(3120, 7940, 1144, 1230))
+            using (var form = new CompactForm(3120, 7940, 1144, 2402, 1230))
             {
                 Assert.That(form.Text, Is.EqualTo("Compact the store"));
                 Assert.That(form.Name, Is.EqualTo(GateTab.CompactFormName));
@@ -32,6 +32,7 @@ namespace KeePassGate.Tests
                     + 7940.ToString("N0", CultureInfo.CurrentCulture) + "."));
                 Assert.That(Text(form, "KpgCompactMoved"), Is.EqualTo(
                     "Moved into a record of their own: the names of replaced summary entries, " + 1144.ToString("N0", CultureInfo.CurrentCulture)
+                    + ", the names of replaced versions, " + 2402.ToString("N0", CultureInfo.CurrentCulture)
                     + ", and the statements of certificates taken away, " + 1230.ToString("N0", CultureInfo.CurrentCulture) + "."));
                 Assert.That(Text(form, "KpgCompactConsequence"), Is.EqualTo(
                     "Nothing a client reaches changes. A copy of this database that has not taken this file in reads as "
@@ -39,19 +40,23 @@ namespace KeePassGate.Tests
             }
         }
 
-        [TestCase(1144, 1230, "the names of replaced summary entries, 1,144, and the statements of certificates taken away, 1,230")]
-        [TestCase(1144, 0, "the names of replaced summary entries, 1,144")]
-        [TestCase(0, 1230, "the statements of certificates taken away, 1,230")]
-        [TestCase(0, 0, "the names of replaced summary entries, 0")]
-        [TestCase(1, 1, "the names of replaced summary entries, 1, and the statements of certificates taken away, 1")]
-        public void The_line_of_what_moves_names_each_count_and_leaves_out_a_count_of_none_beside_the_other(int moved, int statements, string expected)
+        [TestCase(1144, 0, 1230, "the names of replaced summary entries, 1,144, and the statements of certificates taken away, 1,230")]
+        [TestCase(1144, 0, 0, "the names of replaced summary entries, 1,144")]
+        [TestCase(0, 0, 1230, "the statements of certificates taken away, 1,230")]
+        [TestCase(0, 0, 0, "the names of replaced summary entries, 0")]
+        [TestCase(1, 0, 1, "the names of replaced summary entries, 1, and the statements of certificates taken away, 1")]
+        [TestCase(0, 2402, 0, "the names of replaced versions, 2,402")]
+        [TestCase(3, 1, 0, "the names of replaced summary entries, 3, and the names of replaced versions, 1")]
+        [TestCase(0, 1, 2, "the names of replaced versions, 1, and the statements of certificates taken away, 2")]
+        [TestCase(3, 2402, 2, "the names of replaced summary entries, 3, the names of replaced versions, 2,402, and the statements of certificates taken away, 2")]
+        public void The_line_of_what_moves_names_each_count_and_leaves_out_a_count_of_none_beside_the_others(int moved, int versions, int statements, string expected)
         {
-            // `STORE.md` §643: worded for any number, either half alone where the other is none.
+            // `STORE.md` §643: worded for any number, a count of none left out beside the others.
             var culture = Thread.CurrentThread.CurrentCulture;
             Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
             try
             {
-                Assert.That(CompactForm.MovedLine(moved, statements), Is.EqualTo("Moved into a record of their own: " + expected + "."));
+                Assert.That(CompactForm.MovedLine(moved, versions, statements), Is.EqualTo("Moved into a record of their own: " + expected + "."));
             }
             finally
             {
@@ -62,7 +67,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Compact_is_the_default_and_Escape_cancels()
         {
-            using (var form = new CompactForm(1, 2, 3, 4))
+            using (var form = new CompactForm(1, 2, 3, 4, 5))
             {
                 Assert.That(((Button)form.AcceptButton).Name, Is.EqualTo(GateTab.CompactConfirmButtonName));
                 Assert.That(((Button)form.AcceptButton).Text, Is.EqualTo("Compact"));
@@ -72,7 +77,7 @@ namespace KeePassGate.Tests
                 Assert.That(form.Compacted, Is.False);
             }
 
-            using (var form = new CompactForm(1, 2, 3, 4))
+            using (var form = new CompactForm(1, 2, 3, 4, 5))
             {
                 form.Compact();
                 Assert.That(form.Compacted, Is.True);
@@ -87,7 +92,7 @@ namespace KeePassGate.Tests
         public void The_dialog_with_its_longest_counts_fits_at_any_scaling(float scaling)
         {
             using (var larger = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling, Control.DefaultFont.Style))
-            using (var form = new CompactForm(9999, 9999, 999999, 9999999, larger))
+            using (var form = new CompactForm(9999, 9999, 999999, 9999999, 9999999, larger))
             {
                 form.CreateControl();
                 form.PerformLayout();

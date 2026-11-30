@@ -200,6 +200,16 @@ namespace KeePassGate.Store
         public IReadOnlyList<StoreLoss> Lost { get; private set; }
 
         /// <summary>
+        /// The deletion records of versions among what <see cref="Lost"/> lists, each once,
+        /// ascending: a version present that refuses its object, beside its own deletion record
+        /// or restated otherwise, `STORE.md` §617, is among them only by that deletion record.
+        /// </summary>
+        public IReadOnlyList<string> VersionDeletions { get; private set; }
+
+        /// <summary>How many objects of <see cref="Lost"/> refuse for a deletion record of <see cref="VersionDeletions"/>.</summary>
+        public int LostToDeletions { get; private set; }
+
+        /// <summary>
         /// Every object the deletion record of a damaged version would make refuse once the seal
         /// has deleted that version with one, and that no lost version of the reading makes refuse,
         /// ascending.
@@ -273,6 +283,14 @@ namespace KeePassGate.Store
                 LedgerLost = inForce.LostLedgers.Count > 0 || reading.Damaged.Any(damaged => damaged.Kind == StoreKinds.Replaced),
             };
             losses.TakenAsOwn = losses.LedgerLost && inForce.HeadsInForce.Count > 0 ? inForce.LostHeads.Count : 0;
+            var deleted = reading.Deleted;
+            Func<string, bool> isDeleted = hex =>
+            {
+                StoreId identifier;
+                return StoreId.TryParse(hex, out identifier) && deleted.Contains(identifier);
+            };
+            losses.VersionDeletions = Ascending(losses.Lost.SelectMany(loss => loss.Lost).Where(isDeleted).Distinct(StringComparer.Ordinal));
+            losses.LostToDeletions = losses.Lost.Count(loss => loss.Lost.Any(isDeleted));
 
             var stops = new List<StoreStop>();
             if (inForce.HeadsInForce.Count == 0)
@@ -314,8 +332,10 @@ namespace KeePassGate.Store
         /// </summary>
         private static StoreLoss Loss(StoreInForce inForce, string objectText)
         {
+            // A version a ledger in force names is out of force, and the seal's version names it
+            // nowhere: the ledger names it already, `STORE.md` §617.
             var inForceOf = inForce.Versions.Values
-                .Where(version => version.InForce && string.Equals(version.Object, objectText, StringComparison.Ordinal))
+                .Where(version => version.InForce && !inForce.OutByLedger(version.Id) && string.Equals(version.Object, objectText, StringComparison.Ordinal))
                 .ToList();
             var after = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var version in inForceOf)

@@ -561,6 +561,20 @@ none, since it releases both.
   and the audit's `compacted` line gains `carried` and `moved`. The ledger's new strings
   `KPG.W.nnnn` are part of the store's first format, before release 0.3.0. `STORE.md` §611, §625,
   §627, §643 and §648.
+- **A compaction trims the versions' lists by its ledger.** The ledger of replaced entries names
+  every earlier version of a rule or of an answer to a renewal that a version names, and every
+  version written after it names only what no ledger names, so a change of a rule, a write above and
+  an answer write what was replaced since the last compaction and no more: an OK above 2,000 rules
+  that a write above renewed 200 times each takes about 0.56 seconds where it took 1.38, and no list
+  reaches the ceiling of a string. A version the ledger names is out of force, and a deletion record
+  of a version it names refuses nothing. A compaction has something to do while a version names
+  what no ledger names; the Store page counts those names as replaced versions, and the window of
+  **Compact store** the names of replaced versions it moves. **What a lost ledger costs**: a ledger
+  deleted by hand leaves the deletion records of those versions answered by nothing, and every rule
+  they tell of refuses; **Seal store again** takes none of them as the plugin's own, since a version
+  deleted by hand cannot be told from them, writes each such rule granting nothing, and counts them
+  in a row of its window, `N rules grant nothing until set again`: each grants nothing until set
+  again. `STORE.md` §617, §618, §625, §636 and §643.
 - **Fixed: an accept loop that ends for a reason nobody chose is named in the log however it
   ends.** Only a socket error was written down. A socket closed or a listener stopped before the
   loop's next accept had begun ends it with another exception, which the loop took for the

@@ -111,6 +111,12 @@ namespace KeePassGate.Testing
             return User32.GetProcessWindowStation();
         }
 
+        internal static bool GetSystemTimes(out long idle, out long kernel, out long user)
+        {
+            // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the tests
+            return Kernel32.GetSystemTimes(out idle, out kernel, out user);
+        }
+
         internal static IntPtr GetThreadDesktop(uint thread)
         {
             // codeql[cs/call-to-unmanaged-code] the one call to it, for every caller in the tests
@@ -503,6 +509,11 @@ namespace KeePassGate.Testing
             [DllImport("kernel32.dll")]
             // codeql[cs/unmanaged-code] `ManagedThreadId` is the runtime's number, not the identifier Windows asks for
             internal static extern uint GetCurrentThreadId();
+
+            [DllImport("kernel32.dll", SetLastError = true)]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            // codeql[cs/unmanaged-code] nothing managed reads how long every processor was idle, only this process's time
+            internal static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
         }
 
         private static class Shell32

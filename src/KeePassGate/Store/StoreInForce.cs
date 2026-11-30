@@ -192,6 +192,9 @@ namespace KeePassGate.Store
         /// <summary>The identifiers of <see cref="HeadsInForce"/>.</summary>
         private HashSet<string> _headsInForce = new HashSet<string>(StringComparer.Ordinal);
 
+        /// <summary>The versions present a ledger in force names, <see cref="OutByLedger"/>.</summary>
+        private HashSet<string> _outByLedger = new HashSet<string>(StringComparer.Ordinal);
+
         private StoreInForce()
         {
         }
@@ -482,6 +485,42 @@ namespace KeePassGate.Store
         /// beside the versions its own versions name, `StoreReplaced`.
         /// </summary>
         internal ISet<string> ReplacedVersions { get; private set; }
+
+        /// <summary>
+        /// Whether a ledger in force names this version present, which is then replaced and out of
+        /// force wherever versions are read, `STORE.md` §617 and §623: it stands nowhere, names
+        /// nothing that stands, and no summary entry restates it.
+        /// </summary>
+        internal bool OutByLedger(string id)
+        {
+            return _outByLedger.Contains(id);
+        }
+
+        /// <summary>
+        /// What the versions in force name in `after`, a version a ledger in force names aside,
+        /// as often as each is named: what a ledger written over this store names of versions,
+        /// `STORE.md` §617 and §643. Worked out where asked: at a compaction and on the Store page,
+        /// and at a hold only over a frozen store whose compaction would leave room for an item and
+        /// an entry holding the store key, where it decides whether anything is left to compact,
+        /// `CompactActs.Frozen`.
+        /// </summary>
+        internal IEnumerable<StoreId> VersionNames()
+        {
+            return Versions.Values
+                .Where(version => version.InForce && !_outByLedger.Contains(version.Id))
+                .SelectMany(version => version.Named.All);
+        }
+
+        /// <summary>
+        /// How many identifiers the versions in force name in `after` that no ledger in force
+        /// names, each once: the names of versions a compaction moves into its ledger, `STORE.md`
+        /// §617 and §643, which the Store page and the compaction's dialog count. Worked out where
+        /// asked, as <see cref="VersionNames"/> is.
+        /// </summary>
+        internal int VersionsReplaced()
+        {
+            return new HashSet<StoreId>(VersionNames().Where(identifier => !Ledger.Replaced(identifier))).Count;
+        }
 
         /// <summary>What the items of the summary entries present restate, by kind, `STORE.md` §658.</summary>
         private HashSet<(string Kind, string Value, string Id)> Restating { get; set; }
@@ -1318,13 +1357,25 @@ namespace KeePassGate.Store
         /// a question for each version present and none for each name; a store a merge brought
         /// many versions of an object in force is asked the second, so nothing here costs more
         /// than a lookup for each name of each list in force.
+        ///
+        /// **A version a ledger in force names is replaced as well**, and names nothing here, as a
+        /// summary entry a ledger names is out of force, `STORE.md` §617: a write of the plugin's
+        /// own replaced it, and a copy that never saw its deletion record may bring it back.
         /// </remarks>
         private ISet<string> Replaced(IEnumerable<StoreNaming> versions)
         {
             var replaced = new HashSet<string>(StringComparer.Ordinal);
+            if (Ledger.Naming)
+            {
+                _outByLedger = new HashSet<string>(
+                    versions.Where(version => version.Identified && Ledger.Replaced(version.Identifier)).Select(version => version.Id),
+                    StringComparer.Ordinal);
+                replaced.UnionWith(_outByLedger);
+            }
+
             foreach (var same in versions.GroupBy(version => version.Object, StringComparer.Ordinal))
             {
-                var inForce = same.Where(version => version.InForce).ToList();
+                var inForce = same.Where(version => version.InForce && !_outByLedger.Contains(version.Id)).ToList();
                 if (inForce.Count == 0)
                 {
                     continue;
@@ -1394,6 +1445,17 @@ namespace KeePassGate.Store
             // walked once at most, and kept apart afterwards.
             var held = new HashSet<StoreId>(deleted);
             var apart = damaged.Where(identifier => !held.Contains(identifier)).Distinct().ToList();
+
+            // A deletion record a ledger in force names is answered for every object it tells of,
+            // as where a version in force of each names it in `after`, `STORE.md` §617: a write of
+            // the plugin's own replaced it, whosever it was. So is a damaged version the ledger
+            // names. Asked only where a ledger names anything, so a store with none reads as it did.
+            if (Ledger.Naming)
+            {
+                deleted = deleted.Where(identifier => !Ledger.Replaced(identifier)).ToList();
+                apart = apart.Where(identifier => !Ledger.Replaced(identifier)).ToList();
+            }
+
             var beside = new HashSet<StoreId>();
             var told = deleted.Count + apart.Count > 0 ? new Deletions(this, key) : null;
             if (told != null)
@@ -1521,13 +1583,15 @@ namespace KeePassGate.Store
 
             /// <summary>
             /// The lists in `after` of the versions in force of each object, which answer for every
-            /// object at the place of what they name. A version restated otherwise answers for none.
+            /// object at the place of what they name. A version restated otherwise answers for none;
+            /// a version a ledger in force names answers while it is present, `STORE.md` §617.
             /// </summary>
             private readonly Dictionary<string, List<StoreNames>> _answering = new Dictionary<string, List<StoreNames>>(StringComparer.Ordinal);
 
             /// <summary>
             /// The lists in `lost` of the versions in force of each object, which settle for that
-            /// object alone; only lists that name something are held.
+            /// object alone; only lists that name something are held, a version a ledger in force
+            /// names among them.
             /// </summary>
             private readonly Dictionary<string, List<StoreNames>> _settling = new Dictionary<string, List<StoreNames>>(StringComparer.Ordinal);
 
@@ -1543,6 +1607,11 @@ namespace KeePassGate.Store
                 _key = key;
                _objects = new HashSet<string>(
                     inForce.Versions.Values.Select(version => version.Object).Where(objectText => objectText != null), StringComparer.Ordinal);
+
+                // A version a ledger in force names answers here while it is present, though it is
+                // out of force everywhere else: the measured reading answers a deletion record by
+                // every version present before it takes a version a ledger names out of force, and
+                // a version a later version names in `after` answers here alike.
                 foreach (var version in inForce.Versions.Values.Where(version =>
                              version.Object != null && version.InForce && !inForce._differing.ContainsKey(version.Id)))
                 {

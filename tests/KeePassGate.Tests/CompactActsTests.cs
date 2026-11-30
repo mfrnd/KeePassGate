@@ -127,6 +127,84 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_compaction_names_every_version_a_version_names_and_a_version_written_after_it_names_only_what_it_replaces()
+        {
+            // `STORE.md` §617 and §643, the versions' lists trimmed: a row set three times names
+            // its two earlier versions in `after`. The compaction's ledger names them, and nothing
+            // is left to compact; the row set again names only the version it replaces, which a
+            // ledger does not name yet, so a compaction has something to do again.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            var node = new string('b', 32);
+            var row = "rule:" + node + "/pf";
+            StoreSeeds.Rule(store, node, ("pf", "R"));
+            StoreSeeds.Rule(store, node, ("pf", "RU"));
+            StoreSeeds.Rule(store, node, ("pf", "RUD"));
+            IReadOnlyList<string> earlier;
+            string standing;
+            using (var reading = store.Read())
+            {
+                var version = reading.InForce.VersionsOf(row).Single();
+                standing = version.Id;
+                earlier = version.After.Split(' ');
+                Assert.That(earlier, Has.Count.EqualTo(2), "the two versions the third replaced");
+            }
+
+            Write(store);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(earlier.All(reading.InForce.Ledger.Replaced), Is.True, "the ledger names what the version names in after");
+                Assert.That(reading.InForce.VersionsOf(row).Select(version => version.Id), Is.EqualTo(new[] { standing }), "nothing is rewritten at a compaction");
+                string refused;
+                Assert.That(CompactActs.Compact(reading, out refused), Is.Null);
+                Assert.That(refused, Is.EqualTo(CompactActs.Nothing), "nothing left to compact");
+            }
+
+            StoreSeeds.Rule(store, node, ("pf", "R"));
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.VersionsOf(row).Single().After, Is.EqualTo(standing), "the version it replaces, and nothing the ledger names");
+                Assert.That(CompactActs.Withheld(reading), Is.Null, "a version names what no ledger names, which a compaction moves");
+            }
+        }
+
+        [Test]
+        public void An_answer_to_a_renewal_written_after_a_compaction_names_only_what_it_replaces()
+        {
+            // `STORE.md` §618 and §617: a refusal, a lift and a refusal again of a client's renewals
+            // name what each replaces; after the compaction the next answer names only the answer
+            // it replaces.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            var client = new string('c', 64);
+            var answer = RenewalText.ObjectOf(client);
+            StoreSeeds.Refuse(store, client, RenewalRefusal.Forever());
+            StoreSeeds.Lift(store, client);
+            StoreSeeds.Refuse(store, client, RenewalRefusal.Forever());
+            string standing;
+            using (var reading = store.Read())
+            {
+                var version = reading.InForce.VersionsOf(answer).Single();
+                standing = version.Id;
+                Assert.That(version.After.Split(' '), Has.Length.EqualTo(2), "the lift and the refusal before it");
+            }
+
+            Write(store);
+            StoreSeeds.Lift(store, client);
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assert.That(reading.InForce.VersionsOf(answer).Single().After, Is.EqualTo(standing), "the refusal it lifts, and nothing the ledger names");
+            }
+        }
+
+        [Test]
         public void A_compaction_is_refused_on_a_store_that_is_not_whole_and_after_another_act()
         {
             var stopped = new ComposedStore(One);

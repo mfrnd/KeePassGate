@@ -624,8 +624,9 @@ namespace KeePassGate.Ui
 
         /// <summary>What the button does, in its tooltip, since the page states it nowhere else.</summary>
         public const string CompactButtonHelp =
-            "Moves the names of replaced summary entries into a record of their own, which takes in any earlier "
-            + "such record, and gives the store its room back under the key it has. Nothing a client reaches changes.";
+            "Moves the names of replaced summary entries and of replaced versions into a record of their own, which "
+            + "takes in any earlier such record, and gives the store its room back under the key it has. Nothing a client "
+            + "reaches changes.";
 
         /// <summary>The dialog that shows what a compaction moves before it is held.</summary>
         public const string CompactFormName = "KpgCompactForm";

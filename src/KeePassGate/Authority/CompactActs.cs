@@ -8,8 +8,9 @@ namespace KeePassGate.Authority
 {
     /// <summary>
     /// The act that compacts the store, `STORE.md` §643: a ledger of replaced entries naming every
-    /// summary entry the next summary entry would name, everything the ledgers in force name and
-    /// every ledger present, and carrying every statement of a certificate taken away in force,
+    /// summary entry the next summary entry would name, everything the ledgers in force name,
+    /// every ledger present and every version a version in force names in `after`, and carrying
+    /// every statement of a certificate taken away in force,
     /// which its write writes before a summary entry that names nothing and holds no item for a
     /// statement the ledger carries, `StoreWrite`.
     /// </summary>
@@ -23,8 +24,9 @@ namespace KeePassGate.Authority
     /// what the press showed decides nothing of what is written.
     ///
     /// **Refused where there is nothing to do**: where the next summary entry would name no more
-    /// than the summary entries in force, at most a single ledger is present and a ledger in force
-    /// carries every statement in force, as right after a compaction or a seal; on a store that is
+    /// than the summary entries in force, at most a single ledger is present, a ledger in force
+    /// carries every statement in force and names everything a version in force names in `after`,
+    /// as right after a compaction or a seal; on a store that is
     /// not whole, which only the seal writes into; and where the store it leaves would still be
     /// full, `STORE.md` §643: a compaction takes the names of the summary entry and, of its items,
     /// the statements of certificates taken away, so it gives no room to a store that is full for
@@ -174,7 +176,9 @@ namespace KeePassGate.Authority
         /// Why no compaction is composed over this reading, or null where one is: a store that is
         /// not whole, and a store with nothing to compact, whose next summary entry would name no
         /// more than the summary entries in force beside at most a single ledger, a ledger in force
-        /// carrying every statement in force.
+        /// carrying every statement in force and naming everything a version in force names in
+        /// `after`, `STORE.md` §617: while a version names what no ledger names, a compaction
+        /// moves it.
         /// </summary>
         private static string Refusal(StoreReading reading)
         {
@@ -185,21 +189,34 @@ namespace KeePassGate.Authority
                     : "the store is " + (StoreWords.Of(reading.State) ?? StoreWords.Stopped) + ", and only Seal store again writes into a store that is not whole";
             }
 
-            var inForce = reading.InForce;
-            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
-            return inForce.After.All(heads.Contains) && inForce.Ledger.Present.Count <= 1 && inForce.Room.Movable == 0 ? Nothing : null;
+            return NothingLeft(reading.InForce) ? Nothing : null;
         }
 
         /// <summary>
-        /// The identifiers a ledger written over this store names, `STORE.md` §611: what the next
-        /// summary entry would name, everything the ledgers in force name, and every ledger
-        /// present, each once.
+        /// Whether a compaction of this store would name nothing it does not name already, as
+        /// <see cref="Refusal"/> asks it of a whole store: what a version in force names in
+        /// `after`, which walks every name of every version in force, asked last.
+        /// </summary>
+        private static bool NothingLeft(StoreInForce inForce)
+        {
+            var heads = new HashSet<string>(inForce.HeadsInForce.Select(head => head.Hex), StringComparer.Ordinal);
+            return inForce.After.All(heads.Contains)
+                   && inForce.Ledger.Present.Count <= 1
+                   && inForce.Room.Movable == 0
+                   && inForce.VersionNames().All(inForce.Ledger.Replaced);
+        }
+
+        /// <summary>
+        /// The identifiers a ledger written over this store names, `STORE.md` §611 and §617: what
+        /// the next summary entry would name, everything the ledgers in force name, every ledger
+        /// present, and everything a version in force names in `after`, each once.
         /// </summary>
         internal static IReadOnlyCollection<string> Names(StoreInForce inForce)
         {
             var names = new HashSet<string>(inForce.After, StringComparer.Ordinal);
             names.UnionWith(inForce.Ledger.Names().Select(identifier => identifier.ToString()));
             names.UnionWith(inForce.Ledger.Present.Select(ledger => ledger.Hex));
+            names.UnionWith(inForce.VersionNames().Select(identifier => identifier.ToString()));
             return names;
         }
 
@@ -241,9 +258,23 @@ namespace KeePassGate.Authority
         /// the names of its summary entry, or of items a compaction moves, is past every line, so
         /// the client's write compacts first and is taken.
         /// </summary>
+        /// <remarks>
+        /// **Answered as <see cref="LeftWithoutRoom"/> answers, with the room asked first**: a
+        /// frozen store is whole, and its compaction leaves it without room where it leaves no
+        /// entry holding the key or no item, whatever is left to compact, so the names of every
+        /// version in force are walked only for a store whose compaction would leave it both,
+        /// where whether anything is left to compact decides. A store frozen right after a
+        /// compaction that gave it no room is answered by its items alone, at every hold of a
+        /// client's write. *Held by* `CompactActsTests`, against <see cref="LeftWithoutRoom"/>.
+        /// </remarks>
         public static bool Frozen(StoreReading reading)
         {
-            return reading != null && reading.State == StoreState.Frozen && LeftWithoutRoom(reading) != null;
+            if (reading == null || reading.State != StoreState.Frozen)
+            {
+                return false;
+            }
+
+            return reading.InForce == null || Kept(reading.InForce) != null || NothingLeft(reading.InForce);
         }
 
         /// <summary>
@@ -272,7 +303,16 @@ namespace KeePassGate.Authority
                 return refused;
             }
 
-            var inForce = reading.InForce;
+            return Kept(reading.InForce);
+        }
+
+        /// <summary>
+        /// Why the compaction of this store would leave it with no room for its next write, by
+        /// what it keeps, or null where it would leave room: no entry holding the store key, or
+        /// no item left once the statements are moved.
+        /// </summary>
+        private static string Kept(StoreInForce inForce)
+        {
             if (!KeyStays(inForce))
             {
                 return StoreWrite.LeavesNoKey;

@@ -400,7 +400,16 @@ again** is the way out there.
 stops the store in this copy and in every copy its deletion record reaches, and the seal's window
 then lists it as **Ledger of replaced entries**, lost, with how many deletion records of summary
 entries that nothing else answers sealing takes as the plugin's own, which a summary entry deleted
-by hand in another copy since cannot be told from.
+by hand in another copy since cannot be told from. **The ledger also names the earlier versions of
+every rule**, which keeps what each later change of a rule writes short. Lost, it leaves the
+deletion records of those versions answered by nothing, and every rule they tell of refuses: the
+window lists it a second time, with how many such deletion records there are and **N rules grant
+nothing until set again**. Sealing takes none of them as the plugin's own, since a version deleted
+by hand cannot be told from them, and writes each of those rules as granting nothing, listed as a
+rule of its own below. Each grants nothing from then on, until it is set again in the grant editor
+or, for an answer to a renewal, lifted on the Clients page: setting it puts it back in force at
+once. A ledger deleted with no deletion record has no row, and the rules it answered for are listed
+each as a rule of its own all the same.
 
 ## When the store is full
 
@@ -461,8 +470,9 @@ the items a compaction keeps are past 50% too, so that no change compacts the st
 it reads **The store is 63% full in items; compacting leaves it past 50%. A full store takes no
 write that needs room.**, and over a store a compaction gives no room, **The store is full, and takes no write that
 needs room.**, with what that costs. The Certificate Authority page states the same line, under the
-authority, from 50% on. The table counts the changes left, the summary entries replaced, the items
-of the summary entry of the most it has names for, the entries of the store and the deletion records
+authority, from 50% on. The table counts the changes left, the summary entries replaced, the
+versions of rules and of answers replaced whose names no compaction moved yet, the items of the
+summary entry of the most it has names for, the entries of the store and the deletion records
 of the database. Resting the pointer on the headline states what whole means where the store is
 whole, and that its next change compacts it first where it does, on a row what it counts, and on
 **Compact store** what it does.
@@ -471,9 +481,11 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries, and with them
-the statements of certificates taken away, which the summary entry held an item for each of. It
-opens a window stating the room before and after, how many summary entries replaced have their
-names moved and how many statements of certificates taken away move, and that nothing a client
+the names of the versions of rules and of answers replaced since the last compaction, which each
+version written after it then leaves out, and the statements of certificates taken away, which the
+summary entry held an item for each of. It opens a window stating the room before and after, how
+many summary entries replaced and how many versions replaced have their names moved and how many
+statements of certificates taken away move, and that nothing a client
 reaches changes: a copy of the database that has not taken the
 file in reads as before, and a copy that lost a summary entry stays stopped. **Compact** there holds
 the compaction, like every other press on the tab, and the settings dialog's **OK** writes it first,

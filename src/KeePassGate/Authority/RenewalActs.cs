@@ -192,10 +192,13 @@ namespace KeePassGate.Authority
                     return null;
                 }
 
+                // What a ledger in force names is named for good, and the version names it no
+                // more, `STORE.md` §617 and §618; `lost` is never cut so.
+                var ledger = inForce.Ledger;
                 var members = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     { StoreKinds.ObjectMember, objectText },
-                    { StoreKinds.After, string.Join(" ", after) },
+                    { StoreKinds.After, string.Join(" ", ledger.Naming ? after.Where(id => !ledger.Replaced(id)) : after) },
                     { StoreKinds.Doc, doc },
                 };
                 if (lost.Count > 0)
