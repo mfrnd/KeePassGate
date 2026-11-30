@@ -262,6 +262,11 @@ def hand_sequences(n):
                  'again', l1 + [('del', 0, ('led',), 0), ('reseal', 0)], True))
     seqs.append(('L2e', 'L1, then the ledger edited past the history limit at copy 0 (damage), Seal again',
                  l1 + [('edit', 0, ('led',)), ('reseal', 0)], True))
+    seqs.append(('L2d', 'L1, then p\'s row at N emptied at copy 0, and that version, the summary entry restating it '
+                 'and the ledger each deleted for good with a deletion record, the seal\'s dialog, Seal again: the '
+                 'seal takes the lost narrowing as the plugin\'s own with the rest', l1 + [
+                     ('row', 0, 'N', P, ''), ('del', 0, ('ver', rp('N', P), 'new'), 1), ('del', 0, ('head', 'new'), 1),
+                     ('del', 0, ('led',), 1), ('sealsee', 0), ('reseal', 0)], True))
     l3 = [('row', 0, 'N', P, 'r'), ('row', 0, 'N', Q, 'r'), INTO_1, ('lose', 0, rp('N', P)),
           ('row', 0, 'N', P, 'rw')]
     for k in range(4):
