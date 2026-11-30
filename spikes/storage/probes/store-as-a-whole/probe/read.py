@@ -141,6 +141,12 @@ MAX_WRITTEN, MAX_ITEMS = 262144, 9999
 # summary entry in force; with SEAL, `losses` holds whether a ledger was lost and how many deletion records
 # of summary entries the seal would take as the plugin's own.
 LEDGER = False
+# ADDED (trimmed lists): the versions' lists, the compaction's PLAN 2.4, read as the product would read them. With
+# TRIM and LEDGER, a deletion record under the tag of `version` that a ledger in force names is answered for every
+# object it tells of; a version present or restated whose identifier a ledger in force names is out of force; and
+# the seal's row for a lost ledger counts the deletion records of versions nothing answers, which the seal takes as
+# the plugin's own and writes no refusal for. Off, every reading as before.
+TRIM = False
 # ADDED (carry): STORE.md 648 read as StoreInForce and StoreAdmissions read it, and the ledger's statements of
 # drop-plan PLAN-DROP 2 and 3. With CHAIN, an admission holds `from`, the certificate it was renewed from; a
 # record of kind `withdrawn` takes its certificate away, holding `certificate`, `renewed` and, where it holds an origin,
@@ -823,6 +829,8 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
     for V in vers.values():
         for after, f in V.values():
             deadall |= after
+    if TRIM:        # ADDED (trimmed lists): what a ledger in force names is replaced
+        deadall |= replaced
     lost = {}
     # The keyed hash of each subject the file names, once per key: a record's subject by lookup.
     subj = {}
@@ -854,6 +862,8 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         to, under JUDGE."""
         if u in present:
             return []       # a version a summary entry in force restates: its text is held
+        if TRIM and u in replaced:
+            return []       # ADDED (trimmed lists): a ledger in force names it as replaced, whosever it was
         if u in beside_obj and JUDGE in ('object', 'lost'):
             told = [beside_obj[u]]      # told of by its own object, with nothing hashed
         else:
@@ -932,6 +942,11 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                     if u not in deadall and (u not in present if TAG_READ == 'each' and profile_tags
                                              else u not in vers.get(o, {})):
                         lost.setdefault(o, set()).add(u)
+
+    # ADDED (trimmed lists): a version a ledger in force names is out of force wherever versions are read
+    if TRIM and replaced:
+        vers = dict((o, V) for o, V in ((o, dict((i, x) for i, x in V.items() if i not in replaced))
+                                        for o, V in vers.items()) if V)
 
     def freg_own(o):
         """The object's value by the file's own versions (moved up, unchanged, for the limits)."""
@@ -1358,8 +1373,14 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                 return S.doc(('rows', frozenset(), False))
             return S.doc(('const', frozenset()))
         seal = []
+        # ADDED (trimmed lists): over a lost ledger every deletion record of a version nothing answers is taken
+        # as the plugin's own, and no refusal is written for an object that refuses for those alone
+        ledger_gone = LEDGER and (bool(lost_ledgers) or any(kind == S.LEDGER_KIND for (u, kind, title) in damaged))
+        taken = set().union(*lost.values()) if TRIM and ledger_gone and lost else set()
         if status == 'incomplete' and held:
             for o, ids in sorted(lost.items()):
+                if taken and set(ids) <= taken:
+                    continue
                 V = vers.get(o, {})
                 aft = set(V)
                 for after, f in V.values():
@@ -1376,6 +1397,9 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             gone = bool(lost_ledgers) or any(kind == S.LEDGER_KIND for (u, kind, title) in damaged)
             extra['losses']['ledger'] = {'lost': gone, 'deletions': lost_ledgers,
                                          'takenAsOwn': len(told_heads) if gone else 0}
+            if TRIM:    # ADDED (trimmed lists): the deletion records of versions the seal takes as the plugin's own
+                extra['losses']['ledger']['versionsTakenAsOwn'] = len(taken)
+                extra['losses']['ledger']['objectsRefusing'] = len(lost) if gone else 0
     if STARTS:      # ADDED (started again): the keys by the model's labels, and the room
         def label(k):
             return S.KEYLABEL.get(k, k.hex()[:8])
@@ -1403,6 +1427,9 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         extra['ledger'] = dict(present=len(leds), inforce=len(led_inforce), names=len(replaced),
                                after=max([len(h.d['after'].split()) for h in heads_live] + [0]),
                                lost=lost_ledgers)
+        if TRIM:    # ADDED (trimmed lists): the most identifiers a version in force names in `after`
+            extra['ledger']['versionAfter'] = max([len(after) for V in vers.values() for (after, f) in V.values()]
+                                                  + [0])
     return dict(**extra,status=status, served=served, auths=auths, adm=adm if serve else {}, valid=valid,
                 names=sorted(on), words={n: (w if serve else frozenset()) for n, w in raw.items()},
                 words_raw=raw, renew=renew, refusals=refusals, counts=counts,
