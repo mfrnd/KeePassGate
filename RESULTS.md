@@ -2791,6 +2791,31 @@ records reads narrower. Over 1,622 refusing seals of the searches, 2,688 objects
 after them against 2,336 in the untrimmed world at the same seals; 1,060 are set again, every
 object back in force.
 
+### 4.27 The deletion records pruned by the ledger
+
+`store-as-a-whole`, run with its switch `-Prune`; its record is `recorded-prune\` and its report
+`papers\ground\measured-pruned-deletions.md`. The store of 4.26 with, at every compaction, every
+deletion record of a summary entry or a version that a ledger in force names removed, a ledger's
+own never, and no deletion record written for a name a ledger holds, as the product writes. In the
+model (P1 to P7, 240,000 histories of six alphabets over two and three copies, the design's twelve
+configurations) and on files made and changed by KeePassLib 2.62 and merged by KeePassLib or
+`keepassxc-cli`; nothing ran in a window or on a phone. Every part ran twice with the same outputs.
+
+**Not safe: a class beyond the copy's own ideal, with the ledger lost by hand.** A narrowing lost in
+both its carriers with no deletion record, the ledger deleted by hand and Seal again, then a copy
+from before merged by Synchronize, an import method of KeePass or KeePassXC: the replaced, wider
+version is back in force, where the store unpruned and the store with no compaction keep its
+deletion record and refuse (§639 row 5 with the deletion record it relies on removed; shrunk to
+seven steps, P7 beyond the ideal in 8 of 18 cells on files). Within the ideal and with the ledger
+lost by hand as well: a version lost by hand reads as never made (10 histories), a write the stopped
+store refused stands once the stop ends unseen or the seal finds nothing to refuse (11), and a copy
+serves where the store with no compaction stops (3, and 108 more in the design's configurations).
+With no ledger by hand, nothing wider but that last count. **KeePassXC carries no deletion record
+and applies none of its target's own** to an arriving entry; only Synchronize carries them. **The
+gain**: after the renewal that trims them, 2,001 deletion records and 3.87 MB against 402,003 and
+7.40 MB above 2,000 versions naming 400,000 renewals; 1,621 against 19,848 after 10,000 writes of
+the growth run. **The cost** while a ledger is lost is lower: 4,895 objects refusing against 5,783.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

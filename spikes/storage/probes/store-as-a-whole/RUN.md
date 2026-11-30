@@ -4028,3 +4028,134 @@ Reported, not fixed.
 ### Not run in this configuration
 
 - The product, a window, three copies on files, a phone and the slow key derivation.
+
+## The deletion records pruned by the ledger
+
+Added on 2026-11-30 for `papers\ground\measured-pruned-deletions.md`. The store of "The seal writing
+the refusals" with, at every compaction, once its write stands, every deletion record of a summary
+entry or a version that a ledger in force names removed (`crdt_model.PRUNE`), and no deletion
+record written for a name a ledger holds, as the product's `StoreWrite` writes. `run.ps1 -Prune`
+runs it; its record is `recorded-prune\`. Nothing here changes what the earlier configurations
+print: with the switch unset every addition is off, which the parts named `earlier-` hold.
+
+### What it runs
+
+`run.ps1 -Prune` runs these parts, each into `out\prune\<part>.txt`, held to `recorded-prune\` by
+`compare.py --prune`; after them `compare_prune.py earlier` holds each part named `earlier-` to its
+record (`earlier.txt`) and `compare_prune.py design` sets `design-2` and `design-3` beside
+`recorded-trim-refuse\` per start and configuration (`against-unpruned.txt`).
+
+| Part | What it is |
+| --- | --- |
+| `hand` | `model\prune_runs.py hand 200`: P1 to P7 over two copies in three worlds (prune, trim, plain), each step held, then every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs and a pairing |
+| `search-<c>-<n>` | `model\prune_runs.py search`: the alphabets `two`, `three`, `zero`, `hand`, `long` and `handw` of `-TrimRefuse` with its seeds, over two and three copies, 20,000 histories each, the line at 2 names |
+| `control-<c>-<n>` | the same for `hand` and `long` in the form `held`: the prune world writing no deletion record for a name a ledger holds and removing nothing (`crdt_model.HELD_NO_RECORD`) |
+| `bridge-hand`, `bridge-three` | `model\prune_runs.py bridge`: 2,000 histories each in the prune world, every file the Encoder writes read by read.py and held to the model's fold, the deletion records and those a ledger answers among it |
+| `design-2`, `design-3` | `model\auto_runs.py search` with `TRIM`, `TRIM_SEAL` `refuse`, `AUTO_ITEMS` 3 and `PRUNE` set |
+| `records` | `probe\prune.py records`: what each merge program does with KeePass's deletion records, both ways |
+| `cells` | `probe\prune.py cells 20`: P1 to P7 on real files in the three worlds, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, then a pairing |
+| `growth-prune`, `growth-trim` | `probe\prune.py growth`: the growth run of `b-growth` with a compaction every 500 writes to 10,000 writes, the store before and after the compaction at each mark |
+| `big` | `probe\prune.py big`: the shapes of STORE.md 643 written into real files by KeePassLib, pruned and kept |
+| `earlier-<part>` | with `PRUNE` unset: `-TrimRefuse`'s `search-long-2`, `search-handw-2`, `bridge-hand` and `cells`, `-Trim`'s `earlier-compaction-hand` and `earlier-auto-hand-3` |
+
+**What a step is held to** (`prune_runs.py`): every copy, by what it serves, to the store with no
+compaction (`wider-than-no-compaction` where the widening is the pruning's own, the trim world not
+wider the same way, with whether it is beyond the copy's own ideal;
+`info:served-where-no-compaction-stops` where the store with no compaction stops and the copy is
+within its own ideal; `info:wider-than-no-compaction-as-unpruned` otherwise), to its own ideal at
+every step (`beyond-own-ideal` where the trim world is not beyond it), to the trim world, to the
+exact reading of its own file, to an unanswered deletion record of a summary entry or a ledger
+while it serves, and a press of Compact store to the reading before it. Every ledger told lost and
+every seal over it is counted with the objects refusing in the prune and the trim world. A failing
+history is shrunk and classed: played again with the pruning off where the trim world holds the
+same property, and with every write the stopped store refused and the store with no compaction made
+left out.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Prune -Parallel 2
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --prune
+```
+
+A run of every part empties `out\prune\` and the databases `work\pr-*` and `work\trr-*`. The model
+parts draw on four processes of their own. Nothing shows a window.
+
+**How long**, in seconds, two parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `design-3`, `design-2` | 1,248, 1,078 | 1,198, 1,027 |
+| `hand` | 1,347 | 1,352 |
+| `growth-trim`, `growth-prune` | 1,017, 521 | 1,007, 521 |
+| `big` | 290 | 296 |
+| `cells`, `earlier-cells` | 160, 125 | 171, 130 |
+| `search-long-3`, `-long-2`, `-handw-3`, `-handw-2` | 125, 105, 105, 85 | 125, 105, 105, 85 |
+| `search-three-3`, `-three-2`, `-hand-3`, `-hand-2`, `-two-3`, `-two-2`, `-zero-3`, `-zero-2` | 100, 80, 80, 60, 80, 65, 75, 60 | 100, 80, 80, 60, 85, 65, 70, 60 |
+| `control-long-3`, `-long-2`, `-hand-3`, `-hand-2` | 125, 105, 75, 60 | 130, 105, 80, 60 |
+| `earlier-search-long-2`, `-search-handw-2` | 90, 70 | 95, 75 |
+| `bridge-hand`, `bridge-three`, `earlier-bridge-hand`, `records`, `earlier-compaction-hand`, `earlier-auto-hand-3` | 10, 10, 15, 5, 5, 5 | 10, 10, 15, 5, 5, 5 |
+
+Run 1 took from 22:41 to 23:44; run 2 from 23:44 to 00:46.
+
+**How the runs were made.** A first run of every part found the history beyond its own ideal and
+classed every widening of the pruning's own alike; `big` failed on an entry KeePassLib writes into a
+new file outside the store. The classing was split (served where the store with no compaction
+stops, a write the stopped store refused), P7 and P7k were added to `hand` and `cells`, `big`
+describes the store's entries alone, and `compare_prune.py design` compares counts per
+configuration; that run's outputs were not kept. Run 1 was `run.ps1 -Prune -Parallel 2` with every
+part; its outputs, but the empty `.err` files and `times.txt`, are `recorded-prune\`. Run 2 was the
+same command with every part.
+
+**Compared.** Every output of run 2 is the same as `recorded-prune` line for line, with the masks
+of "Running it" and a file's bytes masked: 34 files, `earlier.txt` and `against-unpruned.txt`
+among them (`compare.py --prune`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| searches, 240,000 histories: histories wider by the pruning's own: beyond its own ideal; within it, a loss told by nothing; a write the stopped store refused | 1; 10; 11 | the same | yes |
+| served where the store with no compaction stops, the pruning's own, within its own ideal | 3 | the same | yes |
+| wider than the exact reading, an unanswered deletion record served, a compaction changing an answer | 0 | the same | yes |
+| objects refusing as a ledger is told lost, pruned and unpruned; granting nothing after a seal over a lost ledger | 4,895 and 5,783; 2,412 and 2,688 | the same | yes |
+| `control-<c>-<n>`: failing properties; readings that differ from the trim world | 0; 1 history | the same | yes |
+| `hand`: P7 beyond its own ideal in cells; other sequences wider than the store with no compaction by the pruning's own | 3 into copy 0, 1 into copy 1; 0 | the same | yes |
+| `cells`: P7 wider than no compaction, 8 of them the replaced version back; file and model disagree | 17; 0 steps | the same | yes |
+| `records`: KeePassXC carries a deletion record; applies its target's own | no; no | the same | yes |
+| `design-2`, `design-3`: classes of the pruning's own | 0 | the same | yes |
+| bridges: steps compared; differing | 12,194 and 12,464; 0 | the same | yes |
+| `growth`: deletion records after 10,000 writes and a compaction, pruned and kept | 1,621 and 19,848 | the same | yes |
+| `big`: deletion records after the renewal that trims them, 2,000 and 9,000 versions, pruned and kept | 2,001 and 402,003; 9,001 and 369,003 | the same | yes |
+| `earlier.txt`: the parts with `PRUNE` unset against their records | 6 of 6 the same | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (pruned deletions)".
+
+- `crdt_model.py`: `PRUNE`, `PRUNE_KINDS` and `HELD_NO_RECORD`; `prunable` and `prune_dels`, called
+  once the write of `compact_write`, `compact_with` and `auto_write` stands; `write_head` writing no
+  deletion record for a name a ledger in force holds under either switch; `key_guard` putting the
+  count back with the write.
+- `read.py`: `PRUNE`, the ledger row's `deletions` and `answered`. `auto_runs.py`: `PRUNE` from the
+  environment and `prune_kind`. `Store.cs`: the patch line `P`, and the deletion records found by
+  identifier. `bridge.py`: the line `P` for a deletion record a gate write removed.
+- `model\prune_runs.py`, `probe\prune.py`, `compare_prune.py`: new. `run.ps1`: `-Prune`.
+  `compare.py`: `--prune`, and a file's bytes with thousands separated masked.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The model wrote deletion records the product does not**: a deletion record for every name in
+  `after` of a version in force that the copy does not hold, a ledger's names among them, at every
+  write. The prune world and the control follow the product; the trim world, as recorded before,
+  does not, which changes one reading of the control (`measured-pruned-deletions` 7).
+- **The file's bytes** vary by some bytes from save to save and are masked in the comparison.
+- **Three copies on files**, the hand sequences with values other than those played, and a
+  deletion record landing under an open dialog were not run.
+
+### Not run in this configuration
+
+- The product, a window, a phone and the slow key derivation.
