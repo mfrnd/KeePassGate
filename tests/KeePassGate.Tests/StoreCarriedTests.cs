@@ -6,6 +6,7 @@ using KeePassGate.Authority;
 using KeePassGate.Diagnostics;
 using KeePassGate.Store;
 using KeePassGate.Testing;
+using KeePassGate.Tests.Fakes;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using static KeePassGate.Tests.StoreRecords;
@@ -201,6 +202,40 @@ namespace KeePassGate.Tests
                 Assert.That(deleted.InForce.Room.Items, Is.EqualTo(empty.InForce.Room.Items + 1), "an item for a statement no ledger in force carries");
                 Assert.That(held.InForce.Restated().Count(item => item.Kind == StoreKinds.Withdrawn), Is.Zero);
                 Assert.That(deleted.InForce.Restated().Count(item => item.Kind == StoreKinds.Withdrawn), Is.EqualTo(1));
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void A_write_writes_no_item_for_a_statement_a_ledger_in_force_carries_and_deletes_the_admission_it_takes_away(bool inForce)
+        {
+            // `STORE.md` §611 and §627: a write of the plugin's own restates a statement by no item
+            // where a ledger in force carries it, and by its item where the ledger carrying it is
+            // out of force; either way the admission of its certificate goes in the same write,
+            // since what a ledger carries is a statement.
+            var store = new MemoryStore();
+            store.Put(StoreRecords.Authority(One, 'a'));
+            var admission = StoreComposer.Record(One, "client", "client:" + Hex('9'), StoreComposer.Content(("certificate", Hex('c')), ("client", Hex('9'))));
+            store.Put(admission);
+            var ledger = StoreComposer.Ledger(One, Array.Empty<string>(), new[] { (new string('1', 32), Hex('c'), string.Empty, NoFrom) });
+            store.Put(ledger);
+            if (!inForce)
+            {
+                // Out of force by a ledger naming it, which carries nothing.
+                store.Put(StoreComposer.Ledger(One, new[] { ledger.Hex }, Array.Empty<(string, string, string, string)>()));
+            }
+
+            store.Put(StoreRecords.Head(One, 1, string.Empty));
+
+            StoreSeeds.Name(store, "pf");
+
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var head = reading.InForce.HeadsInForce.Single();
+                Assert.That(head.Form.Items.Count(item => item.Kind == StoreKinds.Withdrawn), Is.EqualTo(inForce ? 0 : 1));
+                Assert.That(reading.InForce.Admissions.Select(record => record.Hex), Does.Not.Contain(admission.Hex), "the admission it takes away deleted");
+                Assert.That(reading.InForce.Taken(StoreKinds.Withdrawn), Is.EquivalentTo(new[] { Hex('c') }));
             }
         }
 

@@ -123,9 +123,9 @@ namespace KeePassGate.Store
             var starts = reading.State == StoreState.None || startsAgain;
             var seals = !starts && acts[0].Seals && reading.State == StoreState.Stopped && inForce != null;
 
-            // The seal's ledger takes what its summary entry would name, so the seal lacks room
-            // only for its items, `STORE.md` §625 and §643.
-            if (seals && inForce.Room.ItemsLeft == 0)
+            // The seal's ledger takes what its summary entry would name and the statements it would
+            // restate, so the seal lacks room only for its other items, `STORE.md` §625 and §643.
+            if (seals && inForce.Room.ItemsLeftCompacted == 0)
             {
                 return Full("the store has no room for the seal's write: " + inForce.Room.Reason, null);
             }
@@ -449,11 +449,17 @@ namespace KeePassGate.Store
             };
 
             // The versions as the write settles them: every standing version, and every version
-            // replaced that stays and that no record in force carries, `StoreReplaced`.
+            // replaced that stays and that no record in force carries, `StoreReplaced`. No item for
+            // a statement a ledger of this write carries, as for a statement a ledger in force
+            // carries, `STORE.md` §611: the ledger is in force once the write is made.
+            var ledgerCarried = new HashSet<string>(
+                added.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(record => record.Carried),
+                StringComparer.Ordinal);
             if (!starts)
             {
                 items.AddRange(inForce.Restated()
                     .Where(item => item.Kind != StoreKinds.Format && item.Kind != StoreKinds.Version)
+                    .Where(item => item.Kind != StoreKinds.Withdrawn || !ledgerCarried.Contains(item.Member(StoreKinds.Id)))
                     .Select(Members));
                 items.AddRange(replaced.Restated.Select(id => Members(new StoreItem(StoreKinds.Version, inForce.Versions[id].Members))));
             }

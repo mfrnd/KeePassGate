@@ -2022,8 +2022,12 @@ namespace KeePassGate.Store
             items += _removals.Count;
             items += _unnamed.Values.Sum(carried => carried.Count);
 
-            // A statement a ledger in force carries is written as no item, `STORE.md` §611 and §627.
+            // A statement a ledger in force carries is written as no item, `STORE.md` §611 and
+            // §627; what a ledger written over this reading would carry of the others is what a
+            // compaction gives back of the items, `StoreRoom.Movable`.
             items += _statements.Count(statement => !Ledger.Carries(statement.Id));
+            Carrying = Movable();
+            var movable = Carrying.Count(statement => !Ledger.Carries(statement.Id));
 
             // A version and a keep record are carried whole, each by its identifier, with the
             // members its item holds: from an item where a summary entry in force holds an item,
@@ -2053,7 +2057,36 @@ namespace KeePassGate.Store
 
             items += _kept.Count;
 
-            return new StoreRoom(named.Count, Math.Min(StoreFormat.MaxNumber, height + 1), items);
+            return new StoreRoom(named.Count, Math.Min(StoreFormat.MaxNumber, height + 1), items, movable);
+        }
+
+        /// <summary>
+        /// The statements a ledger written over this reading carries, `STORE.md` §611, ascending by
+        /// identifier: every statement in force, by record, by an item of any summary entry
+        /// present, by a ledger present or by a deletion record nothing answers for, each once by
+        /// its identifier. What a compaction's and a seal's ledger carry, so that the ledgers its
+        /// write folds carry nothing it does not.
+        /// </summary>
+        /// <remarks>
+        /// **A statement a ledger cannot hold text for text is left to its item**: a statement
+        /// whose identifier is no identifier, a statement holding no `renewed`, which a ledger
+        /// holds in every statement, and two statements under a single identifier that differ,
+        /// which a ledger, holding a single statement an identifier, cannot both hold. Each of those is written as an item by every write, as before any ledger, so nothing a
+        /// statement states is lost by its being left out, and a compaction is not offered over it
+        /// again and again.
+        /// </remarks>
+        public IReadOnlyList<StoreCarried> Carrying { get; private set; } = Array.Empty<StoreCarried>();
+
+        private IReadOnlyList<StoreCarried> Movable()
+        {
+            return _statements
+                .GroupBy(statement => statement.Id, StringComparer.Ordinal)
+                .Where(group => group.Count() == 1)
+                .Select(group => group.First())
+                .Where(statement => StoreChecked.IsHex(statement.Id, StoreId.TextLength) && statement.Certificate != null && statement.Renewed != null)
+                .OrderBy(statement => statement.Id, StringComparer.Ordinal)
+                .Select(statement => new StoreCarried(statement.Id, statement.Certificate, statement.Renewed, statement.From))
+                .ToList();
         }
 
         /// <summary>

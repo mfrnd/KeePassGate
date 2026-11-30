@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Linq;
 using KeePassGate.Store;
@@ -223,6 +224,25 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void The_items_compact_the_store_first_only_where_those_a_compaction_keeps_are_below_the_share_or_no_item_is_left()
+        {
+            // `STORE.md` §643: a compaction moves the statements and keeps every other item, so the
+            // items call for a compaction only where it brings them back under the share, or where
+            // no item is left and it gives the write room.
+            Assert.That(new StoreRoom(1, 1, 6000, 1001).ItemsDue, Is.True, "a compaction leaves 49%");
+            Assert.That(new StoreRoom(1, 1, 6000, 1001).CompactsFirst, Is.True);
+            Assert.That(new StoreRoom(1, 1, 6000, 1000).ItemsDue, Is.False, "a compaction leaves 50%");
+            Assert.That(new StoreRoom(1, 1, 6000, 1).ItemsDue, Is.False, "a single statement over the items kept");
+            Assert.That(new StoreRoom(1, 1, 6000, 1).CompactsFirst, Is.False);
+            Assert.That(new StoreRoom(1, 1, 4999, 4000).ItemsDue, Is.False, "below the share");
+            Assert.That(new StoreRoom(1, 1, StoreFormat.MaxItems, 1).ItemsDue, Is.True, "no item left, and a statement that moves");
+            Assert.That(new StoreRoom(1, 1, StoreFormat.MaxItems, 0).ItemsDue, Is.False, "no item left, and nothing that moves");
+
+            Assert.That(new StoreRoom(1, 1, 6000, 1).ItemsPast, Is.True, "the items kept past the share, which the line states");
+            Assert.That(new StoreRoom(1, 1, 6000, 1001).ItemsPast, Is.False);
+        }
+
+        [Test]
         public void A_store_states_how_many_writes_and_items_still_fit()
         {
             var fresh = new ComposedStore(One).Read().Room;
@@ -396,11 +416,24 @@ namespace KeePassGate.Tests
             Assert.That(frozen.State, Is.EqualTo(StoreState.Frozen));
             Assert.That(KeePassGate.Authority.SealActs.Seal(frozen, out refused), Is.Null, "a frozen store is not stopped");
 
-            var full = StoppedCarrying(StoreKinds.Revoked, StoreFormat.MaxItems - 1);
+            var full = StoppedCarrying(StoreKinds.Retired, StoreFormat.MaxItems - 1);
             Assume.That(full.State, Is.EqualTo(StoreState.Stopped), full.Reason);
             Assume.That(full.Room.ItemsLeft, Is.EqualTo(0));
             Assert.That(KeePassGate.Authority.SealActs.Seal(full, out refused), Is.Null, "no item left");
             Assert.That(refused, Does.Contain("no room for the seal's write"));
+
+            // A store whose items are statements of certificates taken away is sealed, its ledger
+            // carrying them, `STORE.md` §611 and §625.
+            var statements = StoppedCarrying(StoreKinds.Withdrawn, StoreFormat.MaxItems - 1);
+            Assume.That(statements.State, Is.EqualTo(StoreState.Stopped), statements.Reason);
+            Assume.That(statements.Room.ItemsLeft, Is.EqualTo(0));
+            var carrying = KeePassGate.Authority.SealActs.Seal(statements, out refused);
+            Assert.That(carrying, Is.Not.Null, refused);
+            var carried = StoreWrite.Plan(statements, new[] { carrying }, "0.3.0");
+            Assert.That(carried.Refused, Is.Null);
+            Assert.That(carried.Add.Single(record => record.Kind == "replaced").Carried, Has.Count.EqualTo(StoreFormat.MaxItems - 1), "the seal's ledger carries every statement");
+            Assert.That(carried.Add[carried.Add.Count - 1].Strings.Keys.Count(name => name.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal)), Is.EqualTo(1), "its summary entry holds the item format alone");
+            carrying.Forget();
         }
 
         [Test]

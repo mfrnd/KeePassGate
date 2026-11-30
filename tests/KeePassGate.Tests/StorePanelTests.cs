@@ -215,7 +215,7 @@ namespace KeePassGate.Tests
                 Assert.That(Tip(panel, ControlTree.FindByName<Control>(panel, GateTab.StoreHeadlineName)), Is.EqualTo(Tooltips.Wrapped(
                     "Pairings, renewals and certificates a client gives up are refused until the store has room, and a certificate given up stays admitted. "
                     + "Every other request is served. A press of this tab is refused where its write needs an item more.")));
-                Assert.That(Line(panel).Text, Is.EqualTo("Compacting leaves the items as they are, so the store would still be full."));
+                Assert.That(Line(panel).Text, Is.EqualTo("The items compacting keeps would still fill the store."));
                 Assert.That(Line(panel).Visible, Is.True);
                 Assert.That(Button(panel, GateTab.CompactButtonName).Enabled, Is.False);
             }
@@ -519,7 +519,7 @@ namespace KeePassGate.Tests
             {
                 "Nothing to compact.",
                 "Compacting would leave no entry holding the store key.",
-                "Compacting leaves the items as they are, so the store would still be full.",
+                "The items compacting keeps would still fill the store.",
                 "Seal store again, on the Certificate Authority page, lifts the stop.",
             })
             {

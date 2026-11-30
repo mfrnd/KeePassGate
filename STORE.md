@@ -713,7 +713,8 @@ deletion by hand, so a ledger lost by hand loses no statement whose record stand
 strings, unlike its names, carry decisions; the record is their first carrier and the ledger the
 second, in the place of the item. **Several ledgers in force are a union** in what they carry, as
 in what they name. The room of §627 counts an item for a statement only where no ledger in force
-carries one under its identifier.
+carries it under its identifier, and a write of the plugin's own writes none for it; the
+compaction and the seal write the ledger that carries every statement in force (§625, §643).
 *Held by* `StoreCarriedTests`, against the records and the stores of
 `tests/Shared/StoreCarryVectors.json`, and `StoreAdmissionChainTests`, every composed store read
 again with each statement an item restates carried by a ledger alone, each rule of §648 answered
@@ -3540,7 +3541,12 @@ force. **It writes a ledger of replaced entries as well** (§611; built, as meas
 `papers/ground/measured-compaction.md`): every summary entry its summary entry would name, the
 damaged summary entries it deletes among them, every name of the ledgers in force, every ledger
 present or damaged, and every deletion record of a ledger that no ledger in force names, so that its
-summary entry names nothing. Where the ledger was lost, by its deletion record or by damage, the
+summary entry names nothing. **It carries every statement of a certificate taken away in force**,
+as a compaction's ledger does (§643; as measured in `papers/ground/measured-carry.md`, the record
+staying), so its summary entry holds no item for them: a ledger lost by hand loses no statement
+whose record stands, the seal's ledger carries every such record present again, with no clock, and
+a stopped store whose items are those statements is lifted. Where the ledger was lost, by its
+deletion record or by damage, the
 seal's dialog has a row for it, counting every deletion record of a summary entry that nothing
 answers, each taken as the plugin's own: a summary entry deleted by hand in a stale copy after the
 ledger went cannot be told from a summary entry the plugin replaced long ago, the class of §639 row
@@ -3627,7 +3633,8 @@ item left, which the seal does not lift, wherever the plan refuses it, and where
 leave the store stopped: asked of the store as the write would leave it, before the act is written
 or held, so that a press refused holds nothing for OK. A seal whose versions and keep records take
 the last of the items its summary entry has names for leaves no item for the write after it, its
-ledger taking names and no item, and the store it leaves is frozen (§643): that seal is taken.
+ledger taking names and statements and no other item, and the store it leaves is frozen (§643):
+that seal is taken.
 **Its versions** are those of the listing above,
 each composed by its type's own text, an empty rule for a profile's row, the switch refusing for a
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
@@ -3817,9 +3824,9 @@ step names another source:
    taken away goes the same way (proposed, §648). **The admissions deleted are told by the
    texts the core keeps** (S5): every record of kind `client` present under the key whose
    `client` is revoked, whose `issuer` is retired or whose `certificate` was taken away, by a
-   record, an item or a deletion record, in force or not and whether or not it reads as an
-   admission (§615), the records of the write itself counting as present, so a write that
-   revokes, retires or takes a certificate away deletes in that write what it refuses. An
+   record, an item, a statement a ledger carries or a deletion record, in force or not and whether
+   or not it reads as an admission (§615), the records of the write itself counting as present, so a
+   write that revokes, retires or takes a certificate away deletes in that write what it refuses. An
    issuer is retired here as the file knows the authority (§623 step 2), so an admission whose
    issuer is retired only by a deletion record, where no record and no item names that
    authority, is not deleted: an admission's `issuer` makes no authority known, and nothing
@@ -3853,7 +3860,9 @@ step names another source:
    record, which a merge would take as the entry deleted, and no record is added under the
    identifier of an entry the tree holds. The plugin deletes no entry that it cannot read as a
    record of its store. *Held by* `StoreWriteTests` and `StoreWritesInRealDatabaseTests`.
-4. **A summary entry is added** (§611) over what is then in force.
+4. **A summary entry is added** (§611) over what is then in force, with no item for a statement
+   that a ledger in force carries under its identifier, the ledger of the write itself among them
+   (§643).
 5. **Every record that counts only by its history is set back** (§628).
 6. **The database is saved, or marked as changed**, as today for the same act (below). A write
    that is saved is believed as today.
@@ -6718,11 +6727,12 @@ summary entry it replaces; by an item for every revocation, since none is pruned
 each standing version keeps of what it replaces. The deletion records grow by a record for every
 replaced entry. An edited record grows by the history KeePass keeps, up to its limit, and a
 record that the plugin set back holds its rewrites there as well (§628). **What an expired
-certificate left stays until the compaction, and nothing is removed by a clock** (a later
-decision): its admission, and the record that took it away. That is built for the admission: no
-write deletes an admission for its age, and the clients page lists the admission of an expired
-certificate as expired until the certificate is taken away, its client revoked or its authority
-retired (§615, §627). *Held by*
+certificate left stays, and nothing is removed by a clock** (a later decision): its admission,
+and the record that took it away, whose item a compaction moves into its ledger as it moves every
+statement's (below). No write deletes an admission for its age, and the clients page lists the
+admission of an expired certificate as expired until the certificate is taken away, its client
+revoked or its authority retired (§615, §627), which writes a statement the next compaction moves.
+*Held by*
 `PairingInRealDatabaseTests.A_pairing_leaves_the_admission_of_an_expired_certificate_where_it_is`
 and `MergeInRealDatabaseTests.An_expired_admission_a_merge_brings_stays_and_admits_nobody`.
 
@@ -6951,9 +6961,10 @@ it. **What it costs**: a client whose certificate expires while the store is fro
 until the operator gives the store room, and a client that gives a certificate up keeps it admitted
 until then; both are the operator's to end. **Compact store gives a frozen store room** where what
 it lacks is room for the names of its summary entry, since the compaction's ledger takes them and
-its summary entry names nothing (below); it gives none where what is missing is an item, since a
-compaction keeps every item, and there the command that starts the store again is the way back to
-room, since what it writes is under a new key and names nothing of the earlier store's summary
+its summary entry names nothing (below), and where what is missing is an item as far as its items
+are statements of certificates taken away, which the ledger carries; it gives none where the items
+a compaction keeps fill the store, and there the command that starts the store again is the way back
+to room, since what it writes is under a new key and names nothing of the earlier store's summary
 entries (reasoning, §632). The reading judges the room at every hold, after every condition of §624,
 so a store that is stopped as well is stopped. *Held by* `StoreRoomTests`, and over a real database
 by `StoreInRealDatabaseTests`: a store written to its ceiling served, its pairing's write through
@@ -6991,28 +7002,62 @@ a version only such a summary entry restated would be dropped and its deletion r
 its object refuse, which the measured search found as a compaction changing an answer. It is
 taken over a whole store, frozen or not, and refused on a store that is not whole, after another
 act of its write, where its write would leave no entry holding the store key, as every write is,
-where the store it leaves would still be full, as a store full for want of an item is, and where
-there is nothing to compact: the next summary entry would name no more than the summary entries in
-force, and at most a single ledger is present, as right after a compaction or a seal. A second
-compaction folds the ledger of
-the first. On the KPG tab it is composed again over the store at OK, so a summary entry that lands
-under the dialog is named by the ledger written there. **Every write after a ledger** names in
-`after` only what no ledger in force names, and deletes an entry present whose identifier a ledger
-names. The seal writes a ledger as well (§625), so a stopped store whose `after` has outgrown its
-room is lifted by the seal; a stopped store with no item left is not, until the drop of the
-certificates that expired exists. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`,
-`StoreRoomTests` and `StoreWriteShapeTests`, C1 to C16 of
+where the store it leaves would still be full, as a store full of items a compaction keeps is, and
+where there is nothing to compact: the next summary entry would name no more than the summary
+entries in force, at most a single ledger is present, and a ledger in force carries every statement
+in force, as right after a compaction or a seal. A second compaction folds the ledger of the first,
+and carries everything the first carried. On the KPG tab it is composed again over the store at OK,
+so a summary entry that lands under the dialog is named by the ledger written there. **Every write
+after a ledger** names in `after` only what no ledger in force names, and deletes an entry present
+whose identifier a ledger names. The seal writes a ledger as well (§625), so a stopped store whose
+`after` has outgrown its room is lifted by the seal, and so is a stopped store whose items are
+statements, which the seal's ledger carries; a stopped store with no item left once those are moved
+is not. *Held by* `CompactActsTests`, `SealActsTests`, `StoreWriteTests`, `StoreRoomTests` and
+`StoreWriteShapeTests`, C1 to C16 of
 `tests/Shared/StoreWriteCompactionVectors.json`, C9 and C9b, which start the store again, among the
 sequences of a store started again, and every sequence that holds Seal again printed with the seal's
 ledger: R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.json`, those of what the seal
 restates, and T13 to T15 of a store started again.
+
+**What a compaction moves of the items** (built; as measured in `papers/ground/measured-carry.md`
+on `spikes/storage-survival`, the record staying where it is, its control, before anything of it was
+built). The compaction's ledger carries every statement of a certificate taken away in force: every
+record of kind `withdrawn` present, every item of that kind of every summary entry present, in force
+or not, every statement a ledger present carries, and every deletion record of such a record that
+nothing answers for, told of where the file knows its certificate, carried as its item is written,
+naming nothing (§611, §648). Each is carried once, by its identifier, and composed from the reading
+whole, so the ledgers its write folds carry nothing the new ledger does not. Its summary entry holds
+no item for a statement the ledger carries, and **every write after it** writes none for a statement
+a ledger in force carries and an item for every other, a statement written between two compactions
+among them, as before any ledger. **The record stays**: it is the first carrier, no ledger names it,
+and no write deletes it but a deletion by hand, so a ledger lost by hand loses no statement whose
+record stands, and the seal carries every record present again (§625); the cost is an entry for each
+certificate taken away, for good. With the record moving into the ledger as well, the measured
+search found a ledger deleted by hand, a single entry, letting a copy that never received the
+statement
+admit the certificate taken away after a merge that carries no deletion record, wider than the store
+with no compaction, which is why the record stays. **No clock is read**: moving a statement is safe
+whether or not its certificate has expired, since it goes on refusing and naming from the ledger as
+it did from its item, so every statement moves and the guarantee above holds whole. **The answers do
+not change**: the statements in force are the same with the compaction as without it, in every copy
+and after every merge the measurement ran, so §648 answers every renewal as the store with no
+compaction does. A statement a ledger cannot hold text for text, an identifier that is none, a
+record holding no `renewed`, or two statements under a single identifier that differ, is left to its
+item. A ledger carries about 1,090 statements of a single renewal a string and holds 9,999 strings,
+so the ceiling on certificates taken away over a store's life is about ten million, where it was
+the 9,999 items of a summary entry. *Held by* `CompactActsTests`, the compaction carrying every
+statement and its summary entry holding no item for them, and `StoreWriteShapeTests`, D1 to D6 and
+D8 to D15 of `tests/Shared/StoreCarryVectors.json`, the variants of D3 and D3s among them, each step
+held to the model's file and answer; D7, a renewal approved before a compaction lands after it, is
+measured in the model alone.
 
 **On the KPG tab** (built): **Compact store** is on the Store page (§636), and only over a whole
 store, frozen or not, where its write would be taken and leave the store whole with room, the
 compaction composed, planned and applied in memory, `CompactActs.Withheld`: the press is off where
 there is nothing to compact, with a line stating that, where its write would leave no entry
 holding the store key, with a line stating why, and where it would leave the store full, as a store
-with no item left, with a line stating that a compaction leaves the items as they are, and the page
+with no item left once its statements are moved, with a line stating that the items a compaction
+keeps would still fill the store, and the page
 shows a line under its table only where the press is off. What the
 press does is in its tooltip. **This is asked of the store the compaction is composed over at OK**, the
 database's own store, since OK writes the compaction before every act the dialog holds: the store
@@ -7068,8 +7113,10 @@ warning above measures it, the line is 3,972, and two copies at it meet two name
 frozen (`measured-auto-compaction` 5). Three copies that each write apart up to the line can meet
 over the ceiling whichever measure sets it, and are then a frozen store, which the next write of
 the plugin's own compacts (below). **The trigger**, `CompactActs.Planned`: where the reading of
-the write is whole, frozen or not, the next summary entry names the line or more, and the
-compaction has something to compact, the compaction is
+the write is whole, frozen or not, the next summary entry names the line or more, or its items
+have reached `StoreRoom.CompactsAt` of the items a summary entry has names for where the items a
+compaction keeps are below that share, or have no item name left beside a statement a compaction
+moves, `StoreRoom.ItemsDue`, and the compaction has something to compact, the compaction is
 composed over that very reading and written first, as Compact store held before other acts is
 written, in a single write with a single summary entry; never beside Compact store held, which is
 the compaction of that write, nor beside Seal store again, which writes a ledger of its own, or
@@ -7077,9 +7124,22 @@ Start store again, which sets aside the store it would compact. **A write that d
 compacts nothing**: the acts are planned alone first, a write refused for anything but its room, or
 with nothing left to write, is answered as it was, and the compaction is written only where every
 act the write takes alone is taken beside it. So a store full for want of the names of its summary
-entry gives every write of the plugin's own that is planned room, and a store full for want of an
-item, which a compaction keeps, refuses as before. **Safe wherever the line sits** (measured): the
-compaction composed there is the press's over the write's own reading, it changes no answer, and
+entry, or of items a compaction moves, gives every write of the plugin's own that is planned room,
+and a store full of items a compaction keeps refuses as before. **The items a compaction keeps
+decide the trigger on the items**: where they are below the share, the compaction brings the items
+back under it, and the trigger is met again only once statements written after it cross the share;
+where they have reached the share, a compaction would leave the items past it, so the items call
+for none, and a store whose kept items are past the share is not compacted at each certificate
+taken away, which would write the whole ledger again each time, until it has no item left. The
+trigger on the items is measured in the model in this form (`measured-carry` 15): no write that
+compacted first for its items changes an answer, and over kept items past the share and below
+the ceiling the statements gather as items until the store has no item left, where the next write
+compacts once and moves them all. The share of the items only decides how often a store with many
+statements writes its ledger again. *Held by* `StoreRoomTests` and `CompactActsTests`, a store of
+each kind given certificates taken away, statements gathered to the ceiling among them.
+**Safe wherever the
+line sits** (measured): the compaction composed there is the press's over the write's own reading,
+it changes no answer, and
 beside the act it reads as the two written apart, in every part run; no failing history of the
 searches held a write that compacted first. The line decides only how many names copies apart bring
 to a merge. **A compaction the key leaves out** (measured, `measured-auto-compaction` 7): in
