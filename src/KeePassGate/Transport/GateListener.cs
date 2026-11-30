@@ -817,14 +817,21 @@ namespace KeePassGate.Transport
         }
 
         /// <summary>
-        /// Stops a listener and closes every socket it holds, which <see cref="TcpListener.Stop"/>
-        /// alone does not.
+        /// Closes the one socket a listener holds, which gives the port back, and never calls
+        /// <see cref="TcpListener.Stop"/>.
         /// </summary>
         /// <remarks>
-        /// On .NET Framework `Stop` closes the listener's socket and makes another, unbound, for a
-        /// `Start` that never comes here, and a listener whose `Start` was refused for a port
-        /// already taken still holds the socket its constructor made, because the bind that failed
-        /// is outside what `Start` unwinds. Either was a handle left open in the password manager
+        /// **`Stop` races the accept thread.** On .NET Framework it closes the listener's socket,
+        /// empties the field holding it, marks the listener stopped and only then puts a new,
+        /// unbound socket in the field, while `AcceptTcpClient` checks the mark and then reads the
+        /// field. An accept entering while a stop runs therefore reads an empty field and throws a
+        /// `NullReferenceException`, which no filter on the accept thread names and which ends
+        /// KeePass: measured once in a thousand stops of a listener whose accept thread had just
+        /// started. Closing the socket where it is leaves the field and the mark alone, so an
+        /// accept there meets a closed socket, which the loop reports, and no other socket is
+        /// made. That also covers a listener whose `Start` was refused for a port already taken,
+        /// which still holds the socket its constructor made, because the bind that failed is
+        /// outside what `Start` unwinds: left open, it was a handle held by the password manager
         /// with nothing referring to it, until a collection got round to it. Total, since the
         /// accept thread retires through it: see `Drop`.
         /// </remarks>
@@ -832,7 +839,6 @@ namespace KeePassGate.Transport
         {
             try
             {
-                listener.Stop();
                 listener.Server.Close();
             }
             catch (Exception error) when (Expected.OfConnection(error))

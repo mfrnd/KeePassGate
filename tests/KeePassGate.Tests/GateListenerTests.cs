@@ -865,6 +865,23 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Stopping_closes_the_socket_it_listened_on_rather_than_replacing_it()
+        {
+            // `TcpListener.Stop` empties the field holding its socket before it marks itself
+            // stopped, and `AcceptTcpClient` reads that field after checking the mark, so an accept
+            // entering while a stop runs throws a `NullReferenceException`. Nothing on the accept
+            // thread catches one, and in KeePass an exception escaping a thread ends the process.
+            // Closing the socket where it is leaves an accept there nothing but a closed socket.
+            var underneath = Underneath(_listener);
+            var socket = underneath.Server;
+
+            _listener.Stop();
+
+            Assert.That(underneath.Server, Is.SameAs(socket), "the socket was replaced, by way of an empty field");
+            Assert.That(() => socket.Accept(), Throws.InstanceOf<ObjectDisposedException>(), "the socket was left open");
+        }
+
+        [Test]
         public void A_port_already_taken_is_reported_rather_than_thrown()
         {
             using (var second = new GateListener(

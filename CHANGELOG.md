@@ -567,6 +567,11 @@ none, since it releases both.
   plugin's own stop: the gate stopped listening and the log held no reason. Which of the two the
   same failure reaches is up to the scheduler, so the reason was missing at random. 0.2.0 and
   0.1.0 have the fault.
+- **Fixed: the gate stopping as it takes a connection no longer ends KeePass.** The gate stopped its
+  listener with `TcpListener.Stop`, which on .NET Framework leaves the listener without a socket
+  for a moment, and an accept entering in that moment threw an exception nothing on its thread
+  caught, which ends the process. The gate now closes the listener's socket where it is, and an
+  accept there meets a closed socket. 0.2.0 and 0.1.0 have the fault.
 
 ## 0.2.0, 2026-11-17
 
