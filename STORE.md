@@ -6912,8 +6912,29 @@ every list, and the application 0.4. Above 9,000 versions the OK took 1,239, 1,6
 about 4.7 microseconds a renewal, each whole OK applied once a series and the median of three
 series. So an OK passes a second after about 115 writes above 2,000 versions and five seconds
 after about 740, and above 9,000 versions it is past a second at its first write and passes five
-seconds after about 90. What would take the line away is owed (§644
-item 33).
+seconds after about 90. That is the line of the lists untrimmed.
+
+**With the lists trimmed** (§617; measured by
+`StoreReadingCostTests.What_a_hold_and_an_OK_cost_with_the_lists_trimmed`, explicit, in Release, on
+a developer's machine, other processes taking about 5% of its processors: the same shapes composed
+both ways, `RenewedShapes`, trimmed with each version naming the renewal it replaced last and a
+ledger naming every other, the deletion records the same in both; the two interleaved run by run,
+the order changing every run, the median of 21 after a first). **The OK's line is smaller, and
+stays**: what an OK above those versions composes and writes again is what was replaced since the
+last compaction, and what it reads and checks in the place of the lists is the ledger, afresh at
+every OK, since the writer's reading keeps no checked form from one reading to the next. Above
+2,000 versions naming 400,000 renewals the OK not applied took 434 ms where untrimmed it took 1,328
+(the reading 253 against 439, the composition 113 against 460, the plan 63 against 453) and applied
+559 against 1,378: against the 253 ms of the OK above the same versions naming no renewal (above),
+about 0.45 microseconds a renewal, for good, where untrimmed it was 3.2. Above 9,000 naming
+360,000, 1,549 against 2,598 not applied and 1,565 against 3,046 applied, where what stays grows
+with the versions rather than with the renewals. **The hold's line stays**: every deletion record
+is still listed, sorted and answered, by the ledger in the place of the lists, at about the cost
+the lists had, a hold reading an entry taking 117 ms against 130 above 2,000 versions and 238
+against 250 above 9,000. The strings of the store are 0.78 million characters of versions and 0.36
+million of the summary entry above 2,000 versions where untrimmed they are 13.9 and 13.5 million,
+beside a ledger of 13.1 million written once; above 9,000, 3.5 and 1.6 million against 15.1 and
+13.2, beside a ledger of 11.6 million. What would take either line away is owed (§644 item 33).
 
 **What a standing answer to a renewal adds, for good** (§618; measured by
 `StoreReadingCostTests`, explicit, in Release, on a developer's machine, the median of 21 after a
@@ -7722,19 +7743,25 @@ that finds a measurement against a decision reports it and does not design aroun
     new key (§632) leaves them as well, and a hold passes over them by their tags alone. Owed by
     the pull request that designs the compaction, before the store reaches the line's five
     seconds. **The ledger of replaced entries** (§611) is the list neither as a digest nor as a
-    chain: moved out of every summary entry into a record written once, read once and kept with
-    its checked form, so a deletion record of a summary entry is answered by a search of each
-    ledger in force and the list stops growing in the summary entry. **The versions' lists are
-    trimmed by it as well** (built; as measured in `papers/ground/measured-trimmed-lists.md`, the
-    seal writing the refusals): the ledger names every version a version in force names in
+    chain: moved out of every summary entry into a record written once, which a hold's reading
+    keeps with its checked form, so a deletion record of a summary entry is answered by a search
+    of each ledger in force and the list stops growing in the summary entry. **The versions' lists
+    are trimmed by it as well** (built; as measured in `papers/ground/measured-trimmed-lists.md`,
+    the seal writing the refusals): the ledger names every version a version in force names in
     `after`, a version names nothing a ledger in force names, and a deletion record of a version
     a ledger names is answered by a search of the ledger in the place of the lists (§617). So the
     lists stop growing in every version written after a compaction, and an OK above many versions
-    reads, checks, composes and writes again what was replaced since the last compaction and no
-    more. **The deletion records stay**: every hold still passes over each, answered by the
-    ledger's names in the place of the lists, at about the cost the lists had, so a hold's line
-    stays as it was (§643 has the figures). What would take that line away is the index of the
-    first point above, kept between holds, and stays owed.
+    composes and writes again what was replaced since the last compaction and no more. **The OK
+    still reads and checks the ledger afresh**: the writer's reading keeps no checked form from
+    one reading to the next, so every OK reads and checks every name the ledger holds, which grows
+    with every renewal a compaction moves into it, and an OK's line is smaller and stays, about
+    0.45 microseconds a renewal above 2,000 versions where untrimmed it was 3.2 (§643). What would
+    take that line away is keeping the ledger's checked form between the writer's readings, as a
+    hold's reading keeps it, and is owed, not measured. **The deletion records stay**: every hold
+    still passes over each, answered by the ledger's names in the place of the lists, at about
+    the cost the lists had, so a hold's line stays as it was (§643 has the figures). What would
+    take that line away is the index of the first point above, kept between holds, and stays
+    owed.
 34. **The standing answers to a renewal** (§618). Run in the model and on real files before
     anything of them was built, `papers/ground/measured-renewal-answers.md` on
     `spikes/storage-survival`: the object, the texts, the meet over the chain of answers at

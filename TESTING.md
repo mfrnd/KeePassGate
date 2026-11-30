@@ -322,7 +322,11 @@ versions as well**, so R1 to R21 and R3s of `tests/Shared/StoreWriteSealVectors.
 the same way, with `--trim --refuse --trim-writes`, into the same record; every other file the
 script prints so is the same, sequence for sequence, as the file held, but for the members the
 reading with the lists trimmed adds (`versionAfter`, and in the seal's row `versionsTakenAsOwn` and
-`objectsRefusing`), and stays as it was printed.
+`objectsRefusing`), and stays as it was printed. Over real databases `StoreCompactionMergeTests`
+plays L1, L2, L2s and L2d in a copy that compacts beside the same history with no compaction, each
+brought together with a copy from before by KeePass's five methods both ways, and holds that no
+cell grants what the store with no compaction denies; `StoreTrimmedListsTests` holds the shapes
+`StoreReadingCostTests` times to read alike trimmed and untrimmed.
 
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the

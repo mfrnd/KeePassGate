@@ -46,7 +46,7 @@ namespace KeePassGate.Host.Tests
     /// </remarks>
     [TestFixture]
     [Explicit("a measurement to read, not a gate to pass")]
-    public sealed class StoreReadingCostTests
+    public sealed partial class StoreReadingCostTests
     {
         private const int Entries = 10000;
         private const int Groups = 100;
@@ -594,7 +594,7 @@ namespace KeePassGate.Host.Tests
                     }
 
                     var versions = entries.Take(LostObjects)
-                        .Select(entry => RuleVersionOf(key, "switch:" + Hex.Of(entry.Uuid.UuidBytes), "sw:deny"))
+                        .Select(entry => RenewedShapes.RuleVersionOf(key, "switch:" + Hex.Of(entry.Uuid.UuidBytes), "sw:deny"))
                         .ToList();
                     Assert.That(plain.Write(new[] { new StoreAct("versions", key, StoreFormat.KeyName(key), versions, null) }).Taken, Is.True);
                     var group = database.RootGroup.Groups.Single(found => StoreFormat.IsGroupIdentifier(found.Uuid.UuidBytes));
@@ -746,8 +746,8 @@ namespace KeePassGate.Host.Tests
 
                 var rows = belowTheRoot ? new[] { root, node } : new[] { root };
                 var versions = entries.Take(following)
-                    .Select(entry => RuleVersionOf(key, StoreComposer.RowObject(Hex.Of(entry.Uuid.UuidBytes), Profile), "off:R"))
-                    .Concat(rows.Select(ruled => RuleVersionOf(key, StoreComposer.RowObject(ruled, Profile), "row:R")))
+                    .Select(entry => RenewedShapes.RuleVersionOf(key, StoreComposer.RowObject(Hex.Of(entry.Uuid.UuidBytes), Profile), "off:R"))
+                    .Concat(rows.Select(ruled => RenewedShapes.RuleVersionOf(key, StoreComposer.RowObject(ruled, Profile), "row:R")))
                     .ToList();
                 Assert.That(plain.Write(new[] { new StoreAct("versions", key, StoreFormat.KeyName(key), versions, null) }).Taken, Is.True);
                 var read = "/entries/" + entries[0].Uuid.ToHexString();
@@ -869,22 +869,9 @@ namespace KeePassGate.Host.Tests
                     key = (byte[])reading.InForce.Key.Bytes.Clone();
                 }
 
-                var objects = entries.Take(standing).Select(entry => StoreComposer.RowObject(Hex.Of(entry.Uuid.UuidBytes), Profile)).ToList();
-                var named = objects.Select((objectName, at) => Replaced(key, objectName, Share(renewals, at, standing))).ToList();
-                for (var round = 0; round < named.Max(identifiers => identifiers.Count); round++)
-                {
-                    foreach (var identifiers in named.Where(identifiers => round < identifiers.Count))
-                    {
-                        database.Database.DeletedObjects.Add(new PwDeletedObject(new PwUuid(identifiers[round]), DateTime.UtcNow));
-                    }
-                }
-
-                var versions = objects.Select((objectName, at) => Renewed(key, objectName, named[at]))
-                    .Concat(new[] { RuleVersionOf(key, StoreComposer.RowObject(root, Profile), "row:R") })
-                    .ToList();
-                Assert.That(database.Database.DeletedObjects.UCount, Is.EqualTo((uint)renewals), "a deletion record for every renewal");
-                var written = plain.Write(new[] { new StoreAct("versions", key, StoreFormat.KeyName(key), versions, null) });
-                Assert.That(written.Taken, Is.True, written.Reason);
+                RenewedShapes.Compose(database.Database, plain, key, entries, standing, renewals, false);
+                Assert.That(
+                    database.Database.DeletedObjects.UCount, Is.EqualTo((uint)renewals + 1), "a deletion record for every renewal, and for the summary entry replaced");
 
                 var what = "after " + renewals.ToString(CultureInfo.InvariantCulture) + " renewals beside "
                            + standing.ToString(CultureInfo.InvariantCulture) + " versions";
@@ -1165,50 +1152,6 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>The renewals of a store's that the version at this place of so many below the root names.</summary>
-        private static int Share(int renewals, int at, int standing)
-        {
-            return (renewals / standing) + (at < renewals % standing ? 1 : 0);
-        }
-
-        /// <summary>
-        /// The identifiers of as many versions of this object a renewal replaced, each at the
-        /// object's own place.
-        /// </summary>
-        private static List<byte[]> Replaced(byte[] key, string objectName, int count)
-        {
-            var slash = objectName.IndexOf('/');
-            var place = StoreComposer.IdentifierOf(
-                key, "version", objectName.Substring(0, slash), StoreComposer.ProfileTag(key, objectName.Substring(slash + 1)), new string('0', 64));
-            var replaced = new List<byte[]>(count);
-            for (var index = 0; index < count; index++)
-            {
-                var identifier = (byte[])place.Clone();
-                identifier[12] = (byte)(index >> 24);
-                identifier[13] = (byte)(index >> 16);
-                identifier[14] = (byte)(index >> 8);
-                identifier[15] = (byte)index;
-                replaced.Add(identifier);
-            }
-
-            return replaced;
-        }
-
-        /// <summary>
-        /// A version of this object that takes the rule off for the fixture's profile, naming these
-        /// identifiers: what a version below is after as many renewals of it.
-        /// </summary>
-        private static StoreRecord Renewed(byte[] key, string objectName, IEnumerable<byte[]> replaced)
-        {
-            var named = replaced.Select(Hex.Of).OrderBy(hex => hex, StringComparer.Ordinal);
-            return StoreRecord.Compose(key, "version", new Dictionary<string, string>
-            {
-                { "after", string.Join(" ", named) },
-                { "doc", "off:R" },
-                { "object", objectName },
-            });
-        }
-
         /// <summary>
         /// Every group under the root and every entry given an identifier counted out rather than
         /// drawn: a mark of its own in the first four bytes and its place in the last four, so a
@@ -1258,17 +1201,6 @@ namespace KeePassGate.Host.Tests
                 new StoreReadings(database, hold, null));
             var router = GateOperations.Router("9.9.9", null, new AccessCheck(NullGateAudit.Instance));
             Report(what, hold, () => Send(router, vault, path), true);
-        }
-
-        /// <summary>A version of a rule's object under this key, holding this text and naming nothing.</summary>
-        private static StoreRecord RuleVersionOf(byte[] key, string objectName, string doc)
-        {
-            return StoreRecord.Compose(key, "version", new Dictionary<string, string>
-            {
-                { "after", string.Empty },
-                { "doc", doc },
-                { "object", objectName },
-            });
         }
 
         /// <summary>A version of this object under this key, naming these identifiers as replaced.</summary>

@@ -31,7 +31,7 @@ namespace KeePassGate.Host.Tests
     /// </remarks>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
-    public sealed class StoreCompactionMergeTests
+    public sealed partial class StoreCompactionMergeTests
     {
         private static readonly string ClientX = Client(0x0a);
         private static readonly string ClientY = Client(0x0b);
