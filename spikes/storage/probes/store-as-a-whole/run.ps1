@@ -352,6 +352,26 @@
                            before and after a compaction and the renewal that trims them
       earlier-<part>       parts of earlier configurations run again with TRIM unset
 
+    With -TrimRefuse (ADDED, refusing seal), the versions' lists trimmed as with -Trim, Seal again over a lost
+    ledger writing a refusal for every object refusing for a lost version (crdt_model.TRIM_SEAL and
+    read.TRIM_SEAL refuse). Output in `out\trim-refuse\`, compared with `recorded-trim-refuse\`; then
+    `compare_trim_refuse.py earlier` holds each part named earlier- to `recorded-trim\` (`earlier.txt`),
+    `control` holds the searches of hand and long to -Trim's control parts (`control.txt`), and `take`
+    sets every search beside -Trim's search of the same seed, the seal taking the records (`against-take.txt`):
+
+      hand                 model\trim_runs.py hand 400 refuse: L1 to L4, L2, L2s, L2e and L2d once more with
+                           every object the seal left granting nothing set again after it
+      search-<c>-<n>       model\trim_runs.py search ... refuse: the alphabets two, three, zero, hand, long and
+                           handw (hand with Compact store, the ledger lost by hand and Seal again placed in each
+                           history) over n copies, 20,000 histories each, every seal over a lost ledger counted
+                           with its cost and set again on clones
+      bridge-hand, bridge-three
+                           model\trim_runs.py bridge ... refuse: every file read by read.py, held to the model
+      design-2, design-3   auto_runs.py search with TRIM set, TRIM_SEAL refuse and AUTO_ITEMS 3
+      cells                probe\trim.py cells 20 - refuse: L1 to L4 and the four sequences set again on real
+                           files by KeePassLib's five methods and four keepassxc-cli releases, both ways
+      earlier-<part>       parts of -Trim run again with the seal taking the records, held to recorded-trim\
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -392,9 +412,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Auto,         # ADDED (auto compaction)
     [switch] $Carry,        # ADDED (carry)
     [switch] $Items,        # ADDED (items trigger)
-    [switch] $Trim)         # ADDED (trimmed lists)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
+    [switch] $Trim,         # ADDED (trimmed lists)
+    [switch] $TrimRefuse)   # ADDED (refusing seal)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent, $TrimRefuse.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim, -TrimRefuse.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -970,6 +991,38 @@ if ($Trim) {
     $trimOf['design-3'] = '3'
     $trimOf['design-2'] = '3'
 }
+# ADDED (refusing seal): the lists trimmed with Seal again over a lost ledger writing the refusals; the searches with
+# -Trim's seeds, handw with seeds of its own; the parts named earlier- are -Trim's with the seal taking the records.
+# $sealOf holds the seal's form each part named design- runs with, TRIM and AUTO_ITEMS beside it.
+$sealOf = @{}
+if ($TrimRefuse) {
+    $config = 'trim-refuse'
+    $all = [ordered]@{
+        'design-3'           = @("$model\auto_runs.py", 'search', '3', '20000', '2', '4')
+        'design-2'           = @("$model\auto_runs.py", 'search', '2', '20000', '2', '4')
+        'hand'               = @("$model\trim_runs.py", 'hand', '400', 'refuse')
+        'search-long-3'      = @("$model\trim_runs.py", 'search', 'long', '3', '20000', '835', '2', '4', 'refuse')
+        'search-long-2'      = @("$model\trim_runs.py", 'search', 'long', '2', '20000', '825', '2', '4', 'refuse')
+        'search-handw-3'     = @("$model\trim_runs.py", 'search', 'handw', '3', '20000', '836', '2', '4', 'refuse')
+        'search-handw-2'     = @("$model\trim_runs.py", 'search', 'handw', '2', '20000', '826', '2', '4', 'refuse')
+        'search-three-3'     = @("$model\trim_runs.py", 'search', 'three', '3', '20000', '832', '2', '4', 'refuse')
+        'search-three-2'     = @("$model\trim_runs.py", 'search', 'three', '2', '20000', '822', '2', '4', 'refuse')
+        'search-hand-3'      = @("$model\trim_runs.py", 'search', 'hand', '3', '20000', '834', '2', '4', 'refuse')
+        'search-hand-2'      = @("$model\trim_runs.py", 'search', 'hand', '2', '20000', '824', '2', '4', 'refuse')
+        'search-two-3'       = @("$model\trim_runs.py", 'search', 'two', '3', '20000', '831', '2', '4', 'refuse')
+        'search-two-2'       = @("$model\trim_runs.py", 'search', 'two', '2', '20000', '821', '2', '4', 'refuse')
+        'search-zero-3'      = @("$model\trim_runs.py", 'search', 'zero', '3', '20000', '833', '2', '4', 'refuse')
+        'search-zero-2'      = @("$model\trim_runs.py", 'search', 'zero', '2', '20000', '823', '2', '4', 'refuse')
+        'cells'              = @("$probe\trim.py", 'cells', '20', '-', 'refuse')
+        'bridge-hand'        = @("$model\trim_runs.py", 'bridge', 'hand', '2', '2000', '841', '2', '4', 'refuse')
+        'bridge-three'       = @("$model\trim_runs.py", 'bridge', 'three', '3', '2000', '842', '2', '4', 'refuse')
+        'earlier-trim-search-long-2' = @("$model\trim_runs.py", 'search', 'long', '2', '20000', '825', '2', '4')
+        'earlier-trim-search-zero-2' = @("$model\trim_runs.py", 'search', 'zero', '2', '20000', '823', '2', '4')
+        'earlier-trim-cells'         = @("$probe\trim.py", 'cells')
+        'earlier-trim-bridge-hand'   = @("$model\trim_runs.py", 'bridge', 'hand', '2', '2000', '841', '2', '4')
+    }
+    foreach ($p in 'design-3', 'design-2') { $trimOf[$p] = '3'; $sealOf[$p] = 'refuse' }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -983,7 +1036,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } elseif ($TrimRefuse) { 'trr-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -1043,11 +1096,13 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
         if ($formOf.Contains($p)) { $env:SEAL_RESTATES = $formOf[$p] }     # ADDED (seal restates)
         if ($itemsOf.Contains($p)) { $env:AUTO_ITEMS = $itemsOf[$p] }     # ADDED (items trigger)
         if ($trimOf.Contains($p)) { $env:TRIM = '1'; $env:AUTO_ITEMS = $trimOf[$p] }     # ADDED (trimmed lists)
+        if ($sealOf.Contains($p)) { $env:TRIM_SEAL = $sealOf[$p] }     # ADDED (refusing seal)
         $proc = Start-Process -FilePath 'uv' -ArgumentList $argv -NoNewWindow -PassThru `
             -RedirectStandardOutput (Join-Path $out "$p.txt") -RedirectStandardError (Join-Path $out "$p.err")
         Remove-Item Env:SEAL_RESTATES -ErrorAction SilentlyContinue     # ADDED (seal restates)
         Remove-Item Env:AUTO_ITEMS -ErrorAction SilentlyContinue     # ADDED (items trigger)
         Remove-Item Env:TRIM -ErrorAction SilentlyContinue     # ADDED (trimmed lists)
+        Remove-Item Env:TRIM_SEAL -ErrorAction SilentlyContinue     # ADDED (refusing seal)
         [void]$proc.Handle     # so that ExitCode is kept once the process has gone
         $running[$p] = @{ Process = $proc; Started = Get-Date }
         Write-Host "started $p"
@@ -1143,6 +1198,13 @@ if ($Trim -and $Parts.Count -eq $all.Count) {     # ADDED (trimmed lists): the e
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim.py') vectors $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($TrimRefuse -and $Parts.Count -eq $all.Count) {     # ADDED (refusing seal): the earlier parts, the control, the seal taking
+    foreach ($what in 'earlier', 'control', 'take') {
+        $name = @{ earlier = 'earlier.txt'; control = 'control.txt'; take = 'against-take.txt' }[$what]
+        & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_trim_refuse.py') $what $out |
+            Set-Content -Encoding UTF8 (Join-Path $out $name)
+    }
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors
