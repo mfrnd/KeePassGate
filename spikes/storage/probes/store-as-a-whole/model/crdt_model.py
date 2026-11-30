@@ -549,11 +549,14 @@ AUTO_LINE = 3
 # compacts first as well where the items of its next summary entry reach AUTO_ITEMS (half the room for items,
 # in the model a count of items, the model holding no ceiling) and a compaction would move statements out of
 # it, statements in force that no ledger in force carries (under CARRY). None, off: every output as before.
-# AUTO_ITEMS_FORM 'kept': due only where the items the compaction keeps (all but the statements it moves) are
-# below the line as well, so that the compaction brings the items back under it; 'any', the control, due at
-# every write past the line with a statement to move, however many items the compaction keeps.
+# AUTO_ITEMS_FORM 'full', the product's rule: due where a compaction moves statements and either the items are
+# at their ceiling, AUTO_ITEMS_MAX (twice the line unless set), or they are at the line and the items the
+# compaction keeps (all but the statements it moves) below it, so that the compaction brings the items back
+# under the line; 'kept', a control, the second clause alone; 'any', a control, due at every write at the line
+# with a statement to move, however many items the compaction keeps.
 AUTO_ITEMS = None
-AUTO_ITEMS_FORM = 'kept'
+AUTO_ITEMS_FORM = 'full'
+AUTO_ITEMS_MAX = None
 AUTO_ACTS = frozenset(('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'renewcert', 'delauth',
                        'create', 'keep', 'row', 'switch', 'drop', 'lift', 'settle', 'plain', 'giveup',
                        'takeaway', 'adopt'))
@@ -2042,15 +2045,21 @@ class World:
         return 1 + len(v['refusals']) + len(v['prem']) + standing + len(kept) + movable, movable
 
     def auto_items_due(self, v):
-        """ADDED (items trigger): StoreRoom.ItemsDue over the reading `v`: the items at AUTO_ITEMS or more and the
-        items a compaction keeps (all but the statements it moves) below it, under AUTO_ITEMS_FORM 'kept'; under
-        'any', the control, the items at AUTO_ITEMS or more with statements a compaction moves among them."""
+        """ADDED (items trigger): StoreRoom.ItemsDue over the reading `v`, in the form AUTO_ITEMS_FORM: under
+        'full', statements a compaction moves among the items, and the items at their ceiling or at AUTO_ITEMS
+        with the items a compaction keeps below it; under 'kept', the second clause alone; under 'any', the
+        items at AUTO_ITEMS with statements a compaction moves among them."""
         if AUTO_ITEMS is None:
             return False
         items, movable = self.auto_items(v)
-        if AUTO_ITEMS_FORM == 'kept':   # and the items a compaction keeps below the line
-            return items >= AUTO_ITEMS and items - movable < AUTO_ITEMS
-        return movable > 0 and items >= AUTO_ITEMS
+        if movable == 0:
+            return False
+        kept_below = items >= AUTO_ITEMS and items - movable < AUTO_ITEMS
+        if AUTO_ITEMS_FORM == 'full':
+            return items >= (AUTO_ITEMS_MAX if AUTO_ITEMS_MAX is not None else 2 * AUTO_ITEMS) or kept_below
+        if AUTO_ITEMS_FORM == 'kept':
+            return kept_below
+        return items >= AUTO_ITEMS
 
     def auto_due(self, i, rep, v):
         """ADDED (auto compaction): whether a write over the reading `v` of copy i compacts first: a store that

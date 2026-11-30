@@ -313,7 +313,7 @@
                            are below the items' line and from a start whose kept items are past it
       hand-3, hand-6       auto_runs.py hand: C1 to C16 at the names' line of 3 and 6
       carried-<line>       auto_runs.py carried: the sequences of measured-carry, at the names' line of 2
-                           and off, and off in the control form
+                           and off, and off in the forms kept and any, the controls
       search-2, search-3   auto_runs.py search: the design's twelve configurations, the names' line at 2
       compact-<part>, lines-<n>
                            auto_runs.py compact: -Auto's random parts with their seeds, the acts of a
@@ -852,7 +852,8 @@ if ($Carry) {
 }
 # ADDED (items trigger): the items trigger with the record staying, the longest parts first; each part draws on
 # four processes of its own but fires, hand-<n> and carried-<line>. $itemsOf holds the items' line and form each
-# part runs with (AUTO_ITEMS); the parts named earlier- run with AUTO_ITEMS unset.
+# part runs with (AUTO_ITEMS): the line of 3 in the form full, the product's rule, and in the controls kept and
+# any for the parts named so; the parts named earlier- run with AUTO_ITEMS unset.
 $itemsOf = @{}
 if ($Items) {
     $config = 'items'
@@ -864,14 +865,17 @@ if ($Items) {
         'compact-seeded'   = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '2', '4')
         'items-seeded'     = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '1000000', '4')
         'items-seeded-any' = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '1000000', '4')
+        'items-seeded-kept' = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '1000000', '4')
         'compact-seeded-three' = @("$model\auto_runs.py", 'compact', 'three', '100000', '65', '4', '12', 'seeded', '2', '4')
         'chain-two'        = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '1000000', '4')
         'chain-two-any'    = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '1000000', '4')
+        'chain-two-kept'   = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '1000000', '4')
         'chain-two-lines'  = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '2', '4')
         'chain-three'      = @("$model\auto_runs.py", 'chain', 'three', '100000', '82', '4', '12', '1000000', '4')
         'compact-two'      = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '2', '4')
         'items-two'        = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '1000000', '4')
         'items-two-any'    = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '1000000', '4')
+        'items-two-kept'   = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '1000000', '4')
         'compact-three'    = @("$model\auto_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '2', '4')
         'compact-long'     = @("$model\auto_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '2', '4')
         'lines-3'          = @("$model\auto_runs.py", 'compact', 'two', '100000', '66', '4', '12', 'design', '3', '4')
@@ -883,6 +887,7 @@ if ($Items) {
         'carried-2'        = @("$model\auto_runs.py", 'carried', '2')
         'carried-off'      = @("$model\auto_runs.py", 'carried', '1000000')
         'carried-off-any'  = @("$model\auto_runs.py", 'carried', '1000000')
+        'carried-off-kept' = @("$model\auto_runs.py", 'carried', '1000000')
         'fires'            = @("$model\auto_runs.py", 'fires')
         'hand-3'           = @("$model\auto_runs.py", 'hand', '3')
         'hand-6'           = @("$model\auto_runs.py", 'hand', '6')
@@ -896,7 +901,7 @@ if ($Items) {
     }
     foreach ($p in $all.Keys) {
         if ($p.StartsWith('earlier-')) { continue }
-        $itemsOf[$p] = if ($p.EndsWith('-any')) { '3:any' } else { '3' }
+        $itemsOf[$p] = if ($p.EndsWith('-any')) { '3:any' } elseif ($p.EndsWith('-kept')) { '3:kept' } else { '3' }
     }
 }
 # Through -File a list arrives as one string, so commas are split here.

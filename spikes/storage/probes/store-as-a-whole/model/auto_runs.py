@@ -73,11 +73,17 @@ fmt, view, model_op, global_ideal = CR.fmt, CR.view, CR.model_op, CR.global_idea
 import carry_runs as CA  # noqa: E402     ADDED (items trigger)
 
 # ADDED (items trigger): the items' line from the environment, so that every worker reads it as well
-# and its form after a colon, `kept` unless named (crdt_model.AUTO_ITEMS_FORM): AUTO_ITEMS=3 or AUTO_ITEMS=3:any
+# and its form after a colon, `full` unless named (crdt_model.AUTO_ITEMS_FORM): AUTO_ITEMS=3 or AUTO_ITEMS=3:any;
+# the ceiling of the form `full` is twice the line (crdt_model.AUTO_ITEMS_MAX unset)
 _ITEMS = os.environ.get('AUTO_ITEMS', '').split(':')
 ITEMS = int(_ITEMS[0]) if _ITEMS[0] else None
-ITEMS_FORM = _ITEMS[1] if len(_ITEMS) > 1 else 'kept'
-assert ITEMS_FORM in ('kept', 'any'), ITEMS_FORM
+ITEMS_FORM = _ITEMS[1] if len(_ITEMS) > 1 else 'full'
+assert ITEMS_FORM in ('full', 'kept', 'any'), ITEMS_FORM
+FORM_TEXT = {
+    'full': 'full (a statement to move, and the items at their ceiling, twice the line, or at the line with the items'
+            ' a compaction keeps below it, the product\'s rule)',
+    'kept': 'kept (a statement to move, the items at the line and the items a compaction keeps below it, a control)',
+    'any': 'any (a statement to move and the items at the line, a control)'}
 WORLD = [None]      # the start a history was drawn from, for its class
 
 
@@ -98,8 +104,7 @@ def line_text(line):
     if ITEMS is None:
         return 'the line of %d names' % line
     return 'the line %s and the items\' line of %d items in the form %s, the record staying' % (
-        names, ITEMS, 'kept (the items a compaction keeps below it as well)' if ITEMS_FORM == 'kept'
-        else 'any (a statement to move is enough, the control)')
+        names, ITEMS, FORM_TEXT[ITEMS_FORM])
 
 
 _kind_of = CR.kind_of
@@ -597,15 +602,18 @@ def part_fires():
     for its items, the statements it moved and the items after it; then the properties of crdt_model.run over
     the same history."""
     setup(1000000)
-    print('== how often the items trigger fires, the names\' line off, the items\' line at %d, each form over the'
-          ' same history: twenty rounds at copy 0 of a renewal, the give-up of the certificate before it, and a'
-          ' profile name added or removed in turn' % ITEMS)
+    print('== how often the items trigger fires, the names\' line off, each form over the same history: twenty'
+          ' rounds at copy 0 of a renewal, the give-up of the certificate before it, and a profile name added or'
+          ' removed in turn; at the items\' line of %d with its ceiling at %d, from the design\'s start, whose kept'
+          ' items are below the line, and from the seeded start, whose kept items are past the ceiling; and at the'
+          ' line of 30 with its ceiling at 60 from the seeded start, whose kept items are past the line and below'
+          ' the ceiling' % (ITEMS, 2 * ITEMS))
     ops = []
     for k in range(20):
         ops += [('renewcert', 0, 'c0'), ('giveup', 0, 'c0', 'old'), ('padd' if k % 2 == 0 else 'prem', 0, 'pg')]
-    for start in ('design', 'seeded'):
-        for form in ('kept', 'any'):
-            M.AUTO_ITEMS_FORM = form
+    for start, line in (('design', ITEMS), ('seeded', ITEMS), ('seeded', 30)):
+        for form in ('full', 'kept', 'any'):
+            M.AUTO_ITEMS, M.AUTO_ITEMS_FORM, M.AUTO_ITEMS_MAX = line, form, 2 * line
             world = off(_seeded_on, 2, FLAGS) if start == 'seeded' else None
             W = world.whole_clone() if world is not None else M.World(2, FLAGS)
             if world is None:
@@ -624,12 +632,13 @@ def part_fires():
                 most = max(most, W.auto_items(W.fold(W.reps[0]))[0])
             end, endmov = W.auto_items(W.fold(W.reps[0]))
             fails = [f for f in M.run(ops, 2, FLAGS, check_conv=True, world=world) if M.ends(f[0])]
-            print('   from the %s start (items %d, of them kept by a compaction %d), the form %s: %d writes, %d compacted'
-                  ' for their items, moving %d statements%s; the most items %d, at the end %d of them %d statements'
-                  ' a compaction moves; properties: %s' % (
-                      start, items0, items0 - movable0, form, writes, len(fired), moved,
+            print('   from the %s start (items %d, of them kept by a compaction %d), the line %d and the ceiling %d, the'
+                  ' form %s: %d writes, %d compacted for their items, moving %d statements%s; the most items %d, at the'
+                  ' end %d of them %d statements a compaction moves; properties: %s' % (
+                      start, items0, items0 - movable0, line, 2 * line, form, writes, len(fired), moved,
                       ' (at writes %s)' % ', '.join(map(str, fired)) if fired else '', most, end, endmov,
                       ', '.join('%s at %d (%s)' % f for f in fails) or 'none'))
+    M.AUTO_ITEMS, M.AUTO_ITEMS_MAX = ITEMS, None
     M.AUTO_ITEMS_FORM = ITEMS_FORM
 
 
