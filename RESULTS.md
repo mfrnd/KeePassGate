@@ -2739,6 +2739,32 @@ Compact store pressed and no compaction at the plugin's own write as well; the t
 statements gather to the ceiling and compacts once; the control that waits for the kept items to
 fall below the line never fires there.
 
+### 4.25 The versions' lists trimmed
+
+`store-as-a-whole`, run with its switch `-Trim`; its record is `recorded-trim\` and its report
+`papers\ground\measured-trimmed-lists.md`. The compaction's plan 2.4: the ledger names every version
+a write of the plugin's own replaced, a write composes a version's `after` less what a ledger in
+force names, and a deletion record of a version or a version present that a ledger names is answered
+or out of force; nothing is rewritten at a compaction. Measured on the model as the product on
+`master` builds it, every history in three worlds (the lists trimmed, untrimmed, and the store with
+no compaction), over the files the model's writes make, and on files made and changed by KeePassLib
+2.62 and merged by KeePassLib or `keepassxc-cli`; nothing ran in a window or on a phone. Every part
+ran twice with the same outputs.
+
+**No counterexample**: with no ledger deleted or edited by hand, no copy with the lists trimmed is
+wider than the store with no compaction or than the exact reading of its own file, in 280,000
+histories of `measured-lost-settled`'s alphabets over two and three copies, the design's twelve
+configurations and L1 to L4 in the model and on files. **The gain**: over 2,000 versions naming
+400,000 renewals an OK above them rewrites 0.86 MB of versions and items in the place of 27.3 MB,
+the names held once by the ledger; after 10,000 writes of the growth run the longest version names
+23 against 332. **The class of question 5 is wider than the plan names**: the ledger lost by its
+deletion record or by damage makes every trimmed rule refuse until the seal, and the seal, taking
+every unanswered deletion record of a version as the plugin's own, also takes a narrowing lost by
+hand beside the ledger and grants what it took away, wider than the store with no compaction and
+beyond the copy's own ideal (L2d; 19 histories of the searches, none beyond the ideal, and none with
+the seal's control writing the refusals instead); a ledger deleted with no deletion record leaves
+every trimmed rule refusing after the seal. Reported for a decision before the product is built.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
