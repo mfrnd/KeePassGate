@@ -672,29 +672,58 @@ compaction writes it, and so does the seal (§625, §627).
 | --- | --- |
 | `KPG.Kind` | `replaced` |
 | `KPG.Data` | `nonce` and nothing else; the product writes no `v` (S1) |
-| `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string |
+| `KPG.S.nnnn` | the identifiers it names, 32 lowercase hexadecimal characters each, ascending by ordinal across the whole record and separated by single spaces, numbered from `KPG.S.0001` with no gap, each string holding at least one and at most 262,144 characters, so 7,943 identifiers a string. A ledger that carries statements and names nothing holds no such string |
+| `KPG.W.nnnn` | the statements it carries (below): each string a flat JSON object whose names are statement identifiers, 32 lowercase hexadecimal characters each, and whose values are arrays of strings, `certificate`, `renewed` and, where the statement holds it, `from`, each text for text as the record holds it; numbered from `KPG.W.0001` with no gap, each string holding at least one statement and at most 262,144 characters, the statements ascending by identifier across the whole record, about 1,090 of a single renewal a string |
 | Identifier | as every record's, with the subject `store` and 0 in bytes 9 and 10 |
 
-Its strings are part of its check as a summary entry's items are (§608), and are no items: the
-room of §627 counts none of them. A ledger whose strings do not read so does not read a single way
-and is damage (§621). **A ledger is in force** where it is a record, no deletion record names it
+Its strings of both families are part of its check as a summary entry's items are (§608), the
+strings `KPG.W.nnnn` after the strings `KPG.S.nnnn` in ordinal order of their names, and are no
+items: the room of §627 counts none of them. A ledger whose strings do not read so, of either
+family, does not read a single way and is damage (§621), and so is a ledger with no string of
+either. **A ledger is in force** where it is a record, no deletion record names it
 and no other ledger present names it, and several in force are a union. **What the reading does
 with it**: a summary entry present that a ledger in force names is out of force (§623 step 4),
 its items still united for what takes access away as every summary entry present's are; a
 deletion record of a summary entry that a ledger in force names passes (§624); `after` names
 nothing a ledger in force names; and a deletion record that tells of a ledger that no ledger in
-force names stops the store (§624). A ledger is restated by no item and held to no restating: it
-is bookkeeping and no decision, and its loss shows as deletion records that nothing answers. It
-names identifiers and no height, so a deletion record of a summary entry that a stale copy made
-and lost is never taken for a summary entry the plugin replaced, which a cut of `after` by height
-did (§643).
+force names stops the store (§624). A ledger is restated by no item and held to no restating: its
+names are bookkeeping and no decision, and its loss shows as deletion records that nothing
+answers. It names identifiers and no height, so a deletion record of a summary entry that a stale
+copy made and lost is never taken for a summary entry the plugin replaced, which a cut of `after`
+by height did (§643).
 *Held by* `StoreRecordTests`, against the records of the measured code, `StoreReadingStatesTests`,
 `StoreInForceTests` and `StoreLossesTests`, against its stores whose names begin `compacted:`.
+
+**What a ledger carries** (built; as measured in `papers/ground/measured-carry.md` on
+`spikes/storage-survival`, the record staying where it is, before anything of it was built). A
+ledger also carries, in its strings `KPG.W.nnnn`, the statements of certificates taken away
+(§648): each under the identifier of the record of kind `withdrawn` it restates, with that record's
+`certificate`, `renewed` and `from`, so that a summary entry after it holds no item for them and a
+store that took many certificates away keeps the items of its summary entry for what else it
+restates. **A statement a ledger present carries is a statement** for §648, whether or not the
+ledger is in force, as an item counts whether or not its summary entry is: a ledger out of force was
+folded into the ledger in force, which carries it too. It restates a record of kind
+`withdrawn` present that it carries under the record's identifier with the same members, text for
+text, as an item does (§624); it answers a deletion record of its identifier (§623 step 2); and
+the file knows an admission key from its `certificate`, its `from` and each key in its `renewed`,
+as from a record's or an item's, a text that is no admission key being kept and passed over where
+an admission key is asked for (§658). **The record stays**: a record of kind `withdrawn` that a
+ledger carries is restated and not replaced, no ledger names it, and no write deletes it but a
+deletion by hand, so a ledger lost by hand loses no statement whose record stands. So these
+strings, unlike its names, carry decisions; the record is their first carrier and the ledger the
+second, in the place of the item. **Several ledgers in force are a union** in what they carry, as
+in what they name. The room of §627 counts an item for a statement only where no ledger in force
+carries one under its identifier.
+*Held by* `StoreCarriedTests`, against the records and the stores of
+`tests/Shared/StoreCarryVectors.json`, and `StoreAdmissionChainTests`, every composed store read
+again with each statement an item restates carried by a ledger alone, each rule of §648 answered
+the same.
 
 **What the kinds that were not measured add to it** (proposed; the items are those of the table,
 S23). Each of them takes something away or holds a plugin back, so each is restated: a
 certificate taken away, by an item for each record that took it away, which holds that record's
-identifier and what the record holds (§648); a keep record, by an item for each (§649); and the
+identifier and what the record holds (§648), or by a ledger in force carrying that record's
+statement in the place of the item (above); a keep record, by an item for each (§649); and the
 highest format number and the highest plugin version the store states (§650). **An item of a
 kind the table does not hold stops the gate**, as a record of such a kind does (§621).
 
@@ -758,14 +787,14 @@ is left to the pull request that brings its meaning, under the item the last col
 | `retired` | `authority:` and `authority` | `authority`, and `storeKey` where it holds the key | counts | an item `retired` with the same `authority`, or an item `retired` with no subject whose `hash` the record's identifier begins with (§611) | nothing |
 | `client` | `client:` and `client` | `client`, and `certificate`, `der`, `issuer`, `profiles`, `subject`, `admitted` and `from` where it holds them | out of force | nothing | nothing: §615, §648 |
 | `revoked` | `client:` and `client` | `client` | counts | an item `revoked` with the same `client`, or an item `revoked` with no subject whose `hash` the record's identifier begins with (§611) | nothing: §615 |
-| `withdrawn` | `certificate:` and `certificate` | `certificate`, and `renewed` and `from` where it holds them | counts | an item `withdrawn` whose `id` is the record's identifier, with the same `certificate`, `renewed` and `from` | nothing: §648 |
+| `withdrawn` | `certificate:` and `certificate` | `certificate`, and `renewed` and `from` where it holds them | counts | an item `withdrawn` whose `id` is the record's identifier, with the same `certificate`, `renewed` and `from`, or a ledger present carrying the same under that identifier (§611) | nothing: §648 |
 | `profile` | `profile:` and `name` | `name`, `after` | out of force | nothing | nothing: §616 |
 | `removed` | `profile:` and `name` | `name` | counts | an item `removed` with the same `name`, whose `id` is the record's identifier, or an item `removed` with no subject whose `id` is the record's identifier (§611) | nothing |
 | `version` | the `object`; for an object of type `rule`, its text before the first `/`, with the tag of the text after it in bytes 9 and 10 (§609) | `object`, `after`, `doc`, and `lost` where it holds it | out of force | an item `version` whose `id` is the record's identifier, with `lost` where the record holds it, where no version in force names the record in `after` | nothing: §617 for a rule and a switch, §618 for an answer to a renewal |
 | `kept` | `key:` and `key` | `key`, `after` | counts | an item `kept` whose `id` is the record's identifier | nothing |
 | `format` | `format:` and `format` | `format`, `plugin` | counts | the item `format` of a summary entry that states a format number at least the record's | nothing |
 | `head` | `store` | `height`, `after`, and every item | out of force | nothing | nothing |
-| `replaced` | `store` | the identifiers its strings name (§611) | out of force | nothing | nothing |
+| `replaced` | `store` | the identifiers its strings `KPG.S.nnnn` name, and the statements its strings `KPG.W.nnnn` carry, each `certificate`, `renewed` and `from` held as a text (§611) | out of force | nothing | nothing |
 
 **The forms of the members.** `id`, `authority`, `client`, `name`, `object` and `doc` are texts
 the core compares and does not look into, and so are the `client`, `issuer`, `der`, `profiles`,
@@ -1308,8 +1337,9 @@ admitted. So:
    them, and a renewal that was itself taken away since.
 3. **An admission renewed from a certificate that was taken away counts only where every
    statement that took that certificate away names it** (S29). A statement is a record of this
-   kind present, an item of this kind in any summary entry present, or a deletion record that
-   tells of such a record and is answered for by no record present and by no item (§623).
+   kind present, an item of this kind in any summary entry present, a statement a ledger present
+   carries (§611), or a deletion record that tells of such a record and is answered for by no
+   record present, by no item and by no ledger (§623).
    Where several gates took the same certificate away apart, each having read other renewals,
    a renewal counts only where each of their records names it. A deletion record that stands
    for a record whose content is nowhere names none, so beside it no admission renewed from
@@ -1320,9 +1350,9 @@ admitted. So:
    admission counts is asked of the certificate it was renewed from, and of the certificate
    that certificate was renewed from in turn. For a certificate whose admission is in force,
    that is the `from` of its admission. For a certificate that was taken away, it is the
-   `from` that the records and the items which took it away hold, and where they hold several,
-   each of them has to pass. **For a certificate that was taken away while an admission of it
-   is still in force**, as in a copy that received the record by a merge and has not written
+   `from` that the records, the items and the ledgers which took it away hold, and where they hold
+   several, each of them has to pass. **For a certificate that was taken away while an admission of
+   it is still in force**, as in a copy that received the record by a merge and has not written
    since, it is both: each `from` the statements hold and the `from` of each such admission,
    each of which has to pass (S29). Asking both only refuses, and it rules out asking the
    admission alone, which would pass over a `from` a statement holds. What the admission adds
@@ -1444,6 +1474,15 @@ does (§624). *Held by* `StoreInForceTests`: records that took a certificate awa
 in `renewed`, in `from` or in `id` stops it; and by `StoreWriteTests`: a write carries each
 such item as it is, writes an item with an empty `renewed` for a deletion record that nothing
 answers for, and none for a deletion record of a record that an item restates.
+
+**A ledger restates it as well** (built; `papers/ground/measured-carry.md`). A ledger present that
+carries a statement under the record's identifier with the same `certificate`, `renewed` and
+`from`, text for text, restates the record as its item does, and a ledger carries a `renewed` in
+every statement, so a record holding none is restated by its item alone. A statement a ledger
+carries is a statement beside the record, the items and the deletion records, each once by what
+it holds, so the rules above answer the same whichever carrier holds it (§611). *Held by*
+`StoreCarriedTests` and `StoreAdmissionChainTests`, every rule with the statements carried by a
+ledger alone.
 
 **Beside a revocation by key.** The two are independent. A certificate taken away is that
 certificate refused and nothing more: the client's other certificates keep working, and a
@@ -3364,23 +3403,25 @@ taken away, a keep record and a version record they are proposed.
    (§609). So deleting a revocation for good, in any program that leaves a deletion record, changes
    nothing. An item with no subject tells of its decision as such a deletion record does, by the
    keyed tag and subject hash it holds (§611). A certificate taken away is united the same way: it
-   is refused where a record, an item of any summary entry present or a deletion record states that
-   it was taken away. A deletion record tells of a certificate taken away when its identifier begins
-   with that kind's tag under the store key and carries the subject hash of `certificate:` and an
-   admission key the file knows. The file knows an admission key from the `certificate` and the
-   `from` of every record of kind `client` present, in force or not and whether or not it reads as
-   an admission (§615), since a record beside a deletion record still holds its content in the file,
-   and from the `certificate`, the `from` and each key in `renewed` of a record or an item that took
-   a certificate away; a text that is not 64 lowercase hexadecimal characters is no admission key.
-   Knowing a key only lets a deletion record refuse. The `from` of a renewal is among them because
-   the admission of a certificate taken away is deleted in the write that takes it away, so where
-   the record and its item are then lost, a renewal's `from` is the text left that names that
-   certificate, and with it the deletion record still refuses that renewal. It rules out knowing a
-   key from `der`, since `certificate` tells also for a record that does not read as an admission,
-   and from an admission's identifier, whose subject is the client key. Such a deletion record whose
-   identifier is that of a record present, or the `id` of an item, adds nothing to what that record
-   or item states. Any other stands for a record whose content is nowhere, and is a statement of its
-   own that names no renewal (§648). A keep record is united under the rules of §649.
+   is refused where a record, an item of any summary entry present, a statement a ledger present
+   carries (§611) or a deletion record states that it was taken away. A deletion record tells of a
+   certificate taken away when its identifier begins with that kind's tag under the store key and
+   carries the subject hash of `certificate:` and an admission key the file knows. The file knows an
+   admission key from the `certificate` and the `from` of every record of kind `client` present, in
+   force or not and whether or not it reads as an admission (§615), since a record beside a deletion
+   record still holds its content in the file, and from the `certificate`, the `from` and each key
+   in `renewed` of a record, an item or a statement a ledger carries that took a certificate away; a
+   text that is not 64 lowercase hexadecimal characters is no admission key. Knowing a key only lets
+   a deletion record refuse. The `from` of a renewal is among them because the admission of a
+   certificate taken away is deleted in the write that takes it away, so where the record and its
+   item are then lost, a renewal's `from` is the text left that names that certificate, and with it
+   the deletion record still refuses that renewal. It rules out knowing a key from `der`, since
+   `certificate` tells also for a record that does not read as an admission, and from an admission's
+   identifier, whose subject is the client key. Such a deletion record whose identifier is that of a
+   record present, the `id` of an item, or the identifier a ledger present carries a statement
+   under, adds nothing to what that record, item or statement states. Any other stands for a record
+   whose content is nowhere, and is a statement of its own that names no renewal (§648). A keep
+   record is united under the rules of §649.
 3. **The versions of an object** are the records of kind `version` in force and the versions
    that the summary entries in force restate. Those that no version names stand, and the
    object's value is what all standing versions allow (§617). An object refuses as §617 states,
@@ -3440,7 +3481,8 @@ for any failing entry where the history rule now stands.
   that no version names is carried by some summary entry present. A decision without a summary
   entry that restates it means that summary entry was lost on the way. A certificate taken
   away, a keep record and a version record are held to the same (proposed), each by the item
-  that §658 names for its kind. A version record is restated by any summary entry present that
+  that §658 names for its kind, a certificate taken away also by a ledger present carrying its
+  statement (§611). A version record is restated by any summary entry present that
   states a format number at least its own, so a version record that states nothing higher than
   the store already states stops nothing.
 

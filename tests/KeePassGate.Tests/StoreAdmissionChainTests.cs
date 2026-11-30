@@ -20,32 +20,60 @@ namespace KeePassGate.Tests
     /// an admission is read by, and none of them is signed again, so a chain longer than a summary
     /// entry can restate costs no signature. The authority served is the stand-in
     /// `ComposedStore` begins with, filed under `Hex('a')`.
+    ///
+    /// **Every composed store is read twice**: with each statement an item restates restated by
+    /// that item, and with each such statement carried by a ledger of replaced entries alone in
+    /// the item's place, `STORE.md` §611 and §648, which answers every rule the same.
     /// </remarks>
-    [TestFixture]
+    [TestFixture(false)]
+    [TestFixture(true)]
     public sealed class StoreAdmissionChainTests
     {
         private static readonly DateTimeOffset Then = new DateTimeOffset(2026, 8, 15, 9, 14, 22, TimeSpan.Zero);
+
+        /// <summary>Whether a ledger carries what an item of a composed store would restate.</summary>
+        private readonly bool _byLedger;
+
+        public StoreAdmissionChainTests(bool byLedger)
+        {
+            _byLedger = byLedger;
+        }
+
+        private static readonly object Issuing = new object();
 
         private static byte[] _template;
 
         /// <summary>Where the template's serial number ends.</summary>
         private static int _serialEnd;
 
+        /// <summary>
+        /// The template, issued once for both readings of the fixture, so that a reading set up
+        /// while the other runs changes no certificate under it.
+        /// </summary>
         [OneTimeSetUp]
         public static void Issue()
         {
-            var issuer = new AuthorityIssuer();
-            _template = issuer.IssueClient(issuer.CreateAuthority(), "agent-invented", new[] { "ops" }).CertificateDer;
-
-            var at = Inside(_template, Inside(_template, 0));
-            if (_template[at] == 0xA0)
+            lock (Issuing)
             {
-                at = Over(_template, at);
-            }
+                if (_template != null)
+                {
+                    return;
+                }
 
-            Assert.That(_template[at], Is.EqualTo(0x02), "the serial number");
-            Assert.That(_template[at + 1], Is.InRange(5, 0x7F), "a serial long enough to number");
-            _serialEnd = at + 2 + _template[at + 1];
+                var issuer = new AuthorityIssuer();
+                var template = issuer.IssueClient(issuer.CreateAuthority(), "agent-invented", new[] { "ops" }).CertificateDer;
+
+                var at = Inside(template, Inside(template, 0));
+                if (template[at] == 0xA0)
+                {
+                    at = Over(template, at);
+                }
+
+                Assert.That(template[at], Is.EqualTo(0x02), "the serial number");
+                Assert.That(template[at + 1], Is.InRange(5, 0x7F), "a serial long enough to number");
+                _serialEnd = at + 2 + template[at + 1];
+                _template = template;
+            }
         }
 
         private static IEnumerable<TestCaseData> Carriers()
@@ -57,7 +85,7 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(Carriers))]
         public void A_renewal_a_statement_names_is_admitted_and_a_renewal_it_does_not_name_is_not(string by)
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(1, from: 0));
             store.Add(Admission(2, from: 0));
             store.TakeAway(0, new[] { 1 }, null, by);
@@ -76,6 +104,27 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_statement_composed_names_what_a_statement_held_was_renewed_from_the_certificate_taken_away()
+        {
+            // The certificate numbered 0 renewed to 1 and 1 given up, its statement holding 0 in
+            // `from`: a statement taking 0 away names 1, whatever carries the statement about 1,
+            // a ledger among them, `STORE.md` §648 rule 2.
+            var store = new Chained(_byLedger);
+            store.Add(Admission(0));
+            store.TakeAway(1, Array.Empty<int>(), 0, "an item");
+
+            var act = AdmissionActs.TakeAway(store.Read(), Key(0));
+            try
+            {
+                Assert.That(act.Records.Single().Member(StoreKinds.Renewed), Is.EqualTo(Key(1)));
+            }
+            finally
+            {
+                act.Forget();
+            }
+        }
+
+        [Test]
         public void A_renewal_onward_from_a_renewal_that_does_not_count_is_not_admitted_also_once_the_certificate_between_was_given_up()
         {
             // The shape a writer leaves where the statement about the first certificate was
@@ -83,7 +132,7 @@ namespace KeePassGate.Tests
             // statement about the certificate between came from another copy after the first was
             // taken away. A writer whose copy held that statement names the certificate between
             // in the statement it writes about the first, and leaves no such shape.
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.TakeAway(0, Array.Empty<int>(), null, "a record");
             var between = store.Add(Admission(1, from: 0));
             store.Add(Admission(2, from: 1));
@@ -158,7 +207,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_renewal_from_a_certificate_only_a_deletion_record_tells_of_is_not_admitted()
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(1, from: 0));
             store.TakeAway(0, Array.Empty<int>(), null, "a deletion record");
 
@@ -171,7 +220,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_deletion_record_of_a_record_an_item_restates_changes_nothing()
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(1, from: 0));
             var record = store.Statement(0, new[] { 1 }, null);
             store.Restating(record);
@@ -183,7 +232,7 @@ namespace KeePassGate.Tests
         [Test]
         public void An_admission_whose_certificate_of_origin_is_nowhere_is_not_admitted()
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(1, from: 9));
 
             Assert.That(StoreAdmissions.Admitted(store.Read(), Key(1)), Is.Null, "neither admitted nor taken away");
@@ -196,7 +245,7 @@ namespace KeePassGate.Tests
         [Test]
         public void Statements_of_a_certificate_holding_other_origins_let_a_renewal_count_only_where_each_origin_passes()
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(0));
             store.Add(Admission(2, from: 1));
             store.TakeAway(1, new[] { 2 }, 0, "a record");
@@ -222,7 +271,7 @@ namespace KeePassGate.Tests
 
             foreach (var order in Orders(records))
             {
-                var store = new Chained();
+                var store = new Chained(_byLedger);
                 foreach (var record in order)
                 {
                     store.Add(record);
@@ -245,7 +294,7 @@ namespace KeePassGate.Tests
             // A copy that received the statement by a merge and has not written since: the
             // admission of the certificate taken away is still there, and its `from` is asked
             // beside the statement's, which only refuses.
-            var asked = new Chained();
+            var asked = new Chained(_byLedger);
             asked.Add(Admission(0));
             asked.Add(Admission(1, from: 9));
             asked.Add(Admission(2, from: 1));
@@ -253,7 +302,7 @@ namespace KeePassGate.Tests
 
             Assert.That(StoreAdmissions.Admitted(asked.Read(), Key(2)), Is.Null, "the admission's origin is nowhere");
 
-            var agreeing = new Chained();
+            var agreeing = new Chained(_byLedger);
             agreeing.Add(Admission(0));
             agreeing.Add(Admission(1, from: 0));
             agreeing.Add(Admission(2, from: 1));
@@ -261,7 +310,7 @@ namespace KeePassGate.Tests
 
             Assert.That(StoreAdmissions.Admitted(agreeing.Read(), Key(2)), Is.Not.Null, "both origins pass");
 
-            var deleted = new Chained();
+            var deleted = new Chained(_byLedger);
             deleted.Add(Admission(0));
             deleted.Add(Admission(2, from: 1));
             deleted.TakeAway(1, new[] { 2 }, 0, "a record");
@@ -272,14 +321,14 @@ namespace KeePassGate.Tests
         [Test]
         public void A_chain_that_leads_back_into_itself_admits_nobody()
         {
-            var admissions = new Chained();
+            var admissions = new Chained(_byLedger);
             admissions.Add(Admission(1, from: 2));
             admissions.Add(Admission(2, from: 1));
 
             Assert.That(StoreAdmissions.Admitted(admissions.Read(), Key(1)), Is.Null);
             Assert.That(StoreAdmissions.Admitted(admissions.Read(), Key(2)), Is.Null);
 
-            var statements = new Chained();
+            var statements = new Chained(_byLedger);
             statements.Add(Admission(2, from: 1));
             statements.TakeAway(1, new[] { 2 }, 2, "a record");
 
@@ -298,7 +347,7 @@ namespace KeePassGate.Tests
 
             foreach (var order in Orders(records))
             {
-                var store = new Chained();
+                var store = new Chained(_byLedger);
                 foreach (var record in order)
                 {
                     store.Add(record);
@@ -311,7 +360,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_renewal_from_a_certificate_several_admissions_name_that_was_taken_away_is_answered_by_the_statements()
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             var first = store.Add(Admission(0));
             var second = store.Add(Admission(0, client: 8));
             store.Add(Admission(1, from: 0));
@@ -332,7 +381,7 @@ namespace KeePassGate.Tests
             // admissions than a summary entry holds items. Followed by a recursion, a chain this
             // long ends the process rather than failing the test.
             var length = 3 * StoreFormat.MaxItems;
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(0));
             for (var at = 1; at <= length; at++)
             {
@@ -353,7 +402,7 @@ namespace KeePassGate.Tests
         {
             // The single admission of the origin names an authority that is not served, so the
             // origin is admitted by nothing the gate serves.
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(0, issuer: Hex('b')));
             store.Add(Admission(1, from: 0));
 
@@ -365,7 +414,7 @@ namespace KeePassGate.Tests
         {
             // The origin admitted under a client key of its own, which a revocation names: the
             // renewal's own client key is not revoked, and its origin admits nobody all the same.
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(0, client: 8));
             store.Add(Admission(1, from: 0));
             store.Revoke(8);
@@ -384,8 +433,8 @@ namespace KeePassGate.Tests
             // many as a store holds beside the item stating its format and still has room for its
             // next write.
             var length = StoreFormat.MaxItems - 2;
-            var named = new Chained();
-            var broken = new Chained();
+            var named = new Chained(_byLedger);
+            var broken = new Chained(_byLedger);
             foreach (var store in new[] { named, broken })
             {
                 store.Add(Admission(0));
@@ -399,10 +448,12 @@ namespace KeePassGate.Tests
             }
 
             var reading = named.Read();
-            Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+            var brokenReading = broken.Read();
+            Assert.That(brokenReading.State, Is.EqualTo(StoreState.Whole), brokenReading.Reason);
 
             Assert.That(StoreAdmissions.Admitted(reading, Key(length + 1)), Is.Not.Null, "each statement names the next");
-            Assert.That(StoreAdmissions.Admitted(broken.Read(), Key(length + 1)), Is.Null, "a statement in the middle names none");
+            Assert.That(StoreAdmissions.Admitted(brokenReading, Key(length + 1)), Is.Null, "a statement in the middle names none");
         }
 
         [Test]
@@ -410,7 +461,7 @@ namespace KeePassGate.Tests
         {
             // An item alone, restating a record of kind `withdrawn` that holds no `renewed`, which
             // the form lets it leave out.
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             store.Add(Admission(1, from: 0));
             var record = StoreComposer.Record(One, "withdrawn", "certificate:" + Key(0), StoreComposer.Content(("certificate", Key(0))));
             store.RestatingItem(StoreComposer.Item(
@@ -429,7 +480,7 @@ namespace KeePassGate.Tests
         [TestCase("further back")]
         public void The_page_reads_a_renewal_whose_chain_fails_as_the_gate_does(string failing)
         {
-            var store = new Chained();
+            var store = new Chained(_byLedger);
             switch (failing)
             {
                 case "nowhere":
@@ -635,6 +686,18 @@ namespace KeePassGate.Tests
             private readonly List<StoreComposer.Composed> _records = new List<StoreComposer.Composed>();
             private readonly List<byte[]> _deleted = new List<byte[]>();
             private readonly List<string> _items = new List<string>();
+            private readonly bool _byLedger;
+
+            /// <summary>A store with nothing added yet.</summary>
+            /// <param name="byLedger">
+            /// Whether each statement an item would restate is carried by a ledger alone in the
+            /// item's place, where the item holds a `renewed`, which a ledger holds of every
+            /// statement.
+            /// </param>
+            public Chained(bool byLedger)
+            {
+                _byLedger = byLedger;
+            }
 
             public StoreComposer.Composed Add(StoreComposer.Composed record)
             {
@@ -714,7 +777,30 @@ namespace KeePassGate.Tests
                 }
 
                 store.Deleted.AddRange(_deleted);
-                store.RestateAll(_items);
+                var items = _items;
+                if (_byLedger)
+                {
+                    var carried = new List<(string Id, string Certificate, string Renewed, string From)>();
+                    items = new List<string>();
+                    foreach (var item in _items)
+                    {
+                        var members = Newtonsoft.Json.Linq.JObject.Parse(item);
+                        if ((string)members["kind"] == "withdrawn" && members["renewed"] != null)
+                        {
+                            carried.Add(((string)members["id"], (string)members["certificate"], (string)members["renewed"], (string)members["from"]));
+                            continue;
+                        }
+
+                        items.Add(item);
+                    }
+
+                    if (carried.Count > 0)
+                    {
+                        store.Add(StoreComposer.Ledger(One, Array.Empty<string>(), carried));
+                    }
+                }
+
+                store.RestateAll(items);
                 return store.Read();
             }
         }

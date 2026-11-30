@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using KeePassGate.Store;
 using KeePassGate.Transport;
 using NUnit.Framework;
 
@@ -14,6 +18,47 @@ namespace KeePassGate.Tests
     [TestFixture]
     public sealed class JsonBodyTests
     {
+        [Test]
+        public void A_string_of_statements_the_plugin_writes_at_its_longest_reads_under_its_own_ceiling_and_no_other()
+        {
+            // `STORE.md` §611: a ledger's string `KPG.W.nnnn` holds as many statements as the
+            // longest string the plugin writes takes, far more members than a body or a content
+            // may hold, and is read through this reader with a ceiling of its own.
+            var members = new List<string>();
+            var length = 1;
+            for (var at = 0; ; at++)
+            {
+                var member = "\"" + at.ToString("x32", CultureInfo.InvariantCulture) + "\":[\"" + new string('c', 64) + "\",\"" + new string('d', 64) + "\"]";
+                if (length + member.Length + 1 > StoreFormat.MaxWritten)
+                {
+                    break;
+                }
+
+                members.Add(member);
+                length += member.Length + 1;
+            }
+
+            var text = "{" + string.Join(",", members) + "}";
+            Assume.That(text.Length, Is.LessThanOrEqualTo(StoreFormat.MaxWritten).And.GreaterThan(StoreFormat.MaxWritten - 200));
+
+            var read = JsonBody.Read(text, StoreFormat.MaxCarried);
+
+            Assert.That(read, Is.Not.Null);
+            Assert.That(read.Count, Is.EqualTo(members.Count));
+            Assert.That(members.Count, Is.GreaterThan(1000), "about a thousand statements a string");
+            Assert.That(read.Names, Is.EqualTo(Enumerable.Range(0, members.Count).Select(at => at.ToString("x32", CultureInfo.InvariantCulture))), "the names in the order the text holds them");
+            Assert.That(JsonBody.Read(text), Is.Null, "past the ceiling of a body");
+            Assert.That(JsonBody.Read(text, members.Count - 1), Is.Null, "past the ceiling given");
+        }
+
+        [Test]
+        public void The_names_are_given_in_the_order_the_text_holds_them()
+        {
+            var read = JsonBody.Read("{\"b\":\"1\",\"a\":[\"2\"],\"c\":\"3\"}");
+
+            Assert.That(read.Names, Is.EqualTo(new[] { "b", "a", "c" }));
+        }
+
         [Test]
         public void A_flat_object_of_strings_reads()
         {

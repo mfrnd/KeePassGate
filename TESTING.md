@@ -295,6 +295,19 @@ store beside a name with nothing left to compact; the Store page offers no press
 is pressed alone and written alone, as the model writes it. Every other sequence is played at the
 plugin's own line, which none of them reaches.
 
+**The vectors of the statements a ledger carries are those of `papers/ground/measured-carry.md`
+with the record staying where it is**, its control and the form built (`STORE.md` §611): the
+family file `tests/Shared/StoreCarryVectors.json`, holding its own `records`, `meanings` and
+`sequences`, printed by the script with `--carry --stays --carried`, the model's `CARRY_RECORD`
+`stays`, into the measurement's record `recorded-carry-stays`, where `recorded-carry` holds the
+same file printed with the record moving. Beside that print every store is the same member for
+member, and of the records the ledger a compaction writes names the summary entry it replaces
+alone and carries the same statements; a check of the print holds that no ledger names a record
+of kind `withdrawn` and no step of a sequence deletes such a record but a deletion by hand or a
+merge. The stores of the family `carried:` whose ledger names a record whose statement it
+carries, a form no compaction writes with the record staying, are kept as vectors of what a
+reading makes of such a ledger. `StoreCarriedTests` reads the records and the stores.
+
 **Where the product is stricter than the measured code on purpose, no vector is changed to
 agree.** A write above renews, where nothing arrived, only a version that recorded nothing; the
 remark at the place states the difference, `STORE.md` §644 records it as owed to the model, and

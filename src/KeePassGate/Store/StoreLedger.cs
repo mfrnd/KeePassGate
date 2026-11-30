@@ -19,15 +19,34 @@ namespace KeePassGate.Store
     internal sealed class StoreLedger
     {
         private readonly IReadOnlyList<StoreNames> _names;
+        private readonly IReadOnlyList<StoreChecked> _inForce;
 
         private StoreLedger(IReadOnlyList<FoundRecord> present, IReadOnlyList<FoundRecord> inForce)
         {
             Present = present;
             _names = inForce.Select(ledger => ledger.Form.Replaces).ToList();
+            _inForce = inForce.Select(ledger => ledger.Form).ToList();
         }
 
         /// <summary>Every ledger present that reads, in the order the entries were walked.</summary>
         public IReadOnlyList<FoundRecord> Present { get; private set; }
+
+        /// <summary>
+        /// Whether a ledger in force carries a statement under this identifier, `STORE.md` §611:
+        /// what a write writes no item for.
+        /// </summary>
+        public bool Carries(string id)
+        {
+            for (var index = 0; index < _inForce.Count; index++)
+            {
+                if (_inForce[index].Carries(id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>The ledgers among these records, and those in force.</summary>
         public static StoreLedger Of(IEnumerable<FoundRecord> records)

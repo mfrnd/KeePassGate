@@ -81,25 +81,93 @@ namespace KeePassGate.Store
         /// ascending by ordinal across the record, as many in each string as
         /// `StoreFormat.MaxWritten` takes, `STORE.md` §611.
         /// </summary>
+        /// <remarks>
+        /// **A ledger carries these statements** besides, in its strings `KPG.W.nnnn`, each a flat
+        /// object of the statements by identifier, ascending across the record, as many in each
+        /// string as `StoreFormat.MaxWritten` takes, `STORE.md` §611: so the ledger a compaction
+        /// writes takes the statements' items out of the summary entry, and a ledger that carries
+        /// statements may name nothing.
+        /// </remarks>
         /// <exception cref="ArgumentException">
-        /// A kind the plugin does not know, members that do not read back as that kind, names for
-        /// a kind other than a ledger, or a ledger with a name that is no identifier or none at all.
+        /// A kind the plugin does not know, members that do not read back as that kind, names or
+        /// statements for a kind other than a ledger, or a ledger with a name that is no
+        /// identifier, a statement it cannot carry, or nothing at all.
         /// </exception>
         public static StoreRecord Compose(
             byte[] key,
             string kind,
             IReadOnlyDictionary<string, string> members,
             IEnumerable<IReadOnlyDictionary<string, string>> items = null,
-            IEnumerable<string> names = null)
+            IEnumerable<string> names = null,
+            IEnumerable<StoreCarried> statements = null)
         {
+            if (statements != null && names == null)
+            {
+                names = Enumerable.Empty<string>();
+            }
+
+            var carried = statements?.ToList();
             string unread;
-            var record = Composed(key, kind, members, items, out unread, names == null ? null : Lists(names));
+            var record = Composed(key, kind, members, items, out unread, names == null ? null : Lists(names), carried == null ? null : Carrying(carried));
             if (unread != null)
             {
                 throw new ArgumentException(unread);
             }
 
+            if (carried != null)
+            {
+                record.Carried = new HashSet<string>(carried.Select(statement => statement.Id), StringComparer.Ordinal);
+            }
+
             return record;
+        }
+
+        /// <summary>
+        /// The identifiers of the statements a ledger this write adds carries, `STORE.md` §611:
+        /// none for a record of any other kind, and for a ledger composed without statements.
+        /// </summary>
+        public IReadOnlyCollection<string> Carried { get; private set; } = Array.Empty<string>();
+
+        /// <summary>
+        /// The texts of a ledger's strings of statements: each statement once by identifier,
+        /// ascending by ordinal, `[certificate, renewed]` with `from` beside them where the
+        /// statement holds it, as many to a string as `StoreFormat.MaxWritten` takes, written with
+        /// no white space.
+        /// </summary>
+        internal static IReadOnlyList<string> Carrying(IEnumerable<StoreCarried> statements)
+        {
+            var texts = new List<string>();
+            var current = new StringBuilder();
+            foreach (var statement in statements.OrderBy(statement => statement.Id, StringComparer.Ordinal))
+            {
+                string piece;
+                using (var json = new JsonWriter())
+                {
+                    json.Array(statement.Id).Item(statement.Certificate).Item(statement.Renewed);
+                    if (statement.From != null)
+                    {
+                        json.Item(statement.From);
+                    }
+
+                    var whole = json.End().Done();
+                    piece = whole.Substring(1, whole.Length - 2);
+                }
+
+                if (current.Length > 0 && current.Length + 1 + piece.Length + 1 > StoreFormat.MaxWritten)
+                {
+                    texts.Add(current.Append('}').ToString());
+                    current.Clear();
+                }
+
+                current.Append(current.Length == 0 ? '{' : ',').Append(piece);
+            }
+
+            if (current.Length > 0)
+            {
+                texts.Add(current.Append('}').ToString());
+            }
+
+            return texts;
         }
 
         /// <summary>
@@ -142,7 +210,8 @@ namespace KeePassGate.Store
             IReadOnlyDictionary<string, string> members,
             IEnumerable<IReadOnlyDictionary<string, string>> items,
             out string unread,
-            IReadOnlyList<string> lists = null)
+            IReadOnlyList<string> lists = null,
+            IReadOnlyList<string> carried = null)
         {
             if (key == null)
             {
@@ -183,6 +252,11 @@ namespace KeePassGate.Store
                 throw new ArgumentException("A ledger is composed with the names it holds, and no other kind is.", nameof(kind));
             }
 
+            if (carried != null && !row.Listed)
+            {
+                throw new ArgumentException("A ledger is composed with the statements it carries, and no other kind is.", nameof(kind));
+            }
+
             // A ledger's strings are its lists in their order; a summary entry's are its items, in
             // ordinal order of their text.
             var texts = lists?.ToList() ?? (items ?? Enumerable.Empty<IReadOnlyDictionary<string, string>>())
@@ -192,6 +266,13 @@ namespace KeePassGate.Store
             for (var index = 0; index < texts.Count; index++)
             {
                 strings[StoreFormat.ItemPrefix + (index + 1).ToString("D" + StoreFormat.ItemDigits, CultureInfo.InvariantCulture)] = texts[index];
+            }
+
+            // A ledger's statements, in strings of their own after its lists.
+            var statements = carried ?? Array.Empty<string>();
+            for (var index = 0; index < statements.Count; index++)
+            {
+                strings[StoreFormat.CarriedPrefix + (index + 1).ToString("D" + StoreFormat.ItemDigits, CultureInfo.InvariantCulture)] = statements[index];
             }
 
             var check = KeePassGate.Hex.Of(Mac(key, strings));
@@ -285,7 +366,8 @@ namespace KeePassGate.Store
         private static byte[] Mac(byte[] key, IReadOnlyDictionary<string, string> strings)
         {
             var text = new StringBuilder(strings[StoreFormat.KindField]).Append('\n').Append(strings[StoreFormat.DataField]);
-            foreach (var name in strings.Keys.Where(name => name.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal)))
+            foreach (var name in strings.Keys.Where(name => name.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal)
+                                                            || name.StartsWith(StoreFormat.CarriedPrefix, StringComparison.Ordinal)))
             {
                 text.Append('\n').Append(name).Append('\n').Append(strings[name]);
             }

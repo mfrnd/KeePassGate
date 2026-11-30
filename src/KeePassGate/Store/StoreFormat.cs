@@ -54,6 +54,12 @@ namespace KeePassGate.Store
         public const string ItemPrefix = "KPG.S.";
 
         /// <summary>
+        /// What the name of each string of the statements a ledger carries begins with, numbered
+        /// as an item is, `STORE.md` §611.
+        /// </summary>
+        public const string CarriedPrefix = "KPG.W.";
+
+        /// <summary>
         /// The bytes of an identifier that name the kind, keyed, `STORE.md` §609.
         /// </summary>
         public const int TagLength = 3;
@@ -138,6 +144,14 @@ namespace KeePassGate.Store
         /// item name, `KPG.S.` and four digits, from `KPG.S.0001`.
         /// </summary>
         public const int MaxItems = 9999;
+
+        /// <summary>
+        /// The most statements a string `KPG.W.nnnn` of a ledger can hold, `STORE.md` §611: as many
+        /// of the shortest, an identifier with two empty texts, as `MaxWritten` characters take,
+        /// each with its separating comma. A bound on what the reader parses, and never reached by
+        /// a string the plugin writes, whose every statement holds a certificate.
+        /// </summary>
+        public const int MaxCarried = (MaxWritten + 1) / (StoreId.TextLength + 11);
 
         /// <summary>
         /// The most store keys a reading works under, `STORE.md` §649: past it the store is split,

@@ -95,6 +95,55 @@ namespace KeePassGate.Testing
         }
 
         /// <summary>
+        /// A ledger of replaced entries as `STORE.md` §611 has it, composed here: these names in a
+        /// string `KPG.S.0001` where there are any, and these statements in strings from
+        /// `KPG.W.0001` where there are any, each `[certificate, renewed]` with `from` beside them
+        /// where the statement holds it, by identifier ascending, with no white space.
+        /// </summary>
+        public static Composed Ledger(
+            byte[] key, IEnumerable<string> names, IEnumerable<(string Id, string Certificate, string Renewed, string From)> statements)
+        {
+            var strings = new SortedDictionary<string, string>(StringComparer.Ordinal)
+            {
+                { Kind, "replaced" },
+                { Data, Content() },
+            };
+
+            var named = names.OrderBy(name => name, StringComparer.Ordinal).ToList();
+            if (named.Count > 0)
+            {
+                strings["KPG.S.0001"] = string.Join(" ", named);
+            }
+
+            var carried = statements.OrderBy(statement => statement.Id, StringComparer.Ordinal)
+                .Select(statement => "\"" + statement.Id + "\":[\"" + statement.Certificate + "\",\"" + statement.Renewed + "\""
+                                     + (statement.From == null ? string.Empty : ",\"" + statement.From + "\"") + "]")
+                .ToList();
+            // As many to a string as the longest string of the store the plugin writes takes,
+            // 262,144 characters, numbered from `KPG.W.0001`.
+            var number = 0;
+            var current = new StringBuilder();
+            foreach (var piece in carried)
+            {
+                if (current.Length > 0 && current.Length + 1 + piece.Length + 2 > 262144)
+                {
+                    strings["KPG.W." + (++number).ToString("D4", System.Globalization.CultureInfo.InvariantCulture)] = "{" + current + "}";
+                    current.Clear();
+                }
+
+                current.Append(current.Length > 0 ? "," : string.Empty).Append(piece);
+            }
+
+            if (current.Length > 0)
+            {
+                strings["KPG.W." + (number + 1).ToString("D4", System.Globalization.CultureInfo.InvariantCulture)] = "{" + current + "}";
+            }
+
+            strings[Check] = CheckOf(key, strings);
+            return new Composed(IdentifierOf(key, "replaced", "store", 0, strings[Check]), strings);
+        }
+
+        /// <summary>
         /// A record of kind `version` of this object, `STORE.md` §609: for an object `rule:` that
         /// holds `/`, the subject is the object before its first `/` and the number the tag of the
         /// profile's name after it, and for every other object the subject is the object and the
@@ -189,7 +238,7 @@ namespace KeePassGate.Testing
         public static string CheckOf(byte[] key, IReadOnlyDictionary<string, string> strings)
         {
             var text = new StringBuilder(strings[Kind]).Append('\n').Append(strings[Data]);
-            foreach (var name in strings.Keys.Where(name => name.StartsWith("KPG.S.", StringComparison.Ordinal))
+            foreach (var name in strings.Keys.Where(name => name.StartsWith("KPG.S.", StringComparison.Ordinal) || name.StartsWith("KPG.W.", StringComparison.Ordinal))
                          .OrderBy(name => name, StringComparer.Ordinal))
             {
                 text.Append('\n').Append(name).Append('\n').Append(strings[name]);

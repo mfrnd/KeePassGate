@@ -27,12 +27,14 @@ namespace KeePassGate.Tests
 
         private static readonly string[] Described =
         {
-            "check: HMAC-SHA256 under the store key, as lowercase hexadecimal, over KPG.Kind, a line feed and KPG.Data, then for each KPG.S. string in ordinal order of the names a line feed, the name, a line feed and the value",
+            "check: HMAC-SHA256 under the store key, as lowercase hexadecimal, over KPG.Kind, a line feed and KPG.Data, then for each KPG.S. and KPG.W. string in ordinal order of the names a line feed, the name, a line feed and the value",
             "identifier: tag 3 bytes, subject 5 bytes, number 2 bytes big-endian, check 6 bytes",
             "tag of a profile's name: the first 2 bytes of HMAC-SHA256 under the store key over name, a line feed and the name, big-endian",
             "ceiling: a string of the store, 1048576 characters",
             "ceiling: a content or an item, 32 members",
             "ceiling: an item's name, KPG.S. and 4 digits",
+            "ceiling: the name of a string of statements, KPG.W. and 4 digits",
+            "ceiling: the statements a string of them holds, 6096",
             "ceiling: a string of the store the plugin writes, 262144 characters",
             "ceiling: the items of a summary entry the plugin writes, 9999",
             "kind authority: subject authority: and id; number none; members id text, storeKey hex; beside a deletion record out of force; restated not",
@@ -46,7 +48,7 @@ namespace KeePassGate.Tests
             "kind kept: subject key: and key; number none; members key key name, after identifiers; beside a deletion record counts; restated by an item whose id is its identifier; item id text, key key name, after identifiers",
             "kind format: subject format: and format; number format; members format number, plugin version; beside a deletion record counts; restated by the item format of a summary entry stating a number at least its own; item format number, plugin version",
             "kind head: subject store; number height; members height number, after identifiers, and every item; beside a deletion record out of force; restated not",
-            "kind replaced: subject store; number none; members none, and in its strings the identifiers it names, each at most 262144 characters; beside a deletion record out of force; restated not",
+            "kind replaced: subject store; number none; members none, and in its strings the identifiers it names, each at most 262144 characters, and in its strings of statements the statements it carries, each at most 262144 characters; beside a deletion record out of force; restated not",
         };
 
         [Test]
@@ -70,7 +72,7 @@ namespace KeePassGate.Tests
         {
             yield return "check: HMAC-SHA256 under the store key, as lowercase hexadecimal, over "
                          + StoreFormat.KindField + ", a line feed and " + StoreFormat.DataField
-                         + ", then for each " + StoreFormat.ItemPrefix
+                         + ", then for each " + StoreFormat.ItemPrefix + " and " + StoreFormat.CarriedPrefix
                          + " string in ordinal order of the names a line feed, the name, a line feed and the value";
             yield return "identifier: tag " + StoreFormat.TagLength + " bytes, subject " + StoreFormat.SubjectLength
                          + " bytes, number " + StoreFormat.HeightLength + " bytes big-endian, check "
@@ -80,6 +82,8 @@ namespace KeePassGate.Tests
             yield return "ceiling: a string of the store, " + StoreFormat.MaxStringLength + " characters";
             yield return "ceiling: a content or an item, " + KeePassGate.Transport.JsonBody.MaxMembers + " members";
             yield return "ceiling: an item's name, " + StoreFormat.ItemPrefix + " and " + StoreFormat.ItemDigits + " digits";
+            yield return "ceiling: the name of a string of statements, " + StoreFormat.CarriedPrefix + " and " + StoreFormat.ItemDigits + " digits";
+            yield return "ceiling: the statements a string of them holds, " + StoreFormat.MaxCarried;
             yield return "ceiling: a string of the store the plugin writes, " + StoreFormat.MaxWritten + " characters";
             yield return "ceiling: the items of a summary entry the plugin writes, " + StoreFormat.MaxItems;
 
@@ -107,6 +111,7 @@ namespace KeePassGate.Tests
                 "; members ", kind.Members.Count == 0 ? "none" : Members(kind.Members),
                 kind.Name == StoreKinds.Head ? ", and every item" : string.Empty,
                 kind.Listed ? ", and in its strings the identifiers it names, each at most " + StoreFormat.MaxWritten + " characters" : string.Empty,
+                kind.Carries ? ", and in its strings of statements the statements it carries, each at most " + StoreFormat.MaxWritten + " characters" : string.Empty,
                 "; beside a deletion record ", kind.CountsBesideDeletion ? "counts" : "out of force",
                 "; restated ", Restated(kind),
                 kind.Item != null ? "; item " + Members(kind.Item) : string.Empty,
