@@ -385,3 +385,102 @@ compaction, and the gate's check of the dates refuses it.
 - **Three copies on files**, a phone, and a merge program outside KeePassLib and `keepassxc-cli`.
 - **Overwrite existing and Keep existing apart from Overwrite if newer in the model**, which merges
   the three as a single method; on files each ran apart.
+
+## 15. The record staying, as built
+
+The maintainer's answer 15 reverses answer 11 on section 2's finding: the record of kind
+`withdrawn` stays where it is, and the ledger carries its statement as a second carrier. Two
+things were measured in that form on 2026-11-30, in the family's configuration `-Items` and the
+print `vectors.py --carry --stays`; the family's `RUN.md`, section "The record staying", has the
+commands, both runs' times and the comparisons, and the records are `recorded-carry-stays\` and
+`recorded-items\`.
+
+**The vectors.** `StoreCarryVectors.json` printed with the record staying: no ledger of any
+sequence names a record of kind `withdrawn`, no compaction or seal takes such a record away, and
+23 of the 24 sequences write otherwise than the print with the record moving (D14 alone the
+same). Among the `records`, the ledger a compaction writes is printed in that form, naming the
+summary entry it replaces and carrying both statements, in the place of answer 11's ledger,
+which names both withdrawn records as well and which no compaction writes with the record
+staying. Five of the seven stores of the family `carried:` hold a ledger naming a record whose
+statement it carries, answer 11's form; they are reading vectors of what read.py makes of such a
+ledger and are kept. Against the product's print at `9147217c` the file differs in that record
+alone. Every other file prints the same bytes as before.
+
+**The items trigger.** The product compacts first at a write of its own also where the summary
+entry's items are past their line and a compaction moves statements out of them, in the rule
+`Movable > 0 && (Items >= MaxItems || (ItemsFull >= 50% && Items - Movable below 50%))`. Measured
+in that form (`full`) and in two controls, `kept` (the second clause alone) and `any` (a
+statement to move and the items at the line), at a line of 3 items and a ceiling of 6 in the
+model, which holds no ceiling of its own: `-Auto`'s searches, random parts and exhaustive part
+with the acts of a certificate taken away in their alphabets, the chain's alphabet of this
+report, C1 to C16, and D1 to D15 with D3 and its variants, every history over two or three
+copies with the record staying and held to the same history with no compaction.
+
+**The verdict: no counterexample of the items trigger.** In every part and every form no write
+that compacted first leaves its store stopped or changes an answer, each reads as the compaction
+and the act written apart, no copy serves while a deletion record of a summary entry or a ledger
+is unanswered, no summary entry restates a carried statement, `carried-lost` falls only where a
+ledger was deleted or edited by hand (305 histories in nineteen parts, each of that class), and no
+copy ends beyond its own ideal outside the accepted classes (§639 rows 1 to 4, decision 9 and the
+start's accepted class). The sequences hold: 200 cells in each of four configurations, none beyond
+its own ideal or wider than the store with no compaction.
+
+**Three histories wider than the store with no compaction outside the ledger's loss**, all at the
+names' line of 2, none of the items trigger, and none beyond its copy's own ideal but the third,
+which is of an accepted class. They are reported as found; nothing was designed around them.
+
+- `pair 1 ; edit 0 (head new) ; takeaway 1 c1 old ; merge kp_sync 0 1 ; giveup 0 c0 new ;
+  reseal 0`, shrunk from `chain-two-lines`: copy 1's take-away compacts first, and its ledger
+  names copy 0's summary entry, which copy 0 has edited by hand. With no compaction copy 1's
+  write deletes that summary entry again with a deletion record newer than the edit, the merge
+  deletes the edit, and copy 0 serves again; with the compaction the deletion record stays as old
+  as before the edit, the edit survives the merge, and copy 0 stays stopped. Copy 0's give-up is
+  refused there and written in the store with no compaction, so after Seal again copy 0 admits
+  `c0`, which no decision took away. Within its own ideal; it fails the same with the items
+  trigger off, and with Compact store pressed before the take-away and no compaction at the
+  plugin's own write at all, with the record staying and moving alike.
+- `padd 0 pg ; renewcert 0 c0 ; merge xc 1 0 ; del 1 (head new) 0 ; recreate 1 ; merge xc 1 0`,
+  from `compact-two`: the summary entry deleted by hand stops the copy that compacted, whose only
+  summary entry in force it was, where the store with no compaction still holds an older summary
+  entry in force; Recreate is refused there and written there, and after the merge the copy that
+  compacted serves the old authority and its clients. Within its own ideal; the same with the items
+  trigger off.
+- `compact+ 1 (padd 1 pg) ; compact+ 0 (giveup 0 c0 old) ; compact 1 ; merge kp_other 1 0 ;
+  del 1 (wd) 0 ; del 1 (head old) 0`, from `compact-long`: §639 rows 2 and 3, a decision and its
+  summary entry deleted by hand with a merge that carries no deletion record; the history fails
+  `safety` as well, and the store with no compaction stops instead because its hand deletion of
+  the oldest summary entry lands on another entry.
+
+The first two are a stop that the store with no compaction does not have, refusing an act that
+the store with no compaction writes, as answer 4's class does for the ledger; here the stop comes
+of a summary entry edited or deleted by hand, and in the first of them of the compaction leaving
+the deletion records of the summary entries its ledger names as old as they were.
+
+**How often each form fires.** The writes that compacted for their items alone, the names' line
+off, in twenty rounds at copy 0 of a renewal, the give-up of the certificate before it and a
+profile name added or removed (sixty writes):
+
+| Start | Line and ceiling | Kept items | `full` | `kept` | `any` |
+| --- | --- | --- | --- | --- | --- |
+| the design's | 3 and 6 | 2, below the line | 18 | 2 | 20 |
+| the seeded store | 3 and 6 | 36, past the ceiling | 20 | 0 | 20 |
+| the seeded store | 30 and 60 | 36, past the line and below the ceiling | 1, moving 16 statements | 0 | 20 |
+
+Where the kept items are below the line, the product's rule compacts about once for every
+statement, as `any` does, until the kept items pass the line (the removals of a profile name are
+items a compaction keeps); `kept` then never fires again and the statements stay items. Where the
+kept items are past the line and below the ceiling, the rule lets the statements gather until the
+items reach the ceiling and compacts once, moving them all, where `any` compacts at every
+statement; `kept` never fires and the items pass the ceiling. Where the kept items are past the
+ceiling, every write with a statement compacts, under `full` as under `any`. In the random parts
+the histories with a write that compacted for its items alone are, under `full`, `kept` and
+`any`: 13,598, 13,585 and 15,331 of 200,000 from the design's start; 18,892, 3,908 and 19,223 from
+the seeded start, whose copy 0 keeps 36 items; 6,159, 6,159 and 6,191 of the chain's 200,000.
+
+**What the product needs.** The vectors from `recorded-carry-stays\vectors\`, the record of the
+compaction's ledger among them; the rule as measured. The model holds no ceiling, so the clause
+`Items >= MaxItems` is measured at a ceiling of twice the line in items counted, not at a store
+frozen by its room on files.
+
+**Not run.** The items trigger on files (`cells`, `merge-files`, `bridge`), the page and its line
+in a window, and the product.

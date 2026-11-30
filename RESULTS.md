@@ -2715,6 +2715,30 @@ reported for a decision before the product is built. A statement takes about 238
 `KPG.W` string; after 10,000 writes of ten clients renewing the summary entry holds 1 item where it
 would hold 4,997.
 
+### 4.24 The record staying, as built
+
+`store-as-a-whole`, the print `vectors.py --carry --stays` and the configuration `-Items`; their
+records are `recorded-carry-stays\` and `recorded-items\` and their report section 15 of
+`papers\ground\measured-carry.md`. The maintainer's answer 15 keeps the record of kind `withdrawn`
+where it is beside the statement the ledger carries. Measured in the model alone; every part ran
+twice with the same outputs.
+
+**The vectors with the record staying** name no withdrawn record in any ledger and lose none at a
+compaction or a seal; the compaction's ledger among the records is printed in that form, which is
+where the file differs from the product's print at `9147217c`. **The compaction at the plugin's
+own write for the summary entry's items**, in the product's rule (a statement to move, and the
+items at their ceiling or past half of it with the items a compaction keeps below half) and in
+two controls, **has no counterexample**: no property of the compaction fails, a carried
+statement is lost only with the ledger lost by hand, and no copy ends beyond its own ideal outside
+the accepted classes. Three histories at the names' line of 2 are wider than the store with no
+compaction outside the ledger's loss, none of the items trigger: in two a summary entry edited or
+deleted by hand stops the copy that compacted where the store with no compaction serves, so an
+act refused there is written there, within the copy's own ideal, and the first of them fails with
+Compact store pressed and no compaction at the plugin's own write as well; the third is §639 rows
+2 and 3. Where the kept items are past the line and below the ceiling, the rule lets the
+statements gather to the ceiling and compacts once; the control that waits for the kept items to
+fall below the line never fires there.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
