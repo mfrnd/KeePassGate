@@ -213,6 +213,20 @@ ARGS = sys.argv[1:]
 # ADDED (carry stays): `--stays` beside `--carry` prints the family file with the record of kind withdrawn
 # staying where it is, the form the product builds (crdt_model.CARRY_RECORD 'stays', the maintainer's answer
 # 15); the `about` then names that form in place of the record moving, and every other file prints as before.
+# ADDED (trimmed lists): `--trim` is `--carry --stays` with the versions' lists trimmed made as well, into a family file
+# of its own that `--trimmed` prints, StoreTrimVectors.json: the sequences L1 to L4 of measured-trimmed-lists, each
+# made with crdt_model.TRIM and read.TRIM on while it is made, and off for everything else, so that every other vector
+# is as `--carry --stays` prints it.
+TRIMMING = '--trim' in ARGS
+if TRIMMING:
+    ARGS.remove('--trim')
+    for a in ('--carry', '--stays'):
+        if a not in ARGS:
+            ARGS.append(a)
+TRIMMED = '--trimmed' in ARGS
+if TRIMMED:
+    ARGS.remove('--trimmed')
+    assert TRIMMING, '--trimmed goes with --trim'
 SPLIT = None
 STAYS = '--stays' in ARGS
 if STAYS:
@@ -2892,6 +2906,80 @@ def carry_vectors():
 carried_out = carry_vectors() if CARRYING else None
 
 
+TRIM_ABOUT = (
+    'The versions\' lists trimmed by the ledger of replaced entries, as measured-trimmed-lists measured them, made by '
+    'vectors.py of spikes/storage/probes/store-as-a-whole on spikes/storage-survival with probe/store.py, probe/read.py '
+    'and model/crdt_model.py beside it, and never from this side; the values are invented. sequences holds the sequences '
+    'L1 to L4 of measured-trimmed-lists played by the model with its answers, Seal again, the keys of STORE.md 649, the '
+    'ledger, STORE.md 648 with the record of kind withdrawn staying where it is, and the refinement of measured-lost-'
+    'settled on (crdt_model.ANSWERS, SEAL, STARTS, LEDGER, CHAIN, CARRY and JUDGE lost, what a summary entry restates in '
+    'the form hashes), the profiles pf, p and q, where p is %s and q %s, whose tags meet at %s under the key of the '
+    'model\'s label K (crdt_model.TAG_OF), and with crdt_model.TRIM: every ledger a compaction or a seal writes names, '
+    'beside what it names already, every version a version of the reading names in after; a version a ledger in force '
+    'names is replaced, out of force wherever versions are read; a deletion record under the tag of version that a '
+    'ledger in force names is answered for every object it tells of; every version a write composes names in after only '
+    'what no ledger in force names, so that a version is written short when its row is edited or a write above renews '
+    'it, nothing being rewritten at a compaction; and Seal again over a store whose ledger was lost takes every deletion '
+    'record of a version that nothing answers as the plugin\'s own, its ledger naming them, and writes no refusal for an '
+    'object that refuses for those alone. Each step is read by read.py with read.TRIM as the writes file reads its '
+    'sequences, with ledgerRead, whose versionAfter is the most identifiers a version in force names in after, and '
+    'losses, whose ledger row holds versionsTakenAsOwn, the deletion records of versions the seal takes as the '
+    'plugin\'s own, and objectsRefusing, the objects that refuse while the ledger is lost. Set row and Remove row are '
+    'the model\'s row act at the node the step names, Compact store its press, Delete by hand and Edit by hand an entry '
+    'of the store deleted for good, with a deletion record or with none, or edited past the history limit, Lose version '
+    'a deletion record of a version whose content no file holds, Show seal the seal\'s dialog, Seal again the seal, '
+    'Synchronize and Merge by KeePassXC the model\'s merges, and Create new IDs its import. Each sequence ends with a '
+    'Synchronize of copy 1 into copy 0 and of copy 0 into copy 1. In L1 to L2e the row is edited %d times and the '
+    'version below renewed %d times by a write above, where the measurement made 400 of each.')
+
+
+def trim_vectors(rounds=8):
+    """ADDED (trimmed lists): the sequences L1 to L4 of measured-trimmed-lists, with TRIM and read.TRIM on while they
+    are made; returns the family file."""
+    import lost_runs as LR      # noqa: E402
+    import trim_runs as TR      # noqa: E402
+    kinds, form = S.KINDS, M.SEAL_RESTATES
+    S.KINDS = S.KINDS + tuple(k for k in S.STARTED + (S.LEDGER_KIND, S.WITHDRAWN) if k not in S.KINDS)
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = True
+    M.CHAIN = M.CARRY = R.CHAIN = True
+    M.CARRY_RECORD = 'stays'
+    M.SEAL_RESTATES = 'hashes'
+    M.TRIM = R.TRIM = True
+    M.TAG_OF = LR.tag
+    made = {'about': TRIM_ABOUT % (LR.P, LR.Q, LR.tag(LR.P), rounds, rounds), 'key': ONE.hex(), 'sequences': {}}
+    names = {'compact': 'Compact store', 'reseal': 'Seal again', 'sealsee': 'Show seal', 'lose': 'Lose version',
+             'import': 'Create new IDs', 'pair': 'Pair'}
+
+    def command(op):
+        if op[0] == 'merge':
+            return {'kp_sync': 'Synchronize', 'kp_other': 'Overwrite if newer', 'xc': 'Merge by KeePassXC'}[op[1]]
+        if op[0] == 'row':
+            return 'Remove row' if op[4] == 'off' else 'Set row'
+        if op[0] == 'del':
+            return 'Delete by hand'
+        if op[0] == 'edit':
+            return 'Edit by hand'
+        return names[op[0]]
+    for label, what, ops, merges in TR.hand_sequences(rounds):
+        seq = ops + [TR.INTO_0, TR.INTO_1]
+        made_seq = play(2, [(command(op), op) for op in seq], (('pf', LR.P, LR.Q), 'rw', 2))
+        made_seq['clients'] = {c: S.cert_hex(c) for c in ('c0', 'c1', 'c2', 'c3')}
+        made_seq['clock'] = list(M.CLOCK)
+        made['sequences']['%s: %s; then Synchronize both ways' % (label, what.split(';')[0])] = made_seq
+    M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = False
+    M.CHAIN = M.CARRY = R.CHAIN = False
+    M.CARRY_RECORD = 'moves'
+    M.TRIM = R.TRIM = False
+    M.TAG_OF = None
+    M.SEAL_RESTATES = form
+    S.KINDS = kinds
+    configure(('pf', 'pg'), 'rw', 2)
+    return made
+
+
+trimmed_out = trim_vectors() if TRIMMING else None
+
+
 def product(readings):
     """The file the product keeps: each store's entries and deletion records, and the answer."""
     made = {}
@@ -2949,7 +3037,11 @@ def write_families(writes):
 
 
 sys.stdout.reconfigure(newline='\n')
-if CARRIED:     # ADDED (carry): the family file of the carried statements
+if TRIMMED:     # ADDED (trimmed lists): the family file of the trimmed lists
+    assert ARGS == [], '--trimmed goes with --trim alone'
+    json.dump(trimmed_out, sys.stdout, indent=2, sort_keys=True)
+    sys.stdout.write('\n')
+elif CARRIED:     # ADDED (carry): the family file of the carried statements
     assert ARGS == [], '--carried goes with --carry alone'
     json.dump(carried_out, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write('\n')
