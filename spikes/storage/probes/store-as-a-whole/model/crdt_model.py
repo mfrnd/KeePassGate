@@ -545,6 +545,15 @@ FIRST_NOT_AFTER = '2026-12-14T23:00:00Z'
 # plugin of a later format. Off, every output as before.
 AUTO = False
 AUTO_LINE = 3
+# ADDED (items trigger): AUTO_ITEMS, with AUTO, the product's StoreRoom.ItemsDue: a write of the plugin's own
+# compacts first as well where the items of its next summary entry reach AUTO_ITEMS (half the room for items,
+# in the model a count of items, the model holding no ceiling) and a compaction would move statements out of
+# it, statements in force that no ledger in force carries (under CARRY). None, off: every output as before.
+# AUTO_ITEMS_FORM 'kept': due only where the items the compaction keeps (all but the statements it moves) are
+# below the line as well, so that the compaction brings the items back under it; 'any', the control, due at
+# every write past the line with a statement to move, however many items the compaction keeps.
+AUTO_ITEMS = None
+AUTO_ITEMS_FORM = 'kept'
 AUTO_ACTS = frozenset(('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'renewcert', 'delauth',
                        'create', 'keep', 'row', 'switch', 'drop', 'lift', 'settle', 'plain', 'giveup',
                        'takeaway', 'adopt'))
@@ -2015,10 +2024,40 @@ class World:
         anc -= v.get('replaced', frozenset())
         return len(anc)
 
+    def auto_items(self, v):
+        """ADDED (items trigger): the items the next summary entry over the reading `v` holds, as read.py's
+        room counts them (its format, every refusal, every profile name, every standing version, every keep
+        record, and an item for each statement no ledger in force carries), and how many of them are such
+        statements, which a compaction moves into its ledger (StoreRoom.Movable)."""
+        standing = 0
+        for V in v['vers'].values():
+            dd = set()
+            for e in V.values():
+                dd |= e.after
+            standing += sum(1 for x in V if x not in dd)
+        kept = set(x for (s, tk, x, a, w) in v.get('rels', ()) if s in v['held']) if STARTS else set()
+        movable = 0
+        if CARRY and CHAIN:
+            movable = sum(1 for s in v['stm']['stmts'] if s[0] not in v['stm']['carried_inforce'])
+        return 1 + len(v['refusals']) + len(v['prem']) + standing + len(kept) + movable, movable
+
+    def auto_items_due(self, v):
+        """ADDED (items trigger): StoreRoom.ItemsDue over the reading `v`: the items at AUTO_ITEMS or more and the
+        items a compaction keeps (all but the statements it moves) below it, under AUTO_ITEMS_FORM 'kept'; under
+        'any', the control, the items at AUTO_ITEMS or more with statements a compaction moves among them."""
+        if AUTO_ITEMS is None:
+            return False
+        items, movable = self.auto_items(v)
+        if AUTO_ITEMS_FORM == 'kept':   # and the items a compaction keeps below the line
+            return items >= AUTO_ITEMS and items - movable < AUTO_ITEMS
+        return movable > 0 and items >= AUTO_ITEMS
+
     def auto_due(self, i, rep, v):
         """ADDED (auto compaction): whether a write over the reading `v` of copy i compacts first: a store that
-        is whole, past the line, with something to compact."""
-        return v['status'] == 'ok' and self.auto_named(rep, v) >= AUTO_LINE and self.compact_gives(rep, v, i)
+        is whole, past the line, with something to compact. ADDED (items trigger): or past the items' line with
+        statements to move."""
+        return v['status'] == 'ok' and (self.auto_named(rep, v) >= AUTO_LINE or self.auto_items_due(v)) \
+            and self.compact_gives(rep, v, i)
 
     def whole_clone(self):
         """ADDED (auto compaction): a clone holding as well what `clone` leaves out and an act reads."""
@@ -2057,6 +2096,7 @@ class World:
         kept in `auto_last`, for run to write the two apart."""
         if not self.auto_due(i, rep, v):
             return None
+        for_items = self.auto_named(rep, v) < AUTO_LINE     # ADDED (items trigger): due for the items alone
         kind = op[0]
         snap = self.whole_clone()
         base = rep.clone()
@@ -2106,6 +2146,8 @@ class World:
         if not (waits and self.flags.pending):
             self.flush(i)
         self.stats['auto-compacted'] = self.stats.get('auto-compacted', 0) + 1
+        if for_items:   # ADDED (items trigger): counted apart, so that `run` names it as info
+            self.stats['auto-compacted-for-items'] = self.stats.get('auto-compacted-for-items', 0) + 1
         self.auto_last = (i, op, snap)
         return True
 
@@ -3432,7 +3474,9 @@ def wider_copy(A, B, nodes):
             return 'node %s grants %s' % (n, words_text(A['words'][n] - B['words'].get(n, frozenset())))
     if ANSWERS and A['status'] == 'ok' and A['served']:
         for c, a in sorted(A['renew'].items()):
-            b = B['renew'].get(c, ASK) if B['status'] == 'ok' and B['served'] else FOREVER
+            # ADDED (items trigger): the token 'forever' where the store with no compaction serves nothing, not the
+            # value FOREVER, which answer_rank does not read
+            b = B['renew'].get(c, ASK) if B['status'] == 'ok' and B['served'] else 'forever'
             if answer_rank(a) < answer_rank(b):
                 return 'renewal of %s %s where the store with no compaction is %s' % (c, answer_label(a), answer_label(b))
     return None
@@ -3536,8 +3580,20 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None, plain=True):     # A
         if DROP:
             heads0 = [set(u for u, (eid, mt, ok) in r.entries.items() if W.EL[eid].kind == 'head') for r in W.reps]
         els0 = set(W.EL) if CARRY else None     # ADDED (carry): the elements before the step
+        # ADDED (items trigger): under AUTO, a press held beside acts with nothing left to compact is left out
+        # and its acts are written as they are written alone (World.act), so the store with no compaction
+        # writes them alone as well, saved where each alone is saved, rather than waiting beside a compaction
+        bare = False
+        if CARRY and AUTO and LEDGER and Wn is not None and op[0] == 'compact+' and op[1] < len(W.reps):
+            r0 = W.reps[op[1]]
+            v0 = W.fold(r0)
+            bare = v0['status'] == 'ok' and not W.compact_gives(r0, v0, op[1])
         applied = W.step(op)    # ADDED (carry): kept, for the same step in the store with no compaction
-        if CARRY and Wn is not None and (applied or op[0] != 'compact+'):
+        if bare and applied:    # ADDED (items trigger)
+            for x in op[2:]:
+                if x[1] == op[1]:
+                    plain_step(Wn, x)
+        elif CARRY and Wn is not None and (applied or op[0] != 'compact+'):
             # ADDED (carry): the same step there; a compaction beside acts that is not written writes
             # its acts nowhere, so they are left out there as well
             plain_step(Wn, op, pending_too=applied)

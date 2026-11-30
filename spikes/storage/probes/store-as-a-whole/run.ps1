@@ -302,6 +302,31 @@
                            parts of the store, the answers, Seal again, a store started again and what the
                            seal restates
 
+    With -Items (ADDED, items trigger), the compaction at the plugin's own write where the summary entry's
+    items are past their line as well, with the statements carried in the ledger and the record of kind
+    withdrawn staying where it is (crdt_model.AUTO_ITEMS and AUTO_ITEMS_FORM, CHAIN and CARRY, CARRY_RECORD
+    stays): each part but the earlier ones runs with AUTO_ITEMS set to its items' line and form. Output in
+    `out\items\`, compared with `recorded-items\`; then `compare_items.py earlier` holds each part named
+    earlier- to its record (`earlier.txt`):
+
+      fires                auto_runs.py fires: how often each form fires, from a start whose kept items
+                           are below the items' line and from a start whose kept items are past it
+      hand-3, hand-6       auto_runs.py hand: C1 to C16 at the names' line of 3 and 6
+      carried-<line>       auto_runs.py carried: the sequences of measured-carry, at the names' line of 2
+                           and off, and off in the control form
+      search-2, search-3   auto_runs.py search: the design's twelve configurations, the names' line at 2
+      compact-<part>, lines-<n>
+                           auto_runs.py compact: -Auto's random parts with their seeds, the acts of a
+                           certificate taken away in the alphabet
+      items-<part>         auto_runs.py compact: the same with the names' line off, in each form
+      chain-<part>         auto_runs.py chain: carry_runs.py's chain alphabet with its seeds
+      exhaustive-4, items-exhaustive-4
+                           auto_runs.py exhaustive 4: the narrow alphabet with the take-away from the
+                           seeded store, the names' line at 2 and off
+      earlier-<part>       parts of earlier configurations run again with AUTO_ITEMS unset: -Auto's hand,
+                           merge, compact two and bridge, and -Carry's d3s, d3, hand, clock and the chain
+                           with the record staying
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -340,9 +365,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $SealLedger,   # ADDED (seal's ledger)
     [switch] $Drop,         # ADDED (drop)
     [switch] $Auto,         # ADDED (auto compaction)
-    [switch] $Carry)        # ADDED (carry)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
+    [switch] $Carry,        # ADDED (carry)
+    [switch] $Items)        # ADDED (items trigger)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -824,6 +850,55 @@ if ($Carry) {
         'earlier-restates-hand' = @("$model\restates_runs.py", 'hand')
     }
 }
+# ADDED (items trigger): the items trigger with the record staying, the longest parts first; each part draws on
+# four processes of its own but fires, hand-<n> and carried-<line>. $itemsOf holds the items' line and form each
+# part runs with (AUTO_ITEMS); the parts named earlier- run with AUTO_ITEMS unset.
+$itemsOf = @{}
+if ($Items) {
+    $config = 'items'
+    $all = [ordered]@{
+        'exhaustive-4'     = @("$model\auto_runs.py", 'exhaustive', '4', '2', '4')
+        'items-exhaustive-4' = @("$model\auto_runs.py", 'exhaustive', '4', '1000000', '4')
+        'search-3'         = @("$model\auto_runs.py", 'search', '3', '20000', '2', '4')
+        'search-2'         = @("$model\auto_runs.py", 'search', '2', '20000', '2', '4')
+        'compact-seeded'   = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '2', '4')
+        'items-seeded'     = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '1000000', '4')
+        'items-seeded-any' = @("$model\auto_runs.py", 'compact', 'two', '200000', '64', '4', '12', 'seeded', '1000000', '4')
+        'compact-seeded-three' = @("$model\auto_runs.py", 'compact', 'three', '100000', '65', '4', '12', 'seeded', '2', '4')
+        'chain-two'        = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '1000000', '4')
+        'chain-two-any'    = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '1000000', '4')
+        'chain-two-lines'  = @("$model\auto_runs.py", 'chain', 'two', '200000', '81', '4', '12', '2', '4')
+        'chain-three'      = @("$model\auto_runs.py", 'chain', 'three', '100000', '82', '4', '12', '1000000', '4')
+        'compact-two'      = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '2', '4')
+        'items-two'        = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '1000000', '4')
+        'items-two-any'    = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '1000000', '4')
+        'compact-three'    = @("$model\auto_runs.py", 'compact', 'three', '100000', '62', '4', '12', 'design', '2', '4')
+        'compact-long'     = @("$model\auto_runs.py", 'compact', 'two', '100000', '63', '8', '16', 'design', '2', '4')
+        'lines-3'          = @("$model\auto_runs.py", 'compact', 'two', '100000', '66', '4', '12', 'design', '3', '4')
+        'lines-5'          = @("$model\auto_runs.py", 'compact', 'two', '100000', '67', '4', '12', 'design', '5', '4')
+        'lines-3-seeded-three' = @("$model\auto_runs.py", 'compact', 'three', '50000', '68', '4', '12', 'seeded', '3', '4')
+        'earlier-carry-chain-two-stays' = @("$model\carry_runs.py", 'chain', 'two', '200000', '81', '4', '12', '4', 'stays')
+        'earlier-auto-compact-two' = @("$model\auto_runs.py", 'compact', 'two', '200000', '61', '4', '12', 'design', '2', '4')
+        'earlier-auto-bridge' = @("$model\auto_runs.py", 'bridge', '2000', '71', '2', '4')
+        'carried-2'        = @("$model\auto_runs.py", 'carried', '2')
+        'carried-off'      = @("$model\auto_runs.py", 'carried', '1000000')
+        'carried-off-any'  = @("$model\auto_runs.py", 'carried', '1000000')
+        'fires'            = @("$model\auto_runs.py", 'fires')
+        'hand-3'           = @("$model\auto_runs.py", 'hand', '3')
+        'hand-6'           = @("$model\auto_runs.py", 'hand', '6')
+        'earlier-auto-hand-3' = @("$model\auto_runs.py", 'hand', '3')
+        'earlier-auto-hand-6' = @("$model\auto_runs.py", 'hand', '6')
+        'earlier-auto-merge' = @("$model\auto_runs.py", 'merge')
+        'earlier-carry-d3s' = @("$model\carry_runs.py", 'd3s')
+        'earlier-carry-d3' = @("$model\carry_runs.py", 'd3')
+        'earlier-carry-hand' = @("$model\carry_runs.py", 'hand')
+        'earlier-carry-clock' = @("$model\carry_runs.py", 'clock')
+    }
+    foreach ($p in $all.Keys) {
+        if ($p.StartsWith('earlier-')) { continue }
+        $itemsOf[$p] = if ($p.EndsWith('-any')) { '3:any' } else { '3' }
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -837,7 +912,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } else {     # ADDED (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -895,9 +970,11 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
         $p = $queue.Dequeue()
         $argv = @('run', '--no-project', 'python', '-I', '-X', 'utf8') + $all[$p]
         if ($formOf.Contains($p)) { $env:SEAL_RESTATES = $formOf[$p] }     # ADDED (seal restates)
+        if ($itemsOf.Contains($p)) { $env:AUTO_ITEMS = $itemsOf[$p] }     # ADDED (items trigger)
         $proc = Start-Process -FilePath 'uv' -ArgumentList $argv -NoNewWindow -PassThru `
             -RedirectStandardOutput (Join-Path $out "$p.txt") -RedirectStandardError (Join-Path $out "$p.err")
         Remove-Item Env:SEAL_RESTATES -ErrorAction SilentlyContinue     # ADDED (seal restates)
+        Remove-Item Env:AUTO_ITEMS -ErrorAction SilentlyContinue     # ADDED (items trigger)
         [void]$proc.Handle     # so that ExitCode is kept once the process has gone
         $running[$p] = @{ Process = $proc; Started = Get-Date }
         Write-Host "started $p"
@@ -980,6 +1057,10 @@ if ($Carry -and $Parts.Count -eq $all.Count) {     # ADDED (carry): the earlier 
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_carry.py') vectors $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+}
+if ($Items -and $Parts.Count -eq $all.Count) {     # ADDED (items trigger): the earlier parts against their records
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_items.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors

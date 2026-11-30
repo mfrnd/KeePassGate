@@ -33,6 +33,22 @@ summary entry restates in the form `hashes`. The seeded start is built with AUTO
 it (copy 0 after the warning's 70 writes and a compaction, every other copy from before them), and every
 history from it is played with AUTO on. Every random choice is drawn from a random.Random with a seed given
 here or on the command line, as compact_runs.py draws it.
+
+ADDED (items trigger): with the environment variable AUTO_ITEMS set to a count of items, every part runs with
+the statements of certificates taken away carried in the ledger and the record of kind withdrawn staying where
+it is (crdt_model.CHAIN and CARRY on, CARRY_RECORD 'stays', the maintainer's answer 15), and with the items
+trigger at that count (crdt_model.AUTO_ITEMS, the product's StoreRoom.ItemsDue) beside the names' line; a line
+of names of 1000000 or more is printed as off, the items trigger alone. The compaction's alphabet and the
+narrow alphabet of `exhaustive` then hold the acts of a certificate taken away as well (`compact_alphabet`,
+`exhaustive_steps`), the design's alphabet holds them under CARRY already, and a failing history is classed
+as carry_runs.py classes it, at the start it was drawn from. Further parts:
+  chain CONFIG COUNT SEED LO HI LINE
+                              carry_runs.py's chain alphabet with AUTO on at the names' line LINE
+  carried LINE                the sequences of measured-carry with AUTO on at the names' line LINE: the six
+                              shrunk cells of D3s, D3 and its variants, and D1, D2, D4, D5, D6, D8, D9, D10 and D11
+                              with the record staying, each with the writes that compacted first counted, then every
+                              merge both ways as carry_runs.py's cells hold them, beside the same cell with no
+                              compaction
 """
 import itertools
 import multiprocessing
@@ -54,21 +70,75 @@ INTO_1, INTO_0 = CR.INTO_1, CR.INTO_0
 fmt, view, model_op, global_ideal = CR.fmt, CR.view, CR.model_op, CR.global_ideal
 
 
+import carry_runs as CA  # noqa: E402     ADDED (items trigger)
+
+# ADDED (items trigger): the items' line from the environment, so that every worker reads it as well
+# and its form after a colon, `kept` unless named (crdt_model.AUTO_ITEMS_FORM): AUTO_ITEMS=3 or AUTO_ITEMS=3:any
+_ITEMS = os.environ.get('AUTO_ITEMS', '').split(':')
+ITEMS = int(_ITEMS[0]) if _ITEMS[0] else None
+ITEMS_FORM = _ITEMS[1] if len(_ITEMS) > 1 else 'kept'
+assert ITEMS_FORM in ('kept', 'any'), ITEMS_FORM
+WORLD = [None]      # the start a history was drawn from, for its class
+
+
 def setup(line):
     CR.setup()
     M.AUTO, M.AUTO_LINE = True, line
     CR.kind_of = kind_of
     CR.seeded = _seeded_off
+    if ITEMS is not None:   # ADDED (items trigger)
+        M.CHAIN, M.DROP, M.ROOTS = True, False, True
+        M.CARRY, M.CARRY_RECORD = True, 'stays'
+        M.AUTO_ITEMS, M.AUTO_ITEMS_FORM = ITEMS, ITEMS_FORM
+
+
+def line_text(line):
+    """ADDED (items trigger): the names' line as the headers print it, with the items' line beside it."""
+    names = 'off' if line >= 1000000 else 'of %d names' % line
+    if ITEMS is None:
+        return 'the line of %d names' % line
+    return 'the line %s and the items\' line of %d items in the form %s, the record staying' % (
+        names, ITEMS, 'kept (the items a compaction keeps below it as well)' if ITEMS_FORM == 'kept'
+        else 'any (a statement to move is enough, the control)')
 
 
 _kind_of = CR.kind_of
 
 
 def kind_of(ops, prop, detail=''):
-    """compact_runs.py's classes, and the property of the single write a counterexample as well."""
+    """compact_runs.py's classes, and the property of the single write a counterexample as well. ADDED (items
+    trigger): under CARRY, carry_runs.py's classes, with the history replayed from the start it was drawn
+    from and the store with no compaction played with AUTO off."""
     if prop == 'auto-reads-otherwise':
         return 'OTHER: a property of the compaction'
+    if ITEMS is not None:
+        if prop == 'wider-than-no-compaction' and not CA.ledger_hand(ops):
+            return off(CA.kind_of, ops, prop, detail, WORLD[0], WORLD[0])
+        return CA.kind_of(ops, prop, detail, WORLD[0], WORLD[0])
     return _kind_of(ops, prop, detail)
+
+
+def compact_alphabet(nrep):
+    """ADDED (items trigger): compact_runs.py's alphabet, and under the items trigger the acts of a certificate
+    taken away beside it, as carry_runs.py's chain alphabet holds them: a give-up and a take-away of the oldest
+    and the newest certificate of each client, each beside Compact store in a single write as well, and a
+    record of kind withdrawn deleted by hand, with a deletion record and with none, and edited."""
+    acts, merges, faults = CR.compact_alphabet(nrep)
+    if ITEMS is not None:
+        for r in range(nrep):
+            acts += [(k, r, c, w) for k in ('giveup', 'takeaway') for c in ('c0', 'c1') for w in ('old', 'new')]
+            acts += [('compact+', r, ('giveup', r, 'c0', 'old')), ('compact+', r, ('takeaway', r, 'c0', 'new'))]
+            faults += [('del', r, ('wd',), x) for x in (0, 1)] + [('edit', r, ('wd',))]
+    return acts, merges, faults
+
+
+def exhaustive_steps():
+    """ADDED (items trigger): compact_runs.py's narrow alphabet, and under the items trigger the take-away of
+    the newest certificate of c0 at each copy beside it."""
+    steps = CR.exhaustive_steps()
+    if ITEMS is not None:
+        steps += [('takeaway', r, 'c0', 'new') for r in (0, 1)]
+    return steps
 
 
 def off(f, *a, **kw):
@@ -117,6 +187,9 @@ def part_hand(line):
     print('   compacted), then each merge, the merged copy beside its own ideal, every decision any gate made and both')
     print('   copies just before, then the acts that follow in that copy, and beside the same cell of the same history')
     print('   with no compaction at all (AUTO off, every press left out).')
+    if ITEMS is not None:   # ADDED (items trigger)
+        print('   ADDED (items trigger): with %s; the writes that compacted for their items alone counted.'
+              % line_text(line))
     tally = {}
     for hid, what, ops, then in CP.histories():
         print('## %s: %s' % (hid, what))
@@ -125,6 +198,9 @@ def part_hand(line):
                                    for op, (ok, c) in zip(ops, steps)))
         compacted = sum(1 for ok, c in steps if c)
         tally['writes that compacted'] = tally.get('writes that compacted', 0) + compacted
+        if ITEMS is not None:   # ADDED (items trigger)
+            k = 'writes that compacted for their items alone'
+            tally[k] = tally.get(k, 0) + W.stats.get('auto-compacted-for-items', 0)
         print('   before the merge: copy 0 %s | copy 1 %s; the next summary entry names %d and %d' % (
             view(W.fold(W.reps[0])), view(W.fold(W.reps[1])), named(W, 0), named(W, 1)))
         fails = [f for f in M.run([model_op(o) for o in ops], 2, HAND_FLAGS, check_conv=False)]
@@ -334,11 +410,14 @@ def chunk(args):
     flags = FLAGS.but()
     flags.mode = 'clean' if cfg in ('', 'synconly') else ''
     world = CR.seeded(nrep, flags) if start == 'seeded' else None
+    WORLD[0] = world    # ADDED (items trigger)
     rng = random.Random(seed)
     if what == 'design':
         acts, merges, faults = M.alphabet(nrep, cfg, flags)
+    elif what == 'chain':   # ADDED (items trigger): carry_runs.py's chain alphabet
+        acts, merges, faults = CA.carry_alphabet(nrep)
     else:
-        acts, merges, faults = CR.compact_alphabet(nrep)
+        acts, merges, faults = compact_alphabet(nrep)   # ADDED (items trigger): compact_alphabet
     counts, kept, shortest, extra = {}, [], {}, {'compacted': 0, 'clear-checked': 0, 'clear-wider': []}
     lo, hi = lohi
     for h in range(first + n):
@@ -389,6 +468,8 @@ def part_search(nrep, count, line, workers):
           ' record cleared in the alphabet, a ledger among what a person deletes and edits; from the design\'s start,'
           ' then from the seeded compacted store (copy 0 after 70 writes and a compaction, the other copies from'
           ' before, built with the line off)' % (line, nrep, count))
+    if ITEMS is not None:   # ADDED (items trigger)
+        print('   ADDED (items trigger): with %s' % line_text(line))
     t0 = time.time()
     per = 1000
     for start in ('design', 'seeded'):
@@ -401,6 +482,7 @@ def part_search(nrep, count, line, workers):
             res = pool.map(chunk, jobs)
         flags = FLAGS.but()
         world = CR.seeded(nrep, flags) if start == 'seeded' else None
+        WORLD[0] = world    # ADDED (items trigger)
         for k, (name, cfg) in enumerate(M.CONFIGS):
             f = flags.but()
             f.mode = 'clean' if cfg in ('', 'synconly') else ''
@@ -408,17 +490,22 @@ def part_search(nrep, count, line, workers):
             for x in CR.report('%-66s %d files %6d histories' % (name, nrep, count), mine, nrep, f, world):
                 print(x)
             print('    histories with a write that compacted first: %d' % sum(r[0].get('info:auto-compacted', 0) for r in mine))
+            if ITEMS is not None:   # ADDED (items trigger)
+                print('    histories with a write that compacted for its items alone: %d' % sum(
+                    r[0].get('info:auto-compacted-for-items', 0) for r in mine))
     print('== %.0f s' % (time.time() - t0))
 
 
 def part_compact(config, count, seed, lo, hi, start, line, workers):
     setup(line)
     nrep = 3 if config == 'three' else 2
-    acts, merges, faults = CR.compact_alphabet(nrep)
+    acts, merges, faults = compact_alphabet(nrep)   # ADDED (items trigger): compact_alphabet
     print('== %d histories of the compaction\'s alphabet over %d copies, %d to %d steps, seed %d, from the %s start,'
           ' every write of the plugin\'s own compacting first at the line of %d names: %d acts, %d merges and %d'
           ' faults, drawn as compact_runs.py compact draws them' % (
               count, nrep, lo, hi, seed, start, line, len(acts), len(merges), len(faults)))
+    if ITEMS is not None:   # ADDED (items trigger)
+        print('   ADDED (items trigger): with %s; the acts of a certificate taken away in the alphabet' % line_text(line))
     t0 = time.time()
     per = 500
     jobs = [(line, ('compact', config, nrep, seed * 100003 + c, 0, min(per, count - c * per), (lo, hi), start))
@@ -432,24 +519,166 @@ def part_compact(config, count, seed, lo, hi, start, line, workers):
     flags = FLAGS.but()
     flags.mode = ''
     world = CR.seeded(nrep, flags) if start == 'seeded' else None
+    WORLD[0] = world    # ADDED (items trigger)
     for x in CR.report('   histories', res, nrep, flags, world):
         print(x)
     print('    histories with a write that compacted first: %d' % sum(r[0].get('info:auto-compacted', 0) for r in res))
+    if ITEMS is not None:   # ADDED (items trigger)
+        print('    histories with a write that compacted for its items alone: %d' % sum(
+            r[0].get('info:auto-compacted-for-items', 0) for r in res))
+    print('== %.0f s' % (time.time() - t0))
+
+
+def part_carried(line):
+    """ADDED (items trigger): the sequences of measured-carry, which hold certificates taken away, with every
+    write of the plugin's own compacting first at the names' line and at the items' line, the record staying."""
+    import drop_runs as DR
+    setup(line)
+    print('== the sequences of measured-carry with every write of the plugin\'s own compacting first, with %s: each'
+          ' history, the writes that compacted first and those that compacted for their items alone counted, then'
+          ' every merge both ways by Synchronize, Overwrite if newer, KeePassXC and Create new IDs as carry_runs.py'
+          ' cells holds them, each merged copy beside its own ideal, every decision, both copies just before and the'
+          ' same cell with no compaction (AUTO off, every press left out), then a pairing' % line_text(line))
+    X, Y, Z = 'c0', 'c0.y', 'c0.z'
+    seqs = [('D3s-%d' % (k + 1), 'a shrunk cell of measured-drop, its merge left to the cells', ops[:-1], CA.WATCH)
+            for k, ops in enumerate(CA.D3S)]
+    seqs += [(name, what.split(';')[0], ops, watch) for name, what, ops, watch in DR.d3_histories()]
+    seqs += [
+        ('D1', 'D1 with its compaction', CA.d1_ops() + [('compact', 0)], ('c0', 'c0.50', 'c0.51')),
+        ('D1w', 'D1 with no press, the writes alone', CA.d1_ops(), ('c0', 'c0.50', 'c0.51')),
+        ('D2', 'the stale gate\'s give-up', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('merge', 'kp_sync', 1, 0),
+                                             ('compact', 0), ('renewcert', 1, 'c0', Y, Z), ('giveup', 1, Y)], (X, Y, Z)),
+        ('D4', 'clear at copy 0 after the compaction', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('compact', 0),
+                                                        ('clear', 0)], (X, Y)),
+        ('D5', 'two gates compact apart', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('compact', 0), ('pair', 1),
+                                           ('renewcert', 1, 'c1', 'c1', 'c1.z'), ('giveup', 1, 'c1'), ('compact', 1)],
+         (X, Y, 'c1', 'c1.z')),
+        ('D6r', 'a carried statement\'s record deleted by hand in the copy from before, with a deletion record',
+         [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('merge', 'kp_sync', 1, 0), ('compact', 0),
+          ('merge', 'kp_other', 1, 0), ('del', 1, ('wd',), 1), ('renewcert', 1, 'c0', X, 'c0.a')], (X, Y, 'c0.a')),
+        ('D6n', 'the same with no deletion record',
+         [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('merge', 'kp_sync', 1, 0), ('compact', 0),
+          ('merge', 'kp_other', 1, 0), ('del', 1, ('wd',), 0), ('renewcert', 1, 'c0', X, 'c0.a')], (X, Y, 'c0.a')),
+        ('D8', 'X taken away at two gates apart', [('renewcert', 0, 'c0', X, Y), ('merge', 'kp_sync', 1, 0),
+                                                   ('giveup', 0, X), ('compact', 0), ('renewcert', 1, 'c0', X, Z),
+                                                   ('takeaway', 1, X)], (X, Y, Z)),
+        ('D9', 'a stale summary entry restating a carried statement', [('renewcert', 0, 'c0', X, Y), ('giveup', 0, X),
+                                                                       ('merge', 'kp_sync', 1, 0), ('compact', 0)], (X, Y)),
+        ('D9c', 'the same, copy 0\'s deletion records cleared first', [
+            ('renewcert', 0, 'c0', X, Y), ('giveup', 0, X), ('merge', 'kp_sync', 1, 0), ('compact', 0), ('clear', 0)],
+         (X, Y)),
+    ]
+    for name, x in (('D10', 1), ('D11', 0)):
+        ops = CA.d1_ops() + [('compact', 0), ('del', 0, ('led',), x)]
+        seqs.append((name, 'the ledger deleted for good %s, sealed' % ('with a deletion record' if x else 'with none'),
+                     ops + [('reseal', 0)], ('c0', 'c0.50', 'c0.51')))
+        seqs.append((name + '-unsealed', 'the same, not sealed', ops, ('c0', 'c0.50', 'c0.51')))
+    tally = {}
+    for name, what, ops, watch in seqs:
+        W, steps = play(ops)
+        tally[(name, 'writes that compacted first')] = W.stats.get('auto-compacted', 0)
+        tally[(name, 'writes that compacted for their items alone')] = W.stats.get('auto-compacted-for-items', 0)
+        print('## %s: writes that compacted first %d, for their items alone %d' % (
+            name, W.stats.get('auto-compacted', 0), W.stats.get('auto-compacted-for-items', 0)))
+        CA.cells(name, what, ops, watch, tally=tally)
+    CA.print_tally(tally)
+    bad = sum(n for k, n in tally.items() if len(k) == 2 and (k[1].startswith('BEYOND ITS OWN') or k[1].startswith(
+        'WIDER') or k[1].startswith('history fails')))
+    cells_ = sum(n for k, n in tally.items() if k[1:] == ('cells',))
+    print('== cells %d; beyond their own ideal, wider than the store with no compaction or failing a property: %d' % (
+        cells_, bad))
+
+
+def part_fires():
+    """ADDED (items trigger): how often each form of the items trigger fires, the names' line off: from the
+    design's start, whose items a compaction keeps are below the items' line, and from the seeded compacted
+    store, copy 0 of which keeps items past it; twenty rounds at copy 0 of a renewal, the give-up of the
+    certificate before it and a profile name added or removed, every write counted, every write that compacted
+    for its items, the statements it moved and the items after it; then the properties of crdt_model.run over
+    the same history."""
+    setup(1000000)
+    print('== how often the items trigger fires, the names\' line off, the items\' line at %d, each form over the'
+          ' same history: twenty rounds at copy 0 of a renewal, the give-up of the certificate before it, and a'
+          ' profile name added or removed in turn' % ITEMS)
+    ops = []
+    for k in range(20):
+        ops += [('renewcert', 0, 'c0'), ('giveup', 0, 'c0', 'old'), ('padd' if k % 2 == 0 else 'prem', 0, 'pg')]
+    for start in ('design', 'seeded'):
+        for form in ('kept', 'any'):
+            M.AUTO_ITEMS_FORM = form
+            world = off(_seeded_on, 2, FLAGS) if start == 'seeded' else None
+            W = world.whole_clone() if world is not None else M.World(2, FLAGS)
+            if world is None:
+                W.maxclients = 6
+            v = W.fold(W.reps[0])
+            items0, movable0 = W.auto_items(v)
+            fired, moved, most, writes = [], 0, items0, 0
+            for k, op in enumerate(ops):
+                v = W.fold(W.reps[0])
+                items, movable = W.auto_items(v)
+                n = W.stats.get('auto-compacted-for-items', 0)
+                writes += W.step(op)
+                if W.stats.get('auto-compacted-for-items', 0) != n:
+                    fired.append(k + 1)
+                    moved += movable
+                most = max(most, W.auto_items(W.fold(W.reps[0]))[0])
+            end, endmov = W.auto_items(W.fold(W.reps[0]))
+            fails = [f for f in M.run(ops, 2, FLAGS, check_conv=True, world=world) if M.ends(f[0])]
+            print('   from the %s start (items %d, of them kept by a compaction %d), the form %s: %d writes, %d compacted'
+                  ' for their items, moving %d statements%s; the most items %d, at the end %d of them %d statements'
+                  ' a compaction moves; properties: %s' % (
+                      start, items0, items0 - movable0, form, writes, len(fired), moved,
+                      ' (at writes %s)' % ', '.join(map(str, fired)) if fired else '', most, end, endmov,
+                      ', '.join('%s at %d (%s)' % f for f in fails) or 'none'))
+    M.AUTO_ITEMS_FORM = ITEMS_FORM
+
+
+def part_chain(config, count, seed, lo, hi, line, workers):
+    """ADDED (items trigger): carry_runs.py's chain part with AUTO on: the same alphabet, seeds and draws as
+    `carry_runs.py chain`, every write of the plugin's own compacting first at the names' line and at the items'
+    line, the record staying where it is."""
+    setup(line)
+    nrep = 3 if config == 'three' else 2
+    acts, merges, faults = CA.carry_alphabet(nrep)
+    print('== %d histories of the chain\'s alphabet over %d copies, %d to %d steps, seed %d, drawn as carry_runs.py'
+          ' chain draws them: %d acts, %d merges and %d faults; every write of the plugin\'s own compacting first'
+          ' with %s' % (count, nrep, lo, hi, seed, len(acts), len(merges), len(faults), line_text(line)))
+    t0 = time.time()
+    per = 500
+    jobs = [(line, ('chain', config, nrep, seed * 100003 + c, 0, min(per, count - c * per), (lo, hi), 'design'))
+            for c in range((count + per - 1) // per)]
+    with multiprocessing.Pool(workers) as pool:
+        res = pool.map(chunk, jobs)
+    for j, r in zip(jobs, res):
+        base = (j[1][3] - seed * 100003) * per
+        r[1][:] = [(h + base, ops, f) for (h, ops, f) in r[1]]
+        r[3]['clear-wider'][:] = [(h + base, ops, w) for (h, ops, w) in r[3]['clear-wider']]
+    flags = FLAGS.but()
+    flags.mode = ''
+    WORLD[0] = None
+    for x in CR.report('   histories', res, nrep, flags):
+        print(x)
+    print('    histories with a write that compacted first: %d' % sum(r[0].get('info:auto-compacted', 0) for r in res))
+    print('    histories with a write that compacted for its items alone: %d' % sum(
+        r[0].get('info:auto-compacted-for-items', 0) for r in res))
     print('== %.0f s' % (time.time() - t0))
 
 
 def exhaustive_chunk(args):
     depth, first, line = args
     setup(line)
-    steps = CR.exhaustive_steps()
+    steps = exhaustive_steps()      # ADDED (items trigger): exhaustive_steps
     W0 = _seeded_off(2, FLAGS)
-    total, bad, cleared, compacted = 0, {}, [0, 0], 0
+    WORLD[0] = W0       # ADDED (items trigger)
+    total, bad, cleared, compacted = 0, {}, [0, 0, 0], 0     # ADDED (items trigger): the third, for items alone
     for rest in itertools.product(steps, repeat=depth - 1):
         seq = (first,) + rest
         total += 1
         fails = M.run(list(seq), 2, FLAGS, check_conv=True, world=W0)
         if any(f[0] == 'info:auto-compacted' for f in fails):
             compacted += 1
+        if any(f[0] == 'info:auto-compacted-for-items' for f in fails):     # ADDED (items trigger)
+            cleared[2] += 1
         for f in fails:
             key = (f[0], kind_of(list(seq), f[0], f[2]) if M.ends(f[0]) else '')
             if key not in bad or len(seq) < len(bad[key][1]):
@@ -465,16 +694,18 @@ def exhaustive_chunk(args):
 
 def part_exhaustive(depth, line, workers):
     setup(line)
-    steps = CR.exhaustive_steps()
+    steps = exhaustive_steps()      # ADDED (items trigger): exhaustive_steps
     t0 = time.time()
     with multiprocessing.Pool(workers) as pool:
         res = pool.map(exhaustive_chunk, [(depth, s, line) for s in steps])
     total, bad, cleared, compacted = 0, {}, [0, 0], 0
+    items = 0       # ADDED (items trigger)
     for t, b, c, n in res:
         total += t
         compacted += n
         cleared[0] += c[0]
         cleared[1] += c[1]
+        items += c[2]
         for key, (k, s, f) in b.items():
             if key not in bad:
                 bad[key] = (k, s, f)
@@ -484,6 +715,9 @@ def part_exhaustive(depth, line, workers):
           ' seeded compacted store built with the line off, every write of the plugin\'s own compacting first at the'
           ' line of %d names, the convergence checked at the end: %d histories, %d with a write that compacted first'
           % (depth, len(steps), line, total, compacted))
+    if ITEMS is not None:   # ADDED (items trigger)
+        print('   ADDED (items trigger): with %s, the take-away of the newest certificate of c0 at each copy in the'
+              ' alphabet; histories with a write that compacted for its items alone: %d' % (line_text(line), items))
     print('   histories with a compaction, pressed or written first, and every deletion record cleared, played again'
           ' with no compaction at all: %d; wider with the ledger than without: %d' % tuple(cleared))
     if not bad:
@@ -535,6 +769,15 @@ def main():
         part_exhaustive(int(a[0]), int(a[1]), int(a[2]) if len(a) > 2 else 1)
     elif part == 'bridge':
         part_bridge(int(a[0]), int(a[1]), int(a[2]), int(a[3]) if len(a) > 3 else 1)
+    elif part == 'fires':   # ADDED (items trigger)
+        assert ITEMS is not None, 'fires goes with AUTO_ITEMS'
+        part_fires()
+    elif part == 'carried':     # ADDED (items trigger)
+        assert ITEMS is not None, 'carried goes with AUTO_ITEMS'
+        part_carried(int(a[0]))
+    elif part == 'chain':   # ADDED (items trigger)
+        assert ITEMS is not None, 'chain goes with AUTO_ITEMS'
+        part_chain(a[0], int(a[1]), int(a[2]), int(a[3]), int(a[4]), int(a[5]), int(a[6]) if len(a) > 6 else 1)
     else:
         raise SystemExit('unknown part ' + part)
 
