@@ -210,7 +210,14 @@ ARGS = sys.argv[1:]
 # carrying statements, the stores of the family carried: with read.py's reading of STORE.md 648, and the
 # sequences of measured-carry, each made with crdt_model.CHAIN and CARRY and read.CHAIN on while it is made, and
 # off for everything else, so that every other vector is as `--auto` prints it.
+# ADDED (carry stays): `--stays` beside `--carry` prints the family file with the record of kind withdrawn
+# staying where it is, the form the product builds (crdt_model.CARRY_RECORD 'stays', the maintainer's answer
+# 15); the `about` then names that form in place of the record moving, and every other file prints as before.
 SPLIT = None
+STAYS = '--stays' in ARGS
+if STAYS:
+    ARGS.remove('--stays')
+    assert '--carry' in ARGS, '--stays goes with --carry'
 CARRYING = '--carry' in ARGS
 if CARRYING:
     ARGS.remove('--carry')
@@ -2702,20 +2709,25 @@ CARRY_ABOUT = (
     'the position the step names of clock; the clock decides nothing the store holds. The sequence whose name holds '
     'the line is played with the compaction at the plugin\'s own write on at autoLine, as the auto family plays its '
     'sequences.')
+CARRY_MOVES = ('delete every record of kind withdrawn present with a deletion record and name it in that ledger')
+CARRY_STAYS = ('leave every record of kind withdrawn present where it is and name none of them in that ledger')
+assert CARRY_ABOUT.count(CARRY_MOVES) == 1
 
 
 def carry_vectors():
     """ADDED (carry): the ledgers carrying statements, the stores of the family carried:, and the sequences of
-    measured-carry, with CHAIN, CARRY and read.CHAIN on while they are made; returns the family file."""
+    measured-carry, with CHAIN, CARRY and read.CHAIN on while they are made; returns the family file. ADDED
+    (carry stays): under `--stays` with the record of kind withdrawn staying where it is."""
     import carry_runs as CA     # noqa: E402
     import drop_runs as DR      # noqa: E402
     kinds, form = S.KINDS, M.SEAL_RESTATES
     S.KINDS = S.KINDS + tuple(k for k in S.STARTED + (S.LEDGER_KIND, S.WITHDRAWN) if k not in S.KINDS)
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = True
     M.CHAIN = M.CARRY = R.CHAIN = True
-    M.CARRY_RECORD = 'moves'
+    M.CARRY_RECORD = 'stays' if STAYS else 'moves'      # ADDED (carry stays)
     M.SEAL_RESTATES = 'hashes'
-    made = {'about': CARRY_ABOUT, 'key': ONE.hex(), 'records': {}, 'meanings': {}, 'sequences': {}}
+    about = CARRY_ABOUT.replace(CARRY_MOVES, CARRY_STAYS) if STAYS else CARRY_ABOUT      # ADDED (carry stays)
+    made = {'about': about, 'key': ONE.hex(), 'records': {}, 'meanings': {}, 'sequences': {}}
 
     def members(w):
         m = w['members']
@@ -2863,6 +2875,7 @@ def carry_vectors():
     made['sequences']['D15, the line at 2: X given up, then writes of the plugin\'s own, the pairing last'] = made_seq
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.LEDGER = R.LEDGER = M.STARTS = R.STARTS = False
     M.CHAIN = M.CARRY = R.CHAIN = False
+    M.CARRY_RECORD = 'moves'    # ADDED (carry stays)
     M.SEAL_RESTATES = form
     S.KINDS = kinds
     return made

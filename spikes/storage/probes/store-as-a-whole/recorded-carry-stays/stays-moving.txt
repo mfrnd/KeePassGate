@@ -1,0 +1,132 @@
+﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,683,865 bytes; beside the print with the record moving (recorded-carry\vectors): records, stores and steps see below, 0 sequences differing in what they write
+   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of one written by a write of the plugin's own: 106
+      D10, step 11 (Compact store): a ledger names a record of kind withdrawn
+      D10, step 11 (Compact store): 5 records of kind withdrawn taken away
+      D10, step 11 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D11, step 11 (Compact store): a ledger names a record of kind withdrawn
+      D11, step 11 (Compact store): 5 records of kind withdrawn taken away
+      D11, step 11 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D12, step 13 (Compact store): a ledger names a record of kind withdrawn
+      D12, step 13 (Compact store): 5 records of kind withdrawn taken away
+      D12, step 13 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D13, step 4 (Compact store): a ledger names a record of kind withdrawn
+      D13, step 4 (Compact store): 1 records of kind withdrawn taken away
+      D13, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D15, the line at 2, step 4 (Pair): a ledger names a record of kind withdrawn
+      D15, the line at 2, step 4 (Pair): a deletion record of a record of kind withdrawn the copy held
+      D1, step 11 (Compact store): a ledger names a record of kind withdrawn
+      D1, step 11 (Compact store): 5 records of kind withdrawn taken away
+      D1, step 11 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D1, step 12 (Compact store): a ledger names a record of kind withdrawn
+      D1, step 13 (Synchronize): a ledger names a record of kind withdrawn
+      D2, step 4 (Compact store): a ledger names a record of kind withdrawn
+      D2, step 4 (Compact store): 1 records of kind withdrawn taken away
+      D2, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D2, step 7 (Synchronize): a ledger names a record of kind withdrawn
+      D2, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D3, step 6 (Compact store): a ledger names a record of kind withdrawn
+      D3, step 6 (Compact store): 1 records of kind withdrawn taken away
+      D3, step 6 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3, step 7 (Synchronize): a ledger names a record of kind withdrawn
+      D3, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D3g, step 7 (Compact store): a ledger names a record of kind withdrawn
+      D3g, step 7 (Compact store): 1 records of kind withdrawn taken away
+      D3g, step 7 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3g, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D3g, step 9 (Synchronize): a ledger names a record of kind withdrawn
+      D3n, step 10 (Compact store): a ledger names a record of kind withdrawn
+      D3n, step 10 (Compact store): 2 records of kind withdrawn taken away
+      D3n, step 10 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3n, step 11 (Synchronize): a ledger names a record of kind withdrawn
+      D3n, step 12 (Synchronize): a ledger names a record of kind withdrawn
+      D3ng, step 11 (Compact store): a ledger names a record of kind withdrawn
+      D3ng, step 11 (Compact store): 2 records of kind withdrawn taken away
+      D3ng, step 11 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3ng, step 12 (Synchronize): a ledger names a record of kind withdrawn
+      D3ng, step 13 (Synchronize): a ledger names a record of kind withdrawn
+      D3s-1, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-1, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-1, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-1, step 6 (Overwrite if newer): a ledger names a record of kind withdrawn
+      D3s-2, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-2, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-2, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-2, step 6 (Merge by KeePassXC): a ledger names a record of kind withdrawn
+      D3s-3, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-3, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-3, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-3, step 6 (Synchronize): a ledger names a record of kind withdrawn
+      D3s-4, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-4, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-4, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-4, step 6 (Synchronize): a ledger names a record of kind withdrawn
+      D3s-5, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-5, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-5, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-5, step 6 (Merge by KeePassXC): a ledger names a record of kind withdrawn
+      D3s-6, step 5 (Compact store): a ledger names a record of kind withdrawn
+      D3s-6, step 5 (Compact store): 1 records of kind withdrawn taken away
+      D3s-6, step 5 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3s-6, step 6 (Merge by KeePassXC): a ledger names a record of kind withdrawn
+      D3t, step 6 (Compact store): a ledger names a record of kind withdrawn
+      D3t, step 6 (Compact store): 1 records of kind withdrawn taken away
+      D3t, step 6 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D3t, step 7 (Synchronize): a ledger names a record of kind withdrawn
+      D3t, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D4, step 3 (Compact store): a ledger names a record of kind withdrawn
+      D4, step 3 (Compact store): 1 records of kind withdrawn taken away
+      D4, step 3 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D4, step 4 (Clear deletion records): a ledger names a record of kind withdrawn
+      D4, step 5 (Overwrite if newer): a ledger names a record of kind withdrawn
+      D4, step 6 (Pair): a ledger names a record of kind withdrawn
+      D5, step 3 (Compact store): a ledger names a record of kind withdrawn
+      D5, step 3 (Compact store): 1 records of kind withdrawn taken away
+      D5, step 3 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D5, step 7 (Compact store): a ledger names a record of kind withdrawn
+      D5, step 7 (Compact store): 1 records of kind withdrawn taken away
+      D5, step 7 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D5, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D5, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D5, step 9 (Compact store): a ledger names a record of kind withdrawn
+      D5, step 10 (Synchronize): a ledger names a record of kind withdrawn
+      D6, step 4 (Compact store): a ledger names a record of kind withdrawn
+      D6, step 4 (Compact store): 1 records of kind withdrawn taken away
+      D6, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D6, step 5 (Overwrite if newer): a ledger names a record of kind withdrawn
+      D6, step 6 (Delete by hand): a ledger names a record of kind withdrawn
+      D6, step 7 (Renew): a ledger names a record of kind withdrawn
+      D6, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D8, step 4 (Compact store): a ledger names a record of kind withdrawn
+      D8, step 4 (Compact store): 1 records of kind withdrawn taken away
+      D8, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D8, step 7 (Synchronize): a ledger names a record of kind withdrawn
+      D8, step 8 (Synchronize): a ledger names a record of kind withdrawn
+      D9, step 4 (Compact store): a ledger names a record of kind withdrawn
+      D9, step 4 (Compact store): 1 records of kind withdrawn taken away
+      D9, step 4 (Compact store): a deletion record of a record of kind withdrawn the copy held
+      D9, step 5 (Overwrite if newer): a ledger names a record of kind withdrawn
+      D9, step 6 (Pair): a ledger names a record of kind withdrawn
+   DIFFERS from tests\Shared at 9147217c: about, sequences
+      D10: the ledger deleted for good with a deletion record after D1, Seal again, then the copy from before by Overwrite if newer: the class measured-carry reports
+      D11: the ledger deleted with no deletion record after D1, Seal again, then Synchronize
+      D12: a store of statements and a revocation compacted: the statements leave the items, the revocation stays
+      D13: Compact store shown, X given up under the dialog, then written: the ledger carries the new statement
+      D15, the line at 2: X given up, then writes of the plugin's own, the pairing last
+      D1: five renewals, each old certificate given up, then Compact store twice, the second with nothing to do
+      D2: the stale gate's give-up
+      D3: X (c0, the first certificate) taken by an attacker
+      D3g: D3, the attacker giving X up at copy 1 as well, after its renewal there: copy 1's statement about X names Y'
+      D3n: X a renewal of the first certificate, given up before the copy
+      D3ng: D3n, the attacker giving X up at copy 1 as well
+      D3s-1: a shrunk cell of measured-drop, its merge last
+      D3s-2: a shrunk cell of measured-drop, its merge last
+      D3s-3: a shrunk cell of measured-drop, its merge last
+      D3s-4: a shrunk cell of measured-drop, its merge last
+      D3s-5: a shrunk cell of measured-drop, its merge last
+      D3s-6: a shrunk cell of measured-drop, its merge last
+      D3t: D3 with X taken away on the tab at copy 0 by the operator instead of given up by its owner
+      D4: deletion records cleared after the compaction, then the copy from before by Overwrite if newer
+      D5: two gates compact apart, then meet, then Compact store folds both
+      D6: a carried statement's record kept by the copy from before, taken in with the ledger by Overwrite if newer and deleted there by hand
+      D8: X taken away at two gates apart, one statement carried and the other a record with its item
+      D9: a stale summary entry restating a carried statement brought back by Overwrite if newer

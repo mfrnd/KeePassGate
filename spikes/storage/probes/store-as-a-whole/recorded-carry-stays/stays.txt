@@ -1,0 +1,3 @@
+﻿StoreCarryVectors.json with the record staying: 3 records, 7 stores, 24 sequences, 3,735,098 bytes; beside the print with the record moving (recorded-carry\vectors): records, stores and steps the same, 23 sequences differing in what they write
+   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of one written by a write of the plugin's own: 0
+   the same bytes as tests\Shared at 9147217c but the line ends

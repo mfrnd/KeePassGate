@@ -5,6 +5,12 @@ measured-carry as compare_auto.py was for the compaction at the plugin's own wri
   uv run --no-project python -I -X utf8 compare_carry.py earlier OUT
   uv run --no-project python -I -X utf8 compare_carry.py print VECTORS
   uv run --no-project python -I -X utf8 compare_carry.py vectors VECTORS [COMMIT]
+  uv run --no-project python -I -X utf8 compare_carry.py print VECTORS --stays
+  uv run --no-project python -I -X utf8 compare_carry.py stays VECTORS COMMIT
+
+ADDED (carry stays): `print ... --stays` prints every file with `vectors.py --carry --stays`, the record of kind
+withdrawn staying where it is; `stays` holds the family file so printed to the form the product builds and to
+the product's print in `tests\\Shared` at COMMIT.
 
 `earlier` holds each part named earlier- in OUT to its record line for line with compare.py's masks; the
 design's record but its last line, the time.
@@ -83,15 +89,17 @@ def lf(b):
     return b.replace(b'\r\n', b'\n')
 
 
-def print_vectors(target):
+def print_vectors(target, staying=False):
+    """ADDED (carry stays): `staying`, every file printed with `--stays` beside `--carry`."""
     os.makedirs(target, exist_ok=True)
+    carry = ['--carry'] + (['--stays'] if staying else [])
     for mode, name in (('records', 'StoreRecordVectors.json'), ('meanings', 'StoreMeaningVectors.json')):
         with open(os.path.join(target, name), 'wb') as f:
-            f.write(vectors_py('--carry', '--' + mode))
-    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'vectors.py'), '--carry', '--writes',
+            f.write(vectors_py(*(carry + ['--' + mode])))
+    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'vectors.py')] + carry + ['--writes',
                     '--split', target], check=True)
     with open(os.path.join(target, CARRIED), 'wb') as f:
-        f.write(vectors_py('--carry', '--carried'))
+        f.write(vectors_py(*(carry + ['--carried'])))
     print('printed: %s' % ', '.join(sorted(n for n in os.listdir(target) if n.endswith('.json'))))
 
 
@@ -184,12 +192,88 @@ def vectors(target, commit):
         held, differ, 1 if os.path.exists(p) else 0))
 
 
+def stays(target, commit):
+    """ADDED (carry stays): the family file printed with the record staying, held to the form the product
+    builds: beside the print with the record moving as `recorded-carry\\vectors\\` holds it, the records and the
+    stores the same member for member and the sequences the same steps; at every step of every sequence no
+    ledger names a record of kind withdrawn, no deletion record of such a record that the copy held is written
+    by a step that is not a deletion by hand or a merge, and no Compact store, compaction beside acts or Seal
+    again takes one away; then the file beside the product's print in tests\\Shared at COMMIT."""
+    with open(os.path.join(target, CARRIED), 'rb') as f:
+        mine = lf(f.read())
+    with open(os.path.join(HERE, 'recorded-carry', 'vectors', CARRIED), 'rb') as f:
+        moves = json.loads(lf(f.read()))
+    d = json.loads(mine)
+    bad = []
+    for part in ('key', 'records', 'meanings'):
+        if moves[part] != d[part]:
+            bad.append('%s differ from the print with the record moving' % part)
+    if sorted(moves['sequences']) != sorted(d['sequences']):
+        bad.append('the sequences are not those of the print with the record moving')
+    differing = 0
+    seals = ('Compact store', 'Seal again')
+    merges = ('Overwrite if newer', 'Merge by KeePassXC', 'Create new IDs')
+    for name in sorted(d['sequences']):
+        b = d['sequences'][name]
+        a = moves['sequences'].get(name)
+        if a is not None and [(s['command'], s['copy'], s['act']) for s in a['steps']] != \
+                [(s['command'], s['copy'], s['act']) for s in b['steps']]:
+            bad.append('%s: steps differ from the print with the record moving' % name)
+        differing += a is not None and a != b
+        withdrawn = set()
+        for st in [b['start']] + b['steps']:
+            withdrawn |= set(it['id'] for it in st['present'] if it['kind'] == 'withdrawn')
+        start = set(it['id'] for it in b['start']['present'] if it['kind'] == 'withdrawn')
+        held = {0: set(start), 1: set(start)}
+        for k, st in enumerate(b['steps']):
+            where = '%s, step %d (%s)' % (name.split(':')[0], k + 1, st['command'])
+            present = set(it['id'] for it in st['present'] if it['kind'] == 'withdrawn')
+            for e in st['file']['entries'].values():
+                if e['strings'].get('KPG.Kind') != 'replaced':
+                    continue
+                named = set()
+                for n, v in e['strings'].items():
+                    if n.startswith('KPG.S.'):
+                        named |= set(v.split(' '))
+                if named & withdrawn:
+                    bad.append('%s: a ledger names a record of kind withdrawn' % where)
+            gone = held[st['copy']] - present
+            if (st['command'] in seals or st['command'].startswith('Compact store with')) and gone:
+                bad.append('%s: %d records of kind withdrawn taken away' % (where, len(gone)))
+            if st['command'] != 'Delete by hand' and not st['command'].startswith('Synchronize') and \
+                    st['command'] not in merges:
+                told = set(x['id'] for x in st['deletions'] if x['kind'] == 'withdrawn')
+                if told & gone:
+                    bad.append('%s: a deletion record of a record of kind withdrawn the copy held' % where)
+            held[st['copy']] = present
+    print('%s with the record staying: %d records, %d stores, %d sequences, %s bytes; beside the print with the'
+          ' record moving (recorded-carry\\vectors): records, stores and steps %s, %d sequences differing in what'
+          ' they write' % (CARRIED, len(d['records']), len(d['meanings']), len(d['sequences']),
+                           '{:,}'.format(len(mine)), 'the same' if not bad else 'see below', differing))
+    print('   ledgers naming a record of kind withdrawn, compactions or seals taking one away, deletion records of'
+          ' one written by a write of the plugin\'s own: %d%s' % (len(bad), ''.join('\n      ' + x for x in bad)))
+    prod = product(CARRIED, commit)
+    if prod is None:
+        print('   not in tests\\Shared at %s' % commit)
+    elif prod == mine:
+        print('   the same bytes as tests\\Shared at %s but the line ends' % commit)
+    else:
+        p = json.loads(prod)
+        parts = [x for x in sorted(set(p) | set(d)) if p.get(x) != d.get(x)]
+        seqs = sorted(n for n in set(p.get('sequences', {})) | set(d['sequences'])
+                      if p.get('sequences', {}).get(n) != d['sequences'].get(n))
+        print('   DIFFERS from tests\\Shared at %s: %s%s' % (commit, ', '.join(parts),
+                                                           ''.join('\n      ' + n for n in seqs)))
+
+
 def main():
     sys.stdout.reconfigure(newline='\n')
     if sys.argv[1] == 'earlier':
         earlier(sys.argv[2])
     elif sys.argv[1] == 'print':
-        print_vectors(sys.argv[2])
+        print_vectors(sys.argv[2], sys.argv[3:] == ['--stays'])
+    elif sys.argv[1] == 'stays':
+        stays(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == 'vectors':
         vectors(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'b976899a')
     else:
