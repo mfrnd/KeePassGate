@@ -28,6 +28,8 @@ ADDED (carry): with --carry, `out/carry` to `recorded-carry`, the vectors as for
 ADDED (items trigger): with --items, `out/items` to `recorded-items`.
 ADDED (trimmed lists): with --trim, `out/trim` to `recorded-trim`, the vectors as for --answers.
 ADDED (refusing seal): with --trim-refuse, `out/trim-refuse` to `recorded-trim-refuse`.
+ADDED (pruned deletions): with --prune, `out/prune` to `recorded-prune`; a file's bytes written with thousands
+separated are masked as well.
 """
 import os
 import re
@@ -40,7 +42,8 @@ MASKS = [(re.compile(r'^== \d+ s$'), '== N s'),
          (re.compile(r', \d+ s$'), ', N s'),
          (re.compile(r'\d+\.\d ms'), 'N ms'),
          (re.compile(r'file 2\d{7}\b'), 'file <the moment>'),
-         (re.compile(r'file +\d+ bytes'), 'file N bytes')]
+         (re.compile(r'file +\d+ bytes'), 'file N bytes'),
+         (re.compile(r'file [\d,]+ bytes'), 'file N bytes')]     # ADDED (pruned deletions): with thousands separated
 
 
 def lines(path):
@@ -118,7 +121,8 @@ def main():
             ['--reading-nothing'], ['--reading-profile'], ['--reading-verb'], ['--reading-cap'],
             ['--reading-cap-items'], ['--rows'], ['--owed'], ['--s34'],
             ['--answers'], ['--seal'], ['--starts'], ['--restates'], ['--compaction'], ['--seal-ledger'], ['--drop'],
-            ['--auto'], ['--carry'], ['--items'], ['--trim'], ['--trim-refuse']):     # ADDED (refusing seal): --trim-refuse     # ADDED (trimmed lists): --trim; (items trigger): --items; ADDED (carry): --carry; ADDED (auto compaction): --auto; ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
+            ['--auto'], ['--carry'], ['--items'], ['--trim'], ['--trim-refuse'],
+            ['--prune']):     # ADDED (pruned deletions): --prune     # ADDED (refusing seal): --trim-refuse     # ADDED (trimmed lists): --trim; (items trigger): --items; ADDED (carry): --carry; ADDED (auto compaction): --auto; ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
         name = sys.argv[1][2:]
         OUT, REC = os.path.join(OUT, name), os.path.join(FAMILY, 'recorded-' + name)
     bad = 0
