@@ -1,0 +1,343 @@
+# Measured: keeping one store among several
+
+Where records of the plugin's store stand under more than one store key, the store is split and the
+gate serves nothing (`STORE.md` §649); the operator ends it by keeping a store. The store chooser's
+plan (sections 2 and 4) writes the choice as a keep record under the key kept for every other key
+found, each naming in `after` every keep record read under any key found, and a summary entry
+restating them, deleting nothing. This report measures that write before anything of it is built in
+the product, in the model, over the files `store.py` writes of the model, and on real files, with
+the maintainer's answers of 2026-12-01 taken as the design: the other store can be kept later from the
+Store page (answer 1), and a store stopped for damage under its key alone cannot be kept (answer 2).
+It was run on 2026-12-01 in the family `spikes\storage\probes\store-as-a-whole\` on the branch
+`spikes/storage-survival`, over `0953bab2`, as `run.ps1 -Keeps`, with its record in
+`recorded-keeps\`; the family's `RUN.md`, section "A store kept among several", has the commands,
+both runs' times and the comparisons. Nothing ran in a window or on a phone: the files of the parts
+on files were made and changed by KeePassLib 2.62 and merged by KeePassLib or `keepassxc-cli` 2.4.2,
+2.6.6, 2.7.12 and 2.8.0.
+
+**How to read it.** As in `measured-started-again`: `K` is the key of the store every history starts
+with, whose first authority is `a0` and whose client is `c0`; `K4`, `K8` and so on are keys a
+Create, a start again or another copy made, each with the authority of the same number; `F3` and so
+on are keys of a file from outside, of no lineage of the database. A copy is printed as its state,
+the authority it serves, the key that stands, the keys set aside, the clients admitted and what the
+node N gives. A copy's **own ideal** is the same file had every record it ever received arrived by a
+perfect transport, read under every key of the database's lineage that no keep record it holds sets
+aside; once a keep chooses a key from outside, the oracle reads that key as of the lineage from then
+on, so that the copy is held to the kept store's own ideal (the plan's 4.4). **The store with no
+keep** is the same history with every keep left out and a keep beside an act written as the act
+alone: a copy that serves is held there to what the same copy serves, and where it is split there,
+to its store under the key the copy serves under, read alone, until the two histories part. A
+**counterexample** is a history in which a copy is wider than its own ideal, serves under a key its
+own ideal sets aside, or is wider than the store with no keep, outside the classes `STORE.md` §639,
+decision 9, the plan and `measured-started-again` accept.
+
+## 1. The verdict
+
+**The keep is safe where no entry that carries a store key is deleted or edited by hand.** There, no
+keep leaves a copy wider than its own ideal or serving under a key its ideal sets aside: in the
+design's twelve configurations over two and three files with no such deletion (480,000 histories),
+in every sequence of five steps over two copies with a keep of either key (7,962,624) and of four
+steps with a keep record's deletions (614,656), in 800,000 random histories of the acts of a store
+started again and kept over two and three copies, and in K1 to K15 in the model and on files by
+every merge. **After every keep exactly the key kept stands** (`keep-settles`, never failed), and
+merges alone converge. The only failures there are answer 1's, by design (section 6.3).
+
+**Two classes are new, each shrunk and replayed on files, and no row accepts either today.**
+
+- **The kept key lost** (K1d; section 6.1). A keep writes nothing under the keys it sets aside, so
+  once the entry that carries the kept key is deleted or edited by hand, the keep records under it
+  are read no more and a store it set aside stands alone again, served with its own clients and
+  rules. A single deletion by hand suffices: `del 1 ('auth', 'a0') 0 ; create 1 ; merge kp_sync 0 1
+  ; keepstore 0 K ; save 0 ; del 0 ('auth', 'a0') 1` serves `a4` and admits copy 1's client. It is
+  the class the first form of the start fell into before the stop (`measured-started-again` 9 and
+  10.1), and the keep has no stop.
+- **A store from outside served once the database's key is lost** (K6d; section 6.2). The
+  database's first authority deleted or edited by hand loses its key (decision 9), and a file from
+  outside with a whole store under a key of its own, merged in, is then the only key found: it
+  stands and is served with no dialog, its authority pairs, and keeping `K` is refused since `K` is
+  found nowhere. This needs no keep: it is the reading of §649 as built, reached once the model is
+  given a store from outside that is whole.
+
+**Accepted, and counted.** The operator keeping the store from outside (`kept-other`, §639's
+operator who keeps the wrong store, 13,332 keeps, every one held to the kept store's own ideal and
+none wider); the holder of the database's key (K7, §639); a store set aside kept later from the
+Store page (answer 1), which takes back the start or the keep that set it aside, wider than the store with
+no keep in 14,729 histories by design; a store kept once a start's new key is lost (K9), the choice
+Seal again makes over a stop (`measured-started-again` 7); and the classes of a store started again,
+decision 9 and §639 rows 1 to 3, which every part shows as before.
+
+## 2. The design measured
+
+- **A keep** (`keepstore`, `crdt_model.KEEPS`): under the key kept, a keep record naming each other
+  key found, standing or set aside (O1), each naming in `after` every keep record the reading read
+  under any key found, as a record, an item or a deletion record (`keptread`); then the summary
+  entry under that key, which restates every keep record under it, stops among them; nothing
+  deleted under any other key. Written into the open database and kept by the next save (O5).
+- **Offered** where more than one key is found: on a split store for a key that stands, and, by
+  answer 1, for any key found, a single standing key kept again excepted.
+- **Kept** where the store under that key read alone (`fold(only=key)`, the plan's `AsIf`) is whole
+  and of the plugin's format, or stopped by a keep record no summary entry restates and by nothing
+  else, which the keep's summary entry restates (a start's stop, K9); refused for damage, a summary
+  entry lost, a later format or no store under the key (answer 2, K15). On files, a keep whose write
+  would leave the summary entry past the items' ceiling is refused, and one past the names' ceiling
+  compacts first in the same write (K10).
+- **The writer's guard**: a keep whose write deletes the last entry carrying the key kept is refused
+  and put back, as every write of the product is (section 11, 3).
+- **A keep beside an act** (`keepstore+`, K11): the keep first and the act composed over the kept
+  store, in a single write with a single summary entry.
+- **The controls**: the keep naming the standing keys alone (O1's failing form, K13) and naming
+  nothing in `after` (K3e).
+
+## 3. What was implemented
+
+**In the model** (`crdt_model.py`, each line marked "ADDED (kept store)"; with `KEEPS` at its
+default every output prints as before, which the parts named `earlier-` hold): `KEEPS`, `KEEP_LATER` (answer
+1) and `KEEP_FORM`; `fold` reading under a single key (`only`) and taking every keep record as
+restated (`restated_kept`); the acts `keepstore` and `keepstore+`, `keep_key`, `keep_refusal`,
+`keepable` and the writer's guard; `foreign`, a store from outside under a key labelled F: plain (a
+retirement holding the key and naming no authority of the database, a version granting rw at N and
+a summary entry restating both), with an authority and a retirement naming `a0`, or by the holder of
+the database's key with a keep record naming it; the oracle reading a key from outside once a keep
+chose it; `keepstore` in the alphabet; the property `keep-settles`; `pick` of the newest authority.
+The act is named `keepstore` because `keep` is the model's act of the authority chooser.
+
+**On files.** `read.py` reads the store under a single key found (`only`), with `keptAlone`, whether
+what stops it is a keep record no summary entry restates and nothing else, room included;
+`bridge.py` gains `keeps()` and writes a store from outside as a merge brings it. `store.py` needed
+nothing: the keep record of the choice is the record a start writes, of the same kind and form.
+`probe/keep.py` holds the sequences and plays them on files; `model/keep_runs.py` plays them and the
+searches in the model; `vectors.py --keeps` prints the vectors and `compare_keeps.py` holds them.
+
+## 4. What was run
+
+| Part | What it is | Size |
+| --- | --- | --- |
+| `cells` | K1 to K15 but K10 and K11, with K3e, K5b, K12c, K1d and K6d, on real files, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, then the acts that follow, a keep among them, each held to its own ideal | 19 sequences, 342 cells |
+| `together` | K11: a keep and a revocation, a name, a rule or a pairing in a single write against the keep and the act apart, on real files | 4 |
+| `room` | K10: the kept store at the ceiling of its names and of its items, read under the key alone, kept and read again, in the configuration of the compaction | 2 stores |
+| `dialog` | what the chooser's list shows of every key found, from read.py's reading under each key alone held to the model's, and each key that can be kept kept | 9 stores, 19 keys |
+| `random` | random histories of starts, keeps, deletions by hand, files from outside and merges on real files, by Synchronize, Overwrite if newer and KeePassXC 2.8.0 | 300 histories, 1,800 steps |
+| `model-hand` | the 19 sequences of `cells` in the model, Create new IDs among the merges; K11 in the model | 152 cells |
+| `laws` | the marking over the 15 hand-made sets of `measured-started-again` and a sixteenth, and over random sets with the law of a keep | 20,000 sets, 52,661 keeps |
+| `exhaustive-4`, `-4-noauth`, `-5` | every sequence over two copies with a keep of either key: to 4 steps with deletions by hand and Seal again; to 4 with a keep record's deletions alone; to 5 with none | 1,336,336, 614,656 and 7,962,624 |
+| `keeps-two`, `-three`, `-long`, `-hand`, `-hand-noauth` | random histories of the acts of a store started again and kept, each held to the store with no keep; `hand` with deletions and edits by hand, Seal again, deletion records cleared, Create new IDs and files from outside | 200,000 each |
+| `search-2`, `-3`, `search-noauth-2`, `-3` | the design's twelve configurations over two and three files with `keepstore` in the alphabet | 20,000 a configuration, 960,000 |
+| `bridge-two`, `bridge-hand` | every file of random histories written by the Encoder, read by read.py and held to the model, and where more than one key is found, read.py's reading under each key alone held to the model's | 2,000 histories each |
+| `earlier-` | with `KEEPS` off: `-Starts`' cells, model-hand, laws and bridge-hand, `compact_runs.py hand`, `auto_runs.py hand 3` | 6 parts |
+
+The store is the store of a store started again (`measured-started-again`: the store as decided,
+the answers, Seal again, `STARTS` and `START_STOPS`), with `KEEPS` on; `room` runs in the
+configuration of the compaction with the compaction at the plugin's own write. **Every part ran
+twice** (section 14).
+
+## 5. The sequences
+
+What the copy merged into reads after the merge and after the acts that follow, on real files, by
+every merge both ways; the model gives the same in every cell. 342 cells; no step where the file and
+the model disagree, entry by entry or in the read.
+
+| Sequence | The merged copy, then the keep | Holds |
+| --- | --- | --- |
+| **K1** two first authorities made apart, copy 1 pairing `c1` and setting N to rw, synchronized both ways; copy 0 keeps `K`, adds `pg`, pairs `c2`, sets N to r | `a0` under `K`, `K4` aside, `c0 c2` admitted, N r, in every cell but Create new IDs into copy 1 (split) | copy 1's client and rule count for nothing wherever the keep record reaches |
+| **K2** the same, copy 0 keeping `K4` | `a4` under `K4`, `c1 c2`, N rw; `c0`'s renewal refused | copy 0's own store set aside, copy 1's in force |
+| **K3** each copy keeps a store apart, then the copy merged into keeps `K` and is merged into the other | split, both keys standing, nothing served, in every cell; the keep names both earlier records; after it both copies `a0` under `K` | copies that keep apart are asked again, and the answer settles every copy it reaches |
+| **K3e** K3 answered by a keep naming nothing in `after` (control) | split after the keep, in every cell | `after` has to be every keep record read |
+| **K4** K1's base kept at `K`, synchronized into copy 1; copy 0 keeps `K4` later from the Store page | `a4` under `K4` in every cell but Create new IDs into copy 1, which stays stale; keeping `K` once more serves `a0` again | answer 1: a later keep takes the earlier back |
+| **K5** T14 (a start, the new key lost and Seal again at copy 0); the new key comes back | Synchronize carries the deletion record: a single key found, nothing to keep; every other merge into copy 1, and KeePassXC into copy 0: split, `K` and `K4` standing; the keep of `K` serves `a0` with `c0` | the circle Seal again leaves once the new key comes back is settled by a keep |
+| **K5b** K5 keeping the new key | `a4` under `K4` with its client; by KeePassXC into copy 0, whose own deletion record keeps `a4` out of force, the store under `K4` is kept with no authority and serves nothing | a key found from an entry beside its own deletion record is kept with no authority |
+| **K6** a file from outside: a retirement holding `F3` and naming no authority, a version granting rw at N, a summary entry | split in every cell but Create new IDs into copy 0; the keep of `K` serves `a0`, N r, the foreign version passed over | the file from outside stops the gate, and the keep ends it |
+| **K6a** the same with an authority `f4` and a retirement naming `a0` | as K6; the foreign retirement retires nothing once `F3` is set aside | |
+| **K7** the holder of the database's key: `f4` under `F3` and a keep record naming `K` | `f4` under `F3`, `K` aside, with no dialog, in every cell; a pairing admits under `f4`; keeping `K` later serves `a0` again | §639, accepted; answer 1 takes it back |
+| **K8** K1's base kept at `K` at copy 0; copy 1, stale and split, starts again | `a8` under `K8`, `K` and `K4` aside, in every cell; copy 0's keep record counts for nothing | a start replaces every keep, made apart or not |
+| **K9** T6's merged file started again, the new key lost: `K4` and `K9` standing, each with a stop | split; `K4`, stopped by its stop alone, is kept: whole, `a4` served | 6.3 |
+| **K12** three first authorities, merged | split, three keys standing; the keep of `K` names both others | |
+| **K12c** copy 1 kept `K4` over copy 2's key first, a chain | `K` and `K4` standing, the third aside; the keep of `K` names both, all settled | O1 |
+| **K13** K12c kept at the standing keys alone (control) | split after the keep: the key the chain set aside stands again | O1's failing form |
+| **K14** copy 1's store merged in; Create new IDs | split by every merge but Create new IDs, which brings no key | §621 |
+| **K15** copy 0's store raised to a later format | split; the keep of `K` refused (`outdated`); Start store again applies | answer 2, §652 |
+| **K1d** K1, saved, then `a0`'s entry deleted by hand at copy 0 | **`a4` under `K4`, copy 1's client admitted, N rw**, wider than its own ideal in 6 cells, and given to copy 1 by Synchronize | 6.1 |
+| **K6d** `a0` deleted by hand at copy 1, then a file from outside with `f4` | **`f4` under `F3` served alone** wherever Synchronize carries the deletion record; a pairing admits under `f4`; the keep of `K` refused, `K` found nowhere | 6.2 |
+
+**Against every decision**, the import cells into a stale copy are wider where that copy stays
+stale (K4, K8, §640), as in `measured-started-again`. **Beyond both copies** just before the merge,
+7 cells, each of K1d: Overwrite if newer, Overwrite existing, Keep existing and KeePassXC into copy
+1 bring `a0` back beside the keep record, and the copy serves `a0` where copy 0 served `a4` and copy
+1 was split, within its own ideal. In the model the 152 cells give the same; the cells flagged are
+those of K1d, K6d, K7 and K9, each of a class of section 1.
+
+## 6. The classes
+
+### 6.1 The kept key lost
+
+**Shrunk**: `del 1 ('auth', 'a0') 0 ; create 1 ; merge kp_sync 0 1 ; keepstore 0 K ; save 0 ; del 0
+('auth', 'a0') 1`. The keep under `K` sets `K4` aside; the deletion by hand of `a0`'s entry loses
+`K`; the keep record under `K` is read no more; `K4` stands alone and is served, its clients
+admitted and its rules in force. In the searches: `keeps-hand`, 58 histories (42 `aside-counts`, 6
+`safety`, 6 `one-loss`, and 2 of each about a renewal answer); `exhaustive-4`, 10 sequences;
+`search-2`, 1. With no deletion or edit by hand of an entry that carries a key (`keeps-hand-noauth`,
+`exhaustive-4-noauth`, `search-noauth`), none.
+
+**What it takes**: a single deletion or edit by hand of an entry the guard keeps from being deleted
+on the tab (§635), the authority's entry of the kept store, or of each entry that carries its key.
+Decision 9 accepts that a store key lost passes over what it held; here the loss does more, bringing
+back a store the operator set aside. It is the shape the start had before its stop: a start writes,
+under each key it sets aside, a keep record naming the new key that no summary entry restates, so
+that the earlier store is stopped should the new key be lost. **What would close it, not measured**:
+the same stop under each key a keep sets aside, named in `after` by the keep records so that it
+counts for nothing while the kept key is found.
+
+### 6.2 A store from outside once the database's key is lost
+
+**Shrunk**: `foreign 1 auth ; edit 1 ('auth', 'a0') ; pair 1`, and `del 0 ('auth', 'a0') 1 ; foreign
+0 plain ; create 0`. In `keeps-hand`, 517 histories (392 `safety`, 82 about a renewal answer, 35
+`one-loss`, 8 `aside-counts`); in `random` on files, the 2 steps wider than their own ideal and 4 of
+the 9 merges that gave what neither copy gave. **What it takes**: the database's first authority
+deleted or edited by hand, which decision 9 accepts as a store key lost, and a file from outside
+whose store under a key of its own is whole, merged in before or after. §649 holds that a file from
+outside stops the gate because two keys stand; with the database's key lost, the outsider's is the
+only key found. The keep does not reach it: keeping `K` is refused where `K` is found nowhere.
+
+### 6.3 Accepted, and counted
+
+- **A store set aside kept later** (answer 1): `restart 0 ; keepstore 0 K` takes the start back, the
+  earlier store's clients and rules in force again, wider than the store with no keep in 14,729
+  histories of the `keeps-` parts (3,472, 2,392, 5,788, 1,133 and 1,944), each shrunk to a start or
+  a keep, then a keep of a key it set aside. Answer 1 offers every key a start set aside, for as long
+  as its entries stay (S30).
+- **The store from outside kept** (`kept-other`, §639): 4,926 and 8,406 keeps in `keeps-hand` and
+  `-hand-noauth`, held to the kept store's own ideal; none wider.
+- **The holder of the database's key** (K7, §639).
+- **A store kept once a start's new key is lost** (K9; 4 `safety` and 4 `aside-counts` in
+  `exhaustive-4`, 7 and 7 in `keeps-hand`): the keep is the choice Seal again makes over a stop, and
+  what was decided under the lost key is out of the kept store while the oracle reads that key.
+- **Copies kept apart**, split until a later keep settles them (K3), and a start beside a key
+  another copy holds, split until a start or a keep (configuration A's convergence on the ideal,
+  neither wider).
+
+## 7. The searches
+
+| Part | Histories | Failing a property that ends a history, by class |
+| --- | --- | --- |
+| `exhaustive-5` | 7,962,624 | **none** |
+| `exhaustive-4-noauth` | 614,656 | **none** |
+| `exhaustive-4` | 1,336,336 | the stop deleted beside the new key's carrier (`measured-started-again` 9): 928 `aside-counts`, 920 `safety`, 460 `one-loss`; decision 9: 64, 64, 32 and 8; the new key lost alone: 4; the kept key lost (6.1): 10; a store kept once the new key is lost (6.3): 4 and 4 |
+| `keeps-two`, `-three`, `-long` | 200,000 each | answer 1 alone: 3,472, 2,392, 5,788 |
+| `keeps-hand-noauth` | 200,000 | answer 1: 1,944; the start's keep record and its summary entry deleted beside the stop (§639 rows 2 and 3): 1 |
+| `keeps-hand` | 200,000 | 6.2: 517; the stop deleted beside the new key's carrier: 263; decision 9: 61; 6.1: 58; §639 rows 2 and 3: 18; the new key lost alone: 15; 6.3: 14; answer 1: 1,133 |
+| `search-2`, `search-3` | 240,000 each | the classes of `measured-started-again` 7: decision 9, the stop deleted beside the new key's carrier, row 1, outdated and split by starts; besides, 6.1: 1 in `search-2` |
+| `search-noauth-2`, `-3` | 240,000 each | row 1, outdated and split by starts alone |
+
+`keep-settles` failed nowhere. With the writer's guard, a keep that would delete the last entry
+carrying its key is refused (section 11, 3). In `search-3`, a history of `measured-started-again`'s
+classes once more: the holder of the key writing over a lost new key (`unreadable`), no keep in it.
+
+## 8. The marking, the law of a keep, the bridge
+
+The 16 hand-made sets read as stated, the sixteenth among them: B names C, and A, standing beside B,
+names B alone with r1 in `after`, so that C stands again beside A. Over 20,000 random sets, **for
+every standing key of every set of two keys or more, a keep under that key naming every other key
+found with every relation in `after` marks that key alone standing**: 52,661 of 52,661, read.py's
+marking agreeing in every set. The control naming the standing keys alone leaves another key
+standing in 31,314 keeps over 9,371 sets.
+
+In 4,000 random histories, every file the Encoder wrote and read.py read gave the model's state,
+authority, keys and clients at all 20,786 steps; and at every step where more than one key was
+found, read.py's reading under each key alone gave the model's state, authority, clients and
+keepability, 5,487 readings, **0 differing**.
+
+## 9. What the chooser shows, K10 and K11
+
+**The list** (`dialog`): for each key found, from read.py's reading under that key alone, its
+authority, clients, names, nodes granting and entries, and whether it can be kept, the model's fold
+under the key alone agreeing in every row. The row of a file from outside is told from the
+database's by its authority (`none` or `f4`), no client, no name and three entries, against `a0`,
+its client, its name and five or six entries. A key set aside (K9's `K`, K12c's third key, K4's
+`K4`) can be kept under answer 1. A key whose store is stopped by a start's stop alone reads
+`incomplete` under it and can be kept; **its clients count 0** in the reading under the key, which
+serves nothing until kept (section 11, 4).
+
+**K10** (`room`): the store under `K` at the names' ceiling reads stopped for no room under the key
+alone; the keep compacts it first in the same write and the store is whole after, the next summary
+entry naming a single summary entry. At the items' ceiling, 9,998 items under the key alone have
+room; the keep's keep record takes the 9,999th place and the store reads stopped for no room after
+the write, so the keep is refused, and Start store again applies over the store before it.
+
+**K11** (`together`, and in the model): a keep and a revocation, a name, a rule or a pairing in a
+single write leave every entry but the summary entries the same bytes as the keep and the act
+written apart, and the same reading.
+
+## 10. The vectors
+
+`vectors.py --keeps` prints the files of `--trim --refuse` with the choice added; `compare_keeps.py`
+holds them to `tests\Shared` at `d8df076f`.
+
+| File | Added | Changed or removed |
+| --- | --- | --- |
+| `StoreRecordVectors.json` | 2 records, `kept,`: the keep record over two first stores, naming the other key and nothing in `after`, and over the circle a start, a lost new key and Seal again leave, naming the stop, the start's keep record and the seal's in `after` | none; the `about` extended |
+| `StoreMeaningVectors.json` | 8 stores, `kept:`: a key kept over two first stores, the circle and its settling, three keys, the chain kept rightly and at the standing keys alone (split), a key kept whose store held a stop, the circle Seal again leaves kept | none; the `about` extended |
+| `StoreWriteKeepsVectors.json` | new: 25 sequences, the 19 of `cells`, K5o and K5bo (K5 and K5b merged by Overwrite if newer), K11a to K11d; every step with `keysRead` | |
+
+**Every member the product reads today is unchanged**, checked by script: the two files that grow
+hold every record and store of `d8df076f` the same; every other file is the same bytes as
+`tests\Shared` at `d8df076f`, or at `20429a1d` for `StoreWriteSealVectors.json`, which `d8df076f`
+holds in the form with the lists trimmed.
+
+## 11. Where the model sharpens the plan
+
+1. **The keep needs a stop, or the kept key's loss is a class** (6.1). The plan's keep writes under
+   the kept key alone; the start's stop is what closed the same class for the start.
+2. **Keepable is judged over the planned write, not on the reading under the key alone** (2.4 and
+   2.3's state column): a store stopped by a start's stop alone reads `incomplete` and can be kept
+   (K9); a store past the names' ceiling reads stopped and can be kept, the keep compacting first; a
+   store with room under the key alone can be refused, the keep records taking the last items (K10).
+3. **The writer's guard applies to the keep**: where the kept key is carried only by an authority
+   the summary entry's write deletes as retired (its retirement gone by hand), the keep would leave
+   no entry carrying its key and another key would stand. Refused, as every write of the product.
+4. **The list's clients of a stopped store** come from the admissions in force, not from what the
+   reading under the key serves, which is nothing while the store is stopped.
+5. **Answer 1 offers every key a start set aside**, and keeping it takes the start back, a start
+   made to shut a client out included (6.3); the row of such a key can tell that Start store again
+   set it aside.
+6. **A key found from an entry beside its own deletion record** (K5b by KeePassXC) is kept with no
+   authority and serves nothing; Create applies after it.
+7. **A store from outside served once the database's key is lost** (6.2) belongs to the reading of
+   §649 as built: the keep cannot reach it, the key kept being found nowhere.
+8. **`after` matters, and so does naming every key found**: K3e and K13, the two controls, stay
+   split.
+9. **Synchronize settles K5 before any keep**: the new authority's deletion record wins, a single
+   key is found and nothing is offered.
+
+## 12. What the product needs
+
+- `KeepActs`: under the key kept, a keep record naming every other key found, `after` the reading's
+  `KeptRead`, the summary entry restating every keep record under the key, the stops among them;
+  nothing deleted under another key; the writer's guard on the key kept.
+- Keepable over the planned write: whole and of the plugin's format after it, a start's stop
+  restated, a compaction first past the names' line, the keep records counted among the items;
+  refused for damage, a summary entry lost, a later format.
+- A decision on 6.1 (a stop under each key a keep sets aside, or the class accepted by a row of
+  §639) and on 6.2 (§649's sentence on a file from outside, where the database's key is lost).
+- `StoreChoice`: clients from admissions in force; a key set aside by a start told apart.
+- Tests over `StoreWriteKeepsVectors.json`, K13 and K3e as the failing forms, K7 as the accepted
+  class, K1d and K6d as the classes of section 6.
+
+## 13. What was not run, and why
+
+- **The product**: the design is measured here before anything of it is built.
+- **The dialog in KeePass's window** and the tab; **a key past the ceiling on keys**; **a store from
+  outside in a database of its own** (its records are written into a copy of the database and merged
+  from there, so a foreign root and store group are not run); **K10 in the model**, which holds no
+  ceiling; **the stop under a key a keep sets aside** (6.1); **a phone** and **the slow key
+  derivation**.
+
+## 14. The two runs
+
+`run.ps1 -Keeps -Parallel 4`, from the branch root in Windows PowerShell 5.1 under an ordinary user
+token, ran every part twice. A trial run before the record, not kept, found a keep deleting its own
+key's last carrier and the kept key's loss classed with decision 9; the writer's guard and the
+classes were added. In run 1, `search-3` and `search-noauth-3` stopped in the replay that classes a
+history, which counted no import's copy; they were run again with `-Parts` once it did, and their
+outputs are the record's. **Every output of run 2 is the same as `recorded-keeps\` line for line**,
+with the masks of `compare.py`, and the three files of vectors the same bytes but the line ends.
+The times of both runs are in `RUN.md`; the longest part, `exhaustive-5`, took 3,037 and 2,957
+seconds.

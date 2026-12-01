@@ -91,6 +91,14 @@ on real files made by KeePassLib and merged by KeePassLib and `keepassxc-cli`. I
 `recorded-compaction\`, with the vectors it prints in `recorded-compaction\vectors\`. The section
 "The ledger of replaced entries" at the end holds it.
 
+**A further configuration, a store kept among several**, was added on 2026-12-01 for the report
+`measured-kept-store.md`: `run.ps1 -Keeps`, the choice that keeps the store under a key where
+several keys are found (`STORE.md` §649), over the configuration of a store started again: in the
+model, over the files `store.py` writes of it, and on real files made by KeePassLib and merged by
+KeePassLib and `keepassxc-cli`. Its record is `recorded-keeps\`, with the vectors it prints that
+differ from the files the product holds in `recorded-keeps\vectors\`. The section "A store kept
+among several" at the end holds it.
+
 | Path | What it is |
 | --- | --- |
 | `model\crdt_model.py` | a copy of `spikes\storage\model\crdt_model.py` with the switches of section "What was added" below; every new switch at its default is the design's model |
@@ -127,6 +135,8 @@ on real files made by KeePassLib and merged by KeePassLib and `keepassxc-cli`. I
 | `model\compact_runs.py`, `probe\compact.py`, `compare_compaction.py` | the parts of the ledger of replaced entries in the model and on real files (section "The ledger of replaced entries"), and the comparisons of the earlier parts and of the vectors |
 | `recorded-compaction\` | the output of those parts, which `measured-compaction.md` quotes; `recorded-compaction\vectors\` the three files of vectors `vectors.py --compaction` prints |
 | `recorded-seal\` | the output of those parts, which `measured-seal.md` quotes; `recorded-seal\vectors\` the three files of vectors `vectors.py --seal` prints |
+| `model\keep_runs.py`, `probe\keep.py`, `compare_keeps.py` | the parts of a store kept among several in the model and on real files (section "A store kept among several"), and the comparisons of the earlier parts and of the vectors |
+| `recorded-keeps\` | the output of those parts, which `measured-kept-store.md` quotes; `recorded-keeps\vectors\` the three files of vectors `vectors.py --keeps` prints that the product does not hold as they are |
 
 **Everything ran twice**, on 2026-11-16, on a machine other measurements were sharing. Every
 output of the second run is the same as the record line for line, apart from what `compare.py`
@@ -4159,3 +4169,143 @@ Reported, not fixed.
 ### Not run in this configuration
 
 - The product, a window, a phone and the slow key derivation.
+
+## A store kept among several
+
+Added on 2026-12-01 for `papers\ground\measured-kept-store.md`. The choice of `STORE.md` §649 that
+ends a split store, as the store chooser's plan (sections 2 and 4) designs it with the maintainer's
+answers of 2026-12-01: under the key kept, a keep record naming each other key found, every keep
+record read under any key found in `after`, and a summary entry restating them; nothing deleted;
+offered for any key found where more than one key is found (answer 1), and kept where the store
+under the key read alone is whole and of the plugin's format or stopped by a keep record no summary
+entry restates alone (answer 2). `run.ps1 -Keeps` runs it; its record is `recorded-keeps\`. Nothing
+here changes what the earlier configurations print: with `crdt_model.KEEPS` off every addition is
+off, which the parts named `earlier-` hold.
+
+### What it runs
+
+`run.ps1 -Keeps` runs these parts, each into `out\keeps\<part>.txt`, held to `recorded-keeps\` by
+`compare.py --keeps`; after them `compare_keeps.py earlier` holds each part named `earlier-` to its
+record (`earlier.txt`), `compare_keeps.py print` writes every file `vectors.py --keeps` prints into
+`out\keeps\vectors\` (`vectors-print.txt`), and `compare_keeps.py vectors` holds them to
+`tests\Shared` at `d8df076f`, origin/master as this was measured (`vectors-compare.txt`). The record
+keeps the three files of vectors that differ from what the product holds.
+
+| Part | What it is |
+| --- | --- |
+| `cells` | `probe\keep.py cells`: K1 to K15 but K10 and K11, with K3e, K5b, K12c, K1d and K6d, on real files, every merge both ways by KeePassLib's five methods and four `keepassxc-cli` releases, then the acts that follow, each held to its own ideal |
+| `together` | `probe\keep.py together`: K11, a keep and an act in a single write against the two apart |
+| `room` | `probe\keep.py room`: K10, the kept store at the ceilings of its names and items, in the configuration of the compaction with the compaction at the plugin's own write |
+| `dialog` | `probe\keep.py dialog`: what the chooser's list shows of every key found, read.py under each key alone held to the model |
+| `random` | `probe\keep.py random 300 87`: random histories of starts, keeps, deletions by hand, files from outside and merges on files |
+| `model-hand` | `model\keep_runs.py hand`: the sequences of `cells` in the model, Create new IDs among the merges, and K11 |
+| `laws` | `model\keep_runs.py laws 20000 7`: the marking with a sixteenth hand set, and the law of a keep over random sets |
+| `exhaustive-4`, `exhaustive-4-noauth`, `exhaustive-5` | `model\keep_runs.py exhaustive`: `-Starts`' alphabets with a keep of the first or the second key |
+| `keeps-two`, `-three`, `-hand`, `-hand-noauth`, `-long` | `model\keep_runs.py keeps`: 200,000 random histories each, held as well to the same history with every keep left out |
+| `search-2`, `search-3`, `search-noauth-2`, `search-noauth-3` | `model\keep_runs.py search` and `search-noauth`: the design's twelve configurations, `keepstore` in the alphabet |
+| `bridge-two`, `bridge-hand` | `model\keep_runs.py bridge`: 2,000 random histories each, every file read by read.py and held to the model, and read.py under each key alone held to the model's fold under it |
+| `earlier-<part>` | with `KEEPS` off: `-Starts`' `cells`, `model-hand`, `laws` and `bridge-hand`, `compact_runs.py hand`, `auto_runs.py hand 3` |
+
+**The store.** The configuration of a store started again (`STARTS`, `START_STOPS`, `SEAL`, the
+answers, the reading of lost versions), with `crdt_model.KEEPS` and `KEEP_LATER` on; `room` in the
+configuration of the compaction (`LEDGER`, `AUTO`, `read.LEDGER`). The parts on files write every
+act at once.
+
+**What a history is held to.** `crdt_model.run`, with `keep-settles` beside its properties; in the
+`keeps-` parts also `wider-than-no-keep`, the same history with every keep left out, compared until
+the two histories part. A failing history is shrunk and classed by `keep_runs.kind_of`, which
+replays it to tell a kept key lost from a store kept once a start's new key is lost.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Keeps -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --keeps
+```
+
+A run of every part empties `out\keeps\` and the databases `work\kp-*`, `work\kc-*` and `work\sa-*`.
+Each model part draws on four processes of its own. Nothing shows a window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-5` | 3,037 | 2,957 |
+| `keeps-long`, `keeps-three`, `keeps-two` | 918, 532, 411 | 938, 531, 406 |
+| `exhaustive-4`, `exhaustive-4-noauth` | 471, 226 | 486, 236 |
+| `keeps-hand-noauth`, `keeps-hand` | 296, 286 | 301, 281 |
+| `search-3`, `search-noauth-3`, `search-noauth-2`, `search-2` | 150, 150 (run again), 130, 126 | 185, 191, 136, 130 |
+| `cells`, `random`, `earlier-starts-cells`, `room` | 145, 96, 85, 25 | 151, 96, 80, 25 |
+| `together`, `dialog`, `bridge-two`, `bridge-hand`, `model-hand`, `laws`, every other part named `earlier-` | 5 each | 5 each |
+
+Run 1 took from 16:50 to 17:42, and its two parts run again to 17:45; run 2 from 17:45 to 18:35.
+
+**How the runs were made.** A trial run of every part from 15:59 to 16:50, not kept, found a keep
+whose summary entry deleted the last entry carrying its own key and the kept key's loss classed with
+decision 9; the writer's guard (`keep_snap`, `keep_put_back`) and the replay that classes a history
+(`losses_of`) were added. Run 1 was `run.ps1 -Keeps -Parallel 4` with every part; `search-3` and
+`search-noauth-3` stopped in that replay, which took a history's copies from its merges alone, and
+were run again with `-Parts` once it counted an import's; those outputs are the record's. Run 1's
+outputs, but the empty `.err` files and `times.txt`, are `recorded-keeps\`. Run 2 was the same
+command with every part.
+
+**Compared.** Every output of run 2 is the same as `recorded-keeps\` line for line, with the masks
+of "Running it": 30 files, `earlier.txt` and the two listings of the vectors among them, and the
+three files of vectors printed into `out\keeps\vectors\` the same bytes as the record's but the line
+ends (`compare.py --keeps`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `cells`: cells; beyond both copies (K1d); wider than the own ideal at the merge (K1d); flagged after it (K7, K9, K1d, K6d); steps where file and model disagree | 342; 7; 6; 46; 0 | the same | yes |
+| `together`: entries but the summary entries and the reading, single write against apart | 4 of 4 the same | the same | yes |
+| `room`: names' ceiling kept after a compaction first; items' ceiling stopped after the keep, Start store again applying | yes; yes | the same | yes |
+| `dialog`: stores, keys; read.py under each key alone against the model | 9, 19; the same in every row | the same | yes |
+| `random`: histories, steps; disagreements; keeps settling on the file; steps wider than the own ideal; merges held, beyond both copies | 300, 1,800; 0; 26 of 26; 2; 989, 9 | the same | yes |
+| `model-hand`: cells; K11 the same apart | 152; 4 of 4 | the same | yes |
+| `laws`: hand sets as stated; keeps settling, read.py differing; the control unsettled | 16 of 16; 52,661 of 52,661, 0; 31,314 in 9,371 sets | the same | yes |
+| `exhaustive-5`, `exhaustive-4-noauth`: histories; failures | 7,962,624, 614,656; none | the same | yes |
+| `exhaustive-4`: histories; the kept key lost; a store kept once the new key is lost; the classes of `-Starts` | 1,336,336; 10; 4 and 4; as `-Starts` with a keep in the alphabet | the same | yes |
+| `keeps-two`, `-three`, `-long`, `-hand-noauth`: answer 1 | 3,472, 2,392, 5,788, 1,944 | the same | yes |
+| `keeps-hand`: 6.2, 6.1, answer 1; `kept-other` in `keeps-hand` and `-hand-noauth` | 517, 58, 1,133; 4,926 and 8,406 | the same | yes |
+| `search-2`: the kept key lost | 1 | the same | yes |
+| bridges: steps compared; readings under a single key; differing | 20,786; 5,487; 0 | the same | yes |
+| vectors: files held today the same; added | 12 of 12; 2 records, 8 stores, `StoreWriteKeepsVectors.json` 25 sequences | the same | yes |
+| `earlier.txt`: the parts with `KEEPS` off against their records | 6 of 6 the same | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (kept store)".
+
+- `crdt_model.py`: `KEEPS`, `KEEP_LATER`, `KEEP_FORM`; `fold`'s `only` and `restated_kept`;
+  `keys_of` and `fold` reading a key from outside that a keep chose as of the lineage in the oracle;
+  the acts `keepstore` and `keepstore+`, `keep_key`, `keep_refusal`, `keepable`, `keep_write`,
+  `keep_with`, `keep_snap`, `keep_put_back`; the other act `foreign`; `pick` of the newest
+  authority; `keepstore` in the alphabet; `keep-settles` in `run`; `clone` carrying `adopted`,
+  `last_kept` and `chosen`.
+- `model_ext.py`: `LWorld.fold` passing a reading under a single key on.
+- `read.py`: `read`'s `only`, and `keptAlone`. `bridge.py`: `keeps()`, and `foreign` written as a
+  merge brings it.
+- `vectors.py`: `--keeps`, `keep_vectors`, and the family Keeps.
+- `model\keep_runs.py`, `probe\keep.py`, `compare_keeps.py`: new. `run.ps1`: `-Keeps`. `compare.py`:
+  `--keeps`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **A store from outside** is written into a copy of the database and merged from there, so a
+  foreign root and store group are not run.
+- **The model holds no ceiling**: K10 is played on files alone, and the model keeps where the file
+  reads no room; the part reports what the product refuses.
+- **The store with no keep** is compared only until the two histories part, an act applying in one
+  alone, since the world names what it makes next.
+- **The list's clients** are read.py's admitted clients under the key alone, which a stopped store
+  serves none of.
+
+### Not run in this configuration
+
+- The product, the dialog and the tab in a window, a key past the ceiling on keys, the stop under a
+  key a keep sets aside, a phone and the slow key derivation.

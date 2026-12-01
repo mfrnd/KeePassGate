@@ -2816,6 +2816,32 @@ gain**: after the renewal that trims them, 2,001 deletion records and 3.87 MB ag
 7.40 MB above 2,000 versions naming 400,000 renewals; 1,621 against 19,848 after 10,000 writes of
 the growth run. **The cost** while a ledger is lost is lower: 4,895 objects refusing against 5,783.
 
+### 4.28 A store kept among several
+
+`store-as-a-whole`, run with its switch `-Keeps`; its record is `recorded-keeps\` and its report
+`papers\ground\measured-kept-store.md`. The choice that ends a split store (`STORE.md` §649), as the
+store chooser's plan designs it with the maintainer's answers of 2026-12-01: under the key kept, a
+keep record naming each other key found, every keep record read in `after`, and a summary entry
+restating them; nothing deleted; any key found offered (answer 1), a store stopped for damage under
+its key alone refused (answer 2). In the model (K1 to K15, 1,000,000 random histories, 9,913,616
+exhaustive sequences, the design's twelve configurations), over the files the model's writes make,
+and on files made and changed by KeePassLib 2.62 and merged by KeePassLib or `keepassxc-cli`;
+nothing ran in a window or on a phone. Every part ran twice with the same outputs.
+
+**Safe where no entry that carries a store key is deleted or edited by hand**: no keep leaves a copy
+wider than its own ideal, and after every keep exactly the key kept stands. **Two classes are new**:
+the kept key lost by a single deletion or edit by hand of its authority's entry, after which a store
+the keep set aside stands alone and is served with its clients (K1d; the keep writes no stop, as the
+start's first form wrote none); and a store from outside served with no dialog once the database's
+own key is lost (K6d; the reading of §649 as built, no keep in it). **Accepted and counted**: a
+store set aside kept later from the Store page, which takes a start back (answer 1, 14,729 histories wider
+than the same history with no keep), the store from outside kept by the operator, the holder of the
+database's key (K7), and a store kept once a start's new key is lost. **Keepable** is judged over
+the planned write: a store stopped by a start's stop alone is kept, a store past the names' ceiling
+is kept after a compaction in the same write, and a store whose keep records take the last items is
+refused. The vectors add two records, eight stores and `StoreWriteKeepsVectors.json`; every member
+the product reads today is unchanged.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
