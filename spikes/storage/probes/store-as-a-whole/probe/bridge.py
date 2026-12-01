@@ -221,6 +221,11 @@ def keeps(ledger=False):
         starts()
         PREFIX = 'kp-'
     M.KEEPS = True
+    # ADDED (kept store, stop): where KEEP_STOPS is set, a keep stops each store it sets aside, and the databases go into
+    # directories of their own (ks-, kcs-)
+    M.KEEP_STOPS = bool(os.environ.get('KEEP_STOPS'))
+    if M.KEEP_STOPS:
+        PREFIX = PREFIX[:2] + 's-' if PREFIX == 'kc-' else 'ks-'
 
 
 def compaction():

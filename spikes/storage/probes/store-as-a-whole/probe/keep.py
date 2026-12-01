@@ -116,7 +116,18 @@ def histories():
         ('K6d', 'the database\'s first authority deleted by hand at copy 1 with a deletion record, then a file from '
                 'outside with an authority of its own arriving in copy 1',
          [('del', 1, ('auth', 'a0'), 1), ('foreign', 1, 'auth')], [('pair', 'D'), ('keepstore', 'D', 'K')], 2),
-    ]
+    ] + ([
+        # ADDED (kept store, stop): with the stop, what it leaves to Seal again and to a key kept later
+        ('K1ds', 'K1d, then Seal again at copy 0 over the store the keep\'s stop holds',
+         APART + [('pair', 1), ('rule', 1, 'N', 'rw'), INTO_0, INTO_1, ('keepstore', 0, 'K'), ('padd', 0, 'pg'),
+                  ('pair', 0), ('rule', 0, 'N', 'r'), ('save', 0), ('del', 0, ('auth', 'a0'), 1), ('reseal', 0)],
+         after, 2),
+        ('K4d', 'K4, then the entry of the authority of the key kept later deleted by hand at copy 0 with a deletion '
+                'record; then Seal again in the copy merged into',
+         APART + [INTO_0, INTO_1, ('keepstore', 0, 'K'), INTO_1, ('keepstore', 0, '#1'), ('pair', 0),
+                  ('del', 0, ('auth', 'newest'), 1)],
+         [('pair', 'D'), ('reseal', 'D'), ('pair', 'D'), ('renewcert', 'D', 'c0')], 2),
+    ] if M.KEEP_STOPS else [])
 
 
 def setup():

@@ -490,6 +490,16 @@ START_STOPS = True
 KEEPS = False
 KEEP_LATER = True
 KEEP_FORM = 'found'
+# ADDED (kept store, stop): the maintainer's answer 5 of 2026-12-01, a keep stops each store it sets aside, as a start
+# does (measured-started-again 9 and 10.1, STORE.md 632). KEEP_STOPS False: the keep as first measured, the control,
+# and every output prints as before. With it on, `keepstore` also writes, first and under each key it names, a stop:
+# a keep record naming the key kept, with an empty `after`, which no summary entry under that key restates; the keep
+# records under the key kept name every stop of the write in `after` beside what the form names, so that a stop
+# counts for nothing while the key kept is found, and stops the store it sits under once that key is lost. A key
+# kept later (answer 1) lifts the stop under it as Seal again lifts a start's: its keep records name the stop in
+# `after` (it is among the keep records read) and its summary entry restates it. `keep_stops` holds every stop a
+# keep wrote, so that a history can be classed by what it deleted.
+KEEP_STOPS = False
 
 # ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, played before anything of
 # it is built in the product. LEDGER False: every act and every reading as before. With it on:
@@ -978,6 +988,8 @@ class World:
             w.last_kept = self.last_kept
         if hasattr(self, 'chosen'):         # ADDED (kept store): the keep records a choice wrote
             w.chosen = self.chosen
+        if hasattr(self, 'keep_stops'):     # ADDED (kept store, stop): the stops a choice wrote
+            w.keep_stops = self.keep_stops
         return w
 
     # ADDED (store-as-a-whole): the file as another program reads it, and what it holds (change 4)
@@ -2031,7 +2043,10 @@ class World:
         self.wkey = key
         named = sorted(v['found'] - {key}) if form != 'standing' else sorted(v['standing'] - {key})
         after = set(v['keptread']) if form != 'empty' else set()
-        new = [self.mk('kept', k, after=after, key=key) for k in named]
+        # ADDED (kept store, stop): with KEEP_STOPS, under each key named a stop naming the key kept, written first, so
+        # that the keep records name it in `after`
+        stops = [self.mk('kept', key, key=k) for k in named] if KEEP_STOPS else []
+        new = stops + [self.mk('kept', k, after=after | set(s.id for s in stops), key=key) for k in named]
         for e in new:
             rep.entries[e.id] = [e.id, t, True]
             self.K[i].add(e.id)
@@ -2049,7 +2064,9 @@ class World:
             self.keep_put_back(i, snap)
             self.stats['keep-refused-for-the-store-key'] = self.stats.get('keep-refused-for-the-store-key', 0) + 1
             return False
-        self.chosen = frozenset(getattr(self, 'chosen', frozenset()) | set(e.id for e in new))
+        self.chosen = frozenset(getattr(self, 'chosen', frozenset()) | set(e.id for e in new if e.key == key))
+        if stops:       # ADDED (kept store, stop)
+            self.keep_stops = frozenset(getattr(self, 'keep_stops', frozenset()) | set(s.id for s in stops))
         self.last_kept = key
         if not own(key):
             # the operator kept a store from outside, the wrong store (STORE.md 639): from here on the oracle reads
@@ -2116,7 +2133,8 @@ class World:
         rep = self.reps[i]
         return (rep.clone(), set(self.K[i]), set(self.Kever[i]), set(self.Kdisk[i]) if self.Kdisk[i] is not None else None,
                 self.n, self.t, getattr(self, 'wkey', 'K'), set(self.EL), dict(self.stats),
-                getattr(self, 'chosen', frozenset()), getattr(self, 'last_kept', None))
+                getattr(self, 'chosen', frozenset()), getattr(self, 'last_kept', None),
+                getattr(self, 'keep_stops', frozenset()))     # ADDED (kept store, stop): keep_stops
 
     def keep_put_back(self, i, snap):
         """ADDED (kept store): the world as keep_snap held it, copy i staying the object it is."""
@@ -2127,6 +2145,8 @@ class World:
             del self.EL[x]
         self.stats = dict(snap[8])
         self.chosen, self.last_kept = snap[9], snap[10]
+        if snap[11] or hasattr(self, 'keep_stops'):     # ADDED (kept store, stop)
+            self.keep_stops = snap[11]
 
     def ledger_names(self, rep, v, seal=False):
         """ADDED (compaction): what a ledger written over the reading `v` names: every summary entry a
