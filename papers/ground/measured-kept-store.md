@@ -66,6 +66,10 @@ no keep in 14,729 histories by design; a store kept once a start's new key is lo
 Seal again makes over a stop (`measured-started-again` 7); and the classes of a store started again,
 decision 9 and §639 rows 1 to 3, which every part shows as before.
 
+**With the stop** (the maintainer's answer 5, section 15): the keep writes a stop under each key it
+sets aside, and 6.1 is closed; the class left is the kept key and the stop both lost by hand, the
+shape `measured-started-again` 9 leaves for the start. 6.2 is unchanged and accepted (answer 6).
+
 ## 2. The design measured
 
 - **A keep** (`keepstore`, `crdt_model.KEEPS`): under the key kept, a keep record naming each other
@@ -341,3 +345,228 @@ outputs are the record's. **Every output of run 2 is the same as `recorded-keeps
 with the masks of `compare.py`, and the three files of vectors the same bytes but the line ends.
 The times of both runs are in `RUN.md`; the longest part, `exhaustive-5`, took 3,037 and 2,957
 seconds.
+
+## 15. The stop under each key a keep sets aside (answer 5)
+
+The maintainer's answer 5 of 2026-12-01 closes 6.1 by the means section 6.1 names: the keep writes,
+under each key it sets aside, the stop Start store again writes under the key it leaves
+(`measured-started-again` 9 and 10.1, `STORE.md` §632). Answer 6 accepts 6.2, which stays as
+measured. This section measures the keep with the stop, run on 2026-12-01 on top of `cabe05c4` as
+`run.ps1 -KeepStops`, with its record in `recorded-keeps-stop\`; the family's `RUN.md`, section "A
+store kept among several, with the stop", has the commands, both runs' times and the comparisons.
+
+### 15.1 The verdict
+
+**K1d is closed.** With the stop, the kept key lost by hand leaves every store the keep set aside
+stopped (one key left) or split (several), and nothing is served: the shrunk history of 6.1 leaves
+copy 0 `incomplete` under `K4` and fails no property; every history of the first run's class, 58
+in `keeps-hand` (43 histories), 10 in `exhaustive-4` and 1 in `search-2`, drawn again with no stop
+and replayed with it, drawn and shrunk alike, fails none of `crdt_model.run`'s properties, so none
+is wider than the copy's own ideal and none serves under a key its ideal sets aside; on files K1d
+is no longer wider in any cell. **No counterexample, and no class the searches had not found
+before**: in every part the class of the kept key lost is gone and every other class counts as many
+histories as before or fewer, but answer 1's, which grows by those of the first run's histories
+that, no longer ended by the lost key, go on to a later keep of a key a start set aside. **One class
+is left, by design, and named below**: the kept key and the stop both lost by hand, the shape the
+start leaves (`measured-started-again` 9), which no search drew and which K1dd plays. **Nothing
+else changes for the worse**: K1 to K15 read cell for cell as before on files and in the model, the
+key and client labels apart; `exhaustive-5` and `exhaustive-4-noauth` still fail nothing;
+`keep-settles` failed nowhere.
+
+**What the stop leaves, each shrunk to a sequence and played on files:**
+
+- **The kept key and the stop both lost by hand** (K1dd). The class of `measured-started-again` 9
+  for a keep: two deletions or edits by hand of entries of the plugin's own that the guard keeps
+  from deletion on the tab, the stop under a key set aside and the entry that carries the key kept.
+  The store set aside stands alone, whole, and is served with its clients. Shrunk, in the model:
+  `del 1 ('auth', 'a0') 0 ; create 1 ; merge kp_sync 0 1 ; keepstore 0 #1 ; save 0 ; del 0
+  ('kept',) 1 ; del 0 ('auth',) 1` serves `a0` under `K` with `c0` admitted, failing `safety` and
+  `aside-counts`, classed by `keep_runs.kind_of` as this class, and the same with the two deletions
+  in the other order. On files (K1dd: K2 with both deletions at copy 0) copy 0 serves `a0` with `c0`,
+  and Synchronize carries that into copy 1. **No search drew it as a failure**: it needs a keep, then
+  the stop rather than the keep record taken by `('kept',)` (the model takes the keep record with
+  the highest identifier, which is the stop only where the key kept sorts after the key set aside,
+  as `K4` after `K`), then the kept key's carrier, all in one copy. Nothing in the design closes it
+  but a second carrier of the stop, which `measured-started-again` 9 leaves open for the start as
+  well; no row of §639 names it for a keep today.
+- **Seal again over a store the stop holds** (K1ds). Once the kept key is lost the store set aside
+  is stopped by the stop alone, and Seal again keeps it, as it keeps a store a start stopped
+  (`measured-started-again` 5): whole, its clients admitted, wider than its own ideal at `N` by
+  Synchronize, the oracle reading the circle the seal's keep record and the keep's make. The class
+  is the accepted one of a seal keeping the earlier store, `measured-started-again` 7. By a merge
+  that carries no deletion record, the kept key comes back and the circle splits the copy merged
+  into, which a later keep settles.
+
+### 15.2 The design measured
+
+`crdt_model.KEEP_STOPS` (off by default, so that every earlier output prints as before): the
+keep's write begins, under each key it names, with a stop, a keep record naming the key kept with
+an empty `after`, which no summary entry under that key restates; the keep records under the key
+kept name every stop of the write in `after` beside what the form names, so that while the key
+kept is found the stop counts for nothing. Once the key kept is lost the store under a key set
+aside stands alone and is stopped by a record no summary entry restates (§624). Nothing else of
+the keep changed: what it names, what it refuses, the writer's guard, the compaction first and
+`keepstore+`. With the controls the stop is written and named the same way, so that K3e (nothing
+read named in `after`) and K13 (the standing keys alone) stay the failing forms they were.
+
+**Answer 1 through the stop.** The Store page's later keep of a key a keep set aside needs nothing
+the keep does not already write: the stop under the key now kept is among the keep records read, so
+its keep records name it in `after`, and its summary entry restates every keep record under that
+key, the stop among them, which is the lift; it writes a stop under each key it sets aside, the key
+kept first among them. The store under such a key reads `incomplete` alone, stopped by a keep record
+alone, which the plan's `keepable` already takes (K9), so it is offered and kept. Measured in K4
+(every merge both ways: the later keep serves `a4` under `K4`; keeping `K` once more serves `a0`
+again; copy 1, stale with the first answer alone, takes the later keep wherever a merge reaches it,
+Create new IDs apart, as before), in K4d (the later key then lost by hand: copy 0 reads `K` stopped
+by the later keep's stop and serves nothing, Synchronize carries that into copy 1 and Seal again
+there keeps `K` whole with `c0`; a merge that carries no deletion record brings `a4` back into copy
+1, served as the later keep decided, within its own ideal), in `dialog` (a key set aside by a keep
+reads stopped by a keep record alone and can be kept) and in `cost`.
+
+### 15.3 What was run
+
+Every part of `-Keeps` but those named `earlier-`, with `KEEP_STOPS` set; `k1d`, `cost` and the
+parts named `earlier-keeps-` are new, and `laws` holds a law more:
+
+| Part | What it is | Size |
+| --- | --- | --- |
+| `k1d` | the shrunk history of 6.1 step by step without and with the stop; every history of the first run's class drawn again with no stop (`keeps-hand` seed 93, `exhaustive-4` with faults, `search-2`), its count held to the first run's, then replayed with the stop, drawn and shrunk, held to `crdt_model.run` and, from `keeps-hand`, to the same history with every keep left out | 69 histories, 128 replays |
+| `cost` | 2, 3, 4, 8, 16 and 32 first authorities made apart and synchronized, kept at `K` without and with the stop, on files the Encoder writes and `read.py` reads; then `a0` deleted by hand; then the second key kept later | 6 stores |
+| `laws` | the law of a keep with a stop under each other key found, and the key kept lost | 52,661 keeps |
+| `earlier-keeps-` | `cells`, `search-2`, `room`, `dialog`, `together`, `bridge-hand`, `model-hand` and `laws` with `KEEP_STOPS` off, held to `recorded-keeps\` | 8 parts |
+
+`cells` adds K1ds, K1dd and K4d to the 19 sequences of section 5 (396 cells); `model-hand` the same
+in the model; the vectors are printed by `vectors.py --keep-stops`. The run of `-Keeps` with no stop
+was made once more beside it, every output held to `recorded-keeps\`.
+
+### 15.4 K1 to K15 and the sequences beside them, with the stop
+
+| Sequence | With the stop |
+| --- | --- |
+| K1 to K15, K3e, K5b, K12c, K6d | every cell on files and in the model as in section 5, the key and client labels apart (each stop takes a number from the world, so a later Create's key is numbered later); K6d, K7 and K9 flagged as before |
+| K1d | **copy 0 `incomplete` under `K4`, served nothing**; Synchronize carries that into copy 1; a merge that carries no deletion record brings `a0` back into copy 1, which serves `a0` within its own ideal (beyond both copies, since copy 0 serves nothing and copy 1 was split); no cell wider than its own ideal, none serving under a key its ideal sets aside |
+| K1ds | K1d and Seal again at copy 0: `a4` under `K4` with `c1`, N rw; by Synchronize wider than its own ideal at `N`, the accepted class of 15.1; by every other merge, split |
+| K1dd | 15.1: copy 0 serves `a0` with `c0` before the merge, wider than its own ideal; Synchronize carries it into copy 1; a merge that carries no deletion record brings the kept key back into copy 1, which serves `a4` as the keep decided |
+| K4d | 15.2 |
+
+Of the 396 cells, 21 give what neither copy gave just before the merge, 7 each of K1d, K1dd and K4d,
+each the lost key's entry brought back by a merge that carries no deletion record into a copy that
+was split or stale, within its own ideal; 12 are wider than their own ideal at the merge, 6 each of
+K1ds (15.1, the seal) and K1dd (15.1, both lost); 52 are flagged after it, those of K6d, K7 and K9
+as before and of K1ds and K1dd. The file and the model disagreed in no step.
+
+### 15.5 The searches with the stop
+
+| Part | Histories | Failing a property that ends a history, by class, against section 7 |
+| --- | --- | --- |
+| `exhaustive-5`, `exhaustive-4-noauth` | 7,962,624, 614,656 | **none**, as before |
+| `exhaustive-4` | 1,336,336 | the kept key lost: 10 before, **none**; the new key lost alone with a keep in the history: 4 before, none; decision 9 under a start with a keep: 8 before, none; every other class as before |
+| `keeps-hand` | 200,000 | the kept key lost: 58 before, **none**; 6.2: 517 before, 507; the stop deleted beside the new key's carrier: 263, as before; decision 9: 61 before, 40; §639 rows 2 and 3: 18, as before; the new key lost alone: 15 before, 6; 6.3: 14, as before; answer 1: 1,133 before, 1,179 |
+| `keeps-hand-noauth` | 200,000 | §639 rows 2 and 3: 1 before, none; answer 1: 1,944, as before |
+| `keeps-two`, `-three`, `-long` | 200,000 each | answer 1 alone, 3,472, 2,392 and 5,788, as before |
+| `search-2` | 240,000 | the kept key lost: 1 before, **none**; every other class as before |
+| `search-3`, `search-noauth-2`, `-3` | 240,000 each | as before, line for line |
+
+`kept-other` counts 4,926 and 8,406 keeps, as before. **Every class but answer 1 counts as many
+histories as before or fewer.** The histories a class lost were ended before by a key a keep set
+aside standing again, which the stop now holds; answer 1 gains 46 histories that, run on past that
+point, keep a key a start set aside later.
+
+**The 69 histories of the first run's class**, replayed with the stop (`k1d`): none of the 128
+replays fails a property of `crdt_model.run`; of the 116 from `keeps-hand`, 40 fail nothing and 76
+fail only the comparison with the same history with every keep left out, each shrunk to answer 1;
+the 10 of `exhaustive-4` and the 2 of `search-2` fail nothing.
+
+### 15.6 The marking, the bridge, the files
+
+**The law of a keep with the stop**: over the 20,000 random sets of section 8, the 52,661 keeps with
+a stop under each other key found, named in `after`, mark the key kept alone standing, `read.py`'s
+marking agreeing in every one; with the key kept then lost, every key left standing holds a stop no
+relation names, in all 52,661, one key left standing in 8,476 and several in 44,185. The hand sets
+and the law without the stop print as before.
+
+**The bridge** (`bridge-two`, `bridge-hand`): 20,785 steps compared and 5,487 readings under a
+single key, **0 differing**; among the readings, more keys set aside read `incomplete` and
+keepable, stopped by the stop alone. **`random`** on files: 300 histories, 1,801 steps, no
+disagreement; 26 of 26 keeps settle; the 2 steps wider than their own ideal are 6.2's, as before; no
+step serves under a key its ideal sets aside. **`room`**, **`together`** and **`dialog`** read as
+before, but that in `dialog` a key a keep set aside reads stopped by a keep record alone and can be
+kept.
+
+### 15.7 What the stop costs
+
+**Under the key kept, no room**: the stops are written under the keys set aside, and the keep
+records are as many as before, so the next summary entry under the key kept names and holds as many
+as without the stop (`room` and `cost`: `named 2, content 141`, the items the same). **In
+characters**, each keep record and each item restating it names one stop per key set aside in
+`after`, so the keep's write grows with the square of the keys: with 2 keys, 259 characters of keep
+record, 227 of stop and a summary entry of 524 against 227, 0 and 492; with 32 keys (the ceiling),
+31 stops of 7,037 characters in all, keep records of 38,719 and a summary entry of 36,644, against
+7,037, 0 and 4,962. The same as the start's, whose keep records name every stop in the same way.
+
+**A store set aside and later chosen comes back whole** (answer 1, K4, `dialog`, `cost`): the later
+keep lifts the stop under it by naming and restating it, and the store reads `ok`, its authority
+served (K4 on files: `a4` under `K4`, `K` aside, in every cell but Create new IDs into the stale
+copy; `dialog`: the key a keep set aside, read stopped by its stop alone, kept and read `ok`), its
+clients and rules counting again, which is what the 1,179 histories of answer 1 in `keeps-hand`
+show against the same history with no keep; its summary entry holds one item more, the stop.
+**Once the kept key is lost**, the stores set aside serve nothing until the operator acts: one key left is stopped and Seal again keeps it
+whole (K1ds), several left are split and a keep or a start settles them, as without the stop with
+three keys or more (`cost`: the kept key lost with 3 to 32 keys splits the store either way).
+
+### 15.8 K6d
+
+Unchanged, as answer 6 accepts it: the keep cannot reach it, `K` being found nowhere. K6d's cells
+on files and in the model read as in section 5, and 6.2's histories count 507 in `keeps-hand`
+against 517, the difference being histories that before ended on 6.1.
+
+### 15.9 The vectors
+
+`vectors.py --keep-stops` prints the files of `--keeps` with the keep in the form with the stop;
+`compare_keeps.py vectors` holds them to `tests\Shared` at `d8df076f` and `compare_keeps.py first` to
+`recorded-keeps\vectors\`.
+
+| File | Against `tests\Shared` at `d8df076f` | Against the vectors as first measured |
+| --- | --- | --- |
+| `StoreRecordVectors.json` | every member the product reads the same, the `about` extended; 3 records added, `kept,` | the stop, and the keep records over two first stores and over the circle naming their stop, in place of the 2 without it; the start's 3 the same |
+| `StoreMeaningVectors.json` | every member the product reads the same; 12 stores added, `kept:` | the 8 stores with the stops, and 4 of the stop's own: the key kept lost, stopped; two kept later, the stop restated and a stop under one; that key then lost, stopped; the key kept lost beside the stop deleted, whole (the class of 15.1) |
+| `StoreWriteKeepsVectors.json` | new: 28 sequences, each step with `keysRead` | K1ds, K1dd and K4d added; 21 changed by the stop; K5, K5b, K6d and K15, in which no keep is played, the same |
+| every other file | the same bytes but the line ends, `StoreWriteSealVectors.json` as `20429a1d` holds it | |
+
+Checked by script, every member of another name than `kept,`, `kept:` and `keeps,` is the same as
+first measured, and every member the product reads today is unchanged.
+
+### 15.10 What the product needs
+
+- `KeepActs`: under each key the keep names, first, a stop: a keep record naming the key kept with
+  an empty `after`, which no summary entry under that key restates, composed as
+  `AuthorityService.Started` composes the start's; the keep records under the key kept name in
+  `after` every keep record read and every stop of the write. Nothing else of the keep changes.
+- `keepable` as section 11 has it covers the stop: a store stopped by a keep record no summary entry
+  restates and by nothing else is kept, its summary entry restating the stop, whichever command
+  wrote it.
+- Seal again over a store a keep's stop holds is the seal over a start's stop: the stop names a key
+  found nowhere, so it is listed and lifted as built.
+- `StoreChoice`: a key a keep set aside reads stopped by the stop alone and can be kept (answer 1);
+  its row tells it from a store stopped for damage.
+- `STORE.md` §649 and §639: the kept key lost closed by the stop; the kept key and the stop both
+  lost by hand named as the start's section 9 class is; K6d as answer 6 has it.
+- Tests over `StoreWriteKeepsVectors.json` in the form with the stop, with the four stores of the
+  stop's own in `StoreMeaningVectors.json`.
+
+### 15.11 What was not run
+
+The product; the dialog and the Store page in a window; a key past the ceiling on keys; a second
+carrier of the stop, for the keep as for the start; the kept key and the stop both lost as a
+history the searches draw (15.1); a phone and the slow key derivation.
+
+### 15.12 The two runs
+
+`run.ps1 -KeepStops -Parallel 4`, from the branch root in Windows PowerShell 5.1 under an ordinary
+user token, ran every part twice. Two trial runs before the record, not kept, reproduced each other
+in every part, and led to the law with the stop in `laws` and to K1dd, played once the probe of
+15.1 found the class no search had drawn; the record is two runs over the code with both. **Every
+output of run 2 is the same as `recorded-keeps-stop\` line for line**, with the masks of
+`compare.py`, and the three files of vectors the same bytes but the line ends. `run.ps1 -Keeps`
+once more gave every output of `recorded-keeps\` line for line. The times are in `RUN.md`; the
+longest part, `exhaustive-5`, took 3,078 and 3,094 seconds.

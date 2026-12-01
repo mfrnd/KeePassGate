@@ -2842,6 +2842,33 @@ is kept after a compaction in the same write, and a store whose keep records tak
 refused. The vectors add two records, eight stores and `StoreWriteKeepsVectors.json`; every member
 the product reads today is unchanged.
 
+### 4.29 The keep with a stop under each key it sets aside
+
+`store-as-a-whole`, run with its switch `-KeepStops`; its record is `recorded-keeps-stop\` and its
+report section 15 of `papers\ground\measured-kept-store.md`. The maintainer's answer 5: the keep of
+4.28 writes, under each key it sets aside, the stop Start store again writes under the key it
+leaves, a keep record naming the key kept that no summary entry under that key restates, and names
+it in its keep records' `after`. Every part of 4.28 ran again with the stop, beside the replay of
+the first run's histories of the kept key lost and the stops' cost; every part ran twice with the
+same outputs, and `-Keeps` once more gave its record line for line.
+
+**The kept key lost (K1d) is closed**: the stores the keep set aside are stopped, or split where
+several are left, and nothing is served; every history of the first run's class (58 in `keeps-hand`,
+10 in `exhaustive-4`, 1 in `search-2`), replayed with the stop, fails no property of the model, and
+no cell on files is wider. **No counterexample; nothing else is worse**: K1 to K15 read as before,
+`exhaustive-5` and `exhaustive-4-noauth` fail nothing, and every class counts as many histories as
+before or fewer, but answer 1's, which grows by 46 histories that now run on to a later keep of a
+key a start set aside. **One class is left**, the kept key and the stop both lost by hand, the shape
+`measured-started-again` 9 leaves for the start; no search drew it, and K1dd plays it on files.
+**Answer 1 through the stop** writes nothing new: the later keep names the stop under the key it
+keeps in `after` and restates it, which lifts it, and writes a stop under the key kept first; the
+store comes back whole. **The cost** is no room under the key kept and, in characters, one stop
+named per key set aside in every keep record and item: with 32 keys, about 70,000 characters more
+than without. K6d is unchanged, as answer 6 accepts it. The vectors print the keep records and the
+stores of `kept:` in the form with the stop, four stores of the stop's own added, and
+`StoreWriteKeepsVectors.json` with K1ds, K1dd and K4d; every member the product reads today is
+unchanged.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the

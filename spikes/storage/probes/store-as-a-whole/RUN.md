@@ -137,6 +137,7 @@ among several" at the end holds it.
 | `recorded-seal\` | the output of those parts, which `measured-seal.md` quotes; `recorded-seal\vectors\` the three files of vectors `vectors.py --seal` prints |
 | `model\keep_runs.py`, `probe\keep.py`, `compare_keeps.py` | the parts of a store kept among several in the model and on real files (section "A store kept among several"), and the comparisons of the earlier parts and of the vectors |
 | `recorded-keeps\` | the output of those parts, which `measured-kept-store.md` quotes; `recorded-keeps\vectors\` the three files of vectors `vectors.py --keeps` prints that the product does not hold as they are |
+| `recorded-keeps-stop\` | the output of the same parts with the keep's stop (section "A store kept among several, with the stop"), which `measured-kept-store.md` section 15 quotes; `recorded-keeps-stop\vectors\` the three files of vectors `vectors.py --keep-stops` prints that the product does not hold as they are |
 
 **Everything ran twice**, on 2026-11-16, on a machine other measurements were sharing. Every
 output of the second run is the same as the record line for line, apart from what `compare.py`
@@ -4309,3 +4310,121 @@ Reported, not fixed.
 
 - The product, the dialog and the tab in a window, a key past the ceiling on keys, the stop under a
   key a keep sets aside, a phone and the slow key derivation.
+
+## A store kept among several, with the stop
+
+Added on 2026-12-01 for `papers\ground\measured-kept-store.md` section 15, the maintainer's answer 5:
+the keep of the section above writes, under each key it sets aside, a stop, a keep record naming the
+key kept with an empty `after` that no summary entry under that key restates, as Start store again
+writes under the key it leaves; the keep records under the key kept name every stop of the write in
+`after`. `run.ps1 -KeepStops` runs it; its record is `recorded-keeps-stop\`. Nothing here changes
+what the earlier configurations print: with `crdt_model.KEEP_STOPS` off every addition is off, which
+the parts named `earlier-keeps-` hold and a run of `-Keeps` beside it held in full.
+
+### What it runs
+
+`run.ps1 -KeepStops` runs every part of `-Keeps` but those named `earlier-`, with the environment
+variable `KEEP_STOPS` set, into `out\keeps-stop\<part>.txt`, held to `recorded-keeps-stop\` by
+`compare.py --keeps-stop`, and three parts of its own:
+
+| Part | What it is |
+| --- | --- |
+| `k1d` | `model\keep_runs.py k1d 4`: the shrunk history of the kept key lost (`measured-kept-store` 6.1) step by step without and with the stop; every history of the first run's class drawn again with no stop from `keeps-hand`, `exhaustive-4` and `search-2` and replayed with it, drawn and shrunk |
+| `cost` | `model\keep_runs.py cost`: 2 to 32 keys kept without and with the stop, on files the Encoder writes and `read.py` reads; the kept key then lost; the second key kept later |
+| `earlier-keeps-<part>` | with `KEEP_STOPS` off: the parts `cells`, `search-2`, `room`, `dialog`, `together`, `bridge-hand`, `model-hand` and `laws` of `-Keeps`, held to `recorded-keeps\` |
+
+`cells` and `model-hand` add K1ds, K1dd and K4d; `laws` adds the law of a keep with the stop. After
+the parts, `compare_keeps.py earlier-stop` holds each part named `earlier-keeps-` to its record
+(`earlier.txt`), `compare_keeps.py print-stop` writes every file `vectors.py --keep-stops` prints
+into `out\keeps-stop\vectors\` (`vectors-print.txt`), `compare_keeps.py vectors` holds them to
+`tests\Shared` at `d8df076f` (`vectors-compare.txt`), and `compare_keeps.py first` holds the
+families `kept,` and `kept:` and the family file of the keeps to `recorded-keeps\vectors\`
+(`vectors-first.txt`).
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+removed when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -KeepStops -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --keeps-stop
+```
+
+A run of every part empties `out\keeps-stop\` and the databases `work\ks-*`, `work\kcs-*`,
+`work\kp-*` and `work\kc-*`. Each model part draws on four processes of its own. Nothing shows a
+window.
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `exhaustive-5` | 3,078 | 3,094 |
+| `keeps-long`, `keeps-three`, `keeps-two` | 922, 436, 426 | 933, 436, 416 |
+| `k1d` | 837 | 837 |
+| `exhaustive-4`, `exhaustive-4-noauth` | 496, 206 | 517, 211 |
+| `keeps-hand-noauth`, `keeps-hand` | 336, 321 | 331, 316 |
+| `search-noauth-3`, `search-3`, `search-2`, `search-noauth-2` | 211, 201, 156, 135 | 206, 191, 170, 136 |
+| `cells`, `earlier-keeps-cells`, `earlier-keeps-search-2`, `random` | 146, 126, 116, 101 | 136, 126, 116, 106 |
+| `room`, `earlier-keeps-room` | 25, 25 | 25, 25 |
+| `dialog`, `earlier-keeps-dialog`, and each other part | 5 to 10 | 5 to 10 |
+
+Run 1 took from 22:19 to 23:11; run 2 from 23:11 to 00:03 the next day.
+
+**How the runs were made.** Two trial runs of every part, from 19:44 to 21:29, not kept, gave the
+same outputs as each other in every part; they led to the law of a keep with the stop in `laws` and
+to K1dd, the kept key and its stop both lost by hand, played once a probe found that class, which no
+search draws. Between them and the record, `run.ps1 -Keeps` ran once more, from 21:29 to 22:19, and
+every output was the same as `recorded-keeps\` line for line, the vectors the same bytes but the
+line ends. Run 1 was `run.ps1 -KeepStops -Parallel 4` with every part; its outputs, but the empty
+`.err` files and `times.txt`, are `recorded-keeps-stop\`. Run 2 was the same command.
+
+**Compared.** Every output of run 2 is the same as `recorded-keeps-stop\` line for line, with the
+masks of "Running it": 35 files, `earlier.txt` and the three listings of the vectors among them, and
+the three files of vectors printed into `out\keeps-stop\vectors\` the same bytes as the record's but
+the line ends (`compare.py --keeps-stop`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `k1d`: the first run's class found again with no stop (`keeps-hand`, `exhaustive-4`, `search-2`); replays with the stop failing a property of `crdt_model.run`; from `keeps-hand`, failing only answer 1 | 58 (43 histories), 10, 1; 0 of 128; 76 of 116 | the same | yes |
+| `cells`: cells; beyond both copies (K1d, K1dd, K4d); wider than the own ideal at the merge (K1ds, K1dd); flagged after it (K6d, K7, K9, K1ds, K1dd); steps where file and model disagree | 396; 21; 12; 52; 0 | the same | yes |
+| `model-hand`: K1d wider or serving under a key set aside; K11 the same apart | none; 4 of 4 | the same | yes |
+| `laws`: the keep with the stop settling, read.py differing; the key kept lost, every key left standing holding a stop, one key left, several | 52,661 of 52,661, 0; 52,661, 8,476, 44,185 | the same | yes |
+| `exhaustive-5`, `exhaustive-4-noauth`: failures | none | the same | yes |
+| `exhaustive-4`: the kept key lost; every other class as `-Keeps` or fewer | none; yes | the same | yes |
+| `keeps-hand`: the kept key lost; 6.2; answer 1 | none; 507; 1,179 | the same | yes |
+| `keeps-two`, `-three`, `-long`, `-hand-noauth`: answer 1 | 3,472, 2,392, 5,788, 1,944 | the same | yes |
+| `search-2`: the kept key lost; `search-3`, `search-noauth-2`, `-3` as `-Keeps` | none; yes | the same | yes |
+| bridges: steps compared; readings under a single key; differing | 20,785; 5,487; 0 | the same | yes |
+| `random`: steps; disagreements; keeps settling; steps wider than the own ideal; served under a key set aside | 1,801; 0; 26 of 26; 2; 0 | the same | yes |
+| `cost`: with 32 keys, keep records, stops and the summary entry in characters without and with the stop; room under the key kept | 7,037, 0, 4,962 and 38,719, 7,037, 36,644; the same | the same | yes |
+| vectors: files held today the same; added | 12 of 12; 3 records, 12 stores, `StoreWriteKeepsVectors.json` 28 sequences | the same | yes |
+| `earlier.txt`: the parts with `KEEP_STOPS` off against `recorded-keeps\` | 8 of 8 the same | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (kept store, stop)".
+
+- `crdt_model.py`: `KEEP_STOPS`; in `keep_write`, the stops written first and named in the keep
+  records' `after`; `keep_stops`, carried by `clone`, `keep_snap` and `keep_put_back`.
+- `model\keep_runs.py`: `setup` reading `KEEP_STOPS`; in `kind_of`, the kept key and the stop both
+  lost, and Seal again over a stop a keep wrote (`stop_losses`); the parts `k1d` and `cost`; in
+  `laws`, the law of a keep with the stop.
+- `probe\keep.py`: K1ds, K1dd and K4d, with `KEEP_STOPS` alone. `probe\bridge.py`: `keeps()` reading
+  `KEEP_STOPS`, with directories of its own.
+- `vectors.py`: `--keep-stops`. `compare_keeps.py`: `earlier-stop`, `print-stop`, `first`.
+  `run.ps1`: `-KeepStops`. `compare.py`: `--keeps-stop`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **The kept key and its stop both lost** is a class no search draws: the model's `('kept',)` takes
+  the keep record with the highest identifier, which is the stop only where the key kept sorts after
+  the key set aside. K1dd plays it by hand.
+- The limits of the section above hold here as well.
+
+### Not run in this configuration
+
+- The product, the dialog and the Store page in a window, a key past the ceiling on keys, a second
+  carrier of the stop, a phone and the slow key derivation.
