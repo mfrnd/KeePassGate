@@ -1274,6 +1274,13 @@ KeePass through UI automation cannot unload. Run them from **Windows PowerShell*
 - **`dotnet test` with a filter that matches nothing exits 0**, having run nothing, and its trx
   counts nothing. A gate that believes the exit code is green over an empty run, so `build.ps1`
   reads each tier's trx and refuses one in which nothing executed, `Assert-Executed`.
+- **Dependabot's NuGet discovery evaluates every project with `DesignTimeBuild=true` and runs
+  `ResolveAssemblyReferences`**, with no KeePass anywhere near it (`dependabot-core`'s
+  `DependencyDiscovery.props` and `.targets`, read at `650f2836`). So a check that stops a build
+  without the pinned KeePass has to stand down there, or every project's discovery fails and
+  Dependabot falls back to reading versions out of the XML: `RequireKeePassDevDir` asks
+  `DesignTimeBuild` in the plugin's project and in the host tests'. Measured with MSBuild run the
+  same way and with real builds, with and without KeePass: only the evaluation passes without it.
 - **`File.Delete` and `File.Move` open for backup, so an enabled backup or restore privilege
   passes every ACL with them**, and Git Bash run elevated enables both in every process it starts.
   Making a file asks for no such thing, so in a directory sealed against removing and adding the

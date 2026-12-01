@@ -79,8 +79,11 @@
     </AssemblyAttribute>
   </ItemGroup>
 
+  <!-- As in the plugin's project: a build stops without the pinned KeePass, an evaluation that
+       compiles nothing (`DesignTimeBuild`, set by Dependabot's NuGet discovery and by an IDE) does
+       not. -->
   <Target Name="RequireKeePassDevDir" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="!Exists('$(KeePassExePath)')"
+    <Error Condition="!Exists('$(KeePassExePath)') and '$(DesignTimeBuild)' != 'true'"
            Text="KeePass.exe was not found at $(KeePassExePath). Run `.\build.ps1 -Task KeePass` to provide the version this repository pins, or build with -p:KeePassDevDir=&lt;path&gt;." />
   </Target>
 
