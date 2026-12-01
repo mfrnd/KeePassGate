@@ -2798,7 +2798,7 @@ renewal, names it in `after` and carries what it settled in `lost` on, as every 
   (`PAIRING.md` §312): a single turn of the writer that reads the store with every entry,
   composes the act over that reading naming what the reading before the dialog held, plans it,
   asks of every entry the plan touches (§626), applies it and saves, believed on the flag and the
-  file (§627). Refused under Database Maintenance (§626). Where the write is refused or its save
+  file (§627). Written under Database Maintenance (§626). Where the write is refused or its save
   does not land, the change is taken back out and the answer holds for this session, and the
   operator is told; where the file does not verify, the answer stays in force, marked.
 - **The condition of a renewal's write asks the answer once more**, in the write's own reading
@@ -3374,7 +3374,10 @@ and never stops for a failing entry ended wider in 798 of 2,160, 42 of 216, 42 o
 - **Database Maintenance's "Delete history entries older than (days)"**, which removes the
   written version when it is older than the number of days, with no question. This was run on a
   store without summary entries, through KeePassLib and not through the window's command. On
-  the store as decided it was not run (§644).
+  the store as decided it was run through the window's own handler, at no days, over a record
+  whose content was edited (`MaintenancePressInsideASaveTests`): pressed before a write of the
+  plugin's own, the store stops and the write is refused; pressed inside that write's save, the
+  write has set the record back already (§628), and the store is whole in memory and in the file.
 - **A program that writes no history.** pykeepass 4.2.0 changed the string, wrote no history item
   and kept the entry's modification time.
 - **A history item changed or removed by a script.**
@@ -3808,33 +3811,58 @@ So a write is refused `503 busy` while KeePass's progress window is open, and wh
 is open on the database where the write ends in a save, as every write is today; and once its plan
 exists, it is refused busy while an entry dialog holds any entry the plan deletes, sets back or
 protects again, the summary entry among them, since every write deletes the summary entry it finds.
-Keeping an authority asks nothing more of the windows: it saves nothing, so it is written under
-Database Maintenance and while the TAN wizard is open, and a group dialog holds no copy of an
-entry. The store write of the settings dialog's OK is refused under Database Maintenance and under
-the TAN wizard as a whole, every act of it with it; neither window can stand beside the settings
-dialog, each being modal. **A pairing's and a renewal's write, a certificate given up and a
-standing answer given on the renewal dialog are refused under Database Maintenance** (a later
-decision): each ends in a save of the writer's own, and a press of one of that dialog's buttons
-handled inside such a save was never measured. A later pull request measures it and then takes
-the refusal and the watch of that dialog away, or keeps them with the measured reason. A profile
-name that a pairing adds is an entry of the store (§616), and so are the admission itself and
-the version of a standing answer (§618), each asked about once the plan exists, as above. *Held
-by* `StoreWritesUnderDialogsTests`, `AuthorityChooserInRealDatabaseTests`,
-`PairingInRealDatabaseTests.A_pairing_while_an_entry_dialog_holds_the_summary_entry_is_busy_and_spends_nothing`
-and `RenewalInRealDatabaseTests`, a refusal while an entry dialog holds the summary entry and a
-refusal under Database Maintenance among it.
+Keeping an authority asks nothing more of the windows: it saves nothing, so it is written while
+the TAN wizard is open, and a group dialog holds no copy of an entry. The store write of the
+settings dialog's OK is refused under the TAN wizard as a whole, every act of it with it; the
+wizard cannot stand beside the settings dialog, each being modal.
+
+**No write is refused under Database Maintenance, and the plugin does not watch that window**
+(measured). A pairing's and a renewal's write, a certificate given up and a standing answer given
+on the renewal dialog each end in a save of the writer's own, and a press of one of that window's
+buttons can be handled inside such a save: read off KeePass 2.62's own types,
+`MainForm.SaveDatabase` pumps KeePass's messages as it blocks and unblocks KeePass's interaction,
+its status logger pumps while the key is derived on a thread of its own and again after each entry
+written, and the window's own handlers pump nothing, save nothing and set no flag, so a press is
+handled whole and no turn of the writer starts inside a press. Run with the window's own handlers
+before the write and at each of those points of a real save through the real writer, for each of
+the four writes, every write landed, was read back and verified, and the store read whole in
+memory, in the file the write's save left and after the next save. A press handled before the
+save writes what it changes is in that file; a press handled after it leaves the file holding
+more than memory, and KeePass marks the database once the window closes, from the window's own
+account of what it changed, so no file held less than the client was told. The press that
+damages is the history press while a record counts by its history (§622), and it damages before
+any write, refused or not: every write sets such a record back before it saves (§628), so no
+press inside the save meets such a record. A press of Delete under deleted objects clears the
+deletion records of the store's entries with every other; the next write of the plugin's own
+writes those back (§627 step 3), and the operator's own do not come back (§639). The window's copy
+of the database's own custom data, put back as it closes, holds nothing of the plugin's. The
+writes of the settings dialog's OK and of a node dialog's close save nothing, and neither of those
+dialogs can stand beside Database Maintenance, each being modal; keeping an authority saves
+nothing either. **This reverses a refusal** of the four writes that save while that window stood
+open on the database, kept for as long as a press inside the writer's save was not measured, and
+the watch of the window with it.
+
+A profile name that a pairing adds is an entry of the store (§616), and so are the admission
+itself and the version of a standing answer (§618), each asked about once the plan exists, as
+above. *Held by* `StoreWritesUnderDialogsTests`, `MaintenancePressInsideASaveTests`,
+`AuthorityChooserInRealDatabaseTests`,
+`PairingInRealDatabaseTests.A_pairing_while_an_entry_dialog_holds_the_summary_entry_is_busy_and_spends_nothing`,
+`GiveUpInRealDatabaseTests` and `RenewalInRealDatabaseTests`, a refusal while an entry dialog
+holds the summary entry and a write under Database Maintenance among them; and in a real KeePass,
+with the pointer on each of the window's buttons before, inside and after the write's save, by
+`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
+`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`.
 
 **The write made as a node's dialog closes is asked the same** (§629; reasoning, and run in
-KeePass's window, §644 item 6). The paragraph above is silent on it. That write is made in the
-handler of the dialog's close, after KeePass's own handler, so the dialog that closes has put back
-by then what it puts back. A group dialog holds no copy of an entry. An entry dialog whose close
-writes rules is on an entry of the operator's and never on a record of the store, where the tab
-takes no change (§657). So the plan of that write touches nothing that its own dialog holds, and the
-write is not refused for the dialog it comes from. Every other question is asked as of any write of
-the operator's (§627). Built: the write is asked what the store write of the settings dialog's OK is
-asked, so it is refused whole under Database Maintenance and written by an OK made once that window
-has gone. *Held by*
-`StoreWritesUnderDialogsTests.The_OK_of_a_node_dialog_s_tab_is_refused_whole_under_Database_Maintenance_and_written_once_it_has_gone`
+KeePass's window, §644 item 6). That write is made in the handler of the dialog's close, after
+KeePass's own handler, so the dialog that closes has put back by then what it puts back. A group
+dialog holds no copy of an entry. An entry dialog whose close writes rules is on an entry of the
+operator's and never on a record of the store, where the tab takes no change (§657). So the plan
+of that write touches nothing that its own dialog holds, and the write is not refused for the
+dialog it comes from. Every other question is asked as of any write of the operator's (§627).
+Built: the write is asked what the store write of the settings dialog's OK is asked, so it is
+refused whole where that write is, and written under Database Maintenance. *Held by*
+`StoreWritesUnderDialogsTests.The_OK_of_a_node_dialog_s_tab_is_written_under_Database_Maintenance`
 and `GrantEditorInRealDialogsTests`, and in a real KeePass by `LiveGrantEditorTests` and
 `LiveRuleOkInsideASaveTests`, where no write at a dialog's close was refused.
 
@@ -4654,7 +4682,7 @@ the message after an OK that left a press out comes once the dialog has closed. 
 `PwEntryForm` by `GrantEditorInRealDialogsTests`, OK writing the rule with the entry unchanged
 and the database marked, Cancel writing nothing, and a refused OK adding nothing and told once
 the dialog has closed; `NodeDialogOkBesideSaveTests`, an OK pressed inside a pairing's save
-written once that save has returned; `StoreWritesUnderDialogsTests`, the OK refused whole under
+written once that save has returned; `StoreWritesUnderDialogsTests`, the OK written under
 Database Maintenance; and in a real KeePass by `LiveGrantEditorTests`,
 `LiveRuleWaitsForTheSaveTests`, `LiveRuleOkInsideASaveTests` and `LiveRuleSeededStatesTests`.
 `SnapshotHazardTests` keeps the group dialog's copy of a group's custom data measured, as the
@@ -4881,14 +4909,14 @@ nothing, two copies started apart leave two keys standing that a later start set
 after a start stands over both earlier keys, and a new key brought back to the earlier store sealed
 over its loss meets the seal's keep record and splits every copy no deletion record reaches, a copy
 merged into by new identifiers reading as it did. A client of the earlier authority finds no target
-(`OpenDatabaseTargetsTests`). `StoreWritesUnderDialogsTests` refuses the start whole under Database
-Maintenance and under the TAN wizard, and writes it once the window has gone; an entry dialog on the
-earlier authority refuses nothing, since the start touches no entry. **What a reading after starts
-costs** (measured by `StoreReadingCostTests`, explicit, in Release): beside ten thousand entries and
-three stores set aside, each of a thousand revocations, a reading held the thread 93 ms at the
-median and 120 at worst, and 112 ms at the median with ten history items on every entry, the keys
-found, the keep records read and the entries of each store set aside checked under their own key
-(`FINDINGS.md`).
+(`OpenDatabaseTargetsTests`). `StoreWritesUnderDialogsTests` refuses the start whole under the TAN
+wizard and writes it once the wizard has gone, and writes it under Database Maintenance; an entry
+dialog on the earlier authority refuses nothing, since the start touches no entry. **What a reading
+after starts costs** (measured by `StoreReadingCostTests`, explicit, in Release): beside ten
+thousand entries and three stores set aside, each of a thousand revocations, a reading held the
+thread 93 ms at the median and 120 at worst, and 112 ms at the median with ten history items on
+every entry, the keys found, the keep records read and the entries of each store set aside checked
+under their own key (`FINDINGS.md`).
 
 **The path by hand remains possible.** With the guard switched off, the operator deletes the
 plugin's group for good, synchronizes that deletion into every copy, and creates an authority.
@@ -6158,7 +6186,10 @@ synchronized** (row 4). *Who:* KeePass's Database Maintenance, which asks nothin
 the older rule is back. Sealing the store again before the stale copy arrives does not help: the
 node inherits after the press and gives what the older rule gave after the merge. *What covers
 it:* nothing in the store. The mark that the design paper put on a ruled node held this replay,
-and the mark is left out (§612). Database Maintenance is named as unsupported (§637).
+and the mark is left out (§612). Database Maintenance is named as unsupported (§637). No write is
+refused while the window is open (§626): the next write of the plugin's own writes back the
+deletion record of every entry of the store that the press cleared (§627 step 3,
+`MaintenancePressInsideASaveTests`), and nothing writes back those of the operator's own entries.
 *Measured:* on real files and in the model (`measured-store-as-a-whole` 2.4, 3.7;
 `measured-decided-store` 5). With a record for each node and profile
 (`measured-rules-cut-parts` 3), the hand deletion of those runs takes a single row's newest
@@ -7318,9 +7349,13 @@ that finds a measurement against a decision reports it and does not design aroun
    kind of entry edited past the limit, by the dialog and by quick edits, and with no history
    kept, then the seal, then each merge of KeePassLib and KeePassXC 2.8.0 both ways; the seal
    applied wherever the key was held and left the store whole, and no file granted beyond its
-   ideal. The product's seal is held to its sequences (`StoreWriteShapeTests`, R8 to R12). The
-   rest of this item stays owed. *Could overturn*: the history rule as worded, and what §632
-   states of a store started again.
+   ideal. The product's seal is held to its sequences (`StoreWriteShapeTests`, R8 to R12).
+   Database Maintenance's history page on a store with summary entries was run through the
+   window's own handler, over a record whose content was edited, before a write of the plugin's
+   own and at each point of that write's save (`MaintenancePressInsideASaveTests`, §622), and in
+   a real KeePass over records that count in their current version, before, inside and after a
+   write's save (§626). The rest of this item stays owed. *Could overturn*: the history rule as
+   worded, and what §632 states of a store started again.
 3. **The record written again, beyond the run that was made** (`measured-two-readings` 5): in
    KeePass's window and by the plugin itself; beside a second KeePass with the plugin; on a
    phone or an emulator; with KeePassXC releases other than 2.8.0; with the slow key derivation;
@@ -7400,7 +7435,13 @@ that finds a measurement against a decision reports it and does not design aroun
     from no report. Run by the pull request that keeps the authority in the store, in the host
     tier (`StoreWritesUnderDialogsTests`): each window of §124 read off the real types, and the
     entry dialog's copy put back over a write reproduced; §626 and `DESIGN.md` §124 state what
-    it found. A window shown in a real KeePass over a write stays owed by the end to end tier.
+    it found. Database Maintenance, read the same way and found to put no entry back, was then run
+    with a press of each of its buttons inside a save of the plugin's own: in the host tier through
+    the window's own handlers at each point the save pumps (`MaintenancePressInsideASaveTests`),
+    and in a real KeePass with the pointer on each button before, inside and after the save of a
+    pairing, a renewal, a certificate given up and a standing answer to a renewal
+    (`LiveMaintenanceInsideASaveTests`); every write landed and the store stayed whole (§626). Any
+    other window shown in a real KeePass over a write stays owed by the end to end tier.
 15. **A second store key** (§649), of which nothing was run. The case to run first is a file
     from outside that holds a retirement carrying a key of its own and naming no authority of
     the database, a rule version under that key for a node with no rule, and a summary entry
@@ -8039,7 +8080,8 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   made apart give the stricter; an answer for this session has no record; no merge decides by a
   time. The answers to the three questions of that pull request, an answer about the client, an
   answer saved as Approve's record is, and the refusal under Database Maintenance kept, are later
-  decisions (§626).
+  decisions (§626); the refusal under Database Maintenance was taken away once a press inside the
+  writer's save was measured (§626).
 
 **What the first pull request that builds the store settles.** Every item of this group is
 fixed, and the list above names where: S1, S12, S13, S16, S20, S23, S26, S31 and S33.

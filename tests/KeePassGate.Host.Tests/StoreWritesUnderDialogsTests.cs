@@ -38,6 +38,9 @@ namespace KeePassGate.Host.Tests
     [NonParallelizable]
     public sealed class StoreWritesUnderDialogsTests
     {
+        /// <summary>The dialog behind Tools, Database Tools, Database Maintenance, which nothing watches.</summary>
+        private const string MaintenanceFormTypeName = "KeePass.Forms.DatabaseOperationsForm";
+
         private TemporaryDatabase _database;
         private GlobalWindowManagerWindows _windows;
         private GroupDialogs _dialogs;
@@ -71,20 +74,21 @@ namespace KeePassGate.Host.Tests
             KeePassContract.EntryFormTypeName,
             "PwEntry.CreateBackup PwEntry.set_Binaries PwEntry.set_History PwEntry.set_Strings",
             "PwObjectList<PwEntry>.Clear PwObjectList<PwEntry>.Remove PwObjectList<PwEntry>.RemoveAt")]
-        [TestCase(KeePassContract.MaintenanceFormTypeName, "", "PwObjectList<PwDeletedObject>.Clear PwObjectList<PwEntry>.Remove")]
+        [TestCase(MaintenanceFormTypeName, "", "PwObjectList<PwDeletedObject>.Clear PwObjectList<PwEntry>.Remove")]
         [TestCase(KeePassContract.DatabaseSettingsFormTypeName, "", "")]
         [TestCase(KeePassContract.TanWizardFormTypeName, "", "")]
         [TestCase(KeePassContract.StatusProgressFormTypeName, "", "")]
         [TestCase(KeePassContract.DataEditorFormTypeName, "", "")]
-        public void What_each_watched_window_writes_into_an_entry(string window, string puts, string removes)
+        public void What_each_watched_window_and_Database_Maintenance_write_into_an_entry(string window, string puts, string removes)
         {
             // The entry dialog alone puts an entry's strings, history and attachments back, which
             // are a record's content and the versions it counts by; it removes from the entry's
-            // history at the operator's presses and as it saves. Database Maintenance removes
-            // history items from entries and clears the database's deletion records, each at the
-            // press of a button, and puts no copy of an entry back over a write: pressed where a
-            // record counts by its history, the removal is the loss `STORE.md` §622 describes. No
-            // other watched window calls any of these. Each call is named by the type that
+            // history at the operator's presses and as it saves. Database Maintenance, which is
+            // not watched, removes history items from entries and clears the database's deletion
+            // records, each at the press of a button, and puts no copy of an entry back over a
+            // write: pressed where a record counts by its history, the removal is the loss
+            // `STORE.md` §622 describes, and no refusal of a write prevents it. No watched window
+            // but the entry dialog calls any of these. Each call is named by the type that
             // declares it, a list by what it holds, and read in every type nested in the window's,
             // the compiler's own classes for anonymous methods among them.
             var type = typeof(Plugin).Assembly.GetType(window, false);
@@ -233,12 +237,12 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_keep_is_written_under_Database_Maintenance_and_the_tab_s_OK_is_not()
+        public void A_keep_and_the_tab_s_OK_are_written_under_Database_Maintenance()
         {
-            // `STORE.md` §626: Database Maintenance puts no copy of an entry back, so a keep, which
-            // saves nothing, is written under it. The store write of the settings dialog's OK is
-            // refused under it as a whole, as under the TAN wizard. Neither window can stand
-            // beside the settings dialog, each being modal, so the writer is asked directly here.
+            // `STORE.md` §626: Database Maintenance puts no copy of an entry back, so neither a
+            // keep nor the store write of the settings dialog's OK is refused under it. Neither
+            // window can stand beside the settings dialog, each being modal, so the writer is
+            // asked directly here.
             var both = StoreSeeds.Undecided(Store());
 
             using (var form = new DatabaseOperationsForm())
@@ -247,10 +251,11 @@ namespace KeePassGate.Host.Tests
                 GlobalWindowManager.AddWindow(form);
                 try
                 {
-                    var recreated = Service().Recreate();
-                    Assert.That(recreated.Succeeded, Is.False, "the OK's store write is refused");
-                    Assert.That(recreated.Message, Does.Contain("the database maintenance dialog is open on this database"));
                     Assert.That(_writer.Keep(_database.Database, both[0], both).Succeeded, Is.True);
+                    Assert.That(StoreAuthorities.Served(Store().Read()), Is.EqualTo(both[0]));
+
+                    var recreated = Service().Recreate();
+                    Assert.That(recreated.Succeeded, Is.True, recreated.Message);
                 }
                 finally
                 {
@@ -258,15 +263,16 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            Assert.That(StoreAuthorities.Served(Store().Read()), Is.EqualTo(both[0]));
+            var served = StoreAuthorities.Served(Store().Read());
+            Assert.That(served, Is.Not.Null, "an authority is served");
+            Assert.That(both, Has.No.Member(served), "the authority recreated");
         }
 
         [Test]
-        public void The_OK_of_a_node_dialog_s_tab_is_refused_whole_under_Database_Maintenance_and_written_once_it_has_gone()
+        public void The_OK_of_a_node_dialog_s_tab_is_written_under_Database_Maintenance()
         {
             // `STORE.md` §629: the write at a node dialog's close goes through the writer's guard
-            // as the settings dialog's OK does, so under a window that puts the database's own
-            // custom data back the write adds nothing, and the reason is what the operator is told.
+            // as the settings dialog's OK does, and Database Maintenance refuses neither.
             StoreSeeds.Authority(Store());
             var group = new PwGroup(true, true, "Fictitious", PwIcon.Folder);
             _database.RootGroup.AddGroup(group, true);
@@ -283,29 +289,79 @@ namespace KeePassGate.Host.Tests
                 GlobalWindowManager.AddWindow(form);
                 try
                 {
-                    Assert.That(tab.Rules.Write(tab.Sheet.Changes), Does.Contain("the database maintenance dialog is open on this database"));
-                    Assert.That(Rows(node), Is.Empty, "a write refused adds nothing");
+                    Assert.That(tab.Rules.Write(tab.Sheet.Changes), Is.Null);
+                    Assert.That(Rows(node), Is.EqualTo(new[] { "reader" }));
                 }
                 finally
                 {
                     GlobalWindowManager.RemoveWindow(form);
                 }
+            }
+        }
 
-                Assert.That(tab.Rules.Write(tab.Sheet.Changes), Is.Null);
-                Assert.That(Rows(node), Is.EqualTo(new[] { "reader" }));
+        [TestCase("seal")]
+        [TestCase("start")]
+        [TestCase("compaction")]
+        public void A_seal_a_start_and_a_compaction_are_written_under_Database_Maintenance(string write)
+        {
+            // `STORE.md` §626: Database Maintenance puts no copy of an entry back, so none of the
+            // writes of the settings dialog's OK is refused under it. Neither window can stand
+            // beside the other, each being modal, so the writer is asked directly here.
+            StoreSeeds.Authority(Store());
+            StoreSeeds.Revoke(Store(), new string('c', 64));
+            string earlier = null;
+            if (write == "seal")
+            {
+                var damaged = Entry("revoked");
+                damaged.Strings.Set("KPG.Data", new ProtectedString(false, "{\"client\":\"edited\"}"));
+                Assume.That(StateNow(), Is.EqualTo(StoreState.Stopped));
+            }
+            else
+            {
+                earlier = KeyNow();
+            }
+
+            using (var form = new DatabaseOperationsForm())
+            {
+                form.InitEx(_database.Database);
+                GlobalWindowManager.AddWindow(form);
+                try
+                {
+                    var written = write == "seal"
+                        ? Service().Seal()
+                        : write == "start" ? Service().StartAgain() : Service().Compact();
+                    Assert.That(written.Succeeded, Is.True, written.Message);
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+
+            using (var reading = Store().Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                if (write == "start")
+                {
+                    Assert.That(reading.InForce.Key.Name, Is.Not.EqualTo(earlier), "a new key stands");
+                }
+                else if (write == "compaction")
+                {
+                    Assert.That(StoreLedgers.InForce(reading.InForce), Has.Count.EqualTo(1), "the ledger names the summary entry replaced");
+                }
             }
         }
 
         [TestCase("damaged entry")]
         [TestCase("summary entry")]
-        [TestCase("maintenance")]
         [TestCase("tan wizard")]
         public void The_seal_is_refused_whole_under_a_window_that_would_take_it_back_and_written_once_it_has_gone(string window)
         {
             // `STORE.md` §625 and §626: the seal deletes every damaged entry and the summary entry
             // in force, and goes through the writer's guard as every other write of the
-            // settings dialog's OK does, so a window that puts either back, or adds under the
-            // database as the seal saves, refuses the seal whole.
+            // settings dialog's OK does, so a window that puts either back refuses the seal whole,
+            // and so does the TAN wizard open on the database, which that guard asks about as a
+            // write that ends in a save asks, though the seal saves nothing.
             StoreSeeds.Authority(Store());
             StoreSeeds.Revoke(Store(), new string('c', 64));
             var damaged = Entry("revoked");
@@ -320,7 +376,6 @@ namespace KeePassGate.Host.Tests
             Assume.That(StateNow(), Is.EqualTo(StoreState.Stopped));
 
             using (var entryDialog = new PwEntryForm())
-            using (var maintenance = new DatabaseOperationsForm())
             using (var wizard = new TanWizardForm())
             {
                 Form form;
@@ -336,11 +391,6 @@ namespace KeePassGate.Host.Tests
                         entryDialog.InitEx(Entry("head"), PwEditMode.EditExistingEntry, _database.Database, _icons, false, false);
                         form = entryDialog;
                         refused = "an entry dialog is open on the entry this would be written to";
-                        break;
-                    case "maintenance":
-                        maintenance.InitEx(_database.Database);
-                        form = maintenance;
-                        refused = "the database maintenance dialog is open on this database";
                         break;
                     default:
                         wizard.InitEx(_database.Database, _database.RootGroup);
@@ -369,45 +419,30 @@ namespace KeePassGate.Host.Tests
             Assert.That(StateNow(), Is.EqualTo(StoreState.Whole), "and the same seal goes through once the window has gone");
         }
 
-        [TestCase("maintenance")]
-        [TestCase("tan wizard")]
-        public void A_start_is_refused_under_a_window_that_would_take_it_back_and_written_once_it_has_gone(string window)
+        [Test]
+        public void A_start_is_refused_under_the_TAN_wizard_and_written_once_it_has_gone()
         {
             // `STORE.md` §632 and §626: a store started again goes through the writer's guard as
-            // every other write of the settings dialog's OK does, so a window that writes the
-            // database back or adds under it as the start saves refuses the start whole.
+            // every other write of the settings dialog's OK does, so the TAN wizard open on the
+            // database, which that guard asks about as a write that ends in a save asks, refuses
+            // the start whole, though the start saves nothing.
             StoreSeeds.Authority(Store());
             var earlier = KeyNow();
 
-            using (var maintenance = new DatabaseOperationsForm())
             using (var wizard = new TanWizardForm())
             {
-                Form form;
-                string refused;
-                if (window == "maintenance")
-                {
-                    maintenance.InitEx(_database.Database);
-                    form = maintenance;
-                    refused = "the database maintenance dialog is open on this database";
-                }
-                else
-                {
-                    wizard.InitEx(_database.Database, _database.RootGroup);
-                    form = wizard;
-                    refused = "the TAN wizard dialog is open on this database";
-                }
-
-                GlobalWindowManager.AddWindow(form);
+                wizard.InitEx(_database.Database, _database.RootGroup);
+                GlobalWindowManager.AddWindow(wizard);
                 try
                 {
                     var started = Service().StartAgain();
                     Assert.That(started.Succeeded, Is.False);
-                    Assert.That(started.Message, Does.Contain(refused));
+                    Assert.That(started.Message, Does.Contain("the TAN wizard dialog is open on this database"));
                     Assert.That(KeyNow(), Is.EqualTo(earlier), "nothing was written");
                 }
                 finally
                 {
-                    GlobalWindowManager.RemoveWindow(form);
+                    GlobalWindowManager.RemoveWindow(wizard);
                 }
             }
 
@@ -417,21 +452,19 @@ namespace KeePassGate.Host.Tests
         }
 
         [TestCase("summary entry")]
-        [TestCase("maintenance")]
         [TestCase("tan wizard")]
         public void A_compaction_is_refused_whole_under_a_window_that_would_take_it_back_and_written_once_it_has_gone(string window)
         {
             // `STORE.md` §643 and §626: the compaction deletes the summary entry in force, and goes
             // through the writer's guard as every other write of the settings dialog's OK does, so
-            // an entry dialog holding that summary entry, which would put it back, and a window
-            // that writes the database back or adds under it as the compaction saves, refuse it
-            // whole.
+            // an entry dialog holding that summary entry, which would put it back, refuses it
+            // whole, and so does the TAN wizard open on the database, which that guard asks about
+            // as a write that ends in a save asks, though the compaction saves nothing.
             StoreSeeds.Authority(Store());
             StoreSeeds.Revoke(Store(), new string('c', 64));
             Assume.That(StateNow(), Is.EqualTo(StoreState.Whole));
 
             using (var entryDialog = new PwEntryForm())
-            using (var maintenance = new DatabaseOperationsForm())
             using (var wizard = new TanWizardForm())
             {
                 Form form;
@@ -442,11 +475,6 @@ namespace KeePassGate.Host.Tests
                         entryDialog.InitEx(Entry("head"), PwEditMode.EditExistingEntry, _database.Database, _icons, false, false);
                         form = entryDialog;
                         refused = "an entry dialog is open on the entry this would be written to";
-                        break;
-                    case "maintenance":
-                        maintenance.InitEx(_database.Database);
-                        form = maintenance;
-                        refused = "the database maintenance dialog is open on this database";
                         break;
                     default:
                         wizard.InitEx(_database.Database, _database.RootGroup);

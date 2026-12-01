@@ -427,8 +427,12 @@ def test_every_refusal_becomes_the_thing_a_caller_has_to_do_about_it(
 def test_a_busy_gate_is_described_by_what_it_asks_about(
     gate: FakeGate, pairing_gate: Gate
 ) -> None:
-    # The gate's check before the dialog looks at no group dialog, so a message guessing at one
-    # sends whoever reads it looking for a window that cannot be the cause.
+    # What the gate answers `busy` for on this route, before the dialog and at the write: work
+    # of KeePass's own, a save that would ask, the TAN wizard, an entry dialog holding an entry
+    # the write touches, another request in front of the operator, and no screen. No group
+    # dialog and not Database Maintenance, so a message guessing at either sends whoever reads
+    # it looking for a window that cannot be the cause; and only the causes that end by
+    # themselves are told so, since a dialog the operator keeps open does not.
     pairing = Pairing(gate.port, INVITATION, connection_timeout=PEER_TIMEOUT)
     exchange = pairing.hello()
     pairing_gate.refuse_with = (503, "busy")
@@ -437,12 +441,18 @@ def test_a_busy_gate_is_described_by_what_it_asks_about(
         pairing.request(exchange, "agent-invented", [])
 
     said = str(refused.value)
-    assert "Database Maintenance" in said
-    assert "saving the database would stop to ask" in said
-    assert "another pairing or renewal" in said
+    assert said == (
+        "the gate cannot put this pairing to the operator or write it right now: KeePass is in "
+        "the middle of something of its own (an operation, a save that would stop to ask the "
+        "operator something, its TAN wizard, or an entry dialog holding an entry the write "
+        "touches), another pairing or renewal is in front of the operator, or there is no screen "
+        "to ask on. An operation and another request end by themselves. The invitation is still "
+        "good, but this exchange is not: start again from a hello"
+    )
+    assert "Database Maintenance" not in said
     assert "group dialog" not in said
-    assert "invitation is still good" in said
-    assert "list of profiles" not in said, "every cause the gate asks about ends by itself"
+    assert "each of which ends by itself" not in said, "a dialog the operator keeps open does not"
+    assert "list of profiles" not in said, "the gate asks nothing about the list here"
 
 
 @pytest.mark.parametrize(

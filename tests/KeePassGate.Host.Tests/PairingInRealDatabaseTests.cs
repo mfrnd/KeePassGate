@@ -501,7 +501,7 @@ namespace KeePassGate.Host.Tests
             // write, a name could be added while the record was refused, leaving a database naming
             // a profile for a client it never admitted.
             using (var certificate = IssueClient())
-            using (var form = MaintenanceDialog())
+            using (var form = TanWizard())
             {
                 GlobalWindowManager.AddWindow(form);
 
@@ -520,8 +520,11 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_open_on_the_database_refuses_the_write()
+        public void The_maintenance_dialog_open_on_the_database_lets_the_write_land()
         {
+            // `STORE.md` §626: that dialog puts no entry back, and a press of its buttons inside
+            // the writer's own save leaves the write landed and the store whole
+            // (`MaintenancePressInsideASaveTests`), so nothing is refused for it.
             using (var certificate = IssueClient())
             using (var form = MaintenanceDialog())
             {
@@ -531,14 +534,13 @@ namespace KeePassGate.Host.Tests
                 {
                     var record = Record(certificate, "ops");
 
-                    Assert.That(_writer.Blocked(_database.Database), Is.Not.Null);
+                    Assert.That(_writer.Blocked(_database.Database), Is.Null);
 
                     var result = _writer.WriteAdmission(_database.Database, record);
 
-                    Assert.That(result.Ok, Is.False);
-                    Assert.That(result.IsBusy, Is.True, "it is worth trying again once that dialog is gone");
-                    Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
-                    Assert.That(Stored(record.AdmissionKey), Is.False);
+                    Assert.That(result.Ok, Is.True, result.Reason);
+                    Assert.That(_saves, Is.EqualTo(1), "written and saved");
+                    Assert.That(Stored(record.AdmissionKey), Is.True);
                 }
                 finally
                 {
@@ -1505,9 +1507,9 @@ namespace KeePassGate.Host.Tests
         [TestCase(AsDeletionRecordAlone)]
         public void A_removal_synchronized_in_while_an_approval_is_held_makes_it_stale_at_the_retry(string how)
         {
-            // The operator approves `ops`, shown restored, while Database Maintenance is open on
-            // the database, so the write is answered busy and the approval held. The dialog is
-            // closed, a further removal is brought in, and the client's retry, written without the
+            // The operator approves `ops`, shown restored, while the TAN wizard is open on the
+            // database, so the write is answered busy and the approval held. The wizard is closed,
+            // a further removal is brought in, and the client's retry, written without the
             // dialog, finds a removal the dialog did not hold: nothing is written or spent. Every
             // row reads as the dialog showed it, so the retry puts no dialog up again: the approval
             // held is given again over the screen's reading, which holds both removals, and the
@@ -1515,7 +1517,7 @@ namespace KeePassGate.Host.Tests
             using (var copy = RemovedInAnotherCopy(how))
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
             using (var targets = Targets())
-            using (var form = MaintenanceDialog())
+            using (var form = TanWizard())
             {
                 var target = targets.Current().Single();
                 var invitation = book.Invite(target.DatabaseId);
@@ -2209,7 +2211,7 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_refuses_the_pairing_and_keeps_the_invitation()
+        public void The_maintenance_dialog_open_on_the_database_lets_a_pairing_land()
         {
             using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
             using (var targets = Targets())
@@ -2224,9 +2226,9 @@ namespace KeePassGate.Host.Tests
                 {
                     var context = Pair(book, target, invitation, "agent-fictitious", Array.Empty<string>());
 
-                    Assert.That(context.Status, Is.EqualTo(503));
-                    Assert.That(book.Outstanding().Count, Is.EqualTo(1),
-                        "an open dialog costs an attempt, never the invitation");
+                    Assert.That(context.Status, Is.EqualTo(200), context.Json);
+                    Assert.That(book.Outstanding(), Is.Empty, "the invitation is spent on the pairing that landed");
+                    Assert.That(_saves, Is.EqualTo(1), "written and saved before the certificate is handed over");
                 }
                 finally
                 {
@@ -2463,6 +2465,17 @@ namespace KeePassGate.Host.Tests
         {
             var form = new DatabaseOperationsForm();
             form.InitEx(_database.Database);
+            return form;
+        }
+
+        /// <summary>
+        /// The TAN wizard on the root group, which refuses every save of its database while it is
+        /// open.
+        /// </summary>
+        private TanWizardForm TanWizard()
+        {
+            var form = new TanWizardForm();
+            form.InitEx(_database.Database, _database.RootGroup);
             return form;
         }
 

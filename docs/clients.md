@@ -150,11 +150,10 @@ it no longer needs. That takes away the certificate the program asks with and no
 leaves the list on its own, without OK being pressed, and the program's other certificates keep
 working, which is how a program that renewed lets go of its older certificate. Nobody is asked,
 the database is saved before the program is told, and this dialog being open at the time changes
-nothing. It is refused while KeePass's Database Maintenance dialog is open, for the reason that
-dialog is left alone below, and while KeePass's entry dialog is open on an entry of the plugin's
-own group that the change would delete or put back; the program can ask again once the dialog is
-closed. The audit file records it too, once it is in the database. A program that gives up the
-only certificate it holds has to pair again.
+nothing. It is refused while KeePass's entry dialog is open on an entry of the plugin's own group
+that the change would delete or put back, and while KeePass's TAN wizard is open on the database;
+the program can ask again once the dialog is closed. The audit file records it too, once it is
+in the database. A program that gives up the only certificate it holds has to pair again.
 
 The client keeps holding a certificate. It has simply stopped meaning anything to this database,
 which is the point of the record existing separately: a certificate proves who a program is, and a
@@ -200,9 +199,9 @@ groups and entries that hold rules: the **Rules** column on the Profiles page co
 profile, the groups and entries with a rule for it.
 
 **Nor is anything here managed from KeePass's own Database Maintenance dialog.** Its **Plugin Data**
-tab lists nothing of the plugin's, which keeps everything in its own group. A pairing, a renewal,
-a program giving a certificate up and an answer given on the renewal dialog are refused while the
-dialog is open, and can be asked for again once it is closed. Manage clients on this page.
+tab lists nothing of the plugin's, which keeps everything in its own group, and a pairing, a
+renewal, a program giving a certificate up and an answer given on the renewal dialog are written
+while that dialog is open as at any other time. Manage clients on this page.
 
 ## Getting a client back
 
@@ -302,12 +301,12 @@ click anywhere else puts it away, and a click on **Approve** that puts it away a
 The last two are kept in the database, and **choosing either saves the database**, as **Approve**
 does, which the dialog states in its second line: the answer is in the file before the program
 is told it was refused, and nothing is left for a later save. If the answer cannot be written
-then, because KeePass is part way through work of its own, Database Maintenance or the TAN wizard
-is open on that database, an entry of the plugin's own group the answer would change is open in
-KeePass's entry dialog, the plugin is still writing another change, or another copy has replaced
-the file, it holds until KeePass exits instead, as **Refuse in this session** does, and a message
-under the plugin's name comes up once the renewal dialog has gone: "The answer to the renewal was
-not written:" and the reason, then "Renewal stays refused until KeePass exits." **This is where a
+then, because KeePass is part way through work of its own, the TAN wizard is open on that
+database, an entry of the plugin's own group the answer would change is open in KeePass's entry
+dialog, the plugin is still writing another change, or another copy has replaced the file, it
+holds until KeePass exits instead, as **Refuse in this session** does, and a message under the
+plugin's name comes up once the renewal dialog has gone: "The answer to the renewal was not
+written:" and the reason, then "Renewal stays refused until KeePass exits." **This is where a
 refusal differs from Approve**: an approval KeePass or the plugin was too busy to write is kept
 and written when the program asks again, while a refusal is answered at once and has nothing to
 wait for. The next renewal after KeePass starts again raises

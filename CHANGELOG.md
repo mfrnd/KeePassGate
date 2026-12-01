@@ -84,13 +84,19 @@ none, since it releases both.
   other, so a program's other certificates keep working, the certificate a renewal issued among
   them, as before. A pairing, a renewal or a certificate given up is answered `503 busy` while
   KeePass's entry dialog is open on an entry of the plugin's group that the write would delete or
-  put back, and while Database Maintenance is open, as before. Nothing a program is sent changes.
+  put back, and is written while Database Maintenance is open, as the next entry describes.
+  Nothing a program is sent changes.
   **A paired database is a KDBX 4.0 file, whatever is refused.** A saved database that holds an
   authority, a profile name, a program paired and a renewal refused forever, and nothing of the
   plugin's in its custom data, is a 4.0 file, where the first program paired, the first profile
   named and the first renewal refused forever or until a day each used to make it a 4.1 file. A
   database that 0.2 wrote stays a 4.1 file for as long as what 0.2 kept there is in it.
   `STORE.md` §612, §615, §618, §626, §627 and §648.
+- **A pairing, a renewal, a certificate given up and a renewal refused on the renewal dialog are
+  written while KeePass's Database Maintenance dialog is open**, where 0.2 wrote none of them
+  until the dialog closed. A press of one of that dialog's buttons inside the save such a write
+  ends in leaves the write landed and the plugin's store whole, measured in process and in a real
+  KeePass, and the plugin does not watch that dialog. `STORE.md` §626.
 - **Breaking: a renewal refused under 0.2, forever or until a day, is refused no more after the
   move.** The standing answers to a renewal are records in the plugin's store, entries of the
   group `KeePassGate`, about a program rather than a certificate. 0.2 kept each answer in the
@@ -293,16 +299,15 @@ none, since it releases both.
   could not be saved holds for this session only.** "Refuse until a date..." and "Refuse forever"
   write the answer and save the database before the program is told `403 refused`, and the renewal
   dialog states which answers save in a line of its own: "Approve, Refuse until a date and Refuse
-  forever save this database." Where KeePass is part way through work of its own, Database
-  Maintenance or the TAN wizard is open on the database, another copy replaced the file, an entry
-  dialog holds an entry of the plugin's group the answer's write touches, the plugin's store does
-  not take the write, or the save does not land, the answer holds until KeePass exits, answered
-  `409 this session`, and a message under the plugin's name states at once that the answer was not
-  written, and why. A save whose file does not verify leaves the answer in force with the database
-  marked, and the message states that the save could not be confirmed. An answer that could not be
-  written was held in memory and written by the database's next save, whoever made it, with a
-  message at KeePass's exit naming each answer no save had taken; neither is left. `PAIRING.md`
-  §312.
+  forever save this database." Where KeePass is part way through work of its own, the TAN wizard is
+  open on the database, another copy replaced the file, an entry dialog holds an entry of the
+  plugin's group the answer's write touches, the plugin's store does not take the write, or the save
+  does not land, the answer holds until KeePass exits, answered `409 this session`, and a message
+  under the plugin's name states at once that the answer was not written, and why. A save whose file
+  does not verify leaves the answer in force with the database marked, and the message states that
+  the save could not be confirmed. An answer that could not be written was held in memory and
+  written by the database's next save, whoever made it, with a message at KeePass's exit naming each
+  answer no save had taken; neither is left. `PAIRING.md` §312.
 - **Breaking: the rules are records in the plugin's store, and every rule is entered again.** A
   profile's rule at a group or an entry, and the setting **Refuse any profile not named here**,
   are entries of the group `KeePassGate`, each under the identifier of the group or entry it is

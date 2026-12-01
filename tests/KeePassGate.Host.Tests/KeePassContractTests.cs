@@ -162,33 +162,6 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_still_has_the_name_pairing_watches_for()
-        {
-            // Recognized by this name alone, so a KeePass that renamed the dialog would have it go
-            // unnoticed: nothing would refuse a record while it is open, and its Close would put
-            // back its stale copy of the database's custom data over the one that landed.
-            var type = KeePassAssembly.GetType(KeePassContract.MaintenanceFormTypeName, false);
-
-            Assert.That(type, Is.Not.Null,
-                KeePassContract.MaintenanceFormTypeName + " is gone, so an admission record could be "
-                + "written while it is open and destroyed when it closes.");
-            Assert.That(typeof(Form).IsAssignableFrom(type), Is.True);
-        }
-
-        [Test]
-        public void The_maintenance_dialog_still_names_the_database_it_is_working_on()
-        {
-            var type = KeePassAssembly.GetType(KeePassContract.MaintenanceFormTypeName, false);
-            var field = type.GetField(
-                KeePassContract.MaintenanceFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-            Assert.That(field, Is.Not.Null,
-                "Without this, no record may be written while that dialog is open on any database, "
-                + "which is safe and useless.");
-            Assert.That(field.FieldType, Is.EqualTo(typeof(KeePassLib.PwDatabase)));
-        }
-
-        [Test]
         public void The_group_dialog_still_has_the_name_the_writer_watches_for()
         {
             var type = KeePassAssembly.GetType(KeePassContract.GroupFormTypeName, false);

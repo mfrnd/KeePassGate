@@ -89,6 +89,29 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
+        /// Whatever a read of the file gives, from a second `PwDatabase` opened on it and closed
+        /// again, leaving the database in memory as it is.
+        /// </summary>
+        /// <remarks>
+        /// For a test that compares what a save left in the file with what memory holds after it,
+        /// which <see cref="Reopen"/> cannot, since it puts the file's database in the place of the
+        /// database in memory.
+        /// </remarks>
+        public T ReadTheFile<T>(Func<PwDatabase, T> read)
+        {
+            var file = new PwDatabase();
+            file.Open(IOConnectionInfo.FromPath(Path), KeyFor(), null);
+            try
+            {
+                return read(file);
+            }
+            finally
+            {
+                file.Close();
+            }
+        }
+
+        /// <summary>
         /// Throws the database in memory away and opens the file again, which is what happens to a
         /// change nobody saved.
         /// </summary>

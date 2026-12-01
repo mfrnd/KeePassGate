@@ -601,8 +601,8 @@ namespace KeePassGate.Pairing
             }
 
             // Before the operator is disturbed. The challenge is already spent by now, so a
-            // client turned away here needs a fresh hello rather than a second try. Database
-            // Maintenance open on this database would take the record straight back off again.
+            // client turned away here needs a fresh hello rather than a second try. The TAN wizard
+            // open on this database would add its entries inside the save the record ends in.
             var blocked = Blocked(target);
             if (blocked != null)
             {
@@ -861,8 +861,8 @@ namespace KeePassGate.Pairing
             var target = connection.Target;
             var invitation = connection.Invitation;
 
-            // Asked again, because the answer before the dialog is as old as the dialog. Database
-            // Maintenance opened while the operator was reading, or KeePass saving, is found here
+            // Asked again, because the answer before the dialog is as old as the dialog. The TAN
+            // wizard opened while the operator was reading, or KeePass saving, is found here
             // while it can still be a `503` that spends nothing. A lock while the dialog stands
             // closes the dialog instead, `PAIRING.md` §308, as a close of its database does, and a
             // lock or a close after it takes the held approval away, which ends this wait as the

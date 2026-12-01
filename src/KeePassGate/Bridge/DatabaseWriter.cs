@@ -248,15 +248,14 @@ namespace KeePassGate.Bridge
 
             if (_dialogs != null)
             {
-                // Database Maintenance, whose buttons delete history items and deletion records,
-                // and a press of which could be handled inside a save of this writer's own, which
-                // was never measured: refused while it is open, `STORE.md` §626. The admission and
-                // the profile names a pairing adds are entries of the plugin's group, asked about
-                // once the write's plan exists, `STORE.md` §626. No group dialog is asked: a group
-                // dialog's OK puts back no entry. The TAN wizard is
-                // asked about the save rather than the write, since its OK adds entries inside a
-                // save of its database, and this write ends in a save.
-                var open = _dialogs.BlockingRecords(database) ?? _dialogs.BlockingSaves(database);
+                // The admission and the profile names a pairing adds are entries of the plugin's
+                // group, asked about once the write's plan exists, `STORE.md` §626. No group dialog
+                // is asked: a group dialog's OK puts back no entry. Nor is Database Maintenance,
+                // which puts no entry back either, and a press of whose buttons inside this
+                // writer's save leaves the write landed, `STORE.md` §626. The TAN wizard is asked
+                // about the save rather than the write, since its OK adds entries inside a save of
+                // its database, and this write ends in a save.
+                var open = _dialogs.BlockingSaves(database);
                 if (open != null)
                 {
                     return open;
@@ -810,11 +809,6 @@ namespace KeePassGate.Bridge
         /// the record by an item of its own. A second certificate of the same client keeps
         /// working, and so does the certificate a renewal issued, since the record names it.
         ///
-        /// **And refused while Database Maintenance is open on the database**, which `Change` does
-        /// not ask on its own, as a pairing and a renewal are: that dialog's buttons delete history
-        /// items and deletion records, and a press of one inside this writer's save was never
-        /// measured, `STORE.md` §626.
-        ///
         /// **What is taken back out is everything it touched**: the entries and their deletion
         /// records.
         ///
@@ -850,15 +844,6 @@ namespace KeePassGate.Bridge
 
         private VaultChange GiveUpOnTheUiThread(PwDatabase database, string admissionKey, string authority, Action<StoreCompacted> compacted)
         {
-            if (_dialogs != null)
-            {
-                var open = _dialogs.BlockingRecords(database);
-                if (open != null)
-                {
-                    return VaultWrite.Busy(open);
-                }
-            }
-
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
             using (var reading = kdbx.ForWrite())
             {
@@ -937,11 +922,10 @@ namespace KeePassGate.Bridge
         /// **Saved at once, and never left for a later save.** Through
         /// <see cref="Change(PwDatabase, Func{VaultChange})"/>, so it waits its turn, is refused
         /// inside an operation KeePass is running, under the TAN wizard and before a save that
-        /// would ask, and is believed on the flag and the file. Refused while Database Maintenance
-        /// is open on the database as well, as a pairing, a renewal and a certificate given up
-        /// are. Taken back out when the save does not land; left where it is, with the database
-        /// marked, when the file does not hold what KeePass wrote. The caller tells the operator of
-        /// either, and holds an answer that was not written for this session.
+        /// would ask, and is believed on the flag and the file. Taken back out when the save does
+        /// not land; left where it is, with the database marked, when the file does not hold what
+        /// KeePass wrote. The caller tells the operator of either, and holds an answer that was
+        /// not written for this session.
         ///
         /// **In the turn**: the store read with every entry, the act composed over that very
         /// reading, naming in `after` the versions in <paramref name="shown"/> that still stand,
@@ -989,15 +973,6 @@ namespace KeePassGate.Bridge
         private VaultChange AnswerRenewalOnTheUiThread(
             PwDatabase database, string clientKey, RenewalRefusal refusal, IReadOnlyCollection<string> shown, Action<StoreCompacted> compacted)
         {
-            if (_dialogs != null)
-            {
-                var open = _dialogs.BlockingRecords(database);
-                if (open != null)
-                {
-                    return VaultWrite.Busy(open);
-                }
-            }
-
             var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
             using (var reading = kdbx.ForWrite())
             {
@@ -1123,8 +1098,8 @@ namespace KeePassGate.Bridge
         /// from a connection.** It still goes through the same lock as every other write, and is
         /// refused while an entry dialog holds an entry the write deletes, sets back or protects,
         /// the summary entry among them, and while KeePass is part way through something of its
-        /// own, and the operator is told why. It saves nothing, so Database Maintenance and the
-        /// TAN wizard refuse it nothing, `STORE.md` §626.
+        /// own, and the operator is told why. It saves nothing, so the TAN wizard refuses it
+        /// nothing, `STORE.md` §626.
         ///
         /// **Not saved, which is operator answer 5**: the database is marked, the window says so,
         /// and the operator saves as they would any other change. Serving starts at once all the
@@ -1187,11 +1162,9 @@ namespace KeePassGate.Bridge
                 return AuthorityChange.Refused(interrupting);
             }
 
-            // No window is asked about the database as a whole: a keep saves nothing, so neither a
-            // press of Database Maintenance inside a save of this writer's nor a save the TAN
-            // wizard is inside is met. What a window can take back is an entry
-            // the keep deletes, sets back or protects, asked of each once the plan exists,
-            // `STORE.md` §626.
+            // No window is asked about the database as a whole: a keep saves nothing, so no save
+            // the TAN wizard is inside is met. What a window can take back is an entry the keep
+            // deletes, sets back or protects, asked of each once the plan exists, `STORE.md` §626.
             var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
             var kept = new AuthorityService(store, _log).Keep(fingerprint, offered);
             if (kept.Succeeded)
@@ -1245,7 +1218,7 @@ namespace KeePassGate.Bridge
 
             if (_dialogs != null)
             {
-                var open = _dialogs.BlockingRecords(database) ?? _dialogs.BlockingSaves(database);
+                var open = _dialogs.BlockingSaves(database);
                 if (open != null)
                 {
                     return StoreWritten.Refused(open);

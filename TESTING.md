@@ -456,11 +456,16 @@ KeePass, and WinForms answers with its unhandled-exception dialog, which blocks 
 something kills it. So `SnapshotHazardTests` measures the group dialog's custom data snapshot in two
 halves: the mechanism by reflection over the real types, and the behavior by reproducing it with
 KeePass's own `CloneDeep` and a real group. `StoreWritesUnderDialogsTests` asks the same of every
-window the plugin watches about an entry, and reproduces the entry dialog's copy put back over a
-write of the plugin's own. Pressing buttons for real belongs to the tier below. The plugin's own
-dialogs are another matter, and `ApprovalsUnderLoadTests` shows one: an approval dialog put up
-through the real prompt, transparent and off screen, on a message loop of its own, so the tier needs
-a session that can show a form.
+window the plugin watches about an entry, and of Database Maintenance beside them, and reproduces
+the entry dialog's copy put back over a write of the plugin's own.
+`MaintenancePressInsideASaveTests` calls Database Maintenance's own handlers, on a window
+registered as its load registers it and never shown, before a write of the plugin's own and at
+each point that write's save pumps, for a pairing, a renewal, a certificate given up and a
+standing answer to a renewal, and holds every write landed and the store whole in memory, in the
+file the save left and after the next save. Pressing buttons for real belongs to the tier below.
+The plugin's own dialogs are another matter, and `ApprovalsUnderLoadTests` shows how: an approval
+dialog put up through the real prompt, transparent and off screen, on a message loop of its own,
+so the tier needs a session that can show a form.
 
 ## What the end to end tier is for
 
@@ -635,6 +640,22 @@ pointer once that save's transaction file is seen. The dialog stays open until t
 returned; the file the save left holds the certificate given up and not the rule, the database
 stays marked, the client is answered by the rule, and the operator's next save writes it.
 `NodeDialogOkBesideSaveTests` holds the same order over the real writer in the host tier.
+
+**A Database Maintenance press beside a write of the plugin's own**, in
+`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
+`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`, a session
+each: under a key derivation made to take seconds, the window is opened from KeePass's Tools menu
+and each of its buttons pressed with the pointer before the write, inside the write's save once
+its transaction file is seen, and the moment that file is gone. Delete under entry history is
+given a number of days that takes a band of history items of its own off every entry, Delete
+under deleted objects clears whatever the writes before it left, and a key deleted on the Plugin
+Data page makes Close the press. Every write lands and is answered as landed; the file the save
+left and the file the operator's next save left hold it, with the store whole; what a press took
+away reaches the file by a save or by the mark KeePass sets as the window closes; a Delete pressed
+inside the save is in the file that save left; a Close pressed inside the save closes the window
+once the save has returned; an admitted reader is served throughout, and KeePass exits cleanly.
+`MaintenancePressInsideASaveTests` holds the same presses at every point the save pumps, in the
+host tier.
 
 **The rows of a seeded store**, in `LiveRuleSeededStatesTests`: copies of the file each change a
 rule and are merged before KeePass starts, so that a group's rule for a profile stands in several

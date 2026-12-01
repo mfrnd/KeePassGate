@@ -450,11 +450,13 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_open_on_the_database_refuses_the_certificate_given_up()
+        public void The_maintenance_dialog_open_on_the_database_lets_the_certificate_given_up_land()
         {
-            // `STORE.md` §626: that dialog's buttons delete history items and deletion records,
-            // and a press of one inside the writer's own save was never measured.
+            // `STORE.md` §626: that dialog puts no entry back, and a press of its buttons inside
+            // the writer's own save leaves the write landed and the store whole
+            // (`MaintenancePressInsideASaveTests`), so nothing is refused for it.
             var key = Admitted();
+            _saves = 0;
 
             using (var form = MaintenanceDialog())
             {
@@ -464,10 +466,10 @@ namespace KeePassGate.Host.Tests
                 {
                     var result = _writer.GiveUp(_database.Database, key, _authority);
 
-                    Assert.That(result.IsBusy, Is.True, result.Reason);
-                    Assert.That(_saves, Is.Zero);
-                    Assert.That(Admissions().Find(key), Is.Not.Null,
-                        "nothing was written, so the certificate is still admitted and may ask again");
+                    Assert.That(result.Ok, Is.True, result.Reason);
+                    Assert.That(_saves, Is.EqualTo(1));
+                    Assert.That(Admissions().Find(key), Is.Null, "the certificate given up is not admitted");
+                    Assert.That(Admissions().Holds("withdrawn", key), Is.True);
                 }
                 finally
                 {

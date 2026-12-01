@@ -69,24 +69,6 @@ namespace KeePassGate
         /// </remarks>
         public const string GroupFormCreatingField = "m_bCreatingNew";
 
-        /// <summary>
-        /// The dialog behind Tools then Database Maintenance, which holds a copy of the database's
-        /// own custom data and puts it back on Close whenever the live one has grown or shrunk.
-        /// </summary>
-        /// <remarks>
-        /// The same hazard as the group dialog and easier to miss, because the write-back is
-        /// conditional: it compares the count it copied against the count it finds, so a pairing
-        /// landing while this is open is destroyed even though the operator touched nothing. The
-        /// copy is written back as the dialog closes, whichever way it is closed: its one button,
-        /// which is both the accept and the cancel button, Enter, Escape, the title bar's close
-        /// box and Alt+F4 alike, so there is no way to decline it. So the writer refuses for as
-        /// long as it is open.
-        /// </remarks>
-        public const string MaintenanceFormTypeName = "KeePass.Forms.DatabaseOperationsForm";
-
-        /// <summary>The database that dialog is working on.</summary>
-        public const string MaintenanceFormDatabaseField = "m_pwDatabase";
-
         /// <summary>The dialog behind Edit Entry, where an entry's own grants are edited.</summary>
         public const string EntryFormTypeName = "KeePass.Forms.PwEntryForm";
 

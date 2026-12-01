@@ -730,7 +730,7 @@ namespace KeePassGate.Tests
         public void Something_that_blocks_the_write_while_the_dialog_is_up_is_found_before_anything_is_spent()
         {
             // The same answer as before the dialog, for a condition that arose during it: KeePass
-            // locking underneath it, or Database Maintenance opened while the operator read. Found
+            // locking underneath it, or the TAN wizard opened while the operator read. Found
             // only inside the write, it came after the burn and cost the invitation.
             Hello(ClientProof());
             var approval = new FakePairingApproval(request =>

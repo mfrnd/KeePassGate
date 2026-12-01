@@ -266,13 +266,16 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_settings_dialog_is_not_one_of_the_dialogs_that_are_counted()
+        public void A_settings_dialog_holds_no_node()
         {
             // It carries no node's custom data, so it is not one of the dialogs whose OK puts a
             // node back; what it does copy, the recycle bin choice, is asked about separately.
+            var entry = new PwEntry(true, true);
+            _database.RootGroup.AddEntry(entry, true);
+
             using (Opened())
             {
-                Assert.That(_dialogs.Count, Is.Zero);
+                Assert.That(_dialogs.Blocking(entry), Is.Null, "it copies no entry, so it blocks no write to an entry");
                 Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null,
                     "and it copies no node's custom data, so it blocks no write to a node either");
             }

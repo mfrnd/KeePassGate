@@ -130,8 +130,9 @@ _LONGEST_UNINTERRUPTED = 0.5
 #: is what a client does unless it is told otherwise: the refusal is raised, and what to do about it
 #: is the caller's. There is one budget for each word a `503` is known to carry, because the three
 #: end differently and an agent willing to wait out one is not necessarily willing to wait out
-#: another, which one number could not say. Busy is KeePass in the middle of something of its own,
-#: so it ends by itself.
+#: another, which one number could not say. Busy is KeePass in the middle of something of its own:
+#: an operation ends by itself, while a dialog holding what the write touches ends when the operator
+#: closes it.
 DEFAULT_RETRY_BUSY_TIMEOUT: float | None = None
 
 #: The same for a `503 locked`. A locked KeePass waits for a person to come back to their desk, and

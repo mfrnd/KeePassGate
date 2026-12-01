@@ -938,7 +938,7 @@ namespace KeePassGate.Tests
         public void A_dialog_that_would_take_the_record_back_refuses_before_anybody_is_asked()
         {
             var operatorAt = FakeRenewalApproval.Approving();
-            _authority.AdmissionBlocked = "Database Maintenance is open";
+            _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -953,7 +953,7 @@ namespace KeePassGate.Tests
         public void One_opened_while_the_operator_was_deciding_is_found_before_anything_is_issued()
         {
             var operatorAt = FakeRenewalApproval.Approving();
-            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "Database Maintenance is open";
+            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -973,7 +973,7 @@ namespace KeePassGate.Tests
             // waits out the busy and asks again is written without the dialog: the operator is
             // asked once, and counted here so that a change either way is seen.
             var operatorAt = FakeRenewalApproval.Approving();
-            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "Database Maintenance is open";
+            operatorAt.Meanwhile = () => _authority.AdmissionBlocked = "the TAN wizard dialog is open on this database";
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {

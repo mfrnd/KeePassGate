@@ -49,6 +49,12 @@ namespace KeePassGate.Bridge
     /// `Working` is that question, and the writer asks it beside KeePass's own two busy signals,
     /// because XML Replace raises neither of them while it merges into the database.
     ///
+    /// **Database Maintenance is not watched.** Its buttons remove history items and deletion
+    /// records, and it puts no entry back: a press handled inside a save of the plugin's own
+    /// leaves the write landed and the plugin's store whole, measured for every write of the
+    /// plugin's own that saves, `STORE.md` §626. The copy of the database's own custom data it
+    /// puts back as it closes holds nothing of the plugin's.
+    ///
     /// **Specific dialogs are tracked, never a count**, and `PAIRING.md` §307 is explicit about
     /// it. A count answers a different question from the one asked here, which is per node: a group
     /// dialog open on some other group must not refuse a write to this one, and
@@ -75,15 +81,14 @@ namespace KeePassGate.Bridge
         private readonly Dictionary<Form, PwEntry> _openEntries = new Dictionary<Form, PwEntry>();
         private readonly Dictionary<Form, string> _editing = new Dictionary<Form, string>();
         private readonly Dictionary<Form, PwDatabase> _openBulk = new Dictionary<Form, PwDatabase>();
-        private readonly Dictionary<Form, PwDatabase> _openMaintenance = new Dictionary<Form, PwDatabase>();
         private readonly Dictionary<Form, PwDatabase> _openSettings = new Dictionary<Form, PwDatabase>();
         private readonly HashSet<Form> _progress = new HashSet<Form>();
 
         // **Every dialog whose opening could not be noted**, which refuses every write until it
         // closes. Its opening threw part way, so whether it is one of the dialogs this watches, and
-        // what it holds, is exactly what is not known: left out, a Database Maintenance dialog
-        // nobody noted let a revocation land under it, which that dialog's close then wrote back
-        // over with the record it had copied.
+        // what it holds, is exactly what is not known: left out, a dialog nobody noted lets a
+        // write land under it, which that dialog's close then puts back over with the copy it
+        // took.
         private readonly HashSet<Form> _unnoted = new HashSet<Form>();
 
         private const string Unnoted =
@@ -123,7 +128,6 @@ namespace KeePassGate.Bridge
         {
             KeePassContract.GroupFormTypeName,
             KeePassContract.EntryFormTypeName,
-            KeePassContract.MaintenanceFormTypeName,
             KeePassContract.DatabaseSettingsFormTypeName,
             KeePassContract.TanWizardFormTypeName,
             KeePassContract.StatusProgressFormTypeName,
@@ -155,13 +159,13 @@ namespace KeePassGate.Bridge
         /// **Every dialog is looked for in the KeePass that is loaded before anything is watched.**
         /// A window is recognized by the name of its type, and a KeePass that renamed one of them
         /// would open that dialog under a name nothing here compares against: it would never be
-        /// recorded, every question about it would answer that nothing is open, and the count
-        /// would say none while the watch said it was running. That is allowing exactly the write
-        /// this class exists to refuse, on the day an upgrade makes it true and with nothing to
-        /// say so. A name that is not there is therefore a watch that does not start, which is the
+        /// recorded, and every question about it would answer that nothing is open while the
+        /// watch reported that it was running. That is allowing exactly the write this class
+        /// exists to refuse, on the day an upgrade makes it true and with nothing to tell of it.
+        /// A name that is not there is therefore a watch that does not start, which is the
         /// answer this class already gives when it cannot tell. The host tests pin the names
-        /// against the KeePass they build with; this is the same question asked of the one the
-        /// plugin is running in.
+        /// against the KeePass they build with; this is the same question asked of the KeePass
+        /// the plugin is running in.
         /// </remarks>
 
         public bool Start()
@@ -438,53 +442,6 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Why no admission record may be written to this database right now, or null when one may.
-        /// </summary>
-        /// <remarks>
-        /// The maintenance dialog copies the database's own custom data when it opens and puts the
-        /// copy back when it closes, and its buttons delete history items and deletion records,
-        /// which the plugin's store counts by. Nothing of the plugin's is in that dictionary, and
-        /// a press of one of those buttons inside a save of the writer's own was never measured, so
-        /// a pairing, a renewal, a certificate given up and a standing answer to a renewal are
-        /// refused while it is open, `STORE.md` §626.
-        /// </remarks>
-        public string BlockingRecords(PwDatabase database)
-        {
-            if (database == null)
-            {
-                return null;
-            }
-
-            lock (_lock)
-            {
-                if (!_started)
-                {
-                    return "the dialogs are not being watched";
-                }
-
-                if (_unnoted.Count > 0)
-                {
-                    return Unnoted;
-                }
-
-                foreach (var pair in _openMaintenance)
-                {
-                    if (pair.Value == null)
-                    {
-                        return "the database maintenance dialog is open, and which database it is working on could not be read";
-                    }
-
-                    if (ReferenceEquals(pair.Value, database))
-                    {
-                        return "the database maintenance dialog is open on this database";
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        /// <summary>
         /// Why KeePass is showing its progress window for an operation of its own, or null when it
         /// is not.
         /// </summary>
@@ -695,29 +652,6 @@ namespace KeePassGate.Bridge
             return top;
         }
 
-        /// <summary>
-        /// How many of the dialogs this watches are open, of every kind, for a test and for a log
-        /// line.
-        /// </summary>
-        /// <remarks>
-        /// Nothing refuses on it. A count cannot say "I do not know", since a watch that never
-        /// started counts zero exactly as an empty desktop does, so every refusal here asks
-        /// `Blocking` or `BlockingRecords`, which fold that question into their answer. The
-        /// database settings dialog is not in it: it carries no node's custom data, and what it
-        /// does copy is asked about by `BlockingRecycleBin` instead. Nor is the attachment editor,
-        /// which carries an attachment and no custom data either.
-        /// </remarks>
-        public int Count
-        {
-            get
-            {
-                lock (_lock)
-                {
-                    return _open.Count + _openEntries.Count + _openBulk.Count + _openMaintenance.Count;
-                }
-            }
-        }
-
         public void Dispose()
         {
             lock (_lock)
@@ -737,9 +671,9 @@ namespace KeePassGate.Bridge
                     _started = false;
                 }
 
-                // Both, because both are answered from. A watch that has been released still
-                // reporting the entry dialogs it saw is a watch that refuses a profile deletion
-                // for ever, since the count it gives includes them.
+                // Every table, so that a watch that has been released holds no dialog or node of
+                // KeePass's alive. Nothing is answered from them any more: every question asks
+                // whether the watch runs first, and refuses where it does not.
                 _open.Clear();
                 _creating.Clear();
                 _filling.Clear();
@@ -747,7 +681,6 @@ namespace KeePassGate.Bridge
                 _openEntries.Clear();
                 _editing.Clear();
                 _openBulk.Clear();
-                _openMaintenance.Clear();
                 _openSettings.Clear();
                 _progress.Clear();
                 _unnoted.Clear();
@@ -763,9 +696,8 @@ namespace KeePassGate.Bridge
             try
             {
                 if (form == null || (!IsGroupDialog(form) && !IsEntryDialog(form)
-                                     && !IsMaintenanceDialog(form) && !IsSettingsDialog(form)
-                                     && !IsTanWizard(form) && !IsProgressWindow(form)
-                                     && !IsAttachmentEditor(form)))
+                                     && !IsSettingsDialog(form) && !IsTanWizard(form)
+                                     && !IsProgressWindow(form) && !IsAttachmentEditor(form)))
                 {
                     return;
                 }
@@ -817,18 +749,6 @@ namespace KeePassGate.Bridge
                     lock (_lock)
                     {
                         _openSettings[form] = edited;
-                    }
-
-                    return;
-                }
-
-                if (IsMaintenanceDialog(form))
-                {
-                    var maintained = DatabaseBehind(form);
-
-                    lock (_lock)
-                    {
-                        _openMaintenance[form] = maintained;
                     }
 
                     return;
@@ -931,7 +851,6 @@ namespace KeePassGate.Bridge
                     _openEntries.Remove(form);
                     _editing.Remove(form);
                     _openBulk.Remove(form);
-                    _openMaintenance.Remove(form);
                     _openSettings.Remove(form);
                     _progress.Remove(form);
                     _unnoted.Remove(form);
@@ -955,12 +874,6 @@ namespace KeePassGate.Bridge
         {
             return string.Equals(
                 form.GetType().FullName, KeePassContract.EntryFormTypeName, StringComparison.Ordinal);
-        }
-
-        private static bool IsMaintenanceDialog(Form form)
-        {
-            return string.Equals(
-                form.GetType().FullName, KeePassContract.MaintenanceFormTypeName, StringComparison.Ordinal);
         }
 
         private static bool IsTanWizard(Form form)
@@ -1040,31 +953,6 @@ namespace KeePassGate.Bridge
             catch (Exception error) when (Expected.OfReflection(error))
             {
                 _log.Error("the database behind the settings dialog could not be read", error);
-                return null;
-            }
-        }
-
-        /// <summary>Null when it cannot be read, which is taken to mean any database at all.</summary>
-        private PwDatabase DatabaseBehind(Form form)
-        {
-            try
-            {
-                var field = form.GetType().GetField(
-                    KeePassContract.MaintenanceFormDatabaseField, BindingFlags.NonPublic | BindingFlags.Instance);
-
-                if (field == null)
-                {
-                    _log.Warn("the maintenance dialog no longer names its database in " +
-                              KeePassContract.MaintenanceFormDatabaseField +
-                              ", so pairing is refused while one is open");
-                    return null;
-                }
-
-                return field.GetValue(form) as PwDatabase;
-            }
-            catch (Exception error) when (Expected.OfReflection(error))
-            {
-                _log.Error("the database behind the maintenance dialog could not be read", error);
                 return null;
             }
         }
