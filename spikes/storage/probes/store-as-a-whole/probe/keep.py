@@ -14,7 +14,7 @@ admitted. A merged file is held to the oracle, to its own ideal, to both copies 
 its ideal sets aside, as probe/restart.py holds it.
 
 Parts:
-  cells    K1 to K15 but K10 and K11, each a base, then every merge both ways (KeePassLib's five methods, four
+  cells    K1 to K15 but K10 and K11, and K1d and K6d, the classes the searches find beside them, each a base, then every merge both ways (KeePassLib's five methods, four
            keepassxc-cli releases), then the acts that follow in the copy merged into, a keep among them
   together K11: a keep and a revocation, a name, a rule, each in a single write, against the keep alone followed by
            the act
@@ -109,6 +109,13 @@ def histories():
         ('K15', 'K1\'s base with a plugin of a later format raising copy 0\'s store first, synchronized both ways; '
                 'the copy merged into keeps K, then starts the store again',
          APART + [('newer', 0), INTO_0, INTO_1], [('keepstore', 'D', 'K'), ('restart', 'D'), ('pair', 'D')], 2),
+        # the classes the searches find beside the plan's sequences, replayed on files
+        ('K1d', 'K1, saved, then the entry of the kept key\'s authority deleted by hand at copy 0 with a deletion record',
+         APART + [('pair', 1), ('rule', 1, 'N', 'rw'), INTO_0, INTO_1, ('keepstore', 0, 'K'), ('padd', 0, 'pg'),
+                  ('pair', 0), ('rule', 0, 'N', 'r'), ('save', 0), ('del', 0, ('auth', 'a0'), 1)], after, 2),
+        ('K6d', 'the database\'s first authority deleted by hand at copy 1 with a deletion record, then a file from '
+                'outside with an authority of its own arriving in copy 1',
+         [('del', 1, ('auth', 'a0'), 1), ('foreign', 1, 'auth')], [('pair', 'D'), ('keepstore', 'D', 'K')], 2),
     ]
 
 

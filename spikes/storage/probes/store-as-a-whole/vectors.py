@@ -3157,7 +3157,8 @@ def keep_vectors():
     names = {'keepstore': 'Keep store', 'keepstore+': 'Keep store and act', 'foreign': 'Merge a file from outside',
              'restart': 'Start again', 'newer': 'Raise the format', 'edit11': 'Edit past the limit',
              'del': 'Delete by hand', 'reseal': 'Seal again', 'create': 'Create', 'delauth': 'Delete',
-             'padd': 'Add name', 'pair': 'Pair', 'renewcert': 'Renew', 'rule': 'Set rows', 'revoke': 'Revoke'}
+             'padd': 'Add name', 'pair': 'Pair', 'renewcert': 'Renew', 'rule': 'Set rows', 'revoke': 'Revoke',
+             'save': 'Save'}
 
     def command(op):
         if op[0] == 'merge':
@@ -3185,8 +3186,8 @@ def keep_vectors():
             k_ for s_ in made_seq['steps'] + [made_seq['start']] for k_ in s_['keysRead']['found']))}
         out['writes']['sequences']['keeps, %s: %s' % (label, what)] = made_seq
     out['writes']['about'] += (
-        ' The sequences whose names begin with keeps and a comma are K1 to K15 of measured-kept-store but K10, and K11a '
-        'to K11d, the choice of a store among several (STORE.md 649), played by the model with its answers, Seal again, '
+        ' The sequences whose names begin with keeps and a comma are K1 to K15 of measured-kept-store but K10, K11a '
+        'to K11d, and K1d and K6d, the classes the searches find beside them, the choice of a store among several (STORE.md 649), played by the model with its answers, Seal again, '
         'the keys of STORE.md 649 and the choice on (crdt_model.ANSWERS, SEAL, STARTS and KEEPS) and read by read.py '
         'with the same readings on: each sequence\'s acts, then a Synchronize of copy 1 into copy 0 and of copy 0 into '
         'copy 1, then the acts that follow in copy 0, a third copy where the sequence holds one; K5o and K5bo are K5 '

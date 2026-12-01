@@ -4,7 +4,7 @@ chooser, played before anything of it is built in the product.
 Run:  uv run --no-project python -I -X utf8 keep_runs.py PART [ARGS], its output into out\\keeps
 
 Parts:
-  hand                        K1 to K15 of probe/keep.py in the model (K10 on files alone), every merge both
+  hand                        K1 to K15, K1d and K6d of probe/keep.py in the model (K10 on files alone), every merge both
                               ways, Create new IDs among them, each merged copy held to its own ideal, to every
                               decision any gate made, to the keys its ideal sets aside and to both copies just
                               before, then the acts that follow, each held to its own ideal; and K11, a keep and an
@@ -240,6 +240,14 @@ def kind_of(ops, prop):
             return ('a store set aside kept later from the Store page (the maintainer\'s answer 1), the start or the '
                     'earlier keep that set it aside taken back: that store\'s clients and rules count again')
         return 'NEW: a keep wider than the same history with no keep'
+    kept_lost, after_start_lost = losses_of(ops)
+    if kept_lost:
+        return ('NEW: the key of a kept store lost, the entry that carries it deleted or edited by hand: the keep records '
+                'under it are read no more, and a store the keep set aside stands alone again, with its clients and rules')
+    if after_start_lost:
+        return ('a store kept once the key of a store started again is lost, the choice Seal again makes over a stop '
+                '(measured-started-again 7): what was decided under the lost key is out of it, while the oracle reads '
+                'the lost key')
     deleted = [op[2] for op in ops if op[0] in ('del', 'edit')]
     if 'foreign' in acts and any(x in CARRIERS for x in deleted):
         return ('NEW: the database\'s store key lost, its authority\'s entry deleted or edited by hand (decision 9), and a '
@@ -252,6 +260,40 @@ def kind_of(ops, prop):
 
 CARRIERS = RR.CARRIERS
 carrier_loss = RR.carrier_loss
+
+
+def copies_of(ops):
+    return max([2] + [x + 1 for op in ops for x in op[1:4] if isinstance(x, int) and op[0] == 'merge']
+               + [op[1] + 1 for op in ops if op[0] != 'merge' and isinstance(op[1], int)])
+
+
+def losses_of(ops):
+    """The history replayed: whether an entry that carries a key was deleted or edited by hand where that key held,
+    in that copy, a keep record a choice wrote (the kept key lost); and whether a keep applied in a copy after the
+    key of a store started again was lost there."""
+    W = M.World(copies_of(ops), FLAGS.but())
+    started, lost_start = set(), set()
+    kept_lost = after_start_lost = False
+    for op in ops:
+        before = set(e.key for e in W.EL.values() if e.kind == 'auth')
+        key = None
+        if carrier_loss(op):
+            u = W.pick(W.reps[op[1]], op[2])
+            key = W.EL[u].key if u else None
+        rep = W.reps[op[1]] if op[0] != 'merge' else None
+        chosen = getattr(W, 'chosen', frozenset())
+        held = set(W.EL[eid].key for u_, (eid, mt, ok) in rep.entries.items() if eid in chosen) if rep is not None else set()
+        if not W.step(op):
+            continue
+        if op[0] == 'restart':
+            started |= set(e.key for e in W.EL.values() if e.kind == 'auth') - before
+        if key is not None:
+            kept_lost = kept_lost or key in held
+            if key in started:
+                lost_start.add(op[1])
+        if op[0] in ('keepstore', 'keepstore+') and op[1] in lost_start:
+            after_start_lost = True
+    return kept_lost, after_start_lost
 
 
 def search_chunk(args):
