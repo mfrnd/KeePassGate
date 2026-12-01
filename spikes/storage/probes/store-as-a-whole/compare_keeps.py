@@ -17,6 +17,15 @@ and one file for each family of the writes, StoreWriteKeepsVectors.json among th
   - every other file: the same bytes as tests\\Shared at COMMIT but the line ends, or, where COMMIT holds the file in
     the form every vector takes with the lists trimmed (StoreWriteSealVectors.json since 3c9c1c12), the same bytes as
     tests\\Shared at EARLIER (`20429a1d` unless named), the form `vectors.py --trim --refuse` prints.
+
+ADDED (kept store, stop), for `run.ps1 -KeepStops`:
+  uv run --no-project python -I -X utf8 compare_keeps.py earlier-stop OUT
+  uv run --no-project python -I -X utf8 compare_keeps.py print-stop VECTORS
+  uv run --no-project python -I -X utf8 compare_keeps.py first VECTORS
+
+`earlier-stop` holds each part named earlier-keeps- in OUT to recorded-keeps, run with crdt_model.KEEP_STOPS off;
+`print-stop` prints as `print` with `vectors.py --keep-stops`; `first` holds the families kept, and kept: and the
+family file of the keeps to recorded-keeps\\vectors, the keep as first measured: added, gone, changed, the same.
 """
 import json
 import os
@@ -39,11 +48,16 @@ EARLIER = {
 }
 
 
-def earlier(out):
+# ADDED (kept store, stop): the parts of -KeepStops run with KEEP_STOPS off, each held to the first run's record
+EARLIER_STOP = {'earlier-keeps-' + p: ('recorded-keeps', p + '.txt') for p in (
+    'cells', 'search-2', 'room', 'dialog', 'together', 'bridge-hand', 'model-hand', 'laws')}
+
+
+def earlier(out, parts=None):
     """Each part named earlier- in OUT (out\\keeps) held to the record it repeats with KEEPS off, line for line with
-    the masks of compare.py."""
+    the masks of compare.py. ADDED (kept store, stop): `parts`, EARLIER_STOP for out\\keeps-stop."""
     import compare as CO
-    for name, (where, rec) in sorted(EARLIER.items()):
+    for name, (where, rec) in sorted((parts or EARLIER).items()):
         a, b = os.path.join(out, name + '.txt'), os.path.join(HERE, where, rec)
         if not os.path.exists(a):
             print('%s: not run' % name)
@@ -54,13 +68,15 @@ def earlier(out):
                                                  '%d differ, first at line %d' % (len(diffs), diffs[0] + 1)))
 
 
-def print_vectors(target):
+def print_vectors(target, stops=False):
+    """ADDED (kept store, stop): `stops`, every file printed with `--keep-stops` for `--keeps`."""
     import compare_carry as CC
+    how = '--keep-stops' if stops else '--keeps'
     os.makedirs(target, exist_ok=True)
     for mode, name in (('records', 'StoreRecordVectors.json'), ('meanings', 'StoreMeaningVectors.json')):
         with open(os.path.join(target, name), 'wb') as f:
-            f.write(CC.vectors_py('--keeps', '--' + mode))
-    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'vectors.py'), '--keeps', '--writes',
+            f.write(CC.vectors_py(how, '--' + mode))
+    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'vectors.py'), how, '--writes',
                     '--split', target], check=True)
     print('printed: %s' % ', '.join(sorted(n for n in os.listdir(target) if n.endswith('.json'))))
 
@@ -161,6 +177,32 @@ def vectors(target, commit, earlier):
         held, differ, len(bad), ''.join('\n   ' + x for x in bad)))
 
 
+def against_first(target):
+    """ADDED (kept store, stop): the files printed with the stop against those of the keep as first measured,
+    recorded-keeps\\vectors: the members of the families kept, and kept: and the sequences of the family file of the
+    keeps, added, gone, changed and the same; every member of another name the same."""
+    first = os.path.join(HERE, 'recorded-keeps', 'vectors')
+    for name, family, prefix in (('StoreRecordVectors.json', 'records', 'kept,'),
+                                 ('StoreMeaningVectors.json', 'meanings', 'kept:'),
+                                 (KEEPS, 'sequences', 'keeps,')):
+        with open(os.path.join(target, name), encoding='utf-8') as f:
+            mine = json.load(f)
+        with open(os.path.join(first, name), encoding='utf-8') as f:
+            theirs = json.load(f)
+        a = {k: v for k, v in mine[family].items() if k.startswith(prefix)}
+        b = {k: v for k, v in theirs[family].items() if k.startswith(prefix)}
+        others = sorted(k for k in set(mine[family]) | set(theirs[family]) if not k.startswith(prefix)
+                        and mine[family].get(k) != theirs[family].get(k))
+        print('%s: named %s, %d with the stop and %d as first measured; every member of another name %s' % (
+            name, prefix, len(a), len(b), 'the same' if not others else 'NOT the same: %s' % ', '.join(others[:5])))
+        for k in sorted(set(a) - set(b)):
+            print('   added: %s' % k)
+        for k in sorted(set(b) - set(a)):
+            print('   gone: %s' % k)
+        for k in sorted(set(a) & set(b)):
+            print('   %s: %s' % ('the same' if a[k] == b[k] else 'changed', k))
+
+
 def main():
     what, out = sys.argv[1], sys.argv[2]
     sys.stdout.reconfigure(newline='\n')
@@ -168,6 +210,12 @@ def main():
         earlier(out)
     elif what == 'print':
         print_vectors(out)
+    elif what == 'earlier-stop':    # ADDED (kept store, stop)
+        earlier(out, EARLIER_STOP)
+    elif what == 'print-stop':      # ADDED (kept store, stop)
+        print_vectors(out, stops=True)
+    elif what == 'first':           # ADDED (kept store, stop)
+        against_first(out)
     elif what == 'vectors':
         vectors(out, sys.argv[3] if len(sys.argv) > 3 else 'd8df076f', sys.argv[4] if len(sys.argv) > 4 else '20429a1d')
     else:

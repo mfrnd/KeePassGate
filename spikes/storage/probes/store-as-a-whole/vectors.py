@@ -222,6 +222,14 @@ ARGS = sys.argv[1:]
 # measured-kept-store (K10 on files alone) and K11's single writes, a family of their own, each made with
 # crdt_model.STARTS and KEEPS and read.STARTS on while it is made, and off for everything else, so that every other
 # vector is as `--trim --refuse` prints it.
+# ADDED (kept store, stop): `--keep-stops` is `--keeps` with the keep writing a stop under each key it sets aside
+# (crdt_model.KEEP_STOPS on while the keeps' vectors are made): the keep records and the stores of the family kept: in
+# that form, two stores and a record added, and the sequences played with the stop, K1ds and K4d among them.
+KEEP_STOPPING = '--keep-stops' in ARGS
+if KEEP_STOPPING:
+    ARGS.remove('--keep-stops')
+    if '--keeps' not in ARGS:
+        ARGS.append('--keeps')
 KEEPING = '--keeps' in ARGS
 if KEEPING:
     ARGS.remove('--keeps')
@@ -3041,6 +3049,7 @@ def keep_vectors():
     import keep as KP       # noqa: E402
     import restart as RS    # noqa: E402
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.STARTS = R.STARTS = M.KEEPS = True
+    M.KEEP_STOPS = KEEP_STOPPING    # ADDED (kept store, stop)
     form = M.SEAL_RESTATES
     M.SEAL_RESTATES = 'all'     # the form the sequences of a store started again were printed in
     kinds = S.KINDS
@@ -3082,18 +3091,43 @@ def keep_vectors():
     # key and Seal again leave once the new key comes back, naming the other key and every keep record read
     first = kept(ONE, n2, '', NONCE4)
     over = kept(ONE, n2, ids(stop, start, sealed), NONCE4)
-    out['records']['records'].update({
-        'kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the '
-        'other key and nothing in after': first,
-        'kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new '
-        'key came back, naming the new key and in after the stop, the start\'s keep record and the seal\'s': over})
-    out['records']['about'] += (
-        ' The two further records whose names begin with kept are the keep records the choice of a store among several '
-        'writes (STORE.md 649, measured in measured-kept-store): under the key one, kept, each naming the key two, '
-        'which it sets aside, and in after every keep record its writer read under any key found, as a record, an '
-        'item or a deletion record: nothing, over two stores whose first authorities were made apart; and the stop, '
-        'the start\'s keep record and the keep record of Seal again, over the circle those leave once the key of the '
-        'store started again comes back beside the store sealed again.')
+    # ADDED (kept store, stop): with KEEP_STOPPING, the stop the choice writes under the key it sets aside, and the keep
+    # records naming it in after, in place of the two above
+    NONCE5 = invented('nonce/5', 16).hex()
+    halt = kept(TWO, n1, '', NONCE4)            # the stop under two, naming one
+    first_s = kept(ONE, n2, halt['id'], NONCE4)
+    over_s = kept(ONE, n2, ids(stop, start, sealed, halt), NONCE4)
+    if not KEEP_STOPPING:
+        out['records']['records'].update({
+            'kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the '
+            'other key and nothing in after': first,
+            'kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new '
+            'key came back, naming the new key and in after the stop, the start\'s keep record and the seal\'s': over})
+        out['records']['about'] += (
+            ' The two further records whose names begin with kept are the keep records the choice of a store among '
+            'several writes (STORE.md 649, measured in measured-kept-store): under the key one, kept, each naming the '
+            'key two, which it sets aside, and in after every keep record its writer read under any key found, as a '
+            'record, an item or a deletion record: nothing, over two stores whose first authorities were made apart; '
+            'and the stop, the start\'s keep record and the keep record of Seal again, over the circle those leave once '
+            'the key of the store started again comes back beside the store sealed again.')
+    else:
+        out['records']['records'].update({
+            'kept, the stop the choice of a store writes under each key it sets aside, naming the key kept and nothing '
+            'in after': halt,
+            'kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the '
+            'other key and in after the stop under it': first_s,
+            'kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new '
+            'key came back, naming the new key and in after the stop, the start\'s keep record, the seal\'s and the '
+            'stop under the new key': over_s})
+        out['records']['about'] += (
+            ' The three further records whose names begin with kept are those the choice of a store among several '
+            'writes (STORE.md 649, measured in measured-kept-store with the stop): under the key two, which it sets '
+            'aside, a stop, a keep record naming the key kept, one, with nothing in after, which no summary entry under '
+            'two restates; and under the key one, kept, keep records each naming the key two and in after every keep '
+            'record its writer read under any key found, as a record, an item or a deletion record, and the stop its '
+            'write makes: the stop alone, over two stores whose first authorities were made apart; and the start\'s '
+            'stop, the start\'s keep record, the keep record of Seal again and its own stop, over the circle those '
+            'leave once the key of the store started again comes back beside the store sealed again.')
 
     a2 = rec(TWO, 'authority', dict(authority(A2), storeKey=TWO.hex())) + ([],)
     a3 = rec(THREE, 'authority', dict(authority(A3), storeKey=THREE.hex())) + ([],)
@@ -3141,6 +3175,62 @@ def keep_vectors():
             base + [head(ONE, item(stop), item(sealed), item(over), nonce=NONCE2), as_entry(stop), as_entry(sealed),
                     as_entry(over), a2, as_entry(start), as_entry(fmt2), head(TWO, item(start))]),
     }
+    if KEEP_STOPPING:
+        # ADDED (kept store, stop): the same stores as the keep with the stop leaves them, and four of the stop's own:
+        # a stop under each key a keep sets aside, which no summary entry under that key restates, named in after by
+        # the keep records of the same write
+        s_c1, s_c2 = kept(TWO, n1, '', NONCE3), kept(ONE, n2, '', NONCE3)     # the stops of the keeps made apart
+        c1s, c2s = kept(ONE, n2, s_c1['id'], NONCE3), kept(TWO, n1, s_c2['id'], NONCE3)
+        settled_s = kept(ONE, n2, ids(c1s, c2s, s_c1, s_c2, halt), NONCE4)
+        h2, h3 = halt, kept(THREE, n1, '', NONCE4)      # the stops under two and three, naming one
+        three_s = [kept(ONE, n2, ids(h2, h3), NONCE4), kept(ONE, n3, ids(h2, h3), NONCE4)]
+        chain_s = [kept(ONE, n2, ids(link, h2, h3), NONCE4), kept(ONE, n3, ids(link, h2, h3), NONCE4)]
+        tail_s = kept(ONE, n2, ids(link, h2), NONCE4)
+        over_stop_s = kept(ONE, n2, ids(lost_stop, h2), NONCE4)
+        back = kept(ONE, n2, '', NONCE5)    # the stop under one a keep of two later writes, naming two
+        later = kept(TWO, n1, ids(first_s, halt, back), NONCE5)
+        a1_gone = [x for x in base if x is not AUTH1]
+        stores = {
+            'kept: two first stores, the store under one kept by a keep record naming two and the stop under two in '
+            'after': store(base + [head(ONE, item(first_s)), as_entry(first_s), a2, as_entry(halt), head(TWO)]),
+            'kept: copies that kept different stores apart, a circle, each keep with its stop': store(
+                base + [head(ONE, item(c1s)), as_entry(c1s), as_entry(s_c2), a2, as_entry(c2s), as_entry(s_c1),
+                        head(TWO, item(c2s))]),
+            'kept: the circle settled by a keep record naming both earlier keep records and every stop in after': store(
+                base + [head(ONE, item(c1s), item(s_c2), item(settled_s)), as_entry(c1s), as_entry(s_c2),
+                        as_entry(settled_s), a2, as_entry(c2s), as_entry(s_c1), as_entry(halt),
+                        head(TWO, item(c2s))]),
+            'kept: three keys, the store under one kept by keep records naming two and three, a stop under each': store(
+                base + [head(ONE, *[item(x) for x in three_s]), *[as_entry(x) for x in three_s], a2, as_entry(h2),
+                        head(TWO), a3, as_entry(h3), head(THREE)]),
+            'kept: a chain, two naming three, kept at one by keep records naming two and three, the link and a stop '
+            'under each in after': store(
+                base + [head(ONE, *[item(x) for x in chain_s]), *[as_entry(x) for x in chain_s], a2, as_entry(link),
+                        as_entry(h2), head(TWO, item(link)), a3, as_entry(h3), head(THREE)]),
+            'kept: the chain\'s tail standing again, kept at one by a keep record naming two alone and its stop': store(
+                base + [head(ONE, item(tail_s)), as_entry(tail_s), a2, as_entry(link), as_entry(h2),
+                        head(TWO, item(link)), a3, head(THREE)]),
+            'kept: a key kept whose store held a stop naming a key found nowhere, the stop restated': store(
+                base + [head(ONE, item(lost_stop), item(over_stop_s)), as_entry(lost_stop), as_entry(over_stop_s), a2,
+                        as_entry(h2), head(TWO)]),
+            'kept: the store sealed again and the store started again, kept at one over the circle': store(
+                base + [head(ONE, item(stop), item(sealed), item(over_s), nonce=NONCE2), as_entry(stop),
+                        as_entry(sealed), as_entry(over_s), a2, as_entry(start), as_entry(fmt2), as_entry(halt),
+                        head(TWO, item(start))]),
+            'kept: the key kept lost, its authority deleted with a deletion record, the store under two stopped by the '
+            'keep\'s stop': store(
+                a1_gone + [head(ONE, item(first_s)), as_entry(first_s), a2, as_entry(halt), head(TWO)], (AUTH1[0],)),
+            'kept: two kept later over one, the stop under two restated and a stop under one': store(
+                base + [head(ONE, item(first_s)), as_entry(first_s), as_entry(back), a2, as_entry(halt),
+                        as_entry(later), head(TWO, item(halt), item(later))]),
+            'kept: two kept later over one, then the key two lost, the store under one stopped by the later keep\'s '
+            'stop': store(
+                base + [head(ONE, item(first_s)), as_entry(first_s), as_entry(back), as_entry(halt), as_entry(later),
+                        head(TWO, item(halt), item(later))], (a2[0],)),
+            'kept: the key kept lost and the stop under two deleted with a deletion record, the store under two '
+            'whole again (the class of measured-started-again 9, for a keep)': store(
+                a1_gone + [head(ONE, item(first_s)), as_entry(first_s), a2, head(TWO)], (AUTH1[0], halt['id'])),
+        }
     for name, d in sorted(stores.items()):
         r = R.read(d, history=True)
         out['meanings']['meanings'][name] = dict(files(d), **answer(r), keys={k: r['keys'][k] for k in (
@@ -3153,6 +3243,15 @@ def keep_vectors():
         'after every keep record read under any key found. The store whose name ends in standing again is the '
         'control of measured-kept-store, a keep naming the standing keys alone: the key the chain had set aside '
         'stands again and the store is split. The key lost is named by a stop and found nowhere.')
+    if KEEP_STOPPING:       # ADDED (kept store, stop)
+        out['meanings']['about'] += (
+            ' Here the choice writes, under each key it sets aside, a stop, a keep record naming the key kept with '
+            'nothing in after, which no summary entry under that key restates, and its keep records name every stop of '
+            'the same write in after. Four of the stores are the stop\'s own: the key kept lost, so that the '
+            'store set aside stands alone, stopped by the stop; the other key kept later, which restates the stop '
+            'under it and writes one under the key kept first; that key then lost, so that the store kept first is '
+            'stopped by it; and the key kept lost beside the stop deleted with a deletion record, the class of '
+            'measured-started-again 9 for a keep, where the store set aside is whole again.')
 
     names = {'keepstore': 'Keep store', 'keepstore+': 'Keep store and act', 'foreign': 'Merge a file from outside',
              'restart': 'Start again', 'newer': 'Raise the format', 'edit11': 'Edit past the limit',
@@ -3204,10 +3303,17 @@ def keep_vectors():
         'copy as a merge brings them, plain (a retirement holding the key, a version at N and a summary entry), auth '
         '(an authority of its own and a retirement naming a0) or holder (an authority and a keep record naming the '
         'key that stands, by somebody who holds it).')
+    if KEEP_STOPPING:       # ADDED (kept store, stop)
+        out['writes']['about'] += (
+            ' Keep store writes first, under each key it names, a stop: a keep record naming the key kept with nothing in '
+            'after, which no summary entry under that key restates; its keep records name every stop of the write in '
+            'after (crdt_model.KEEP_STOPS). K1ds is K1d with Seal again at copy 0 over the store the stop holds, and K4d '
+            'is K4 with the authority of the key kept later deleted by hand at copy 0 and Seal again after the merge.')
     if LEDGERING:
         out['writes']['about'] += (' In the sequences that hold Seal again, K5 and K5b, ' + SEAL_LEDGER_ABOUT
                                    + '; each of their steps adds ledgerRead.')
     M.ANSWERS = R.ANSWERS = S.HEX = M.SEAL = R.SEAL = M.STARTS = R.STARTS = M.KEEPS = False
+    M.KEEP_STOPS = False    # ADDED (kept store, stop)
     M.SEAL_RESTATES = form
     S.KINDS = kinds
 

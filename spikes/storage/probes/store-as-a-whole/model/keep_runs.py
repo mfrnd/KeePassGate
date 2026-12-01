@@ -29,6 +29,13 @@ Parts:
   bridge CONFIG COUNT SEED    random histories of the acts of a store started again and kept, every file written by
                               store.py's Encoder and read by read.py, held to the model's fold, and for every key
                               found, read.py's reading under that key alone held to the model's
+  k1d [WORKERS]               ADDED (kept store, stop): the shrunk history of measured-kept-store 6.1 without and with
+                              the stop, and every history of the first run's class of the kept key lost (keeps-hand,
+                              exhaustive-4, search-2) drawn again with no stop and replayed with it
+  cost                        ADDED (kept store, stop): what the stops cost, 2 to 32 keys, on files the Encoder writes
+
+ADDED (kept store, stop): with the environment variable KEEP_STOPS set, every part runs with crdt_model.KEEP_STOPS on,
+the keep writing a stop under each key it sets aside.
 
 The store is the store of restart_runs.py (the store as decided with the standing answers to a renewal, Seal again
 and the keys of 649) with crdt_model.KEEPS on. Every random choice is drawn from a random.Random with a seed given
@@ -55,6 +62,8 @@ RESTART_KIND_OF = RR.kind_of
 def setup():
     RR.setup()
     M.KEEPS = True
+    # ADDED (kept store, stop): where KEEP_STOPS is set (run.ps1 -KeepStops), a keep stops each store it sets aside
+    M.KEEP_STOPS = bool(os.environ.get('KEEP_STOPS'))
 
 
 fmt = RR.fmt
@@ -239,6 +248,15 @@ def kind_of(ops, prop):
                     'earlier keep that set it aside taken back: that store\'s clients and rules count again')
         return 'NEW: a keep wider than the same history with no keep'
     kept_lost, after_start_lost = losses_of(ops)
+    if kept_lost and M.KEEP_STOPS:     # ADDED (kept store, stop): what the stop leaves to a class
+        stop_lost, sealed_after = stop_losses(ops)
+        if stop_lost:
+            return ('the entry that carries the kept key and the stop a keep wrote under a key it set aside both deleted '
+                    'or edited by hand, so that nothing stops the store set aside, which stands alone again (the class '
+                    'of measured-started-again 9, for a keep)')
+        if sealed_after:
+            return ('Seal again keeps a store a keep set aside once the kept key is lost, as it keeps a store a start '
+                    'stopped: what was decided under the lost key is out of it, while the oracle reads the lost key')
     if kept_lost:
         return ('NEW: the key of a kept store lost, the entry that carries it deleted or edited by hand: the keep records '
                 'under it are read no more, and a store the keep set aside stands alone again, with its clients and rules')
@@ -293,6 +311,36 @@ def losses_of(ops):
         if op[0] in ('keepstore', 'keepstore+') and op[1] in lost_start:
             after_start_lost = True
     return kept_lost, after_start_lost
+
+
+def stop_losses(ops):
+    """ADDED (kept store, stop): the history replayed: whether a stop a keep wrote was deleted or edited by hand in some
+    copy, and whether Seal again applied in some copy after an entry carrying a kept key was lost there."""
+    W = M.World(copies_of(ops), FLAGS.but())
+    stop_lost = sealed_after = False
+    lost_in = set()
+    for op in ops:
+        u = None
+        if op[0] in ('del', 'edit') and isinstance(op[1], int):
+            u = W.pick(W.reps[op[1]], op[2])
+        key = None
+        if carrier_loss(op):
+            key = W.EL[u].key if u else None
+        rep = W.reps[op[1]] if op[0] != 'merge' else None
+        chosen = getattr(W, 'chosen', frozenset())
+        held = set(W.EL[eid].key for u_, (eid, mt, ok) in rep.entries.items() if eid in chosen) if rep is not None else set()
+        stops = getattr(W, 'keep_stops', frozenset())
+        if not W.step(op):
+            continue
+        if u is not None and u in stops:
+            stop_lost = True
+        if key is not None and key in held:
+            lost_in.add(op[1])
+        if op[0] == 'merge' and op[3] in lost_in:
+            lost_in.add(op[2])
+        if op[0] in ('reseal', 'reseal+') and op[1] in lost_in:
+            sealed_after = True
+    return stop_lost, sealed_after
 
 
 def search_chunk(args):
@@ -628,10 +676,281 @@ def part_bridge(config, count, seed, workers):
     print('== %.0f s' % (time.time() - t0))
 
 
+# ------------------------------------------------------------------ K1d replayed with the stop
+KEPT_LOST = 'NEW: the key of a kept store lost'
+K1D_SHRUNK = [('del', 1, ('auth', 'a0'), 0), ('create', 1), ('merge', 'kp_sync', 0, 1), ('keepstore', 0, 'K'),
+              ('save', 0), ('del', 0, ('auth', 'a0'), 1)]
+
+
+def k1d_keeps_worker(args):
+    """ADDED (kept store, stop): a chunk of keeps-hand as the first run drew it, the keep with no stop: every history
+    that failed a property ending it, shrunk as the report shrinks it and classed; those of the kept key lost."""
+    seed, n, base = args
+    setup()
+    M.KEEP_STOPS = False
+    AR.kind_of = kind_of
+    flags = FLAGS.but()
+    flags.mode = ''
+    stops = os.environ.pop('KEEP_STOPS', None)      # keeps_chunk sets the model up again from the environment
+    try:
+        _, kept, _, _ = keeps_chunk(('hand', 2, seed, n, 4, 12))
+    finally:
+        if stops is not None:
+            os.environ['KEEP_STOPS'] = stops
+    M.KEEP_STOPS = False
+    run0 = M.run
+    RUN0[:] = [run0]
+    M.run = run_with_no_keep
+    out = []
+    try:
+        for (_, h, ops, f) in kept:
+            small = AR.shrink(ops, 2, FLAGS.but(), f[0], True)
+            k = kind_of(small, f[0])
+            if k.startswith(KEPT_LOST):
+                detail = [x for x in M.run(small, 2, FLAGS.but()) if x[0] == f[0]][0][2]
+                out.append((h + base, ops, small, f[0], 'a renewal answer' if 'renewal' in detail else 'something else'))
+    finally:
+        M.run = run0
+    return out
+
+
+def k1d_exhaustive_worker(prefix):
+    """ADDED (kept store, stop): exhaustive-4 with faults as the first run made it, the keep with no stop: every
+    sequence that failed a property ending it in the class of the kept key lost."""
+    setup()
+    M.KEEP_STOPS = False
+    out = []
+    for rest in itertools.product(exhaustive_steps('faults'), repeat=3):
+        seq = (prefix,) + rest
+        for f in M.run(list(seq), 2, FLAGS, check_conv=True):
+            if M.ends(f[0]) and kind_of(list(seq), f[0]).startswith(KEPT_LOST):
+                out.append((list(seq), f[0]))
+    return out
+
+
+def k1d_search_worker(inner):
+    """ADDED (kept store, stop): a chunk of search-2 as the first run drew it, the keep with no stop: every history
+    that failed a property ending it, shrunk and classed as AR.report does it; those of the kept key lost."""
+    setup()
+    M.KEEP_STOPS = False
+    AR.kind_of = kind_of
+    name, cfg, nrep = inner[0], inner[1], inner[2]
+    _, kept, _, _ = AR.config_chunk(inner)
+    flags = FLAGS.but()
+    flags.mode = 'clean' if cfg in ('', 'synconly') else ''
+    out = []
+    for (_, h, ops, f) in kept:
+        small = AR.shrink(ops, nrep, flags, f[0], True)
+        if kind_of(small, f[0]).startswith(KEPT_LOST):
+            out.append((name, h, ops, small, f[0]))
+    return out
+
+
+def with_stop(ops, nrep, flags, no_keep):
+    """ADDED (kept store, stop): a history played with the stop: every property ending it (with `no_keep`, held as
+    well to the same history with every keep left out), each classed as the history shrunk by it gives, and each copy
+    as it reads at the end."""
+    M.KEEP_STOPS = True
+    fails = M.run(ops, nrep, flags)
+    alone = sorted(set(f[0] for f in fails if M.ends(f[0])))
+    if no_keep and not alone:
+        fails += against_no_keep(ops, nrep, flags)
+    ends = sorted(set(f[0] for f in fails if M.ends(f[0])))
+    classes = []
+    for p in ends:
+        if no_keep:
+            run0 = M.run
+            RUN0[:] = [run0]
+            M.run = run_with_no_keep
+            try:
+                small = AR.shrink(ops, nrep, flags, p, True)
+            finally:
+                M.run = run0
+        else:
+            small = AR.shrink(ops, nrep, flags, p, True)
+        classes.append((p, kind_of(small, p), small))
+    W = M.World(nrep, flags)
+    for op in ops:
+        W.step(op)
+    ends_at = ' | '.join('copy %d %s' % (i, state(W.fold(W.reps[i]))) for i in range(nrep))
+    return classes, ends_at, alone
+
+
+def k1d_replay_worker(args):
+    nrep, flags_mode, ops, no_keep = args
+    setup()
+    flags = FLAGS.but()
+    flags.mode = flags_mode
+    return with_stop(list(ops), nrep, flags, no_keep)
+
+
+def part_k1d(workers):
+    """ADDED (kept store, stop): K1d closed or not: the shrunk history of measured-kept-store 6.1 step by step without
+    and with the stop, and every history of the first run's class of the kept key lost (keeps-hand, exhaustive-4,
+    search-2), drawn again with the keep as first measured and replayed with the stop, the drawn history and the history
+    shrunk alike, each held to the properties of crdt_model.run, `aside-counts` and `safety` among them."""
+    setup()
+    t0 = time.time()
+    print('== measured-kept-store 6.1, the kept key lost, shrunk: %s' % ' ; '.join(fmt(op) for op in K1D_SHRUNK))
+    for stops in (False, True):
+        M.KEEP_STOPS = stops
+        W = M.World(2, FLAGS.but())
+        print('   %s:' % ('with the stop' if stops else 'the keep as first measured, no stop'))
+        for op in K1D_SHRUNK:
+            ok = W.step(op)
+            print('      %-36s %-14s %s; ideal aside %s' % (fmt(op), 'applies' if ok else 'does not apply', ' | '.join(
+                'copy %d %s' % (i, state(W.fold(W.reps[i]))) for i in range(2)),
+                ' | '.join('+'.join(sorted(W.ideal(i)['aside'])) or '-' for i in range(2))))
+        fails = [f for f in M.run(K1D_SHRUNK, 2, FLAGS.but()) if M.ends(f[0])]
+        print('      ending properties failed: %s' % (', '.join('%s (%s)' % (f[0], f[2]) for f in fails) or 'none'))
+    M.KEEP_STOPS = bool(os.environ.get('KEEP_STOPS'))
+    print('== every history of the first run in the class of the kept key lost, drawn again with the keep as first measured')
+    print('   (KEEP_STOPS off), then replayed with the stop, the drawn history and the history shrunk alike')
+    per, count, seed = 500, 200000, 93
+    jobs = [(seed * 100003 + c, min(per, count - c * per), c * per) for c in range((count + per - 1) // per)]
+    with multiprocessing.Pool(workers) as pool:
+        hand = [x for r in pool.map(k1d_keeps_worker, jobs) for x in r]
+        exh = [x for r in pool.map(k1d_exhaustive_worker, exhaustive_steps('faults')) for x in r]
+        sjobs = []
+        for k, (name, cfg) in enumerate(M.CONFIGS):
+            for c in range(0, 20000, 1000):
+                sjobs.append((name, cfg, 2, 20000, 100 + k + 20, c, min(1000, 20000 - c), 'design'))
+        search = [x for r in pool.map(k1d_search_worker, sjobs) for x in r]
+        cases = []      # (source, label, nrep, mode, ops, no_keep)
+        for h, ops, small, p, subj in hand:
+            cases.append(('keeps-hand', '#%d %s about %s, drawn' % (h, p, subj), 2, '', ops, True))
+            cases.append(('keeps-hand', '#%d %s about %s, shrunk' % (h, p, subj), 2, '', small, True))
+        for seq, p in exh:
+            cases.append(('exhaustive-4', '%s: %s' % (p, ' ; '.join(fmt(op) for op in seq)), 2,
+                          getattr(FLAGS, 'mode', ''), seq, False))
+        for name, h, ops, small, p in search:
+            mode = 'clean' if dict(M.CONFIGS)[name] in ('', 'synconly') else ''
+            cases.append(('search-2', '%s #%d %s, drawn' % (name.split(' ')[0], h, p), 2, mode, ops, False))
+            cases.append(('search-2', '%s #%d %s, shrunk' % (name.split(' ')[0], h, p), 2, mode, small, False))
+        res = pool.map(k1d_replay_worker, [(c[2], c[3], c[4], c[5]) for c in cases])
+    print('   found with no stop: keeps-hand %d (%d histories), exhaustive-4 %d sequences, search-2 %d; the first run counted'
+          ' 58, 10 and 1' % (len(hand), len(set(x[0] for x in hand)), len(exh), len(search)))
+    tally, by_run = {}, {}
+    for (src, label, nrep, mode, ops, no_keep), (classes, ends_at, alone) in zip(cases, res):
+        what = '; '.join('%s: %s' % (p, k) for p, k, _ in classes) or 'no property ending it fails'
+        tally[(src, what)] = tally.get((src, what), 0) + 1
+        k_ = (src, ', '.join(alone) or 'none')
+        by_run[k_] = by_run.get(k_, 0) + 1
+        print('   %s %s' % (src, label))
+        if src != 'exhaustive-4':
+            print('      %s' % ' ; '.join(fmt(op) for op in ops))
+        print('      with the stop: %s; at the end %s' % (what, ends_at))
+        for p, k, small in classes:
+            print('      %s shrunk with the stop: %s' % (p, ' ; '.join(fmt(op) for op in small)))
+    print('== with the stop, by source and the properties of crdt_model.run ending it (safety, aside-counts, one-loss, '
+          'keep-settles and the rest), the same history with every keep left out aside:')
+    for (src, what), n in sorted(by_run.items()):
+        print('   %s: %s: %d' % (src, what, n))
+    print('== with the stop, by source and outcome, the same history with every keep left out among them:')
+    for (src, what), n in sorted(tally.items()):
+        print('   %s: %s: %d' % (src, what, n))
+    print('== %.0f s' % (time.time() - t0))
+
+
+# ------------------------------------------------------------------ what the stop costs
+def file_read(W, i, enc, nodes, only=None):
+    """ADDED (kept store, stop): copy i as store.py's Encoder writes it, read by read.py, as bridge_chunk reads it."""
+    import read as RD
+    rep = W.view(i)
+    entries, sizes = {}, {}
+    for eid, ok in sorted((eid, ok) for u, (eid, mt, ok) in rep.entries.items() if u == eid):
+        u, title, s, prot = enc.entry(eid)
+        entries[u] = {'strings': s, 'history': [], 'place': 'S', 'parent': nodes['root']}
+        sizes[eid] = sum(len(k) + len(x) for k, x in s.items())
+    d = {'root': nodes['root'], 'groups': {nodes['N']: {'parent': nodes['root']}},
+         'dels': {enc.u(x): 0 for x in rep.dels}, 'entries': entries}
+    return RD.read(d, history=True, only=only), sizes
+
+
+def part_cost():
+    """ADDED (kept store, stop): what a keep's stops cost, in the model over files store.py's Encoder writes and read.py
+    reads: N first authorities made apart and synchronized into copy 0, split; the keep of K without and with the stop:
+    the entries it writes, their characters, the summary entry under K and the room read.py reads under it; then the
+    kept key lost by hand; then the other key kept later from the Store page (answer 1), and what it writes and leaves."""
+    import read as RD
+    import store as S
+    setup()
+    RD.ANSWERS, RD.JUDGE, S.HEX = True, 'lost', True
+    RD.STARTS = RD.ROOM = RD.SEAL = True
+    if 'kept' not in S.KINDS:
+        S.KINDS = S.KINDS + S.STARTED
+    nodes = {'root': 'aa' * 16, 'N': 'bb' * 16}
+    print('== what a keep\'s stops cost: N first authorities made apart (copies 1 to N-1 each lose a0 and Create) and')
+    print('   synchronized into copy 0, so that N keys stand; copy 0 keeps K; each file written by store.py\'s Encoder and')
+    print('   read by read.py. Per keep: entries written (keep records, stops), their characters (names and values of')
+    print('   every string), the summary entry under K (items, characters), read.py\'s room under K (names, content,')
+    print('   items); then a0 deleted by hand at copy 0, and, apart, the second key kept later (answer 1)')
+    for n in (2, 3, 4, 8, 16, 32):
+        base = M.World(n, FLAGS.but())
+        base.maxclients = 6
+        for c in range(1, n):
+            base.step(('del', c, ('auth', 'a0'), 0))
+            base.step(('create', c))
+        for c in range(1, n):
+            base.step(('merge', 'kp_sync', 0, c))
+        print('## %d keys: copy 0 %s' % (n, state(base.fold(base.reps[0]))))
+        for stops in (False, True):
+            M.KEEP_STOPS = stops
+            W = base.clone()
+            W.maxclients = 6
+            before = set(W.EL)
+            ok = W.step(('keepstore', 0, 'K'))
+            W.step(('save', 0))
+            new = [e for x, e in W.EL.items() if x not in before]
+            enc = S.Encoder(W, nodes)
+            r, sizes = file_read(W, 0, enc, nodes)
+            recs = [e for e in new if e.kind == 'kept' and e.key == 'K']
+            stp = [e for e in new if e.kind == 'kept' and e.key != 'K']
+            head = [e for e in new if e.kind == 'head']
+            room = r['keys'].get('room') or {}
+            print('   %-8s keep %s: %s; keep records %d (%d characters), stops %d (%d characters); the summary entry under'
+                  ' K: %d kept items, %d characters; read.py: %s, room under K %s' % (
+                      'stop' if stops else 'no stop', 'applies' if ok else 'refused', state(W.fold(W.reps[0])),
+                      len(recs), sum(sizes.get(e.id, 0) for e in recs), len(stp), sum(sizes.get(e.id, 0) for e in stp),
+                      len(head[0].data.get('kept', ())) if head else 0, sum(sizes.get(e.id, 0) for e in head),
+                      r['status'], ', '.join('%s %s' % (k, room[k]) for k in ('named', 'content', 'items') if k in room)
+                      or '-'))
+            L = W.clone()
+            gone = L.step(('del', 0, ('auth', 'a0'), 1))
+            rl, _ = file_read(L, 0, S.Encoder(L, nodes), nodes)
+            print('            a0 deleted by hand (%s): model %s; read.py %s, standing %d' % (
+                'applies' if gone else 'does not apply', state(L.fold(L.reps[0])), rl['status'],
+                len(rl['keys']['standing'])))
+            X = W.clone()
+            before = set(X.EL)
+            key2 = sorted(X.fold(X.reps[0])['found'] - {'K'}, key=lambda x: int(x[1:]))[0]
+            alone = X.fold(X.reps[0], only=key2)
+            ok2 = X.step(('keepstore', 0, key2))
+            X.step(('save', 0))
+            new2 = [e for x, e in X.EL.items() if x not in before]
+            r2, sizes2 = file_read(X, 0, S.Encoder(X, nodes), nodes)
+            head2 = [e for e in new2 if e.kind == 'head']
+            room2 = r2['keys'].get('room') or {}
+            print('            %s kept later: under it alone before %s; %s; %s; written: keep records %d, stops %d, the'
+                  ' summary entry under it %d kept items; read.py %s, room %s' % (
+                      key2, alone['status'], 'applies' if ok2 else 'refused', state(X.fold(X.reps[0])),
+                      sum(1 for e in new2 if e.kind == 'kept' and e.key == key2),
+                      sum(1 for e in new2 if e.kind == 'kept' and e.key != key2),
+                      len(head2[0].data.get('kept', ())) if head2 else 0, r2['status'],
+                      ', '.join('%s %s' % (k, room2[k]) for k in ('named', 'content', 'items') if k in room2) or '-'))
+    M.KEEP_STOPS = bool(os.environ.get('KEEP_STOPS'))
+
+
 def main():
     sys.stdout.reconfigure(newline='\n')
     setup()
     part = sys.argv[1]
+    if part == 'k1d':      # ADDED (kept store, stop)
+        part_k1d(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
+        return
+    if part == 'cost':     # ADDED (kept store, stop)
+        part_cost()
+        return
     if part == 'hand':
         part_hand()
     elif part == 'laws':
