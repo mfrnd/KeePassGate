@@ -1334,11 +1334,16 @@ dialog. Its write-back is conditional on the key count differing rather than on 
 operator did, so a key landing while it is open is destroyed with the Plugin Data tab never
 opened. And the copy is written back as the dialog closes, whichever way it is closed: its single
 button, which is both the accept and the cancel button, Enter, Escape, the close box and Alt+F4
-alike, so there is no way to decline it. Nothing of the plugin's is in that dictionary, and a
-pairing, a renewal, a certificate given up and a standing answer to a renewal are still refused
-while the dialog is open, for a reason of their own: its buttons delete history items and
-deletion records, and a press of one inside a save of the plugin's own was never measured.
-`GroupDialogs` watches for it and `DatabaseWriter` refuses while it is open, STORE.md §626.
+alike, so there is no way to decline it. Nothing of the plugin's is in that dictionary, so the
+hazard that made the plugin refuse to write while the dialog stood open is gone with the custom
+data. **Nothing is refused under it, and `GroupDialogs` does not watch it**, which reverses a
+refusal of a pairing, a renewal, a certificate given up and a standing answer to a renewal kept
+for a reason of their own: its buttons delete history items and deletion records, and a press of
+a button can be handled inside a save of the plugin's own, since that save pumps messages.
+Measured through the window's own handlers at every point the save pumps
+(`MaintenancePressInsideASaveTests`) and with the pointer in a real KeePass: every write landed and
+the store stayed whole, and the press that damages, history deleted while a record counts by its
+history, damages before any write, refused or not. STORE.md §626.
 
 **A dialog that is adding something is about a group it does not hold**, which a watch keyed on the
 node a dialog holds cannot see. Add Entry and the TAN wizard put what they made into their group
@@ -1660,9 +1665,9 @@ those buttons are safe from their own dialog, and anything written while a **gro
 is destroyed by its OK.
 
 **That dialog does hold one other copy**, and it is the recycle bin choice rather than custom data.
-A bin made underneath it is undone by its OK, so a removal that would make the first one is refused
-while it is open. `GroupDialogs` therefore watches the settings dialog beside the group, entry and
-maintenance dialogs, and more besides, which `DESIGN.md` §124 lists with what each refuses:
+A bin made underneath it is undone by its OK, so a removal that would make the first bin is refused
+while it is open. `GroupDialogs` therefore watches the settings dialog beside the group and entry
+dialogs, and more besides, which `DESIGN.md` §124 lists with what each refuses:
 KeePass's attachment editor among them, which holds no node and writes an attachment back onto
 the entry it came from as it closes. A KeePass that lacks any of them starts no watch, so every
 write and every pairing is refused and the log names what is missing. The settings dialog is left

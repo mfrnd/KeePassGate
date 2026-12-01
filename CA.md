@@ -167,7 +167,8 @@ they keep the file a KDBX 4.1 file for as long as they are in it, `STORE.md` §6
 it opens and writes the copy back on OK, so anything written to the root group while an Edit Group
 dialog is open is destroyed by that OK, silently. Everything here used to live there. The
 database's own dictionary is copied by one dialog only, Database Maintenance, and the plugin
-refuses to write while that one is open.
+refused to write while that dialog was open for as long as its records were keys of that
+dictionary.
 
 **A node's rule was carried by the node, because nothing smaller carried it, and is a record of
 the store now.** A group's and an entry's `CustomData` keeps no time per key, so a merge takes the
@@ -998,18 +999,18 @@ certificate alone, so the client keeps every other certificate it holds and is n
 [`openapi.yaml`](src/KeePassGate/Spec/openapi.yaml) §509. It takes no body and names nothing,
 because the certificate on the connection is what is given up, so a client can give up its own
 certificate and nobody else's. It writes a record of kind `withdrawn` that names that single
-certificate, `STORE.md` §648, through the single writer every change goes through, refused
-while Database Maintenance is open on the database, and answers once the database is saved and the
-file read back. The client's other certificates stay admitted, the certificate a renewal issued
-among them, which the record names. **This reverses a client's own act writing what the clients
-page writes**: the reference client calls the route with the old certificate after every renewal,
-`PAIRING.md` §312, and a renewal copies the client key, so written as a revocation by that key the
-call would refuse the certificate the renewal had just issued. Nobody presses OK on it, so it does
-not wait for a dialog the way the page does, and a settings dialog open at the time leaves it
-alone, since what that dialog holds for the store is written at its OK against the store as it
-stands then. A client wants this for a key it no longer trusts or a certificate it no longer
-needs; it grants nothing a client did not already have, since a client that holds a certificate can
-already stop using it. Held over a real database by `GiveUpInRealDatabaseTests`, among them
+certificate, `STORE.md` §648, through the single writer every change goes through, and answers
+once the database is saved and the file read back. The client's other certificates stay admitted,
+the certificate a renewal issued among them, which the record names. **This reverses a client's
+own act writing what the clients page writes**: the reference client calls the route with the old
+certificate after every renewal, `PAIRING.md` §312, and a renewal copies the client key, so
+written as a revocation by that key the call would refuse the certificate the renewal had just
+issued. Nobody presses OK on it, so it does not wait for a dialog the way the page does, and a
+settings dialog open at the time leaves it alone, since what that dialog holds for the store is
+written at its OK against the store as it stands then. A client wants this for a key it no longer
+trusts or a certificate it no longer needs; it grants nothing a client did not already have, since
+a client that holds a certificate can already stop using it. Held over a real database by
+`GiveUpInRealDatabaseTests`, among them
 `The_certificate_a_renewal_issued_is_still_admitted_after_the_old_certificate_is_given_up` and
 `A_certificate_given_up_that_no_save_kept_puts_back_what_its_write_deleted`.
 

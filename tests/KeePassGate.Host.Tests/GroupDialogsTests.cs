@@ -82,7 +82,7 @@ namespace KeePassGate.Host.Tests
         {
             // The same names the contract tests pin, asked the way `Start` asks them: of the KeePass
             // that is loaded rather than of the constants.
-            Assert.That(GroupDialogs.Watched, Has.Count.EqualTo(7));
+            Assert.That(GroupDialogs.Watched, Has.Count.EqualTo(6));
             Assert.That(GroupDialogs.Unrecognized(typeof(GroupForm).Assembly, GroupDialogs.Watched, null), Is.Empty);
         }
 
@@ -101,7 +101,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(watch.Start(), Is.False);
                 Assert.That(watch.Blocking(_database.RootGroup), Is.Not.Null);
                 Assert.That(watch.Blocking(EntryUnderRoot()), Is.Not.Null);
-                Assert.That(watch.BlockingRecords(_database.Database), Is.Not.Null);
+                Assert.That(watch.BlockingSaves(_database.Database), Is.Not.Null);
                 Assert.That(watch.Working(), Is.Not.Null);
             }
         }
@@ -120,7 +120,7 @@ namespace KeePassGate.Host.Tests
                 Assert.That(watch.Start(), Is.False);
                 Assert.That(watch.Blocking(_database.RootGroup), Is.Not.Null);
                 Assert.That(watch.Blocking(EntryUnderRoot()), Is.Not.Null);
-                Assert.That(watch.BlockingRecords(_database.Database), Is.Not.Null);
+                Assert.That(watch.BlockingSaves(_database.Database), Is.Not.Null);
                 Assert.That(watch.BlockingRecycleBin(_database.Database), Is.Not.Null);
                 Assert.That(watch.Working(), Is.Not.Null);
             }
@@ -129,9 +129,9 @@ namespace KeePassGate.Host.Tests
         [Test]
         public void A_dialog_whose_opening_could_not_be_noted_holds_every_write_back_until_it_closes()
         {
-            // Left out of every table, it read as nothing open: a Database Maintenance dialog nobody
-            // noted let a revocation land under it, and its close wrote the record it had copied
-            // back over it. The stand-in is a group dialog by name, made here because no form of
+            // Left out of every table, it reads as nothing open: a dialog nobody noted lets a write
+            // land under it, and its close puts back over that write the copy it took. The
+            // stand-in is a group dialog by name, made here because no form of
             // KeePass's own fails to be noted, and it lacks the field that names its group, so
             // noting it writes to the log, and the log fails as a defect would.
             var incidents = new GateIncidents(NullGateLog.Instance);
@@ -148,7 +148,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(incidents.Count, Is.EqualTo(1), "noting the dialog did not fail");
                     Assert.That(watch.Blocking(_database.RootGroup), Is.Not.Null);
                     Assert.That(watch.Blocking(EntryUnderRoot()), Is.Not.Null);
-                    Assert.That(watch.BlockingRecords(_database.Database), Is.Not.Null);
+                    Assert.That(watch.BlockingSaves(_database.Database), Is.Not.Null);
                     Assert.That(watch.BlockingRemoval(_database.RootGroup), Is.Not.Null);
                 }
                 finally
@@ -157,7 +157,7 @@ namespace KeePassGate.Host.Tests
                 }
 
                 Assert.That(watch.Blocking(_database.RootGroup), Is.Null, "and nothing once it closed");
-                Assert.That(watch.BlockingRecords(_database.Database), Is.Null);
+                Assert.That(watch.BlockingSaves(_database.Database), Is.Null);
             }
         }
 
@@ -647,13 +647,12 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_refuses_records_for_its_own_database_only()
+        public void The_maintenance_dialog_is_not_watched_and_refuses_nothing()
         {
-            // It copies the database's own custom data when it opens and puts the copy back when
-            // it closes whenever the count differs, so a record written while it is open is
-            // destroyed with nobody touching anything. Measured on the real dialog, because the
-            // guard recognizes it by name and a name is only worth what the dialog still answers.
-            using (var other = TemporaryDatabase.New())
+            // `STORE.md` §626: it puts no entry of the plugin's back, and a press of its buttons
+            // inside a save of the plugin's own leaves the write landed and the store whole
+            // (`MaintenancePressInsideASaveTests`). The real dialog, registered the way its own
+            // `OnFormLoad` registers it.
             using (var form = new DatabaseOperationsForm())
             {
                 form.InitEx(_database.Database);
@@ -661,19 +660,18 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.BlockingRecords(_database.Database), Is.Not.Null,
-                        "a record written now would be put back over when the dialog closes");
-                    Assert.That(_dialogs.BlockingRecords(other.Database), Is.Null,
-                        "and it holds nothing of any other database");
+                    Assert.That(_dialogs.Count, Is.Zero, "it is not counted");
+                    Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null);
+                    Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
+                    Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null);
+                    Assert.That(_dialogs.BlockingRecycleBin(_database.Database), Is.Null);
+                    Assert.That(_dialogs.Working(), Is.Null);
                 }
                 finally
                 {
                     GlobalWindowManager.RemoveWindow(form);
                 }
             }
-
-            Assert.That(_dialogs.BlockingRecords(_database.Database), Is.Null,
-                "and closing it lets records be written again");
         }
 
         [Test]

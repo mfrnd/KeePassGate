@@ -419,7 +419,7 @@ namespace KeePassGate.Host.Tests
             var group = GroupUnderRoot("Fictitious");
             var prompt = new Telling();
             var saving = false;
-            const string Refused = "the database maintenance dialog is open on this database";
+            const string Refused = "the TAN wizard dialog is open on this database";
 
             using (var groupDialog = GroupDialog(group))
             using (var window = new Form { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Left = -2000, Top = -2000 })

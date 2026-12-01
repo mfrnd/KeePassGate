@@ -606,10 +606,9 @@ made on the KPG tab was kept." Between them is a line for each cause:
 
 A message that begins "No change made on the KPG tab was kept:" gives the cause after the colon:
 KeePass was part way through something of its own, a dialog was open that would have undone the
-write, such as **Database Maintenance**, or the database stopped taking rules while the dialog
-was open. Close what is open, open the tab and make the change again. A message that begins "A
-defect stopped the write" is a fault of the plugin's own, and the rules may or may not have been
-kept: open the tab to see.
+write, or the database stopped taking rules while the dialog was open. Close what is open, open
+the tab and make the change again. A message that begins "A defect stopped the write" is a fault
+of the plugin's own, and the rules may or may not have been kept: open the tab to see.
 [The plugin's log](getting-started.md#the-plugins-log) names the group or entry by the first
 eight characters of its identifier, never by its title, with every rule that was not written.
 

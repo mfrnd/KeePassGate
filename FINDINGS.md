@@ -375,10 +375,11 @@ edits and for anything else that writes. Read off KeePass 2.61.1 rather than fro
 **Of the windows the plugin watches, only the entry dialog puts an entry back.** Its own code sets
 an entry's strings, history and attachments, which it does at its OK from the copy it took as it
 opened, so content the plugin protected again while it stood goes unprotected again; reproduced with
-KeePass's own types. Database Maintenance removes history items from entries and clears the
-database's deletion records, each at the press of a button, and puts no copy of an entry back over a
-write: pressed where a record counts by its history, the removal is the loss `STORE.md` §622
-describes, which no refusal of a write would prevent. The TAN wizard makes entries of its own and
+KeePass's own types. Database Maintenance, which the plugin reads beside them and does not watch,
+removes history items from entries and clears the database's deletion records, each at the press of
+a button, and puts no copy of an entry back over a write: pressed where a record counts by its
+history, the removal is the loss `STORE.md` §622 describes, which no refusal of a write would
+prevent. The TAN wizard makes entries of its own and
 touches no other, and the group dialog, the settings dialog, the attachment editor and the progress
 window call nothing that puts an entry back or removes from it. Read off KeePass 2.62's IL by
 `StoreWritesUnderDialogsTests`, over each window's own code and every type nested in it, each call
@@ -386,6 +387,22 @@ named by the type that declares it: the history removal sits in an anonymous met
 compiler puts in a class of its own, so a scan of the window's own methods does not see it. That is
 why a write into the plugin's store asks about each entry it touches and nothing more, `STORE.md`
 §626.
+
+**A Database Maintenance press is handled inside KeePass's own save, and the window marks nothing
+until it has closed.** `MainForm.SaveDatabase` calls `UIBlockInteraction` as it blocks KeePass's
+interaction and on each of its ways out as it unblocks it, and that method pumps; the key is
+derived on a thread of its own while the status bar logger's `ContinueWork` is called on KeePass's
+thread every 25 ms, pumping at most every 50 ms through `UIUtil.DoEventsByTime`, and its
+`SetProgress` pumps again after every entry written. So a press of a button of a modal window left
+open, handled by that pump, runs part way through the save. None of `DatabaseOperationsForm`'s own
+handlers, nor anything nested in it, pumps, saves or sets `PwDatabase.Modified`: the window keeps a
+flag of its own, and `MainForm.OnToolsDbMaintenance` marks the database from `HasModifiedDatabase`
+only once `ShowDialog` has returned. A press of its Close inside the save only sets the window's
+answer, and the window closes once the save has returned, its copy of the custom data put back after
+the file was written. Read off KeePass 2.62's IL by `MaintenancePressInsideASaveTests`, and seen
+in a real KeePass with a key derivation of three seconds: a press about 0.85 s after the save's
+temporary file appeared left a file missing the history items and the deletion records it
+removed, handled before the tree was written.
 
 **`DatabaseSettingsForm.OnBtnOK` can be driven outside a running KeePass.** It touches only its own
 controls and the `PwDatabase`, and calls nothing that puts a window on the desktop, so the host tier

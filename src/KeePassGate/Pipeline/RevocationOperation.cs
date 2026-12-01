@@ -16,8 +16,8 @@ namespace KeePassGate.Pipeline
     /// **A record of kind `withdrawn` for that single certificate**, made through the single writer
     /// rather than a dialog's buffer since nobody is going to press OK on it, and answered in the
     /// vault writes' words: `200` once it is saved and the file read back, `503 busy` for
-    /// everything that would be different in a minute, Database Maintenance open on the database
-    /// among them, `503` with the store's word where the store holds the gate back or holds
+    /// everything that would be different in a minute, an entry dialog open on an entry the write
+    /// touches among them, `503` with the store's word where the store holds the gate back or holds
     /// several authorities, the authority the connection arrived under among them, as a
     /// connection is answered, and `500` with what was left behind. The certificate a renewal
     /// issued keeps working, since the record names it.

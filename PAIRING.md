@@ -204,8 +204,9 @@ a save never is, `DESIGN.md` §119, and the dialog is shown only once nothing is
 this plugin is making for another client is waited for**: the request waits for it within the
 same wait it has for the screen, and answers `503 busy` only if that wait runs out first.
 **KeePass's own work is not**: its own saves, an import, XML Replace, a message box of its own or of
-Windows', its progress window, Database Maintenance and the dialogs that would take the record back
-are answered `503 busy` at once, before the dialog and again just before it would be shown.
+Windows', its progress window, the TAN wizard and the dialogs that would take the record back are
+answered `503 busy` at once, before the dialog and again just before it would be shown. Database
+Maintenance is not among them, `STORE.md` §626.
 
 **The dialog does not take the focus, and no key approves it.** A client chooses when it comes up,
 and the operator may be typing into KeePass at that moment, so a dialog that took the focus would
@@ -644,20 +645,21 @@ holds a signing key.
 
 **The record is an entry of the plugin's store now, and that dialog holds no copy of it**,
 `STORE.md` §615 and §626, which reverses the record as a key of the dictionary the dialog copies.
-Nothing of the plugin's is in the custom data that dialog copies, and a pairing is still refused
-while it is open, for a reason of its own: its buttons delete history items and deletion records,
-and a press of one handled inside the pairing's save was never measured. A later pull request
-measures it and then takes the refusal away, or keeps it with the measured reason. The profile
-names are records of the store, as the admission is. What can take the
-admission itself back is KeePass's entry dialog, which puts its copy of an entry back at its OK:
-the write is answered `503 busy`, with the approval held, while that dialog holds an entry the
-write deletes or sets back, the store's summary entry among them. Nothing of the order changed.
-The admission and the summary entry written with it are saved, found in the database as they were
-written, and the file hashed back, before the certificate is handed over, and a write that does
-not land is taken back out whole, the entries it added and the entries it deleted alike, an
+Nothing of the plugin's is in the custom data that dialog copies, and a pairing is written while it
+is open: its buttons delete history items and deletion records and put no entry back, and a press of
+any of them handled inside the pairing's save leaves the record landed and the store whole, measured
+through the dialog's own handlers and in a real KeePass, `STORE.md` §626. **This reverses a
+refusal** of a pairing while that dialog stood open, kept for as long as a press inside the
+pairing's save was not measured. The profile names are records of the store, as the admission is.
+What can take the admission itself back is KeePass's entry dialog, which puts its copy of an entry
+back at its OK: the write is answered `503 busy`, with the approval held, while that dialog holds an
+entry the write deletes or sets back, the store's summary entry among them. Nothing of the order
+changed. The admission and the summary entry written with it are saved, found in the database as
+they were written, and the file hashed back, before the certificate is handed over, and a write that
+does not land is taken back out whole, the entries it added and the entries it deleted alike, an
 addition of a name among each, `STORE.md` §627. A write whose plan adds no admission is refused
-before the approval is used up or the invitation spent, so no certificate is handed over on a
-save of nothing. A lost admission still makes its certificate inert. Held by
+before the approval is used up or the invitation spent, so no certificate is handed over on a save
+of nothing. A lost admission still makes its certificate inert. Held by
 `PairingInRealDatabaseTests`, whose save failures leave every entry and every deletion record of
 the store as before, among them
 `A_pairing_that_does_not_land_puts_an_admission_that_came_back_back_as_well`,
@@ -1287,8 +1289,8 @@ at a gate not yet told among them, and pairing again is a new client that no ans
   turn of the writer, saved through `MainForm.SaveDatabase`, and believed on the flag and the
   file, `DESIGN.md` §119, so the file holds the answer once the dialog has closed. **Where the
   write cannot be made or its save does not land**, KeePass part way through work of its own,
-  Database Maintenance or the TAN wizard open on the database, the file replaced by another copy,
-  an entry dialog holding an entry the write's plan touches, the summary entry among them, the
+  the TAN wizard open on the database, the file replaced by another copy, an entry dialog
+  holding an entry the write's plan touches, the summary entry among them, the
   store not whole, out of room or of a form the plugin does not write into, the dialogs that would
   take a write back not watched, the database gone, the plugin's own writer still busy with
   another change once its wait is over, or a save that left the database with unsaved changes,

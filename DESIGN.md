@@ -663,10 +663,10 @@ rather than a preference. `GroupForm` snapshots a group's `CustomData` when it o
 snapshot back on OK, so a record written to the root group while that dialog was open was silently
 destroyed. The records left the root group for the database's own `CustomData`, CA.md §204, where no
 group dialog reaches them, and what can still lose one is a copy of that dictionary put back:
-Database Maintenance's, which the writer refuses to write under, a stale copy merged in, or a save
-the operator declined. Making the record load bearing turns each of those from an invisible,
-irrevocable certificate into a client that must pair again. [`PAIRING.md`](PAIRING.md) has the full
-sequence.
+Database Maintenance's, which the writer refused to write under while the records were there, a
+stale copy merged in, or a save the operator declined. Making the record load bearing turns each
+of those from an invisible, irrevocable certificate into a client that must pair again.
+[`PAIRING.md`](PAIRING.md) has the full sequence.
 
 ### The gate §112
 
@@ -2528,18 +2528,10 @@ lacks any of them starts no watch, and every write and every pairing is refused.
   watched for is what the bullets above name: the fields of KeePass's own that a change of the
   API's would lose. The write of rules that a node dialog's close makes is not refused for the
   dialog it comes from, which holds its own node and no entry of the store, and it is refused
-  under Database Maintenance as the store write of the settings dialog's OK is.
+  where the store write of the settings dialog's OK is.
 - **The TAN wizard** fills its group on OK, so that group is not removed, and adds those entries
   from inside its OK, which can be handled part way through a save of the plugin's own (§119), so
   nothing is saved to its database while it is open.
-- **Database Maintenance** puts its copy of the database's own custom data back as it closes, and
-  nothing of the plugin's is in that dictionary. **A pairing, a renewal, a certificate given up and
-  a standing answer to a renewal are refused while it is open all the same** (a later decision):
-  each ends in a save of the plugin's own, and a press of one of its buttons, which delete history
-  items and deletion records, handled inside such a save was never measured. A later pull request
-  measures it and then takes the refusal and the watch away, or keeps them with the measured
-  reason. The records themselves were keys of that dictionary, the profile names, a revocation and
-  a standing answer to a renewal with them, until they moved into the plugin's store.
 - **Database Settings** puts its recycle bin choice back on OK, so a removal that would make the
   database's first bin is refused.
 - **KeePass's attachment editor** holds an attachment's name and bytes and nothing of the entry,
@@ -2549,6 +2541,18 @@ lacks any of them starts no watch, and every write and every pairing is refused.
   operation of its own that pumps messages inside the tree, XML Replace among them, so every
   write is refused while it is open (§119).
 
+**Database Maintenance is not watched, and no write is refused while it is open** (measured,
+`STORE.md` §626). It puts its copy of the database's own custom data back as it closes, and
+nothing of the plugin's is in that dictionary: the records were keys of it, the profile names, a
+revocation and a standing answer to a renewal with them, until they moved into the plugin's store.
+Its buttons remove history items from entries and clear the deletion records, and it puts no
+entry back. A press of a button can be handled inside a save of the plugin's own, since that save
+pumps messages; run through the window's own handlers at each point it pumps, for a pairing, a
+renewal, a certificate given up and a standing answer to a renewal, and in a real KeePass with the
+pointer, every write landed and the store stayed whole. **This reverses a refusal** of those four
+writes while the window stood open, kept until a press inside the plugin's save was measured, and
+the watch of the window that refused them.
+
 **A write into the plugin's store meets these windows by entry**, since its records are entries,
 `STORE.md` §626, measured by `StoreWritesUnderDialogsTests` over each window's own code and every
 type nested in it. Of the windows above only the entry dialog's code puts an entry's strings,
@@ -2556,9 +2560,9 @@ history or attachments back, so once a write's plan exists it is refused while a
 any entry the plan deletes, sets back or protects again. Database Maintenance removes history items
 from entries at the press of a button and puts no copy of an entry back over a write, so no write is
 refused for it: pressed where a record counts by its history, the removal is the loss `STORE.md`
-§622 describes. Keeping an authority, which writes no custom data and saves nothing, is written
-under it, while the store write of the settings dialog's OK is refused under it and under the TAN
-wizard as a whole; neither window can stand beside that dialog, each being modal. A pairing's and
+§622 describes. Keeping an authority, which saves nothing, is written under the TAN wizard, while
+the store write of the settings dialog's OK is refused under the TAN wizard as a whole; the
+wizard cannot stand beside that dialog, each being modal. A pairing's and
 a renewal's admission, a certificate given up and a standing answer to a renewal are writes into
 the store as well: each is answered `503 busy` while an entry dialog holds an entry its plan
 deletes or sets back, the summary entry among them, with a pairing's or a renewal's approval

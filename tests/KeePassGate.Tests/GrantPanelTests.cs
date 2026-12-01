@@ -1159,7 +1159,7 @@ namespace KeePassGate.Tests
         [Test]
         public void A_refused_OK_is_told_once_the_dialog_has_closed_and_never_at_a_press()
         {
-            var rules = new FakeNodeRules { Refusal = GrantTab.NotKept + "the database maintenance dialog is open on this database" };
+            var rules = new FakeNodeRules { Refusal = GrantTab.NotKept + "the TAN wizard dialog is open on this database" };
             var prompt = new FakePrompt(true);
 
             using (var window = OffScreenForm.New())

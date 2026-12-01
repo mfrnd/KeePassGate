@@ -127,8 +127,11 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void The_maintenance_dialog_open_on_the_database_refuses_it()
+        public void The_maintenance_dialog_open_on_the_database_lets_it_land()
         {
+            // `STORE.md` §626: that dialog puts no entry back, and a press of its buttons inside
+            // the writer's own save leaves the write landed and the store whole
+            // (`MaintenancePressInsideASaveTests`), so nothing is refused for it.
             Keyed();
             using (var form = new DatabaseOperationsForm())
             {
@@ -139,9 +142,9 @@ namespace KeePassGate.Host.Tests
                 {
                     var result = _writer.AnswerRenewal(_database.Database, Key, RenewalRefusal.Forever(), Array.Empty<string>());
 
-                    Assert.That(result.IsBusy, Is.True, result.Reason);
-                    Assert.That(_saves, Is.Zero);
-                    Assert.That(new StoredAdmissions(_database.Database).Answer(Key), Is.Null);
+                    Assert.That(result.Ok, Is.True, result.Reason);
+                    Assert.That(_saves, Is.EqualTo(1));
+                    Assert.That(new StoredAdmissions(_database.Database).Answer(Key).IsForever, Is.True);
                 }
                 finally
                 {
@@ -317,8 +320,58 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void A_renewal_approved_while_Database_Maintenance_is_open_is_written_and_saved()
+        {
+            using (var renewal = new RealRenewal(this))
+            using (var form = new DatabaseOperationsForm())
+            {
+                form.InitEx(_database.Database);
+                GlobalWindowManager.AddWindow(form);
+
+                try
+                {
+                    var context = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
+
+                    Assert.That(context.Status, Is.EqualTo(200), context.Json);
+                    Assert.That(renewal.Asked, Is.EqualTo(1));
+                    Assert.That(renewal.Records, Is.EqualTo(2), "the renewed admission beside the admission it renews");
+                    Assert.That(_saves, Is.EqualTo(1));
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+        }
+
+        [Test]
+        public void A_refusal_on_the_dialog_while_Database_Maintenance_is_open_is_saved_and_holds_nothing_in_memory()
+        {
+            using (var renewal = new RealRenewal(this))
+            using (var form = new DatabaseOperationsForm())
+            {
+                form.InitEx(_database.Database);
+                GlobalWindowManager.AddWindow(form);
+
+                try
+                {
+                    var context = renewal.Ask(RenewalApproval.Refused(RenewalRefusal.Forever()), null);
+
+                    Assert.That(context.Status, Is.EqualTo(403), context.Json);
+                    Assert.That(_saves, Is.EqualTo(1), "saved with the answer");
+                    Assert.That(renewal.Standing.IsForever, Is.True);
+                    Assert.That(renewal.Told, Is.Empty, "and nothing is told");
+                    Assert.That(renewal.Session.Refuses(renewal.Key), Is.False, "nothing is held in memory");
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+            }
+        }
+
         [TestCase("busy", TestName = "a refusal KeePass is too busy to save holds for this session and is told")]
-        [TestCase("maintenance", TestName = "a refusal Database Maintenance keeps from the database holds for this session and is told")]
         [TestCase("tan wizard", TestName = "a refusal the TAN wizard keeps from a save holds for this session and is told")]
         [TestCase("replaced", TestName = "a refusal over a file another copy replaced holds for this session and is told")]
         [TestCase("unwatched", TestName = "a refusal while the dialogs are not watched holds for this session and is told")]
@@ -331,7 +384,6 @@ namespace KeePassGate.Host.Tests
             // before the dialog cannot have seen it. The summary entry is asked about once the
             // write's plan exists, since every write deletes it, `STORE.md` §626.
             using (var renewal = new RealRenewal(this))
-            using (var maintenance = new DatabaseOperationsForm())
             using (var wizard = new TanWizardForm())
             using (var icons = new System.Windows.Forms.ImageList())
             using (var entryDialog = new PwEntryForm())
@@ -351,11 +403,6 @@ namespace KeePassGate.Host.Tests
                         case "busy":
                             MessageService.ExternalIncrementMessageCount();
                             raised = true;
-                            break;
-                        case "maintenance":
-                            maintenance.InitEx(_database.Database);
-                            GlobalWindowManager.AddWindow(maintenance);
-                            opened = maintenance;
                             break;
                         case "tan wizard":
                             wizard.InitEx(_database.Database, _database.RootGroup);

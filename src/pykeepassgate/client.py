@@ -1877,16 +1877,18 @@ def _refuse_renewal(reply: transport.Response) -> None:
 
     if reply.status == 503:
         # A renewal's own causes, which an ordinary route's message does not name: the gate asks
-        # about the screen as it does for a pairing.
+        # what it asks for a pairing, the screen among it, and tells only of the causes that end
+        # by themselves that they do.
         raise transport.unavailable(
             reply,
             locked="the database is locked, so a renewal has nothing to issue from",
             busy=(
-                "the gate cannot put this renewal to the operator right now: KeePass is part way "
-                "through something of its own, Database Maintenance is open, saving the database "
-                "would stop to ask the operator something, another pairing or renewal is in front "
-                "of them, or there is no screen to ask on, each of which ends by itself. Nothing "
-                "changed, and the certificate this client holds still works"
+                "the gate cannot put this renewal to the operator or write it right now: KeePass "
+                "is in the middle of something of its own (an operation, a save that would stop "
+                "to ask the operator something, its TAN wizard, or an entry dialog holding an "
+                "entry the write touches), another pairing or renewal is in front of the "
+                "operator, or there is no screen to ask on. An operation and another request end "
+                "by themselves. Nothing changed, and the certificate this client holds still works"
             ),
             undecided=_UNDECIDED,
         )

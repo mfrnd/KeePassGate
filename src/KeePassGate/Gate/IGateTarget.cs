@@ -83,8 +83,8 @@ namespace KeePassGate.Gate
 
         /// <summary>
         /// Why a record cannot be written right now, or null when one can. Checked before an
-        /// invitation is spent and before the operator is asked, so that Database Maintenance
-        /// left open on this database costs a pairing attempt rather than the invitation behind it.
+        /// invitation is spent and before the operator is asked, so that the TAN wizard left open
+        /// on this database costs a pairing attempt rather than the invitation behind it.
         /// </summary>
         string AdmissionBlocked { get; }
 

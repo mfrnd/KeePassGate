@@ -365,16 +365,14 @@ paths:
         client, which the Clients page's X does, is another act: it refuses every certificate the
         client holds. A write that does not land is taken back out. It is answered in the words
         every write is: `503 busy` covers an entry dialog open on an entry the write changes, and
-        Database Maintenance open on the database, and nothing was written, so asking again is
-        safe. A plugin's store that came to hold the gate back by the time of the write is
-        answered its word under `503`, as a connection is, and nothing was written; so is a
-        second authority standing by then, as `undecided`. A store with no room for its next
-        write that a compaction would give it, or with none left to record the certificate given
-        up, is answered `503 frozen` before anything is written, and the certificate stays admitted
-        until the operator gives
-        the store room. `401 unpaired` is also the answer when the certificate stopped being
-        admitted in the instant between this connection and its write.
-
+        the TAN wizard open on the database, and nothing was written, so asking again is safe. A
+        plugin's store that came to hold the gate back by the time of the write is answered its word
+        under `503`, as a connection is, and nothing was written; so is a second authority standing
+        by then, as `undecided`. A store with no room for its next write that a compaction would
+        give it, or with none left to record the certificate given up, is answered `503 frozen`
+        before anything is written, and the certificate stays admitted until the operator gives the
+        store room. `401 unpaired` is also the answer when the certificate stopped being admitted in
+        the instant between this connection and its write.
         `x-kpg-verb: none`, because a rule says what a profile may do to groups and entries and
         this is neither: a client the rules let reach nothing may still give up the admission it
         holds.

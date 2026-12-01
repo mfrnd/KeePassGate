@@ -397,9 +397,11 @@ def _refuse(reply: transport.Response) -> None:
         # after the operator approved carries `heldUntil`: the approval is held until then for
         # exactly this request, which `api.pair` asks for again by itself.
         #
-        # What `busy` asks about is the writer's `Blocked`, which looks at no group dialog, and
-        # the screen: so the message names those rather than guessing at a dialog the gate never
-        # asked about.
+        # What `busy` asks about is the writer's `Blocked`, which looks at no group dialog and
+        # not at Database Maintenance, the screen, and at the write an entry dialog holding an
+        # entry the write touches: so the message names those rather than guessing at a dialog
+        # the gate never asked about, and tells only of the causes that end by themselves that
+        # they do.
         #
         # The challenge does not survive, so retrying this half alone earns `409 no exchange`.
         # What can be tried again is the whole pairing, which is what `api.pair` is.
@@ -407,11 +409,13 @@ def _refuse(reply: transport.Response) -> None:
             reply,
             locked="the database is locked, so pairing has nothing to issue from",
             busy=(
-                "the gate cannot put this pairing to the operator right now: KeePass is part way "
-                "through something of its own, Database Maintenance is open, saving the database "
-                "would stop to ask the operator something, another pairing or renewal is in front "
-                "of them, or there is no screen to ask on, each of which ends by itself. The "
-                "invitation is still good, but this exchange is not: start again from a hello"
+                "the gate cannot put this pairing to the operator or write it right now: KeePass "
+                "is in the middle of something of its own (an operation, a save that would stop "
+                "to ask the operator something, its TAN wizard, or an entry dialog holding an "
+                "entry the write touches), another pairing or renewal is in front of the "
+                "operator, or there is no screen to ask on. An operation and another request end "
+                "by themselves. The invitation is still good, but this exchange is not: start "
+                "again from a hello"
             ),
             undecided=(
                 "the database holds more than one certificate authority and the operator has "

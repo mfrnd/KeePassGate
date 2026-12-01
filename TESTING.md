@@ -456,11 +456,16 @@ KeePass, and WinForms answers with its unhandled-exception dialog, which blocks 
 something kills it. So `SnapshotHazardTests` measures the group dialog's custom data snapshot in two
 halves: the mechanism by reflection over the real types, and the behavior by reproducing it with
 KeePass's own `CloneDeep` and a real group. `StoreWritesUnderDialogsTests` asks the same of every
-window the plugin watches about an entry, and reproduces the entry dialog's copy put back over a
-write of the plugin's own. Pressing buttons for real belongs to the tier below. The plugin's own
-dialogs are another matter, and `ApprovalsUnderLoadTests` shows one: an approval dialog put up
-through the real prompt, transparent and off screen, on a message loop of its own, so the tier needs
-a session that can show a form.
+window the plugin watches about an entry, and of Database Maintenance beside them, and reproduces
+the entry dialog's copy put back over a write of the plugin's own.
+`MaintenancePressInsideASaveTests` calls Database Maintenance's own handlers, on a window
+registered as its load registers it and never shown, before a write of the plugin's own and at
+each point that write's save pumps, for a pairing, a renewal, a certificate given up and a
+standing answer to a renewal, and holds every write landed and the store whole in memory, in the
+file the save left and after the next save. Pressing buttons for real belongs to the tier below.
+The plugin's own dialogs are another matter, and `ApprovalsUnderLoadTests` shows how: an approval
+dialog put up through the real prompt, transparent and off screen, on a message loop of its own,
+so the tier needs a session that can show a form.
 
 ## What the end to end tier is for
 
