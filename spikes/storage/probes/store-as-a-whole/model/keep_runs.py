@@ -231,6 +231,59 @@ def part_laws(count, seed):
           ' a set of two keys or more: %d; marking that key alone standing: %d; read.py\'s marking differing: %d' % (
               count, n_rel, tried, settles, differ))
     print('   the control: keeps not marking the kept key alone standing %d, in %d sets' % (control_off, control_sets))
+    if M.KEEP_STOPS:
+        laws_stop(count, seed)
+
+
+def keep_rels_stop(keys, rels, key):
+    """ADDED (kept store, stop): a keep under `key` with the stop: under each other key found a relation naming `key`
+    with nothing in after, and under `key` a relation naming each other key found, every relation's identifier and every
+    stop's in after."""
+    named = [k for k in keys if k != key]
+    stops = [(k, key, 'stop-%s' % k, ()) for k in named]
+    every = tuple(sorted(set(r[2] for r in rels) | set(s[2] for s in stops)))
+    return stops + [(key, k, 'keep-%s' % k, every) for k in named]
+
+
+def laws_stop(count, seed):
+    """ADDED (kept store, stop): the law of a keep with the stop, over the random sets of part_laws: the keep marks the
+    key kept alone standing, read.py's marking agreeing; and with the key kept lost, every relation under it gone and
+    every relation naming it naming nothing, every key left standing holds a stop that no relation left names, so that
+    each store left standing is stopped."""
+    import read as RD
+    print('== the law of a keep with the stop, over the same random sets: the keep, a stop under each other key found and')
+    print('   a keep record naming it, marks the key kept alone standing; then the key kept lost, its relations gone: every')
+    print('   key left standing holds a stop that no relation left names')
+    rng = random.Random(seed)
+    tried = settles = differ = held_stop = alone = split = 0
+    for k_ in range(count):
+        keys = ['K%d' % k for k in range(rng.randint(1, 6))]
+        rels = []
+        for j in range(rng.randint(0, 8)):
+            after = tuple(r[2] for r in rels if rng.random() < 0.25)
+            target = rng.choice(keys + [None]) if rng.random() < 0.95 else None
+            rels.append((rng.choice(keys), target, 'r%d' % j, after))
+        st, aside = M.marked(keys, rels)
+        if len(keys) < 2:
+            continue
+        for key in st:
+            tried += 1
+            more = rels + keep_rels_stop(keys, rels, key)
+            s1, _ = M.marked(keys, more)
+            s2, _ = RD.mark_keys(keys, [(a, b, c, frozenset(d)) for (a, b, c, d) in more])
+            settles += s1 == [key]
+            differ += sorted(s1) != sorted(s2)
+            rest = [k for k in keys if k != key]
+            left = [(a, None if b == key else b, c, d) for (a, b, c, d) in more if a != key]
+            named = set(x for r in left for x in r[3])
+            s3, _ = M.marked(rest, left)
+            held_stop += all(any(r[0] == k and r[2] == 'stop-%s' % k and r[2] not in named for r in left) for k in s3)
+            alone += len(s3) == 1
+            split += len(s3) > 1
+    print('   keeps tried %d; marking the key kept alone standing %d; read.py\'s marking differing %d' % (
+        tried, settles, differ))
+    print('   the key kept lost, in each: every key left standing holding a stop no relation left names %d; one key left'
+          ' standing %d, several (split) %d' % (held_stop, alone, split))
 
 
 # ------------------------------------------------------------------ classes
