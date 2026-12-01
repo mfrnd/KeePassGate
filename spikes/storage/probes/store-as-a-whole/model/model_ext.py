@@ -67,9 +67,9 @@ class LWorld(M.World):
         return w
 
     # ------------------------------------------------------------ the read rule, by place
-    def fold(self, rep, flags=None):
+    def fold(self, rep, flags=None, **kw):     # ADDED (kept store): `kw`, a reading under a single key among them
         if not isinstance(rep, LRep) or self.binall:
-            return super().fold(rep, flags)
+            return super().fold(rep, flags, **kw)
         v = M.Rep()
         v.nodes, v.dels = rep.nodes, rep.dels
         for u, ent in rep.entries.items():
@@ -78,7 +78,7 @@ class LWorld(M.World):
             kind = e.kind if e is not None else None
             if place == 'S' or (place == 'B' and (kind in ('ref', 'prem') or (self.binheads and kind == 'head'))):
                 v.entries[u] = ent
-        return super().fold(v, flags)
+        return super().fold(v, flags, **kw)     # ADDED (kept store): kw
 
     def apply_dels_real(self, rep, dels, drop):
         for u, t in list(dels.items()):

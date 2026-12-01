@@ -468,6 +468,28 @@ STARTS = False
 # keep record under its key naming the key the stop named, naming the stop in `after`. Off, the control:
 # the start as first measured.
 START_STOPS = True
+# ADDED (kept store): the choice of STORE.md 649 that keeps one store among several, PLAN 4.1 of the store chooser,
+# played before anything of it is built in the product. KEEPS False: no act keeps a store, and every output prints
+# as before. With it on, under STARTS:
+#   - `('keepstore', copy, key)`, the choice, keeps the store under `key` (a key label, or an index into the keys it
+#     may keep, sorted, taken modulo their count): under that key, a keep record naming each other key found,
+#     standing or set aside (O1), each naming in `after` every keep record the reading read under any key found
+#     (`keptread`); then the summary entry under that key, restating every keep record under it; nothing deleted
+#     under any other key. Offered where more than one key is found: on a split store for a key that stands, and
+#     with KEEP_LATER (the maintainer's answer 1, Choose store on the Store page) for any key found but a single
+#     standing key kept again. Refused where the store under that key alone (`fold(only=key)`) is not whole and of
+#     the plugin's format, unless what stops it is a keep record no summary entry restates and nothing else (a
+#     start's stop, which the keep restates); refused for damage, a lost summary entry, a later format or no store;
+#   - written into the open database and kept by the next save, as a rule set on a node's dialog is (O5);
+#   - under LEDGER with AUTO, the store under the key compacted first in the same write where it is past the line;
+#   - `('keepstore+', copy, key, act)`, the keep and an act in a single write at OK (K11), as `reseal+` writes;
+#   - KEEP_FORM, the form of what a keep names: 'found', the design; 'standing', the control of O1, naming the
+#     standing keys alone; 'empty', the control naming nothing in `after`. A fourth member of the act names the
+#     form for that act alone;
+#   - the property `keep-settles` (`run`): after a keep in the design's form, exactly the key kept stands there.
+KEEPS = False
+KEEP_LATER = True
+KEEP_FORM = 'found'
 
 # ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, played before anything of
 # it is built in the product. LEDGER False: every act and every reading as before. With it on:
@@ -889,7 +911,8 @@ GATE_ACTS = ('pair', 'revoke', 'recreate', 'padd', 'prem', 'rule', 'renew', 'ado
              'sealsee', 'reseal+',               # ADDED (seal again): with SEAL only
              'restart', 'newer',                 # ADDED (started again): with STARTS only
              'compact', 'compactsee', 'compact+',     # ADDED (compaction): with LEDGER or FENCE only
-             'giveup', 'takeaway')                    # ADDED (drop): with CHAIN only
+             'giveup', 'takeaway',                    # ADDED (drop): with CHAIN only
+             'keepstore', 'keepstore+')               # ADDED (kept store): with KEEPS only
 
 
 class World:
@@ -949,6 +972,10 @@ class World:
         w.clock, w.seen = list(self.clock), dict(self.seen)     # ADDED (renewal answers)
         w.sealshown = dict(getattr(self, 'sealshown', {}))     # ADDED (seal again)
         w.notafter = dict(getattr(self, 'notafter', {}))       # ADDED (drop)
+        if hasattr(self, 'adopted'):        # ADDED (kept store)
+            w.adopted = set(self.adopted)
+        if hasattr(self, 'last_kept'):      # ADDED (kept store)
+            w.last_kept = self.last_kept
         return w
 
     # ADDED (store-as-a-whole): the file as another program reads it, and what it holds (change 4)
@@ -984,15 +1011,19 @@ class World:
         return e
 
     # ----------------------------------------------------------- the read rule
-    def fold(self, rep, flags=None, exact=False):     # ADDED (lost settled): `exact`, judge_dels
+    def fold(self, rep, flags=None, exact=False, only=None, restated_kept=False):     # ADDED (lost settled): `exact`, judge_dels
+        # ADDED (kept store): `only`, the store under that key read as if every other key found were set aside
+        # (StoreReading.AsIf of the plan); `restated_kept`, every keep record under it taken as restated, which
+        # tells a store stopped by a keep record no summary entry restates and by nothing else
         fl = flags or self.flags
         EL = self.EL
         raw = [EL[eid] for u, (eid, mt, ok) in rep.entries.items() if ok and u == eid]
         # ADDED (store-as-a-whole): the store keys this file holds: every own authority's, and with
         # change 6 the key a retirement carries. Under the design's alphabet that is {'K'} exactly
         # when the design's `keyknown` holds. The oracle reads under every key of the lineage.
+        adopted = getattr(self, 'adopted', ())     # ADDED (kept store): a key from outside a keep chose
         if fl.idealkeys:
-            held = set(e.key for e in raw if own(e.key))
+            held = set(e.key for e in raw if own(e.key) or e.key in adopted)     # ADDED (kept store): adopted
         else:
             held = set(e.key for e in raw if e.kind == 'auth' and own(e.key))
             if fl.keyretire:
@@ -1000,6 +1031,10 @@ class World:
         keys = None     # ADDED (started again)
         if STARTS:      # ADDED (started again): the keys that stand, STORE.md 649
             keys = self.keys_of(rep, raw, fl)
+            if only is not None:    # ADDED (kept store): the named key stands, every other key found is set aside
+                if only not in keys['found']:
+                    raise ValueError('no key %s found' % only)
+                keys = dict(keys, standing=frozenset([only]), aside=keys['found'] - {only})
             held = set(keys['standing'])
         keyknown = bool(held)
         ents = {e.id: e for e in raw if e.key in held}
@@ -1193,7 +1228,8 @@ class World:
                          and e.id not in c_regs):
                     status = 'incomplete'
                 # ADDED (started again): a keep record and a version record no summary entry restates
-                if STARTS and ((e.kind == 'kept' and e.id not in set(x for h in heads for (x, a) in h.data.get('kept', ())))
+                if STARTS and ((e.kind == 'kept' and not restated_kept     # ADDED (kept store): restated_kept
+                                and e.id not in set(x for h in heads for (x, a) in h.data.get('kept', ())))
                                or (e.kind == 'fmt' and e.data > max([h.data.get('fmt', 0) for h in heads] + [0]))):
                     status = 'incomplete'
                 # ADDED (drop): a record that took a certificate away and no summary entry present restates,
@@ -1615,7 +1651,7 @@ class World:
         naming another key found, which names nothing in `after`."""
         EL = self.EL
         if fl.idealkeys:
-            found = set(e.key for e in raw if own(e.key))
+            found = set(e.key for e in raw if own(e.key) or e.key in getattr(self, 'adopted', ()))     # ADDED (kept store): adopted
         else:
             found = set(e.key for e in raw if e.kind == 'auth')
             if fl.keyretire:
@@ -1925,7 +1961,139 @@ class World:
             if not (SEAL and self.flags.pending):    # ADDED (seal again): under SEAL it waits for a save
                 self.flush(i)       # ADDED (store-as-a-whole): a write of the plugin's own is saved
             return True
+        if kind == 'keepstore':     # ADDED (kept store): the choice of a store among several
+            return self.keep_write(i, op, rep, v)
+        if kind == 'keepstore+':    # ADDED (kept store): the choice and an act in a single write
+            return self.keep_with(i, op)
         return self.act_rest(i, op, rep, v, kind)
+
+    def keep_key(self, v, sel):
+        """ADDED (kept store): the key a keep names, by label or by an index into the keys it may keep: the keys
+        found under KEEP_LATER, else the standing keys; None where none may be kept."""
+        pool = sorted(v['found'] if KEEP_LATER else v['standing'])
+        if not pool:
+            return None
+        if isinstance(sel, int):
+            return pool[sel % len(pool)]
+        if isinstance(sel, str) and sel.startswith('#'):
+            # a key by the order the world made the keys in, whatever numbers a configuration gives their labels:
+            # the keys of the database's lineage by their number, then the keys from outside
+            keys = set(e.key for e in self.EL.values() if e.kind == 'auth' or (e.kind == 'ref' and e.carry))
+            made = sorted(keys, key=lambda x: (not own(x), int(x[1:]) if x[1:].isdigit() else 0, x))
+            n = int(sel[1:])
+            return made[n] if n < len(made) and made[n] in pool else None
+        return sel if sel in pool else None
+
+    def keep_refusal(self, rep, v, key):
+        """ADDED (kept store): why the store under `key` alone cannot be kept, or None where it can: offered where
+        more than one key is found, on a split store for a standing key, and under KEEP_LATER for any key found but
+        a single standing key kept again; kept where the store under the key alone is whole and of the plugin's
+        format, or stopped by a keep record no summary entry restates and by nothing else."""
+        if not (KEEPS and STARTS) or len(v['found']) < 2 or key is None or key not in v['found']:
+            return 'not offered'
+        if v['status'] != 'split' and not KEEP_LATER:
+            return 'not offered'
+        if v['status'] == 'split' and key not in v['standing'] and not KEEP_LATER:
+            return 'not offered'
+        if v['status'] != 'split' and v['standing'] == frozenset([key]):
+            return 'kept already'
+        return self.keepable(rep, key)
+
+    def keepable(self, rep, key):
+        """ADDED (kept store): None where the store under `key` alone can be kept, else its state alone: whole and
+        of the plugin's format, or stopped by a keep record no summary entry restates and by nothing else."""
+        a = self.fold(rep, only=key)
+        if a['status'] == 'ok':
+            return None
+        if a['status'] == 'incomplete' and self.fold(rep, only=key, restated_kept=True)['status'] == 'ok':
+            return None
+        return a['status']
+
+    def keep_write(self, i, op, rep, v):
+        """ADDED (kept store): Keep this store, at KeePass's main window or at the tab's OK: see KEEPS."""
+        key = self.keep_key(v, op[2]) if len(op) > 2 else None
+        why = self.keep_refusal(rep, v, key) if key is not None else 'not offered'
+        if why is not None:
+            if why not in ('not offered', 'kept already'):
+                self.stats['keep-refused-' + why] = self.stats.get('keep-refused-' + why, 0) + 1
+            return False
+        form = op[3] if len(op) > 3 else KEEP_FORM
+        a = self.fold(rep, only=key)
+        compact = LEDGER and AUTO and a['status'] == 'ok' and self.auto_due(i, rep, a)
+        lednames = self.ledger_names(rep, a) if compact else None
+        if self.flags.pending and rep.disk is None:     # written into the open database, kept by the next save
+            rep.disk = rep.clone()
+            self.Kdisk[i] = set(self.K[i])
+        t = self.now()
+        self.wkey = key
+        named = sorted(v['found'] - {key}) if form != 'standing' else sorted(v['standing'] - {key})
+        after = set(v['keptread']) if form != 'empty' else set()
+        new = [self.mk('kept', k, after=after, key=key) for k in named]
+        for e in new:
+            rep.entries[e.id] = [e.id, t, True]
+            self.K[i].add(e.id)
+        pre = None
+        if compact:     # the store under the key compacted first, in the same write
+            pre = self.fold(rep)
+            self.wkey = key
+            self.write_ledger(i, rep, lednames, t, self.carried_of(a))
+            self.stats['keep-compacted-first'] = self.stats.get('keep-compacted-first', 0) + 1
+        self.K[i].add(self.write_head(rep, set(e.id for e in new), pre=pre))
+        self.Kever[i] |= self.K[i]
+        self.last_kept = key
+        if not own(key):
+            # the operator kept a store from outside, the wrong store (STORE.md 639): from here on the oracle reads
+            # that key as of the lineage, so that the copy is held to the kept store's own ideal (PLAN 4.4)
+            self.adopted = set(getattr(self, 'adopted', ())) | {key}
+            self.stats['kept-other'] = self.stats.get('kept-other', 0) + 1
+        if not self.flags.pending:
+            self.flush(i)
+        return True
+
+    def keep_with(self, i, op):
+        """ADDED (kept store): ('keepstore+', gate, key, act), the keep and the act in a single write, as the tab's
+        OK writes a keep held first and an act after it: played as the keep and the act each written alone, then
+        the file put back and every element those writes made, every summary entry left out, written in a single
+        write of its own. An act that does not apply over the kept store is left out, and the keep written alone."""
+        if not KEEPS or op[1] != i:
+            return False
+        rep = self.reps[i]
+        snap = rep.clone()
+        K0, Kever0 = set(self.K[i]), set(self.Kever[i])
+        Kdisk0 = set(self.Kdisk[i]) if self.Kdisk[i] is not None else None
+        if not self.act(i, ('keepstore', i, op[2])):
+            return False
+        kept = self.last_kept
+        if not self.act(i, op[3]):
+            self.last_kept = kept
+            return True
+        new = set(u for u in rep.entries if u not in snap.entries and self.EL[u].kind != 'head')
+        rep.entries = {u: list(x) for u, x in snap.entries.items()}
+        rep.dels = dict(snap.dels)
+        rep.disk = snap.disk.clone() if snap.disk is not None else None
+        self.K[i], self.Kever[i] = set(K0), set(Kever0)
+        self.Kdisk[i] = set(Kdisk0) if Kdisk0 is not None else None
+        if self.flags.pending and rep.disk is None:
+            rep.disk = snap.clone()
+            rep.disk.disk = None
+            self.Kdisk[i] = set(K0)
+        t = self.now()
+        for u in sorted(new):
+            if self.EL[u].kind != 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        pre = self.fold(rep) if LEDGER else None
+        for u in sorted(new):
+            if self.EL[u].kind == 'led':
+                rep.entries[u] = [u, t, True]
+                self.K[i].add(u)
+        self.wkey = kept
+        self.K[i].add(self.write_head(rep, new, pre=pre))
+        self.Kever[i] |= self.K[i]
+        self.last_kept = kept
+        if not self.flags.pending:
+            self.flush(i)
+        return True
 
     def ledger_names(self, rep, v, seal=False):
         """ADDED (compaction): what a ledger written over the reading `v` names: every summary entry a
@@ -3098,6 +3266,9 @@ class World:
             c = [e for e in V if (e.id not in dead) == (sel[2] == 'new')]
         else:
             c = [e for e in present if e.kind == k]
+            if k == 'auth' and len(sel) > 1 and sel[1] == 'newest':     # ADDED (kept store): the last authority made
+                c = sorted(c, key=lambda e: (int(e.obj[1:]) if e.obj[1:].isdigit() else -1, e.id))[-1:]
+                return c[0].id if c else None
             if k == 'auth' and len(sel) > 1:    # ADDED (started again): an authority by its name
                 c = [e for e in c if e.obj == sel[1]]
             if k in ('rec', 'wd') and len(sel) > 1:     # ADDED (drop): an admission or a statement by certificate
@@ -3242,6 +3413,54 @@ class World:
                 self.EL[e.id] = e
             rep.entries[e.id] = [e.id, t, True]
             self.flush(op[1])       # ADDED (store-as-a-whole): KeePass saves
+            return True
+        # ADDED (kept store): ('foreign', i, form), a store under a key of its own that somebody outside the database
+        # made, its entries arriving in copy i as a merge brings them: 'plain', a retirement that holds the key and
+        # names no authority of the database, a version granting read and write at N for a node with no rule of its
+        # own there, and a summary entry restating both (K6); 'auth', an authority of its own and a retirement under
+        # the key naming the database's first authority, and a summary entry restating it (K6a); 'holder', by
+        # somebody who holds the database's key, an authority of its own, a keep record naming the key that stands
+        # in copy i, and a summary entry restating it (K7). The key is labelled F and a number: no key of the
+        # database's lineage, so that the oracle reads none of it.
+        if k == 'foreign':
+            if not (KEEPS and STARTS):
+                return False
+            rep = reps[op[1]]
+            v = self.fold(rep)
+            t = self.now()
+            key = 'F%d' % self.n
+            made, data = [], {'ref': frozenset(), 'prem': frozenset(), 'regs': frozenset()}
+            if op[2] == 'plain':
+                r = self.mk('ref', 'z9', data=('retired', 'z9'), key=key)
+                r.carry = key
+                obj, doc = ('rule:N/pf', row('rw')) if ROWS is not None else ('rule:N', DOCS['rw'])
+                g = self.mk('ver', obj, data=doc, key=key)
+                made += [r, g]
+                data = dict(data, ref=frozenset([('retired', 'z9')]), regs=frozenset([g.id]))
+            elif op[2] in ('auth', 'holder'):
+                if op[2] == 'holder' and len(v['held']) != 1:
+                    return False
+                self.n += 1
+                f = El('auth:f%d' % self.n, 'auth', 'f%d' % self.n, key=key)
+                self.EL[f.id] = f
+                made.append(f)
+                if op[2] == 'auth':
+                    r = self.mk('ref', 'a0', data=('retired', 'a0'), key=key)
+                    r.carry = key
+                    made.append(r)
+                    data = dict(data, ref=frozenset([('retired', 'a0')]))
+                else:
+                    e = self.mk('kept', sorted(v['held'])[0], key=key)
+                    made.append(e)
+                    data = dict(data, kept=frozenset([(e.id, frozenset())]))
+            else:
+                return False
+            h = self.mk('head', 'store', height=1, data=data, key=key)
+            for e in made + [h]:
+                rep.entries[e.id] = [e.id, t, True]
+                self.K[op[1]].add(e.id)
+            self.Kever[op[1]] |= self.K[op[1]]
+            self.flush(op[1])
             return True
         # ADDED (renewal answers): ('unreadable', i, client), somebody who holds the store key writes an
         # answer about the client whose text is out of form, naming nothing, and a summary entry
@@ -3855,6 +4074,16 @@ def run(ops, nrep, flags=FULL, check_conv=True, world=None, plain=True):     # A
             # operator approved a renewal that a clock behind it would have refused without asking
             seen.add('info:renewal-at-a-clock-ahead')
             fails.append(('info:renewal-at-a-clock-ahead', k, 'file %d: renewal of %s' % (op[1], op[2])))
+        # ADDED (kept store): after a keep in the design's form, exactly the key kept stands in that copy
+        if KEEPS and op[0] in ('keepstore', 'keepstore+'):
+            A = W.fold(W.reps[op[1]])
+            form = op[3] if op[0] == 'keepstore' and len(op) > 3 else KEEP_FORM
+            if A['held'] != frozenset([W.last_kept]):
+                p = 'keep-settles' if form == 'found' else 'info:keep-control-unsettled'
+                if p == 'keep-settles' or p not in seen:
+                    seen.add(p)
+                    fails.append((p, k, 'file %d: kept %s, standing %s' % (
+                        op[1], W.last_kept, ', '.join(sorted(A['held'])) or 'none')))
         sealed = sealed or op[0] in ('reseal', 'reseal+')    # ADDED (seal again): reseal+
         for i in range(nrep):
             A = W.fold(W.reps[i])
@@ -3973,6 +4202,8 @@ def alphabet(nrep, cfg, flags=None):     # ADDED (store-as-a-whole): `flags`
             acts += [('quit', r)]
         if STARTS:      # ADDED (started again): the store started again, and a plugin of a later format
             acts += [('restart', r), ('newer', r)]
+        if KEEPS:       # ADDED (kept store): the choice of a store, of a random key among those it may keep
+            acts += [('keepstore', r, j) for j in (0, 1, 2)]
         if (LEDGER and LEDGER_ALPHABET) or FENCE:     # ADDED (compaction): Compact store; (seal's ledger): LEDGER_ALPHABET
             acts += [('compact', r)]
         if CARRY:       # ADDED (carry): a certificate given up and taken away, the oldest or the newest of a client
