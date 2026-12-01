@@ -976,6 +976,8 @@ class World:
             w.adopted = set(self.adopted)
         if hasattr(self, 'last_kept'):      # ADDED (kept store)
             w.last_kept = self.last_kept
+        if hasattr(self, 'chosen'):         # ADDED (kept store): the keep records a choice wrote
+            w.chosen = self.chosen
         return w
 
     # ADDED (store-as-a-whole): the file as another program reads it, and what it holds (change 4)
@@ -2021,6 +2023,7 @@ class World:
         a = self.fold(rep, only=key)
         compact = LEDGER and AUTO and a['status'] == 'ok' and self.auto_due(i, rep, a)
         lednames = self.ledger_names(rep, a) if compact else None
+        snap = self.keep_snap(i)
         if self.flags.pending and rep.disk is None:     # written into the open database, kept by the next save
             rep.disk = rep.clone()
             self.Kdisk[i] = set(self.K[i])
@@ -2040,6 +2043,13 @@ class World:
             self.stats['keep-compacted-first'] = self.stats.get('keep-compacted-first', 0) + 1
         self.K[i].add(self.write_head(rep, set(e.id for e in new), pre=pre))
         self.Kever[i] |= self.K[i]
+        if key not in self.fold(rep)['found']:
+            # the write deleted the last entry that carries the key kept (an authority retired, its retirement gone):
+            # refused, as every write of the product that leaves no entry holding the store key is (StoreWrite.Plan)
+            self.keep_put_back(i, snap)
+            self.stats['keep-refused-for-the-store-key'] = self.stats.get('keep-refused-for-the-store-key', 0) + 1
+            return False
+        self.chosen = frozenset(getattr(self, 'chosen', frozenset()) | set(e.id for e in new))
         self.last_kept = key
         if not own(key):
             # the operator kept a store from outside, the wrong store (STORE.md 639): from here on the oracle reads
@@ -2058,6 +2068,7 @@ class World:
         if not KEEPS or op[1] != i:
             return False
         rep = self.reps[i]
+        whole = self.keep_snap(i)
         snap = rep.clone()
         K0, Kever0 = set(self.K[i]), set(self.Kever[i])
         Kdisk0 = set(self.Kdisk[i]) if self.Kdisk[i] is not None else None
@@ -2090,10 +2101,32 @@ class World:
         self.wkey = kept
         self.K[i].add(self.write_head(rep, new, pre=pre))
         self.Kever[i] |= self.K[i]
+        if kept not in self.fold(rep)['found']:     # the guard of every write, as in keep_write
+            self.keep_put_back(i, whole)
+            self.stats['keep-refused-for-the-store-key'] = self.stats.get('keep-refused-for-the-store-key', 0) + 1
+            return False
         self.last_kept = kept
         if not self.flags.pending:
             self.flush(i)
         return True
+
+    def keep_snap(self, i):
+        """ADDED (kept store): what a keep refused by the writer's guard puts back: copy i, what it was given, and the
+        world's numbers and elements, so that the play leaves no trace."""
+        rep = self.reps[i]
+        return (rep.clone(), set(self.K[i]), set(self.Kever[i]), set(self.Kdisk[i]) if self.Kdisk[i] is not None else None,
+                self.n, self.t, getattr(self, 'wkey', 'K'), set(self.EL), dict(self.stats),
+                getattr(self, 'chosen', frozenset()), getattr(self, 'last_kept', None))
+
+    def keep_put_back(self, i, snap):
+        """ADDED (kept store): the world as keep_snap held it, copy i staying the object it is."""
+        self.reps[i].__dict__.update(snap[0].__dict__)
+        self.K[i], self.Kever[i], self.Kdisk[i] = snap[1], snap[2], snap[3]
+        self.n, self.t, self.wkey = snap[4], snap[5], snap[6]
+        for x in set(self.EL) - snap[7]:
+            del self.EL[x]
+        self.stats = dict(snap[8])
+        self.chosen, self.last_kept = snap[9], snap[10]
 
     def ledger_names(self, rep, v, seal=False):
         """ADDED (compaction): what a ledger written over the reading `v` names: every summary entry a
