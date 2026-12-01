@@ -1,0 +1,57 @@
+﻿StoreMeaningVectors.json: every member held at d8df076f the same, the about extended: yes; added: 12
+   kept: a chain, two naming three, kept at one by keep records naming two and three, the link and a stop under each in after
+   kept: a key kept whose store held a stop naming a key found nowhere, the stop restated
+   kept: copies that kept different stores apart, a circle, each keep with its stop
+   kept: the chain's tail standing again, kept at one by a keep record naming two alone and its stop
+   kept: the circle settled by a keep record naming both earlier keep records and every stop in after
+   kept: the key kept lost and the stop under two deleted with a deletion record, the store under two whole again (the class of measured-started-again 9, for a keep)
+   kept: the key kept lost, its authority deleted with a deletion record, the store under two stopped by the keep's stop
+   kept: the store sealed again and the store started again, kept at one over the circle
+   kept: three keys, the store under one kept by keep records naming two and three, a stop under each
+   kept: two first stores, the store under one kept by a keep record naming two and the stop under two in after
+   kept: two kept later over one, the stop under two restated and a stop under one
+   kept: two kept later over one, then the key two lost, the store under one stopped by the later keep's stop
+StoreRecordVectors.json: every member held at d8df076f the same, the about extended: yes; added: 3
+   kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new key came back, naming the new key and in after the stop, the start's keep record, the seal's and the stop under the new key
+   kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the other key and in after the stop under it
+   kept, the stop the choice of a store writes under each key it sets aside, naming the key kept and nothing in after
+StoreWriteActsVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteAnswersVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteAutoVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteCompactionVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteFormVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteKeepsVectors.json: not in tests\Shared at d8df076f; 28 sequences, 4,494,020 bytes:
+   keeps, K11a: 6 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K11b: 6 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K11c: 6 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K11d: 6 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K12: 9 steps, keeps 1 (1 played); the last step ok, standing K, aside K5+K7
+   keeps, K12c: 10 steps, keeps 2 (2 played); the last step ok, standing K, aside K5+K7
+   keeps, K13: 10 steps, keeps 2 (2 played); the last step split, standing K+K7, aside K5
+   keeps, K14: 7 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K15: 10 steps, keeps 1 (0 played); the last step ok, standing K9, aside K+K5
+   keeps, K1: 15 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K1d: 17 steps, keeps 1 (1 played); the last step incomplete, standing K5, aside -
+   keeps, K1dd: 16 steps, keeps 1 (1 played); the last step ok, standing K, aside -
+   keeps, K1ds: 18 steps, keeps 1 (1 played); the last step ok, standing K5, aside -
+   keeps, K2: 13 steps, keeps 1 (1 played); the last step ok, standing K5, aside K
+   keeps, K3: 11 steps, keeps 3 (3 played); the last step ok, standing K, aside K5
+   keeps, K3e: 10 steps, keeps 3 (3 played); the last step split, standing K+K5, aside -
+   keeps, K4: 11 steps, keeps 3 (3 played); the last step ok, standing K, aside K5
+   keeps, K4d: 15 steps, keeps 2 (2 played); the last step ok, standing K, aside -
+   keeps, K5: 12 steps, keeps 1 (0 played); the last step ok, standing K, aside -
+   keeps, K5b: 12 steps, keeps 1 (0 played); the last step ok, standing K, aside -
+   keeps, K5bo: 11 steps, keeps 1 (1 played); the last step ok, standing K5, aside K
+   keeps, K5o: 11 steps, keeps 1 (1 played); the last step ok, standing K, aside K5
+   keeps, K6: 5 steps, keeps 1 (1 played); the last step ok, standing K, aside F4
+   keeps, K6a: 5 steps, keeps 1 (1 played); the last step ok, standing K, aside F4
+   keeps, K6d: 6 steps, keeps 1 (0 played); the last step ok, standing F4, aside -
+   keeps, K7: 5 steps, keeps 1 (1 played); the last step ok, standing K, aside F4
+   keeps, K8: 10 steps, keeps 2 (2 played); the last step ok, standing K, aside K10+K5
+   keeps, K9: 9 steps, keeps 1 (1 played); the last step ok, standing K5, aside K+K10
+StoreWriteLostVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteRestatesVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteRulesVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+StoreWriteSealVectors.json: the same bytes as tests\Shared at 20429a1d but the line ends; at d8df076f held in the form with the lists trimmed, which --keeps does not print
+StoreWriteStartsVectors.json: the same bytes as tests\Shared at d8df076f but the line ends
+files held today: 12, of them differing from a file as it stands: 0; checks failing: 0

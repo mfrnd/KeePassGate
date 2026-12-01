@@ -1,0 +1,27 @@
+== random histories of a store started again and kept, deletions by hand, files from outside and merges, two copies: 300 histories, steps 1801, entry disagreements 0, read differences 0, 95 s
+   files at the end against every decision: WIDER 38, as decided 284, narrower 25, refuses 253
+   keeps written 26, of them leaving exactly the key kept standing on the file 26
+   steps at which the copy changed read wider than its own ideal: 2; served under a key its ideal sets aside: 0
+   merges held to both copies just before: 989; that gave what neither copy gave: 9
+## history 3: del 1 ('auth',) 1 ; rule 0 N none ; foreign 0 auth ; del 0 ('auth', 'a0') 0 ; restart 1 ; keepstore 1 1 ; rule 0 N rw ; foreign 0 plain ; merge xc 0 1 2.8.0 ; del 1 ('auth', 'a0') 0
+   at step 6 (rule 0 N rw): WIDER THAN ITS OWN IDEAL: node N grants rw
+## history 23: pair 0 ; foreign 1 auth ; merge kp_other 0 1 OverwriteIfNewer ; delauth 1 ; revoke 1 c1 ; keepstore 1 1 ; merge kp_sync 0 1 ; merge kp_sync 0 1 ; merge xc 1 0 2.8.0 ; del 1 ('kept',) 0 ; revoke 0 c0 ; merge kp_sync 1 0
+   at step 6 (merge kp_sync 0 1): BEYOND BOTH COPIES: client c1 holds pf
+## history 80: del 1 ('auth',) 1 ; foreign 0 auth ; merge kp_sync 1 0 ; rule 0 N rw ; pair 1 ; foreign 0 auth
+   at step 2 (merge kp_sync 1 0): BEYOND BOTH COPIES: serves f4
+   at step 4 (pair 1): WIDER THAN ITS OWN IDEAL: client c1 admitted
+## history 89: merge xc 1 0 2.8.0 ; del 1 ('auth',) 1 ; merge xc 0 1 2.8.0 ; keepstore 1 0 ; merge kp_other 1 0 OverwriteIfNewer ; foreign 0 auth ; merge kp_other 1 0 OverwriteIfNewer
+   at step 6 (merge kp_other 1 0 OverwriteIfNewer): BEYOND BOTH COPIES: serves f4
+## history 104: foreign 1 auth ; del 0 ('auth',) 1 ; padd 1 pg ; pair 1 ; merge kp_sync 1 0 ; reseal 0 ; keepstore 0 1 ; restart 0 ; del 1 ('auth',) 1 ; del 0 ('kept',) 0
+   at step 4 (merge kp_sync 1 0): BEYOND BOTH COPIES: serves f4
+## history 126: merge xc 0 1 2.8.0 ; merge xc 1 0 2.8.0 ; renew 0 c0 forever ; foreign 1 auth ; merge xc 1 0 2.8.0 ; del 1 ('auth',) 1 ; keepstore 0 0 ; merge xc 0 1 2.8.0 ; merge xc 1 0 2.8.0 ; padd 1 pg ; merge kp_other 1 0 OverwriteIfNewer ; merge xc 1 0 2.8.0
+   at step 10 (merge kp_other 1 0 OverwriteIfNewer): BEYOND BOTH COPIES: serves f6
+## history 154: pair 0 ; pair 0 ; rule 0 N rw ; revoke 1 c0 ; del 0 ('auth',) 1 ; merge xc 1 0 2.8.0 ; del 1 ('kept',) 0 ; merge xc 1 0 2.8.0 ; merge xc 0 1 2.8.0 ; merge xc 0 1 2.8.0 ; merge kp_sync 1 0
+   at step 5 (merge xc 1 0 2.8.0): BEYOND BOTH COPIES: client c1 holds pf
+## history 217: merge xc 0 1 2.8.0 ; revoke 0 c1 ; pair 0 ; rule 0 N rw ; padd 1 pg ; reseal 1 ; revoke 1 c1 ; merge kp_sync 1 0 ; merge kp_sync 1 0 ; del 0 ('auth',) 1
+   at step 7 (merge kp_sync 1 0): BEYOND BOTH COPIES: client c1 holds pf pg
+## history 220: create 1 ; merge xc 1 0 2.8.0 ; pair 0 ; del 0 ('auth', 'a0') 0 ; pair 0 ; merge kp_other 0 1 OverwriteIfNewer ; newer 0
+   at step 5 (merge kp_other 0 1 OverwriteIfNewer): BEYOND BOTH COPIES: client c1 holds pf
+## history 226: merge kp_other 1 0 OverwriteIfNewer ; merge kp_sync 0 1 ; pair 1 ; padd 0 pg ; merge kp_other 0 1 OverwriteIfNewer ; del 0 ('kept',) 0
+   at step 4 (merge kp_other 0 1 OverwriteIfNewer): BEYOND BOTH COPIES: client c1 holds pf pg
+== 96 s

@@ -1,0 +1,21 @@
+== K11: two first authorities made apart and synchronized into copy 0, so copy 0 is split; copy 0 keeps K
+   and writes an act in a single write (the tab's OK, the model's keepstore+), against the keep alone followed
+   by the act in a write of its own. Compared: every entry of the store but the summary entries, by identifier
+   and strings; the summary entries present; read.py's answer.
+## a keep and a revocation: revoke 0 c0
+   in a single write: ok, served a0 under K, aside K4, admitted -, N r; summary entries present 2 [entries 0, read 0]
+   apart:             ok, served a0 under K, aside K4, admitted -, N r; summary entries present 2 [entries 0, read 0]
+   entries but the summary entries the same; the reading the same
+## a keep and a name: padd 0 pg
+   in a single write: ok, served a0 under K, aside K4, admitted c0, N r; summary entries present 2 [entries 0, read 0]
+   apart:             ok, served a0 under K, aside K4, admitted c0, N r; summary entries present 2 [entries 0, read 0]
+   entries but the summary entries the same; the reading the same
+## a keep and a rule: rule 0 N rw
+   in a single write: ok, served a0 under K, aside K4, admitted c0, N rw; summary entries present 2 [entries 0, read 0]
+   apart:             ok, served a0 under K, aside K4, admitted c0, N rw; summary entries present 2 [entries 0, read 0]
+   entries but the summary entries the same; the reading the same
+## a keep and a pairing: pair 0
+   in a single write: ok, served a0 under K, aside K4, admitted c0 c1, N r; summary entries present 2 [entries 0, read 0]
+   apart:             ok, served a0 under K, aside K4, admitted c0 c1, N r; summary entries present 2 [entries 0, read 0]
+   entries but the summary entries the same; the reading the same
+== 2 s

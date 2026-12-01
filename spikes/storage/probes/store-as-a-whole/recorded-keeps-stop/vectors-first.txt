@@ -1,0 +1,57 @@
+﻿StoreRecordVectors.json: named kept,, 6 with the stop and 5 as first measured; every member of another name the same
+   added: kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new key came back, naming the new key and in after the stop, the start's keep record, the seal's and the stop under the new key
+   added: kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the other key and in after the stop under it
+   added: kept, the stop the choice of a store writes under each key it sets aside, naming the key kept and nothing in after
+   gone: kept, the keep record the choice of a store writes under the key kept, over a store sealed again whose new key came back, naming the new key and in after the stop, the start's keep record and the seal's
+   gone: kept, the keep record the choice of a store writes under the key kept, over two first stores, naming the other key and nothing in after
+   the same: kept, the keep record Seal again writes over a store a start stopped, naming the new key and the stop in after
+   the same: kept, the keep record a start writes under the new key, naming the earlier key and the stop in after
+   the same: kept, the stop a start writes under the key it sets aside, naming the new key
+StoreMeaningVectors.json: named kept:, 12 with the stop and 8 as first measured; every member of another name the same
+   added: kept: a chain, two naming three, kept at one by keep records naming two and three, the link and a stop under each in after
+   added: kept: copies that kept different stores apart, a circle, each keep with its stop
+   added: kept: the chain's tail standing again, kept at one by a keep record naming two alone and its stop
+   added: kept: the circle settled by a keep record naming both earlier keep records and every stop in after
+   added: kept: the key kept lost and the stop under two deleted with a deletion record, the store under two whole again (the class of measured-started-again 9, for a keep)
+   added: kept: the key kept lost, its authority deleted with a deletion record, the store under two stopped by the keep's stop
+   added: kept: three keys, the store under one kept by keep records naming two and three, a stop under each
+   added: kept: two first stores, the store under one kept by a keep record naming two and the stop under two in after
+   added: kept: two kept later over one, the stop under two restated and a stop under one
+   added: kept: two kept later over one, then the key two lost, the store under one stopped by the later keep's stop
+   gone: kept: a chain, two naming three, kept at one by keep records naming two and three, the link in after
+   gone: kept: copies that kept different stores apart, a circle
+   gone: kept: the chain's tail standing again, kept at one by a keep record naming two alone
+   gone: kept: the circle settled by a keep record naming both earlier keep records in after
+   gone: kept: three keys, the store under one kept by keep records naming two and three
+   gone: kept: two first stores, the store under one kept by a keep record naming two and nothing in after
+   changed: kept: a key kept whose store held a stop naming a key found nowhere, the stop restated
+   changed: kept: the store sealed again and the store started again, kept at one over the circle
+StoreWriteKeepsVectors.json: named keeps,, 28 with the stop and 25 as first measured; every member of another name the same
+   added: keeps, K1dd: K2 with the stop, saved: copy 0 keeps copy 1's key, then the stop under the database's key and the entry of the kept key's authority deleted by hand at copy 0 with deletion records
+   added: keeps, K1ds: K1d, then Seal again at copy 0 over the store the keep's stop holds
+   added: keeps, K4d: K4, then the entry of the authority of the key kept later deleted by hand at copy 0 with a deletion record; then Seal again in the copy merged into
+   changed: keeps, K11a: two first authorities made apart and synchronized into copy 0; copy 0 keeps K and writes a revocation in the same write
+   changed: keeps, K11b: two first authorities made apart and synchronized into copy 0; copy 0 keeps K and writes a name in the same write
+   changed: keeps, K11c: two first authorities made apart and synchronized into copy 0; copy 0 keeps K and writes a rule in the same write
+   changed: keeps, K11d: two first authorities made apart and synchronized into copy 0; copy 0 keeps K and writes a pairing in the same write
+   changed: keeps, K12: three first authorities made apart, copy 2's synchronized into copy 1, so three keys stand once the cell merges; the copy merged into keeps K
+   changed: keeps, K12c: K12 with copy 1 keeping K4 over copy 2's key first, a chain; the copy merged into keeps K
+   changed: keeps, K13: K12c, the copy merged into keeping K by a keep naming the standing keys alone (the control, O1)
+   changed: keeps, K14: copy 1 makes a store of its own and pairs; the cell merges it; Create new IDs brings no key
+   the same: keeps, K15: K1's base with a plugin of a later format raising copy 0's store first, synchronized both ways; the copy merged into keeps K, then starts the store again
+   changed: keeps, K1: two first authorities made apart, copy 1 pairing c1 and setting N to rw under its own key, synchronized both ways; copy 0 keeps its own key, adds the name pg, pairs and sets N to r
+   changed: keeps, K1d: K1, saved, then the entry of the kept key's authority deleted by hand at copy 0 with a deletion record
+   changed: keeps, K2: K1's base, copy 0 keeping copy 1's key and pairing under it
+   changed: keeps, K3: two first authorities made apart, synchronized both ways; copy 0 keeps K and copy 1 keeps K4, apart; then the copy merged into keeps K and is merged into the other
+   changed: keeps, K3e: K3 answered by a keep that names both keys and nothing in after (the control)
+   changed: keeps, K4: two first authorities made apart, synchronized both ways; copy 0 keeps K, synchronized into copy 1; then copy 0 keeps K4 later, from the Store page (answer 1); copy 1 holds the first answer alone
+   the same: keeps, K5: T14: copy 0 starts the store again and pairs, synchronized into copy 1; the new authority's entry deleted at copy 0 with a deletion record, then Seal again; copy 1 holds the store started again; the copy merged into keeps the earlier key
+   the same: keeps, K5b: K5, the copy merged into keeping the new key
+   changed: keeps, K5bo: K5, the copy merged into keeping the new key; copy 0 merged into copy 1 by Overwrite if newer, the acts after it in copy 1
+   changed: keeps, K5o: T14: copy 0 starts the store again and pairs, synchronized into copy 1; the new authority's entry deleted at copy 0 with a deletion record, then Seal again; copy 1 holds the store started again; the copy merged into keeps the earlier key; copy 0 merged into copy 1 by Overwrite if newer, the acts after it in copy 1
+   changed: keeps, K6: a file from outside: a retirement holding a key of its own and naming no authority of the database, a version granting rw at N, and a summary entry restating both, arriving in copy 1; the copy merged into keeps the database's key
+   changed: keeps, K6a: a file from outside with an authority of its own and a retirement naming the database's authority; the copy merged into keeps the database's key
+   the same: keeps, K6d: the database's first authority deleted by hand at copy 1 with a deletion record, then a file from outside with an authority of its own arriving in copy 1
+   changed: keeps, K7: a file from somebody who holds the database's key: an authority under a key of their own and a keep record naming the database's key; then the copy merged into keeps K later (answer 1)
+   changed: keeps, K8: two first authorities made apart, synchronized both ways; copy 0 keeps K; copy 1, stale, starts the store again
+   changed: keeps, K9: T6's merged file started again, then the new key lost at copy 0 by a deletion with a deletion record, so both earlier keys hold a stop naming the lost key; the copy merged into keeps K4

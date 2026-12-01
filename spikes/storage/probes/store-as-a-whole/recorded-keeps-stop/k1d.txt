@@ -1,0 +1,480 @@
+== measured-kept-store 6.1, the kept key lost, shrunk: del 1 ('auth', 'a0') 0 ; create 1 ; merge kp_sync 0 1 ; keepstore 0 K ; save 0 ; del 0 ('auth', 'a0') 1
+   the keep as first measured, no stop:
+      del 1 ('auth', 'a0') 0               applies        copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 nostore, served - under -, aside -, admitted -, N -; ideal aside - | -
+      create 1                             applies        copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside - | -
+      merge kp_sync 0 1                    applies        copy 0 split, served - under K+K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside - | -
+      keepstore 0 K                        applies        copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      save 0                               applies        copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      del 0 ('auth', 'a0') 1               applies        copy 0 ok, served a4 under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      ending properties failed: aside-counts (file 0: served under K4, which its ideal sets aside)
+   with the stop:
+      del 1 ('auth', 'a0') 0               applies        copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 nostore, served - under -, aside -, admitted -, N -; ideal aside - | -
+      create 1                             applies        copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside - | -
+      merge kp_sync 0 1                    applies        copy 0 split, served - under K+K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside - | -
+      keepstore 0 K                        applies        copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      save 0                               applies        copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      del 0 ('auth', 'a0') 1               applies        copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside -, admitted -, N -; ideal aside K4 | -
+      ending properties failed: none
+== every history of the first run in the class of the kept key lost, drawn again with the keep as first measured
+   (KEEP_STOPS off), then replayed with the stop, the drawn history and the history shrunk alike
+   found with no stop: keeps-hand 58 (43 histories), exhaustive-4 10 sequences, search-2 1; the first run counted 58, 10 and 1
+   keeps-hand #1731 aside-counts about something else, drawn
+      restart 1 ; keepstore 1 2 ; import 1 0 ; del 1 ('auth', 'a0') 1 ; pair 1 ; prem 1 pf ; keepstore 0 2 ; del 1 ('head', 'new') 0 ; renewcert 0 c0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0 c0.1, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #1731 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 2 ; import 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #14436 aside-counts about something else, drawn
+      foreign 0 auth ; merge xc 1 0 ; recreate 1 ; import 0 1 ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; merge kp_other 1 0 ; del 1 ('auth',) 0 ; merge xc 1 0 ; keepstore 0 0 ; merge kp_other 1 0 ; del 1 ('auth', 'a0') 0
+      with the stop: no property ending it fails; at the end copy 0 ok, served f4 under F3, aside K, admitted -, N - | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #14436 aside-counts about something else, shrunk
+      foreign 0 auth ; merge xc 1 0 ; keepstore+ 1 1 ('pair', 1) ; keepstore 0 0 ; merge kp_other 1 0 ; del 1 ('auth', 'a0') 0
+      with the stop: no property ending it fails; at the end copy 0 ok, served f4 under F3, aside K, admitted -, N - | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #21200 aside-counts about something else, drawn
+      restart 1 ; reseal 0 ; merge kp_other 0 1 ; merge kp_other 0 1 ; keepstore 0 2 ; keepstore+ 1 0 ('pair', 1) ; del 1 ('auth', 'a0') 0 ; revoke 1 c1 ; revoke 0 c1 ; del 1 ('auth', 'a0') 0 ; del 0 ('head', 'new') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #21200 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('pair', 1) ; revoke 1 c1 ; del 1 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #24683 aside-counts about something else, drawn
+      restart 1 ; merge xc 1 0 ; merge kp_other 1 0 ; keepstore 1 2 ; save 1 ; del 1 ('auth', 'a0') 1 ; keepstore+ 1 0 ('revoke', 1, 'c0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #24683 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 2 ; save 1 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #25309 aside-counts about something else, drawn
+      pair 1 ; restart 1 ; revoke 0 c0 ; rule 1 N none ; merge kp_other 0 1 ; merge kp_sync 1 0 ; keepstore 1 0 ; merge kp_sync 1 0 ; del 1 ('head', 'new') 0 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a5 under K5, aside K, admitted -, N - | copy 1 incomplete, served - under K5, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #25309 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #25482 aside-counts about something else, drawn
+      keepstore 1 1 ; restart 1 ; merge kp_other 1 0 ; keepstore 1 2 ; merge kp_sync 1 0 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 1 ; renew 0 c0 ask ; foreign 0 auth
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 split, served - under F11+K, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #25482 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 2 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #28495 safety about something else, drawn
+      merge kp_other 0 1 ; foreign 1 auth ; merge kp_sync 0 1 ; del 0 ('head', 'new') 1 ; renew 1 c0 ask ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 split, served - under F3+K, aside -, admitted -, N - | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #28495 safety about something else, shrunk
+      foreign 1 auth ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #28495 aside-counts about something else, drawn
+      merge kp_other 0 1 ; foreign 1 auth ; merge kp_sync 0 1 ; del 0 ('head', 'new') 1 ; renew 1 c0 ask ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 split, served - under F3+K, aside -, admitted -, N - | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #28495 aside-counts about something else, shrunk
+      foreign 1 auth ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #28495 one-loss about something else, drawn
+      merge kp_other 0 1 ; foreign 1 auth ; merge kp_sync 0 1 ; del 0 ('head', 'new') 1 ; renew 1 c0 ask ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 split, served - under F3+K, aside -, admitted -, N - | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #28495 one-loss about something else, shrunk
+      foreign 1 auth ; keepstore+ 1 0 ('pair', 1) ; keepstore+ 1 1 ('pair', 1) ; import 1 0 ; edit 1 ('auth',)
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under F3, aside -, admitted -, N -
+   keeps-hand #33250 aside-counts about something else, drawn
+      import 1 0 ; restart 1 ; keepstore 1 0 ; import 1 0 ; merge xc 0 1 ; del 0 ('auth', 'a0') 0 ; import 1 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K9, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K9, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #33250 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; import 1 0 ; merge xc 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K4, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #48885 aside-counts about something else, drawn
+      restart 1 ; keepstore+ 1 0 ('pair', 1) ; merge kp_sync 0 1 ; import 1 0 ; create 0 ; del 1 ('head', 'new') 0 ; merge kp_sync 0 1 ; keepstore 1 2 ; keepstore+ 1 1 ('pair', 1) ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c2, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #48885 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('pair', 1) ; import 1 0 ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K4, admitted c0 c1, N r
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #52545 aside-counts about something else, drawn
+      del 0 ('kept',) 1 ; keepstore+ 0 1 ('pair', 0) ; restart 1 ; merge kp_other 0 1 ; import 1 0 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; merge kp_sync 1 0 ; edit 1 ('auth', 'a0') ; del 1 ('ref', 'retired') 0 ; merge xc 0 1 ; import 1 0 ; del 1 ('kept',) 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #52545 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; merge kp_sync 1 0 ; edit 1 ('auth', 'a0')
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #54912 aside-counts about something else, drawn
+      restart 1 ; import 0 1 ; merge kp_other 0 1 ; renewcert 0 c1 ; del 0 ('kept',) 1 ; reseal 0 ; keepstore 1 0 ; prem 1 pf ; edit 1 ('auth', 'a0') ; import 1 0 ; merge xc 1 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #54912 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; prem 1 pf ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #57004 aside-counts about something else, drawn
+      padd 1 pf ; restart 0 ; merge kp_sync 1 0 ; keepstore 1 2 ; save 1 ; edit 1 ('auth', 'a0') ; merge kp_other 1 0 ; del 0 ('auth',) 1 ; foreign 1 plain
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K, aside -, admitted -, N - | copy 1 split, served - under F11+K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge kp_sync 1 0 ; keepstore 1 2
+   keeps-hand #57004 aside-counts about something else, shrunk
+      restart 0 ; merge kp_sync 1 0 ; keepstore 1 2 ; save 1 ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge kp_sync 1 0 ; keepstore 1 2
+   keeps-hand #63601 safety about something else, drawn
+      merge kp_sync 0 1 ; rule 1 N rw ; restart 0 ; pair 0 ; keepstore 0 2 ; save 0 ; edit 0 ('auth', 'a0') ; foreign 1 auth ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K6, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N rw
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #63601 safety about something else, shrunk
+      restart 0 ; pair 0 ; keepstore 0 2 ; save 0 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #63601 aside-counts about something else, drawn
+      merge kp_sync 0 1 ; rule 1 N rw ; restart 0 ; pair 0 ; keepstore 0 2 ; save 0 ; edit 0 ('auth', 'a0') ; foreign 1 auth ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K6, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N rw
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #63601 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 2 ; save 0 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #63601 one-loss about something else, drawn
+      merge kp_sync 0 1 ; rule 1 N rw ; restart 0 ; pair 0 ; keepstore 0 2 ; save 0 ; edit 0 ('auth', 'a0') ; foreign 1 auth ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K6, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N rw
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #63601 one-loss about something else, shrunk
+      restart 0 ; pair 0 ; keepstore 0 2 ; save 0 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #68964 aside-counts about something else, drawn
+      import 0 1 ; restart 0 ; renew 1 c0 ask ; merge xc 1 0 ; keepstore 1 0 ; merge kp_other 1 0 ; del 1 ('auth', 'a0') 0 ; del 1 ('ref', 'retired') 0 ; import 1 0 ; renew 1 c0 forever ; renewcert 1 c1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a9 under K9, aside K, admitted -, N - | copy 1 incomplete, served - under K9, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge xc 1 0 ; keepstore 1 0
+   keeps-hand #68964 aside-counts about something else, shrunk
+      restart 0 ; merge xc 1 0 ; keepstore 1 0 ; merge kp_other 1 0 ; del 1 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge xc 1 0 ; keepstore 1 0
+   keeps-hand #76945 safety about something else, drawn
+      merge kp_other 0 1 ; import 1 0 ; del 1 ('ref', 'retired') 0 ; restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; newer 0 ; save 1 ; prem 1 pf ; merge xc 0 1 ; edit 1 ('auth',) ; padd 1 pf
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a9 under K9, aside K, admitted c1, N - | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #76945 safety about something else, shrunk
+      restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; save 1 ; edit 1 ('auth',)
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #76945 aside-counts about something else, drawn
+      merge kp_other 0 1 ; import 1 0 ; del 1 ('ref', 'retired') 0 ; restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; newer 0 ; save 1 ; prem 1 pf ; merge xc 0 1 ; edit 1 ('auth',) ; padd 1 pf
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a9 under K9, aside K, admitted c1, N - | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #76945 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; save 1 ; edit 1 ('auth',)
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #76945 one-loss about something else, drawn
+      merge kp_other 0 1 ; import 1 0 ; del 1 ('ref', 'retired') 0 ; restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; newer 0 ; save 1 ; prem 1 pf ; merge xc 0 1 ; edit 1 ('auth',) ; padd 1 pf
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a9 under K9, aside K, admitted c1, N - | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #76945 one-loss about something else, shrunk
+      restart 1 ; keepstore 1 0 ; keepstore+ 1 1 ('pair', 1) ; save 1 ; edit 1 ('auth',)
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #85918 aside-counts about something else, drawn
+      merge kp_other 0 1 ; prem 1 pf ; restart 0 ; del 1 ('kept',) 0 ; rule 1 N none ; keepstore+ 0 0 ('pair', 0) ; renewcert 0 c0 ; keepstore 0 0 ; edit 1 ('auth',) ; del 0 ('auth', 'a0') 1 ; import 0 1 ; renew 1 c0 forever
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K6, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #85918 aside-counts about something else, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; renewcert 0 c0 ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #88075 aside-counts about something else, drawn
+      merge xc 0 1 ; del 1 ('kept',) 1 ; restart 0 ; revoke 0 c1 ; keepstore+ 0 1 ('pair', 0) ; revoke 1 c0 ; keepstore 0 0 ; merge kp_sync 0 1 ; merge kp_sync 0 1 ; edit 0 ('auth', 'a0') ; rule 1 N none ; merge kp_sync 1 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #88075 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 0 ; merge kp_sync 0 1 ; edit 0 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #89751 safety about something else, drawn
+      restart 0 ; import 1 0 ; merge kp_other 1 0 ; pair 1 ; merge kp_sync 0 1 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0 ; del 0 ('head', 'new') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c1, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #89751 safety about something else, shrunk
+      restart 0 ; merge kp_other 1 0 ; pair 1 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c1, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #89751 aside-counts about something else, drawn
+      restart 0 ; import 1 0 ; merge kp_other 1 0 ; pair 1 ; merge kp_sync 0 1 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0 ; del 0 ('head', 'new') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c1, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #89751 aside-counts about something else, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #89751 one-loss about something else, drawn
+      restart 0 ; import 1 0 ; merge kp_other 1 0 ; pair 1 ; merge kp_sync 0 1 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0 ; del 0 ('head', 'new') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c1, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #89751 one-loss about something else, shrunk
+      restart 0 ; merge kp_other 1 0 ; pair 1 ; keepstore+ 0 0 ('pair', 0) ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted c1, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #96086 aside-counts about something else, drawn
+      restart 1 ; reseal 0 ; merge kp_sync 0 1 ; merge kp_sync 1 0 ; keepstore 1 2 ; merge kp_sync 1 0 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; merge xc 1 0 ; save 1 ; keepstore 1 2 ; del 1 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #96086 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; save 1 ; del 1 ('auth', 'a0') 0
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #101787 aside-counts about something else, drawn
+      restart 1 ; keepstore 1 2 ; import 0 1 ; merge kp_other 1 0 ; edit 1 ('auth', 'a0') ; keepstore+ 0 1 ('revoke', 0, 'c0') ; del 1 ('ref', 'retired') 1 ; merge kp_other 0 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #101787 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 2 ; merge kp_other 1 0 ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 2
+   keeps-hand #102002 aside-counts about something else, drawn
+      keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; restart 0 ; keepstore 0 0 ; foreign 0 auth ; reseal 1 ; merge xc 1 0 ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1 ; merge kp_sync 1 0 ; del 1 ('ref', 'retired') 0 ; newer 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #102002 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 0 ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #104240 safety about a renewal answer, drawn
+      import 0 1 ; renewcert 0 c1 ; foreign 0 auth ; padd 1 pf ; import 1 0 ; keepstore+ 0 1 ('pair', 0) ; renew 0 c0 forever ; renewcert 0 c1 ; del 0 ('auth', 'a0') 1 ; del 0 ('kept',) 0 ; del 1 ('head', 'new') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F8, aside -, admitted -, N - | copy 1 incomplete, served - under K, aside -, admitted -, N -
+   keeps-hand #104240 safety about a renewal answer, shrunk
+      foreign 0 auth ; keepstore+ 0 1 ('pair', 0) ; renew 0 c0 forever ; renewcert 0 c1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #104240 one-loss about a renewal answer, drawn
+      import 0 1 ; renewcert 0 c1 ; foreign 0 auth ; padd 1 pf ; import 1 0 ; keepstore+ 0 1 ('pair', 0) ; renew 0 c0 forever ; renewcert 0 c1 ; del 0 ('auth', 'a0') 1 ; del 0 ('kept',) 0 ; del 1 ('head', 'new') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F8, aside -, admitted -, N - | copy 1 incomplete, served - under K, aside -, admitted -, N -
+   keeps-hand #104240 one-loss about a renewal answer, shrunk
+      foreign 0 auth ; keepstore+ 0 1 ('pair', 0) ; renew 0 c0 forever ; renewcert 0 c1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #106803 aside-counts about something else, drawn
+      merge xc 1 0 ; restart 1 ; keepstore+ 1 0 ('pair', 1) ; merge kp_sync 0 1 ; import 1 0 ; edit 1 ('auth', 'a0') ; revoke 0 c0 ; quit 1 ; del 0 ('auth', 'a0') 0 ; del 1 ('auth',) 1 ; del 0 ('auth',) 0 ; recreate 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 nostore, served - under -, aside -, admitted -, N - | copy 1 nostore, served - under -, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #106803 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('pair', 1) ; import 1 0 ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #108180 aside-counts about something else, drawn
+      del 1 ('auth',) 1 ; merge kp_sync 1 0 ; restart 0 ; keepstore 0 2 ; del 0 ('kept',) 1 ; edit 1 ('auth', 'a0') ; reseal 0 ; import 1 0 ; merge kp_sync 0 1 ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 nostore, served - under -, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #108180 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 2 ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #108279 aside-counts about something else, drawn
+      revoke 0 c1 ; restart 0 ; merge kp_other 1 0 ; merge kp_other 0 1 ; keepstore+ 0 0 ('pair', 0) ; newer 0 ; merge kp_other 1 0 ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 outdated, served - under K, aside K4, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #108279 aside-counts about something else, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; newer 0 ; merge kp_other 1 0 ; edit 1 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 outdated, served - under K, aside K4, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #111036 aside-counts about something else, drawn
+      import 1 0 ; merge xc 0 1 ; restart 1 ; import 0 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; import 0 1 ; import 0 1 ; del 1 ('auth', 'a0') 1 ; renewcert 1 c1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K9, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #111036 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #114249 aside-counts about something else, drawn
+      import 0 1 ; save 0 ; restart 0 ; keepstore 0 2 ; del 0 ('auth', 'a0') 1 ; del 1 ('kept',) 1 ; merge kp_other 0 1 ; merge kp_sync 1 0 ; merge kp_sync 0 1 ; del 1 ('auth', 'a0') 0 ; merge xc 1 0 ; merge xc 0 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside K9, admitted c0, N r | copy 1 ok, served a0 under K, aside K9, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #114249 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 2 ; merge kp_other 0 1 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside K4, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #114912 aside-counts about something else, drawn
+      keepstore 1 0 ; restart 0 ; keepstore 0 0 ; merge kp_sync 1 0 ; pair 1 ; del 0 ('ref', 'retired') 0 ; import 0 1 ; merge xc 1 0 ; renew 0 c0 ask ; edit 0 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K4, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #114912 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 0 ; import 0 1 ; edit 0 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #115358 aside-counts about something else, drawn
+      restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; merge kp_other 0 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K4, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #115358 aside-counts about something else, shrunk
+      restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside K4, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore 1 0
+   keeps-hand #125473 aside-counts about something else, drawn
+      restart 0 ; keepstore 0 2 ; merge kp_other 1 0 ; keepstore 1 1 ; del 1 ('ref', 'retired') 1 ; pair 0 ; edit 0 ('auth', 'a0') ; edit 0 ('auth', 'a0') ; del 0 ('auth',) 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 nostore, served - under -, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #125473 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 2 ; pair 0 ; edit 0 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #128608 aside-counts about something else, drawn
+      restart 0 ; merge kp_other 1 0 ; import 0 1 ; keepstore 1 0 ; newer 1 ; rule 0 N rw ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N rw | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge kp_other 1 0 ; keepstore 1 0
+   keeps-hand #128608 aside-counts about something else, shrunk
+      restart 0 ; merge kp_other 1 0 ; keepstore 1 0 ; newer 1 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a4 under K4, aside K, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; merge kp_other 1 0 ; keepstore 1 0
+   keeps-hand #132530 aside-counts about something else, drawn
+      merge xc 0 1 ; keepstore+ 1 1 ('pair', 1) ; import 0 1 ; restart 0 ; create 1 ; keepstore 0 0 ; pair 0 ; del 0 ('auth', 'a0') 1 ; import 0 1 ; merge kp_sync 0 1 ; merge kp_sync 1 0 ; del 0 ('auth', 'a0') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K9, aside -, admitted -, N - | copy 1 incomplete, served - under K9, aside -, admitted -, N -
+   keeps-hand #132530 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 0 ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #136024 aside-counts about something else, drawn
+      restart 0 ; keepstore 0 2 ; newer 0 ; merge kp_other 0 1 ; del 1 ('ref', 'retired') 0 ; keepstore 1 0 ; edit 0 ('auth', 'a0') ; import 0 1 ; import 1 0 ; del 1 ('ref', 'retired') 1 ; keepstore+ 0 1 ('pair', 0)
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #136024 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 2 ; merge kp_other 0 1 ; edit 0 ('auth', 'a0')
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 2
+   keeps-hand #144620 aside-counts about something else, drawn
+      quit 1 ; restart 1 ; merge xc 0 1 ; keepstore+ 0 0 ('revoke', 0, 'c0') ; save 1 ; del 0 ('kept',) 0 ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1 ; del 0 ('kept',) 1 ; import 1 0 ; quit 0 ; save 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted -, N -
+   keeps-hand #144620 aside-counts about something else, shrunk
+      restart 1 ; merge xc 0 1 ; keepstore+ 0 0 ('revoke', 0, 'c0') ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a4 under K4, aside K, admitted -, N -
+   keeps-hand #150477 safety about something else, drawn
+      merge xc 1 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_other 1 0 ; merge kp_other 0 1 ; delauth 0 ; del 0 ('ref', 'retired') 0 ; merge kp_sync 0 1 ; keepstore 0 0 ; renewcert 1 c0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 split, served - under F3+K, aside -, admitted -, N -
+   keeps-hand #150477 safety about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; delauth 0 ; del 0 ('ref', 'retired') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #150477 aside-counts about something else, drawn
+      merge xc 1 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_other 1 0 ; merge kp_other 0 1 ; delauth 0 ; del 0 ('ref', 'retired') 0 ; merge kp_sync 0 1 ; keepstore 0 0 ; renewcert 1 c0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 split, served - under F3+K, aside -, admitted -, N -
+   keeps-hand #150477 aside-counts about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; delauth 0 ; del 0 ('ref', 'retired') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #150477 one-loss about something else, drawn
+      merge xc 1 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_other 1 0 ; merge kp_other 0 1 ; delauth 0 ; del 0 ('ref', 'retired') 0 ; merge kp_sync 0 1 ; keepstore 0 0 ; renewcert 1 c0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 split, served - under F3+K, aside -, admitted -, N -
+   keeps-hand #150477 one-loss about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; delauth 0 ; del 0 ('ref', 'retired') 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #152257 aside-counts about something else, drawn
+      pair 1 ; merge kp_sync 1 0 ; renew 0 c0 ask ; restart 1 ; keepstore+ 1 0 ('pair', 1) ; renewcert 0 c0 ; save 1 ; del 0 ('auth', 'a0') 1 ; keepstore 0 1 ; merge xc 0 1 ; merge kp_sync 0 1 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K5, aside -, admitted -, N - | copy 1 incomplete, served - under K5, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #152257 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('pair', 1) ; save 1 ; del 1 ('auth', 'a0') 1
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 1 ; keepstore+ 1 0 ('pair', 1)
+   keeps-hand #158026 aside-counts about something else, drawn
+      foreign 0 plain ; restart 0 ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1 ; merge xc 0 1 ; import 1 0 ; merge kp_sync 0 1 ; keepstore+ 1 1 ('revoke', 1, 'c0') ; merge kp_sync 0 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K7, aside F3, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #158026 aside-counts about something else, shrunk
+      foreign 0 plain ; restart 0 ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K7, aside F3, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #167873 safety about a renewal answer, drawn
+      restart 0 ; recreate 1 ; keepstore+ 0 0 ('pair', 0) ; renew 0 c0 forever ; renew 1 c0 ask ; revoke 1 c0 ; import 0 1 ; del 0 ('auth', 'a0') 0 ; merge kp_sync 1 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a10 under K, aside K4, admitted -, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #167873 safety about a renewal answer, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; renew 0 c0 forever ; import 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #167873 aside-counts about something else, drawn
+      restart 0 ; recreate 1 ; keepstore+ 0 0 ('pair', 0) ; renew 0 c0 forever ; renew 1 c0 ask ; revoke 1 c0 ; import 0 1 ; del 0 ('auth', 'a0') 0 ; merge kp_sync 1 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a10 under K, aside K4, admitted -, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #167873 aside-counts about something else, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; import 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #167873 one-loss about a renewal answer, drawn
+      restart 0 ; recreate 1 ; keepstore+ 0 0 ('pair', 0) ; renew 0 c0 forever ; renew 1 c0 ask ; revoke 1 c0 ; import 0 1 ; del 0 ('auth', 'a0') 0 ; merge kp_sync 1 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a10 under K, aside K4, admitted -, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #167873 one-loss about a renewal answer, shrunk
+      restart 0 ; keepstore+ 0 0 ('pair', 0) ; renew 0 c0 forever ; import 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore+ 0 0 ('pair', 0)
+   keeps-hand #168098 aside-counts about something else, drawn
+      foreign 1 auth ; keepstore+ 1 1 ('revoke', 1, 'c0') ; merge kp_sync 0 1 ; keepstore 1 1 ; merge kp_sync 1 0 ; merge xc 0 1 ; del 0 ('auth', 'a0') 0 ; keepstore 1 0 ; renew 1 c0 ask
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served f4 under F3, aside K, admitted -, N -
+   keeps-hand #168098 aside-counts about something else, shrunk
+      foreign 1 auth ; keepstore 1 1 ; merge kp_sync 1 0 ; merge xc 0 1 ; del 0 ('auth', 'a0') 0 ; keepstore 1 0
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served f4 under F3, aside K, admitted -, N -
+   keeps-hand #174440 safety about something else, drawn
+      reseal 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; del 1 ('auth',) 0 ; del 1 ('ref', 'retired') 0 ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1 ; padd 0 pf ; keepstore+ 1 1 ('revoke', 1, 'c0') ; import 0 1 ; import 0 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 nostore, served - under -, aside -, admitted -, N -
+   keeps-hand #174440 safety about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #174440 aside-counts about something else, drawn
+      reseal 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; del 1 ('auth',) 0 ; del 1 ('ref', 'retired') 0 ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1 ; padd 0 pf ; keepstore+ 1 1 ('revoke', 1, 'c0') ; import 0 1 ; import 0 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 nostore, served - under -, aside -, admitted -, N -
+   keeps-hand #174440 aside-counts about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #174440 one-loss about something else, drawn
+      reseal 0 ; foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; del 1 ('auth',) 0 ; del 1 ('ref', 'retired') 0 ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1 ; padd 0 pf ; keepstore+ 1 1 ('revoke', 1, 'c0') ; import 0 1 ; import 0 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 nostore, served - under -, aside -, admitted -, N -
+   keeps-hand #174440 one-loss about something else, shrunk
+      foreign 0 auth ; keepstore+ 0 0 ('pair', 0) ; keepstore+ 0 1 ('revoke', 0, 'c0') ; merge kp_sync 0 1 ; del 0 ('auth',) 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under F3, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   keeps-hand #181473 aside-counts about something else, drawn
+      create 0 ; merge kp_sync 0 1 ; merge kp_other 0 1 ; keepstore 0 0 ; restart 0 ; keepstore 1 1 ; keepstore 0 0 ; edit 1 ('auth',) ; save 0 ; import 0 1 ; merge xc 1 0 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #181473 aside-counts about something else, shrunk
+      restart 0 ; keepstore 0 0 ; import 0 1 ; del 0 ('auth', 'a0') 0
+      with the stop: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+      wider-than-no-keep shrunk with the stop: restart 0 ; keepstore 0 0
+   keeps-hand #197764 aside-counts about something else, drawn
+      restart 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; import 1 0 ; prem 1 pf ; del 0 ('kept',) 0 ; edit 1 ('auth', 'a0') ; merge xc 0 1 ; import 0 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #197764 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; prem 1 pf ; edit 1 ('auth', 'a0')
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   keeps-hand #198252 aside-counts about something else, drawn
+      rule 0 N rw ; merge kp_sync 1 0 ; import 1 0 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; import 0 1 ; restart 1 ; merge xc 0 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; foreign 0 auth ; import 1 0 ; del 1 ('auth', 'a0') 1 ; merge xc 1 0
+      with the stop: no property ending it fails; at the end copy 0 split, served - under F31+K21, aside K, admitted -, N - | copy 1 split, served - under F31+K, aside K21, admitted -, N -
+   keeps-hand #198252 aside-counts about something else, shrunk
+      restart 1 ; keepstore+ 1 0 ('revoke', 1, 'c0') ; import 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   exhaustive-4 aside-counts: restart 0 ; keepstore 0 0 ; pair 0 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   exhaustive-4 aside-counts: restart 0 ; keepstore 0 0 ; revoke 0 c0 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   exhaustive-4 aside-counts: restart 0 ; keepstore 0 0 ; newer 0 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   exhaustive-4 aside-counts: restart 0 ; keepstore 0 0 ; merge kp_sync 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   exhaustive-4 aside-counts: restart 0 ; keepstore 0 0 ; merge kp_other 0 1 ; del 0 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 incomplete, served - under K4, aside -, admitted -, N - | copy 1 ok, served a0 under K, aside -, admitted c0, N r
+   exhaustive-4 aside-counts: restart 1 ; keepstore 1 0 ; pair 1 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   exhaustive-4 aside-counts: restart 1 ; keepstore 1 0 ; revoke 1 c0 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   exhaustive-4 aside-counts: restart 1 ; keepstore 1 0 ; newer 1 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   exhaustive-4 aside-counts: restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   exhaustive-4 aside-counts: restart 1 ; keepstore 1 0 ; merge kp_other 1 0 ; del 1 ('auth', 'a0') 1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   search-2 J2 #4803 aside-counts, drawn
+      renew 0 c1 ask ; restart 1 ; keepstore 0 0 ; keepstore 1 0 ; reseal+ 0 ('create', 0) ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 0 ; rule 1 N rw ; renew 1 c0 until1
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+   search-2 J2 #4803 aside-counts, shrunk
+      restart 1 ; keepstore 1 0 ; merge kp_sync 1 0 ; del 1 ('auth', 'a0') 0
+      with the stop: no property ending it fails; at the end copy 0 ok, served a0 under K, aside -, admitted c0, N r | copy 1 incomplete, served - under K4, aside -, admitted -, N -
+== with the stop, by source and the properties of crdt_model.run ending it (safety, aside-counts, one-loss, keep-settles and the rest), the same history with every keep left out aside:
+   exhaustive-4: none: 10
+   keeps-hand: none: 116
+   search-2: none: 2
+== with the stop, by source and outcome, the same history with every keep left out among them:
+   exhaustive-4: no property ending it fails: 10
+   keeps-hand: no property ending it fails: 40
+   keeps-hand: wider-than-no-keep: a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again: 76
+   search-2: no property ending it fails: 2
+== 833 s

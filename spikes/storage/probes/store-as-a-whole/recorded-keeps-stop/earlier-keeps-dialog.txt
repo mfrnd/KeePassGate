@@ -1,0 +1,58 @@
+== What the store chooser's list shows of each key found (PLAN 2.3), from read.py's reading of copy 0 under
+   that key alone, held to the model's fold under that key alone: the key, standing or set aside, the
+   authority served under it, the clients admitted, the profile names, the nodes it rules, the entries that
+   pass under it, its state alone, and whether it can be kept: whole, or stopped by a keep record no summary
+   entry restates and by nothing else; then each key that can be kept kept on a copy of the file, and read.
+## two first authorities made apart (K1 before the keep): del 1 ('auth', 'a0') 0 ; create 1 ; pair 1 ; rule 1 N rw ; merge kp_sync 0 1
+   read: split, served - under K+K4, aside -, admitted -, N - [entries 0, read 0]
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+   K4   standing  authority a4             clients 1, names 0, nodes granting 1, entries 4; alone ok; can be kept; the model under it alone the same
+   kept K: applies; read: ok, served a0 under K, aside K4, admitted c0, N r [entries 0, read 0]
+   kept K4: applies; read: ok, served a4 under K4, aside K, admitted c1, N rw [entries 0, read 0]
+## a file from outside, plain (K6): foreign 1 plain ; merge kp_sync 0 1
+   read: split, served - under F3+K, aside -, admitted -, N - [entries 0, read 0]
+   F3   standing  authority none           clients 0, names 0, nodes granting 1, entries 3; alone ok; can be kept; the model under it alone the same
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+   kept F3: applies; read: ok, served - under F3, aside K, admitted -, N - [entries 0, read 0]
+   kept K: applies; read: ok, served a0 under K, aside F3, admitted c0, N r [entries 0, read 0]
+## a file from outside with an authority (K6a): foreign 1 auth ; merge kp_sync 0 1
+   read: split, served - under F3+K, aside -, admitted -, N - [entries 0, read 0]
+   F3   standing  authority f4             clients 0, names 0, nodes granting 0, entries 3; alone ok; can be kept; the model under it alone the same
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+   kept F3: applies; read: ok, served f4 under F3, aside K, admitted -, N - [entries 0, read 0]
+   kept K: applies; read: ok, served a0 under K, aside F3, admitted c0, N r [entries 0, read 0]
+## the new key lost beside two earlier keys, each holding a stop (K9): restart 0 ; restart 1 ; merge kp_sync 0 1 ; restart 0 ; del 0 ('auth', 'newest') 1
+   read: split, served - under K4+K9, aside K, admitted -, N - [entries 0, read 0]
+   K    aside     authority a0             clients 0, names 1, nodes granting 2, entries 8; alone incomplete, stopped by a keep record alone; can be kept; the model under it alone the same
+   K4   standing  authority a4             clients 0, names 0, nodes granting 0, entries 5; alone incomplete, stopped by a keep record alone; can be kept; the model under it alone the same
+   K9   standing  authority a9             clients 0, names 0, nodes granting 0, entries 5; alone incomplete, stopped by a keep record alone; can be kept; the model under it alone the same
+   kept K: applies; read: ok, served a0 under K, aside K4+K9, admitted c0, N r [entries 0, read 0]
+   kept K4: applies; read: ok, served a4 under K4, aside K+K9, admitted -, N - [entries 0, read 0]
+   kept K9: applies; read: ok, served a9 under K9, aside K+K4, admitted -, N - [entries 0, read 0]
+## copy 0's store raised to a later format (K15): del 1 ('auth', 'a0') 0 ; create 1 ; newer 0 ; merge kp_sync 0 1
+   read: split, served - under K+K4, aside -, admitted -, N - [entries 0, read 0]
+   K    standing  authority a0             clients 0, names 1, nodes granting 2, entries 6; alone outdated; CANNOT BE KEPT; the model under it alone the same
+   K4   standing  authority a4             clients 0, names 0, nodes granting 0, entries 2; alone ok; can be kept; the model under it alone the same
+   kept K4: applies; read: ok, served a4 under K4, aside K, admitted -, N - [entries 0, read 0]
+## copy 1's authority edited past the limit before the merge: del 1 ('auth', 'a0') 0 ; create 1 ; pair 1 ; edit11 1 ('auth', 'newest') ; merge kp_sync 0 1
+   read: ok, served a0 under K, aside -, admitted c0, N r [entries 0, read 0]
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+## copy 1's newest summary entry deleted with a deletion record before the merge: del 1 ('auth', 'a0') 0 ; create 1 ; pair 1 ; del 1 ('head', 'new') 1 ; merge kp_sync 0 1
+   read: split, served - under K+K4, aside -, admitted -, N - [entries 0, read 0]
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+   K4   standing  authority a4             clients 0, names 0, nodes granting 0, entries 2; alone incomplete; CANNOT BE KEPT; the model under it alone the same
+   kept K: applies; read: ok, served a0 under K, aside K4, admitted c0, N r [entries 0, read 0]
+## three keys, a chain (K12c): del 1 ('auth', 'a0') 0 ; create 1 ; del 2 ('auth', 'a0') 0 ; create 2 ; merge kp_sync 1 2 ; keepstore 1 #1 ; merge kp_sync 0 1
+   read: split, served - under K+K4, aside K6, admitted -, N - [entries 0, read 0]
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 5; alone ok; can be kept; the model under it alone the same
+   K4   standing  authority a4             clients 0, names 0, nodes granting 0, entries 3; alone ok; can be kept; the model under it alone the same
+   K6   aside     authority a6             clients 0, names 0, nodes granting 0, entries 2; alone ok; can be kept; the model under it alone the same
+   kept K: applies; read: ok, served a0 under K, aside K4+K6, admitted c0, N r [entries 0, read 0]
+   kept K4: applies; read: ok, served a4 under K4, aside K+K6, admitted -, N - [entries 0, read 0]
+   kept K6: applies; read: ok, served a6 under K6, aside K+K4, admitted -, N - [entries 0, read 0]
+## a store with a key set aside, kept at K (K4 before the later keep): del 1 ('auth', 'a0') 0 ; create 1 ; merge kp_sync 0 1 ; keepstore 0 K
+   read: ok, served a0 under K, aside K4, admitted c0, N r [entries 0, read 0]
+   K    standing  authority a0             clients 1, names 1, nodes granting 2, entries 6; alone ok; can be kept; the model under it alone the same
+   K4   aside     authority a4             clients 0, names 0, nodes granting 0, entries 2; alone ok; can be kept; the model under it alone the same
+   kept K4: applies; read: ok, served a4 under K4, aside K, admitted -, N - [entries 0, read 0]
+== 4 s

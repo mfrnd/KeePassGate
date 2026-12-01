@@ -1,0 +1,10 @@
+== 200000 histories of the acts of a store started again and kept over 3 copies, 4 to 12 steps, seed 92: 75 acts (a keep of a random key it may keep, a keep beside a revocation or a pairing in a single write, a start again, a pairing, revocations, a name added and removed, rules, an answer and a lift, renewals, Delete, Create, Recreate, a plugin of a later format, a save, KeePass ending before a save) and 18 merges (Synchronize, Overwrite if newer, KeePassXC), an act drawn with 0.6; each step held to the properties of crdt_model.run, keep-settles among them, and to the same history with every keep left out
+   histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x693, accepted:unsaved-rule-lost x758, info:unsaved-lift-lost x4, wider-than-no-keep x2392
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 0 N none ; quit 0
+    shortest info:unsaved-lift-lost: restart 2 ; prem 1 pf ; renew 0 c0 forever ; renewcert 1 c0 ; merge kp_other 0 1 ; renew 0 c0 ask ; merge kp_sync 1 2 ; keepstore 0 1 ; quit 0 ; rule 0 N rw ; merge kp_other 0 2
+    wider-than-no-keep, about something else, a store set aside kept later from the Store page (the maintainer's answer 1), the start or the earlier keep that set it aside taken back: that store's clients and rules count again: 2392 histories, 94 distinct once shrunk, the three shortest
+        #71, shrunk to 2 steps: restart 1 ; keepstore+ 1 0 ('pair', 1)   (file 1: client c0 admitted, a store set aside kept later)
+        #110, shrunk to 2 steps: restart 1 ; keepstore 1 0   (file 1: client c0 admitted, a store set aside kept later)
+        #311, shrunk to 2 steps: restart 0 ; keepstore 0 2   (file 0: client c0 admitted, a store set aside kept later)
+== 433 s

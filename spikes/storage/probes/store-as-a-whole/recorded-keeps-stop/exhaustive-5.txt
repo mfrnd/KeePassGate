@@ -1,0 +1,2 @@
+== every sequence of 5 steps of the acts of a store started again and kept over two copies: 24 steps wide, a keep of the first or the second key it may keep among them, from the store the model starts with, the convergence checked at the end: 7962624 histories  no failure
+== 3073 s

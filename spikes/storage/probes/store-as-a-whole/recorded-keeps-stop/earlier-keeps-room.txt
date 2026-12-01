@@ -1,0 +1,16 @@
+== K10, no room on files, in the configuration of the compaction with the compaction at the plugin's own write
+   (crdt_model.LEDGER and AUTO, read.LEDGER): copy 0's store composed at the ceiling of the names of its next
+   summary entry and at the ceiling of its items (StoreFormat.MaxWritten 262144, MaxItems 9999); copy 1 makes a store
+   of its own and is synchronized into copy 0, which is split; the store under K read alone, then kept, and read
+   again. The model holds no ceiling: where the file reads no room after the keep, the product refuses the keep
+   (PLAN 2.4) and Start store again applies, played on the store before the keep.
+## names: 7940 summary entries deleted with deletion records, so that the next summary entry under K would name 7942
+   split: split, served - under K+K7945, aside -, admitted -, N -; under K alone: incomplete, served - under K, aside K7945, admitted -; next summary entry names 7942 summary entries in 262161 characters of content, 2 items: NO ROOM; a compaction first due at the keep: yes [entries 0, read 1]
+   kept: applies, the store compacted first in the same write; read: ok, served a0 under K, aside K7945, admitted c0; next summary entry names 1 summary entries in 108 characters of content, 3 items: room [entries 0, read 1]
+      C read, step 0, file 0: model ('ok', 'a0', [('c0', ['pf'])], [('N', 'r'), ('root', 'r')], [], ['pf'], ['K'], [], 0, 0); read.py ('incomplete', None, [], [('N', ''), ('root', '')], [], ['pf'], ['K'], [], 0, 0)
+## items: 9996 revocations, so that the store under K alone holds 9998 items in its next summary entry
+   split: split, served - under K+K10001, aside -, admitted -, N -; under K alone: ok, served a0 under K, aside K10001, admitted c0; next summary entry names 2 summary entries in 141 characters of content, 9998 items: room; a compaction first due at the keep: no [entries 0, read 0]
+   kept: applies, no compaction; read: incomplete, served - under K, aside K10001, admitted -; next summary entry names 3 summary entries in 174 characters of content, 9999 items: NO ROOM [entries 0, read 1]
+   the file reads the kept store stopped: the product refuses this keep, its row naming the room
+   Start store again on the store before the keep: applies; read: ok, served a10003 under K10003, aside K+K10001, admitted -; next summary entry names 1 summary entries in 108 characters of content, 3 items: room [entries 0, read 0]
+== 23 s
