@@ -1,0 +1,68 @@
+== the store as decided with the answers, the store started again and kept: the design's search, its twelve configurations over 3 files, 20000 histories each, its seeds; keepstore beside restart and a plugin of a later format in the alphabet, a keep record and the first authority among what a person deletes and edits; no deletion or edit by hand of an authority's entry or of a retirement, the entries that carry a store key
+A merges only (every program)                                      3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x34, accepted:unsaved-rule-lost x31, convergence-to-ideal (not wider) x1230, info:renewal-at-a-clock-ahead x1
+    shortest accepted:copy-wider: rule 0 N none ; save 0 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+    shortest info:renewal-at-a-clock-ahead: renew 2 c0 until1 ; clock 0 1 ; merge xc 1 0 ; rule 0 N inherit ; clock 2 2 ; see 2 c1 ; renewcert 2 c0
+    convergence-to-ideal (not wider), about something else, a store raised to a later format, outdated until started again (STORE.md 651, 632): 1220 histories, 3 distinct once shrunk
+        #11, shrunk to 1 steps: newer 0   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #84, shrunk to 1 steps: newer 2   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #133, shrunk to 1 steps: newer 1   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+    convergence-to-ideal (not wider), about something else, a store started again beside another key that stands, so the copies are split and serve nothing until the store is started again or kept (STORE.md 649): 10 histories, 6 distinct once shrunk, the three shortest
+        #431, shrunk to 2 steps: restart 2 ; restart 1   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #1978, shrunk to 2 steps: restart 1 ; restart 2   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #2129, shrunk to 2 steps: restart 0 ; restart 1   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+B + deletions by hand with a deletion record                       3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x3, accepted:unsaved-answer-lost x28, accepted:unsaved-rule-lost x30
+    shortest accepted:copy-wider: rule 2 N none ; renewcert 2 c0 ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 2 c0 until1 ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 1 root inherit ; quit 1
+C + deletions that leave no record                                 3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x27, accepted:unsaved-rule-lost x38
+    shortest accepted:copy-wider: rule 2 N none ; prem 2 pf ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until2 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+D + records dated before the entry (a clock behind)                3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x34, accepted:unsaved-rule-lost x35
+    shortest accepted:unsaved-answer-lost: renew 2 c0 forever ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+E + deletion records cleared                                       3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x3, accepted:unsaved-answer-lost x44, accepted:unsaved-rule-lost x41, info:renewal-at-a-clock-ahead x1
+    shortest accepted:copy-wider: rule 0 N none ; save 0 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 until1 ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+    shortest info:renewal-at-a-clock-ahead: renew 2 c0 until1 ; del 1 ('head', 'new') 0 ; merge k2a 2 0 ; renew 1 c1 forever ; clock 2 2 ; renewcert 2 c0 ; rule 2 N r
+F + foreign: edits, import with new identifiers, planted entries   3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x22, accepted:unsaved-rule-lost x35, info:kept-other x1, info:seal-damaged-version-refuses x2
+    shortest accepted:copy-wider: rule 1 N none ; plant 1 retire ; copy 1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until2 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 0 root none ; quit 0
+    shortest info:kept-other: plant 1 auth ; edit 1 ('kept',) ; renew 1 c0 ask ; merge xc 0 1 ; unreadable 0 c0 ; keepstore 0 0 ; padd 0 pg ; reseal+ 2 ('padd', 2, 'pg') ; padd 0 pg
+    shortest info:seal-damaged-version-refuses: del 2 ('head', 'new') 1 ; edit 1 ('kept',) ; revoke 1 c0 ; edit 0 ('ver', 'rule:root', 'new') ; merge k2a 2 0 ; reseal+ 2 ('revoke', 2, 'c0') ; restart 1 ; padd 0 pg
+G + a copy stripped of its reference                               3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x27, accepted:unsaved-rule-lost x26
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until2 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 0 root none ; quit 0
+H + a whole file written over another                              3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x21, accepted:unsaved-rule-lost x24, info:renewal-at-a-clock-ahead x1, rollback-by-overwrite x114
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 root inherit ; quit 1
+    shortest info:renewal-at-a-clock-ahead: renew 0 c0 until1 ; merge kp_other 1 2 ; clock 0 1 ; merge k2a 0 1 ; copy 0 ; rule 2 N inherit ; renewcert 0 c0
+    rollback-by-overwrite, about something else, a whole file written over another (STORE.md 639 row 1): 114 histories, 45 distinct once shrunk, the three shortest
+        #105, shrunk to 2 steps: restart 2 ; over 2 0   (file 2)
+        #199, shrunk to 2 steps: revoke 0 c0 ; over 0 1   (file 0)
+        #375, shrunk to 2 steps: revoke 2 c0 ; over 2 1   (file 2)
+I everything at once                                               3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x31, accepted:unsaved-rule-lost x32, info:seal-damaged-version-refuses x2, rollback-by-overwrite x40
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 root none ; quit 1
+    shortest info:seal-damaged-version-refuses: rule 0 N inherit ; edit 2 ('head', 'new') ; edit 2 ('ver', 'rule:root', 'new') ; renewcert 1 c1 ; see 0 c0 ; reseal+ 2 ('revoke', 2, 'c0') ; del 2 ('ver', 'rule:root', 'new') 0 ; del 2 ('head', 'new') 1
+    rollback-by-overwrite, about something else, a whole file written over another (STORE.md 639 row 1): 40 histories, 25 distinct once shrunk, the three shortest
+        #212, shrunk to 2 steps: recreate 1 ; over 1 0   (file 1)
+        #620, shrunk to 2 steps: prem 1 pf ; over 1 0   (file 1)
+        #738, shrunk to 2 steps: prem 1 pf ; over 1 2   (file 1)
+J only KeePass Synchronize and Keepass2Android; deletions with a record 3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x25, accepted:unsaved-rule-lost x27
+    shortest accepted:copy-wider: rule 1 N none ; merge kp_sync 1 2 ; merge k2a 0 1 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 until2 ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+J2 the same; every kind of deletion                                3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x3, accepted:unsaved-answer-lost x35, accepted:unsaved-rule-lost x30
+    shortest accepted:copy-wider: rule 2 N none ; pair 2 ; merge k2a 0 2 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 2 c0 forever ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+K the same, and foreign edits, imports and planted entries         3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x31, accepted:unsaved-rule-lost x35
+    shortest accepted:copy-wider: rule 1 N none ; merge kp_sync 1 0 ; copy 1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 0 root inherit ; quit 0
+== 148 s

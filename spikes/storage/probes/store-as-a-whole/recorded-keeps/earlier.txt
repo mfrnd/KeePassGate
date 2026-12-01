@@ -1,0 +1,6 @@
+﻿earlier-auto-hand-3 against recorded-trim\earlier-auto-hand-3.txt: 221 lines, the same
+earlier-compaction-hand against recorded-trim\earlier-compaction-hand.txt: 222 lines, the same
+earlier-starts-bridge-hand against recorded-starts\bridge-hand.txt: 3 lines, the same
+earlier-starts-cells against recorded-starts\cells.txt: 389 lines, the same
+earlier-starts-laws against recorded-starts\laws.txt: 20 lines, the same
+earlier-starts-model-hand against recorded-starts\model-hand.txt: 181 lines, the same

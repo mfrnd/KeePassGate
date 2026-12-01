@@ -1,0 +1,4 @@
+== 2000 histories of the acts of a store started again and kept (hand) over two copies, 4 to 12 steps, seed 74: after every step that applied, the file the copy it changed holds on disk written by store.py's Encoder and read by read.py, held to the model's fold of it (the state, the authority served, the key that stands, the keys set aside, the clients admitted); and where more than one key is found, for every key found, read.py's reading under that key alone held to the model's (the state, the authority served, the clients admitted, and whether the store under it can be kept)
+   steps compared 10564 (incomplete 538, nostore 1914, ok 6713, outdated 425, split 974); steps that differ 0
+   readings under a single key compared 3273 (incomplete not keepable 125, incomplete keepable 518, ok keepable 2532, outdated not keepable 98); differing 0
+== 3 s

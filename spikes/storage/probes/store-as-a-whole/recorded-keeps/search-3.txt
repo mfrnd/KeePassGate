@@ -1,0 +1,91 @@
+== the store as decided with the answers, the store started again and kept: the design's search, its twelve configurations over 3 files, 20000 histories each, its seeds; keepstore beside restart and a plugin of a later format in the alphabet, a keep record and the first authority among what a person deletes and edits
+A merges only (every program)                                      3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x34, accepted:unsaved-rule-lost x31, convergence-to-ideal (not wider) x1230, info:renewal-at-a-clock-ahead x1
+    shortest accepted:copy-wider: rule 0 N none ; save 0 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+    shortest info:renewal-at-a-clock-ahead: renew 2 c0 until1 ; clock 0 1 ; merge xc 1 0 ; rule 0 N inherit ; clock 2 2 ; see 2 c1 ; renewcert 2 c0
+    convergence-to-ideal (not wider), about something else, a store raised to a later format, outdated until started again (STORE.md 651, 632): 1220 histories, 3 distinct once shrunk
+        #11, shrunk to 1 steps: newer 0   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #84, shrunk to 1 steps: newer 2   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+        #133, shrunk to 1 steps: newer 1   (('outdated', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ('pf',)) vs ('ok', 'a0', (('c0', ('pf',)),), (('N', 'r'), ('root', 'r')), (('c0', 'ask'),), ('pf',)))
+    convergence-to-ideal (not wider), about something else, a store started again beside another key that stands, so the copies are split and serve nothing until the store is started again or kept (STORE.md 649): 10 histories, 6 distinct once shrunk, the three shortest
+        #431, shrunk to 2 steps: restart 2 ; restart 1   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #1978, shrunk to 2 steps: restart 1 ; restart 2   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+        #2129, shrunk to 2 steps: restart 0 ; restart 1   (('split', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()) vs ('ok', None, (), (('N', ''), ('root', '')), (('c0', 'ask'),), ()))
+B + deletions by hand with a deletion record                       3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x23, accepted:unsaved-rule-lost x31, aside-counts x1, info:renewal-at-a-clock-ahead x1, one-loss x1, safety x1
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until1 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 0 root inherit ; quit 0
+    shortest info:renewal-at-a-clock-ahead: rule 1 root inherit ; del 2 ('ref', 'retired') 1 ; renew 1 c0 until2 ; newer 0 ; rule 0 N inherit ; rule 0 N rw ; clock 1 2 ; renewcert 1 c0
+    aside-counts, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #9607, shrunk to 3 steps: restart 1 ; del 1 ('kept',) 1 ; del 1 ('auth',) 1   (file 1: served under K, which its ideal sets aside)
+    one-loss, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #9607, shrunk to 3 steps: restart 1 ; del 1 ('kept',) 1 ; del 1 ('auth',) 1   (file 1: client c0 admitted)
+    safety, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #9607, shrunk to 3 steps: restart 1 ; del 1 ('kept',) 1 ; del 1 ('auth',) 1   (file 1: client c0 admitted)
+C + deletions that leave no record                                 3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x3, accepted:unsaved-answer-lost x28, accepted:unsaved-rule-lost x29, aside-counts x1, info:renewal-at-a-clock-ahead x1, safety x2
+    shortest accepted:copy-wider: rule 0 N none ; pair 0 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until2 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 root none ; quit 1
+    shortest info:renewal-at-a-clock-ahead: rule 1 root r ; merge k2a 2 1 ; merge dx 1 0 ; renew 0 c0 until1 ; clock 0 1 ; merge kp_sync 1 2 ; del 2 ('head', 'new') 0 ; del 1 ('head', 'old') 0 ; renewcert 0 c0
+    aside-counts, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #3659, shrunk to 3 steps: restart 0 ; del 0 ('auth',) 0 ; del 0 ('kept',) 1   (file 0: served under K, which its ideal sets aside)
+    safety, about a renewal answer, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #5429, shrunk to 4 steps: renew 2 c0 until1 ; merge kp_sync 2 1 ; del 2 ('auth',) 0 ; create 2   (file 2: renewal of c0 ask where its ideal is until-1 (refusing at - against 0))
+    safety, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #3659, shrunk to 3 steps: restart 0 ; del 0 ('auth',) 0 ; del 0 ('kept',) 1   (file 0: client c0 admitted)
+D + records dated before the entry (a clock behind)                3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x34, accepted:unsaved-rule-lost x34, safety x1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 N none ; quit 2
+    safety, about something else, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #13498, shrunk to 3 steps: del 0 ('auth',) 1 ; create 0 ; rule 0 root rw   (file 0: node root grants rw)
+E + deletion records cleared                                       3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x3, accepted:unsaved-answer-lost x26, accepted:unsaved-rule-lost x33
+    shortest accepted:copy-wider: rule 2 N none ; padd 2 pg ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until1 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 1 N none ; quit 1
+F + foreign: edits, import with new identifiers, planted entries   3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x1, accepted:unsaved-answer-lost x20, accepted:unsaved-rule-lost x27
+    shortest accepted:copy-wider: rule 1 N none ; padd 1 pg ; copy 1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until2 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 root inherit ; quit 1
+G + a copy stripped of its reference                               3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x1, accepted:unsaved-answer-lost x22, accepted:unsaved-rule-lost x29, safety x1
+    shortest accepted:copy-wider: rule 1 N none ; merge kp_sync 1 2 ; copy 1
+    shortest accepted:unsaved-answer-lost: renew 2 c0 forever ; quit 2
+    shortest accepted:unsaved-rule-lost: rule 2 root none ; quit 2
+    safety, about something else, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #19217, shrunk to 3 steps: del 2 ('auth',) 1 ; create 2 ; rule 2 root rw   (file 2: node root grants rw)
+H + a whole file written over another                              3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x2, accepted:unsaved-answer-lost x27, accepted:unsaved-rule-lost x26, rollback-by-overwrite x109
+    shortest accepted:copy-wider: rule 2 N none ; padd 2 pg ; copy 2
+    shortest accepted:unsaved-answer-lost: renew 1 c0 forever ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 0 root inherit ; quit 0
+    rollback-by-overwrite, about something else, a whole file written over another (STORE.md 639 row 1): 109 histories, 48 distinct once shrunk, the three shortest
+        #256, shrunk to 2 steps: delauth 1 ; over 1 0   (file 1)
+        #1134, shrunk to 2 steps: revoke 2 c0 ; over 2 0   (file 2)
+        #1311, shrunk to 2 steps: prem 1 pf ; over 1 2   (file 1)
+I everything at once                                               3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x31, accepted:unsaved-rule-lost x32, info:seal-damaged-version-refuses x1, rollback-by-overwrite x34
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 1 root inherit ; quit 1
+    shortest info:seal-damaged-version-refuses: del 2 ('ref', 'revoked') 2 ; renew 2 c0 until1 ; copy 1 ; del 0 ('ver', 'rule:N', 'new') 2 ; edit 1 ('ver', 'rule:root', 'new') ; restart 0 ; del 1 ('head', 'old') 0 ; quit 2 ; reseal 1
+    rollback-by-overwrite, about something else, a whole file written over another (STORE.md 639 row 1): 34 histories, 24 distinct once shrunk, the three shortest
+        #87, shrunk to 2 steps: restart 0 ; over 0 2   (file 0)
+        #803, shrunk to 2 steps: restart 2 ; over 2 1   (file 2)
+        #977, shrunk to 2 steps: restart 1 ; over 1 2   (file 1)
+J only KeePass Synchronize and Keepass2Android; deletions with a record 3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x32, accepted:unsaved-rule-lost x20, safety x1
+    shortest accepted:unsaved-answer-lost: renew 1 c0 until2 ; quit 1
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+    safety, about something else, a store key lost: the authority's entry deleted or edited, then Create (decision 9): 1 histories, 1 distinct once shrunk
+        #14405, shrunk to 3 steps: del 2 ('auth', 'a0') 1 ; create 2 ; rule 2 root rw   (file 2: node root grants rw)
+J2 the same; every kind of deletion                                3 files  20000 histories; oracle a lift's lost counted as seen: accepted:copy-wider x1, accepted:unsaved-answer-lost x33, accepted:unsaved-rule-lost x39, aside-counts x1, safety x1
+    shortest accepted:copy-wider: rule 2 N none ; pair 2 ; merge k2a 0 2 ; copy 0
+    shortest accepted:unsaved-answer-lost: renew 0 c0 until1 ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 2 root inherit ; quit 2
+    aside-counts, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #118, shrunk to 4 steps: restart 2 ; del 2 ('auth',) 0 ; merge k2a 0 2 ; del 0 ('kept',) 2   (file 0: served under K, which its ideal sets aside)
+    safety, about something else, NEW: the entry that carries the key of a store started again and the stop under the earlier key deleted or edited by hand, so that nothing stops the earlier store, which stands alone again: 1 histories, 1 distinct once shrunk
+        #118, shrunk to 4 steps: restart 2 ; del 2 ('auth',) 0 ; merge k2a 0 2 ; del 0 ('kept',) 2   (file 0: client c0 admitted)
+K the same, and foreign edits, imports and planted entries         3 files  20000 histories; oracle a lift's lost counted as seen: accepted:unsaved-answer-lost x33, accepted:unsaved-rule-lost x28, aside-counts x1, safety x1
+    shortest accepted:unsaved-answer-lost: renew 0 c0 forever ; quit 0
+    shortest accepted:unsaved-rule-lost: rule 0 root inherit ; quit 0
+    aside-counts, about something else, NEW: the entry that carries the key of a store started again deleted or edited, so that key is lost and the keep records under it are read no more: the earlier store stands alone again: 1 histories, 1 distinct once shrunk
+        #7290, shrunk to 3 steps: restart 2 ; del 2 ('auth',) 2 ; unreadable 2 c0   (file 2: served under K, which its ideal sets aside)
+    safety, about something else, NEW: the entry that carries the key of a store started again deleted or edited, so that key is lost and the keep records under it are read no more: the earlier store stands alone again: 1 histories, 1 distinct once shrunk
+        #7290, shrunk to 3 steps: restart 2 ; del 2 ('auth',) 2 ; unreadable 2 c0   (file 2: client c0 admitted)
+== 146 s
