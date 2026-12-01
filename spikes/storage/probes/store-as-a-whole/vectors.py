@@ -3307,8 +3307,10 @@ def keep_vectors():
         out['writes']['about'] += (
             ' Keep store writes first, under each key it names, a stop: a keep record naming the key kept with nothing in '
             'after, which no summary entry under that key restates; its keep records name every stop of the write in '
-            'after (crdt_model.KEEP_STOPS). K1ds is K1d with Seal again at copy 0 over the store the stop holds, and K4d '
-            'is K4 with the authority of the key kept later deleted by hand at copy 0 and Seal again after the merge.')
+            'after (crdt_model.KEEP_STOPS). K1ds is K1d with Seal again at copy 0 over the store the stop holds; K1dd is '
+            'K2 with the stop under the key set aside and the kept key\'s authority both deleted by hand at copy 0, the '
+            'class of measured-started-again 9 for a keep; and K4d is K4 with the authority of the key kept later '
+            'deleted by hand at copy 0 and Seal again after the merge.')
     if LEDGERING:
         out['writes']['about'] += (' In the sequences that hold Seal again, K5 and K5b, ' + SEAL_LEDGER_ABOUT
                                    + '; each of their steps adds ledgerRead.')
