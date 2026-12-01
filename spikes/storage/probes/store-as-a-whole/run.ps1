@@ -187,6 +187,33 @@
       bridge-two, bridge-hand
                            restart_runs.py bridge: every file of 2,000 histories read by read.py
 
+    With -Keeps (ADDED, kept store), the choice of a store among several of STORE.md 649: the
+    configuration of -Starts with crdt_model.KEEPS on, `room` in that of the compaction with the
+    compaction at the plugin's own write. Output in `out\keeps\`, compared with `recorded-keeps\`;
+    databases in `work\kp-*` and `work\kc-*`; then `compare_keeps.py` holds each part named
+    earlier- to its record (`earlier.txt`) and prints the vectors of `vectors.py --keeps` into
+    `out\keeps\vectors\`, held to tests\Shared at origin/master (`vectors-compare.txt`):
+
+      cells, together, room, dialog, random
+                           keep.py: K1 to K15 on real files, every merge both ways; K11, a keep and
+                           an act in a single write; K10, the kept store at the ceilings; what the
+                           chooser's list shows under each key alone; 300 random histories
+      model-hand, laws     keep_runs.py hand and laws: K1 to K15 and K11 in the model; the marking
+                           with the sixteenth hand set, and the law of a keep
+      exhaustive-4, exhaustive-4-noauth, exhaustive-5
+                           keep_runs.py exhaustive: -Starts' alphabets with a keep of either key
+      keeps-two, keeps-three, keeps-hand, keeps-hand-noauth, keeps-long
+                           keep_runs.py keeps: 200,000 random histories each, held as well to the
+                           same history with every keep left out
+      search-2, search-3, search-noauth-2, search-noauth-3
+                           keep_runs.py search: the design's twelve configurations, keepstore in the
+                           alphabet
+      bridge-two, bridge-hand
+                           keep_runs.py bridge: every file of 2,000 histories read by read.py, and
+                           read.py's reading under each key alone held to the model's
+      earlier-<part>       with KEEPS off: -Starts' cells, model-hand, laws and bridge-hand, and
+                           compact_runs.py hand and auto_runs.py hand 3
+
     With -Restates (ADDED, seal restates), what a summary entry restates of a revocation, a
     retirement or a removal of a name that a deletion record alone tells of, under each form of
     crdt_model.SEAL_RESTATES: all (the control, the form every part above was run in), named (the
@@ -436,9 +463,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $Items,        # ADDED (items trigger)
     [switch] $Trim,         # ADDED (trimmed lists)
     [switch] $TrimRefuse,   # ADDED (refusing seal)
-    [switch] $Prune)        # ADDED (pruned deletions)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent, $TrimRefuse.IsPresent, $Prune.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim, -TrimRefuse, -Prune.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction)
+    [switch] $Prune,        # ADDED (pruned deletions)
+    [switch] $Keeps)        # ADDED (kept store)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent, $TrimRefuse.IsPresent, $Prune.IsPresent, $Keeps.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim, -TrimRefuse, -Prune, -Keeps.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction); -Keeps (kept store)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -1087,6 +1115,41 @@ if ($Prune) {
     }
     foreach ($p in 'design-3', 'design-2') { $trimOf[$p] = '3'; $sealOf[$p] = 'refuse'; $pruneOf[$p] = '1' }
 }
+# ADDED (kept store): the choice of a store among several over the store started again, the longest parts first; each
+# model part draws on four processes of its own; the parts named earlier- run with the choice off and are held to
+# their records
+if ($Keeps) {
+    $config = 'keeps'
+    $all = [ordered]@{
+        'exhaustive-5'       = @("$model\keep_runs.py", 'exhaustive', '5', 'none', '4')
+        'exhaustive-4'       = @("$model\keep_runs.py", 'exhaustive', '4', 'faults', '4')
+        'keeps-long'         = @("$model\keep_runs.py", 'keeps', 'two', '200000', '94', '8', '16', '4')
+        'keeps-three'        = @("$model\keep_runs.py", 'keeps', 'three', '200000', '92', '4', '12', '4')
+        'keeps-hand'         = @("$model\keep_runs.py", 'keeps', 'hand', '200000', '93', '4', '12', '4')
+        'keeps-hand-noauth'  = @("$model\keep_runs.py", 'keeps', 'hand-noauth', '200000', '95', '4', '12', '4')
+        'keeps-two'          = @("$model\keep_runs.py", 'keeps', 'two', '200000', '91', '4', '12', '4')
+        'exhaustive-4-noauth' = @("$model\keep_runs.py", 'exhaustive', '4', 'noauth', '4')
+        'search-3'           = @("$model\keep_runs.py", 'search', '3', '20000', '4')
+        'search-2'           = @("$model\keep_runs.py", 'search', '2', '20000', '4')
+        'search-noauth-3'    = @("$model\keep_runs.py", 'search-noauth', '3', '20000', '4')
+        'search-noauth-2'    = @("$model\keep_runs.py", 'search-noauth', '2', '20000', '4')
+        'cells'              = @("$probe\keep.py", 'cells')
+        'random'             = @("$probe\keep.py", 'random', '300', '87')
+        'room'               = @("$probe\keep.py", 'room')
+        'dialog'             = @("$probe\keep.py", 'dialog')
+        'together'           = @("$probe\keep.py", 'together')
+        'bridge-two'         = @("$model\keep_runs.py", 'bridge', 'two', '2000', '73', '4')
+        'bridge-hand'        = @("$model\keep_runs.py", 'bridge', 'hand', '2000', '74', '4')
+        'model-hand'         = @("$model\keep_runs.py", 'hand')
+        'laws'               = @("$model\keep_runs.py", 'laws', '20000', '7')
+        'earlier-starts-cells'       = @("$probe\restart.py", 'cells')
+        'earlier-starts-model-hand'  = @("$model\restart_runs.py", 'hand')
+        'earlier-starts-laws'        = @("$model\restart_runs.py", 'laws', '20000', '7')
+        'earlier-starts-bridge-hand' = @("$model\restart_runs.py", 'bridge', 'hand', '2000', '72', '4')
+        'earlier-compaction-hand'    = @("$model\compact_runs.py", 'hand')
+        'earlier-auto-hand-3'        = @("$model\auto_runs.py", 'hand', '3')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -1100,7 +1163,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } elseif ($TrimRefuse) { 'trr-*' } elseif ($Prune) { 'pr-*', 'trr-*' } else {     # ADDED (pruned deletions): pr-*; (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } elseif ($TrimRefuse) { 'trr-*' } elseif ($Prune) { 'pr-*', 'trr-*' } elseif ($Keeps) { 'kp-*', 'kc-*', 'sa-*' } else {     # ADDED (pruned deletions): pr-*; (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }
@@ -1289,6 +1352,15 @@ if ($Prune -and $Parts.Count -eq $all.Count) {     # ADDED (pruned deletions): t
         Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_prune.py') design $out |
         Set-Content -Encoding UTF8 (Join-Path $out 'against-unpruned.txt')
+}
+if ($Keeps -and $Parts.Count -eq $all.Count) {     # ADDED (kept store): the earlier parts and the vectors
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') earlier $out |
+        Set-Content -Encoding UTF8 (Join-Path $out 'earlier.txt')
+    $vectors = Join-Path $out 'vectors'
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') print $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') vectors $vectors |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors
