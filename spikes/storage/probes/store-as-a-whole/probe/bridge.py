@@ -208,6 +208,21 @@ def starts():
     PREFIX = ledger_dir() + 'sa-' + restates_dir()     # ADDED (seal's ledger): ledger_dir
 
 
+def keeps(ledger=False):
+    """ADDED (kept store): the configuration of starts() with the choice of a store among several
+    (crdt_model.KEEPS); with `ledger`, the configuration of compaction() with it, and the compaction at the
+    plugin's own write (crdt_model.AUTO), so that a keep compacts the kept store first past its line."""
+    global PREFIX
+    if ledger:
+        compaction()
+        M.AUTO = True
+        PREFIX = 'kc-'
+    else:
+        starts()
+        PREFIX = 'kp-'
+    M.KEEPS = True
+
+
 def compaction():
     """ADDED (compaction): the configuration of starts() with the ledger of replaced entries of PLAN 2.1 of
     the compaction (crdt_model.LEDGER, read.LEDGER), the record of kind `replaced` among the kinds the
@@ -574,8 +589,9 @@ class Bridge:
             return self.maintenance(k, op)
         if kind == 'kimport':
             return self.kimport(k, op[1], op[2], op[3], op[4])
-        if kind in ('plantk', 'unreadable'):        # somebody holding the store key writes a version and a head
+        if kind in ('plantk', 'unreadable', 'foreign'):        # somebody holding the store key writes a version and a head
             # ADDED (renewal answers): unreadable, an answer whose text is out of form
+            # ADDED (kept store): foreign, a store under a key of its own from outside, written where a merge brings it
             i = op[1]
             before = W.reps[i].clone()
             if not W.step(op):

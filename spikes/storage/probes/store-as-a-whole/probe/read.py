@@ -564,7 +564,11 @@ def subject_item(it):
     return {'revoked': 'client', 'retired': 'authority', 'removed': 'name'}[it['kind']] in it
 
 
-def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings): `copies`; (copies extended): `ext`
+def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (two readings): `copies`; (copies extended): `ext`
+    # ADDED (kept store): `only`, the name of a key found (store.keyname): the store under that key read as if every
+    # other key found were set aside, as a keep of that key leaves it before the keep's own write (StoreReading.AsIf
+    # of the store chooser's plan); the answer's `keys` then holds `keptAlone`, whether what stops it is a keep
+    # record no summary entry restates and nothing else, room included
     """ADDED (decided store): `history` is the history rule of EVALUATION.md 4.3 (decision 7): a
     record counts in its current version when that version passes the check, or else in the
     newest history item that passes; a store entry with no passing version anywhere is damage and
@@ -645,6 +649,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                         if t != k and u[6:16] == S.subject_hash(k, 'key:' + S.keyname(t)):
                             rels.append((k, t, u, frozenset(), 'deletion'))
         standing, aside = mark_keys(held, [r[:4] for r in rels])
+        if only is not None:    # ADDED (kept store): the named key stands, every other key found is set aside
+            if only not in byname:
+                raise ValueError('no key named %s found' % only)
+            standing, aside = [byname[only]], [k for k in held if k != byname[only]]
         kept_read = sorted(set(r[2] for r in rels))
         split = len(standing) > 1
         store_rels = [r for r in rels if r[0] in standing]
@@ -1130,8 +1138,10 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
         items_kept = set(it.get('id') for h in heads for it in heads_items(h) if it.get('kind') == 'kept')
         items_fmt = [int(it['format']) for h in heads for it in heads_items(h) if it.get('kind') == 'format']
         fmts = [int(c.d['format']) for c in by.get('format', [])]
+        kept_alone = False      # ADDED (kept store)
         if status == 'ok' and (any(c.u not in items_kept for c in by.get('kept', []))
                                or any(n > max(items_fmt + [0]) for n in fmts)):
+            kept_alone = not any(n > max(items_fmt + [0]) for n in fmts)     # ADDED (kept store)
             status = 'incomplete'
         if ROOM and not split:
             told = set(u for u in dels if tagged(u, 'head'))
@@ -1157,6 +1167,7 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
                         has=content <= MAX_WRITTEN and n_items < MAX_ITEMS)
             if status == 'ok' and not room['has']:
                 status = 'incomplete'
+            kept_alone = kept_alone and room['has']     # ADDED (kept store)
         if split:
             status = 'split'
         elif held and max(fmts + items_fmt + [0]) > 1:
@@ -1412,6 +1423,8 @@ def read(dump, history=False, copies=None, ext=None):     # ADDED (two readings)
             return S.KEYLABEL.get(k, k.hex()[:8])
         extra['keys'] = dict(found=sorted(label(k) for k in found), standing=sorted(label(k) for k in held),
                              aside=sorted(label(k) for k in aside), kept_read=kept_read, room=room)
+        if only is not None:    # ADDED (kept store)
+            extra['keys']['keptAlone'] = kept_alone and status == 'incomplete'
         if SEAL and 'losses' in extra:
             # a stop a start wrote: a keep record no summary entry restates that names a key not found,
             # which the seal's dialog shows as the store set aside by a start, and the keep record the
