@@ -3848,7 +3848,10 @@ above. *Held by* `StoreWritesUnderDialogsTests`, `MaintenancePressInsideASaveTes
 `AuthorityChooserInRealDatabaseTests`,
 `PairingInRealDatabaseTests.A_pairing_while_an_entry_dialog_holds_the_summary_entry_is_busy_and_spends_nothing`,
 `GiveUpInRealDatabaseTests` and `RenewalInRealDatabaseTests`, a refusal while an entry dialog
-holds the summary entry and a write under Database Maintenance among them.
+holds the summary entry and a write under Database Maintenance among them; and in a real KeePass,
+with the pointer on each of the window's buttons before, inside and after the write's save, by
+`LiveMaintenanceInsideAPairingTests`, `LiveMaintenanceInsideARenewalTests`,
+`LiveMaintenanceInsideAGiveUpTests` and `LiveMaintenanceInsideAStandingAnswerTests`.
 
 **The write made as a node's dialog closes is asked the same** (§629; reasoning, and run in
 KeePass's window, §644 item 6). That write is made in the handler of the dialog's close, after
@@ -7436,9 +7439,9 @@ that finds a measurement against a decision reports it and does not design aroun
     with a press of each of its buttons inside a save of the plugin's own: in the host tier through
     the window's own handlers at each point the save pumps (`MaintenancePressInsideASaveTests`),
     and in a real KeePass with the pointer on each button before, inside and after the save of a
-    pairing, a renewal, a certificate given up and a standing answer to a renewal; every write
-    landed and the store stayed whole (§626). Any other window shown in a real KeePass over a write
-    stays owed by the end to end tier.
+    pairing, a renewal, a certificate given up and a standing answer to a renewal
+    (`LiveMaintenanceInsideASaveTests`); every write landed and the store stayed whole (§626). Any
+    other window shown in a real KeePass over a write stays owed by the end to end tier.
 15. **A second store key** (§649), of which nothing was run. The case to run first is a file
     from outside that holds a retirement carrying a key of its own and naming no authority of
     the database, a rule version under that key for a node with no rule, and a summary entry

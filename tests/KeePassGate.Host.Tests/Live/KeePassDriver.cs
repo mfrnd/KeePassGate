@@ -283,6 +283,12 @@ namespace KeePassGate.Host.Tests.Live
             _diagnostics.AppendLine("selected the entry " + title);
         }
 
+        /// <summary>Tools, Database Tools, Database Maintenance, on the database KeePass shows.</summary>
+        public AutomationElement OpenDatabaseMaintenance()
+        {
+            return OpenWith("Database Maintenance", KeysFor("Tools", "Database Tools", "Database Maintenance"));
+        }
+
         /// <summary>Tools, TAN Wizard, on whichever group the tree has selected.</summary>
         public AutomationElement OpenTanWizard()
         {
