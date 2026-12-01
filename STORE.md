@@ -38,17 +38,24 @@ takes access away is a further entry, never an entry deleted or changed.
 > the walk of §617 from the reading of the hold a rule is asked in, and written through the
 > writer as the dialog of a group or an entry closes with OK, from a grant editor that holds
 > every press until then, with the write above, by which a change at a node writes anew the
-> versions below it that were following (§617, §629, §657). §614, §615, §616, §617, §620,
-> §626, §627, §628, §629, §633, §636, §643, §648, §656 and §657 state which parts those are,
-> and nothing else below describes what the plugin does today. And the standing answers to a
+> versions below it that were following (§617, §629, §657). And the standing answers to a
 > renewal of §618, a version of `renew:` and the client key: read with the admission in the
 > hold a renewal is answered in, written by the renewal dialog's Refuse menu in a turn of the
-> writer and saved, and lifted by **Allow renewal** at the settings dialog's OK. Nothing of the
-> plugin's is in the custom data. **Not built**: the
-> page that seals a store again (§625) and the command that starts it again (§632); the guard
-> over KeePass's own windows, with its switch (§635); the tab's listing of the store (§636);
-> the raising of the format, with `frozen` (§647, §656); and the dialog that keeps a store
-> among several (§649). §644 lists what is not measured, with what each pull request ran of it.
+> writer and saved, and lifted by **Allow renewal** at the settings dialog's OK. And **Seal store
+> again** and **Start store again** on the Store page (§625, §632, §641). And the compaction of
+> §611 and §643: the ledger of replaced entries, which names the summary entries and the versions
+> a write replaced and carries the statement of every certificate taken away, written by
+> **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
+> a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
+> §611, §614, §615, §616, §617, §618, §620, §625, §626, §627, §628, §629, §632, §633, §636,
+> §641, §643, §648, §656 and §657 state which parts those are, and nothing else below describes
+> what the plugin does today. Nothing of the plugin's is in the custom data. **Not built**: the
+> guard over KeePass's own windows, with its switch (§635); of the tab (§636), the entries passed
+> over and the statement of a database that keeps little or no history; the raising of the
+> format, with `frozen` for a store that waits to be raised (§647, §652, §656), which the release
+> that first moves the format number builds; and the dialog that keeps a store among several,
+> while records under several store keys already stop the gate (§649). §644 lists what is not
+> measured, with what each pull request ran of it.
 > Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
 > `API.md` and `docs/` into line with the code it adds. Until then those documents hold for
 > 0.2.0 where they describe a part not built, and this document holds for what replaces its
