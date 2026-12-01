@@ -1667,14 +1667,12 @@ is destroyed by its OK.
 **That dialog does hold one other copy**, and it is the recycle bin choice rather than custom data.
 A bin made underneath it is undone by its OK, so a removal that would make the first bin is refused
 while it is open. `GroupDialogs` therefore watches the settings dialog beside the group and entry
-dialogs, and more besides, which `DESIGN.md` §124 lists with what each refuses:
-KeePass's attachment editor among them, which holds no node and writes an attachment back onto
-the entry it came from as it closes. A KeePass that lacks any of them starts no watch, so every
-write and every pairing is refused and the log names what is missing. The settings dialog is left
-out of the count it keeps, since it carries no node's custom data, and so are the windows that
-put back no custom data either or hold nothing. The count gates nothing: it gated the profile
-purge, a button on that very dialog, and went on being kept for the tests and the log when the
-purge went.
+dialogs, and more besides, which `DESIGN.md` §124 lists with what each refuses: KeePass's attachment
+editor among them, which holds no node and writes an attachment back onto the entry it came from as
+it closes. A KeePass that lacks any of them starts no watch, so every write and every pairing is
+refused and the log names what is missing. It keeps no count of the dialogs that are open: a count
+gated the profile purge, a button on that very dialog, was kept for the tests when the purge went,
+and went too, since nothing in the plugin read it.
 
 ### Profiles
 

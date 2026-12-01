@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Threading;
@@ -58,17 +60,16 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void A_watch_that_never_started_refuses_rather_than_counting_nothing()
+        public void A_watch_that_never_started_refuses_rather_than_answering_that_nothing_is_open()
         {
-            // A count is a number and cannot say "I do not know". A watch that never started
-            // answers zero exactly as an empty desktop does, which is why nothing refuses on the
-            // count: the one guard this design rests on is the last place where silence may be
-            // read as permission. `Blocking` folds the question into a sentence and so cannot be
-            // misread this way.
+            // A watch that never started has noted nothing, which its tables cannot tell from an
+            // empty desktop: the one guard this design rests on is the last place where silence
+            // may be read as permission. So it tells that it is not watching, and `Blocking`
+            // folds that into a sentence rather than leaving it to be inferred.
             using (var never = new GroupDialogs(_windows, NullGateLog.Instance))
             {
-                Assert.That(never.Count, Is.EqualTo(0),
-                    "which is the number an empty desktop gives too, which is the whole problem");
+                Assert.That(never.Watching, Is.False,
+                    "an empty desktop has nothing to note either, which is the whole problem");
                 Assert.That(never.Blocking(_database.Database.RootGroup), Is.Not.Null,
                     "the sentence, which says it rather than leaving it to be inferred");
             }
@@ -90,9 +91,9 @@ namespace KeePassGate.Host.Tests
         public void A_dialog_this_KeePass_does_not_have_leaves_every_question_refusing()
         {
             // A KeePass that renamed one of these would open it under a name nothing compares
-            // against: never recorded, so every question answered that nothing was open, the count
-            // said none, and the watch said it was running. That is allowing the one write this
-            // class exists to refuse, so a name that is not there is a watch that never starts.
+            // against: never recorded, so every question answered that nothing was open while the
+            // watch reported that it was running. That is allowing the very write this class
+            // exists to refuse, so a name that is not there is a watch that never starts.
             var renamed = new[] { KeePassContract.GroupFormTypeName, "KeePass.Forms.GroupEditForm" };
 
             using (var windows = new GlobalWindowManagerWindows())
@@ -197,7 +198,7 @@ namespace KeePassGate.Host.Tests
         public void Nothing_is_blocked_while_no_group_dialog_is_open()
         {
             Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
-            Assert.That(_dialogs.Count, Is.Zero);
+            Assert.That(Refusals(), Is.Empty, "nor anything else the watch is asked");
         }
 
         [Test]
@@ -236,7 +237,7 @@ namespace KeePassGate.Host.Tests
                     registered = false;
 
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
-                    Assert.That(_dialogs.Count, Is.Zero);
+                    Assert.That(Refusals(), Is.Empty, "and nothing else is refused once it has closed");
                 }
                 finally
                 {
@@ -287,7 +288,7 @@ namespace KeePassGate.Host.Tests
                 try
                 {
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
-                    Assert.That(_dialogs.Count, Is.Zero);
+                    Assert.That(Refusals(), Is.Empty, "nor anything else the watch is asked");
                 }
                 finally
                 {
@@ -520,8 +521,8 @@ namespace KeePassGate.Host.Tests
                         "and nothing else about it is refused, since the wizard holds none of it");
                     Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Not.Null,
                         "but its database is not saved, since the OK adds entries inside whatever save is running");
-                    Assert.That(_dialogs.Count, Is.Zero,
-                        "nor is it counted, since it puts back no custom data");
+                    Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null,
+                        "nor a write to an entry, since the wizard holds none");
                 }
                 finally
                 {
@@ -557,7 +558,7 @@ namespace KeePassGate.Host.Tests
                     Assert.That(_dialogs.Blocking(holding), Is.Not.Null,
                         "closing the editor writes the attachment back onto the entry it came from");
                     Assert.That(_dialogs.Blocking(other), Is.Null, "and an entry without such an attachment is not its business");
-                    Assert.That(_dialogs.Count, Is.Zero, "nor is it counted, since it puts back no custom data");
+                    Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null, "nor a write to a group, since the editor holds none");
                 }
                 finally
                 {
@@ -660,7 +661,8 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.Count, Is.Zero, "it is not counted");
+                    Assert.That(_dialogs.BlockingRemoval(_database.RootGroup), Is.Null);
+                    Assert.That(_dialogs.BlockingAdditions(_database.RootGroup), Is.Null);
                     Assert.That(_dialogs.BlockingSaves(_database.Database), Is.Null);
                     Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null);
                     Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null);
@@ -707,26 +709,26 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
-        public void Stopping_the_watch_forgets_what_was_open()
+        public void Stopping_the_watch_refuses_rather_than_answering_from_what_was_open()
         {
             using (var form = GroupDialogFor(_database.RootGroup))
             {
                 GlobalWindowManager.AddWindow(form);
-                Assume.That(_dialogs.Count, Is.EqualTo(1));
+                Assume.That(_dialogs.Blocking(_database.RootGroup), Does.Contain("group dialog is open"));
 
                 _dialogs.Dispose();
 
                 try
                 {
-                    Assert.That(_dialogs.Count, Is.Zero);
+                    Assert.That(_dialogs.Watching, Is.False, "it tells that it has stopped");
 
                     // **And it refuses rather than allowing.** Forgetting is not the same as
                     // knowing nothing is open: the dialog above is still on screen, and the watch
                     // that would have noticed it has stopped. Answering null here would say a
                     // record may be written into a group whose dialog is about to put its own copy
                     // back over it, which is the one failure this class exists to prevent.
-                    Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Not.Null,
-                        "a watch that has stopped must refuse, not allow");
+                    Assert.That(_dialogs.Blocking(_database.RootGroup), Does.Contain("not being watched"),
+                        "a watch that has stopped must refuse, not allow, and not from the dialog it noted");
 
                     // Both halves, because only the group half had this and the entry half read an
                     // empty table as "nothing is open" and allowed the write.
@@ -738,6 +740,25 @@ namespace KeePassGate.Host.Tests
                     GlobalWindowManager.RemoveWindow(form);
                 }
             }
+        }
+
+        /// <summary>
+        /// What the watch refuses for this fixture's database, of every question the plugin asks
+        /// it, with an entry of its own to ask about.
+        /// </summary>
+        private IReadOnlyList<string> Refusals()
+        {
+            var entry = EntryUnderRoot();
+            return new[]
+            {
+                _dialogs.Blocking(_database.RootGroup),
+                _dialogs.Blocking(entry),
+                _dialogs.BlockingRemoval(_database.RootGroup),
+                _dialogs.BlockingAdditions(_database.RootGroup),
+                _dialogs.BlockingSaves(_database.Database),
+                _dialogs.BlockingRecycleBin(_database.Database),
+                _dialogs.Working(),
+            }.Where(refusal => refusal != null).ToList();
         }
 
         private PwEntry EntryUnderRoot()
@@ -789,21 +810,24 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.Count, Is.EqualTo(1));
+                    Assert.That(_dialogs.Blocking(_database.RootGroup), Does.Contain("group dialog is open"),
+                        "the dialog is noted by a watch started twice");
                 }
                 finally
                 {
                     GlobalWindowManager.RemoveWindow(form);
                 }
             }
+
+            Assert.That(_dialogs.Blocking(_database.RootGroup), Is.Null, "and let go of once it closes");
         }
 
         [Test]
-        public void An_open_entry_dialog_counts_as_a_dialog_that_is_open()
+        public void An_open_entry_dialog_holds_its_entry_and_no_other_until_it_closes()
         {
-            // An entry dialog puts its entry's custom data back on OK exactly as a group dialog
-            // puts its group's, so it is one of the dialogs this watches, and blocks a write to the
-            // entry it holds.
+            // An entry dialog puts its copy of the entry's strings back on OK exactly as a group
+            // dialog puts its group's custom data, so it is one of the dialogs this watches, and
+            // blocks a write to the entry it holds.
             var entry = new PwEntry(true, true);
             _database.RootGroup.AddEntry(entry, true);
 
@@ -814,8 +838,8 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assert.That(_dialogs.Count, Is.EqualTo(1),
-                        "an entry dialog is a dialog that puts custom data back on OK");
+                    Assert.That(_dialogs.Blocking(EntryUnderRoot()), Is.Null,
+                        "an entry dialog holds the entry it was opened on and no other");
                     Assert.That(_dialogs.Blocking(entry), Is.Not.Null);
                 }
                 finally
@@ -824,22 +848,24 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            Assert.That(_dialogs.Count, Is.Zero, "and it stops counting when it closes");
+            Assert.That(_dialogs.Blocking(entry), Is.Null, "and lets the entry go when it closes");
         }
 
         [Test]
-        public void A_bulk_entry_dialog_counts_as_a_dialog_that_is_open()
+        public void A_bulk_entry_dialog_holds_its_entries_until_it_closes()
         {
             // Kept in a table of its own, so that it refuses only its own database's entries, and
-            // still a dialog whose OK puts custom data back, over every entry it was opened on.
-            using (var form = BulkEntryDialogFor(EntryUnderRoot(), EntryUnderRoot()))
+            // still a dialog whose OK puts its merged copy back, over every entry it was opened on.
+            var first = EntryUnderRoot();
+
+            using (var form = BulkEntryDialogFor(first, EntryUnderRoot()))
             {
                 GlobalWindowManager.AddWindow(form);
 
                 try
                 {
-                    Assert.That(_dialogs.Count, Is.EqualTo(1),
-                        "an Edit Entries dialog is a dialog that puts custom data back on OK");
+                    Assert.That(_dialogs.Blocking(first), Is.Not.Null,
+                        "an Edit Entries dialog puts its merged copy back on OK");
                 }
                 finally
                 {
@@ -847,18 +873,16 @@ namespace KeePassGate.Host.Tests
                 }
             }
 
-            Assert.That(_dialogs.Count, Is.Zero, "and it stops counting when it closes");
+            Assert.That(_dialogs.Blocking(first), Is.Null, "and lets its entries go when it closes");
         }
 
         [Test]
-        public void Stopping_the_watch_forgets_an_entry_dialog_too()
+        public void Stopping_the_watch_refuses_an_entry_rather_than_answering_from_its_dialog()
         {
-            // Two questions here, and they have opposite answers. The **count** must go to zero,
-            // because that is what refuses a profile deletion and a stale entry would refuse one
-            // for ever. **Blocking must not**: a watch that has stopped cannot tell a table it
+            // **Blocking must not answer null**: a watch that has stopped cannot tell a table it
             // never filled from one that is empty, and the dialog below is still on screen.
-            // Asserting null on both inverted the group half's own rule, which calls answering
-            // null there "the one failure this class exists to prevent".
+            // Answering null inverts the group half's own rule, which calls answering null there
+            // "the one failure this class exists to prevent".
             var entry = new PwEntry(true, true);
             _database.RootGroup.AddEntry(entry, true);
 
@@ -869,13 +893,13 @@ namespace KeePassGate.Host.Tests
 
                 try
                 {
-                    Assume.That(_dialogs.Count, Is.EqualTo(1));
+                    Assume.That(_dialogs.Blocking(entry), Does.Contain("entry dialog is open"));
 
                     _dialogs.Dispose();
 
-                    Assert.That(_dialogs.Count, Is.Zero);
-                    Assert.That(_dialogs.Blocking(entry), Is.Not.Null,
-                        "a watch that has stopped must refuse, not allow");
+                    Assert.That(_dialogs.Watching, Is.False, "it tells that it has stopped");
+                    Assert.That(_dialogs.Blocking(entry), Does.Contain("not being watched"),
+                        "a watch that has stopped must refuse, not allow, and not from the dialog it noted");
                 }
                 finally
                 {

@@ -159,13 +159,13 @@ namespace KeePassGate.Bridge
         /// **Every dialog is looked for in the KeePass that is loaded before anything is watched.**
         /// A window is recognized by the name of its type, and a KeePass that renamed one of them
         /// would open that dialog under a name nothing here compares against: it would never be
-        /// recorded, every question about it would answer that nothing is open, and the count
-        /// would say none while the watch said it was running. That is allowing exactly the write
-        /// this class exists to refuse, on the day an upgrade makes it true and with nothing to
-        /// say so. A name that is not there is therefore a watch that does not start, which is the
+        /// recorded, and every question about it would answer that nothing is open while the
+        /// watch reported that it was running. That is allowing exactly the write this class
+        /// exists to refuse, on the day an upgrade makes it true and with nothing to tell of it.
+        /// A name that is not there is therefore a watch that does not start, which is the
         /// answer this class already gives when it cannot tell. The host tests pin the names
-        /// against the KeePass they build with; this is the same question asked of the one the
-        /// plugin is running in.
+        /// against the KeePass they build with; this is the same question asked of the KeePass
+        /// the plugin is running in.
         /// </remarks>
 
         public bool Start()
@@ -652,29 +652,6 @@ namespace KeePassGate.Bridge
             return top;
         }
 
-        /// <summary>
-        /// How many of the dialogs this watches are open, of every kind, for a test and for a log
-        /// line.
-        /// </summary>
-        /// <remarks>
-        /// Nothing refuses on it. A count cannot say "I do not know", since a watch that never
-        /// started counts zero exactly as an empty desktop does, so every refusal here asks
-        /// `Blocking` or `BlockingSaves`, which fold that question into their answer. The
-        /// database settings dialog is not in it: it carries no node's custom data, and what it
-        /// does copy is asked about by `BlockingRecycleBin` instead. Nor is the attachment editor,
-        /// which carries an attachment and no custom data either.
-        /// </remarks>
-        public int Count
-        {
-            get
-            {
-                lock (_lock)
-                {
-                    return _open.Count + _openEntries.Count + _openBulk.Count;
-                }
-            }
-        }
-
         public void Dispose()
         {
             lock (_lock)
@@ -694,9 +671,9 @@ namespace KeePassGate.Bridge
                     _started = false;
                 }
 
-                // Both, because both are answered from. A watch that has been released still
-                // reporting the entry dialogs it saw is a watch that refuses a profile deletion
-                // for ever, since the count it gives includes them.
+                // Every table, so that a watch that has been released holds no dialog or node of
+                // KeePass's alive. Nothing is answered from them any more: every question asks
+                // whether the watch runs first, and refuses where it does not.
                 _open.Clear();
                 _creating.Clear();
                 _filling.Clear();
