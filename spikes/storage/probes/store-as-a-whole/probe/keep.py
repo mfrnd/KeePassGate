@@ -122,6 +122,10 @@ def histories():
          APART + [('pair', 1), ('rule', 1, 'N', 'rw'), INTO_0, INTO_1, ('keepstore', 0, 'K'), ('padd', 0, 'pg'),
                   ('pair', 0), ('rule', 0, 'N', 'r'), ('save', 0), ('del', 0, ('auth', 'a0'), 1), ('reseal', 0)],
          after, 2),
+        ('K1dd', 'K2 with the stop, saved: copy 0 keeps copy 1\'s key, then the stop under the database\'s key and the '
+                 'entry of the kept key\'s authority deleted by hand at copy 0 with deletion records',
+         APART + [('pair', 1), ('rule', 1, 'N', 'rw'), INTO_0, INTO_1, ('keepstore', 0, '#1'), ('pair', 0), ('save', 0),
+                  ('del', 0, ('kept',), 1), ('del', 0, ('auth', 'newest'), 1)], after, 2),
         ('K4d', 'K4, then the entry of the authority of the key kept later deleted by hand at copy 0 with a deletion '
                 'record; then Seal again in the copy merged into',
          APART + [INTO_0, INTO_1, ('keepstore', 0, 'K'), INTO_1, ('keepstore', 0, '#1'), ('pair', 0),
