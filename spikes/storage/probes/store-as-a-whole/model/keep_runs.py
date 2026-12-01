@@ -233,9 +233,7 @@ def kind_of(ops, prop):
         return ('a file from somebody who holds the database\'s key, with a keep record naming it: their key alone '
                 'stands, served with no dialog (STORE.md 649, 639, K7)')
     if prop == 'wider-than-no-keep':
-        nrep = max([2] + [x + 1 for op in ops for x in op[1:4] if isinstance(x, int) and op[0] in ('merge',)]
-                   + [op[1] + 1 for op in ops if op[0] != 'merge' and isinstance(op[1], int)])
-        detail = ' '.join(f[2] for f in against_no_keep(list(ops), nrep, FLAGS.but()))
+        detail = ' '.join(f[2] for f in against_no_keep(list(ops), copies_of(ops), FLAGS.but()))
         if 'kept later' in detail:
             return ('a store set aside kept later from the Store page (the maintainer\'s answer 1), the start or the '
                     'earlier keep that set it aside taken back: that store\'s clients and rules count again')
@@ -263,8 +261,9 @@ carrier_loss = RR.carrier_loss
 
 
 def copies_of(ops):
-    return max([2] + [x + 1 for op in ops for x in op[1:4] if isinstance(x, int) and op[0] == 'merge']
-               + [op[1] + 1 for op in ops if op[0] != 'merge' and isinstance(op[1], int)])
+    """How many copies a history names: both copies of a merge, an import and a file written over another."""
+    return max([2] + [x + 1 for op in ops for x in op[1:4] if isinstance(x, int) and op[0] in ('merge', 'import', 'over')]
+               + [op[1] + 1 for op in ops if op[0] not in ('merge',) and isinstance(op[1], int)])
 
 
 def losses_of(ops):
