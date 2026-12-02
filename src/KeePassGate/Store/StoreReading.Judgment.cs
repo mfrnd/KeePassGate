@@ -98,12 +98,17 @@ namespace KeePassGate.Store
 
             /// <summary>The store as these forms read under the keys found, beside these deletion records.</summary>
             /// <param name="nodes">The identifier of every group and entry of the tree, or null where there is none.</param>
+            /// <param name="only">
+            /// The name of a key found to judge the store under as the only key that stands, every
+            /// other key found set aside, or null for the marking's own answer.
+            /// </param>
             public static Judgment Of(
                 IReadOnlyList<StoreCandidate> candidates,
                 IReadOnlyList<StoreChecked[]> forms,
                 IReadOnlyList<FoundKey> keys,
                 IReadOnlyList<byte[]> deletions,
-                Func<IEnumerable<byte[]>> nodes)
+                Func<IEnumerable<byte[]>> nodes,
+                string only)
             {
                 if (keys.Count == 0)
                 {
@@ -180,6 +185,21 @@ namespace KeePassGate.Store
                 var told = keys.Count == 1 ? new List<Relation>() : DeletedRelations(keys, byTag).ToList();
                 var relations = kept.Concat(told).ToList();
                 var standing = StandingOf(keys.Count, relations);
+
+                // Read as if a key were kept: the named key alone stands, whatever the marking
+                // answers, and every keep record read is still read under every key found, so that
+                // a write planned over this reading names them all, `STORE.md` §649.
+                if (only != null)
+                {
+                    var alone = Enumerable.Range(0, keys.Count).Where(key => string.Equals(keys[key].Name, only, StringComparison.Ordinal)).ToList();
+                    if (alone.Count != 1)
+                    {
+                        throw new ArgumentException("A store is read under a single key only where that key is found.", nameof(only));
+                    }
+
+                    standing = alone;
+                }
+
                 var standingNames = standing.Select(key => keys[key].Name).ToList();
                 var keptRead = relations
                     .Select(relation => relation.Id)

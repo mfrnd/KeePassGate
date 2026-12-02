@@ -3324,7 +3324,14 @@ key it names, for the seal's dialog (§625). *Held by* `StoreReadingKeysTests` a
 (`measured-started-again` 8, 13): the state, the authority served, the keys found, standing and set
 aside, every keep record read, and the stops listed apart. The measured reading names the profile
 names of a split store from its records under every key; the product reads nothing in force there
-and names none, which serves nothing either way.
+and names none, which serves nothing either way. **The store under a single key found** is read as
+the reading would read it were that key the only key that stands, every other key found set aside:
+the reading the store gives once that key is kept, before the keep's own write, judged under that
+key alone for its format, damage, room and what is in force, with the keys found and every keep
+record read those of the whole file, beside the same tree. It is made only where the operator's
+choice of a store asks it, a reading for each key, never at a connection. A key a keep set aside
+reads under it as stopped by the keep's stop alone (`measured-kept-store` 15.6). *Held by*
+`StoreReadingKeysTests` over the stores whose names begin `keys:` and `kept:`.
 
 ### The history rule §622
 

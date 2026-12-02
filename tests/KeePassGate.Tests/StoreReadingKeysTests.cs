@@ -115,7 +115,7 @@ namespace KeePassGate.Tests
         private static IEnumerable<TestCaseData> Keyed()
         {
             foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
-                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal)))
+                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
             {
                 yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
             }
@@ -128,8 +128,9 @@ namespace KeePassGate.Tests
             // `probe/read.py` found with its reading of the keys on: its state, the authority
             // served, the keys found, those that stand and those set aside, every keep record read
             // under any key found, and, for a store a start stopped, the stop it lists apart. The
-            // keys are named one and two, the first the file's key and the second the key of the
-            // records whose names begin with `kept`.
+            // keys are named one, two and three, the first the file's key, the second the key of
+            // the records whose names begin with `kept` and the third the key of the third store
+            // of the family `kept:`, the stores a choice of a store among several leaves.
             var store = (JObject)((JObject)RuleVectors.Meanings["meanings"])[name];
             var labels = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -148,10 +149,11 @@ namespace KeePassGate.Tests
                 };
                 Assert.That(reading.State, Is.EqualTo(states[(string)store["status"]]), reading.Reason);
                 Assert.That(StoreAuthorities.Served(reading), Is.EqualTo((string)store["served"]), "the authority served");
-                Assert.That(reading.Found.Select(key => labels[key.Name]).OrderBy(label => label, StringComparer.Ordinal), Is.EqualTo(Strings(keys["found"])), "the keys found");
-                Assert.That(reading.Standing.Select(key => labels[key]).OrderBy(label => label, StringComparer.Ordinal), Is.EqualTo(Strings(keys["standing"])), "the keys that stand");
+                Func<string, string> label = key => labels.TryGetValue(key, out var named) ? named : "three";
+                Assert.That(reading.Found.Select(key => label(key.Name)).OrderBy(named => named, StringComparer.Ordinal), Is.EqualTo(Strings(keys["found"])), "the keys found");
+                Assert.That(reading.Standing.Select(label).OrderBy(named => named, StringComparer.Ordinal), Is.EqualTo(Strings(keys["standing"])), "the keys that stand");
                 Assert.That(
-                    reading.Found.Select(key => key.Name).Except(reading.Standing).Select(key => labels[key]).OrderBy(label => label, StringComparer.Ordinal),
+                    reading.Found.Select(key => key.Name).Except(reading.Standing).Select(label).OrderBy(named => named, StringComparer.Ordinal),
                     Is.EqualTo(Strings(keys["aside"])),
                     "the keys set aside");
                 Assert.That(reading.KeptRead, Is.EqualTo(Strings(keys["kept_read"])), "every keep record read");
@@ -168,6 +170,178 @@ namespace KeePassGate.Tests
                     Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.NotRestated }), "the stop's condition");
                 }
             }
+        }
+
+        private static IEnumerable<TestCaseData> KeyedAndKept()
+        {
+            foreach (var meaning in ((JObject)RuleVectors.Meanings["meanings"]).Properties()
+                         .Where(meaning => meaning.Name.StartsWith("keys:", StringComparison.Ordinal) || meaning.Name.StartsWith("kept:", StringComparison.Ordinal)))
+            {
+                yield return new TestCaseData(meaning.Name).SetArgDisplayNames(meaning.Name);
+            }
+        }
+
+        [TestCaseSource(nameof(KeyedAndKept))]
+        public void A_store_read_as_if_a_key_found_were_kept_is_judged_under_that_key_alone(string name)
+        {
+            // `STORE.md` §649: under each key found, the store as it would read once that key is
+            // kept, before the keep's own write: that key alone stands, the keys found and every
+            // keep record read are the whole file's, so that a write planned over it names them,
+            // and no reading under a single key is split. Under the key that stands alone, the
+            // reading itself; under a key that stands among several, an authority it answers under
+            // is an authority the split store answers under.
+            var store = (JObject)((JObject)RuleVectors.Meanings["meanings"])[name];
+            using (var reading = RuleVectors.Afresh(store))
+            {
+                Assert.That(reading.Found, Is.Not.Empty, "a store of the family holds a key");
+                foreach (var found in reading.Found)
+                {
+                    using (var asIf = reading.AsIf(found.Name))
+                    {
+                        var where = found.Name.Substring(0, 8) + ": " + asIf.Reason;
+                        Assert.That(asIf.Standing, Is.EqualTo(new[] { found.Name }), where + ": the key alone stands");
+                        Assert.That(asIf.Found.Select(key => key.Name), Is.EqualTo(reading.Found.Select(key => key.Name)), where + ": the keys found");
+                        Assert.That(asIf.KeptRead, Is.EqualTo(reading.KeptRead), where + ": every keep record read");
+                        Assert.That(asIf.State, Is.Not.EqualTo(StoreState.Split), where + ": judged under the key alone");
+                        if (asIf.State != StoreState.Outdated)
+                        {
+                            Assert.That(asIf.InForce, Is.Not.Null, where + ": what is in force under the key");
+                        }
+
+                        if (reading.Standing.Count == 1 && reading.Standing[0] == found.Name && reading.InForce != null)
+                        {
+                            Assert.That(asIf.State, Is.EqualTo(reading.State), where + ": the key that stands alone reads as the store does");
+                            Assert.That(StoreAuthorities.Served(asIf), Is.EqualTo(StoreAuthorities.Served(reading)), where + ": the authority served");
+                            Assert.That(Ids(asIf.Answering), Is.EqualTo(Ids(reading.Answering)), where + ": the authorities answering");
+                            Assert.That(asIf.InForce.Records.Select(record => record.Hex), Is.EqualTo(reading.InForce.Records.Select(record => record.Hex)), where + ": the records in force");
+                        }
+                        else if (reading.Standing.Contains(found.Name))
+                        {
+                            Assert.That(Ids(asIf.Answering), Is.SubsetOf(Ids(reading.Answering)), where + ": the authorities it answers under");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void A_key_a_keep_set_aside_reads_stopped_by_the_stop_alone_under_it()
+        {
+            // The store of two first authorities kept at one: under two, the stop the keep wrote
+            // there is a keep record no summary entry restates and the only condition, so the
+            // store under two is kept again by a keep that restates it (`measured-kept-store`
+            // 15.2), and a stop naming a key that is found is no stop a start wrote.
+            var store = (JObject)((JObject)RuleVectors.Meanings["meanings"])[
+                "kept: two first stores, the store under one kept by a keep record naming two and the stop under two in after"];
+            using (var reading = RuleVectors.Afresh(store))
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var aside = reading.Found.Single(key => !reading.Standing.Contains(key.Name));
+                using (var asIf = reading.AsIf(aside.Name))
+                {
+                    Assert.That(asIf.State, Is.EqualTo(StoreState.Stopped), asIf.Reason);
+                    var losses = StoreLosses.Of(asIf);
+                    Assert.That(losses.Stops, Is.EqualTo(new[] { StoreStop.NotRestated }), "a record no summary entry restates, and nothing else");
+                    Assert.That(
+                        asIf.InForce.NotRestated().Select(record => record.Form.Row.Name + " " + record.Form.Member(StoreKinds.Key)),
+                        Is.EqualTo(new[] { StoreKinds.Kept + " " + reading.Standing.Single() }),
+                        "the stop, naming the key kept");
+                    Assert.That(losses.SetAside, Is.Empty, "no stop a start wrote: the key it names is found");
+                }
+            }
+        }
+
+        [Test]
+        public void Two_first_stores_read_as_if_each_were_kept()
+        {
+            // Under One its own store, whole and served; under Two an authority with no summary
+            // entry, which stops the store under it.
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            using (var reading = Afresh(store))
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Split));
+                using (var one = reading.AsIf(StoreComposer.KeyName(One)))
+                {
+                    Assert.That(one.State, Is.EqualTo(StoreState.Whole), one.Reason);
+                    Assert.That(StoreAuthorities.Served(one), Is.EqualTo(Hex('a')));
+                    Assert.That(one.Standing, Is.EqualTo(new[] { StoreComposer.KeyName(One) }));
+                }
+
+                using (var two = reading.AsIf(StoreComposer.KeyName(Two)))
+                {
+                    Assert.That(two.State, Is.EqualTo(StoreState.Stopped), two.Reason);
+                    Assert.That(two.Reason, Is.EqualTo("no summary entry of the store is in force"));
+                    Assert.That(Ids(two.Answering), Is.EqualTo(new[] { Hex('b') }));
+                }
+            }
+        }
+
+        [Test]
+        public void A_key_found_nowhere_reads_as_nothing_and_neither_does_a_store_past_the_ceiling()
+        {
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            using (var reading = Afresh(store))
+            {
+                Assert.That(reading.AsIf(StoreComposer.KeyName(Three)), Is.Null, "a key found nowhere");
+                Assert.That(reading.AsIf(null), Is.Null, "no key named");
+            }
+
+            var beyond = new ComposedStore(One);
+            for (var key = 0; key < StoreFormat.MaxKeys; key++)
+            {
+                beyond.Add(StoreRecords.Authority(StoreComposer.Key("beyond " + key.ToString(CultureInfo.InvariantCulture)), 'b'));
+            }
+
+            using (var reading = Afresh(beyond))
+            {
+                Assert.That(reading.Judged, Is.False, "past the ceiling on keys");
+                Assert.That(reading.AsIf(StoreComposer.KeyName(One)), Is.Null, "nothing judged, so no key is read alone");
+            }
+        }
+
+        [Test]
+        public void A_reading_under_a_single_key_walks_the_tree_the_reading_was_read_beside()
+        {
+            // A deletion record of a rule's version that no node the objects of the file name
+            // explains is told of at the nodes of the tree, `STORE.md` §620: a reading under a
+            // single key walks the tree the reading it came from was read beside, and a reading
+            // with no tree walks none.
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            var node = new string('5', 32);
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "version", "rule:" + node, StoreComposer.ProfileTag(One, "reader"), new string('5', 64)));
+            var walks = 0;
+            var tree = new List<byte[]> { StoreComposer.BytesOf(node) };
+            using (var read = store.Read())
+            using (var reading = StoreReading.AfreshInTree(read.Candidates, read.Deletions, null, () => { walks++; return tree; }))
+            {
+                using (reading.AsIf(StoreComposer.KeyName(One)))
+                {
+                    Assert.That(walks, Is.EqualTo(1), "walked by the reading under the key, which tells of the deletion record");
+                }
+
+                using (var withoutTree = StoreReading.Afresh(read.Candidates, read.Deletions))
+                using (var alone = withoutTree.AsIf(StoreComposer.KeyName(One)))
+                {
+                    Assert.That(alone.State, Is.EqualTo(StoreState.Whole), alone.Reason);
+                    Assert.That(walks, Is.EqualTo(1), "no tree walked where the reading had none");
+                }
+            }
+        }
+
+        private static StoreReading Afresh(ComposedStore store)
+        {
+            using (var read = store.Read())
+            {
+                return StoreReading.Afresh(read.Candidates, read.Deletions);
+            }
+        }
+
+        private static IEnumerable<string> Ids(IEnumerable<FoundRecord> authorities)
+        {
+            return authorities.Select(record => record.Form.Member(StoreKinds.Id)).OrderBy(id => id, StringComparer.Ordinal);
         }
 
         [Test]

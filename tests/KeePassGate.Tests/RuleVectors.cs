@@ -36,6 +36,24 @@ namespace KeePassGate.Tests
         /// <param name="besideTree">The tree to read it beside where the store names none; null for none.</param>
         public static StoreReading Reading(JObject store, JObject besideTree = null)
         {
+            var tree = Tree(store, besideTree);
+            return StoreReading.Of(Candidates(store), Deletions(store), null, new StoreKept(), () => tree);
+        }
+
+        /// <summary>
+        /// A store of the meanings read afresh, as the plugin's own screens and writer read a
+        /// database, into forms of its own that the caller lets go of: a reading that can be read
+        /// again under a single key, `StoreReading.AsIf`.
+        /// </summary>
+        public static StoreReading Afresh(JObject store)
+        {
+            var tree = Tree(store, null);
+            return StoreReading.AfreshInTree(Candidates(store), Deletions(store), null, () => tree);
+        }
+
+        /// <summary>The entries of a store of the vectors, each with its history.</summary>
+        public static List<StoreCandidate> Candidates(JObject store)
+        {
             var versions = new StoreVersions();
             var candidates = new List<StoreCandidate>();
             foreach (var entry in (JObject)store["entries"])
@@ -45,7 +63,17 @@ namespace KeePassGate.Tests
                 candidates.Add(versions.Candidate(StoreComposer.BytesOf(entry.Key), new[] { current }.Concat(history).ToArray()));
             }
 
-            var deletions = ((JArray)store["deletions"]).Select(identifier => StoreComposer.BytesOf((string)identifier)).ToList();
+            return candidates;
+        }
+
+        /// <summary>The identifiers the deletion records of a store of the vectors name.</summary>
+        public static List<byte[]> Deletions(JObject store)
+        {
+            return ((JArray)store["deletions"]).Select(identifier => StoreComposer.BytesOf((string)identifier)).ToList();
+        }
+
+        private static List<byte[]> Tree(JObject store, JObject besideTree)
+        {
             var tree = new List<byte[]>();
             var groups = (JObject)store["tree"] ?? besideTree;
             if (groups != null)
@@ -54,7 +82,7 @@ namespace KeePassGate.Tests
                 tree.AddRange(((JObject)groups["groups"]).Properties().Select(group => StoreComposer.BytesOf(group.Name)));
             }
 
-            return StoreReading.Of(candidates, deletions, null, new StoreKept(), () => tree);
+            return tree;
         }
 
         private static IReadOnlyDictionary<string, string> Strings(JObject strings)

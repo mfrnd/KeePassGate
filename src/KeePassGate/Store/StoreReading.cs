@@ -31,7 +31,8 @@ namespace KeePassGate.Store
     /// **It asks for the tree only where a deletion record of a rule's version is left** that no
     /// node the objects of the file name explains, `STORE.md` §620, and only while it is made: the
     /// identifiers of the groups and entries are handed over as a walk that the reading calls at
-    /// most once and never keeps, `StoreInForce`.
+    /// most once, `StoreInForce`, and that only a reading made afresh keeps, for a reading of the
+    /// same tree under a single key, <see cref="AsIf"/>.
     ///
     /// **A reading made afresh owns its forms, and whoever asked for it lets it go**, which
     /// overwrites every key they hold, `CA.md` §208: <see cref="Afresh"/>, what the plugin's own
@@ -187,6 +188,13 @@ namespace KeePassGate.Store
         private IReadOnlyList<byte[]> _presentEntries;
 
         /// <summary>
+        /// The walk of the tree a reading made afresh was read beside, for a reading of the same
+        /// tree under a single key, <see cref="AsIf"/>; null for a gate's reading and where there
+        /// is no tree.
+        /// </summary>
+        private Func<IEnumerable<byte[]>> _nodes;
+
+        /// <summary>
         /// The identifiers the database's deletion records name, each once: made the first time a
         /// write planned against this reading asks, with no text made of any of them.
         /// </summary>
@@ -248,23 +256,59 @@ namespace KeePassGate.Store
         /// null where the candidates are all there is.
         /// </param>
         /// <param name="nodes">
-        /// The identifier of every group and entry of the tree, walked only when called and only
-        /// while this reading is made; null where the reading has no tree.
+        /// The identifier of every group and entry of the tree, walked only when called, while
+        /// this reading is made and while a reading of it under a single key is made,
+        /// <see cref="AsIf"/>; null where the reading has no tree.
         /// </param>
         internal static StoreReading AfreshInTree(
             IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<byte[]> deletions, IEnumerable<byte[]> present, Func<IEnumerable<byte[]>> nodes)
+        {
+            return Owned(candidates, deletions, present == null ? null : present.ToList(), nodes, null);
+        }
+
+        /// <summary>
+        /// The store as this reading would read it were the named key the only key that stands,
+        /// every other key found set aside, `STORE.md` §649: the reading the store gives once that
+        /// key is kept, before the keep's own write, read afresh from the same candidates, deletion
+        /// records and tree, into forms of its own that the caller lets go of. Null where no key is
+        /// judged, or the key is not found here.
+        /// </summary>
+        /// <remarks>
+        /// **What it judges is the store under that key alone**: its format, whether it is whole,
+        /// its room, what is in force and the authority it serves, as the reading of a store under
+        /// a single standing key judges them. **What it keeps of the whole file** is what a write
+        /// planned over it names of the other keys: every key found, and every keep record read
+        /// under any of them, <see cref="Found"/> and <see cref="KeptRead"/>. Its
+        /// <see cref="Standing"/> is the named key alone.
+        ///
+        /// **A reading of its own for each key asked**, made only where the operator's choice of a
+        /// store asks it, never at a connection or in the gate's hold.
+        /// </remarks>
+        internal StoreReading AsIf(string keyName)
+        {
+            if (!Judged || keyName == null || !Found.Any(key => string.Equals(key.Name, keyName, StringComparison.Ordinal)))
+            {
+                return null;
+            }
+
+            return Owned(Candidates, Deletions, _presentEntries, _nodes, keyName);
+        }
+
+        private static StoreReading Owned(
+            IReadOnlyList<StoreCandidate> candidates,
+            IReadOnlyList<byte[]> deletions,
+            IReadOnlyList<byte[]> present,
+            Func<IEnumerable<byte[]>> nodes,
+            string only)
         {
             var owned = new StoreKept();
             StoreReading reading = null;
             try
             {
-                reading = Of(candidates, deletions, null, owned, nodes);
+                reading = Of(candidates, deletions, null, owned, nodes, only);
                 reading._owned = owned;
-                if (present != null)
-                {
-                    reading._presentEntries = present.ToList();
-                }
-
+                reading._presentEntries = present;
+                reading._nodes = nodes;
                 return reading;
             }
             finally
@@ -303,12 +347,17 @@ namespace KeePassGate.Store
         /// The identifier of every group and entry of the tree, walked only when called and only
         /// while this reading is made, as the candidates are; null where the reading has no tree.
         /// </param>
+        /// <param name="only">
+        /// The name of the key to judge the store under as the only key that stands, every other
+        /// key found set aside, <see cref="AsIf"/>; null for the reading of the file as it is.
+        /// </param>
         internal static StoreReading Of(
             IReadOnlyList<StoreCandidate> candidates,
             IReadOnlyList<byte[]> deletions,
             StoreKept kept,
             StoreKept next,
-            Func<IEnumerable<byte[]>> nodes = null)
+            Func<IEnumerable<byte[]>> nodes = null,
+            string only = null)
         {
             if (candidates == null)
             {
@@ -392,7 +441,7 @@ namespace KeePassGate.Store
 
                 var judged = beyond
                     ? Judgment.Beyond(keys.Count, candidates.Count)
-                    : Judgment.Of(candidates, forms, keys, deletions ?? Array.Empty<byte[]>(), nodes);
+                    : Judgment.Of(candidates, forms, keys, deletions ?? Array.Empty<byte[]>(), nodes, only);
                 return new StoreReading(tags, passing, keys, judged, candidates, deletions ?? Array.Empty<byte[]>());
             }
             finally
