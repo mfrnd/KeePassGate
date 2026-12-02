@@ -1421,7 +1421,13 @@ So the rules here:
   questions that turn asks. No thread waits on a reading: a reading takes what is kept without
   waiting, and one beside a lapsed hold reads with nothing kept, so a lock never waits for a
   reading to end. And the work under each store key a file brings is bounded, `STORE.md` §649:
-  past thirty-two keys nothing is judged and the store is split.
+  past thirty-two keys nothing is judged and the store is split. The question of which store to
+  keep, asked on KeePass's thread over the main window and never at a connection, reads each store
+  once as if its key were kept, plans its keep over that reading and reads once what the keep
+  leaves: measured over thirty-two keys beside the ten thousand entries below it, in Release, it
+  took 2.20 seconds at the median, about 69 milliseconds a store, nearly all of it those two
+  readings of the whole file, and the keep written after it 1.18 seconds, a cost of the ceiling
+  rather than of a split two copies leave.
 
   **Measured through the real router and vault**, over ten thousand entries in a hundred groups
   beside a store of 282 entries, in Release, the median of twenty-one runs: without history, the

@@ -3239,7 +3239,8 @@ to keep follows a moment later, without waiting for an open, unlock or save (§6
 operator has answered, a connection is answered as §656 has it.
 *Held by* `StoreChooserTests`, `StoreChooserKeysTests`, `OpenDatabaseTargetsTests` and
 `AuthorityChooserInRealDatabaseTests`, the question dismissed put again through KeePass's own
-events.
+events; over real databases brought together by KeePass's own merge by
+`KeepStoreInRealDatabaseTests` and `StoreKeepMergeTests`.
 
 **What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
 writer: under the key kept a keep record for each other key found, which the write's summary
@@ -5619,9 +5620,11 @@ standing**: where it went while the others came to stand, a request in flight is
 certificate with no admission is, and the memory of what was last served answers `busy`. So does a
 target made for an authority that stood among several, once that authority no longer stands among
 several when a connection that took the target asks: retired while others stand, or once the
-operator has kept an authority. Each authority that stands answers `undecided` under its own
-host certificate, so a client of an authority that is gone finds no target on a new
-connection: its handshake is refused, while several authorities stand and after the operator
+operator has kept an authority. **A target taken while the store was split** answers the same once
+the operator has kept a store (§649): `busy` where its authority no longer stands among several,
+and the request is made again, a new connection being served the store kept. Each authority that
+stands answers `undecided` under its own host certificate, so a client of an authority that is
+gone finds no target on a new connection: its handshake is refused, while several authorities stand and after the operator
 has kept an authority. The words are answered to such a write as well. **`frozen` for a store with
 no room for its next write that a compaction would give it**, `CompactActs.Frozen`: a connection to
 it is answered no word, and a guard of each operation listed above asks the target whether the store
@@ -5644,6 +5647,7 @@ room again, are logged only where the reading serves, so not while several autho
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_undecided_once_it_holds_several_authorities`,
 `LockInRealDatabaseTests.A_connection_whose_authority_went_while_several_others_came_to_stand_is_answered_as_its_authority_went`,
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
+`KeepStoreInRealDatabaseTests.A_target_taken_while_the_store_was_split_is_answered_busy_once_a_store_is_kept`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
 `StoreWordsTests`, `StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`,
 `RouterAuthorizationTests` and `StoreInForceTests`, the order of the words by
