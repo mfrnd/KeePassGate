@@ -68,6 +68,15 @@ none, since it releases both.
   authorities, the question of which authority to keep follows. The audit holds a `kept` line for
   it, and an `authority kept` line for an authority kept among several, over the main window or
   with **Choose** on the KPG tab. `STORE.md` §649.
+- **Choose store on the Store page keeps a store set aside again.** Wherever the store stands whole
+  and more than one store key is found, the page counts the keys found and those set aside, and
+  **Choose store** opens the same dialog over every key found, the store that stands listed and not
+  kept again. The keep is held for the settings dialog's **OK** with every other press, the pages
+  reading the store kept from the press on; no code is handed out while it waits, **Start store
+  again** and **Seal store again** are refused beside it, and **Choose store** is hidden while
+  either waits. A keep that no longer applies at **OK** is left out and named, and the presses
+  after it are written over the store as it stands. The audit holds a `kept` line once **OK**
+  lands it. `STORE.md` §649.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier

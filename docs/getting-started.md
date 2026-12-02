@@ -589,6 +589,13 @@ at the next open, unlock or save of that database. Where the store kept holds se
 the question of which authority to keep follows. The audit records the answer, [Keeping a
 store](audit.md#keeping-a-store).
 
+**A store set aside can be kept again later.** The Store page of the KPG tab counts the store keys
+found and those set aside wherever there is more than one, and **Choose store** opens the same
+dialog over every key found. Keeping a store set aside sets the store that stands aside in its turn,
+and is held for **OK** like every other press: no code is handed out until then, and **Start store
+again** and **Seal store again** wait for **Cancel**. A keep that another copy's answer made moot by
+the time of **OK** is left out, and the log names it.
+
 ## Locking while a program writes
 
 KeePass can lock itself when nobody has used it for a while, and it has two timeouts for that under

@@ -209,6 +209,46 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_kept_on_the_Store_page_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
+        {
+            // `STORE.md` §649 and `docs/audit.md`: the line names the key kept, every key set aside
+            // and how many clients those stores admitted.
+            var audit = new RecordingAudit();
+            StoreChooserTests.OwnAndForeign(_database.Records, out var own, out var foreign);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(new AuthorityService(_database.Store, _log).KeepStore(own, reading.Found.Select(key => key.Name).ToList(), true).Succeeded, Is.True);
+            }
+
+            var factory = new AuthorityPanelFactory(
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+            foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
+            {
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    panel.AskWhichStoreToKeep = (choice, name) => foreign;
+                    panel.ChooseStore();
+                    form.DialogResult = answer;
+                    form.RaiseClosed();
+                }
+
+                if (answer == DialogResult.Cancel)
+                {
+                    Assert.That(audit.Entries, Is.Empty, "a Cancel took it away again");
+                }
+            }
+
+            var line = audit.Entries.Single();
+            Assert.That(line.Decision, Is.EqualTo(AuditEntry.Kept));
+            Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.KeptReason));
+            Assert.That(line.StoreKey, Is.EqualTo(foreign));
+            Assert.That(line.SetAside, Is.EqualTo(new[] { own }));
+            Assert.That(line.Clients, Is.EqualTo(1), "the client the store set aside admitted");
+            Assert.That(line.DatabaseId, Is.Null, "the store kept serves no authority");
+        }
+
+        [Test]
         public void A_store_started_again_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
         {
             // `STORE.md` §632 and `docs/audit.md`: the line names the new authority, the new key,

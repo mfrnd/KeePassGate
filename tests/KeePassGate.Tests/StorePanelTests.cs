@@ -543,7 +543,7 @@ namespace KeePassGate.Tests
         {
             var longest = StorePanel.Longest();
 
-            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Deletion records" }));
+            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Deletion records", "Store keys" }));
             Assert.That(longest.ShowsButton, Is.True);
             foreach (var headline in new[]
             {

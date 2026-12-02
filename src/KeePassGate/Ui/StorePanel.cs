@@ -90,6 +90,7 @@ namespace KeePassGate.Ui
             "Items",
             "Entries",
             "Deletion records",
+            "Store keys",
         };
 
         /// <summary>What each row counts, in its tooltip, in the order of <see cref="RowNames"/>.</summary>
@@ -101,6 +102,7 @@ namespace KeePassGate.Ui
             "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
             "Entries of the database that hold the store's strings.",
             "Deletion records the database holds, which KeePass keeps for good.",
+            "Store keys found in the database, and of them how many a keep or a start set aside. The entries of the stores set aside stay, passed over.",
         };
 
         private readonly ToolTip _tips = new ToolTip();
@@ -108,9 +110,13 @@ namespace KeePassGate.Ui
         private readonly TableLayoutPanel _table;
         private readonly Label _line;
         private readonly Button _compact;
+        private readonly Button _choose;
 
-        /// <summary>A page that runs <paramref name="compact"/> when Compact store is pressed.</summary>
-        public StorePanel(Action compact)
+        /// <summary>
+        /// A page that runs <paramref name="compact"/> when Compact store is pressed, and
+        /// <paramref name="choose"/> when Choose store is.
+        /// </summary>
+        public StorePanel(Action compact, Action choose)
         {
             Name = "KpgStoreColumn";
             Dock = DockStyle.Fill;
@@ -155,10 +161,44 @@ namespace KeePassGate.Ui
                 });
             Tooltips.Set(_tips, _compact, GateTab.CompactButtonHelp);
 
+            // Beside Compact store, wherever more than one store key is found over a whole store,
+            // `STORE.md` §649: the other store kept later.
+            _choose = new Button
+            {
+                Name = GateTab.ChooseStoreButtonName,
+                Text = GateTab.ChooseStoreButtonText,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(Spacing.Gap, 0, 0, 0),
+                Visible = false
+            };
+
+            _choose.Click += (sender, e) => WindowHandlers.Run(
+                "\"" + GateTab.ChooseStoreButtonText + "\" on the KPG tab could not be carried out", () =>
+                {
+                    if (choose != null)
+                    {
+                        choose();
+                    }
+                });
+            Tooltips.Set(_tips, _choose, GateTab.ChooseStoreButtonHelp);
+
+            var buttons = new FlowLayoutPanel
+            {
+                Name = GateTab.StoreButtonRowName,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
+            };
+            buttons.Controls.Add(_compact);
+            buttons.Controls.Add(_choose);
+
             Controls.Add(_headline);
             Controls.Add(_table);
             Controls.Add(_line);
-            Controls.Add(_compact);
+            Controls.Add(buttons);
         }
 
         /// <summary>The labels that wrap, which the tab fits to the page's width.</summary>
@@ -225,16 +265,30 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[5], Count(stored.Deletions.Count)),
             };
 
+            // The keys found, where more than one is: the stores set aside, which Choose store
+            // keeps again, `STORE.md` §649.
+            var choosing = stored.Judged && stored.Found.Count > 1;
+            if (choosing)
+            {
+                rows.Add(new Fact(RowNames[6], Keys(stored.Found.Count, stored.Found.Count - stored.Standing.Count)));
+            }
+
             // A line only where the press is off, since a button that is off shows no tooltip.
             var withheld = ground == null ? CompactActs.Nothing : CompactActs.Withheld(ground);
             var off = withheld == null ? string.Empty : OffLine(withheld);
             if (CompactActs.Frozen(stored))
             {
-                return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp);
+                return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp) { CanChoose = choosing };
             }
 
             var help = !room.ItemsPast && room.CompactsFirst ? CompactsHelp : WholeHelp;
-            return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help);
+            return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help) { CanChoose = choosing };
+        }
+
+        /// <summary>What the row of the store keys holds: how many are found, and how many are set aside.</summary>
+        internal static string Keys(int found, int aside)
+        {
+            return Count(found) + " found, " + Count(aside) + " set aside";
         }
 
         /// <summary>
@@ -299,6 +353,7 @@ namespace KeePassGate.Ui
                 _line.Visible = page.Line.Length > 0;
                 _compact.Visible = page.ShowsButton;
                 _compact.Enabled = page.CanCompact;
+                _choose.Visible = page.CanChoose;
             }
             finally
             {
@@ -342,13 +397,14 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[3], Count(most) + " of " + Count(most)),
                 new Fact(RowNames[4], Count(9999999)),
                 new Fact(RowNames[5], Count(9999999)),
+                new Fact(RowNames[6], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
             };
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),
                 rows,
                 lines.OrderByDescending(text => text.Length).First(),
                 true,
-                true);
+                true) { CanChoose = true };
         }
 
         /// <summary>
@@ -469,5 +525,8 @@ namespace KeePassGate.Ui
 
         /// <summary>Whether Compact store is on.</summary>
         public bool CanCompact { get; private set; }
+
+        /// <summary>Whether the page shows Choose store: more than one store key found over a whole store.</summary>
+        public bool CanChoose { get; set; }
     }
 }

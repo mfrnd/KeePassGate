@@ -266,36 +266,17 @@ namespace KeePassGate.Tests
         /// The database's own store, with an authority, the name pf and a client, split by a file
         /// from outside under a key of its own: the names of both keys.
         /// </summary>
-        private static MemoryStore OwnAndForeign(out string own, out string foreign)
+        internal static MemoryStore OwnAndForeign(out string own, out string foreign)
         {
-            var store = new MemoryStore();
-            var served = StoreSeeds.Authority(store);
-            StoreSeeds.Name(store, "pf");
-            var authority = StoreSeeds.KeyOf(store, served);
-            using (var client = new AuthorityIssuer().IssueClient(authority, "agent-fictitious", new[] { "pf" }).Read())
-            {
-                var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.Of(client), null);
-                StoreSeeds.Client(store, record.Members());
-            }
+            return OwnAndForeign(new MemoryStore(), out own, out foreign);
+        }
 
-            using (var reading = store.Read())
-            {
-                own = reading.Standing.Single();
-            }
-
-            var key = StoreRecords.Two;
-            foreign = StoreComposer.KeyName(key);
-            var retired = new string('9', 64);
-            store.Put(StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))));
-            var node = new string('b', 32);
-            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
-            store.Put(version);
-            store.Put(StoreRecords.Head(
-                key,
-                1,
-                string.Empty,
-                StoreComposer.Item(("authority", retired), ("kind", "retired")),
-                StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf")))));
+        /// <summary>The same, put into this store.</summary>
+        internal static MemoryStore OwnAndForeign(MemoryStore store, out string own, out string foreign)
+        {
+            own = Own(store, 1);
+            foreign = StoreComposer.KeyName(StoreRecords.Two);
+            Foreign(store, StoreRecords.Two);
             return store;
         }
 

@@ -42,6 +42,15 @@ namespace KeePassGate.Ui
         /// </summary>
         bool SealWaiting { get; }
 
+        /// <summary>Whether a store kept is waiting on the plugin's store, `STORE.md` §649.</summary>
+        bool KeepWaiting { get; }
+
+        /// <summary>
+        /// Whether a seal of the store is waiting, `STORE.md` §625, whatever acts wait beside it:
+        /// what Choose store is hidden for, as for a store started again.
+        /// </summary>
+        bool SealHeld { get; }
+
         /// <summary>
         /// The store a press of Compact store would be composed over at OK, read for the caller to
         /// let go, or null where a press would write nothing at OK, `STORE.md` §643.
@@ -151,8 +160,23 @@ namespace KeePassGate.Ui
             {
                 // The seal as well: a code made while it waits would pair against a store the
                 // gate does not serve until OK, `STORE.md` §625.
-                return _records.Acts.Any(act => act.Seals || Changes(act));
+                return _records.Acts.Any(act => act.Seals || act.Keeps || Changes(act));
             }
+        }
+
+        /// <summary>
+        /// Whether a store kept is waiting on the plugin's store, `STORE.md` §649: a code made
+        /// while it waits would pair against a store the gate does not serve until OK.
+        /// </summary>
+        public bool KeepWaiting
+        {
+            get { return _records.Acts.Any(act => act.Keeps); }
+        }
+
+        /// <summary>Whether a seal is waiting on the plugin's store, `STORE.md` §625, whatever waits beside it.</summary>
+        public bool SealHeld
+        {
+            get { return _records.Acts.Any(act => act.Seals); }
         }
 
         /// <summary>
@@ -213,6 +237,12 @@ namespace KeePassGate.Ui
         /// audit's line, or null where it wrote no start, `STORE.md` §632.
         /// </summary>
         public StoreStarted Started { get; private set; }
+
+        /// <summary>
+        /// What the store kept that the last <see cref="Apply"/> wrote set aside, for the audit's
+        /// line, or null where it wrote no keep, `STORE.md` §649.
+        /// </summary>
+        public StoreKeptStore Kept { get; private set; }
 
         /// <summary>
         /// What the compaction the last <see cref="Apply"/> wrote named, for the audit's line, or
@@ -284,6 +314,7 @@ namespace KeePassGate.Ui
             Landed = Array.Empty<StoreAct>();
             Sealed = null;
             Started = null;
+            Kept = null;
             Compacted = null;
             if (!_database.IsOpen)
             {
@@ -341,6 +372,11 @@ namespace KeePassGate.Ui
                                 {
                                     CompactionCameToNothing(live);
                                 }
+                                else if (held[at].Keeps)
+                                {
+                                    _log.Warn(Described(held[at]) + ": not written at OK, since "
+                                              + (StoreWrite.KeepRefused(live, held[at]) ?? "the store as it stands takes no keep"));
+                                }
                                 else if (RenewalActs.About(held[at]) != null)
                                 {
                                     _log.Warn(Described(held[at]) + ": not written at OK, since every answer to the "
@@ -373,6 +409,7 @@ namespace KeePassGate.Ui
                                       + string.Join(", ", Landed.Select(Described)));
                             Seal(Landed.FirstOrDefault(act => act.Seals), written.Sealed);
                             Start(Landed.FirstOrDefault(act => act.Starts), written.Started);
+                            Keep(Landed.FirstOrDefault(act => act.Keeps), written.Kept);
                             Compact(Landed.FirstOrDefault(act => act.Compacts), written.Compacted);
                             StillRefused(Landed);
                         }
@@ -458,6 +495,22 @@ namespace KeePassGate.Ui
             Started = started;
             _log.Info(Described(start) + ": the store was started again under the key " + CertificateDigest.Shorten(started.Key)
                       + "; keys set aside " + Listed(started.SetAside.Select(CertificateDigest.Shorten)));
+        }
+
+        /// <summary>
+        /// Logs the store kept that landed, and keeps it for the audit's line, as a start is,
+        /// `STORE.md` §649.
+        /// </summary>
+        private void Keep(StoreAct keep, StoreKeptStore kept)
+        {
+            if (keep == null || kept == null)
+            {
+                return;
+            }
+
+            Kept = kept;
+            _log.Info("store " + CertificateDigest.Shorten(kept.Key) + " kept, keys set aside: "
+                      + kept.SetAside.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         /// <summary>

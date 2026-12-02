@@ -5805,7 +5805,14 @@ guard as product code, with its setting, was not run (§644).
 - **It holds the command that starts the store again**, with its warning (§632).
 - **It does not ask which store to keep** where several store keys stand (§649): KeePass asks
   that over its main window, and again at the next open, unlock or save where the question was
-  dismissed. It shows what passes under a key that was set aside.
+  dismissed. **The Store page offers Choose store** where the store stands whole and more than one
+  key is found, with a row counting the keys found and set aside: the same dialog over every key
+  found, the store that stands listed and not kept again, the keep held for OK first among the
+  presses, no code handed out while it waits, Start store again and Seal store again refused beside
+  it and a keep refused beside either, the press hidden while either waits, and a keep that no
+  longer applies at OK left out and named, the presses after it written over the store as it
+  stands (`ChooseStoreTests`). It counts the keys set aside and does not list what passes under
+  them: that listing is owed with the listing of the store (§644 item 27).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back or the store waits to be raised, and it holds the button that raises
   a store (§652).
