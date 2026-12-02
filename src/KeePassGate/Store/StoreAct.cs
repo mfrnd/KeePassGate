@@ -63,6 +63,13 @@ namespace KeePassGate.Store
         /// Whether the act is a compaction a write of the plugin's own made first because the
         /// store reached its line, `STORE.md` §643, rather than a compaction pressed.
         /// </param>
+        /// <param name="keeps">
+        /// Whether the act keeps the store under its key among several keys found, `STORE.md`
+        /// §649: its records are a stop under each other key found, then a keep record naming
+        /// each, and its write is planned over the store under its key read as if that key stood
+        /// alone. For such an act <paramref name="admitted"/> counts the clients the stores it
+        /// sets aside admit.
+        /// </param>
         internal StoreAct(
             string name,
             byte[] key,
@@ -75,7 +82,8 @@ namespace KeePassGate.Store
             bool starts = false,
             Func<StoreReading, int> admitted = null,
             bool compacts = false,
-            bool automatic = false)
+            bool automatic = false,
+            bool keeps = false)
         {
             if (key == null)
             {
@@ -101,6 +109,7 @@ namespace KeePassGate.Store
             Again = again;
             Seals = seals;
             Starts = starts;
+            Keeps = keeps;
             Compacts = compacts;
             Automatic = compacts && automatic;
             Admitted = admitted;
@@ -121,8 +130,15 @@ namespace KeePassGate.Store
         internal bool Starts { get; private set; }
 
         /// <summary>
+        /// Whether the act keeps the store under its key among several keys found, `STORE.md`
+        /// §649: taken only as the first act of its write, over a reading whose keys are found and
+        /// judged, and setting every other key found aside.
+        /// </summary>
+        internal bool Keeps { get; private set; }
+
+        /// <summary>
         /// Whether the act compacts the store, `STORE.md` §643: taken over a store that is whole,
-        /// and only as the first act of its write.
+        /// and only as the first act of its write, or the second, right after a keep.
         /// </summary>
         internal bool Compacts { get; private set; }
 
@@ -134,9 +150,10 @@ namespace KeePassGate.Store
         internal bool Automatic { get; private set; }
 
         /// <summary>
-        /// How many clients a reading of the store admits, for an act that starts the store again:
-        /// the answer of whoever composed the act, which owns that question, asked of the store the
-        /// write is planned over. Null for every other act.
+        /// How many clients a reading of the store admits, for an act that starts the store again,
+        /// or how many the stores a keep sets aside admit: the answer of whoever composed the act,
+        /// which owns that question, asked of the store the write is planned over. Null for every
+        /// other act.
         /// </summary>
         internal Func<StoreReading, int> Admitted { get; private set; }
 
@@ -279,6 +296,33 @@ namespace KeePassGate.Store
     }
 
     /// <summary>
+    /// What a write that kept a store among several set aside, `STORE.md` §649, as the store it
+    /// was planned over held it: the name of the key kept, the name of every other key found, and
+    /// how many clients the stores under those keys admitted, none of whom the kept store admits.
+    /// </summary>
+    public sealed class StoreKeptStore
+    {
+        internal StoreKeptStore(string key, IReadOnlyList<string> setAside, int clients)
+        {
+            Key = key;
+            SetAside = setAside;
+            Clients = clients;
+        }
+
+        /// <summary>The name of the key kept.</summary>
+        public string Key { get; private set; }
+
+        /// <summary>The name of every key the keep set aside, as the keys were found.</summary>
+        public IReadOnlyList<string> SetAside { get; private set; }
+
+        /// <summary>
+        /// How many clients the stores under the keys set aside admitted, each read as if its key
+        /// were kept, as the act's composer counts them, `StoreAct.Admitted`.
+        /// </summary>
+        public int Clients { get; private set; }
+    }
+
+    /// <summary>
     /// What a write that compacted the store named, `STORE.md` §643, as the store it was planned
     /// over held it: how many identifiers its ledger of replaced entries names, how many of those
     /// are summary entries replaced, how many statements of certificates taken away it carries and
@@ -339,7 +383,8 @@ namespace KeePassGate.Store
             bool waits,
             StoreSealed sealedAgain = null,
             StoreStarted started = null,
-            StoreCompacted compacted = null)
+            StoreCompacted compacted = null,
+            StoreKeptStore kept = null)
         {
             Taken = taken;
             Reason = reason;
@@ -350,7 +395,14 @@ namespace KeePassGate.Store
             Sealed = sealedAgain;
             Started = started;
             Compacted = compacted;
+            Kept = kept;
         }
+
+        /// <summary>
+        /// What the write set aside where it kept a store among several and was made, or null:
+        /// told from the write itself, not from a reading before it.
+        /// </summary>
+        public StoreKeptStore Kept { get; private set; }
 
         /// <summary>
         /// What the write named where it compacted the store and was made, or null: told from the
@@ -410,9 +462,10 @@ namespace KeePassGate.Store
             bool wrote,
             StoreSealed sealedAgain = null,
             StoreStarted started = null,
-            StoreCompacted compacted = null)
+            StoreCompacted compacted = null,
+            StoreKeptStore kept = null)
         {
-            return new StoreWritten(true, null, taken, leftOut, wrote, false, sealedAgain, started, compacted);
+            return new StoreWritten(true, null, taken, leftOut, wrote, false, sealedAgain, started, compacted, kept);
         }
 
         internal static StoreWritten Waiting(IReadOnlyList<StoreAct> taken, IReadOnlyList<string> leftOut)

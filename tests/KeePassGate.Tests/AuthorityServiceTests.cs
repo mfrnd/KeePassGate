@@ -476,6 +476,75 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Keeping_a_store_writes_the_keep_and_logs_the_key_kept_and_how_many_keys_it_set_aside()
+        {
+            var listed = SplitBetweenTwoStores();
+            var kept = listed[0];
+
+            var done = _service.KeepStore(kept, listed, true);
+
+            Assert.That(done.Succeeded, Is.True, done.Message);
+            using (var reading = _records.Read())
+            {
+                Assert.That(reading.Standing, Is.EqualTo(new[] { kept }));
+            }
+
+            Assert.That(_log.Entries.Select(entry => entry.Message), Has.Some.EqualTo("store " + kept.Substring(0, 8) + " kept, keys set aside: 1"));
+        }
+
+        [Test]
+        public void Keeping_a_store_is_overtaken_where_the_keys_found_differ_or_the_store_is_no_longer_split()
+        {
+            var listed = SplitBetweenTwoStores();
+
+            var fewer = _service.KeepStore(listed[0], listed.Take(1), true);
+            Assert.That(fewer.IsOvertaken, Is.True, "the keys found are not the keys listed");
+
+            _records.Put(StoreRecords.Authority(StoreRecords.Three, 'c'));
+            var more = _service.KeepStore(listed[0], listed, true);
+            Assert.That(more.IsOvertaken, Is.True, "a key brought in under the question");
+            Assert.That(_records.Written, Is.Empty, "nothing written");
+
+            var whole = new MemoryStore();
+            var service = new AuthorityService(whole, _log);
+            var two = SplitBetweenTwoStores(whole);
+            Assert.That(service.KeepStore(two[0], two, true).Succeeded, Is.True);
+            var again = service.KeepStore(two[0], two, true);
+            Assert.That(again.IsOvertaken, Is.True, "kept meanwhile, so no longer split");
+        }
+
+        [Test]
+        public void Keeping_a_store_that_cannot_be_kept_writes_nothing_and_names_why()
+        {
+            var listed = SplitBetweenTwoStores();
+
+            // The store under the second key holds an authority and no summary entry, which stops
+            // it under that key for something other than a stop.
+            var refused = _service.KeepStore(listed[1], listed, true);
+
+            Assert.That(refused.Succeeded, Is.False);
+            Assert.That(refused.IsOvertaken, Is.False);
+            Assert.That(refused.Message, Does.Contain("no summary entry of the store is in force"));
+            Assert.That(_records.Written, Is.Empty, "nothing written");
+        }
+
+        /// <summary>
+        /// A store split between the store an authority created and an authority under a second
+        /// key with no summary entry: the names of both keys, the created store's first.
+        /// </summary>
+        private string[] SplitBetweenTwoStores(MemoryStore store = null)
+        {
+            store = store ?? _records;
+            new AuthorityService(store, NullGateLog.Instance).Create();
+            store.Put(StoreRecords.Authority(StoreRecords.Two, 'b'));
+            store.Written.Clear();
+            using (var reading = store.Read())
+            {
+                return reading.Found.Select(key => key.Name).OrderBy(name => name == StoreComposer.KeyName(StoreRecords.Two) ? 1 : 0).ToArray();
+            }
+        }
+
+        [Test]
         public void A_missing_store_is_refused_at_construction()
         {
             Assert.Throws<ArgumentNullException>(() => new AuthorityService(null, _log));

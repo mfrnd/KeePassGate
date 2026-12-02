@@ -112,6 +112,10 @@ words:
   - compactsee
   - dupel
   - giveup
+  - keepstore
+
+  # a store the plugin may not keep, as the act that keeps one names the question
+  - Unkeepable
 
   # the letters of rules in the vectors the measured code printed: its own alphabet of them, and
   # masks that are out of form and held as such
@@ -554,3 +558,11 @@ flagWords:
   - whilst
   - aeroplane
 # cspell:enable
+
+overrides:
+  # The vectors of the keeps hold the measured model's own account of them, printed and never
+  # edited here, whose text spells a word of the list above the British way.
+  - filename: tests/Shared/StoreWriteKeepsVectors.json
+    ignoreRegExpList:
+      # cspell:disable-next-line
+      - "/\\blabelled\\b/g"

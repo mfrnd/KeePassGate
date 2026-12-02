@@ -237,6 +237,9 @@ namespace KeePassGate.Bridge
                 return StoreWritten.Refused(refused, staged.Write.LeftOut);
             }
 
+            // The clients a keep sets aside, counted once for the audit's line, over the store as
+            // it stood before the write, `StoreWrite.CountKept`.
+            staged.Write.CountKept(reading);
             staged.Apply();
 
             foreach (var left in staged.Write.LeftOut)
@@ -253,7 +256,7 @@ namespace KeePassGate.Bridge
                 _log.Info(CompactActs.Told(Automatic));
             }
 
-            return StoreWritten.Done(staged.Write.Taken, staged.Write.LeftOut, !staged.Write.Empty, staged.Write.Sealed, staged.Write.Started, staged.Write.Compacted);
+            return StoreWritten.Done(staged.Write.Taken, staged.Write.LeftOut, !staged.Write.Empty, staged.Write.Sealed, staged.Write.Started, staged.Write.Compacted, staged.Write.Kept);
         }
 
         /// <summary>

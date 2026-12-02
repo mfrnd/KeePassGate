@@ -210,11 +210,11 @@ namespace KeePassGate.Tests
                 "two copies, a name removed in each and added again in the first, another added in each",
             };
             var families = FamiliesHeld();
-            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto" }), "the families of the writes");
+            Assert.That(families, Is.EquivalentTo(new[] { "Acts", "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto", "Keeps" }), "the families of the writes");
 
             var held = ((JObject)Vectors(families)["sequences"]).Properties().Select(sequence => sequence.Name).ToList();
             var played = fixedSequences
-                .Concat(RuleSequences().Concat(AnswerSequences()).Concat(SealSequences()).Concat(StartSequences()).Select(data => (string)data.Arguments[0]))
+                .Concat(RuleSequences().Concat(AnswerSequences()).Concat(SealSequences()).Concat(StartSequences()).Concat(KeepSequences()).Select(data => (string)data.Arguments[0]))
                 .ToList();
             Assert.That(played, Is.Unique, "no sequence played twice");
             Assert.That(played, Is.EquivalentTo(held), "every sequence held, and nothing else, played");
@@ -1625,7 +1625,7 @@ namespace KeePassGate.Tests
         /// </summary>
         private static string Family(string name)
         {
-            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto" })
+            foreach (var family in new[] { "Rules", "Form", "Lost", "Answers", "Seal", "Starts", "Restates", "Compaction", "Auto", "Keeps" })
             {
                 if (name.StartsWith(family.ToLowerInvariant() + ", ", StringComparison.Ordinal))
                 {
