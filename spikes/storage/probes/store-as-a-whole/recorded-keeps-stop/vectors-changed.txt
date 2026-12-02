@@ -1,0 +1,10 @@
+﻿StoreRecordVectors.json against recorded-keeps-stop at 370da4f4: named kept,, 6 and 6; 0 changed; every member of another name the same; every other part the same
+StoreMeaningVectors.json against recorded-keeps-stop at 370da4f4: named kept:, 12 and 12; 0 changed; every member of another name the same; every other part the same
+StoreWriteKeepsVectors.json against recorded-keeps-stop at 370da4f4: named keeps,, 28 and 28; 1 changed; every member of another name the same; every other part the same
+   changed: keeps, K6a: a file from outside with an authority of its own and a retirement naming the database's authority; the copy merged into keeps the database's key
+      .steps[0].answer.auths: ["a0", "f5"], recorded ["f5"]
+      .steps[0].answer.valid.72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d added
+      .steps[1].answer.auths: ["a0", "f5"], recorded ["f5"]
+      .steps[1].answer.valid.72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d added
+      .steps[2].answer.auths: ["a0", "f5"], recorded ["f5"]
+      .steps[2].answer.valid.72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d added

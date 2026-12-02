@@ -75510,6 +75510,7 @@
           "answer": {
             "adm": {},
             "auths": [
+              "a0",
               "f5"
             ],
             "names": [
@@ -75590,7 +75591,11 @@
             },
             "served": null,
             "status": "split",
-            "valid": {}
+            "valid": {
+              "72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d": [
+                "pf"
+              ]
+            }
           },
           "clock": "2026-11-22T12:00:00Z",
           "command": "Merge a file from outside",
@@ -75812,6 +75817,7 @@
           "answer": {
             "adm": {},
             "auths": [
+              "a0",
               "f5"
             ],
             "names": [
@@ -75892,7 +75898,11 @@
             },
             "served": null,
             "status": "split",
-            "valid": {}
+            "valid": {
+              "72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d": [
+                "pf"
+              ]
+            }
           },
           "beyond": {},
           "clock": "2026-11-22T12:00:00Z",
@@ -76116,6 +76126,7 @@
           "answer": {
             "adm": {},
             "auths": [
+              "a0",
               "f5"
             ],
             "names": [
@@ -76196,7 +76207,11 @@
             },
             "served": null,
             "status": "split",
-            "valid": {}
+            "valid": {
+              "72e385bd5daf8ae515054fa1488eb220381fc064a9b48ee3d3464fd30d7c0d4d": [
+                "pf"
+              ]
+            }
           },
           "beyond": {},
           "clock": "2026-11-22T12:00:00Z",
