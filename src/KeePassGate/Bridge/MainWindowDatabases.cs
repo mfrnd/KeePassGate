@@ -68,7 +68,7 @@ namespace KeePassGate.Bridge
 
         public event EventHandler<GateDatabaseEventArgs> Closed;
 
-        public event EventHandler Saved;
+        public event EventHandler<GateDatabaseEventArgs> Saved;
 
         public void Dispose()
         {
@@ -102,7 +102,8 @@ namespace KeePassGate.Bridge
                 return;
             }
 
-            handler(this, EventArgs.Empty);
+            var connection = e.Database == null ? null : e.Database.IOConnectionInfo;
+            handler(this, new GateDatabaseEventArgs(connection == null ? null : connection.Path, false, e.Database));
         }
 
         private void OnFileCreated(object sender, FileCreatedEventArgs e)
@@ -114,7 +115,7 @@ namespace KeePassGate.Bridge
             }
 
             var connection = e.Database.IOConnectionInfo;
-            handler(this, new GateDatabaseEventArgs(connection == null ? null : connection.Path, false));
+            handler(this, new GateDatabaseEventArgs(connection == null ? null : connection.Path, false, e.Database));
         }
 
         private void OnFileOpened(object sender, FileOpenedEventArgs e)
@@ -125,7 +126,7 @@ namespace KeePassGate.Bridge
                 return;
             }
 
-            handler(this, new GateDatabaseEventArgs(PathOf(e), false));
+            handler(this, new GateDatabaseEventArgs(PathOf(e), false, e.Database));
         }
 
         /// <summary>

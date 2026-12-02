@@ -11,8 +11,8 @@ namespace KeePassGate.Authority
     /// <summary>
     /// What an operator can do to a database's authority: create it, recreate it, delete it, and
     /// keep an authority where several stand, each a write into the plugin's store, `STORE.md` §614;
-    /// seal the store again where it stopped, §625; and start the store again under a new key,
-    /// §632.
+    /// seal the store again where it stopped, §625; start the store again under a new key, §632;
+    /// and keep the store under one store key among several found, §649.
     /// </summary>
     /// <remarks>
     /// Nothing is destroyed implicitly: creating where an authority stands is refused rather than
@@ -44,6 +44,12 @@ namespace KeePassGate.Authority
         /// had room again.
         /// </summary>
         public const string Full = "the store would be left full, and no client pairs then";
+
+        /// <summary>
+        /// What the log calls the act that keeps an authority among several, retiring every other
+        /// authority: the act whose landing the audit's `authority kept` line is written for.
+        /// </summary>
+        public const string KeepName = "keeping an authority";
 
         /// <summary>
         /// Why a press is refused where the store has no room for its write, `STORE.md` §643,
@@ -288,7 +294,7 @@ namespace KeePassGate.Authority
 
                 // None to retire is the authority already standing alone, which is kept as it is.
                 others = standing.Where(id => id != fingerprint).ToList();
-                var written = others.Count == 0 ? null : Write(Retirements(reading, "keeping an authority", others, listed), out waits);
+                var written = others.Count == 0 ? null : Write(Retirements(reading, KeepName, others, listed), out waits);
                 if (written != null)
                 {
                     if (written.Contains(Overtaken))
@@ -307,6 +313,83 @@ namespace KeePassGate.Authority
             if (!waits)
             {
                 _log.Info("authority " + CertificateDigest.Shorten(fingerprint) + " kept, others retired: " + others.Count);
+            }
+
+            return AuthorityChange.Done();
+        }
+
+        /// <summary>
+        /// Keeps the store under one store key among several found, `STORE.md` §649: under each
+        /// other key found a stop, and under the key kept a keep record naming each other key found
+        /// and every keep record read, restated by the write's summary entry, in a single write that
+        /// deletes nothing under any other key. The operator's answer to a database split between
+        /// stores, and to a store set aside that is wanted back.
+        /// </summary>
+        /// <remarks>
+        /// **An answer is about the keys it was given among**, and the write is refused once any
+        /// other set is found, as <see cref="AuthorityChange.IsOvertaken"/>, for a caller that puts
+        /// the question again: a synchronize under the question brought a key, or a start made a key.
+        /// **Asked over a split store, it is refused as overtaken where the store is whole by the
+        /// time it is written**, another copy's answer having arrived meanwhile, which the caller
+        /// tells.
+        ///
+        /// **Refused before anything is held or written** where the store under the key cannot be
+        /// kept, `KeepActs.Unkept`: stopped for anything but a stop, outdated, or full with no room
+        /// a compaction gives. **Every refusal is a sentence naming the store once**, which a
+        /// caller shows as it is, with nothing put in front of it.
+        /// </remarks>
+        /// <param name="keyName">The name of the store key to keep, `StoreFormat.KeyName`.</param>
+        /// <param name="listed">The name of every store key the question listed as found.</param>
+        /// <param name="split">Whether the question was asked over a split store.</param>
+        public AuthorityChange KeepStore(string keyName, IEnumerable<string> listed, bool split)
+        {
+            if (listed == null)
+            {
+                throw new ArgumentNullException(nameof(listed));
+            }
+
+            var waits = false;
+            int setAside;
+            using (var reading = _store.Read())
+            {
+                var found = new HashSet<string>(reading.Judged ? reading.Found.Select(key => key.Name) : Enumerable.Empty<string>(), StringComparer.Ordinal);
+                if (!found.SetEquals(listed) || (split && reading.State != StoreState.Split))
+                {
+                    _log.Info("a store was not kept, because the database no longer holds the store keys the question listed as it did");
+                    return AuthorityChange.Overtaken(
+                        "The stores this database holds differ from the stores listed, so no store was kept.");
+                }
+
+                string refused;
+                var act = KeepActs.Keep(reading, keyName, out refused);
+                if (act == null)
+                {
+                    _log.Warn("a store could not be kept: " + refused);
+                    return AuthorityChange.Refused("The store could not be kept, since " + refused + ".");
+                }
+
+                var unkept = KeepActs.Unkept(reading, act, _store.Line, null);
+                if (unkept != null)
+                {
+                    act.Forget();
+                    _log.Warn("a store could not be kept: " + unkept.Reason);
+                    return AuthorityChange.Refused("The store could not be kept, since " + unkept.Reason + ".");
+                }
+
+                setAside = reading.Found.Count - 1;
+                var written = Write(act, out waits);
+                if (written != null)
+                {
+                    _log.Warn("a store could not be kept: " + written);
+                    return AuthorityChange.Refused("The store could not be kept: " + written);
+                }
+            }
+
+            // A choice on the tab only waits for the dialog's OK, which a Cancel drops, so nothing
+            // is logged as done there.
+            if (!waits)
+            {
+                _log.Info("store " + keyName.Substring(0, 8) + " kept, keys set aside: " + setAside.ToString(CultureInfo.InvariantCulture));
             }
 
             return AuthorityChange.Done();

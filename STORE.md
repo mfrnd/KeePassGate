@@ -47,15 +47,17 @@ takes access away is a further entry, never an entry deleted or changed.
 > a write replaced and carries the statement of every certificate taken away, written by
 > **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
 > a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
+> And keeping a store among several of §649: the question over KeePass's main window wherever the
+> store is split, its keep written with a stop under each key it sets aside.
 > §611, §614, §615, §616, §617, §618, §620, §625, §626, §627, §628, §629, §632, §633, §636,
 > §641, §643, §648, §656 and §657 state which parts those are, and nothing else below describes
 > what the plugin does today. Nothing of the plugin's is in the custom data. **Not built**: the
 > guard over KeePass's own windows, with its switch (§635); of the tab (§636), the entries passed
 > over and the statement of a database that keeps little or no history; the raising of the
 > format, with `frozen` for a store that waits to be raised (§647, §652, §656), which the release
-> that first moves the format number builds; and the dialog that keeps a store among several,
-> while records under several store keys already stop the gate (§649). §644 lists what is not
-> measured, with what each pull request ran of it.
+> that first moves the format number builds. Records under several store keys stop the gate
+> until the operator keeps a store in the dialog over KeePass's main window (§649). §644 lists
+> what is not measured, with what each pull request ran of it.
 > Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
 > `API.md` and `docs/` into line with the code it adds. Until then those documents hold for
 > 0.2.0 where they describe a part not built, and this document holds for what replaces its
@@ -3177,7 +3179,8 @@ cannot make the database's key count for less, so two keys stand and the operato
 does not hold against somebody who holds the database's own key, who can write a record that
 sets that key aside (below) as that person can write any record under it (§639).
 
-**How the reading establishes it** (reasoning from that decision; none of it was run).
+**How the reading establishes it** (built, and measured in the model, `measured-started-again`
+8 and 13 and `measured-kept-store`; below, "What is built").
 
 1. **A key is found** as §621 has it: in a version of an authority or of a retirement that holds
    `storeKey` and passes under that very key. That is all a key needs in order to be found, and
@@ -3212,20 +3215,42 @@ what the outsider wrote. With an authority of its own and a retirement that name
 database's authority, the outsider's authority alone stands and is served. Under this section
 each of the two ends with nothing served.
 
-**What the operator is asked** (proposed). KeePass asks which store to keep in a dialog over its
-main window, as it asks about two authorities, `CA.md` §204, and never from a connection; the
-KPG tab asks again. For each key that stands the dialog shows what lets the store under it be
-recognized: its authority with its fingerprint and when it was made, the clients it admits, its
-profile names and how many rules it holds. Until the operator has answered, a connection is
-answered as §656 has it.
+**What the operator is asked** (built). KeePass asks which store to keep in a dialog over its
+main window, as it asks about two authorities, `CA.md` §204, and never from a connection: at an
+open, an unlock or a save of a database whose store is split between keys found and judged,
+whatever number of authorities answer its word, once for each set of keys found, waiting behind
+KeePass's own busy signals, closed unanswered by a lock. **The KPG tab does not ask it**: a
+question dismissed is asked again at the next open, unlock or save of that database, found by
+the database itself rather than by its file, since every database never saved names the same
+empty path. For each key that stands the dialog shows what lets the store under it be recognized, each store read
+as if its key were kept: the first characters of the key's name, its authority (its short
+fingerprint, `none`, `undecided` with how many, or `unreadable`) and when it was made, how many
+clients it admits, how many profile names and how many nodes its rules name, how many records count
+under it, and why it cannot be kept where it cannot; below the list, for the selected store, the
+whole key name and fingerprint and the clients it admits with when the audit last saw each. A
+store from outside is told from the database's own by those columns (`measured-kept-store` 9).
+**Keep this store** takes a press: Enter reaches nothing and Escape cancels. The answer is written
+through the writer, held to the keys listed and to a store still split, marked and not saved, as
+an authority kept is (§627), and an audit line `kept` names the key kept, every key set aside and
+how many clients the stores set aside admitted. An answer a synchronize overtook is put again where
+the store is still split, and the operator is told what the database serves where another copy's
+answer decided it. Where the store kept holds several authorities, the question of which authority
+to keep follows a moment later, without waiting for an open, unlock or save (§614). Until the
+operator has answered, a connection is answered as §656 has it.
+*Held by* `StoreChooserTests`, `StoreChooserKeysTests`, `OpenDatabaseTargetsTests` and
+`AuthorityChooserInRealDatabaseTests`, the question dismissed put again through KeePass's own
+events; over real databases brought together by KeePass's own merge by
+`KeepStoreInRealDatabaseTests` and `StoreKeepMergeTests`; and in a real KeePass, raised by a
+synchronize from the menu, by `LiveStoreChooserTests`.
 
-**What keeping a store writes** (proposed). A single write under the key kept, through the
-writer: a keep record for each key not kept, and the summary entry, which restates each. The
-keep record names a key by a digest of that key, which nobody computes who has not held that
-key, so a file from somebody who does not hold the database's key cannot bring a record that
-names it. A keep record counts wherever it sits, as an entry, as an item of any summary entry
-present and as a deletion record that tells of it. A plugin keeps only a store that it may
-write (§652), and no other write is made while several keys stand.
+**What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
+writer: under the key kept a keep record for each other key found, which the write's summary
+entry restates, and under each other key found a stop, which no summary entry restates ("The keep
+is built as measured", below). A keep record names a key by a digest of that key, which nobody
+computes who has not held that key, so a file from somebody who does not hold the database's key
+cannot bring a record that names it. A keep record counts wherever it sits, as an entry, as an
+item of any summary entry present and as a deletion record that tells of it. A plugin keeps only
+a store that it may write (§652), and no other write is made while several keys stand.
 
 **The form of a keep record** (S23, §658). Its kind is `kept`. Its content holds `key`, the
 name of the key not kept, and `after`. **The name of a store key** is the HMAC-SHA256 under
@@ -3324,7 +3349,47 @@ key it names, for the seal's dialog (§625). *Held by* `StoreReadingKeysTests` a
 (`measured-started-again` 8, 13): the state, the authority served, the keys found, standing and set
 aside, every keep record read, and the stops listed apart. The measured reading names the profile
 names of a split store from its records under every key; the product reads nothing in force there
-and names none, which serves nothing either way.
+and names none, which serves nothing either way. **The store under a single key found** is read as
+the reading would read it were that key the only key that stands, every other key found set aside:
+the reading the store gives once that key is kept, before the keep's own write, judged under that
+key alone for its format, damage, room and what is in force, with the keys found and every keep
+record read those of the whole file, beside the same tree. It is made only where the operator's
+choice of a store asks it, a reading for each key, never at a connection. A key a keep set aside
+reads under it as stopped by the keep's stop alone (`measured-kept-store` 15.6). *Held by*
+`StoreReadingKeysTests` over the stores whose names begin `keys:` and `kept:`.
+
+**The keep is built as measured** (`measured-kept-store` 15). Under
+each key found but the key kept, a stop: a keep record naming the key kept with nothing in
+`after`, which no summary entry restates, as a store started again writes under each key it sets
+aside (§632). Under the key kept, a keep record naming each other key found, standing or set
+aside, each naming in `after` every keep record the reading read under any key found and every
+stop of the same write; then the ordinary write of §627 over the store under the key kept, read
+as if that key stood alone: a compaction right after the keep where that store is past its line,
+the summary entry restating every keep record under the key kept, a stop a start or a keep wrote
+there among them, and nothing deleted under any other key. **Every other key found, and not the
+standing keys alone**: a key set aside by a key the keep sets aside would otherwise stand again
+beside the key kept (`measured-kept-store` K13, the failing form, which the write refuses).
+**The stop** leaves every store set aside stopped, rather than served, should the key kept be
+lost by hand; the kept key's entry and the stop both deleted by hand serve the store set aside,
+the class §639 accepts for a start (`measured-started-again` 9), for a keep as well.
+
+**A store is kept only where the plugin may write it**, judged over the planned write rather
+than over the store under the key alone (`measured-kept-store` 11): the write planned with a
+compaction first past the line, applied in memory and read, leaves exactly the key kept standing
+over a store that is whole with room for its next write. A store stopped by a stop alone is
+kept, the keep restating the stop, whichever command wrote it; a store stopped for anything else,
+of a later format, or with no item left for the keep records, is not kept, and Start store again
+stays the way out. **A keep that would take the last item is refused as full**
+(`measured-kept-store` K10): unlike a seal, which lifts a stop, a keep is a store the plugin goes
+on writing, and the row states that the store is full and cannot be kept; Start store again stays
+the way out. The row's state column names the kind of refusal, `full`, `outdated`, `stopped`,
+`not alone` or `refused`, and its tooltip and the line under the list the reason. A key that
+already stands alone is not kept again. **A keep is held to the keys found at its write**: a key
+found that it names nothing for refuses the write, which names it, as a start's does. *Held by*
+`KeepActsTests` against the records of `StoreRecordVectors.json` whose names begin `kept,`,
+`StoreWriteTests`, and `StoreWriteShapeTests` against `StoreWriteKeepsVectors.json`, K1 to K15
+and the sequences beside them played through the product's acts, K13 refused and K7 the accepted
+class of §639.
 
 ### The history rule §622
 
@@ -3751,7 +3816,7 @@ the stop names, with the stop in `after`, which the write's summary entry restat
 The earlier store is served again with its own key, its authority and its clients, and what was
 decided under the new key is out of it. Should the new key come back by a merge that carries no
 deletion record, the two keep records name each other's keys in a circle, both keys stand and the
-store is split until it is started again: keeping a store of several (§649) is not built. A split
+store is split until the operator keeps a store (§649) or starts it again. A split
 store whose new key is lost is split again, each earlier key holding a stop, and the seal does not
 apply to it; a further start settles it. *Held by* `SealActsTests`, against the keep record of
 `tests/Shared/StoreRecordVectors.json` the seal writes over the store of the `keys:` family whose
@@ -3889,7 +3954,9 @@ step names another source:
    store's format number is the plugin's own and no record is of a kind the plugin does not
    know (§651, §621), and the store is whole (§624). Each of these writes is the way out of a
    single state: the press of §625 on a stopped store; keeping a store where several keys
-   stand, which is held to the format of the store kept; raising a store whose format number is
+   are found, which is held to the format of the store kept, read as if its key stood alone,
+   and written first in its write, a compaction of that store right after it (§649); raising a
+   store whose format number is
    below the plugin's own (§652); Create where no key stands; and the command that starts the
    store again, wherever a key is found and judged, with room or without (§632), which reads
    nothing of the store but the keys found and the keep records, and is written first in its
@@ -5554,9 +5621,11 @@ standing**: where it went while the others came to stand, a request in flight is
 certificate with no admission is, and the memory of what was last served answers `busy`. So does a
 target made for an authority that stood among several, once that authority no longer stands among
 several when a connection that took the target asks: retired while others stand, or once the
-operator has kept an authority. Each authority that stands answers `undecided` under its own
-host certificate, so a client of an authority that is gone finds no target on a new
-connection: its handshake is refused, while several authorities stand and after the operator
+operator has kept an authority. **A target taken while the store was split** answers the same once
+the operator has kept a store (§649): `busy` where its authority no longer stands among several,
+and the request is made again, a new connection being served the store kept. Each authority that
+stands answers `undecided` under its own host certificate, so a client of an authority that is
+gone finds no target on a new connection: its handshake is refused, while several authorities stand and after the operator
 has kept an authority. The words are answered to such a write as well. **`frozen` for a store with
 no room for its next write that a compaction would give it**, `CompactActs.Frozen`: a connection to
 it is answered no word, and a guard of each operation listed above asks the target whether the store
@@ -5579,6 +5648,7 @@ room again, are logged only where the reading serves, so not while several autho
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_undecided_once_it_holds_several_authorities`,
 `LockInRealDatabaseTests.A_connection_whose_authority_went_while_several_others_came_to_stand_is_answered_as_its_authority_went`,
 `LockInRealDatabaseTests.What_a_database_was_served_with_answers_busy_once_its_authority_went_while_several_others_stand`,
+`KeepStoreInRealDatabaseTests.A_target_taken_while_the_store_was_split_is_answered_busy_once_a_store_is_kept`,
 `StoreInRealDatabaseTests.A_stop_that_ends_with_several_authorities_standing_logs_nothing_as_served`,
 `StoreWordsTests`, `StoreHeldBackGateTests`, `HeldBackGateTests`, `UnavailableWordsTests`,
 `RouterAuthorizationTests` and `StoreInForceTests`, the order of the words by
@@ -5738,8 +5808,16 @@ guard as product code, with its setting, was not run (§644).
 - **It reports a missing authority**, which is how a lost store key appears (§632).
 - **It holds "Seal again"** for a stopped store, with the page of §625.
 - **It holds the command that starts the store again**, with its warning (§632).
-- **It asks which store to keep** where several store keys stand (§649), as it asks about
-  several authorities today, and it shows what passes under a key that was set aside.
+- **It does not ask which store to keep** where several store keys stand (§649): KeePass asks
+  that over its main window, and again at the next open, unlock or save where the question was
+  dismissed. **The Store page offers Choose store** where the store stands whole and more than one
+  key is found, with a row counting the keys found and set aside: the same dialog over every key
+  found, the store that stands listed and not kept again, the keep held for OK first among the
+  presses, no code handed out while it waits, Start store again and Seal store again refused beside
+  it and a keep refused beside either, the press hidden while either waits, and a keep that no
+  longer applies at OK left out and named, the presses after it written over the store as it
+  stands (`ChooseStoreTests`). It counts the keys set aside and does not list what passes under
+  them: that listing is owed with the listing of the store (§644 item 27).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back or the store waits to be raised, and it holds the button that raises
   a store (§652).
@@ -6260,6 +6338,25 @@ accepted. *Measured:* in the model and on real files, the only class of any part
 classes accepted, shrunk to the start and the two deletions, in either order, with or without a
 deletion record, and with an edit of the authority's entry (`measured-started-again` 9, T16).
 *Pinned* by `StoreWriteShapeTests` T16, as accepted and never as decided.
+
+**The kept key's carrier and the stop of a keep both deleted or edited by hand** (beside the
+class above; §649). *Who:* a person who deletes for good, or edits past
+the history limit, both the entry that carries the key a keep kept and the stop the keep wrote
+under a key it set aside, past the guard or with it off. *What happens:* the key kept is found
+nowhere, nothing stops the store set aside, and that store is served whole with its clients, as
+the earlier store is in the class above. *What covers it:* the same as above, and either deletion
+alone serves nothing more than before it: the key kept lost alone leaves each store set aside
+stopped by its stop (`measured-kept-store` 15.1, K1d). *Measured:* in the model and on files,
+K1dd; no search drew it. *Pinned* by `StoreWriteShapeTests` K1dd, as accepted.
+
+**A whole store from outside once the database's own key is lost** (§649). *Who:* a person who
+deletes or edits by hand the entry carrying the database's first authority, which loses the
+database's key (decision 9), and a file from outside holding a whole
+store under a key of its own, merged in before or after. *What happens:* the outsider's key is the
+only key found: it stands and is served with no dialog, and its authority pairs; keeping the
+database's key is refused, since that key is found nowhere. *What covers it:* nothing in the store,
+which holds no memory of its own key (decision 2); it needs the database's key lost by hand first.
+*Measured:* `measured-kept-store` 6.2 and K6d. *Pinned* by `StoreWriteShapeTests` K6d.
 
 **A lost answer whose client key the file no longer knows** (no row of its own; §618). *Who:* a
 person who deletes a client's admission by hand in a copy whose store holds the deletion record of
@@ -7462,8 +7559,13 @@ that finds a measurement against a decision reports it and does not design aroun
     the reading runs a file that brings a key of its own by Synchronize and by each import
     method that keeps identifiers, and copies that keep different stores, over real databases,
     and the keep records, their items, their deletion records, circles and chains over composed
-    ones; KeePassXC, the reading after an answer, and the rest stay owed. *Could overturn*: how
-    the decision on a second key is built.
+    ones; KeePassXC, the reading after an answer, and the rest stay owed. The keep was then
+    measured before it was built (`measured-kept-store`): every case above in the model, on
+    files written through KeePassLib 2.62 and merged by each of KeePass's methods both ways and
+    by four releases of `keepassxc-cli`, read before and after the answer, beside searches over
+    two and three copies; the product plays each sequence through its own acts
+    (`StoreWriteShapeTests`). What stays owed is the dialog and the tab in a window over files
+    KeePassXC wrote. *Could overturn*: how the decision on a second key is built.
 16. **A single certificate taken away** (§648): a renewal and the old certificate given up at a
     gate while another gate holds a copy from before; a renewal made from that certificate at
     the other gate in the meantime, and a renewal onward from that, also once the certificate

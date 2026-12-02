@@ -1173,9 +1173,143 @@ namespace KeePassGate.Bridge
                 database.Modified = true;
                 Redraw(database, true);
                 Compacted(database, store.Automatic, false);
+
+                // Written once the write stands, as the lines of the tab's OK are, `STORE.md` §614.
+                var audit = AuthorityKeptAudit;
+                if (audit != null)
+                {
+                    audit(fingerprint);
+                }
             }
 
             return kept;
+        }
+
+        /// <summary>
+        /// Keeps the store under one store key among several found, a stop under each other key
+        /// and a keep record naming each written into the plugin's store, and marks the database
+        /// modified without saving it, `STORE.md` §649: the operator's answer in the question over
+        /// KeePass's main window, as <see cref="Keep"/> is for an authority.
+        /// </summary>
+        /// <remarks>
+        /// **The same turn as an authority kept, and for its reasons**: not waited for, refused
+        /// while KeePass is part way through something of its own or a window holds an entry the
+        /// write touches, and saved by the operator's own save. **About the keys the question
+        /// listed, and over a store still split**, which `AuthorityService.KeepStore` holds it to
+        /// inside the turn that writes. **Every refusal is a sentence naming the store once**, as
+        /// that method's are, which the chooser shows as it is.
+        /// </remarks>
+        /// <param name="keyName">The name of the store key to keep.</param>
+        /// <param name="listed">The name of every store key the question listed as found.</param>
+        public AuthorityChange KeepStore(PwDatabase database, string keyName, IReadOnlyCollection<string> listed)
+        {
+            if (database == null || !database.IsOpen)
+            {
+                return AuthorityChange.Refused(StoreNotKept("the database is not open"));
+            }
+
+            // Not waited for, for the reason `Keep` gives.
+            if (!Monitor.TryEnter(_writing, TimeSpan.Zero))
+            {
+                return AuthorityChange.BehindAnotherWrite(StoreNotKept("another change is being written"));
+            }
+
+            try
+            {
+                AuthorityChange outcome = null;
+
+                bool ran;
+                try
+                {
+                    ran = _ui.Run(() => outcome = KeepStoreOnTheUiThread(database, keyName, listed), WriteTimeout);
+                }
+                catch (Exception error) when (Expected.OfUserInterface(error) || Expected.OfCustomData(error))
+                {
+                    _log.Error("a store could not be kept", error);
+                    return AuthorityChange.Refused(StoreNotKept(error.Message));
+                }
+
+                if (!ran && outcome == null)
+                {
+                    return AuthorityChange.Refused(StoreNotKept("the user interface did not answer in time"));
+                }
+
+                return outcome ?? AuthorityChange.Refused(StoreNotKept("nothing was written"));
+            }
+            finally
+            {
+                Monitor.Exit(_writing);
+            }
+        }
+
+        /// <summary>
+        /// A refusal of a store kept at KeePass's main window: the words every such refusal begins
+        /// with, the reason after them, and a single stop, whether or not the reason ends in one
+        /// of its own, as an exception's message does.
+        /// </summary>
+        private static string StoreNotKept(string reason)
+        {
+            var text = (reason ?? string.Empty).Trim();
+            return "The store could not be kept: " + (text.EndsWith(".", StringComparison.Ordinal) ? text : text + ".");
+        }
+
+        private AuthorityChange KeepStoreOnTheUiThread(PwDatabase database, string keyName, IReadOnlyCollection<string> listed)
+        {
+            var interrupting = Interrupting();
+            if (interrupting != null)
+            {
+                return AuthorityChange.Refused(StoreNotKept(interrupting));
+            }
+
+            var store = new KdbxStore(database, GateVersion.Current, _log, Holding);
+            var kept = new AuthorityService(store, _log).KeepStore(keyName, listed, true);
+            if (kept.Succeeded)
+            {
+                database.Modified = true;
+                Redraw(database, true);
+                Compacted(database, store.Automatic, false);
+                Audited(database, store.Kept);
+            }
+
+            return kept;
+        }
+
+        /// <summary>
+        /// Where the line of a store kept is written once its write stands, `STORE.md` §649: the
+        /// authority the store kept serves, or null, and what the write set aside. Null where no
+        /// audit was given, which is a test.
+        /// </summary>
+        public Action<string, StoreKeptStore> KeptAudit { get; set; }
+
+        /// <summary>
+        /// Where the line of an authority kept at KeePass's main window is written once its write
+        /// stands, `STORE.md` §614: the authority kept. Null where no audit was given.
+        /// </summary>
+        public Action<string> AuthorityKeptAudit { get; set; }
+
+        /// <summary>The line of a store kept, naming the authority the database serves after it.</summary>
+        private void Audited(PwDatabase database, StoreKeptStore kept)
+        {
+            var audit = KeptAudit;
+            if (kept == null || audit == null)
+            {
+                return;
+            }
+
+            string served = null;
+            try
+            {
+                using (var reading = new KdbxStore(database, GateVersion.Current, _log).Read())
+                {
+                    served = StoreAuthorities.Served(reading);
+                }
+            }
+            catch (Exception error) when (Expected.OfCustomData(error) || error is DatabaseShut)
+            {
+                _log.Warn("the plugin's store could not be read to name the database in the line of a store kept: " + error.Message);
+            }
+
+            audit(served, kept);
         }
 
         /// <summary>

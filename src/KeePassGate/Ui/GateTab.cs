@@ -294,6 +294,14 @@ namespace KeePassGate.Ui
             "The seal is not applied yet. Press OK and reopen this dialog to pair.";
 
         /// <summary>
+        /// What it shows while a store kept is waiting for OK, `STORE.md` §649: the gate answers
+        /// out of the store as it stands until OK, so a code handed out now would pair against a
+        /// store not served yet.
+        /// </summary>
+        public const string PendingKeepNotice =
+            "The store is not kept yet. Press OK and reopen this dialog to pair.";
+
+        /// <summary>
         /// What it shows while a seal of a store that holds no authority is waiting for OK: there
         /// is nothing to pair with once OK has landed it, and no authority is being deleted.
         /// </summary>
@@ -348,7 +356,7 @@ namespace KeePassGate.Ui
         /// </remarks>
         public static readonly IReadOnlyList<string> InviteNotices = new[]
         {
-            PendingAuthorityNotice, PendingDeleteNotice, PendingSealNotice, PendingSealNoAuthorityNotice,
+            PendingAuthorityNotice, PendingDeleteNotice, PendingSealNotice, PendingSealNoAuthorityNotice, PendingKeepNotice,
             FullStoreNotice, PendingProfilesNotice, PendingProfilesCodeOutNotice
         };
 
@@ -553,6 +561,28 @@ namespace KeePassGate.Ui
 
         public const string ChooserCancelButtonText = "Cancel";
 
+        public const string StoreChooserFormName = "KpgStoreChooserForm";
+
+        public const string StoreChooserListName = "KpgStoreChooserList";
+
+        public const string StoreChooserListLabel = "Stores this database holds";
+
+        public const string StoreChooserKeyBoxName = "KpgStoreChooserKeyBox";
+
+        public const string StoreChooserKeyBoxLabel = "Store key and authority of the selected store";
+
+        public const string StoreChooserDetailLabelName = "KpgStoreChooserDetailLabel";
+
+        public const string StoreChooserClientListName = "KpgStoreChooserClientList";
+
+        public const string StoreChooserClientListLabel = "Clients the selected store admits";
+
+        public const string KeepStoreButtonName = "KpgKeepStoreButton";
+
+        public const string KeepStoreButtonText = "Keep this store";
+
+        public const string StoreChooserCancelButtonName = "KpgStoreChooserCancelButton";
+
         /// <summary>
         /// The authority page's button for a stopped store the seal applies to, in the place
         /// Recreate has, since nothing else is written into a stopped store, `STORE.md` §625.
@@ -619,6 +649,17 @@ namespace KeePassGate.Ui
         /// entries takes the names the summary entry holds.
         /// </summary>
         public const string CompactButtonName = "KpgCompactButton";
+
+        public const string ChooseStoreButtonName = "KpgChooseStoreButton";
+
+        public const string ChooseStoreButtonText = "Choose store";
+
+        /// <summary>What Choose store does, in its tooltip, `STORE.md` §649.</summary>
+        public const string ChooseStoreButtonHelp =
+            "Lists every store key this database holds and keeps the store under the key chosen, setting the store that "
+            + "stands aside. The clients of the store set aside stop working and pair again. Written at OK.";
+
+        public const string StoreButtonRowName = "KpgStoreButtonRow";
 
         public const string CompactButtonText = "Compact store";
 

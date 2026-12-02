@@ -1421,7 +1421,13 @@ So the rules here:
   questions that turn asks. No thread waits on a reading: a reading takes what is kept without
   waiting, and one beside a lapsed hold reads with nothing kept, so a lock never waits for a
   reading to end. And the work under each store key a file brings is bounded, `STORE.md` §649:
-  past thirty-two keys nothing is judged and the store is split.
+  past thirty-two keys nothing is judged and the store is split. The question of which store to
+  keep, asked on KeePass's thread over the main window and never at a connection, reads each store
+  once as if its key were kept, plans its keep over that reading and reads once what the keep
+  leaves: measured over thirty-two keys beside the ten thousand entries below it, in Release, it
+  took 2.20 seconds at the median, about 69 milliseconds a store, nearly all of it those two
+  readings of the whole file, and the keep written after it 1.18 seconds, a cost of the ceiling
+  rather than of a split two copies leave.
 
   **Measured through the real router and vault**, over ten thousand entries in a hundred groups
   beside a store of 282 entries, in Release, the median of twenty-one runs: without history, the
@@ -1445,9 +1451,9 @@ So the rules here:
   and not the writer's own questions or the redraw of KeePass's window, took 13 milliseconds at the
   median and 32 where every entry holds ten history items; the first write of a run without
   history, 77 milliseconds, is warm-up, since every write reads the store afresh and keeps nothing.
-  A write is made at the settings dialog's OK and at keeping an authority, a single press each, and
-  no request of a client's makes a write. `StoreReadingCostTests` measures it, and `FINDINGS.md` has
-  the figures.
+  A write is made at the settings dialog's OK and at keeping an authority or a store over KeePass's
+  main window, a single press each, and no request of a client's makes a write.
+  `StoreReadingCostTests` measures it, and `FINDINGS.md` has the figures.
 
   **The rules a group's or an entry's dialog changed are such a write, made as that dialog
   closes**, `STORE.md` §629. The KPG tab of the dialog holds every press, and the handler of the

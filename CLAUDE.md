@@ -27,7 +27,9 @@ all versions allow, and a group or an entry whose rule was removed is given at m
 reached it then, until the operator settles either on the tab. A locked database answers `503
 locked`, and a store that is not whole answers `503 stopped` until the operator seals it again on
 the KPG tab, after a window of its own lists what the deletion records show as lost, or starts it
-again under a new key, which sets every earlier store aside and stops it. A store that has grown is
+again under a new key, which sets every earlier store aside and stops it. A store split between
+store keys answers `503 split` until the operator keeps a store in a dialog KeePass raises over its
+main window, which writes a stop under each key it sets aside. A store that has grown is
 given its room back by Compact store, on the tab's Store page, which moves the names of the summary
 entries every write replaced into a ledger of their own, with the statements of certificates taken
 away, whose records stay where they are, and the names of the versions every rule and answer
@@ -476,7 +478,8 @@ designing around them.
   `TabControl` with no window handle never sizes its pages, so the measurement creates one and
   brings each page to the front before believing what it is told. **What does not fit a page is a
   dialog of its own**, sized by what is in it and held to the smallest screen at every scaling:
-  the authority chooser, the window **Seal store again** opens over a stopped store, which
+  the authority chooser, the store chooser beside it, `StoreChooserTests`, the window **Seal
+  store again** opens over a stopped store, which
   lists what was lost and scrolls only downward, `SealFormTests`, and the window **Compact
   store** opens, `CompactFormTests`.
 - **The grant editor is a buffer, applied as the dialog closes with OK**, `STORE.md` §629. A press

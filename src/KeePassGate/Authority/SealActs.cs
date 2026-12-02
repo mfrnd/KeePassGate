@@ -29,8 +29,8 @@ namespace KeePassGate.Authority
     /// **A store a start stopped is kept**: for each stop a start wrote under the store key, a keep
     /// record naming the key the stop names, with the stop in `after`, so that the stop counts for
     /// nothing and the key the start made, should it come back, meets this store in a circle and
-    /// the store splits until it is started again, `STORE.md` §632: keeping a store of several,
-    /// §649, is not built.
+    /// the store splits until the operator keeps a store, `KeepActs`, or starts it again,
+    /// `STORE.md` §632 and §649.
     ///
     /// **Nothing for what the union keeps in force.** A revocation, a retirement, a removal and a
     /// certificate taken away that only a deletion record states are in force by `STORE.md` §623

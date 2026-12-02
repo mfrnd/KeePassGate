@@ -67,7 +67,8 @@ namespace KeePassGate.Authority
         /// a compaction already among the acts**, which is the
         /// compaction of that write, **nor beside Seal store again or Start store again**, the
         /// first writing a ledger of its own over a stopped store and the second setting aside
-        /// the store it would compact.
+        /// the store it would compact. **Beside a keep**, the compaction is of the store under the
+        /// key kept, and is written right after the keep, `STORE.md` §649.
         ///
         /// **A write that does not apply compacts nothing**: the acts are planned alone first, and
         /// a write refused for anything but its room, or with nothing left to write, is answered
@@ -82,23 +83,33 @@ namespace KeePassGate.Authority
         /// How many summary entries the next summary entry names at which a write compacts first:
         /// <see cref="StoreRoom.Line"/> wherever the plugin writes.
         /// </param>
-        public static StoreWrite Planned(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, int line)
+        /// <param name="kept">
+        /// For a keep, the store under the key it keeps read as if that key were kept, which the
+        /// caller holds and lets go, and which the compaction due and every plan here are made
+        /// over, `StoreWrite.Plan`; null for a reading of their own, and for any other write.
+        /// </param>
+        public static StoreWrite Planned(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, int line, StoreReading kept = null)
         {
-            var compaction = Due(reading, acts, line);
+            var compaction = Due(reading, acts, line, kept);
             if (compaction == null)
             {
-                return StoreWrite.Plan(reading, acts, plugin);
+                return StoreWrite.Plan(reading, acts, plugin, kept);
             }
 
             try
             {
-                var alone = StoreWrite.Plan(reading, acts, plugin);
+                var alone = StoreWrite.Plan(reading, acts, plugin, kept);
                 if ((alone.Refused != null && !alone.NoRoom) || alone.Empty)
                 {
                     return alone;
                 }
 
-                var first = StoreWrite.Plan(reading, new[] { compaction }.Concat(acts).ToList(), plugin);
+                // Right after a keep, which is the first act of its write, and first otherwise.
+                var first = StoreWrite.Plan(
+                    reading,
+                    acts[0].Keeps ? new[] { acts[0], compaction }.Concat(acts.Skip(1)).ToList() : new[] { compaction }.Concat(acts).ToList(),
+                    plugin,
+                    kept);
                 var taken = alone.Refused == null ? alone.Taken.Count : acts.Count - alone.LeftOut.Count;
                 return first.Refused == null && first.Compacted != null && first.Taken.Count == taken + 1 ? first : alone;
             }
@@ -112,13 +123,34 @@ namespace KeePassGate.Authority
         /// The compaction a write of these acts over this reading makes first, `Planned`, or null
         /// where none is due.
         /// </summary>
-        private static StoreAct Due(StoreReading reading, IReadOnlyList<StoreAct> acts, int line)
+        private static StoreAct Due(StoreReading reading, IReadOnlyList<StoreAct> acts, int line, StoreReading kept)
         {
             if (reading == null || acts == null || acts.Count == 0 || acts.Any(act => act.Compacts || act.Seals || act.Starts))
             {
                 return null;
             }
 
+            // A keep's write goes into the store under the key kept, read as if that key stood
+            // alone, `STORE.md` §649: the compaction due is that store's.
+            if (acts[0].Keeps)
+            {
+                if (kept != null)
+                {
+                    return DueOver(kept, line);
+                }
+
+                using (var made = reading.AsIf(acts[0].KeyName))
+                {
+                    return made == null ? null : DueOver(made, line);
+                }
+            }
+
+            return DueOver(reading, line);
+        }
+
+        /// <summary>The compaction due over this reading, the store a write goes into, or null.</summary>
+        private static StoreAct DueOver(StoreReading reading, int line)
+        {
             if (!reading.IsWhole || reading.InForce == null || (reading.InForce.Room.Named < line && !reading.InForce.Room.ItemsDue))
             {
                 return null;

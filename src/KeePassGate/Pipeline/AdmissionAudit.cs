@@ -103,6 +103,12 @@ namespace KeePassGate.Pipeline
         /// <summary>The reason of the line of the operator's compaction of the store, `STORE.md` §643.</summary>
         public const string CompactedReason = "store compacted";
 
+        /// <summary>The reason of the line of a store the operator kept among several, `STORE.md` §649.</summary>
+        public const string KeptReason = "store kept";
+
+        /// <summary>The reason of the line of an authority the operator kept among several, `STORE.md` §614.</summary>
+        public const string AuthorityKeptReason = "authority kept";
+
         private readonly IGateAudit _audit;
         private readonly Func<DateTimeOffset> _clock;
         private readonly DecisionPace _pace;
@@ -281,6 +287,26 @@ namespace KeePassGate.Pipeline
         public void StoreStarted(string databaseId, string key, IReadOnlyList<string> setAside, int clients)
         {
             _audit.Record(AuditEntry.Start(_clock(), databaseId, StartedReason, key, setAside, clients));
+        }
+
+        /// <summary>
+        /// A store the operator kept among several, once its write stands, `STORE.md` §649: the
+        /// name of the key kept, the name of every key set aside, and how many clients the stores
+        /// under those keys admitted. Never paced, as the operator's revocation is not.
+        /// </summary>
+        /// <param name="databaseId">The authority the store kept serves, or null where it serves none.</param>
+        public void StoreKept(string databaseId, string key, IReadOnlyList<string> setAside, int clients)
+        {
+            _audit.Record(AuditEntry.Keep(_clock(), databaseId, KeptReason, key, setAside, clients));
+        }
+
+        /// <summary>
+        /// An authority the operator kept among several, once its write stands, `STORE.md` §614,
+        /// about the authority kept. Never paced, as the operator's revocation is not.
+        /// </summary>
+        public void AuthorityKept(string databaseId)
+        {
+            _audit.Record(AuditEntry.Store(_clock(), databaseId, AuditEntry.AuthorityKept, AuthorityKeptReason, null, null, null));
         }
 
         /// <summary>

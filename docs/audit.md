@@ -258,6 +258,24 @@ and `clients`, how many clients the earlier store admitted, counted as the Clien
 question Start store again asks count them: each client with an admission that gets in, none of
 whom the new store admits.
 
+## Keeping a store
+
+**A store kept among several is written down**, once the answer to the question over KeePass's
+main window is written into the database, or once the settings dialog's **OK** puts a store
+chosen with **Choose store** on the Store page into it, and never on **Cancel**: the stores set
+aside stop admitting their clients at once. The line has `decision` `kept`, `reason` `store
+kept`, and `admissionKey`, `clientKey`, `operation`, `node` and `decidedAt` as `null`; its
+`database` is the authority the store kept serves, or `null` where it serves none. Three members
+of its own follow, as on the line of a start: `storeKey`, the name of the key kept; `setAside`, the
+name of every other key found; and `clients`, how many clients the stores under those keys
+admitted, each read as if its key were kept.
+
+**An authority kept among several is written down the same way**, with `decision` and `reason`
+`authority kept` and its `database` the authority kept: once the answer to the question over
+KeePass's main window is written into the database, or once the settings dialog's **OK** puts an
+authority chosen with **Choose** on the Certificate Authority page into it, and never on
+**Cancel**.
+
 ## Compacting the store
 
 **A compaction of the store is written down as well**: a compaction pressed when the settings

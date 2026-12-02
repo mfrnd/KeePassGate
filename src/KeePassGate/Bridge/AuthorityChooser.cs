@@ -14,9 +14,18 @@ namespace KeePassGate.Bridge
 {
     /// <summary>
     /// Asks the operator which authority to keep, the first time the plugin sees a database holding
-    /// more than one.
+    /// more than one, and which store to keep, where records of the plugin's store stand under more
+    /// than one store key, `STORE.md` §649.
     /// </summary>
     /// <remarks>
+    /// **The store's question comes first**, since a split store judges no authority: a database
+    /// whose store is split is asked which store to keep, whatever number of authorities answer the
+    /// store's word, and the store kept may then hold several authorities, which is asked next.
+    /// Both questions are this class's, with everything below about timing, locks and answers held
+    /// to what was listed. **A store's question dismissed is asked again at the next open, unlock or
+    /// save of that database**, since no page of the KPG tab asks it: a round started by anything
+    /// else passes it, the open, unlock or save of another database among them.
+    ///
     /// **When the plugin first sees it**: a database opened or unlocked, and a save, which is how
     /// KeePass ends a synchronize. Each of those is an event on KeePass's own thread, and the
     /// question is posted from there rather than asked there, so that it arrives once KeePass has
@@ -96,6 +105,13 @@ namespace KeePassGate.Bridge
         private readonly GateIncidents _incidents;
         private readonly IGateLog _log;
         private readonly HashSet<PwDatabase> _asking = new HashSet<PwDatabase>();
+
+        /// <summary>
+        /// The databases whose store's question was dismissed, each asked again at the next open,
+        /// unlock or save of that database.
+        /// </summary>
+        private readonly HashSet<PwDatabase> _dismissed = new HashSet<PwDatabase>();
+
         private readonly HashSet<Timer> _shortly = new HashSet<Timer>();
 
         private Timer _later;
@@ -149,6 +165,7 @@ namespace KeePassGate.Bridge
             _prompt = prompt ?? new MessageBoxPrompt();
             _log = log ?? NullGateLog.Instance;
             AskWhichToKeep = ShowChooser;
+            AskWhichStoreToKeep = ShowStoreChooser;
             After = Shortly;
             _incidents = incidents ?? new GateIncidents(_log);
         }
@@ -220,6 +237,14 @@ namespace KeePassGate.Bridge
             var unasked = _targets.Unasked();
             for (var next = 0; next < unasked.Count; next++)
             {
+                if (_dismissed.Contains(unasked[next]))
+                {
+                    // A store's question the operator dismissed: its mark back, and asked again at
+                    // the next open, unlock or save, which clears this.
+                    _targets.AskAgain(new[] { unasked[next] });
+                    continue;
+                }
+
                 if (_asking.Contains(unasked[next]))
                 {
                     // The authorities changed under a question that is standing, or under an
@@ -268,16 +293,22 @@ namespace KeePassGate.Bridge
             try
             {
                 IReadOnlyList<string> offered;
-                var chosen = Choose(database, out offered);
+                bool store;
+                var chosen = Choose(database, out offered, out store);
                 if (chosen == null)
                 {
                     return null;
                 }
 
-                var kept = _writer.Keep(database, chosen, offered);
+                var kept = Kept(database, chosen, offered, store);
+                if (store && kept.Succeeded)
+                {
+                    AuthoritiesNext(database);
+                }
+
                 if (kept.IsOvertaken)
                 {
-                    PutAgain(database, chosen);
+                    PutAgain(database, chosen, store);
                 }
                 else if (!kept.Succeeded)
                 {
@@ -285,10 +316,9 @@ namespace KeePassGate.Bridge
                     // holds it or KeePass is busy, and neither is something the operator should
                     // have to choose again for. The database stays marked as being asked about, so
                     // nothing asks it again in the meantime.
-                    _log.Info("the authority the operator chose could not be kept yet, so it is tried again: " +
-                              kept.Message);
+                    _log.Info(Because(store, "the " + Subject(store) + " the operator chose could not be kept yet, so it is tried again", kept));
                     trying = true;
-                    TryAgain(database, chosen, offered, kept, System.Diagnostics.Stopwatch.StartNew());
+                    TryAgain(database, chosen, offered, store, kept, System.Diagnostics.Stopwatch.StartNew());
                 }
 
                 return kept;
@@ -318,6 +348,7 @@ namespace KeePassGate.Bridge
             PwDatabase database,
             string chosen,
             IReadOnlyList<string> offered,
+            bool store,
             AuthorityChange last,
             System.Diagnostics.Stopwatch trying)
         {
@@ -329,28 +360,66 @@ namespace KeePassGate.Bridge
 
             if (!database.IsOpen || trying.Elapsed >= KeepTrying)
             {
-                NotKept(database, last, false);
+                NotKept(database, last, store, false);
                 return;
             }
 
             After(KeepEvery, () =>
             {
-                var kept = database.IsOpen ? _writer.Keep(database, chosen, offered) : last;
+                var kept = database.IsOpen ? Kept(database, chosen, offered, store) : last;
                 if (kept.Succeeded)
                 {
-                    _log.Info("the authority the operator chose was kept once the writer was free");
+                    _log.Info("the " + Subject(store) + " the operator chose was kept once the writer was free");
                     _asking.Remove(database);
+                    if (store)
+                    {
+                        AuthoritiesNext(database);
+                    }
+
                     return;
                 }
 
                 if (kept.IsOvertaken)
                 {
-                    PutAgain(database, chosen);
+                    PutAgain(database, chosen, store);
                     return;
                 }
 
-                TryAgain(database, chosen, offered, kept, trying);
+                TryAgain(database, chosen, offered, store, kept, trying);
             });
+        }
+
+        /// <summary>
+        /// After a store kept, the database's mark given back and a round a moment from now, so that
+        /// the store kept is asked about in its turn where it holds several authorities, without
+        /// waiting for the next open, unlock or save, `STORE.md` §649.
+        /// </summary>
+        private void AuthoritiesNext(PwDatabase database)
+        {
+            _targets.AskAgain(new[] { database });
+            Later();
+        }
+
+        /// <summary>The answer written through the writer: a store kept, or an authority kept.</summary>
+        private AuthorityChange Kept(PwDatabase database, string chosen, IReadOnlyList<string> offered, bool store)
+        {
+            return store ? _writer.KeepStore(database, chosen, offered) : _writer.Keep(database, chosen, offered);
+        }
+
+        /// <summary>What a question is about, as the log names it.</summary>
+        private static string Subject(bool store)
+        {
+            return store ? "store" : "authority";
+        }
+
+        /// <summary>
+        /// A line of the log about an answer not kept, and the writer's words: a store's refusal
+        /// is a sentence naming the store, `AuthorityService.KeepStore`, which follows the line
+        /// whole, and an authority's follows it as the reason.
+        /// </summary>
+        private static string Because(bool store, string line, AuthorityChange kept)
+        {
+            return line + (store ? ". " : ": ") + kept.Message;
         }
 
         /// <summary>
@@ -370,9 +439,14 @@ namespace KeePassGate.Bridge
         /// to choose. Nothing is told where the authority served is the authority chosen, since
         /// the database is then as the operator asked for it.
         /// </remarks>
-        private void PutAgain(PwDatabase database, string chosen)
+        private void PutAgain(PwDatabase database, string chosen, bool store)
         {
             _asking.Remove(database);
+            if (store)
+            {
+                PutStoreAgain(database);
+                return;
+            }
 
             string served;
             using (var reading = new AuthorityService(new KdbxStore(database, GateVersion.Current, _log), _log).Read())
@@ -410,6 +484,40 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// Lets go of an answer about stores the writer refused because the database holds other
+        /// keys than the question listed, or is whole by then: asked again where it is still split,
+        /// and otherwise the operator is told what the database serves, as for an authority.
+        /// </summary>
+        private void PutStoreAgain(PwDatabase database)
+        {
+            string served;
+            using (var reading = new KdbxStore(database, GateVersion.Current, _log).Read())
+            {
+                if (reading.State == StoreState.Split)
+                {
+                    _log.Info("the store keys changed under the question of which store to keep, so the answer " +
+                              "was not written and the question is put again");
+                    _targets.AskAgain(new[] { database });
+                    Later();
+                    return;
+                }
+
+                served = StoreAuthorities.Served(reading);
+            }
+
+            _log.Warn("the store the operator chose was not kept, because the database was decided while the " +
+                      "question stood: " + (served == null ? "it serves nothing" : "it serves authority " + AuthorityShown.Of(served)));
+            _prompt.Tell(
+                GateName.Full,
+                "The store was not kept: a synchronize changed which stores this database holds while the " +
+                "question was open." + Environment.NewLine + Environment.NewLine +
+                (served == null
+                    ? "Nothing is served for this database. "
+                    : "The database serves authority " + AuthorityShown.Of(served) + ". ") +
+                "The " + GateName.OnATab + " tab of the database settings shows what the database holds.");
+        }
+
+        /// <summary>
         /// Tells the operator their choice was not kept, and lets the database be asked about again.
         /// </summary>
         /// <remarks>
@@ -426,17 +534,20 @@ namespace KeePassGate.Bridge
         /// <param name="waiting">
         /// Whether this is a later look at a message already held back.
         /// </param>
-        private void NotKept(PwDatabase database, AuthorityChange kept, bool waiting)
+        private void NotKept(PwDatabase database, AuthorityChange kept, bool store, bool waiting)
         {
             if (database.IsOpen && ((IWriterState)_writer).Interrupting() != null)
             {
                 if (!waiting)
                 {
-                    _log.Info("the authority the operator chose could not be kept, which the operator is " +
-                              "told once KeePass is no longer in the middle of something: " + kept.Message);
+                    _log.Info(Because(
+                        store,
+                        "the " + Subject(store) + " the operator chose could not be kept, which the operator is " +
+                        "told once KeePass is out of the middle of something",
+                        kept));
                 }
 
-                After(KeepEvery, () => NotKept(database, kept, true));
+                After(KeepEvery, () => NotKept(database, kept, store, true));
                 return;
             }
 
@@ -451,7 +562,20 @@ namespace KeePassGate.Bridge
                 return;
             }
 
-            _log.Warn("the authority the operator chose could not be kept: " + kept.Message);
+            _log.Warn(Because(store, "the " + Subject(store) + " the operator chose could not be kept", kept));
+            if (store)
+            {
+                // No page of the KPG tab asks which store to keep, so the question is put again
+                // at the next open, unlock or save. The writer's refusal names the store.
+                Dismissed(database);
+                _prompt.Tell(
+                    GateName.Full,
+                    kept.Message + Environment.NewLine + Environment.NewLine +
+                    "Nothing is served for this database until a store is kept. KeePass asks again at the next " +
+                    "open, unlock or save of the database.");
+                return;
+            }
+
             _prompt.Tell(
                 GateName.Full,
                 "The authority was not kept: " + kept.Message + Environment.NewLine +
@@ -510,9 +634,11 @@ namespace KeePassGate.Bridge
         /// The digest of every authority the question listed, which the answer is about, or null
         /// when nobody was asked.
         /// </param>
-        private string Choose(PwDatabase database, out IReadOnlyList<string> offered)
+        /// <param name="store">Whether the question was which store to keep, rather than which authority.</param>
+        private string Choose(PwDatabase database, out IReadOnlyList<string> offered, out bool store)
         {
             offered = null;
+            store = false;
             var authorities = new KdbxStore(database, GateVersion.Current, _log);
 
             AuthorityChoice choice;
@@ -520,6 +646,14 @@ namespace KeePassGate.Bridge
             using (var reading = new AuthorityService(authorities, _log).Read(out stored))
             using (stored)
             {
+                // A split store first, `STORE.md` §649: a question about keys, whatever number of
+                // authorities answer its word.
+                if (stored != null && stored.State == StoreState.Split && stored.Judged)
+                {
+                    store = true;
+                    return ChooseStore(database, stored, authorities.Line, out offered);
+                }
+
                 // Asked only of a store that is whole: several store keys are a store to keep, and
                 // a store that holds the gate back takes no answer, `STORE.md` §614. Decided since
                 // it was noticed is no question either, by the tab or by another save.
@@ -561,6 +695,60 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// The name of the store key the operator kept, or null: the question over a split store,
+        /// each key that stands listed with what lets its store be recognized, `StoreChoice`.
+        /// </summary>
+        private string ChooseStore(PwDatabase database, StoreReading stored, int line, out IReadOnlyList<string> offered)
+        {
+            var choice = StoreChoice.From(stored, line, LastSeen, _log);
+            offered = choice.Listed;
+            _log.Info("the store chooser asks which of " + choice.Options.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " stores to keep");
+
+            string chosen;
+            _standing = database;
+            _withdrawn = false;
+            try
+            {
+                chosen = AskWhichStoreToKeep(choice, new OpenDatabase(database).Name);
+            }
+            finally
+            {
+                _standing = null;
+            }
+
+            if (_withdrawn)
+            {
+                _log.Info("the question of which store to keep was closed by a lock or a close, " +
+                          "so it is asked again when the database is open");
+                return null;
+            }
+
+            if (chosen == null)
+            {
+                Dismissed(database);
+                _log.Info("the operator kept no store, so the database is still not served; it is asked again " +
+                          "at the next open, unlock or save");
+            }
+
+            return chosen;
+        }
+
+        /// <summary>
+        /// A store's question left unanswered: the database's mark given back, so that every round
+        /// hands it out again, and passed over until the next open, unlock or save clears it.
+        /// </summary>
+        /// <remarks>
+        /// **The mark is given back here, not only held back by a round**: the round that asked
+        /// marked the database, and the same keys found again keep the mark, so without this no
+        /// later round handed the database out and a save asked nothing.
+        /// </remarks>
+        private void Dismissed(PwDatabase database)
+        {
+            _dismissed.Add(database);
+            _targets.AskAgain(new[] { database });
+        }
+
+        /// <summary>
         /// KeePass locked: the question standing closes unanswered, and an answer it gave as the
         /// lock landed is not written.
         /// </summary>
@@ -599,6 +787,30 @@ namespace KeePassGate.Bridge
         /// answer for the operator rather than put up a modal window nobody is there to close.
         /// </summary>
         internal Func<AuthorityChoice, string, string> AskWhichToKeep { get; set; }
+
+        /// <summary>
+        /// Shows the dialog over a split store and answers with the name of the store key kept,
+        /// or null. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// </summary>
+        internal Func<StoreChoice, string, string> AskWhichStoreToKeep { get; set; }
+
+        private string ShowStoreChooser(StoreChoice choice, string databaseName)
+        {
+            using (var form = new StoreChooserForm(choice, databaseName))
+            {
+                _showing = form;
+                try
+                {
+                    WindowEnabling.ShowDialog(form, _owner, _owner);
+                }
+                finally
+                {
+                    _showing = null;
+                }
+
+                return form.Chosen;
+            }
+        }
 
         private string ShowChooser(AuthorityChoice choice, string databaseName)
         {
@@ -649,6 +861,17 @@ namespace KeePassGate.Bridge
 
         private void OnChanged(object sender, EventArgs e)
         {
+            // An open, an unlock or a save asks the store's question of that database again, if it
+            // was dismissed; a round this class starts itself carries no database and asks none.
+            // The database is found by itself rather than by its file, since every database never
+            // saved names the same empty path. A database closed or locked since it was dismissed
+            // is let go here as well.
+            var announced = e as GateDatabaseEventArgs;
+            if (announced != null)
+            {
+                _dismissed.RemoveWhere(database => !database.IsOpen || ReferenceEquals(database, announced.Database));
+            }
+
             try
             {
                 Unattended.Post(_owner, AskAll, error => _incidents.Record("the authority chooser could not ask", error));

@@ -114,7 +114,10 @@ the KPG tab writes a new store key, an authority holding it with its host certif
 and the records that set every earlier store key aside, `STORE.md` §632. The earlier authority is
 not retired: it is set aside with its store, its entry passed over, so it is served nowhere and a
 client it issued is refused at the handshake. Should the new key be lost, the earlier store is
-stopped rather than served, until **Seal store again** keeps it.
+stopped rather than served, until **Seal store again** keeps it. Should a lost key come back beside
+the new key, or a copy that made a store of its own meet this one, records stand under several
+store keys, nothing is served, and KeePass asks over its main window which store to keep; the
+authority of a store set aside is served nowhere, as after a start, `STORE.md` §649.
 
 Everything else under `KPG` keys in the **database's own** `CustomData`, which is the one dictionary
 KeePass stamps key by key and merges the same way. A node's access rule was the exception and lived

@@ -238,6 +238,7 @@ namespace KeePassGate.Ui
             _database = database;
             Clipboard = SystemClipboard.Instance;
             AskWhichToKeep = ShowChooser;
+            AskWhichStoreToKeep = ShowStoreChooser;
             AskToSeal = ShowSealForm;
             AskToCompact = ShowCompactForm;
             _prompt = prompt ?? new MessageBoxPrompt();
@@ -458,7 +459,7 @@ namespace KeePassGate.Ui
 
             // The store the other three pages are records of, `STORE.md` §636: its room, what it
             // holds, and Compact store.
-            _store = new StorePanel(CompactStore);
+            _store = new StorePanel(CompactStore, ChooseStore);
             _tabs.TabPages[3].Controls.Add(_store);
             _wrapping.AddRange(_store.Wrapping);
 
@@ -640,6 +641,54 @@ namespace KeePassGate.Ui
         /// <see cref="Clipboard"/> is: a test that put a modal dialog up would wait for somebody.
         /// </summary>
         internal Func<AuthorityChoice, string, string> AskWhichToKeep { get; set; }
+
+        /// <summary>
+        /// Choose store on the Store page, `STORE.md` §649: over a whole store whose reading finds
+        /// more than one store key, the store chooser lists every key found, and the store kept is
+        /// held for the dialog's OK as every press on the tab is, the pages reading the store as
+        /// the keep leaves it from the press on.
+        /// </summary>
+        public void ChooseStore()
+        {
+            Act(() =>
+            {
+                StoreChoice choice;
+                using (var reading = _database.Store.Read())
+                {
+                    var audit = AuditPath == null ? null : AuditPath();
+                    choice = StoreChoice.From(
+                        reading,
+                        _database.Store.Line,
+                        audit == null
+                            ? (Func<ICollection<string>, IDictionary<string, DateTimeOffset>>)null
+                            : clients => JsonLinesAudit.LastSeen(audit, clients),
+                        _log);
+                }
+
+                if (choice == null)
+                {
+                    return AuthorityChange.Refused("This database holds a single store key, so there is no other store to keep.");
+                }
+
+                var chosen = AskWhichStoreToKeep(choice, _database.Name);
+                return chosen == null ? null : _service.KeepStore(chosen, choice.Listed, choice.Split);
+            });
+        }
+
+        /// <summary>
+        /// Shows the store chooser and answers with the name of the key kept, or null. Settable for
+        /// the reason <see cref="AskWhichToKeep"/> is.
+        /// </summary>
+        internal Func<StoreChoice, string, string> AskWhichStoreToKeep { get; set; }
+
+        private string ShowStoreChooser(StoreChoice choice, string databaseName)
+        {
+            using (var form = new StoreChooserForm(choice, databaseName))
+            {
+                form.ShowDialog(FindForm());
+                return form.Chosen;
+            }
+        }
 
         /// <summary>
         /// Shows what a stopped store lost, its reason, its rows and what the seal keeps, and
@@ -1151,7 +1200,18 @@ namespace KeePassGate.Ui
             {
                 using (var ground = CompactionGround(stored))
                 {
-                    _store.Show(StorePanel.Of(open, stored, ground.Reading, unwritable, unsealable));
+                    // Choose store is hidden while a store started again or a seal waits: the
+                    // pages read the new store, and a keep would keep a store the start sets aside;
+                    // a seal and a keep are each written first, and neither behind the other,
+                    // `STORE.md` §625 and §649.
+                    var page = StorePanel.Of(open, stored, ground.Reading, unwritable, unsealable);
+                    var pending = _database as IPendingChanges;
+                    if (pending != null && (pending.StartWaiting || pending.SealHeld))
+                    {
+                        page.CanChoose = false;
+                    }
+
+                    _store.Show(page);
                 }
             }
             catch (Exception error) when (Expected.OfUserInterface(error) || Expected.OfCustomData(error))
@@ -1355,6 +1415,11 @@ namespace KeePassGate.Ui
             {
                 // A seal changes no authority, and over a store with none it deletes none.
                 var pending = _database as IPendingChanges;
+                if (pending != null && pending.KeepWaiting)
+                {
+                    return GateTab.PendingKeepNotice;
+                }
+
                 if (pending != null && pending.SealWaiting)
                 {
                     return _offered == null ? GateTab.PendingSealNoAuthorityNotice : GateTab.PendingSealNotice;

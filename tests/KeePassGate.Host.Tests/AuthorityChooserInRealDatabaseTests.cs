@@ -6,6 +6,8 @@ using System.Windows.Forms;
 using KeePass.Forms;
 using KeePass.UI;
 using KeePassLib;
+using KeePassLib.Keys;
+using KeePassLib.Serialization;
 using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
@@ -108,6 +110,383 @@ namespace KeePassGate.Host.Tests
             {
                 Assert.That(served.DatabaseId, Is.EqualTo(_candidates[0]));
                 Assert.That(served.Unavailable, Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_split_store_is_asked_which_store_to_keep_and_the_answer_is_written_marked_and_audited()
+        {
+            // `STORE.md` §649: a file from outside merged in under a key of its own, the database's
+            // authority the only authority standing. The question is about the stores; the answer is
+            // written through the writer, marked and not saved, written down in the audit, and the
+            // database is served from the next hold. A question dismissed is not put again by a
+            // round the chooser starts itself.
+            using (var database = TemporaryDatabase.New())
+            {
+                var store = new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance);
+                var served = StoreSeeds.Authority(store);
+                string own;
+                using (var reading = store.Read())
+                {
+                    own = reading.Standing.Single();
+                }
+
+                var foreignKey = StoreComposer.Key("from outside");
+                Foreign(database.Database, foreignKey);
+                database.Database.Modified = false;
+
+                var kept = new List<StoreKeptStore>();
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => _saves++, null, _dialogs, NullGateLog.Instance)
+                {
+                    KeptAudit = (databaseId, keep) =>
+                    {
+                        Assert.That(databaseId, Is.EqualTo(served), "the line names the authority the store kept serves");
+                        kept.Add(keep);
+                    },
+                };
+                using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { database.Database }; }, writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(new NoEvents(), targets, writer, _owner, null, _prompt, null, NullGateLog.Instance))
+                {
+                    chooser.After = Waited;
+                    chooser.AskWhichToKeep = (choice, name) => throw new AssertionException("no authority is asked about over a split store");
+                    var listed = 0;
+                    string answer = null;
+                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    {
+                        listed++;
+                        Assert.That(choice.Options.Select(option => option.Name), Is.EquivalentTo(new[] { own, StoreComposer.KeyName(foreignKey) }));
+                        return answer;
+                    };
+
+                    chooser.AskAll();
+                    Assert.That(listed, Is.EqualTo(1), "asked once");
+                    chooser.AskAll();
+                    Assert.That(listed, Is.EqualTo(1), "a question dismissed, not put again by a round the chooser starts itself");
+
+                    targets.AskAgain(new[] { database.Database });
+                    answer = own;
+                    _saves = 0;
+                    Assert.That(chooser.Ask(database.Database).Succeeded, Is.True);
+
+                    Assert.That(_saves, Is.Zero, "the operator saves, as for any other change");
+                    Assert.That(database.Database.Modified, Is.True, "and KeePass knows there is something to save");
+                    using (var reading = store.Read())
+                    {
+                        Assert.That(reading.Standing, Is.EqualTo(new[] { own }), "exactly the store kept stands");
+                    }
+
+                    Assert.That(kept.Single().Key, Is.EqualTo(own));
+                    Assert.That(kept.Single().SetAside, Is.EqualTo(new[] { StoreComposer.KeyName(foreignKey) }));
+                    using (var target = targets.Current().Single())
+                    {
+                        Assert.That(target.DatabaseId, Is.EqualTo(served), "served from the next hold");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void A_store_s_question_dismissed_is_asked_again_at_the_next_open_unlock_or_save_KeePass_announces()
+        {
+            // `STORE.md` §649: no page of the KPG tab asks which store to keep, so a question
+            // dismissed is put again at the next open, unlock or save, and a round the chooser
+            // starts itself passes it. Through KeePass's own events, the main window's
+            // `FileOpened` and `FileSaved` as `MainWindowDatabases` hands them on, each posting a
+            // round to the owner's queue.
+            using (var database = TemporaryDatabase.New())
+            using (var owner = new Form())
+            {
+                StoreSeeds.Authority(new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance));
+                Foreign(database.Database, StoreComposer.Key("from outside"));
+                _ = owner.Handle;
+
+                var window = (MainForm)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(MainForm));
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => { }, null, _dialogs, NullGateLog.Instance);
+                using (var events = new MainWindowDatabases(window))
+                using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { database.Database }; }, writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(events, targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
+                {
+                    chooser.After = Waited;
+                    chooser.AskWhichToKeep = (choice, name) => throw new AssertionException("no authority is asked about over a split store");
+                    var asked = 0;
+                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    {
+                        asked++;
+                        return null;
+                    };
+                    chooser.Start();
+
+                    Raise(window, "FileOpened", new FileOpenedEventArgs(database.Database));
+                    Application.DoEvents();
+                    Assert.That(asked, Is.EqualTo(1), "asked at the open");
+
+                    chooser.AskAll();
+                    Assert.That(asked, Is.EqualTo(1), "a round the chooser starts itself passes the question dismissed");
+
+                    Raise(window, "FileSaved", new FileSavedEventArgs(false, database.Database, Guid.NewGuid()));
+                    Application.DoEvents();
+                    Assert.That(asked, Is.EqualTo(1), "a save that failed announces nothing");
+
+                    Raise(window, "FileSaved", new FileSavedEventArgs(true, database.Database, Guid.NewGuid()));
+                    Application.DoEvents();
+                    Assert.That(asked, Is.EqualTo(2), "asked again at the save");
+
+                    database.Lock();
+                    database.Unlock();
+                    Raise(window, "FileOpened", new FileOpenedEventArgs(database.Database));
+                    Application.DoEvents();
+                    Assert.That(asked, Is.EqualTo(3), "and again at the unlock");
+                }
+            }
+        }
+
+        [Test]
+        public void A_store_s_question_dismissed_is_asked_again_at_that_database_s_save_and_not_at_another_s()
+        {
+            // Each database keeps its own dismissal: a save of one database asks that database
+            // again, and a question dismissed in another database waits for that database's own
+            // open, unlock or save.
+            using (var first = TemporaryDatabase.New())
+            using (var second = TemporaryDatabase.New())
+            using (var owner = new Form())
+            {
+                first.Database.Name = "First";
+                second.Database.Name = "Second";
+                foreach (var database in new[] { first, second })
+                {
+                    StoreSeeds.Authority(new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance));
+                    Foreign(database.Database, StoreComposer.Key("from outside"));
+                }
+
+                _ = owner.Handle;
+                var window = (MainForm)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(MainForm));
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => { }, null, _dialogs, NullGateLog.Instance);
+                using (var events = new MainWindowDatabases(window))
+                using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { first.Database, second.Database }; }, writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(events, targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
+                {
+                    chooser.After = Waited;
+                    var asked = new List<string>();
+                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    {
+                        asked.Add(name);
+                        return null;
+                    };
+                    chooser.Start();
+
+                    Raise(window, "FileOpened", new FileOpenedEventArgs(first.Database));
+                    Application.DoEvents();
+                    Assume.That(asked, Is.EquivalentTo(new[] { "First", "Second" }), "both asked, both dismissed");
+
+                    Raise(window, "FileSaved", new FileSavedEventArgs(true, first.Database, Guid.NewGuid()));
+                    Application.DoEvents();
+                    Assert.That(asked.Count(name => name == "First"), Is.EqualTo(2), "asked again at its own save");
+                    Assert.That(asked.Count(name => name == "Second"), Is.EqualTo(1), "and the other database not at a save of the first");
+
+                    Raise(window, "FileSaved", new FileSavedEventArgs(true, second.Database, Guid.NewGuid()));
+                    Application.DoEvents();
+                    Assert.That(asked.Count(name => name == "Second"), Is.EqualTo(2), "until its own save");
+                    Assert.That(asked.Count(name => name == "First"), Is.EqualTo(2));
+                }
+            }
+        }
+
+        [Test]
+        public void Two_databases_never_saved_keep_a_dismissal_each()
+        {
+            // A database never saved names no file, so two of them share the empty path: the open
+            // of the second database asks that database again and not the first.
+            var first = new PwDatabase();
+            var second = new PwDatabase();
+            first.New(new IOConnectionInfo(), Unsaved());
+            second.New(new IOConnectionInfo(), Unsaved());
+            try
+            {
+                using (var owner = new Form())
+                {
+                    first.Name = "First";
+                    second.Name = "Second";
+                    foreach (var database in new[] { first, second })
+                    {
+                        Assume.That(database.IOConnectionInfo.Path, Is.Empty, "never saved");
+                        StoreSeeds.Authority(new KdbxStore(database, GateVersion.Current, NullGateLog.Instance));
+                        Foreign(database, StoreComposer.Key("from outside"));
+                    }
+
+                    _ = owner.Handle;
+                    var window = (MainForm)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(MainForm));
+                    var writer = new DatabaseWriter(CurrentThread.Instance, saved => { }, null, _dialogs, NullGateLog.Instance);
+                    using (var events = new MainWindowDatabases(window))
+                    using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { first, second }; }, writer, NullGateLog.Instance))
+                    using (var chooser = new AuthorityChooser(events, targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
+                    {
+                        chooser.After = Waited;
+                        var asked = new List<string>();
+                        chooser.AskWhichStoreToKeep = (choice, name) =>
+                        {
+                            asked.Add(name);
+                            return null;
+                        };
+                        chooser.Start();
+
+                        Raise(window, "FileCreated", new FileCreatedEventArgs(first));
+                        Application.DoEvents();
+                        Assume.That(asked, Is.EquivalentTo(new[] { "First", "Second" }), "both asked, both dismissed");
+
+                        Raise(window, "FileCreated", new FileCreatedEventArgs(second));
+                        Application.DoEvents();
+                        Assert.That(asked.Count(name => name == "Second"), Is.EqualTo(2), "asked again at its own open");
+                        Assert.That(asked.Count(name => name == "First"), Is.EqualTo(1), "and the other database never saved not at that open");
+
+                        Raise(window, "FileSaved", new FileSavedEventArgs(true, first, Guid.NewGuid()));
+                        Application.DoEvents();
+                        Assert.That(asked.Count(name => name == "First"), Is.EqualTo(2), "until its own save");
+                        Assert.That(asked.Count(name => name == "Second"), Is.EqualTo(2));
+                    }
+                }
+            }
+            finally
+            {
+                first.Close();
+                second.Close();
+            }
+        }
+
+        [Test]
+        public void A_store_s_refusal_whose_reason_ends_a_sentence_ends_that_sentence_once()
+        {
+            // An exception's message ends in a stop of its own and a reason of the writer's own may
+            // or may not; either way the refusal ends in a single stop.
+            using (var database = TemporaryDatabase.New())
+            {
+                StoreSeeds.Authority(new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance));
+                Foreign(database.Database, StoreComposer.Key("from outside"));
+                List<string> listed;
+                using (var reading = new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance).Read())
+                {
+                    Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                    listed = reading.Found.Select(key => key.Name).ToList();
+                }
+
+                var thrown = new DatabaseWriter(new ThrowingUi(new InvalidOperationException("The window is gone.")), saved => { }, null, null, null, _dialogs, NullGateLog.Instance);
+                Assert.That(thrown.KeepStore(database.Database, listed[0], listed).Message, Is.EqualTo("The store could not be kept: The window is gone."));
+
+                var stopped = new DatabaseWriter(CurrentThread.Instance, saved => { }, () => "KeePass is busy.", null, null, _dialogs, NullGateLog.Instance);
+                Assert.That(stopped.KeepStore(database.Database, listed[0], listed).Message, Is.EqualTo("The store could not be kept: KeePass is busy."));
+
+                var bare = new DatabaseWriter(CurrentThread.Instance, saved => { }, () => "KeePass is busy", null, null, _dialogs, NullGateLog.Instance);
+                Assert.That(bare.KeepStore(database.Database, listed[0], listed).Message, Is.EqualTo("The store could not be kept: KeePass is busy."));
+
+                using (var reading = new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance).Read())
+                {
+                    Assert.That(reading.State, Is.EqualTo(StoreState.Split), "nothing was written");
+                }
+            }
+        }
+
+        /// <summary>The key of a database never saved, which no file holds.</summary>
+        private static CompositeKey Unsaved()
+        {
+            var key = new CompositeKey();
+            key.AddUserKey(new KcpPassword("not-a-real-password-5e21"));
+            return key;
+        }
+
+        [Test]
+        public void A_store_kept_that_holds_several_authorities_is_followed_by_the_question_of_which_authority_to_keep()
+        {
+            // The store's question comes first, since a split store judges no authority; the store
+            // kept may hold several authorities, and the question about those follows the keep
+            // without waiting for another open, unlock or save.
+            using (var database = TemporaryDatabase.New())
+            using (var owner = new Form())
+            {
+                var store = new KdbxStore(database.Database, GateVersion.Current, NullGateLog.Instance);
+                var candidates = StoreSeeds.Undecided(store);
+                string own;
+                using (var reading = store.Read())
+                {
+                    own = reading.Standing.Single();
+                }
+
+                Foreign(database.Database, StoreComposer.Key("from outside"));
+                _ = owner.Handle;
+                var writer = new DatabaseWriter(CurrentThread.Instance, saved => { }, null, _dialogs, NullGateLog.Instance);
+                using (var targets = new OpenDatabaseTargets(delegate { return new List<PwDatabase> { database.Database }; }, writer, NullGateLog.Instance))
+                using (var chooser = new AuthorityChooser(new NoEvents(), targets, writer, owner, null, _prompt, null, NullGateLog.Instance))
+                {
+                    chooser.After = Waited;
+                    var asked = new List<string>();
+                    chooser.AskWhichStoreToKeep = (choice, name) =>
+                    {
+                        asked.Add("store");
+                        return own;
+                    };
+                    chooser.AskWhichToKeep = (choice, name) =>
+                    {
+                        asked.Add("authority");
+                        Assert.That(choice.Options.Select(option => option.Fingerprint), Is.EquivalentTo(candidates));
+                        return candidates[0];
+                    };
+
+                    chooser.AskAll();
+                    var until = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+                    while (asked.Count < 2 && DateTime.UtcNow < until)
+                    {
+                        Application.DoEvents();
+                        Thread.Sleep(10);
+                    }
+
+                    Assert.That(asked, Is.EqualTo(new[] { "store", "authority" }), "the store first, the authorities of the store kept next");
+                    using (var served = targets.Current().Single())
+                    {
+                        Assert.That(served.DatabaseId, Is.EqualTo(candidates[0]), "the authority kept served");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Raises one of `MainForm`'s events, which are field-like, so the delegate is reachable
+        /// even on a window that was never constructed, as `MainWindowDatabasesTests` raises them.
+        /// </summary>
+        private static void Raise(MainForm window, string name, EventArgs args)
+        {
+            var field = typeof(MainForm).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.That(field, Is.Not.Null, "MainForm no longer raises " + name);
+            var handler = field.GetValue(window) as Delegate ?? throw new AssertionException("nothing subscribed to " + name);
+            handler.DynamicInvoke(window, args);
+        }
+
+        /// <summary>
+        /// A file from outside merged in: a retirement holding a key of its own and naming no
+        /// authority of the database, a rule version and a summary entry restating both.
+        /// </summary>
+        private static void Foreign(PwDatabase database, byte[] key)
+        {
+            var retired = new string('9', 64);
+            var node = new string('b', 32);
+            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
+            var records = new[]
+            {
+                StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))),
+                version,
+                StoreComposer.Record(
+                    key,
+                    "head",
+                    "store",
+                    StoreComposer.Content(("after", string.Empty), ("height", "1")),
+                    1,
+                    new[]
+                    {
+                        StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                        StoreComposer.Item(("authority", retired), ("kind", "retired")),
+                        StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf"))),
+                    }),
+            };
+            foreach (var record in records)
+            {
+                database.RootGroup.AddEntry(StoreEntries.Of(record), true);
             }
         }
 
@@ -893,6 +1272,27 @@ namespace KeePassGate.Host.Tests
             work();
         }
 
+        /// <summary>A user interface whose every turn throws, as a window gone under a write throws.</summary>
+        private sealed class ThrowingUi : IUiThread
+        {
+            private readonly Exception _error;
+
+            public ThrowingUi(Exception error)
+            {
+                _error = error;
+            }
+
+            public string Stalled
+            {
+                get { return null; }
+            }
+
+            public bool Run(Action work, TimeSpan timeout)
+            {
+                throw _error;
+            }
+        }
+
         /// <summary>
         /// A user interface that runs work where it is asked, except for one thread, whose work
         /// it holds until told to let go: a write holding the lock while its half waits.
@@ -1066,7 +1466,7 @@ namespace KeePassGate.Host.Tests
                 remove { }
             }
 
-            public event EventHandler Saved
+            public event EventHandler<GateDatabaseEventArgs> Saved
             {
                 add { }
                 remove { }

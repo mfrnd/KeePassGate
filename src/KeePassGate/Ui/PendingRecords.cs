@@ -196,7 +196,7 @@ namespace KeePassGate.Ui
                 return StoreWritten.Refused(unwritable);
             }
 
-            var withheld = WithheldUnderStart(_acts, acts);
+            var withheld = WithheldBesideKeep(_acts, acts) ?? WithheldUnderStart(_acts, acts);
             if (withheld != null)
             {
                 return StoreWritten.Refused(withheld);
@@ -318,6 +318,20 @@ namespace KeePassGate.Ui
         /// <param name="letGo">Where the acts taken out are put, for the caller to let go once the press is held.</param>
         private static StoreAct Fold(List<StoreAct> buffer, StoreAct act, ICollection<StoreAct> letGo)
         {
+            // A store kept is written first, `STORE.md` §649, and every act after it is planned
+            // over the store it keeps. A second press takes the place of the first.
+            if (act.Keeps)
+            {
+                foreach (var earlier in buffer.Where(held => held.Keeps).ToList())
+                {
+                    buffer.Remove(earlier);
+                    letGo.Add(earlier);
+                }
+
+                buffer.Insert(0, act);
+                return act;
+            }
+
             // A compaction is written first, `STORE.md` §643, after a seal or a start only, which
             // leave it out: the acts pressed before it are composed again over the store it
             // leaves, as they are at OK. A second press takes the place of the first.
@@ -329,7 +343,7 @@ namespace KeePassGate.Ui
                     letGo.Add(earlier);
                 }
 
-                buffer.Insert(buffer.TakeWhile(held => held.Seals || held.Starts).Count(), act);
+                buffer.Insert(buffer.TakeWhile(held => held.Seals || held.Starts || held.Keeps).Count(), act);
                 return act;
             }
 
@@ -412,6 +426,35 @@ namespace KeePassGate.Ui
             {
                 Array.Clear(key, 0, key.Length);
             }
+        }
+
+        /// <summary>
+        /// Why a press is withheld beside a store kept, or null where it is not: a start or a seal
+        /// pressed while a keep waits, and a keep pressed while a start or a seal waits.
+        /// </summary>
+        private static string WithheldBesideKeep(IEnumerable<StoreAct> held, IEnumerable<StoreAct> pressed)
+        {
+            // A start pressed over a store kept would set the store kept aside in the same write,
+            // which is the start alone; a keep pressed over a store started again keeps a store
+            // the start sets aside, `STORE.md` §632 and §649. A seal is written first over a
+            // stopped store and a keep first over several keys found, and neither is planned
+            // behind the other, so a write holding both would leave the seal or the keep out at OK,
+            // §625. Each waits for the other's Cancel.
+            var holding = held.ToList();
+            var pressing = pressed.ToList();
+            if (holding.Any(act => act.Keeps) && pressing.Any(act => act.Starts || act.Seals))
+            {
+                return "a store kept waits for this dialog's OK. Cancel takes the keep back";
+            }
+
+            if (pressing.Any(act => act.Keeps) && holding.Any(act => act.Starts))
+            {
+                return "a store started again waits for this dialog's OK. Cancel takes the start back";
+            }
+
+            return pressing.Any(act => act.Keeps) && holding.Any(act => act.Seals)
+                ? "a seal waits for this dialog's OK. Cancel takes the seal back"
+                : null;
         }
 
         /// <summary>
@@ -550,7 +593,17 @@ namespace KeePassGate.Ui
                         foreach (var act in acts.Skip(composed.Count))
                         {
                             var made = act;
-                            if (act.Again != null)
+
+                            // A keep is the first act held, and composed once, at its press: over
+                            // a store whose keys it does not apply to, as after another copy's
+                            // answer or a key brought in, it has nothing left to write, and the
+                            // acts after it are composed over the store as it stands, `STORE.md`
+                            // §649.
+                            if (act.Keeps)
+                            {
+                                made = StoreWrite.KeepRefused(live, act) == null ? act : null;
+                            }
+                            else if (act.Again != null)
                             {
                                 if (since)
                                 {

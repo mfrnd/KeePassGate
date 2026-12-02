@@ -1807,6 +1807,133 @@ namespace KeePassGate.Tests
             Assert.That(beyond.Written, Is.Empty, "nothing written");
         }
 
+        [Test]
+        public void A_keep_is_written_first_over_a_split_store_and_deletes_nothing_under_the_keys_it_sets_aside()
+        {
+            // `STORE.md` §649: under Two a stop, under One a keep record and a summary entry; every
+            // entry under Two stays, and exactly One stands after the write.
+            var store = SplitStore();
+            StoreAct act;
+            List<string> twoEntries;
+            using (var before = store.Read())
+            using (var two = before.AsIf(StoreComposer.KeyName(Two)))
+            {
+                twoEntries = two.InForce.Records.Select(record => record.Hex).ToList();
+                Assume.That(twoEntries, Has.Count.EqualTo(2), "the authority and the summary entry under Two");
+            }
+
+            using (var reading = store.Read())
+            {
+                string refused;
+                act = KeepActs.Keep(reading, StoreComposer.KeyName(One), out refused);
+                var write = StoreWrite.Plan(reading, new[] { act }, Plugin);
+                Assert.That(write.Refused, Is.Null);
+                Assert.That(write.Kept.Key, Is.EqualTo(StoreComposer.KeyName(One)));
+                Assert.That(write.Kept.SetAside, Is.EqualTo(new[] { StoreComposer.KeyName(Two) }));
+                Assert.That(write.Delete.Where(hex => twoEntries.Contains(hex)), Is.Empty, "nothing deleted under the key set aside");
+                Assert.That(write.Add.Select(record => record.Kind), Is.EqualTo(new[] { "kept", "kept", "head" }), "the stop, the keep record, the summary entry");
+                var restated = Items(SummaryOf(write)).Where(item => item.Contains("\"kind\":\"kept\"")).ToList();
+                Assert.That(restated, Has.Count.EqualTo(1), "the keep record restated, and the stop under Two not");
+                Assert.That(restated[0], Does.Contain(act.Records[1].Hex));
+            }
+
+            Assert.That(store.Write(new[] { act }).Taken, Is.True);
+            using (var after = store.Read())
+            {
+                Assert.That(after.Standing, Is.EqualTo(new[] { StoreComposer.KeyName(One) }), "exactly the key kept stands");
+                Assert.That(after.State, Is.EqualTo(StoreState.Whole), after.Reason);
+                Assert.That(twoEntries.All(hex => after.Candidates.Any(candidate => candidate.Hex == hex)), Is.True, "every entry under Two in place");
+            }
+        }
+
+        [Test]
+        public void Over_a_split_store_an_act_first_that_keeps_nothing_is_refused_and_acts_after_a_keep_are_planned_over_the_store_kept()
+        {
+            var store = SplitStore();
+            using (var reading = store.Read())
+            {
+                var named = StoreWrite.Plan(reading, new[] { ProfileName(One, "late") }, Plugin);
+                Assert.That(named.Refused, Does.StartWith("the store is split"));
+
+                string refused;
+                var keep = KeepActs.Keep(reading, StoreComposer.KeyName(One), out refused);
+                var write = StoreWrite.Plan(reading, new[] { keep, ProfileName(One, "late") }, Plugin);
+                Assert.That(write.Refused, Is.Null);
+                Assert.That(write.Taken, Has.Count.EqualTo(2), "the name composed under the key kept is written with the keep");
+
+                var underTwo = StoreWrite.Plan(reading, new[] { keep, ProfileName(Two, "early") }, Plugin);
+                Assert.That(underTwo.LeftOut.Single(), Does.Contain("composed under a store key that does not stand"));
+
+                var second = StoreWrite.Plan(reading, new[] { ProfileName(One, "late"), keep }, Plugin);
+                Assert.That(second.Refused, Is.Not.Null, "a keep written after another act is no keep");
+                keep.Forget();
+            }
+        }
+
+        [Test]
+        public void A_keep_composed_at_the_press_is_refused_at_the_write_for_a_key_found_that_it_names_nothing_for()
+        {
+            // A key brought in under the dialog would stand beside the key kept.
+            var store = SplitStore();
+            StoreAct keep;
+            using (var reading = store.Read())
+            {
+                string refused;
+                keep = KeepActs.Keep(reading, StoreComposer.KeyName(One), out refused);
+            }
+
+            store.Put(StoreRecords.Authority(Three, 'c'));
+            var write = StoreWrite.Plan(store.Read(), new[] { keep }, Plugin);
+            Assert.That(write.Refused, Does.Contain("a store key is found that the keep sets nothing aside for: " + StoreComposer.KeyName(Three).Substring(0, 8)));
+            keep.Forget();
+        }
+
+        [Test]
+        public void A_keep_compacts_the_store_kept_first_where_it_is_past_the_line()
+        {
+            var store = SplitStore();
+            store.Line = 1;
+            using (var reading = store.Read())
+            {
+                string refused;
+                var keep = KeepActs.Keep(reading, StoreComposer.KeyName(One), out refused);
+                var write = CompactActs.Planned(reading, new[] { keep }, Plugin, store.Line);
+                Assert.That(write.Refused, Is.Null);
+                Assert.That(write.Compacted, Is.Not.Null, "compacted first");
+                Assert.That(write.Taken.Select(act => act.Keeps || act.Compacts), Is.EqualTo(new[] { true, true }), "the keep, then the compaction");
+                Assert.That(write.Taken[0].Keeps, Is.True);
+                Assert.That(write.Kept, Is.Not.Null);
+                keep.Forget();
+            }
+        }
+
+        /// <summary>
+        /// A store split between One, whose store is whole and has named a summary entry it
+        /// replaced, and Two, an authority with a summary entry of its own.
+        /// </summary>
+        private static MemoryStore SplitStore()
+        {
+            var store = new MemoryStore();
+            var earlier = Head(One, 1, string.Empty);
+            store.Put(StoreRecords.Authority(One, 'a'));
+            store.Put(Head(One, 2, earlier.Hex));
+            store.Delete(earlier.Identifier);
+            store.Put(StoreRecords.Authority(Two, 'b'));
+            store.Put(Head(Two, 1, string.Empty));
+            return store;
+        }
+
+        /// <summary>A profile name added under a key, as an act composed under it.</summary>
+        private static StoreAct ProfileName(byte[] key, string name)
+        {
+            var record = StoreRecord.Compose(key, StoreKinds.Profile, new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { StoreKinds.NameMember, name },
+                { StoreKinds.After, string.Empty },
+            });
+            return new StoreAct("a name", key, StoreFormat.KeyName(key), new[] { record }, null);
+        }
+
         /// <summary>A store in a state a start applies to, under the key One.</summary>
         private static MemoryStore StartingStore(string state)
         {

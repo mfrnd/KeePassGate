@@ -92,9 +92,46 @@ namespace KeePassGate.Store
         /// </summary>
         public StoreCompacted Compacted { get; private set; }
 
+        /// <summary>
+        /// What the write sets aside where it keeps a store among several keys found, from the
+        /// store it is planned over, or null for any other write, `STORE.md` §649.
+        /// </summary>
+        public StoreKeptStore Kept { get; private set; }
+
+        /// <summary>
+        /// How the store reads once a keep's write is applied in memory, `STORE.md` §649: what the
+        /// plan read of it to tell whether it has room, kept for whoever asks more of it, so that
+        /// nobody reads that store a second time. Null for a write that keeps no store, and for a
+        /// keep refused or with nothing to write.
+        /// </summary>
+        internal StoreLeft Left { get; private set; }
+
+        /// <summary>
+        /// Works out how many clients the stores a keep sets aside admitted, over the reading the
+        /// write was planned over, `StoreAct.Admitted`, and puts the count into
+        /// <see cref="Kept"/>: asked once by the store that takes the write, for the audit's line,
+        /// and by no plan, since a keep is planned for every row of the choice of a store and again
+        /// at the press and at the write. Nothing for any other write.
+        /// </summary>
+        internal void CountKept(StoreReading reading)
+        {
+            var keep = Taken.FirstOrDefault(act => act.Keeps);
+            if (Kept == null || keep == null || keep.Admitted == null)
+            {
+                return;
+            }
+
+            Kept = new StoreKeptStore(Kept.Key, Kept.SetAside, keep.Admitted(reading));
+        }
+
         /// <summary>The plan of writing these acts into the store as this reading found it.</summary>
         /// <param name="plugin">The plugin's own version, three whole numbers joined by periods.</param>
-        public static StoreWrite Plan(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin)
+        /// <param name="kept">
+        /// For a keep, the store under the key it keeps read as if that key were kept,
+        /// `StoreReading.AsIf`, which the caller holds and lets go; null for a reading of its own
+        /// made here, and for any other write.
+        /// </param>
+        public static StoreWrite Plan(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, StoreReading kept = null)
         {
             if (reading == null)
             {
@@ -112,16 +149,73 @@ namespace KeePassGate.Store
                 return Refusal("this plugin cannot state its version, and writes nothing into a store");
             }
 
+            // A store kept among several keys found, `STORE.md` §649: planned over the store under
+            // the key kept, read as if that key stood alone, and holding every other key found
+            // aside, as a start holds every key found.
+            if (acts[0].Keeps)
+            {
+                var refused = KeepRefused(reading, acts[0]);
+                if (refused != null)
+                {
+                    return Refusal(acts.Count == 1 ? refused : "no act applies to the store as it stands", new[] { acts[0].Name + ": " + refused });
+                }
+
+                if (kept != null && (kept.Standing.Count != 1 || kept.Standing[0] != acts[0].KeyName))
+                {
+                    throw new ArgumentException("A keep is planned over the store under the key it keeps, read as if that key were kept.", nameof(kept));
+                }
+
+                using (var made = kept == null ? reading.AsIf(acts[0].KeyName) : null)
+                {
+                    var write = PlanOver(kept ?? made, acts, plugin, true);
+                    if (write.Refused != null || write.Empty)
+                    {
+                        return write;
+                    }
+
+                    // A keep that would leave the store kept with no room for its next write is
+                    // refused as full (`measured-kept-store` K10): a store kept is a store the
+                    // plugin goes on writing, and Start store again is the way out of a store with no
+                    // room.
+                    var left = Leaves(reading, write);
+                    if (left.State == StoreState.Frozen)
+                    {
+                        return Full("the store kept would have no room for its next write: " + left.Reason, write.LeftOut);
+                    }
+
+                    write.Left = left;
+                    write.Kept = new StoreKeptStore(
+                        acts[0].KeyName,
+                        reading.Found.Select(found => found.Name).Where(name => name != acts[0].KeyName).ToList(),
+                        0);
+                    return write;
+                }
+            }
+
+            return PlanOver(reading, acts, plugin, false);
+        }
+
+        /// <summary>
+        /// The plan of writing these acts into the store as this reading holds it: the store as
+        /// found, or, for a keep, the store under the key kept read as if that key stood alone.
+        /// </summary>
+        /// <param name="keeps">Whether the first act keeps the store this reading holds under its key.</param>
+        private static StoreWrite PlanOver(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, bool keeps)
+        {
             // Step 1, the state, `STORE.md` §627: a store started where no key stands, or started
             // again over keys found and judged, whatever its state, with room or without, §632; a
             // whole store, frozen or not; and a stopped store whose write is sealed again, the seal
             // first. Every other state is refused with its word, Create among them. A frozen store
             // is planned as every whole store is, and the ceilings refuse a write that does not
             // fit, §643.
+            // A keep is planned as a write over the store under its key, which a stop a store
+            // started again or kept wrote there may have stopped, and nothing else: the keep's
+            // summary entry restates it, `STORE.md` §649.
             var inForce = reading.InForce;
-            var startsAgain = acts.Any(act => act.Starts) && StartsOver(reading);
-            var starts = reading.State == StoreState.None || startsAgain;
-            var seals = !starts && acts[0].Seals && reading.State == StoreState.Stopped && inForce != null;
+            var startsAgain = !keeps && acts.Any(act => act.Starts) && StartsOver(reading);
+            var starts = !keeps && (reading.State == StoreState.None || startsAgain);
+            var seals = !starts && !keeps && acts[0].Seals && reading.State == StoreState.Stopped && inForce != null;
+            var keptOver = keeps && inForce != null && (reading.IsWhole || StoppedByKeepsAlone(reading));
 
             // The seal's ledger takes what its summary entry would name and the statements it would
             // restate, so the seal lacks room only for its other items, `STORE.md` §625 and §643.
@@ -130,7 +224,7 @@ namespace KeePassGate.Store
                 return Full("the store has no room for the seal's write: " + inForce.Room.Reason, null);
             }
 
-            if (!starts && !seals && (!reading.IsWhole || inForce == null))
+            if (!starts && !seals && !keptOver && (!reading.IsWhole || inForce == null))
             {
                 var word = StoreWords.Of(reading.State) ?? StoreWords.Stopped;
                 return Refusal("the store is " + word + ": " + reading.Reason);
@@ -146,9 +240,12 @@ namespace KeePassGate.Store
             {
                 // A seal is written first, over a stopped store, and nowhere else: over a store
                 // that is whole it has nothing to seal, and after another act it would be planned
-                // over a store that act was composed for, `STORE.md` §625.
-                var why = act.Starts ? StartRefused(reading, act, ground)
-                    : act.Compacts && !ReferenceEquals(act, acts[0]) ? "a compaction is written first, before every other act"
+                // over a store that act was composed for, `STORE.md` §625. A compaction comes first,
+                // or right after the keep it is planned beside.
+                var compactsLate = act.Compacts && !ReferenceEquals(act, acts[0]) && !(keeps && ReferenceEquals(act, acts[1]));
+                var why = act.Starts ? (keeps ? "a store kept is written first, and a start would set the store kept aside" : StartRefused(reading, act, ground))
+                    : act.Keeps && !ReferenceEquals(act, acts[0]) ? "a store kept is written first, before every other act"
+                    : compactsLate ? "a compaction is written first, before every other act"
                     : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
                     : !act.Seals ? act.Why(ground)
@@ -199,10 +296,16 @@ namespace KeePassGate.Store
                 return Refusal(leftOut.FirstOrDefault() ?? "a store started again is written first", leftOut);
             }
 
+            // Over several keys found nothing is written but behind the keep.
+            if (keeps && !taken[0].Keeps)
+            {
+                return Refusal(leftOut.FirstOrDefault() ?? "a store kept is written first", leftOut);
+            }
+
             var key = starts ? taken[0].Key() : (byte[])inForce.Key.Bytes.Clone();
             try
             {
-                return Planned(reading, inForce, starts, seals, key, taken, leftOut, plugin);
+                return Planned(reading, inForce, starts, seals, keeps, key, taken, leftOut, plugin);
             }
             finally
             {
@@ -261,11 +364,13 @@ namespace KeePassGate.Store
 
         /// <summary>Steps 3 to 8 of `STORE.md` §627, once the acts taken are known.</summary>
         /// <param name="seals">Whether the write seals a stopped store again, its first act the seal.</param>
+        /// <param name="keeps">Whether the write keeps a store among several keys found, its first act the keep.</param>
         private static StoreWrite Planned(
             StoreReading reading,
             StoreInForce inForce,
             bool starts,
             bool seals,
+            bool keeps,
             byte[] key,
             IReadOnlyList<StoreAct> taken,
             IReadOnlyList<string> leftOut,
@@ -347,10 +452,11 @@ namespace KeePassGate.Store
             // the plugin's version is above the highest the store states.
             var format = starts ? 0 : inForce.Format;
             var stated = starts ? null : inForce.Plugin;
-            // A store started again writes its stops first, each under a key it sets aside, and
-            // then its own records under the new key, the version record first among them.
+            // A store started again or kept writes its stops first, each under a key it sets aside,
+            // and then its own records under the key it writes under, the version record first
+            // among them.
             var keyName = StoreFormat.KeyName(key);
-            var stops = starts ? added.TakeWhile(record => Stops(record, keyName)).Count() : 0;
+            var stops = starts || keeps ? added.TakeWhile(record => Stops(record, keyName)).Count() : 0;
             if (starts || StoreInForce.Above(plugin, stated))
             {
                 added.Insert(stops, StoreRecord.Compose(key, StoreKinds.Format, new Dictionary<string, string>(StringComparer.Ordinal)
@@ -465,8 +571,9 @@ namespace KeePassGate.Store
             }
 
             // A stop is restated by no summary entry, under its key or any other, so that it stops
-            // the store it sets aside once the new key is lost, `STORE.md` §632.
-            items.AddRange(added.Where(record => !(starts && Stops(record, keyName))).Select(Restating).Where(item => item != null));
+            // the store it sets aside once the new key, or the key kept, is lost, `STORE.md` §632
+            // and §649.
+            items.AddRange(added.Where(record => !((starts || keeps) && Stops(record, keyName))).Select(Restating).Where(item => item != null));
 
             // An item restating what is restated already is the same item, and a summary entry
             // holds it once.
@@ -526,6 +633,8 @@ namespace KeePassGate.Store
                     .Select(record => new KeyValuePair<string, int>(record.Hex, record.Index))
                     .ToList();
 
+            // A compaction is the first act of its write, or the second, right after a keep.
+            var compaction = taken.Take(keeps ? 2 : 1).FirstOrDefault(act => act.Compacts);
             return new StoreWrite
             {
                 Starts = starts,
@@ -541,14 +650,14 @@ namespace KeePassGate.Store
                 Started = taken[0].Starts
                     ? new StoreStarted(keyName, reading.Found.Select(found => found.Name).ToList(), taken[0].Admitted == null ? 0 : taken[0].Admitted(reading))
                     : null,
-                Compacted = taken[0].Compacts
+                Compacted = compaction != null
                     ? new StoreCompacted(
-                        taken[0].Records.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(LedgerNames).Distinct(StringComparer.Ordinal).Count(),
+                        compaction.Records.Where(record => record.Kind == StoreKinds.Replaced).SelectMany(LedgerNames).Distinct(StringComparer.Ordinal).Count(),
                         inForce.HeadsReplaced,
-                        taken[0].Records.Where(record => record.Kind == StoreKinds.Replaced).Sum(record => record.Carried.Count),
+                        compaction.Records.Where(record => record.Kind == StoreKinds.Replaced).Sum(record => record.Carried.Count),
                         inForce.Room.Movable,
                         inForce.Ledger.Present.Select(ledger => ledger.Hex).ToList(),
-                        taken[0].Automatic)
+                        compaction.Automatic)
                     : null,
             };
         }
@@ -685,8 +794,85 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Whether a record is a stop a store started again writes: a keep record naming the key
-        /// the write starts the store under, under a key it sets aside, `STORE.md` §632.
+        /// How the store a keep's write leaves reads: the write applied in memory and read once,
+        /// `STORE.md` §643 and §649.
+        /// </summary>
+        private static StoreLeft Leaves(StoreReading reading, StoreWrite kept)
+        {
+            var applied = kept.Applied(reading.Candidates, reading.Deletions);
+            using (var after = StoreReading.Afresh(applied.Key, applied.Value))
+            {
+                return new StoreLeft(after.Standing.ToList(), after.State, after.Reason);
+            }
+        }
+
+        /// <summary>
+        /// Why no keep of the key named applies to the store as this reading found it, or null
+        /// where a keep does, `STORE.md` §649: the keys are found and judged, more than a key is
+        /// found, and the key named is found and is not already the only key that stands. What
+        /// a keep is refused for before it is composed, and again at its write.
+        /// </summary>
+        internal static string KeepRefused(StoreReading reading, string keyName)
+        {
+            if (reading == null || !reading.Judged || reading.Found.Count == 0)
+            {
+                return "no store key is found and judged, so no store is kept";
+            }
+
+            if (keyName == null || !reading.Found.Any(found => found.Name == keyName))
+            {
+                return "the store key to keep is found nowhere in this database";
+            }
+
+            if (reading.Found.Count == 1 || (reading.State != StoreState.Split && reading.Standing.Count == 1 && reading.Standing[0] == keyName))
+            {
+                return "the store key to keep is the only key that stands, so there is nothing to set aside";
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Why a keep does not apply to the store as this reading found it, or null where it does,
+        /// `STORE.md` §649: <see cref="KeepRefused(StoreReading, string)"/>, and the act names
+        /// every other key found, since a key found that it names nothing for would stand beside
+        /// the key kept.
+        /// </summary>
+        internal static string KeepRefused(StoreReading reading, StoreAct act)
+        {
+            var refused = KeepRefused(reading, act.KeyName);
+            if (refused != null)
+            {
+                return refused;
+            }
+
+            var named = new HashSet<string>(
+                act.Records.Where(record => record.Kind == StoreKinds.Kept && !Stops(record, act.KeyName)).Select(record => record.Member(StoreKinds.Key)),
+                StringComparer.Ordinal);
+            var missing = reading.Found.Select(found => found.Name).FirstOrDefault(name => name != act.KeyName && !named.Contains(name));
+            return missing == null
+                ? null
+                : "a store key is found that the keep sets nothing aside for: " + missing.Substring(0, 8);
+        }
+
+        /// <summary>
+        /// Whether a store is stopped by keep records no summary entry restates and by nothing
+        /// else, `STORE.md` §624 and §649: the stops a store started again or kept writes under a
+        /// key it sets aside, which a keep of that key restates.
+        /// </summary>
+        internal static bool StoppedByKeepsAlone(StoreReading reading)
+        {
+            var losses = StoreLosses.Of(reading);
+            return losses != null
+                   && losses.Stops.Count == 1
+                   && losses.Stops[0] == StoreStop.NotRestated
+                   && reading.InForce.NotRestated().All(record => record.Is(StoreKinds.Kept));
+        }
+
+        /// <summary>
+        /// Whether a record is a stop a store started again or kept writes: a keep record naming
+        /// the key the write starts the store under or keeps, under a key it sets aside, `STORE.md`
+        /// §632 and §649.
         /// </summary>
         private static bool Stops(StoreRecord record, string keyName)
         {
@@ -748,6 +934,34 @@ namespace KeePassGate.Store
             var refused = Refusal(reason, leftOut);
             refused.NoRoom = true;
             return refused;
+        }
+
+        /// <summary>
+        /// How the store a keep's write leaves reads, `STORE.md` §649: the keys that stand, its
+        /// state and why it is in that state.
+        /// </summary>
+        internal sealed class StoreLeft
+        {
+            public StoreLeft(IReadOnlyList<string> standing, StoreState state, string reason)
+            {
+                Standing = standing;
+                State = state;
+                Reason = reason;
+            }
+
+            /// <summary>The name of every key that stands.</summary>
+            public IReadOnlyList<string> Standing { get; private set; }
+
+            public StoreState State { get; private set; }
+
+            /// <summary>Why the store is in its state, or null for a store that is whole.</summary>
+            public string Reason { get; private set; }
+
+            /// <summary>Whether the store is whole, frozen or not.</summary>
+            public bool IsWhole
+            {
+                get { return State == StoreState.Whole || State == StoreState.Frozen; }
+            }
         }
 
         /// <summary>Bytes 9 and 10 of an identifier written as text, a summary entry's height.</summary>

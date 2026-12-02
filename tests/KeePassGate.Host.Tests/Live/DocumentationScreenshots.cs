@@ -97,6 +97,12 @@ namespace KeePassGate.Host.Tests.Live
         /// <summary>The copy of the database the pictures of the Store page are taken over, put back after them.</summary>
         private const string BeforeTheCompaction = "before-the-compaction.kdbx";
 
+        /// <summary>The copy of the database the pictures of a split store are taken over, put back after them.</summary>
+        private const string BeforeTheSplit = "before-the-split.kdbx";
+
+        /// <summary>A copy of the database holding a store from outside besides, which the pictures of a split store merge in.</summary>
+        private const string OutsideCopy = "from-outside.kdbx";
+
         /// <summary>A copy of the database changed apart from it and merged back in before KeePass starts.</summary>
         private const string ApartCopy = "apart-one.kdbx";
 
@@ -357,6 +363,8 @@ namespace KeePassGate.Host.Tests.Live
             ShowStandingAnswers();
 
             AskToRenew();
+
+            AskWhichStoreToKeep();
 
             AskWhichAuthorityToKeep();
 
@@ -774,6 +782,113 @@ namespace KeePassGate.Host.Tests.Live
                     "the press on Refuse once is what answered it: " + (reply.Failure ?? reply.Body));
 
                 Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the renewal picture");
+            }
+        }
+
+        /// <summary>
+        /// A copy of this database holding a store from outside besides, merged by a real
+        /// synchronize, and the dialog that raises, `STORE.md` §649: screenshotted with the store
+        /// from outside selected, and canceled; then the Certificate Authority page over the store
+        /// left split, screenshotted, and the settings dialog closed.
+        /// </summary>
+        /// <remarks>
+        /// **A KeePass of its own, over a database put back afterwards**, as the pictures of a
+        /// stopped store are, and before the authority chooser's, which ends the database every
+        /// picture describes.
+        ///
+        /// **The store from outside is composed, under a key and with records that do not move**:
+        /// a retirement holding a key of its own and naming no authority of the database, a rule
+        /// version for a node the database does not hold and a summary entry restating both, as a
+        /// file from outside brings them (`measured-kept-store` K6). Its identifiers follow from
+        /// its key and its content, so the row reads the same at every regeneration.
+        ///
+        /// **The store from outside is selected before the shutter**, rather than the database's
+        /// own: its row and the box below show what tells a file from outside apart, no authority,
+        /// no client and no name, and the client list below stays empty, where the database's own
+        /// store would list the client paired earlier in the walkthrough, at a moment that moves.
+        ///
+        /// **Canceled rather than answered**, because the pictures are of the question and of the
+        /// page while it stands, and the database is put back either way.
+        /// </remarks>
+        private void AskWhichStoreToKeep()
+        {
+            var keePass = _session.KeePass;
+            var before = keePass.CopyDatabase(BeforeTheSplit);
+            var outside = keePass.CopyDatabase(OutsideCopy);
+            var foreign = KeePassGate.Testing.StoreComposer.Key("a file from outside");
+            keePass.ChangeTheStore(outside, database => FromOutside(database, foreign));
+
+            var log = keePass.ReadPluginLog();
+            var driver = KeePassDriver.Start(keePass);
+            WaitUntilServing(driver, Occurrences(log, ListeningLine), Occurrences(log, ServingLine));
+
+            driver.Synchronize(outside);
+
+            var chooser = driver.WaitForWindowById(GateTab.StoreChooserFormName, DialogTimeout);
+            Assert.That(chooser, Is.Not.Null, "The synchronize raised no store chooser. " + driver.Diagnostics);
+
+            driver.SelectStore(chooser, KeePassGate.Testing.StoreComposer.KeyName(foreign).Substring(0, 8));
+            // By its identifier alone, for the reason the authority chooser's picture gives.
+            Shoot(
+                chooser,
+                DocumentationImages.StoreChooser,
+                Uia.ById(chooser, GateTab.StoreChooserListName));
+
+            Assert.That(driver.PressButton(chooser, GateTab.ChooserCancelButtonText), Is.True, driver.Diagnostics);
+            Assert.That(driver.WaitForWindowToClose(GateTab.StoreChooserFormName, DialogTimeout), Is.True,
+                "The store chooser was still open after Cancel. " + driver.Diagnostics);
+
+            var settings = driver.OpenDatabaseSettings();
+            Assert.That(settings, Is.Not.Null, "The database settings dialog never opened. " + driver.Diagnostics);
+            driver.SelectGateTab(settings);
+            Assert.That(driver.SelectPage(settings, GateTab.AuthorityPageText), Is.Not.Null, driver.Diagnostics);
+
+            // Let the page finish drawing, as the pages before it are given.
+            Thread.Sleep(700);
+            Shoot(settings, DocumentationImages.StoreSplit);
+
+            driver.CloseDialog(settings);
+            Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the pictures of a split store");
+            keePass.RestoreDatabase(before);
+            File.Delete(outside);
+        }
+
+        /// <summary>
+        /// A store from outside put into a copy of the database, under this key: a retirement
+        /// holding the key and naming no authority of the database, a rule version for a node the
+        /// database does not hold, and a summary entry restating both.
+        /// </summary>
+        private static void FromOutside(KeePassLib.PwDatabase database, byte[] key)
+        {
+            var retired = new string('9', 64);
+            var node = new string('b', 32);
+            var row = KeePassGate.Testing.StoreComposer.RowObject(node, Profile);
+            var version = KeePassGate.Testing.StoreComposer.RuleVersion(key, row, "row:RU");
+            var records = new[]
+            {
+                KeePassGate.Testing.StoreComposer.Record(
+                    key,
+                    "retired",
+                    "authority:" + retired,
+                    KeePassGate.Testing.StoreComposer.Content(("authority", retired), ("storeKey", KeePassGate.Testing.StoreComposer.HexOf(key)))),
+                version,
+                KeePassGate.Testing.StoreComposer.Record(
+                    key,
+                    "head",
+                    "store",
+                    KeePassGate.Testing.StoreComposer.Content(("after", string.Empty), ("height", "1")),
+                    1,
+                    new[]
+                    {
+                        KeePassGate.Testing.StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                        KeePassGate.Testing.StoreComposer.Item(("authority", retired), ("kind", "retired")),
+                        KeePassGate.Testing.StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", row)),
+                    }),
+            };
+
+            foreach (var record in records)
+            {
+                database.RootGroup.AddEntry(KeePassGate.Host.Tests.StoreEntries.Of(record), true);
             }
         }
 

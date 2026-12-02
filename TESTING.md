@@ -360,6 +360,23 @@ in both directions, a copy merged into by new identifiers held to how it read, a
 `OpenDatabaseTargetsTests` refuses the handshake of a client of the earlier authority.
 `StoreReadingCostTests` holds, explicitly, a reading beside the entries of three earlier stores.
 
+**It keeps one store among several in real databases.** `KeepStoreInRealDatabaseTests` brings
+copies of one file that each made a first authority apart together with KeePass's own merge, asks
+which store to keep through the real chooser's seams with the dialog answered by the test, and
+writes the answer through the real writer: marked and not saved, the store kept served from the
+next hold with its client and the other store's client refused, nothing of either store deleted but
+the summary entry the write replaces, and a target taken while the store was split answered `busy`.
+It keeps the store set aside later on the tab's buffer and writes it at the dialog's OK, tells a
+file from outside from the database's own store by Synchronize and by each import method that keeps
+identifiers, with and without an authority of its own, settles copies that kept different stores and
+a new key brought back over a seal, closes the question at a lock, puts it again over a third key a
+merge brought under it, refuses it under an entry dialog on the kept store's summary entry and
+writes it under Database Maintenance. `StoreKeepMergeTests` plays K1, K2, K8 and K12 of
+`measured-kept-store` over two real databases by each of KeePass's five merge methods in both
+directions, a copy merged into by new identifiers held to how it read. `StoreReadingCostTests`
+holds, explicitly, the question of which store to keep over thirty-two keys and the keep written
+after it.
+
 **It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
 KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
 writer, then saves and reopens the file: the ledger names every summary entry replaced, the summary
@@ -722,6 +739,16 @@ be: that a synchronize announces itself only by the save it ends with. The scree
 chooser the same way, when the pictures are retaken. While the dialog is open both clients are told
 `503 undecided`; once one authority is kept it serves at once, the other copy's client reaches
 nothing, and the database is marked changed and left unsaved until the test saves it.
+
+**The store chooser**, in `LiveStoreChooserTests`: two copies of one database each make a first
+authority, and so a store under a key of its own, and admit a client of their own; the copy KeePass
+opens is merged with the other through File, Synchronize, and the store chooser that raises over the
+main window lists both stores and is answered through its own buttons. While it is open both clients
+are told `503 split`; once a store is kept its client is served at once, the other copy's client is
+refused at the handshake, the database is marked changed and left unsaved, and after the test's save
+the file holds the keep record and the summary entry restating it, the log and the audit their lines.
+The screenshot run raises the chooser by a synchronize with a copy holding a store from outside, and
+photographs it and the Certificate Authority page over the split store, when the pictures are retaken.
 
 **The main window under the chooser**, in `LiveChooserOverTheMainWindowTests`: a database holding
 two authorities raises the chooser as KeePass opens it, and a trigger of KeePass's own synchronizes

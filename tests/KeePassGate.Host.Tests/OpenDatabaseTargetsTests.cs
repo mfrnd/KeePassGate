@@ -186,6 +186,74 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void A_split_store_is_asked_about_whatever_number_of_authorities_answer_its_word()
+        {
+            // `STORE.md` §649: a file from outside under a key of its own splits the store, with
+            // the database's authority the only authority standing, and the question is about the
+            // keys.
+            // The same keys are not asked about twice; a mark given back is asked again; and a
+            // store split with no authority standing at all is asked about too.
+            var store = new KdbxStore(_first.Database, GateVersion.Current, NullGateLog.Instance);
+            StoreSeeds.Authority(store);
+            Foreign(_first.Database, StoreComposer.Key("from outside"));
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                Assume.That(reading.Answering, Has.Count.EqualTo(1), "a single authority answers the word");
+            }
+
+            Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _first.Database }), "a split store with one authority answering");
+            Assert.That(_targets.Unasked(), Is.Empty, "the same keys, asked about already");
+            _targets.AskAgain(new[] { _first.Database });
+            Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _first.Database }), "the mark given back");
+
+            var none = new KdbxStore(_second.Database, GateVersion.Current, NullGateLog.Instance);
+            var service = new AuthorityService(none, NullGateLog.Instance);
+            Assume.That(service.Create().Succeeded, Is.True);
+            Assume.That(service.Delete().Succeeded, Is.True);
+            Foreign(_second.Database, StoreComposer.Key("from elsewhere"));
+            using (var reading = none.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                Assume.That(reading.Answering, Is.Empty, "no authority answers the word");
+            }
+
+            Assert.That(_targets.Unasked(), Is.EqualTo(new[] { _second.Database }), "a split store with no authority answering");
+        }
+
+        /// <summary>
+        /// A file from outside merged in: a retirement holding a key of its own and naming no
+        /// authority of the database, a rule version and a summary entry restating both.
+        /// </summary>
+        private static void Foreign(PwDatabase database, byte[] key)
+        {
+            var retired = new string('9', 64);
+            var node = new string('b', 32);
+            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
+            var records = new[]
+            {
+                StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))),
+                version,
+                StoreComposer.Record(
+                    key,
+                    "head",
+                    "store",
+                    StoreComposer.Content(("after", string.Empty), ("height", "1")),
+                    1,
+                    new[]
+                    {
+                        StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                        StoreComposer.Item(("authority", retired), ("kind", "retired")),
+                        StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf"))),
+                    }),
+            };
+            foreach (var record in records)
+            {
+                database.RootGroup.AddEntry(StoreEntries.Of(record), true);
+            }
+        }
+
+        [Test]
         public void Each_database_is_served_under_its_own_authority()
         {
             CreateAuthorityIn(_first);

@@ -366,11 +366,26 @@ namespace KeePassGate.Ui
                 _audit.StoreStarted(Served(live), started.Key, started.SetAside, started.Clients);
             }
 
+            // A store kept among several, `STORE.md` §649, the database named by the authority the
+            // store kept serves.
+            var kept = database.Kept;
+            if (kept != null)
+            {
+                _audit.StoreKept(Served(live), kept.Key, kept.SetAside, kept.Clients);
+            }
+
             // A compaction, `STORE.md` §643, written first in its write.
             var compacted = database.Compacted;
             if (compacted != null)
             {
                 _audit.StoreCompacted(Served(live), compacted.Named, compacted.Carried, compacted.Moved, compacted.Automatic);
+            }
+
+            // An authority kept among several on the authority page, `STORE.md` §614, the database
+            // named by the authority kept, as the answer at KeePass's main window writes it.
+            if (database.Landed.Any(landed => string.Equals(landed.Name, AuthorityService.KeepName, StringComparison.Ordinal)))
+            {
+                _audit.AuthorityKept(Served(live));
             }
 
             var revoked = Landed(database, AdmissionActs.RevokeName, StoreKinds.Revoked, StoreKinds.ClientMember);

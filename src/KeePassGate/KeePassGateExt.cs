@@ -938,6 +938,11 @@ namespace KeePassGate
             // with the gate's own lines once its write stands, as the tab's compaction is at OK.
             writer.CompactionAudit = (databaseId, compacted) => access.Admissions.StoreCompacted(databaseId, compacted.Named, compacted.Carried, compacted.Moved, compacted.Automatic);
 
+            // The answers at KeePass's main window, a store kept and an authority kept, once each
+            // write stands, `STORE.md` §649 and §614.
+            writer.KeptAudit = (databaseId, kept) => access.Admissions.StoreKept(databaseId, kept.Key, kept.SetAside, kept.Clients);
+            writer.AuthorityKeptAudit = access.Admissions.AuthorityKept;
+
             // KeePass's word about each save, which the writer keeps for its own save alone, for a
             // database closed inside it.
             _saveReports = new SaveReports(mainWindow, writer, _incidents);

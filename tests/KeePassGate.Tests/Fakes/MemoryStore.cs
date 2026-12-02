@@ -253,6 +253,7 @@ namespace KeePassGate.Tests.Fakes
             using (var reading = Reading())
             {
                 plan = KeePassGate.Authority.CompactActs.Planned(reading, acts, Plugin, Line);
+                plan.CountKept(reading);
             }
 
             if (plan.Refused != null)
@@ -272,7 +273,7 @@ namespace KeePassGate.Tests.Fakes
             _candidates = applied.Key.ToList();
             _deletions = applied.Value.ToList();
 
-            return StoreWritten.Done(plan.Taken, plan.LeftOut, !plan.Empty, plan.Sealed, plan.Started, plan.Compacted);
+            return StoreWritten.Done(plan.Taken, plan.LeftOut, !plan.Empty, plan.Sealed, plan.Started, plan.Compacted, plan.Kept);
         }
     }
 }
