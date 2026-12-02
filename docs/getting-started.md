@@ -571,7 +571,12 @@ stores stand and nothing is served until a store is kept or started again.
 copy that made a store of its own brings them together, and so does a merge that brings back the
 key of a store set aside beside the key of a store started again. Nothing is served then, and every
 client is answered `503 split`. At the next open, unlock or save, KeePass asks over its main window
-which store to keep, as it asks which authority to keep.
+which store to keep, as it asks which authority to keep, and the Certificate Authority page states
+the store split until then.
+
+![The Certificate Authority page over a split store](images/store-split.png)
+
+![The window asking which store to keep](images/store-chooser.png)
 
 The dialog lists each store by the first characters of its key, with its authority, when that was
 made, how many clients it admits, how many profile names and rules it holds, how many records count
