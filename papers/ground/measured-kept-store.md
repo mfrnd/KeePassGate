@@ -70,6 +70,11 @@ decision 9 and §639 rows 1 to 3, which every part shows as before.
 sets aside, and 6.1 is closed; the class left is the kept key and the stop both lost by hand, the
 shape `measured-started-again` 9 leaves for the start. 6.2 is unchanged and accepted (answer 6).
 
+**A retirement under its own key alone** (section 16): the model counted a retirement under any key
+held, against `STORE.md` §614, and is corrected; K6a's split store is answered under the database's
+authority and the foreign authority both, as the product answers it, and nothing else of either
+record of the keeps changes. One history of the design's search failed only as first measured.
+
 ## 2. The design measured
 
 - **A keep** (`keepstore`, `crdt_model.KEEPS`): under the key kept, a keep record naming each other
@@ -570,3 +575,110 @@ output of run 2 is the same as `recorded-keeps-stop\` line for line**, with the 
 `compare.py`, and the three files of vectors the same bytes but the line ends. `run.ps1 -Keeps`
 once more gave every output of `recorded-keeps\` line for line. The times are in `RUN.md`; the
 longest part, `exhaustive-5`, took 3,078 and 3,094 seconds.
+
+## 16. A retirement counts under its own key alone (K6a)
+
+`STORE.md` §614 holds that a retirement under another store key retires nothing, and §656 answers a
+split store's word under each authority that stands under each key that stands. The model read
+otherwise: where several keys stood, it counted a retirement under any of them. In K6a the file
+from outside brings, under `F3`, a retirement naming `a0`, so the model answered the split store
+under the foreign authority alone, where the product answers under `a0` and the foreign authority
+both. The model is corrected to the contract, and both configurations of the keeps were run again,
+twice each, on 2026-12-02 over `86c9c21c`.
+
+### 16.1 Where the rule was
+
+In `crdt_model.fold`, which is the reading of every copy and of every oracle, the refusals were one
+set over every key held, and three things asked it whether an authority was retired: which
+authorities stand (`auths`), which admissions count (`valid` and `chain_of`, an admission whose
+issuer is retired counting for nothing), and the writer's deletions (`write_head`, which deletes the
+entry of a retired authority and the admissions it issued). `read.py`, the reading of the files,
+did the same in `auths`, `valid` and its `chain_of`. With a single key held every retirement is
+under that key and the two readings are one; they part only where several keys are held: a split
+copy, and an oracle reading several keys of the lineage. The corrected fold works out the
+retirements under each key (`retired_by_key`: a retirement present, an item of a summary entry, an
+item by identifier or by tag and subject hash, a deletion record that tells of one) and asks each
+question
+under the key of the authority or the admission it is about; `read.py` the same. A witness of the
+design (`T|`), which names no key, counts under every key, as before. `RETIRE_POOLED` keeps the
+reading as first measured, as a control.
+
+**Outside the keeps.** The start, the seal and every act of the plugin's own write under the single
+key that stands, so none of them writes a retirement under one key that names an authority under
+another. Two things in the model do: the file from outside with an authority of its own (`foreign
+auth`, with `KEEPS` alone) and, in the design's search configurations F, I and K, the planted
+authority and the planted retirement naming `a0` under the key `F`. Under `STARTS` the second
+reaches the reading of a split store in every configuration built on a store started again: the
+store started again itself, the compaction and those built on it. `retire_runs.py reach` measures
+that reach (16.3): there the correction changes a split copy's `auths` and `valid` and nothing any
+property reads, and no failure, so no earlier record changes. A split copy's `auths` and `valid`
+are printed only by the vectors, `keep.py` and the bridge's line for a copy that serves nothing, and
+the vectors of every family before the keeps print the same bytes as before.
+
+### 16.2 What it changes
+
+**K6a, and nothing else of the record.** In both configurations of the keeps, every output of the
+first run after the correction is the same as the record before it line for line, with the masks of
+`compare.py`, but the family file of the keeps and the listing that holds it: cells on files, the
+model's cells, the laws, the bridges, `dialog`, `room`, `together`, `random`, every search, every
+exhaustive part, `k1d`, `cost`, and every part named `earlier-`. `keeps-hand` counts 6.2's
+histories as before (517, and 507 with the stop), `kept-other` as before.
+
+| Vector | Before | After |
+| --- | --- | --- |
+| K6a, steps 0 to 2 (the file from outside merged, and synchronized both ways): `auths` | `f5` | `a0`, `f5` |
+| the same steps: `valid` | none | `c0`'s certificate |
+
+`compare_keeps.py changed`, against the record at `370da4f4`: in `StoreWriteKeepsVectors.json`, of
+25 sequences without the stop and 28 with it, K6a alone changes, at those six members; every member
+of `kept,` and `kept:`, and every member of another name, is the same. `valid` follows from the same
+rule: `c0`'s admission was counted out because its issuer `a0` was retired by the foreign
+retirement, and a split store serves nothing either way. **Every member the product reads on
+`master` (`5bf93a23`) is unchanged**: `StoreRecordVectors.json` and `StoreMeaningVectors.json` hold
+every member there the same, and every other file is the same bytes as `tests\Shared` there but the
+line ends, `StoreWriteSealVectors.json` as `20429a1d` holds it. The model's K6a answers the split
+store under `a0` and `f5`, as the product of `feature/store-chooser` answers it (read from its
+code, not run here), so its test of the keeps has no count to add for K6a.
+
+### 16.3 Where it reaches
+
+`retire_runs.py reach`: the design's search, its twelve configurations, 20,000 histories each over
+two and over three files, in the configuration of the store started again (`starts`), of the
+compaction (`compaction`), of the keeps (`keeps`) and of the keeps with the stop (`keeps-stop`);
+after every step every copy and its own oracle read with the correction and as first measured, and
+each history held to `crdt_model.run` under both.
+
+| Configuration, files | Readings | Holding a retirement that names an authority under another key | A split copy's `auths` or `valid` differing | A member a property reads differing | Histories whose failures differ |
+| --- | --- | --- | --- | --- | --- |
+| `starts`, 2 and 3 | 2,882,646 and 4,323,510 | 71 and 25 | 139 and 52 | none | none |
+| `compaction`, 2 and 3 | 2,882,190 and 4,308,243 | 60 and 38 | 113 and 74 | none | none |
+| `keeps`, 2 and 3 | 2,872,384 and 4,326,141 | 5,098 and 5,380 | 9,897 and 10,589 | the oracle's, 28 and 36 | none |
+| `keeps-stop`, 2 and 3 | 2,884,962 and 4,317,468 | 5,227 and 4,910 | 10,188 and 9,667 | the oracle's, 47 and 19 | none and 1 |
+
+Every such reading is in configurations F, I and K, the configurations that plant entries. In the
+configurations of the keeps the oracle of a copy differs as well (`auths`, `served`, `valid`,
+`words`): once a keep has chosen a key from outside, the oracle reads that key as of the lineage
+beside the database's, and with the correction the foreign retirement retires nothing of `a0`
+there. No failure
+follows from it.
+
+**The one history whose failures differ ends narrower**, and is a counterexample of the reading as
+first measured: `edit 0 ('ver', 'rule:N', 'old') ; merge kp_other 1 0 ; keepstore 1 2 ; foreign 2
+auth ; newer 0 ; unreadable 2 c0 ; merge kp_other 0 1 ; rule 2 N rw ; merge kp_sync 1 2`. Copy 2,
+split by the file from outside, takes a write by somebody holding a store key (`unreadable`); as
+first measured the writer's deletions took the foreign retirement for a retirement of `a0` and
+deleted `a0`'s entry and `c0`'s admission, the foreign store then stood alone, and the rule set at
+copy 2 granted `rw` at N under `f4`, wider than its own ideal (`safety` at step 7). With the
+correction nothing of `a0` is deleted, the copy stays split, and the history fails nothing.
+
+### 16.4 The runs
+
+`run.ps1 -Keeps -Parallel 4` twice and `run.ps1 -KeepStops -Parallel 4` twice, from the branch root
+in Windows PowerShell 5.1 under an ordinary user token; `-KeepStops` holds the parts `reach-` of
+16.3 beside its own. The first run of each was compared with the record before the correction, and
+its outputs that differ (the family file of the keeps, the listing of the vectors, which names
+`5bf93a23` and the family file's size, the listing `vectors-changed.txt`, and the parts `reach-`)
+are the record's. **Every output of each second run is the same as the record line for line**,
+with the masks of `compare.py`, and the three files of vectors the same bytes but the line ends.
+The times are in `RUN.md`; the longest part, `exhaustive-5`, took 3,224 and 3,130 seconds in
+`-Keeps` and 3,853 and 3,732 in `-KeepStops`.

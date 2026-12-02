@@ -4428,3 +4428,92 @@ Reported, not fixed.
 
 - The product, the dialog and the Store page in a window, a key past the ceiling on keys, a second
   carrier of the stop, a phone and the slow key derivation.
+
+## A retirement under its own key
+
+Added on 2026-12-02 for `papers\ground\measured-kept-store.md` section 16. `STORE.md` §614: a
+retirement under another store key retires nothing. `crdt_model.fold` and `read.py` counted a
+retirement under any key held, so that in K6a the foreign retirement naming `a0` retired the
+database's authority in the split store's reading; both count a retirement under its own key alone,
+`crdt_model.RETIRE_POOLED` keeping the reading as first measured as a control. The two
+configurations of the keeps were run again, twice each, and are recorded again in
+`recorded-keeps\` and `recorded-keeps-stop\`.
+
+### What it runs
+
+`run.ps1 -Keeps` and `run.ps1 -KeepStops` as the two sections above have them, with two changes
+to what both print after the parts: `compare_keeps.py vectors` holds the vectors to `tests\Shared`
+at `5bf93a23`, origin/master as this was measured, and `compare_keeps.py changed` lists every
+member of the families `kept,`, `kept:` and `keeps,` that differs from the record at `370da4f4`,
+before the correction, path by path (`vectors-changed.txt`). `-KeepStops` runs eight parts more:
+
+| Part | What it is |
+| --- | --- |
+| `reach-<setup>-<n>` | `model\retire_runs.py reach <setup> <n> 20000 <seed> 4`: the design's search, its twelve configurations, 20,000 histories each over n files (2 and 3), in the configuration of the store started again (`starts`, seeds 61 and 62), of the compaction (`compaction`, 63 and 64), of the keeps (`keeps`, 65 and 66) and of the keeps with the stop (`keeps-stop`, 67 and 68); after every step every copy and its own oracle read with the correction and as first measured, and every history held to `crdt_model.run` under both |
+
+### The command
+
+As the two sections above have them, from the branch root in Windows PowerShell 5.1 under an
+ordinary user token:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Keeps -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --keeps
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -KeepStops -Parallel 4
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --keeps-stop
+```
+
+**How long**, in seconds, four parts at once on twelve logical processors:
+
+| Part | `-Keeps` run 1 | `-Keeps` run 2 | `-KeepStops` run 1 | `-KeepStops` run 2 |
+| --- | --- | --- | --- | --- |
+| `exhaustive-5` | 3,224 | 3,130 | 3,853 | 3,732 |
+| `keeps-long`, `keeps-three`, `keeps-two` | 1,003, 582, 461 | 943, 527, 417 | 1,013, 481, 471 | 947, 461, 426 |
+| `exhaustive-4`, `exhaustive-4-noauth` | 542, 271 | 486, 251 | 541, 226 | 526, 226 |
+| `keeps-hand-noauth`, `keeps-hand` | 321, 296 | 306, 296 | 376, 366 | 351, 306 |
+| `k1d` | | | 912 | 857 |
+| `reach-starts-2`, `-3`, `reach-compaction-2`, `-3` | | | 522, 672, 561, 787 | 507, 718, 587, 773 |
+| `reach-keeps-2`, `-3`, `reach-keeps-stop-2`, `-3` | | | 481, 682, 446, 502 | 502, 682, 441, 547 |
+| each other part | 5 to 211 | 5 to 201 | 5 to 206 | 5 to 206 |
+
+`-Keeps` run 1 took from 07:32 to 08:27, run 2 from 08:28 to 09:21; `-KeepStops` run 1 from 09:21
+to 10:25, run 2 from 10:28 to 11:31.
+
+**How the runs were made.** `-Keeps` run 1 was compared with `recorded-keeps\` as it stood at
+`370da4f4`: every output the same line for line but `vectors-compare.txt`, which names `5bf93a23`
+and the family file's size, and `vectors\StoreWriteKeepsVectors.json`, which differs in K6a alone;
+those two and the new `vectors-changed.txt` are the record's, and every other file of the record is
+kept as it was, its lines the same with the masks. `-KeepStops` run 1 then ran against that record
+for its parts named `earlier-keeps-` and its listing `vectors-first.txt`, and was recorded into
+`recorded-keeps-stop\` the same way, with the parts `reach-` added. Run 2 of each was the same
+command.
+
+**Compared.**
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `-Keeps`: outputs differing from the record at `370da4f4`, with the masks | `vectors-compare.txt` (the commit and the size), `StoreWriteKeepsVectors.json` | none from the record after run 1 | yes |
+| `-KeepStops`: the same | the same two | none from the record after run 1 | yes |
+| `vectors-changed.txt`: sequences changed, of 25 and of 28 | K6a alone, steps 0 to 2, `auths` (`a0`, `f5` against `f5`) and `valid` (`c0`'s certificate added) | the same | yes |
+| vectors against `tests\Shared` at `5bf93a23`: files held the same; differing | 12 of 12; 0 | the same | yes |
+| `earlier.txt` of both | 6 of 6 and 8 of 8 the same | the same | yes |
+| `reach-`: readings in which a member a property reads differs, outside the oracles of the keeps | none | none | yes |
+| `reach-`: histories whose failures differ | 1, in `keeps-stop` over three files, failing only as first measured | the same | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (retirement under its own key)".
+
+- `crdt_model.py`: `RETIRE_POOLED`, `retired_in`; in `fold`, `retires` and `retired`, which ask
+  which authorities stand and which admissions count; `retired_by_key`; `chain_of`'s `retired`;
+  `write_head` asking `retired_in`.
+- `read.py`: `retires_by` beside the refusals, and `retired` in `auths`, `valid` and `chain_of`.
+- `model\retire_runs.py`: new. `compare_keeps.py`: `changed`. `run.ps1`: the parts `reach-` of
+  `-KeepStops`, and both configurations' listings held to `5bf93a23` and to `370da4f4`.
+
+### Defects and limits of this configuration
+
+- **`reach` counts a reading as holding a retirement that names an authority under another key**
+  from the retirements present and the items of a summary entry, not from deletion records, so a
+  few readings differ that it does not count (`starts` over three files: one).
+- The limits of the two sections above hold here as well.

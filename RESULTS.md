@@ -2869,6 +2869,30 @@ stores of `kept:` in the form with the stop, four stores of the stop's own added
 `StoreWriteKeepsVectors.json` with K1ds, K1dd and K4d; every member the product reads today is
 unchanged.
 
+### 4.30 A retirement under its own key
+
+`store-as-a-whole`, `-Keeps` and `-KeepStops` run again with the model corrected; their records are
+`recorded-keeps\` and `recorded-keeps-stop\` again, and the report section 16 of
+`papers\ground\measured-kept-store.md`. `STORE.md` §614 holds that a retirement under another store
+key retires nothing; the model and the reading of the files counted a retirement under any key
+held, which matters only where several keys are held, so that in K6a a file from outside retired
+the database's authority by naming it and the split store was answered under the foreign authority
+alone. Corrected, K6a's split store is answered under both authorities, as the product answers it.
+Every part of both configurations ran twice with the same outputs.
+
+**K6a alone changes**: in the family file of the keeps, the three split steps of K6a gain `a0`
+among the authorities that stand and `c0`'s admission among those counted; every other member of
+every vector, and every other output of both records, is as before, and every member the product
+reads on `master` at `5bf93a23` is unchanged. **Outside the keeps** the start, the seal and every
+other write of the plugin write under the single key that stands and never retire across keys; the
+design's search plants a retirement and an authority under a foreign key, and in the configurations
+of the store started again and of the compaction, measured over 960,000 histories, the correction
+changes a split copy's list of authorities and nothing a property reads, so no earlier record
+changes. In the keeps' configurations it changes the oracle of some copies once a keep chose a key
+from outside, and no failure but one: a history in which a write over a split copy, taking the
+foreign retirement for one of `a0`, deleted the database's authority and let the foreign store
+grant `rw`, which fails as first measured and not with the correction.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
