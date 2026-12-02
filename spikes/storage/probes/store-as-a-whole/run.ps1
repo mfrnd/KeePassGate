@@ -230,6 +230,9 @@
                            Encoder writes and read.py reads
       earlier-keeps-<part> with KEEP_STOPS off: -Keeps' cells, together, room, dialog, model-hand, laws,
                            bridge-hand and search-2, held to recorded-keeps\
+      reach-<setup>-<n>    (ADDED, retirement under its own key) retire_runs.py reach: the design's search
+                           over n files in the configuration of -Starts, of the compaction, of -Keeps and
+                           of -KeepStops, every reading made with the correction and as first measured
 
     With -Restates (ADDED, seal restates), what a summary entry restates of a revocation, a
     retirement or a removal of a name that a deletion record alone tells of, under each form of
@@ -1197,6 +1200,15 @@ if ($KeepStops) {
         'model-hand'         = @("$model\keep_runs.py", 'hand')
         'laws'               = @("$model\keep_runs.py", 'laws', '20000', '7')
         'cost'               = @("$model\keep_runs.py", 'cost')
+        # ADDED (retirement under its own key): where the correction reaches, in each configuration it can reach
+        'reach-starts-2'     = @("$model\retire_runs.py", 'reach', 'starts', '2', '20000', '61', '4')
+        'reach-starts-3'     = @("$model\retire_runs.py", 'reach', 'starts', '3', '20000', '62', '4')
+        'reach-compaction-2' = @("$model\retire_runs.py", 'reach', 'compaction', '2', '20000', '63', '4')
+        'reach-compaction-3' = @("$model\retire_runs.py", 'reach', 'compaction', '3', '20000', '64', '4')
+        'reach-keeps-2'      = @("$model\retire_runs.py", 'reach', 'keeps', '2', '20000', '65', '4')
+        'reach-keeps-3'      = @("$model\retire_runs.py", 'reach', 'keeps', '3', '20000', '66', '4')
+        'reach-keeps-stop-2' = @("$model\retire_runs.py", 'reach', 'keeps-stop', '2', '20000', '67', '4')
+        'reach-keeps-stop-3' = @("$model\retire_runs.py", 'reach', 'keeps-stop', '3', '20000', '68', '4')
         'earlier-keeps-cells'       = @("$probe\keep.py", 'cells')
         'earlier-keeps-search-2'    = @("$model\keep_runs.py", 'search', '2', '20000', '4')
         'earlier-keeps-room'        = @("$probe\keep.py", 'room')
@@ -1418,8 +1430,11 @@ if ($Keeps -and $Parts.Count -eq $all.Count) {     # ADDED (kept store): the ear
     $vectors = Join-Path $out 'vectors'
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') print $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
-    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') vectors $vectors |
+    # ADDED (retirement under its own key): held to tests\Shared at 5bf93a23, and to the record before the correction
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') vectors $vectors 5bf93a23 |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') changed $vectors 370da4f4 recorded-keeps |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-changed.txt')
 }
 if ($KeepStops -and $Parts.Count -eq $all.Count) {     # ADDED (kept store, stop): the earlier parts and the vectors
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') earlier-stop $out |
@@ -1427,10 +1442,13 @@ if ($KeepStops -and $Parts.Count -eq $all.Count) {     # ADDED (kept store, stop
     $vectors = Join-Path $out 'vectors'
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') print-stop $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-print.txt')
-    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') vectors $vectors |
+    # ADDED (retirement under its own key): held to tests\Shared at 5bf93a23, and to the record before the correction
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') vectors $vectors 5bf93a23 |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-compare.txt')
     & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') first $vectors |
         Set-Content -Encoding UTF8 (Join-Path $out 'vectors-first.txt')
+    & uv run --no-project python -I -X utf8 (Join-Path $family 'compare_keeps.py') changed $vectors 370da4f4 recorded-keeps-stop |
+        Set-Content -Encoding UTF8 (Join-Path $out 'vectors-changed.txt')
 }
 if ($SealLedger) { Remove-Item Env:SEAL_LEDGER -ErrorAction SilentlyContinue }     # ADDED (seal's ledger)
 if ($SealLedger -and $Parts.Count -eq $all.Count) {     # ADDED (seal's ledger): the parts against their records, and the vectors

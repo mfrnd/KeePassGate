@@ -26,6 +26,13 @@ ADDED (kept store, stop), for `run.ps1 -KeepStops`:
 `earlier-stop` holds each part named earlier-keeps- in OUT to recorded-keeps, run with crdt_model.KEEP_STOPS off;
 `print-stop` prints as `print` with `vectors.py --keep-stops`; `first` holds the families kept, and kept: and the
 family file of the keeps to recorded-keeps\\vectors, the keep as first measured: added, gone, changed, the same.
+
+ADDED (retirement under its own key), for `run.ps1 -Keeps` and `-KeepStops`:
+  uv run --no-project python -I -X utf8 compare_keeps.py changed VECTORS COMMIT RECORD
+
+`changed` holds the families kept, and kept: and the family file of the keeps to RECORD\\vectors as the branch held
+it at COMMIT (370da4f4, before a retirement counted under its own key alone): every member added, gone or changed,
+each path at which a changed member differs, and every member of another name the same.
 """
 import json
 import os
@@ -203,6 +210,60 @@ def against_first(target):
             print('   %s: %s' % ('the same' if a[k] == b[k] else 'changed', k))
 
 
+def leaves(a, b, path=''):
+    """ADDED (retirement under its own key): the paths at which two JSON values differ, a step's index and a
+    client's or an entry's identifier written as they are."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                out.append('%s.%s %s' % (path, k, 'added' if k not in b else 'gone'))
+            else:
+                out += leaves(a[k], b[k], '%s.%s' % (path, k))
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) and all(
+            isinstance(x, (dict, list)) for x in a + b):
+        out = []
+        for k, (x, y) in enumerate(zip(a, b)):
+            out += leaves(x, y, '%s[%d]' % (path, k))
+        return out
+    return [] if a == b else ['%s: %s, recorded %s' % (path, json.dumps(a, sort_keys=True)[:160],
+                                                      json.dumps(b, sort_keys=True)[:160])]
+
+
+def changed(target, commit, where):
+    """ADDED (retirement under its own key): the members of the families kept, and kept: and the sequences of the family
+    file of the keeps printed into TARGET, held to WHERE\\vectors as the branch held it at COMMIT: each member added,
+    gone or changed, and for a changed member every path at which it differs; every member of another name held to
+    be the same."""
+    for name, family, prefix in (('StoreRecordVectors.json', 'records', 'kept,'),
+                                 ('StoreMeaningVectors.json', 'meanings', 'kept:'),
+                                 (KEEPS, 'sequences', 'keeps,')):
+        with open(os.path.join(target, name), encoding='utf-8') as f:
+            mine = json.load(f)
+        rel = 'spikes/storage/probes/store-as-a-whole/%s/vectors/%s' % (where, name)
+        made = subprocess.run(['git', '-C', HERE, 'show', '%s:%s' % (commit, rel)], capture_output=True, check=True)
+        theirs = json.loads(made.stdout.decode('utf-8'))
+        a = {k: v for k, v in mine[family].items() if k.startswith(prefix)}
+        b = {k: v for k, v in theirs[family].items() if k.startswith(prefix)}
+        others = sorted(k for k in set(mine[family]) | set(theirs[family]) if not k.startswith(prefix)
+                        and mine[family].get(k) != theirs[family].get(k))
+        rest = sorted(k for k in set(mine) | set(theirs) if k != family and mine.get(k) != theirs.get(k))
+        diff = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+        print('%s against %s at %s: named %s, %d and %d; %d changed; every member of another name %s; every other '
+              'part %s' % (name, where, commit, prefix, len(a), len(b), len(diff),
+                           'the same' if not others else 'NOT the same: %s' % ', '.join(others[:5]),
+                           'the same' if not rest else 'NOT the same: %s' % ', '.join(rest)))
+        for k in sorted(set(a) - set(b)):
+            print('   added: %s' % k)
+        for k in sorted(set(b) - set(a)):
+            print('   gone: %s' % k)
+        for k in diff:
+            print('   changed: %s' % k)
+            for line in leaves(a[k], b[k]):
+                print('      %s' % line)
+
+
 def main():
     what, out = sys.argv[1], sys.argv[2]
     sys.stdout.reconfigure(newline='\n')
@@ -216,6 +277,8 @@ def main():
         print_vectors(out, stops=True)
     elif what == 'first':           # ADDED (kept store, stop)
         against_first(out)
+    elif what == 'changed':         # ADDED (retirement under its own key)
+        changed(out, sys.argv[3], sys.argv[4])
     elif what == 'vectors':
         vectors(out, sys.argv[3] if len(sys.argv) > 3 else 'd8df076f', sys.argv[4] if len(sys.argv) > 4 else '20429a1d')
     else:
