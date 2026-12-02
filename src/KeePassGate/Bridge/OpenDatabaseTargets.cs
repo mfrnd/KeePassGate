@@ -41,6 +41,26 @@ namespace KeePassGate.Bridge
             new Dictionary<PwDatabase, CachedTarget>();
 
         /// <summary>
+        /// The open databases whose store is split between keys found and judged, `STORE.md` §649,
+        /// each with the keys and whether the operator was asked about them: kept apart from the
+        /// entries, since a split store with no authority to answer with has none.
+        /// </summary>
+        private readonly Dictionary<PwDatabase, SplitMark> _splits = new Dictionary<PwDatabase, SplitMark>();
+
+        /// <summary>The keys a split store was found under, and whether the operator was asked about them.</summary>
+        private sealed class SplitMark
+        {
+            public SplitMark(ISet<string> keys)
+            {
+                Keys = keys;
+            }
+
+            public ISet<string> Keys { get; private set; }
+
+            public bool Asked { get; set; }
+        }
+
+        /// <summary>
         /// The databases that are locked rather than closed, by the file they came from.
         /// </summary>
         /// <remarks>
@@ -228,6 +248,7 @@ namespace KeePassGate.Bridge
                 }
 
                 _cache.Clear();
+                _splits.Clear();
                 LetGoReadings((database, held) => true);
 
                 foreach (var locked in _locked.Values)
@@ -292,8 +313,10 @@ namespace KeePassGate.Bridge
                     }
                 }
 
-                // What the store's readings keep goes at the lock, whatever was served.
+                // What the store's readings keep goes at the lock, whatever was served, and so does
+                // whether its split store was asked about: the unlock asks again.
                 LetGoReadings((database, held) => database == found || _paths.Equals(held.Path, path));
+                ForgetSplits(database => database == found || !database.IsOpen);
 
                 if (cached == null)
                 {
@@ -544,8 +567,9 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// The open databases that hold several authorities and whose operator has not been asked
-        /// about them yet, each marked as asked by being answered here.
+        /// The open databases that hold several authorities, or whose store is split between store
+        /// keys, and whose operator has not been asked about them yet, each marked as asked by
+        /// being answered here.
         /// </summary>
         /// <remarks>
         /// **Read afresh first**, so that what a merge or an unlock brought in is found now rather
@@ -571,9 +595,28 @@ namespace KeePassGate.Bridge
             var unasked = new List<PwDatabase>();
             lock (_cacheLock)
             {
+                // A split store first, whatever number of authorities answer its word: the
+                // question about it is about the keys, `STORE.md` §649. Its entry, where several
+                // authorities stand, is marked with it, since the store's question comes first.
+                foreach (var pair in _splits)
+                {
+                    if (pair.Value.Asked)
+                    {
+                        continue;
+                    }
+
+                    pair.Value.Asked = true;
+                    unasked.Add(pair.Key);
+                    CachedTarget cached;
+                    if (_cache.TryGetValue(pair.Key, out cached) && cached.IsUndecided)
+                    {
+                        cached.Asked = true;
+                    }
+                }
+
                 foreach (var pair in _cache)
                 {
-                    if (!pair.Value.IsUndecided || pair.Value.Asked)
+                    if (!pair.Value.IsUndecided || pair.Value.Asked || _splits.ContainsKey(pair.Key))
                     {
                         continue;
                     }
@@ -614,6 +657,12 @@ namespace KeePassGate.Bridge
                     if (database != null && _cache.TryGetValue(database, out cached) && cached.IsUndecided)
                     {
                         cached.Asked = false;
+                    }
+
+                    SplitMark mark;
+                    if (database != null && _splits.TryGetValue(database, out mark))
+                    {
+                        mark.Asked = false;
                     }
                 }
             }
@@ -769,6 +818,43 @@ namespace KeePassGate.Bridge
             }
 
             LetGoReadings((database, held) => !open.Contains(database));
+            ForgetSplits(database => !open.Contains(database));
+        }
+
+        /// <summary>
+        /// Lets go of whether the split store of each of these databases was asked about. Called
+        /// with the lock held.
+        /// </summary>
+        private void ForgetSplits(Func<PwDatabase, bool> which)
+        {
+            foreach (var database in _splits.Keys.Where(which).ToList())
+            {
+                _splits.Remove(database);
+            }
+        }
+
+        /// <summary>
+        /// Keeps level with this reading whether the database's store is split between keys found
+        /// and judged, `STORE.md` §649, and which keys: a question for the operator, whatever
+        /// number of authorities answer the store's word, as several authorities are. The same keys
+        /// found again keep whether the question was asked. Called with the lock held.
+        /// </summary>
+        private void Split(PwDatabase database, StoreReading reading)
+        {
+            if (reading.State != StoreState.Split || !reading.Judged)
+            {
+                _splits.Remove(database);
+                return;
+            }
+
+            var keys = new HashSet<string>(reading.Found.Select(key => key.Name), StringComparer.Ordinal);
+            SplitMark mark;
+            if (_splits.TryGetValue(database, out mark) && mark.Keys.SetEquals(keys))
+            {
+                return;
+            }
+
+            _splits[database] = new SplitMark(keys);
         }
 
         /// <summary>
@@ -816,6 +902,7 @@ namespace KeePassGate.Bridge
             var readings = ReadingsOf(database);
             var reading = readings.Now(database, root);
             var signature = new Signature(reading);
+            Split(database, reading);
 
             CachedTarget cached;
             CachedTarget before = null;

@@ -54,6 +54,20 @@ none, since it releases both.
   again** keeps the earlier store, which its window lists as set aside by a start. It deletes
   nothing: the earlier entries stay, passed over, beside the new store's group. Every client of the
   earlier store pairs again. The audit holds a `started` line for it. `STORE.md` §632.
+- **KeePass asks which store to keep where a database holds several.** Where records of the
+  plugin's store stand under more than one store key, as a synchronize with a copy that made a
+  store of its own leaves them, nothing is served until a store is kept. A dialog over KeePass's
+  main window, at an open, an unlock or a save, lists each store with its authority, when that was
+  made, its clients, how many profile names and rules it holds, how many records count under it,
+  and why it cannot be kept where it cannot; **Keep this store** writes, under the key kept, a keep
+  record naming each other key found and, under each other key, a stop, marks the database and
+  saves nothing. The stores set aside count for nothing from then on, in this copy and in every copy
+  the answer reaches; their entries stay, passed over. A store stopped for damage, of a later
+  format or with no room is listed and not kept. Cancel serves nothing, and the question is asked
+  again at the next open, unlock or save of that database. Where the store kept holds several
+  authorities, the question of which authority to keep follows. The audit holds a `kept` line for
+  it, and an `authority kept` line for an authority kept among several, over the main window or
+  with **Choose** on the KPG tab. `STORE.md` §649.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier

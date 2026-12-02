@@ -1,0 +1,354 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+using KeePassGate.Authority;
+using KeePassGate.Diagnostics;
+using KeePassGate.Store;
+using KeePassGate.Testing;
+using KeePassGate.Tests.Fakes;
+using KeePassGate.Ui;
+using NUnit.Framework;
+
+namespace KeePassGate.Tests
+{
+    /// <summary>
+    /// What the question of which store to keep lists of each store, `STORE.md` §649, and the
+    /// dialog that asks it over KeePass's main window.
+    /// </summary>
+    [TestFixture]
+    [Apartment(ApartmentState.STA)]
+    public sealed class StoreChooserTests
+    {
+        /// <summary>How wide the smallest screen the dialog is held to is, at 100%.</summary>
+        private const int SmallestScreenWidth = 1024;
+
+        /// <summary>How tall the smallest screen the dialog is held to is, at 100%.</summary>
+        private const int SmallestScreenHeight = 768;
+
+        [Test]
+        public void Each_standing_store_is_listed_with_what_tells_the_database_s_own_from_one_from_outside()
+        {
+            // The database's own store, with its authority, a client and a name, beside a file
+            // from outside: a retirement holding a key of its own and naming no authority, a rule
+            // version and a summary entry restating both (`measured-kept-store` K6).
+            var store = OwnAndForeign(out var own, out var foreign);
+            using (var reading = store.Read())
+            {
+                Assert.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                var choice = StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
+
+                Assert.That(choice.Split, Is.True);
+                Assert.That(choice.Listed, Is.EquivalentTo(new[] { own, foreign }));
+                var mine = choice.Options.Single(option => option.Name == own);
+                var theirs = choice.Options.Single(option => option.Name == foreign);
+
+                Assert.That(mine.ShortName, Is.EqualTo(own.Substring(0, 8)));
+                Assert.That(mine.Authority, Is.EqualTo(AuthorityShown.Of(StoreSeeds.Served(store) ?? mine.Fingerprint)));
+                Assert.That(mine.Created, Is.Not.Null);
+                Assert.That(mine.ClientCount, Is.EqualTo(1), "the client admitted under it");
+                Assert.That(mine.Profiles, Is.EqualTo(new[] { "pf" }));
+                Assert.That(mine.CanKeep, Is.True, mine.Problem);
+                Assert.That(mine.State, Is.Empty);
+
+                Assert.That(theirs.Authority, Is.EqualTo("none"));
+                Assert.That(theirs.Created, Is.Null);
+                Assert.That(theirs.ClientCount, Is.EqualTo(0));
+                Assert.That(theirs.Profiles, Is.Empty);
+                Assert.That(theirs.Rules, Is.EqualTo(1), "the node its rule names");
+                Assert.That(theirs.Entries, Is.EqualTo(3), "the retirement, the version and the summary entry");
+                Assert.That(theirs.CanKeep, Is.True, theirs.Problem);
+            }
+        }
+
+        [Test]
+        public void A_store_the_plugin_may_not_write_is_listed_with_why_and_cannot_be_kept()
+        {
+            // An authority under a second key with no summary entry: stopped under that key for
+            // something other than a stop.
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            store.Put(StoreRecords.Authority(StoreRecords.Two, 'b'));
+            using (var reading = store.Read())
+            {
+                var choice = StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
+                var stopped = choice.Options.Single(option => option.Name == StoreComposer.KeyName(StoreRecords.Two));
+
+                Assert.That(stopped.CanKeep, Is.False);
+                Assert.That(stopped.Kind, Is.EqualTo("stopped"), "the kind of the refusal, beside its reason");
+                Assert.That(stopped.State, Is.EqualTo(stopped.Kind), "the state column is the kind");
+                Assert.That(stopped.Problem, Does.Contain("no summary entry of the store is in force"));
+                Assert.That(stopped.Authority, Is.EqualTo("unreadable"), "an authority record that does not read as an authority");
+
+                using (var dialog = new StoreChooserForm(choice, null))
+                {
+                    dialog.Select(stopped.Name);
+                    Assert.That(Find<Button>(dialog, GateTab.KeepStoreButtonName).Enabled, Is.False, "Keep off on a store that cannot be kept");
+                    Assert.That(
+                        Find<Label>(dialog, GateTab.StoreChooserDetailLabelName).Text,
+                        Is.EqualTo("This store cannot be kept, since " + stopped.Problem + "."),
+                        "the reason once, behind a single phrase");
+                    dialog.Keep();
+                    Assert.That(dialog.Chosen, Is.Null, "nothing kept");
+                }
+            }
+        }
+
+        [Test]
+        public void No_choice_is_offered_over_a_single_key()
+        {
+            var store = new MemoryStore();
+            StoreSeeds.Authority(store);
+            using (var reading = store.Read())
+            {
+                Assert.That(StoreChoice.From(reading, store.Line, null, NullGateLog.Instance), Is.Null);
+            }
+        }
+
+        [Test]
+        public void The_dialog_says_what_happened_what_keeping_does_and_to_answer_on_a_single_copy()
+        {
+            using (var dialog = new StoreChooserForm(Choice(out _, out _), "Invented Vault"))
+            {
+                Assert.That(Find<Label>(dialog, "KpgStoreChooserTitle").Text, Is.EqualTo("Invented Vault holds 2 stores."));
+                Assert.That(
+                    Find<Label>(dialog, "KpgStoreChooserExplanation").Text,
+                    Is.EqualTo(StoreChooserForm.SplitExplanation + " " + StoreChooserForm.Consequence));
+                Assert.That(Find<Label>(dialog, "KpgStoreChooserOneCopyLabel").Text, Is.EqualTo(StoreChooserForm.OneCopy));
+                Assert.That(dialog.Text, Is.EqualTo(GateName.Full + ": choose a store"));
+                Assert.That(StoreChooserForm.Title(Choice(out _, out _), null), Is.EqualTo("This database holds 2 stores."));
+            }
+        }
+
+        [Test]
+        public void The_heading_counts_the_stores_the_list_shows()
+        {
+            // Over a split store the list shows each store that stands. A key that a key standing
+            // set aside is found and not listed, so the heading counts the stores listed and not
+            // the keys found.
+            var store = KeepActsTests.Chain();
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                Assume.That(reading.Found, Has.Count.EqualTo(3));
+                var choice = StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
+                Assert.That(choice.Options, Has.Count.EqualTo(2), "the keys that stand");
+                Assert.That(StoreChooserForm.Title(choice, null), Is.EqualTo("This database holds 2 stores."));
+            }
+        }
+
+        [Test]
+        public void Keeping_keeps_the_selected_store_and_canceling_keeps_nothing()
+        {
+            var choice = Choice(out var own, out var foreign);
+            using (var dialog = new StoreChooserForm(choice, null))
+            {
+                dialog.Select(foreign);
+                Assert.That(Find<TextBox>(dialog, GateTab.StoreChooserKeyBoxName).Text, Does.StartWith(foreign), "the whole name of the key");
+                dialog.Keep();
+                Assert.That(dialog.Chosen, Is.EqualTo(foreign));
+            }
+
+            using (var dialog = new StoreChooserForm(choice, null))
+            {
+                dialog.Select(own);
+                Assert.That(Find<TextBox>(dialog, GateTab.StoreChooserKeyBoxName).Text, Does.Contain(choice.Options.Single(option => option.Name == own).Fingerprint), "and the whole fingerprint");
+                dialog.Cancel();
+                Assert.That(dialog.Chosen, Is.Null);
+            }
+        }
+
+        [Test]
+        public void A_row_holds_the_whole_name_of_its_key_in_its_tooltip_and_every_heading_names_UTC_for_a_moment()
+        {
+            var choice = Choice(out var own, out _);
+            using (var dialog = new StoreChooserForm(choice, null))
+            {
+                var list = Find<ListView>(dialog, GateTab.StoreChooserListName);
+                var row = list.Items.Cast<ListViewItem>().Single(item => ((StoreOption)item.Tag).Name == own);
+                Assert.That(row.ToolTipText, Does.Contain("Store key " + own));
+                Assert.That(row.ToolTipText, Does.Contain("Profile pf"));
+                Assert.That(list.Columns.Cast<ColumnHeader>().Select(column => column.Text), Is.EqualTo(new[] { "Store", "Authority", "Created (UTC)", "Clients", "Profiles", "Rules", "Entries", "State" }));
+            }
+        }
+
+        [Test]
+        public void Escape_cancels_and_Enter_reaches_nothing()
+        {
+            using (var dialog = new StoreChooserForm(Choice(out _, out _), null))
+            {
+                Assert.That(dialog.AcceptButton, Is.Null);
+                Assert.That(((Button)dialog.CancelButton).Name, Is.EqualTo(GateTab.StoreChooserCancelButtonName));
+                Assert.That(Find<Button>(dialog, GateTab.KeepStoreButtonName), Is.InstanceOf<ApproveButton>(), "no letter presses Keep");
+            }
+        }
+
+        [Test]
+        [TestCase(1.00f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void Everything_can_be_seen_and_pressed_at_any_scaling(float scaling)
+        {
+            AssertFits(Choice(out _, out _), scaling);
+        }
+
+        [Test]
+        [TestCase(1.00f)]
+        [TestCase(1.50f)]
+        [TestCase(2.00f)]
+        public void Thirty_two_stores_and_a_hundred_clients_fit_the_smallest_screen_at_any_scaling(float scaling)
+        {
+            // Thirty-two store keys standing, the split the question's cost is measured over, and a
+            // store with a hundred clients among them: each list scrolls rather than growing past
+            // the screen.
+            var store = new MemoryStore();
+            Own(store, 100);
+            for (var other = 1; other < 32; other++)
+            {
+                Foreign(store, StoreComposer.Key("from outside " + other.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            }
+
+            StoreChoice choice;
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Split), reading.Reason);
+                choice = StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
+            }
+
+            Assume.That(choice.Options, Has.Count.EqualTo(32));
+            Assume.That(choice.Options.Max(option => option.ClientCount), Is.EqualTo(100));
+            AssertFits(choice, scaling);
+        }
+
+        /// <summary>
+        /// The dialog over this choice, built at a font this much larger than the system's: no
+        /// wider than the smallest screen, no taller, and every list and button inside it.
+        /// </summary>
+        private static void AssertFits(StoreChoice choice, float scaling)
+        {
+            using (var larger = new Font(Control.DefaultFont.FontFamily, Control.DefaultFont.Size * scaling, Control.DefaultFont.Style))
+            using (var dialog = new StoreChooserForm(choice, "Invented Vault", larger))
+            {
+                dialog.Select(choice.Options.OrderByDescending(option => option.ClientCount).First().Name);
+                dialog.CreateControl();
+                dialog.PerformLayout();
+
+                var room = dialog.PreferredSize - (dialog.Size - dialog.ClientSize);
+                Assert.That(dialog.PreferredSize.Width, Is.LessThanOrEqualTo(SmallestScreenWidth * scaling), "the dialog is wider than the smallest screen at " + scaling);
+                Assert.That(dialog.PreferredSize.Height, Is.LessThanOrEqualTo(SmallestScreenHeight * scaling), "the dialog is taller than the smallest screen at " + scaling);
+                foreach (var name in new[]
+                         {
+                             GateTab.KeepStoreButtonName, GateTab.StoreChooserCancelButtonName,
+                             GateTab.StoreChooserListName, GateTab.StoreChooserClientListName, GateTab.StoreChooserKeyBoxName,
+                         })
+                {
+                    var control = Find<Control>(dialog, name);
+                    var inside = dialog.RectangleToClient(control.RectangleToScreen(control.ClientRectangle));
+                    Assert.That(inside.Bottom, Is.LessThanOrEqualTo(room.Height), name + " is off the bottom at " + scaling);
+                    Assert.That(inside.Right, Is.LessThanOrEqualTo(room.Width), name + " is off the side at " + scaling);
+                }
+
+                Assert.That(dialog.AutoScroll, Is.False, "the dialog itself never scrolls");
+            }
+        }
+
+        private static StoreChoice Choice(out string own, out string foreign)
+        {
+            var store = OwnAndForeign(out own, out foreign);
+            using (var reading = store.Read())
+            {
+                return StoreChoice.From(reading, store.Line, null, NullGateLog.Instance);
+            }
+        }
+
+        /// <summary>
+        /// The database's own store, with an authority, the name pf and a client, split by a file
+        /// from outside under a key of its own: the names of both keys.
+        /// </summary>
+        private static MemoryStore OwnAndForeign(out string own, out string foreign)
+        {
+            var store = new MemoryStore();
+            var served = StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            var authority = StoreSeeds.KeyOf(store, served);
+            using (var client = new AuthorityIssuer().IssueClient(authority, "agent-fictitious", new[] { "pf" }).Read())
+            {
+                var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.Of(client), null);
+                StoreSeeds.Client(store, record.Members());
+            }
+
+            using (var reading = store.Read())
+            {
+                own = reading.Standing.Single();
+            }
+
+            var key = StoreRecords.Two;
+            foreign = StoreComposer.KeyName(key);
+            var retired = new string('9', 64);
+            store.Put(StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))));
+            var node = new string('b', 32);
+            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
+            store.Put(version);
+            store.Put(StoreRecords.Head(
+                key,
+                1,
+                string.Empty,
+                StoreComposer.Item(("authority", retired), ("kind", "retired")),
+                StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf")))));
+            return store;
+        }
+
+        private static T Find<T>(Control dialog, string name)
+            where T : Control
+        {
+            var found = ControlTree.FindByName<T>(dialog, name);
+            Assert.That(found, Is.Not.Null, name);
+            return found;
+        }
+
+        /// <summary>
+        /// The database's own store put into this store, with an authority, the name pf and this
+        /// many clients admitted under the name: the name of its key.
+        /// </summary>
+        internal static string Own(MemoryStore store, int clients)
+        {
+            var served = StoreSeeds.Authority(store);
+            StoreSeeds.Name(store, "pf");
+            var authority = StoreSeeds.KeyOf(store, served);
+            for (var index = 0; index < clients; index++)
+            {
+                var name = index == 0 ? "agent-fictitious" : "agent-" + index.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+                using (var client = new AuthorityIssuer().IssueClient(authority, name, new[] { "pf" }).Read())
+                {
+                    var record = AdmissionRecord.For(client, DateTimeOffset.UtcNow.AddDays(-1), new[] { "pf" }, served, CertificateDigest.Of(client), null);
+                    StoreSeeds.Client(store, record.Members());
+                }
+            }
+
+            using (var reading = store.Read())
+            {
+                return reading.Standing.Single();
+            }
+        }
+
+        /// <summary>
+        /// A file from outside merged in under this key: a retirement holding the key and naming
+        /// no authority, a rule version and a summary entry restating both.
+        /// </summary>
+        internal static void Foreign(MemoryStore store, byte[] key)
+        {
+            var retired = new string('9', 64);
+            store.Put(StoreComposer.Record(key, "retired", "authority:" + retired, StoreComposer.Content(("authority", retired), ("storeKey", StoreComposer.HexOf(key)))));
+            var node = new string('b', 32);
+            var version = StoreComposer.RuleVersion(key, StoreComposer.RowObject(node, "pf"), "row:RU");
+            store.Put(version);
+            store.Put(StoreRecords.Head(
+                key,
+                1,
+                string.Empty,
+                StoreComposer.Item(("authority", retired), ("kind", "retired")),
+                StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf")))));
+        }
+    }
+}

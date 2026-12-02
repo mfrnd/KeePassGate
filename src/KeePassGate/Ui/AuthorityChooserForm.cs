@@ -38,7 +38,7 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class AuthorityChooserForm : Form
     {
-        /// <summary>What choosing does, said once and in full.</summary>
+        /// <summary>What choosing does, shown once and in full.</summary>
         public const string Consequence =
             "Keeping an authority retires every other authority for good, and the clients those " +
             "admitted stop working.";
@@ -146,29 +146,30 @@ namespace KeePassGate.Ui
                 Dock = DockStyle.Fill
             };
 
-            layout.Controls.Add(Line("KpgChooserTitle", Title(choice, databaseName), _titleFont, LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line(
+            layout.Controls.Add(ChooserParts.Line("KpgChooserTitle", Title(choice, databaseName), _titleFont, LogicalToDeviceUnits(Spacing.Gap), _wrap));
+            layout.Controls.Add(ChooserParts.Line(
                 "KpgChooserExplanation",
                 "Copies of this database each made an authority of their own, and a merge brought " +
                 "them together. Nothing is served until one authority is kept. " + Consequence,
                 null,
-                LogicalToDeviceUnits(Spacing.Gap)));
-            layout.Controls.Add(Line("KpgChooserOneCopyLabel", OneCopy, null, LogicalToDeviceUnits(Spacing.Gap)));
+                LogicalToDeviceUnits(Spacing.Gap),
+                _wrap));
+            layout.Controls.Add(ChooserParts.Line("KpgChooserOneCopyLabel", OneCopy, null, LogicalToDeviceUnits(Spacing.Gap), _wrap));
 
-            layout.Controls.Add(Line("KpgChooserAuthorityListLabel", GateTab.ChooserAuthorityListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight)));
-            _authorities = NewList(GateTab.ChooserAuthorityListName, GateTab.ChooserAuthorityListLabel);
-            AddColumns(_authorities, AuthorityColumns, AuthorityShares);
+            layout.Controls.Add(ChooserParts.Line("KpgChooserAuthorityListLabel", GateTab.ChooserAuthorityListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight), _wrap));
+            _authorities = ChooserParts.NewList(GateTab.ChooserAuthorityListName, GateTab.ChooserAuthorityListLabel, _wrap);
+            ChooserParts.AddColumns(_authorities, AuthorityColumns, AuthorityShares, _wrap);
             foreach (var option in choice.Options)
             {
                 var row = new ListViewItem(option.ShortFingerprint) { Tag = option };
-                row.SubItems.Add(Stamp(option.Created));
+                row.SubItems.Add(ChooserParts.Stamp(option.Created));
                 row.SubItems.Add(option.CanKeep
                     ? Clients(option).ToString(CultureInfo.InvariantCulture)
                     : "unreadable");
                 _authorities.Items.Add(row);
             }
 
-            _authorities.Height = ListHeight(_authorities, choice.Options.Count, FewestAuthorityRows, MostAuthorityRows);
+            _authorities.Height = ChooserParts.ListHeight(_authorities, choice.Options.Count, FewestAuthorityRows, MostAuthorityRows);
             _authorities.Margin = new Padding(0, 0, 0, LogicalToDeviceUnits(Spacing.Gap));
             _authorities.SelectedIndexChanged += delegate
             {
@@ -176,7 +177,7 @@ namespace KeePassGate.Ui
             };
             layout.Controls.Add(_authorities);
 
-            layout.Controls.Add(Line("KpgChooserFingerprintBoxLabel", GateTab.ChooserFingerprintBoxLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight)));
+            layout.Controls.Add(ChooserParts.Line("KpgChooserFingerprintBoxLabel", GateTab.ChooserFingerprintBoxLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight), _wrap));
             _fingerprint = new TextBox
             {
                 Name = GateTab.ChooserFingerprintBoxName,
@@ -188,13 +189,13 @@ namespace KeePassGate.Ui
             };
             layout.Controls.Add(_fingerprint);
 
-            _detail = Line(GateTab.ChooserDetailLabelName, string.Empty, null, LogicalToDeviceUnits(Spacing.Gap));
+            _detail = ChooserParts.Line(GateTab.ChooserDetailLabelName, string.Empty, null, LogicalToDeviceUnits(Spacing.Gap), _wrap);
             layout.Controls.Add(_detail);
 
-            layout.Controls.Add(Line("KpgChooserClientListLabel", GateTab.ChooserClientListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight)));
-            _clients = NewList(GateTab.ChooserClientListName, GateTab.ChooserClientListLabel);
-            AddColumns(_clients, ClientColumns, ClientShares);
-            _clients.Height = ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
+            layout.Controls.Add(ChooserParts.Line("KpgChooserClientListLabel", GateTab.ChooserClientListLabel + ":", null, LogicalToDeviceUnits(Spacing.Tight), _wrap));
+            _clients = ChooserParts.NewList(GateTab.ChooserClientListName, GateTab.ChooserClientListLabel, _wrap);
+            ChooserParts.AddColumns(_clients, ClientColumns, ClientShares, _wrap);
+            _clients.Height = ChooserParts.ListHeight(_clients, MostClients(choice), FewestClientRows, MostClientRows);
             _clients.Margin = new Padding(0);
 
             // A name and its profiles may be sixty-four characters each, which columns sharing the
@@ -344,7 +345,7 @@ namespace KeePassGate.Ui
             return _selected;
         }
 
-        /// <summary>What the heading says, which names the database when it has a name.</summary>
+        /// <summary>The heading, which names the database when it has a name.</summary>
         public static string Title(AuthorityChoice choice, string databaseName)
         {
             var count = choice == null ? 0 : choice.Options.Count;
@@ -405,10 +406,10 @@ namespace KeePassGate.Ui
             {
                 int header;
                 int row;
-                if (RowMetrics(out header, out row))
+                if (ChooserParts.RowMetrics(new[] { _authorities, _clients }, out header, out row))
                 {
-                    Fit(_authorities, header, row, RowsFor(_choice.Options.Count, FewestAuthorityRows, MostAuthorityRows));
-                    Fit(_clients, header, row, RowsFor(MostClients(_choice), FewestClientRows, MostClientRows));
+                    ChooserParts.Fit(_authorities, header, row, ChooserParts.RowsFor(_choice.Options.Count, FewestAuthorityRows, MostAuthorityRows));
+                    ChooserParts.Fit(_clients, header, row, ChooserParts.RowsFor(MostClients(_choice), FewestClientRows, MostClientRows));
                 }
 
                 base.OnLoad(e);
@@ -496,118 +497,6 @@ namespace KeePassGate.Ui
             }
         }
 
-        private Label Line(string name, string text, Font font, int below)
-        {
-            var label = new TextLabel
-            {
-                Name = name,
-                Text = text,
-                AutoSize = true,
-                MaximumSize = new Size(_wrap, 0),
-                Margin = new Padding(0, 0, 0, below)
-            };
-
-            if (font != null)
-            {
-                label.Font = font;
-            }
-
-            return label;
-        }
-
-        private ListView NewList(string name, string accessibleName)
-        {
-            return new ListView
-            {
-                Name = name,
-
-                // A list has no text of its own to be announced by, so this is the phrase.
-                AccessibleName = accessibleName,
-                View = View.Details,
-                FullRowSelect = true,
-                MultiSelect = false,
-                HideSelection = false,
-                Width = _wrap
-            };
-        }
-
-        /// <summary>
-        /// Columns in shares of the list's width, less the room a scroll bar takes, so that a list
-        /// that grows one never grows a horizontal one beside it.
-        /// </summary>
-        private void AddColumns(ListView list, string[] headings, int[] shares)
-        {
-            var total = 0;
-            foreach (var share in shares)
-            {
-                total += share;
-            }
-
-            var room = _wrap - SystemInformation.VerticalScrollBarWidth - (SystemInformation.BorderSize.Width * 4);
-            for (var i = 0; i < headings.Length; i++)
-            {
-                list.Columns.Add(headings[i], room * shares[i] / total);
-            }
-        }
-
-        /// <summary>
-        /// How tall a list is for this many rows, header and border included, estimated for a list
-        /// that has no window handle yet.
-        /// </summary>
-        /// <remarks>
-        /// An estimate only, and not the size the dialog is shown at: <see cref="OnLoad(EventArgs)"/>
-        /// replaces it with what the lists report. It is what a dialog that is laid out and never shown is
-        /// measured at, which is how most of its tests see it.
-        /// </remarks>
-        private static int ListHeight(ListView list, int rows, int fewest, int most)
-        {
-            var row = list.Font.Height + 5;
-            return (row * (RowsFor(rows, fewest, most) + 1)) + (SystemInformation.BorderSize.Height * 4) + Spacing.Tight;
-        }
-
-        /// <summary>How many rows a list is sized for: all of them, between the fewest and the most.</summary>
-        private static int RowsFor(int rows, int fewest, int most)
-        {
-            return Math.Max(fewest, Math.Min(most, rows));
-        }
-
-        /// <summary>
-        /// How tall the header of the lists is and how tall a row, read off whichever list has a
-        /// row to read. Both lists are drawn in one font and one view, so what one reports is true
-        /// of the other; with no row in either there is nothing to measure, and the estimate stands.
-        /// </summary>
-        private bool RowMetrics(out int header, out int row)
-        {
-            foreach (var list in new[] { _authorities, _clients })
-            {
-                if (!list.IsHandleCreated || list.Items.Count == 0)
-                {
-                    continue;
-                }
-
-                // In client coordinates, and with nothing scrolled yet, so the first row starts
-                // exactly where the header ends.
-                var first = list.GetItemRect(0);
-                header = first.Top;
-                row = first.Height;
-                return header > 0 && row > 0;
-            }
-
-            header = 0;
-            row = 0;
-            return false;
-        }
-
-        /// <summary>
-        /// Makes a list exactly as tall as its frame, its header and this many rows, so that rows it
-        /// can show never need a scroll bar and the rows beyond them get one.
-        /// </summary>
-        private static void Fit(ListView list, int header, int row, int shown)
-        {
-            var frame = list.Height - list.ClientSize.Height;
-            list.Height = frame + header + (row * shown);
-        }
-
         /// <summary>
         /// How many clients an authority has: each client once, by its client key, since a client
         /// that renewed is listed below once per certificate and is still one client, and two
@@ -633,11 +522,6 @@ namespace KeePassGate.Ui
             }
 
             return most;
-        }
-
-        private static string Stamp(DateTime? moment)
-        {
-            return moment.HasValue ? Moments.OnScreen(moment.Value) : string.Empty;
         }
     }
 }

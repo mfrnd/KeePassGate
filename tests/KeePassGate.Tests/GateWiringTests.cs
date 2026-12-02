@@ -383,6 +383,39 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_authority_kept_on_the_authority_page_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
+        {
+            // `STORE.md` §614 and `docs/audit.md`: Choose on the KPG tab keeps an authority as the
+            // question over KeePass's main window does, and the line is the same, about the
+            // authority kept, once the dialog's OK has written it.
+            var audit = new RecordingAudit();
+            var candidates = StoreSeeds.Undecided(_database.Store);
+            var factory = new AuthorityPanelFactory(
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+            foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
+            {
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    panel.AskWhichToKeep = (choice, name) => candidates[1];
+                    panel.ChooseAuthority();
+                    form.DialogResult = answer;
+                    form.RaiseClosed();
+                }
+
+                if (answer == DialogResult.Cancel)
+                {
+                    Assert.That(audit.Entries, Is.Empty, "a Cancel took it away again");
+                }
+            }
+
+            var line = audit.Entries.Single();
+            Assert.That(line.Decision, Is.EqualTo(AuditEntry.AuthorityKept));
+            Assert.That(line.Reason, Is.EqualTo(AdmissionAudit.AuthorityKeptReason));
+            Assert.That(line.DatabaseId, Is.EqualTo(candidates[1]), "the authority kept");
+        }
+
+        [Test]
         public void The_factory_the_plugin_builds_cannot_be_given_no_audit()
         {
             // A factory given none wrote nothing down and said nothing, so whether the operator's

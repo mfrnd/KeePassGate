@@ -47,7 +47,7 @@ namespace KeePassGate.Ui
 
         /// <summary>
         /// Whether the audit could be read at all. False makes every "last request" unknown, which
-        /// is said as that rather than as "never".
+        /// the dialog shows as that rather than as "never".
         /// </summary>
         public bool LastSeenKnown
         {

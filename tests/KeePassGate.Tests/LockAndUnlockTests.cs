@@ -493,7 +493,7 @@ namespace KeePassGate.Tests
             public event EventHandler<GateDatabaseEventArgs> Closed;
 
             /// <summary>Never raised: the lock watch has nothing to do with a save.</summary>
-            public event EventHandler Saved
+            public event EventHandler<GateDatabaseEventArgs> Saved
             {
                 add { }
                 remove { }

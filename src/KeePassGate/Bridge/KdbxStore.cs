@@ -223,6 +223,7 @@ namespace KeePassGate.Bridge
         private StoreWritten Written(StoreReading reading, IReadOnlyList<StoreAct> acts)
         {
             Automatic = null;
+            Kept = null;
             var staged = Stage(reading, acts);
             if (staged.Refused != null && staged.Write.NoRoom)
             {
@@ -256,6 +257,7 @@ namespace KeePassGate.Bridge
                 _log.Info(CompactActs.Told(Automatic));
             }
 
+            Kept = staged.Write.Kept;
             return StoreWritten.Done(staged.Write.Taken, staged.Write.LeftOut, !staged.Write.Empty, staged.Write.Sealed, staged.Write.Started, staged.Write.Compacted, staged.Write.Kept);
         }
 
@@ -265,6 +267,13 @@ namespace KeePassGate.Bridge
         /// the audit for a write whose answer tells it nothing of that.
         /// </summary>
         public StoreCompacted Automatic { get; private set; }
+
+        /// <summary>
+        /// What the last write this store made set aside where it kept a store among several,
+        /// `STORE.md` §649, or null for any other write: what the writer writes to the audit for a
+        /// keep whose answer tells it nothing of that.
+        /// </summary>
+        public StoreKeptStore Kept { get; private set; }
 
         /// <summary>Null: this writes whenever it is asked, and the questions before it are the writer's.</summary>
         public string Unwritable

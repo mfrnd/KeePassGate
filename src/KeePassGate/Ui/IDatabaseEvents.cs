@@ -2,16 +2,37 @@ using System;
 
 namespace KeePassGate.Ui
 {
-    /// <summary>Which database, by the file it came from.</summary>
+    /// <summary>Which database, by the file it came from, and by the database itself where the event has it.</summary>
     public sealed class GateDatabaseEventArgs : EventArgs
     {
         private readonly string _path;
         private readonly bool _locking;
+        private readonly object _database;
 
         public GateDatabaseEventArgs(string path, bool locking)
+            : this(path, locking, null)
+        {
+        }
+
+        public GateDatabaseEventArgs(string path, bool locking, object database)
         {
             _path = path ?? string.Empty;
             _locking = locking;
+            _database = database;
+        }
+
+        /// <summary>
+        /// The database opened, unlocked or saved, compared by reference alone, or null for a close.
+        /// </summary>
+        /// <remarks>
+        /// **What tells apart two databases that name no file**: a database never saved has the
+        /// empty path, so every such database shares it, and what is owed to one database of
+        /// them is found by the database itself. Typed as an object so that nothing of this seam
+        /// names KeePass. A close carries none, for the reason <see cref="Path"/> gives.
+        /// </remarks>
+        public object Database
+        {
+            get { return _database; }
         }
 
         /// <summary>
@@ -71,8 +92,10 @@ namespace KeePassGate.Ui
         /// <remarks>
         /// For what a merge can bring into a database that is already open: KeePass announces a
         /// synchronize only by the save it finishes with, so this is the first moment the plugin
-        /// hears that the plugin's store may hold something it did not before.
+        /// hears that the plugin's store may hold something it did not before. It names the file
+        /// of the database saved and carries the database itself, so that what is owed to a single
+        /// database is settled for that database alone, a database never saved among them.
         /// </remarks>
-        event EventHandler Saved;
+        event EventHandler<GateDatabaseEventArgs> Saved;
     }
 }

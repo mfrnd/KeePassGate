@@ -136,7 +136,7 @@ namespace KeePassGate.Host.Tests
                 remove { }
             }
 
-            public event EventHandler Saved
+            public event EventHandler<GateDatabaseEventArgs> Saved
             {
                 add { }
                 remove { }

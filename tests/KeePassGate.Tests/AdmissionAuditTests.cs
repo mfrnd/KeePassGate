@@ -41,6 +41,28 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_kept_and_an_authority_kept_are_written_with_what_they_set_aside()
+        {
+            // `STORE.md` §649 and §614: the line of a store kept names the authority the store
+            // kept serves, the key kept, every key set aside and how many clients those admitted;
+            // the line of an authority kept names the authority.
+            _check.Admissions.StoreKept(Database, "aa", new[] { "bb", "cc" }, 3);
+            _check.Admissions.AuthorityKept(Database);
+
+            var kept = _audit.Entries[0];
+            Assert.That(kept.Decision, Is.EqualTo(AuditEntry.Kept));
+            Assert.That(kept.Decision, Is.EqualTo("kept"));
+            Assert.That(kept.Reason, Is.EqualTo("store kept"));
+            Assert.That(kept.Line(), Does.Contain("\"storeKey\":\"aa\"").And.Contain("\"setAside\":[\"bb\",\"cc\"]").And.Contain("\"clients\":3"));
+            Assert.That(kept.Line(), Does.Contain("\"database\":\"" + Database + "\""));
+
+            var authority = _audit.Entries[1];
+            Assert.That(authority.Decision, Is.EqualTo("authority kept"));
+            Assert.That(authority.Reason, Is.EqualTo("authority kept"));
+            Assert.That(authority.Line(), Does.Not.Contain("storeKey"));
+        }
+
+        [Test]
         public void A_pairing_is_written_as_the_operator_answered_it_and_names_its_invitation()
         {
             _check.Admissions.Paired(Database, "invitation-one", Issued);

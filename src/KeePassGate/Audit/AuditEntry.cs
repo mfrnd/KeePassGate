@@ -95,6 +95,12 @@ namespace KeePassGate.Audit
         /// <summary>The decision of the line of the operator's compaction of the store, `STORE.md` §643.</summary>
         public const string Compacted = "compacted";
 
+        /// <summary>The decision of the line of a store the operator kept among several, `STORE.md` §649.</summary>
+        public const string Kept = "kept";
+
+        /// <summary>The decision of the line of an authority the operator kept among several, `STORE.md` §614.</summary>
+        public const string AuthorityKept = "authority kept";
+
         public AuditEntry(
             DateTimeOffset at,
             string databaseId,
@@ -340,13 +346,14 @@ namespace KeePassGate.Audit
 
         /// <summary>
         /// The name of the key a store was started again under, on the line of the operator's
-        /// start, or null on every other line, which then leaves the member out.
+        /// start, or the key kept, on the line of a store kept, or null on every other line, which
+        /// then leaves the member out.
         /// </summary>
         public string StoreKey { get; private set; }
 
         /// <summary>
-        /// The name of every key the operator's start set aside, or null on every other line,
-        /// which then leaves the member out.
+        /// The name of every key the operator's start or keep set aside, or null on every other
+        /// line, which then leaves the member out.
         /// </summary>
         public IReadOnlyList<string> SetAside { get; private set; }
 
@@ -410,6 +417,21 @@ namespace KeePassGate.Audit
         internal static AuditEntry Start(DateTimeOffset at, string databaseId, string reason, string key, IReadOnlyList<string> setAside, int clients)
         {
             return new AuditEntry(at, databaseId, null, null, null, null, null, Started, reason, null, null, null)
+            {
+                StoreKey = key,
+                SetAside = setAside,
+                Clients = clients,
+            };
+        }
+
+        /// <summary>
+        /// The line of a store the operator kept among several, `STORE.md` §649: the name of the
+        /// key kept, the name of every key set aside, and how many clients the stores under those
+        /// keys admitted, none of whom the store kept admits.
+        /// </summary>
+        internal static AuditEntry Keep(DateTimeOffset at, string databaseId, string reason, string key, IReadOnlyList<string> setAside, int clients)
+        {
+            return new AuditEntry(at, databaseId, null, null, null, null, null, Kept, reason, null, null, null)
             {
                 StoreKey = key,
                 SetAside = setAside,

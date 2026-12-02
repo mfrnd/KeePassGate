@@ -553,6 +553,28 @@ namespace KeePassGate.Ui
 
         public const string ChooserCancelButtonText = "Cancel";
 
+        public const string StoreChooserFormName = "KpgStoreChooserForm";
+
+        public const string StoreChooserListName = "KpgStoreChooserList";
+
+        public const string StoreChooserListLabel = "Stores this database holds";
+
+        public const string StoreChooserKeyBoxName = "KpgStoreChooserKeyBox";
+
+        public const string StoreChooserKeyBoxLabel = "Store key and authority of the selected store";
+
+        public const string StoreChooserDetailLabelName = "KpgStoreChooserDetailLabel";
+
+        public const string StoreChooserClientListName = "KpgStoreChooserClientList";
+
+        public const string StoreChooserClientListLabel = "Clients the selected store admits";
+
+        public const string KeepStoreButtonName = "KpgKeepStoreButton";
+
+        public const string KeepStoreButtonText = "Keep this store";
+
+        public const string StoreChooserCancelButtonName = "KpgStoreChooserCancelButton";
+
         /// <summary>
         /// The authority page's button for a stopped store the seal applies to, in the place
         /// Recreate has, since nothing else is written into a stopped store, `STORE.md` §625.

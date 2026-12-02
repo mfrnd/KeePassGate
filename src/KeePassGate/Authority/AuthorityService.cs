@@ -46,6 +46,12 @@ namespace KeePassGate.Authority
         public const string Full = "the store would be left full, and no client pairs then";
 
         /// <summary>
+        /// What the log calls the act that keeps an authority among several, retiring every other
+        /// authority: the act whose landing the audit's `authority kept` line is written for.
+        /// </summary>
+        public const string KeepName = "keeping an authority";
+
+        /// <summary>
         /// Why a press is refused where the store has no room for its write, `STORE.md` §643,
         /// before what makes room: a write that needs room, an item more or a longer `after`.
         /// </summary>
@@ -288,7 +294,7 @@ namespace KeePassGate.Authority
 
                 // None to retire is the authority already standing alone, which is kept as it is.
                 others = standing.Where(id => id != fingerprint).ToList();
-                var written = others.Count == 0 ? null : Write(Retirements(reading, "keeping an authority", others, listed), out waits);
+                var written = others.Count == 0 ? null : Write(Retirements(reading, KeepName, others, listed), out waits);
                 if (written != null)
                 {
                     if (written.Contains(Overtaken))

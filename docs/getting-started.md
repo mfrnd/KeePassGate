@@ -563,7 +563,31 @@ lost, deleted for good or edited until no version of it passes, the earlier stor
 again: it reads **The store of this database is stopped.**, and **Seal store again** lists it as
 set aside by a start, under a key found nowhere. Sealing it keeps the earlier store, with its
 clients and its rules as they were before the start; should the new key come back by a merge, both
-stores stand and nothing is served until a store is started again.
+stores stand and nothing is served until a store is kept or started again.
+
+## When a database holds more than one store
+
+**Records of the plugin's store can stand under more than one store key**: a synchronize with a
+copy that made a store of its own brings them together, and so does a merge that brings back the
+key of a store set aside beside the key of a store started again. Nothing is served then, and every
+client is answered `503 split`. At the next open, unlock or save, KeePass asks over its main window
+which store to keep, as it asks which authority to keep.
+
+The dialog lists each store by the first characters of its key, with its authority, when that was
+made, how many clients it admits, how many profile names and rules it holds, how many records count
+under it and, where it cannot be kept, why; the selected store's whole key and fingerprint and its
+clients follow below. A file from outside shows no authority or an authority nobody here made, no
+client and no name. **Keep this store** keeps the selected store: every other store is set aside,
+its clients stop working and pair again, and its rules, names and revocations count for nothing; its
+entries stay in the database, passed over. The answer is written into the open database and marks
+it, and the next save puts it in the file. A store stopped for damage, written by a later plugin or
+with no room is listed and cannot be kept; **Start store again** is the way out there.
+
+**Answer on a single copy**, and synchronize before answering on another: copies that keep different
+stores are asked again once the copies meet. **Cancel** serves nothing, and the question comes back
+at the next open, unlock or save of that database. Where the store kept holds several authorities,
+the question of which authority to keep follows. The audit records the answer, [Keeping a
+store](audit.md#keeping-a-store).
 
 ## Locking while a program writes
 

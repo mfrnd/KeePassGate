@@ -1445,9 +1445,9 @@ So the rules here:
   and not the writer's own questions or the redraw of KeePass's window, took 13 milliseconds at the
   median and 32 where every entry holds ten history items; the first write of a run without
   history, 77 milliseconds, is warm-up, since every write reads the store afresh and keeps nothing.
-  A write is made at the settings dialog's OK and at keeping an authority, a single press each, and
-  no request of a client's makes a write. `StoreReadingCostTests` measures it, and `FINDINGS.md` has
-  the figures.
+  A write is made at the settings dialog's OK and at keeping an authority or a store over KeePass's
+  main window, a single press each, and no request of a client's makes a write.
+  `StoreReadingCostTests` measures it, and `FINDINGS.md` has the figures.
 
   **The rules a group's or an entry's dialog changed are such a write, made as that dialog
   closes**, `STORE.md` §629. The KPG tab of the dialog holds every press, and the handler of the

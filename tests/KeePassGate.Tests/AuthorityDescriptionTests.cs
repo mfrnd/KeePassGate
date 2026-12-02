@@ -109,13 +109,22 @@ namespace KeePassGate.Tests
             {
                 var page = AuthorityDescription.Of(authority, null, null, Now).Under(reading, null, null, null);
 
+                // A split store is lifted by a store kept as well, `STORE.md` §649, which KeePass
+                // asks over its main window; an outdated store by a start alone.
+                var wayOut = word == "split"
+                    ? "KeePass asks which store to keep; Start store again is the other way out."
+                    : "Start store again is the way out.";
                 Assert.That(page.CanStartAgain, Is.True);
-                Assert.That(page.Details, Is.EqualTo(new[] { AuthorityDescription.HeldBackLine(word), AsSentence(reading.Reason), "Start store again is the way out." }));
+                Assert.That(page.Details, Is.EqualTo(new[] { AuthorityDescription.HeldBackLine(word), AsSentence(reading.Reason), wayOut }));
                 Assert.That(new[] { page.CanCreate, page.CanRecreate, page.CanDelete, page.CanSeal, page.CanInvite }, Is.All.False);
 
                 var unwritable = AuthorityDescription.Of(authority, null, null, Now).Under(reading, "the dialogs that would take a write back could not be watched", null, null);
                 Assert.That(unwritable.CanStartAgain, Is.False, "nothing is written in this session");
                 Assert.That(unwritable.DetailText, Does.Not.Contain("Start store again"));
+                if (word == "split")
+                {
+                    Assert.That(unwritable.DetailText, Does.EndWith("KeePass asks which store to keep."));
+                }
             }
         }
 
