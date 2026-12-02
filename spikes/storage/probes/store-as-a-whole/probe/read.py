@@ -198,10 +198,11 @@ def ledger_carried(c):
     return out
 
 
-def chain_of(by, named, refusals, stm, served, on):
+def chain_of(by, named, refusals, stm, served, on, retired=None):
     """ADDED (carry): who the chain of origins lets count, STORE.md 648 rules 3 to 5, as StoreAdmissions.Origins
     answers it: an admission counts where it is the single admission of its certificate in force that no
-    decision refuses, issued by the authority served, and its chain passes. Answers (valid, adm)."""
+    decision refuses, issued by the authority served, and its chain passes. Answers (valid, adm). ADDED
+    (retirement under its own key): `retired`, read's, a retirement under the admission's own key."""
     inforce = {}
     for c in by.get('client', []):
         if c.u not in named:
@@ -209,7 +210,8 @@ def chain_of(by, named, refusals, stm, served, on):
     taken = set(stm['of'])
 
     def refused(c):
-        return (('revoked', c.d['client']) in refusals or ('retired', c.d['issuer']) in refusals
+        gone = retired(c.d['issuer'], c.key) if retired is not None else ('retired', c.d['issuer']) in refusals
+        return (('revoked', c.d['client']) in refusals or gone     # ADDED (retirement under its own key): gone
                 or c.d['certificate'] in taken)
 
     def judge(issuer_ok):
@@ -771,10 +773,17 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
         replaced = frozenset().union(*[c.names for c in led_inforce]) if led_inforce else frozenset()
         heads_live = [h for h in heads_live if h.u not in replaced]
     refusals, prem = set(), set()
+    # ADDED (retirement under its own key): the authorities each key held retires, {key: ids}, beside `refusals`,
+    # from every place a retirement is read; STORE.md 614, a retirement under another store key retires nothing
+    retires_by = {}
+
+    def retiring(key, authority):
+        retires_by.setdefault(key, set()).add(authority)
     for c in by.get('revoked', []):
         refusals.add(('revoked', c.d['client']))
     for c in by.get('retired', []):
         refusals.add(('retired', c.d['authority']))
+        retiring(c.key, c.d['authority'])     # ADDED (retirement under its own key)
     for c in by.get('removed', []):
         prem.add((c.d['name'], c.u))
     hv = []
@@ -787,6 +796,7 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
                 refusals.add(('revoked', it['client']))
             elif it['kind'] == 'retired':
                 refusals.add(('retired', it['authority']))
+                retiring(h.key, it['authority'])     # ADDED (retirement under its own key)
             elif it['kind'] == 'removed':
                 prem.add((it['name'], it['id']))
     # versions: entries not named by a record; and what the heads in force restate
@@ -923,6 +933,7 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
                 refusals.add(('revoked', what[1]))
             elif kind == 'retired' and what[0] == 'authority':
                 refusals.add(('retired', what[1]))
+                retiring(k, what[1])     # ADDED (retirement under its own key)
             elif kind == 'removed' and what[0] == 'profile' and len(u) > 16:
                 prem.add((what[1], u))
     stated = (set(refusals), set(prem))     # ADDED (seal again): what records and items state
@@ -950,6 +961,7 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
                     refusals.add(('revoked', what[1]))
                 elif kind == 'retired' and what[0] == 'authority':
                     refusals.add(('retired', what[1]))
+                    retiring(k, what[1])     # ADDED (retirement under its own key)
                 elif kind == 'removed' and what[0] == 'profile':
                     prem.add((what[1], u))
                 elif kind == 'version' and what[0] == 'object':
@@ -991,6 +1003,8 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
                     acknowledged.add(it['id'])
         for (k, s, i) in copy_refusals:
             refusals.add((k, s))
+            if k == 'retired':      # ADDED (retirement under its own key): a copy's, under every key held
+                retiring(None, s)
         for (n, i) in copy_removals:
             prem.add((n, i))
         replaced_ids = set(deadall)
@@ -1172,8 +1186,15 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
             status = 'split'
         elif held and max(fmts + items_fmt + [0]) > 1:
             status = 'outdated'
+    # ADDED (retirement under its own key): with several keys standing, a retirement retires the authority, and the
+    # admissions it issued, under its own key alone (STORE.md 614); with a single key every retirement is under it
+    def retired(authority, key):
+        if not (STARTS and split):
+            return ('retired', authority) in refusals
+        return authority in retires_by.get(key, ()) or authority in retires_by.get(None, ())
     # the authority served (two standing: 503 undecided)
-    auths = sorted(c.d['id'] for c in by.get('authority', []) if c.u not in named and ('retired', c.d['id']) not in refusals)
+    auths = sorted(c.d['id'] for c in by.get('authority', []) if c.u not in named
+                   and not retired(c.d['id'], c.key))     # ADDED (retirement under its own key): retired
     served = auths[0] if len(auths) == 1 and status == 'ok' else None
     # ADDED (copies extended): without `settle`, which authority is served is decided by the file's
     # own records alone, and a retirement read from a copy can only take that authority away
@@ -1188,11 +1209,12 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
             on.add(c.d['name'])
     valid, adm = {}, {}
     if CHAIN:   # ADDED (carry): rules 1 to 5 of STORE.md 648
-        valid, adm = chain_of(by, named, refusals, stm, served, on)
+        valid, adm = chain_of(by, named, refusals, stm, served, on, retired)     # ADDED (retirement under its own key)
     for c in (by.get('client', []) if not CHAIN else ()):
         if c.u in named:
             continue
-        if ('revoked', c.d['client']) in refusals or ('retired', c.d['issuer']) in refusals:
+        if ('revoked', c.d['client']) in refusals \
+                or retired(c.d['issuer'], c.key):     # ADDED (retirement under its own key): retired
             continue
         profs = frozenset(c.d['profiles'].split()) & on
         valid[c.d['certificate']] = profs

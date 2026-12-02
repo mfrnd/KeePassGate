@@ -500,6 +500,13 @@ KEEP_FORM = 'found'
 # `after` (it is among the keep records read) and its summary entry restates it. `keep_stops` holds every stop a
 # keep wrote, so that a history can be classed by what it deleted.
 KEEP_STOPS = False
+# ADDED (retirement under its own key): STORE.md 614, a retirement under another store key retires nothing. Under
+# STARTS, with several keys held (a split store, or the oracle reading several keys), a retirement counts for an
+# authority, and for the admissions it issued, under its own key alone (`fold`'s `retired`, `retired_by_key`). With a
+# single key held every retirement is under that key and nothing changes. RETIRE_POOLED True: the control, the
+# reading as first measured, which counted a retirement under any key held, so that a file from outside retired the
+# database's authority by naming it (K6a's split readings answered under the foreign authority alone).
+RETIRE_POOLED = False
 
 # ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, played before anything of
 # it is built in the product. LEDGER False: every act and every reading as before. With it on:
@@ -840,6 +847,17 @@ def rtuple(data, fl):
     if data[0] == 'revoked' and fl.revkey:
         return ('revoked', ckey(data[1]))
     return (data[0], data[1])
+
+
+# ADDED (retirement under its own key): whether a reading `v` (fold's, or its refusals and `retires`) retires the
+# authority `subject` for an entry under `key`. With `retires` None every retirement is under the single key held
+# and counts as before; else a retirement counts under its own key alone (STORE.md 614), and one that names no key
+# (a witness of the design, `T|`) under every key held.
+def retired_in(v, subject, key):
+    retires = v.get('retires')
+    if retires is None:
+        return ('retired', subject) in v['refusals']
+    return subject in retires.get(key, ()) or subject in retires.get(None, ())
 
 
 # ADDED (store-as-a-whole): a store key of this database's own lineage, never a foreign file's.
@@ -1257,9 +1275,21 @@ class World:
             elif held and max([e.data for e in ents.values() if e.kind == 'fmt']
                               + [h.data.get('fmt', 0) for h in heads] + [0]) > 1:
                 status = 'outdated'
+        # ADDED (retirement under its own key): STORE.md 614, a retirement under another store key retires
+        # nothing. Under STARTS with several keys held, a split store or the oracle reading several keys of the
+        # lineage, a retirement counts for an authority, and for the records it issued, under its own key alone;
+        # with a single key held every retirement is under that key, and the reading is as before.
+        retires = self.retired_by_key(rep, ents, heads, sk, held, fl) \
+            if STARTS and len(held) > 1 and not RETIRE_POOLED else None
+
+        def retired(subject, key):     # as retired_in reads a reading
+            if retires is None:
+                return ('retired', subject) in refusals
+            return subject in retires.get(key, ()) or subject in retires.get(None, ())
         # authorities: a foreign authority that arrived intact counts toward "undecided"
         auths = [e.obj for e in (list(ents.values()) if STARTS else raw)    # ADDED (started again): ents
-                 if e.kind == 'auth' and e.id not in named and ('retired', e.obj) not in refusals]
+                 if e.kind == 'auth' and e.id not in named
+                 and not retired(e.obj, e.key)]     # ADDED (retirement under its own key): retired
         # ADDED (store-as-a-whole): `in held` for `== 'K'`
         served = auths[0] if len(auths) == 1 and status == 'ok' and EL['auth:' + auths[0]].key in held else None
         # the profile list: an addition counts when it has seen every removal of its name
@@ -1277,13 +1307,15 @@ class World:
         valid, adm = {}, {}
         chain = None
         if CHAIN:       # ADDED (drop): STORE.md 648, rules 3 to 5, and the drop's reading
-            chain = self.chain_of(stm, ents, named, refusals, replaced, served, names, fl)
+            chain = self.chain_of(stm, ents, named, refusals, replaced, served, names, fl,
+                                  retired)     # ADDED (retirement under its own key)
             valid, adm = chain['valid'], chain['adm']
         for e in (ents.values() if not CHAIN else ()):
             if e.kind == 'rec' and e.id not in named:
                 issuer, profs = e.data
                 # ADDED (store-as-a-whole): rtuple
-                if rtuple(('revoked', e.obj), fl) in refusals or ('retired', issuer) in refusals:
+                if rtuple(('revoked', e.obj), fl) in refusals \
+                        or retired(issuer, e.key):     # ADDED (retirement under its own key): retired
                     continue
                 valid[e.obj] = profs & names
                 if served == issuer:
@@ -1405,7 +1437,8 @@ class World:
                    valid=valid, adm=adm, words=words, words_raw=words_raw, funcs=funcs,
                    renew=renew, vers=vers, lost=lost,
                    ents=ents, heads=heads, heads_live=heads_live,
-                   held=held, auths=auths, regval=regval)
+                   held=held, auths=auths, regval=regval,
+                   retires=retires)     # ADDED (retirement under its own key)
         if DEP is not None:     # ADDED (S34 forms): what the acts of a form read
             out.update(parent_of=parent_of, walk_above=walk_above, standing_ids=standing_ids)
         if ANSWERS:     # ADDED (renewal answers)
@@ -1487,7 +1520,8 @@ class World:
                     of=of, taken=frozenset(of),
                     carried=frozenset(carried), carried_inforce=frozenset(inforce))     # ADDED (carry)
 
-    def chain_of(self, stm, ents, named, refusals, replaced, served, names, fl):
+    def chain_of(self, stm, ents, named, refusals, replaced, served, names, fl,
+                 retired=None):     # ADDED (retirement under its own key): `retired`, fold's, by key
         """ADDED (drop): who the chain of origins lets count, STORE.md 648 rules 3 to 5, as
         StoreAdmissions.Origins answers it: an admission counts where it is the single admission of its
         certificate in force that no decision refuses, issued by the authority served, and its chain
@@ -1506,7 +1540,9 @@ class World:
             # a record's client key is its certificate's unless `carry` names another (two clients of a
             # certificate, as a composed store holds them)
             rev = ('revoked', e.carry) if e.carry and fl.revkey else rtuple(('revoked', e.obj), fl)
-            return rev in refusals or ('retired', e.data[0]) in refusals or e.obj in taken
+            # ADDED (retirement under its own key): `retired`, a retirement under the record's own key
+            gone = retired(e.data[0], e.key) if retired is not None else ('retired', e.data[0]) in refusals
+            return rev in refusals or gone or e.obj in taken
 
         def judge(issuer_ok):
             single = {}
@@ -1687,6 +1723,48 @@ class World:
         return dict(found=frozenset(found), standing=frozenset(standing), aside=frozenset(aside),
                     keptread=frozenset(r[2] for r in rels), rels=tuple(rels))
 
+    def retired_by_key(self, rep, ents, heads, sk, held, fl):
+        """ADDED (retirement under its own key): the authorities each key held retires, as {key: subjects}, read
+        from every place fold reads a refusal from, each under the key it is under: a retirement present, an item
+        of a summary entry, an item restating a retirement by identifier or by tag and subject hash, and a
+        deletion record that tells of a retirement; a witness of the design (`T|`), which names no key, under
+        None. STORE.md 614: a retirement under another store key retires nothing."""
+        EL = self.EL
+        out = {}
+
+        def add(key, t):
+            if t[0] == 'retired':
+                out.setdefault(key, set()).add(t[1])
+        for e in ents.values():
+            if e.kind == 'ref':
+                add(e.key, rtuple(e.data, fl))
+        if fl.snapshot:
+            for h in heads:
+                for t in h.data['ref']:
+                    add(h.key, t)
+        if fl.T and held:
+            for u in rep.dels:
+                if u.startswith('T|'):
+                    p = u.split('|')
+                    add(None, (p[1], p[2]))
+        if sk is not None and fl.snapshot:
+            for h in heads:
+                for x in h.data.get('refid', ()):
+                    e = EL[x]
+                    if e.kind == 'ref' and seal_names(sk, rtuple(e.data, fl)):
+                        add(h.key, rtuple(e.data, fl))
+                for t in h.data.get('refsub', ()):
+                    if seal_names(sk, t):
+                        add(h.key, t)
+        if fl.dtag and held:
+            for u in rep.dels:
+                e = EL.get(u)
+                if e is None or e.key not in held or e.kind != 'ref':
+                    continue
+                if sk is None or seal_names(sk, rtuple(e.data, fl)):
+                    add(e.key, rtuple(e.data, fl))
+        return out
+
     def judge_dels(self, rep, ents, vers, supers, held, known, rown, exact, known_keys=None,     # ADDED (renewal answers): known_keys
                    vrep=frozenset()):     # ADDED (trimmed lists): what a ledger in force names, answered for every object
         """ADDED (lost settled): the objects each deletion record of a version is lost to, under
@@ -1783,10 +1861,11 @@ class World:
                 rids = set(r for (n, r) in v['prem'] if n == e.obj)
                 if not rids <= e.after:
                     dead.add(e.id)
+            # ADDED (retirement under its own key): retired_in, a retirement under the entry's own key
             if e.kind == 'rec' and (rtuple(('revoked', e.obj), self.flags) in v['refusals']   # ADDED: rtuple
-                                    or ('retired', e.data[0]) in v['refusals']):
+                                    or retired_in(v, e.data[0], e.key)):
                 dead.add(e.id)
-            if e.kind == 'auth' and ('retired', e.obj) in v['refusals']:
+            if e.kind == 'auth' and retired_in(v, e.obj, e.key):
                 dead.add(e.id)
             if CHAIN and e.kind == 'rec' and e.obj in v['stm']['taken']:     # ADDED (drop): 648, beside the statement
                 dead.add(e.id)
