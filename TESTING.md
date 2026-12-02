@@ -740,6 +740,16 @@ chooser the same way, when the pictures are retaken. While the dialog is open bo
 `503 undecided`; once one authority is kept it serves at once, the other copy's client reaches
 nothing, and the database is marked changed and left unsaved until the test saves it.
 
+**The store chooser**, in `LiveStoreChooserTests`: two copies of one database each make a first
+authority, and so a store under a key of its own, and admit a client of their own; the copy KeePass
+opens is merged with the other through File, Synchronize, and the store chooser that raises over the
+main window lists both stores and is answered through its own buttons. While it is open both clients
+are told `503 split`; once a store is kept its client is served at once, the other copy's client is
+refused at the handshake, the database is marked changed and left unsaved, and after the test's save
+the file holds the keep record and the summary entry restating it, the log and the audit their lines.
+The screenshot run raises the chooser by a synchronize with a copy holding a store from outside, and
+photographs it and the Certificate Authority page over the split store, when the pictures are retaken.
+
 **The main window under the chooser**, in `LiveChooserOverTheMainWindowTests`: a database holding
 two authorities raises the chooser as KeePass opens it, and a trigger of KeePass's own synchronizes
 it with a copy every ten seconds, which KeePass runs inside the chooser's modal loop because the

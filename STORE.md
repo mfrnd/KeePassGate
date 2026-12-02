@@ -3240,7 +3240,8 @@ operator has answered, a connection is answered as §656 has it.
 *Held by* `StoreChooserTests`, `StoreChooserKeysTests`, `OpenDatabaseTargetsTests` and
 `AuthorityChooserInRealDatabaseTests`, the question dismissed put again through KeePass's own
 events; over real databases brought together by KeePass's own merge by
-`KeepStoreInRealDatabaseTests` and `StoreKeepMergeTests`.
+`KeepStoreInRealDatabaseTests` and `StoreKeepMergeTests`; and in a real KeePass, raised by a
+synchronize from the menu, by `LiveStoreChooserTests`.
 
 **What keeping a store writes** (built, `measured-kept-store` 15). A single write through the
 writer: under the key kept a keep record for each other key found, which the write's summary

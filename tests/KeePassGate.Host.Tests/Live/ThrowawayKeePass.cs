@@ -1326,6 +1326,64 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
+        /// Makes a first authority in one copy of a database that holds none, as its Create button
+        /// does once the settings dialog is accepted, and answers with its digest: under a store
+        /// key of the copy's own, so that copies that each made an authority stand apart once
+        /// merged, `STORE.md` §649.
+        /// </summary>
+        /// <remarks>
+        /// Through `AuthorityService`, minted rather than written down, as
+        /// <see cref="RecreateAuthority"/> is. **Only before KeePass starts.**
+        /// </remarks>
+        public string CreateAuthority(string path)
+        {
+            var database = new PwDatabase();
+            try
+            {
+                database.Open(IOConnectionInfo.FromPath(path), NewKey(), null);
+
+                var authority = DatabaseAuthority.Of(database, NullGateLog.Instance);
+                var created = authority.Create();
+                if (!created.Succeeded)
+                {
+                    throw new InvalidOperationException("The copy's authority was not created: " + created.Message);
+                }
+
+                database.Save(null);
+
+                using (var reading = authority.Read())
+                {
+                    return reading.Material.AuthorityDigest;
+                }
+            }
+            finally
+            {
+                database.Close();
+            }
+        }
+
+        /// <summary>
+        /// What the plugin's store in one copy of the database reads as, opened the way anybody
+        /// holding the file could, and closed again.
+        /// </summary>
+        public T ReadStore<T>(string path, Func<StoreReading, T> read)
+        {
+            var database = new PwDatabase();
+            try
+            {
+                database.Open(IOConnectionInfo.FromPath(path), NewKey(), null);
+                using (var reading = new KdbxStore(database, GateVersion.Current, null).Read())
+                {
+                    return read(reading);
+                }
+            }
+            finally
+            {
+                database.Close();
+            }
+        }
+
+        /// <summary>
         /// Merges one copy of the database into the database, as a synchronize does, and removes
         /// the copy.
         /// </summary>
@@ -1552,10 +1610,16 @@ namespace KeePassGate.Host.Tests.Live
         /// </summary>
         public void ChangeTheStore(Action<PwDatabase> change)
         {
+            ChangeTheStore(DatabasePath, change);
+        }
+
+        /// <summary>The same, for one copy of the database among several.</summary>
+        public void ChangeTheStore(string path, Action<PwDatabase> change)
+        {
             var database = new PwDatabase();
             try
             {
-                database.Open(IOConnectionInfo.FromPath(DatabasePath), NewKey(), null);
+                database.Open(IOConnectionInfo.FromPath(path), NewKey(), null);
                 change(database);
                 database.Save(null);
             }

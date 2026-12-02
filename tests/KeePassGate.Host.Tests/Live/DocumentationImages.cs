@@ -78,6 +78,15 @@ namespace KeePassGate.Host.Tests.Live
         public const string RenewalApproval = "renewal-approval";
 
         /// <summary>
+        /// The dialog a synchronize raises when a file brings a store under a key of its own,
+        /// asking which store to keep.
+        /// </summary>
+        public const string StoreChooser = "store-chooser";
+
+        /// <summary>The Certificate Authority page over a store left split between store keys.</summary>
+        public const string StoreSplit = "store-split";
+
+        /// <summary>
         /// The dialog a synchronize raises when two copies each made an authority of their own,
         /// asking which one to keep.
         /// </summary>
@@ -132,6 +141,8 @@ namespace KeePassGate.Host.Tests.Live
             CompactStore,
             ClientsStandingAnswers,
             RenewalApproval,
+            StoreChooser,
+            StoreSplit,
             AuthorityChooser,
             Lifecycle
         };

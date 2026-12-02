@@ -774,6 +774,79 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
+        /// Selects a store in the store chooser by the first characters of its key's name, its
+        /// row's first column, and answers with what the box below the list then shows, the whole
+        /// name of the key and of the authority it serves, as <see cref="SelectAuthority"/> does.
+        /// </summary>
+        public string SelectStore(AutomationElement chooser, string shortName)
+        {
+            var list = Uia.WaitForOrNull(
+                () => Uia.ById(chooser, GateTab.StoreChooserListName),
+                TimeSpan.FromSeconds(10));
+            if (list == null)
+            {
+                throw new TimeoutException(
+                    "The store chooser shows no list of stores. What it shows: " + Uia.Inventory(chooser));
+            }
+
+            AutomationElement row = null;
+            foreach (var type in new[] { ControlType.DataItem, ControlType.ListItem })
+            {
+                row = Uia.Descendant(list, type, name => name == shortName);
+                if (row != null)
+                {
+                    break;
+                }
+            }
+
+            if (row == null)
+            {
+                throw new InvalidOperationException(
+                    "The store chooser lists no store " + shortName + ". What the list holds: " + Uia.Inventory(list));
+            }
+
+            object pattern;
+            if (row.TryGetCurrentPattern(SelectionItemPattern.Pattern, out pattern))
+            {
+                ((SelectionItemPattern)pattern).Select();
+                System.Threading.Thread.Sleep(400);
+            }
+
+            _diagnostics.AppendLine("selected the store " + shortName);
+            return TextOf(chooser, GateTab.StoreChooserKeyBoxName);
+        }
+
+        /// <summary>
+        /// The text of a box found by its identifier, whatever control type UI automation reports
+        /// for it: a multiline box can report no value pattern, and then its text pattern is read.
+        /// </summary>
+        private string TextOf(AutomationElement dialog, string controlName)
+        {
+            var box = Uia.WaitForOrNull(() => Uia.ById(dialog, controlName), TimeSpan.FromSeconds(10));
+            if (box == null)
+            {
+                _diagnostics.AppendLine("no box with the identifier '" + controlName + "'. What it shows: " +
+                                        Uia.Inventory(dialog));
+                return null;
+            }
+
+            object pattern;
+            if (box.TryGetCurrentPattern(ValuePattern.Pattern, out pattern))
+            {
+                return ((ValuePattern)pattern).Current.Value;
+            }
+
+            if (box.TryGetCurrentPattern(TextPattern.Pattern, out pattern))
+            {
+                return ((TextPattern)pattern).DocumentRange.GetText(-1);
+            }
+
+            _diagnostics.AppendLine("the box '" + controlName + "' offers neither a value nor a text pattern, as " +
+                                    box.Current.ControlType.ProgrammaticName);
+            return null;
+        }
+
+        /// <summary>
         /// Presses a button by its caption. Safe through the accessibility tree because these
         /// buttons open no modal dialog of their own.
         /// </summary>
