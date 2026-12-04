@@ -875,82 +875,53 @@ namespace KeePassGate.Host.Tests
         {
             // `STORE.md` §632: Start store again sets the earlier authority aside with its key. A
             // renewal the operator approved while KeePass was waiting on a message box is held,
-            // and the store is started again before the retry. A connection made then finds no
-            // target for the client's certificate, held by
+            // and the store is started again on the KPG tab before the retry, whose OK lets go of
+            // the approval. A connection made then finds no target for the client's certificate,
+            // held by
             // `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_a_store_started_again_finds_no_target`.
-            // A retry over a connection resolved before the start is answered `401 unpaired`, with
-            // nothing issued, written or saved and nobody asked again. It is answered by the
-            // handler's first reading, which finds no admission for the certificate in the store
-            // started again, before the held approval is looked for: the approval stays held,
-            // unused, until its time is up.
+            // A retry over a connection resolved before the start is answered `401 unpaired` by
+            // the handler's first reading, which finds no admission for the certificate in the
+            // store started again, with nothing issued, written or saved and nobody asked again.
             using (var renewal = new RealRenewal(this))
             {
-                string before;
-                var retry = HeldAcrossAStart(renewal, out before);
+                renewal.Book = new ApprovalBook();
+                var raised = false;
+                try
+                {
+                    var busy = renewal.Ask(
+                        RenewalApproval.Approved(new[] { "ops" }),
+                        () =>
+                        {
+                            MessageService.ExternalIncrementMessageCount();
+                            raised = true;
+                        });
+
+                    Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
+                    Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
+                    Assume.That(renewal.Book.Count, Is.EqualTo(1));
+                }
+                finally
+                {
+                    if (raised)
+                    {
+                        MessageService.ExternalDecrementMessageCount();
+                    }
+                }
+
+                TabPresses.StartStoreAgainAndOk(_database.Database, renewal.Writer, renewal.Book);
+                Assume.That(new StoredAdmissions(_database.Database).Find(renewal.Key), Is.Null, "the store was started again");
+                Assert.That(renewal.Book.Count, Is.Zero, "the start let go of the approval");
+                var before = new StoredAdmissions(_database.Database).Snapshot();
+                _saves = 0;
+
+                var retry = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
 
                 Assert.That(retry.Status, Is.EqualTo(401), retry.Json);
                 Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
                 Assert.That(renewal.Asked, Is.EqualTo(1), "nobody was asked again");
-                Assert.That(renewal.Book.Count, Is.EqualTo(1), "answered before the held approval is looked for");
                 Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
                 Assert.That(new StoredAdmissions(_database.Database).Snapshot(), Is.EqualTo(before));
             }
-        }
-
-        [Test]
-        [Ignore("PAIRING.md §311 holds that a renewal whose approval was held across a store started again is " +
-                "answered by the plan's own refusal of an authority that does not stand; the retry is answered " +
-                "`401 unpaired` by the handler's first reading, and the approval is never taken out to be written")]
-        public void A_renewal_approved_and_held_across_a_store_started_again_is_refused_by_the_plan_of_its_write()
-        {
-            using (var renewal = new RealRenewal(this))
-            {
-                string before;
-                var retry = HeldAcrossAStart(renewal, out before);
-
-                Assert.That(retry.Status, Is.EqualTo(401), retry.Json);
-                Assert.That(renewal.Book.Count, Is.Zero, "the approval was taken out for the write, whose plan refused it");
-            }
-        }
-
-        /// <summary>
-        /// A renewal approved while KeePass waits on a message box, so that the approval is held,
-        /// then the store started again, then the same renewal asked again over the same target:
-        /// what the retry was answered, and the store as it stood before the retry.
-        /// </summary>
-        private GateContext HeldAcrossAStart(RealRenewal renewal, out string before)
-        {
-            renewal.Book = new ApprovalBook();
-            var raised = false;
-            try
-            {
-                var busy = renewal.Ask(
-                    RenewalApproval.Approved(new[] { "ops" }),
-                    () =>
-                    {
-                        MessageService.ExternalIncrementMessageCount();
-                        raised = true;
-                    });
-
-                Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
-                Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
-                Assume.That(renewal.Book.Count, Is.EqualTo(1));
-            }
-            finally
-            {
-                if (raised)
-                {
-                    MessageService.ExternalDecrementMessageCount();
-                }
-            }
-
-            var started = new AuthorityService(
-                new KdbxStore(_database.Database, GateVersion.Current, null), NullGateLog.Instance).StartAgain();
-            Assume.That(started.Succeeded, Is.True, started.Message);
-            before = new StoredAdmissions(_database.Database).Snapshot();
-            _saves = 0;
-
-            return renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
         }
 
         private bool _failSaves;

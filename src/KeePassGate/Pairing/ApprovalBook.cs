@@ -113,6 +113,12 @@ namespace KeePassGate.Pairing
         public bool Taken { get; internal set; }
 
         /// <summary>
+        /// Whether the authority it was approved under was set aside, by a start of the store, a
+        /// Recreate or a Delete, which lets it go: no write under that authority can be made.
+        /// </summary>
+        public bool SetAside { get; internal set; }
+
+        /// <summary>
         /// Whether the database still holds what this was approved against, and where it does not,
         /// which parts it no longer holds. Asked under the writer's lock, on KeePass's thread, as
         /// part of the write.
@@ -285,7 +291,10 @@ namespace KeePassGate.Pairing
     /// the unlock for a client whose connection the unlock closed. **A refusal of a client's
     /// renewal lets go of every renewal approval held for that client** in that database,
     /// <see cref="Refused"/>: the approval belongs to the request exactly as written, and the
-    /// operator's latest word about the client is the word that counts.
+    /// operator's latest word about the client is the word that counts. **An authority set
+    /// aside lets go of every approval held under it**, <see cref="SetAside"/>, at the settings
+    /// dialog's OK of a start of the store, a Recreate or a Delete, since no write under it can be
+    /// made, `PAIRING.md` §311.
     ///
     /// **An answer given across a clear is cleared with it**, which is what <see cref="Mark"/> is
     /// for. The handler takes a mark before the operator is asked and hands it to
@@ -614,6 +623,39 @@ namespace KeePassGate.Pairing
                 held.Taken = true;
                 _held.Remove(held.Key);
                 return true;
+            }
+        }
+
+        /// <summary>
+        /// Lets go of every approval held under these authorities, which the settings dialog's OK
+        /// of a start of the store, a Recreate or a Delete of the authority does, `PAIRING.md` §311.
+        /// </summary>
+        /// <remarks>
+        /// **Each is marked with why it went**, <see cref="HeldApproval.SetAside"/>, so that a
+        /// request whose approval goes while it waits for KeePass is answered as its write's plan
+        /// would answer it, `409 no invitation` or `401 unpaired`, and not `503 busy`, which would
+        /// invite a retry that no write under that authority can take. No mark is taken for it: an
+        /// answer given after the OK is held under the authority it was asked under, and the
+        /// write's plan, or for a renewal the reading after the dialog, refuses it.
+        /// </remarks>
+        /// <returns>How many approvals it let go.</returns>
+        public int SetAside(IReadOnlyCollection<string> databaseIds)
+        {
+            if (databaseIds == null || databaseIds.Count == 0)
+            {
+                return 0;
+            }
+
+            lock (_lock)
+            {
+                var going = _held.Where(pair => databaseIds.Contains(pair.Value.DatabaseId, StringComparer.Ordinal)).ToList();
+                foreach (var pair in going)
+                {
+                    pair.Value.SetAside = true;
+                    _held.Remove(pair.Key);
+                }
+
+                return going.Count;
             }
         }
 

@@ -1179,11 +1179,35 @@ while several authorities stand and once the operator has kept an authority
 (`OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`).
 **A store started again is such an authority gone**, `STORE.md` §632: the earlier store's
 authority is set aside with its key, so a client it issued finds no target and its handshake is
-refused, and a pairing or a renewal whose approval was held against it is answered `409 no
-invitation` or `401 unpaired` with nothing written, as for an authority recreated: the plan's own
-refusal of an authority that does not stand, which the pairing tests run for an authority recreated
-and retired and none runs for a store started again. Every client of the earlier store pairs again
-under the new authority.
+refused. Every client of the earlier store pairs again under the new authority. **The settings
+dialog's OK that lands a start of the store, a Recreate or a Delete lets go of every approval
+held under the authorities that stood before it**, a pairing's and a renewal's alike, read from
+the store before the OK writes, since no retry under them can be written. So a retry over a
+connection resolved before the OK finds nothing held: a pairing's raises no dialog, since its
+reading does not serve the authority, and is answered `409 no invitation` with the invitation
+unspent, and a renewal's is answered `401 unpaired` by its first reading, which finds no
+admission for its certificate. Nothing is written either way. A request waiting for KeePass when
+its approval goes is answered at once in the same words, `409 no invitation` or `401 unpaired`,
+and not `503 busy`, which would invite a retry no write can take. **The rule stops at those
+acts on the tab.** These other ways of setting an authority aside let go of nothing:
+keeping an authority among several, on the tab or over KeePass's main window, which retires the
+others; keeping a store on the Store page, `STORE.md` §649, which sets aside the other store keys
+with their authorities; and a synchronize that brings in a retirement or a start made in another
+copy. In each, an approval held under an authority set aside stays held until its time is up,
+or until its retry uses it up, and its retry cannot be written: a pairing's is refused by its
+write's plan and answered `409 no invitation`, with the invitation unspent, and a renewal's is
+answered `401 unpaired`, by its first reading where that reading finds no admission in force for
+its certificate, and otherwise by its write's plan. A synchronize that leaves the store holding
+the gate back is answered the store's word instead, as any request then is, `STORE.md` §656.
+Held by
+`PairingInRealDatabaseTests.An_approval_held_across_a_store_started_again_is_answered_no_invitation_with_nothing_written`,
+`RenewalInRealDatabaseTests.A_renewal_approved_and_held_across_a_store_started_again_is_answered_unpaired_with_nothing_written`,
+`GateWiringTests.An_authority_set_aside_at_OK_lets_go_of_the_approvals_held_for_it` for each of
+those acts,
+`ApprovalBookTests.An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others`,
+`PairingHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_no_invitation_with_nothing_spent`
+and
+`RenewalHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing`.
 The condition that the handler hands the write compares no authority: the plan has held it by
 then. Held by
 `PairingInRealDatabaseTests.An_authority_retired_beside_several_others_while_the_dialog_stands_is_answered_no_invitation_with_nothing_spent`,
@@ -1193,11 +1217,13 @@ database, by
 `PairingInRealDatabaseTests.A_pairing_whose_authority_is_recreated_before_its_write_is_told_its_invitation_is_gone`.
 The approval is used up at the write, and the invitation spent there, last, so nothing that can
 still answer busy comes after the burn. **A lock and KeePass exiting let go of every approval
-held, and a close of a database lets go of that database's**, and an approval still settling
-when KeePass locks is answered `503 locked` rather than written into the database an unlock
-opens again. So is an approval the operator gave across the lock or the close, which arrives
-after it, §308. A close let go of every database's until the operator's ruling of 2026-11-01,
-which told a pairing approved for a database still open that its database was locked.
+held, a close of a database lets go of that database's, and a start of the store, a Recreate or
+a Delete lets go of those held under the authorities it sets aside**, above, and an approval
+still settling when KeePass locks is answered `503 locked` rather than written into the database
+an unlock opens again. So is an approval the operator gave across the lock or the close, which
+arrives after it, §308. A close let go of every database's until the operator's ruling of
+2026-11-01, which told a pairing approved for a database still open that its database was
+locked.
 
 **Two exchanges on one invitation can find the same approval held**, since a client may start again
 from a hello while its first request is still waiting, and the write that lands first uses it up.

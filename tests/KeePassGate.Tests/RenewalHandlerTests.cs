@@ -431,7 +431,7 @@ namespace KeePassGate.Tests
                 StoreSeeds.Admit(page.Store, old, _now, "reader");
                 var factory = new KeePassGate.Ui.AuthorityPanelFactory(
                     new FakeDatabaseSource(page), new FakePrompt(true), _log, null, null, null,
-                    new AdmissionAudit(NullGateAudit.Instance), _session);
+                    new AdmissionAudit(NullGateAudit.Instance), _session, _held);
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = factory.CreatePanel(form))
@@ -1502,6 +1502,38 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
+                Assert.That(_authority.Admitted, Is.Null);
+            }
+        }
+
+        [Test]
+        public void An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing()
+        {
+            // KeePass busy as the operator answers, then the authority set aside by the OK of a
+            // start of the store, a Recreate or a Delete, which lets go of the approval: the wait
+            // ends at once, and the renewal is answered as a renewal under an authority set aside
+            // is, `401 unpaired`, rather than `503 busy`, which would invite a retry that cannot
+            // be written. The settle is long for the reason the lock test above gives.
+            _options.ApprovalSettle = TimeSpan.FromSeconds(30);
+            var operatorAt = FakeRenewalApproval.Approving();
+            System.Threading.Tasks.Task settingAside = null;
+            operatorAt.Meanwhile = () =>
+            {
+                _authority.AdmissionBlocked = "KeePass is saving";
+                settingAside = System.Threading.Tasks.Task.Run(() =>
+                {
+                    System.Threading.Thread.Sleep(300);
+                    _held.SetAside(new[] { _authority.DatabaseId });
+                });
+            };
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var context = Renew(operatorAt, old, "{}");
+                settingAside.Wait();
+
+                Assert.That(context.Status, Is.EqualTo(401), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
                 Assert.That(_authority.Admitted, Is.Null);
             }
         }

@@ -30,6 +30,7 @@ namespace KeePassGate.Ui
         private readonly GateIncidents _incidents;
         private readonly AdmissionAudit _audit;
         private readonly SessionRefusals _session;
+        private readonly ApprovalBook _approvals;
 
         public AuthorityPanelFactory(
             IGateDatabaseSource databases,
@@ -44,14 +45,16 @@ namespace KeePassGate.Ui
                 null,
                 null,
                 new AdmissionAudit(NullGateAudit.Instance),
-                new SessionRefusals())
+                new SessionRefusals(),
+                new ApprovalBook())
         {
         }
 
         /// <summary>
         /// The same, telling every panel it builds what to listen to for a record landing,
-        /// counting what escapes the dialog's close where the plugin's window shows it, and writing
-        /// down each revocation the dialog's OK lands.
+        /// counting what escapes the dialog's close where the plugin's window shows it, writing
+        /// down each revocation the dialog's OK lands, and letting go of the approvals held for a
+        /// retry under an authority that OK sets aside.
         /// </summary>
         /// <remarks>
         /// One notice for the whole plugin, handed to each panel as it is built. A panel drops it
@@ -73,6 +76,12 @@ namespace KeePassGate.Ui
         /// handler answers from, and required for the same reason: a tab given a set of its own
         /// would show none of the gate's answers, lift none of them, and say nothing about it. The
         /// constructor above gives it an empty one, a session in which nothing has been refused.
+        ///
+        /// **The approvals held for a retry are the plugin's own as well**, the book the pairing
+        /// and renewal handlers hold approvals in, which the dialog's OK lets go of under an
+        /// authority it sets aside, and required for the same reason: a factory given a book of
+        /// its own lets go of nothing the gate holds. The constructor above gives it a book
+        /// nothing else holds.
         /// </remarks>
         public AuthorityPanelFactory(
             IGateDatabaseSource databases,
@@ -82,7 +91,8 @@ namespace KeePassGate.Ui
             IAdmissionNotice admissions,
             GateIncidents incidents,
             AdmissionAudit audit,
-            SessionRefusals session)
+            SessionRefusals session,
+            ApprovalBook approvals)
         {
             // Refused rather than tolerated, because the alternative is a tab that reads "no
             // database open on this dialog" whether that is true or whether this was wired up
@@ -102,6 +112,12 @@ namespace KeePassGate.Ui
                 throw new ArgumentNullException(nameof(session));
             }
 
+            if (approvals == null)
+            {
+                throw new ArgumentNullException(nameof(approvals));
+            }
+
+            _approvals = approvals;
             _databases = databases;
             _prompt = prompt;
             _log = log;
@@ -215,8 +231,10 @@ namespace KeePassGate.Ui
                         // the dialog is outstanding from the moment it was made, which accepting
                         // the dialog only stops being taken back.
                         BeforeOk before = null;
+                        IReadOnlyCollection<string> standing = null;
                         try
                         {
+                            standing = Standing(live, database);
                             before = Before(live, database);
                         }
                         finally
@@ -236,11 +254,13 @@ namespace KeePassGate.Ui
                             {
                                 // The steps after the buffer, whatever its lines came to: the lifts
                                 // of standing answers the store's write landed told in the log, the
+                                // approvals held under an authority the write set aside let go, the
                                 // answers lifted for this session and their lines, and the
                                 // invitations kept. What was thrown above reaches the catch-all
                                 // below once these have run; where a step here throws as well, its
                                 // exception is the incident recorded.
                                 Lifted(database);
+                                SetAside(database, standing);
                                 foreach (var key in session.Apply())
                                 {
                                     Log().Info("renewals of the client " + CertificateDigest.Shorten(key)
@@ -461,6 +481,73 @@ namespace KeePassGate.Ui
             {
                 Log().Info("renewals of the client " + CertificateDigest.Shorten(client)
                     + " are asked about again: the operator lifted the standing answer");
+            }
+        }
+
+        /// <summary>
+        /// The acts whose landing sets aside every authority that stood before them: a start of
+        /// the store, a Recreate and a Delete.
+        /// </summary>
+        private static readonly string[] SettingAside =
+        {
+            AuthorityService.StartAgainName, AuthorityService.RecreateName, AuthorityService.DeleteName,
+        };
+
+        /// <summary>
+        /// The authorities the live store holds standing, read while a start of the store, a
+        /// Recreate or a Delete waits in the buffer, or null when none waits or the store could
+        /// not be read.
+        /// </summary>
+        /// <remarks>
+        /// **Read before OK applies the buffer**, since the write sets them aside. Read once per OK
+        /// that carries such an act, never per request. A store that cannot be read logs it and
+        /// lets go of nothing: an approval held under an authority set aside is refused by its
+        /// write's plan all the same, and only lingers until its time is up.
+        /// </remarks>
+        private IReadOnlyCollection<string> Standing(IGateDatabase live, PendingDatabase database)
+        {
+            if (live == null || !live.IsOpen || !SettingAside.Any(database.ActWaiting))
+            {
+                return null;
+            }
+
+            try
+            {
+                using (var reading = live.Store.Read())
+                {
+                    return reading.Answering.Select(record => record.Form.Member(StoreKinds.Id)).Where(id => id != null).ToList();
+                }
+            }
+            catch (Exception error) when (Expected.OfCustomData(error))
+            {
+                Log().Warn("the plugin's store could not be read for the authorities the tab sets aside: " + error.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Lets go of every approval held for a retry under the authorities that stood before OK,
+        /// where the OK landed a start of the store, a Recreate or a Delete, `PAIRING.md` §311.
+        /// </summary>
+        /// <remarks>
+        /// **No retry under such an authority can be written**: a pairing's is refused by the plan
+        /// of its write, a renewal's by the reading that finds its admission gone, and a request
+        /// waiting for KeePass when the approval goes is answered so at once. Letting go is
+        /// memory the plugin holds, so it fails closed whatever the buffer's lines came to.
+        /// </remarks>
+        /// <param name="standing">The authorities <see cref="Standing"/> read before OK, or null.</param>
+        private void SetAside(PendingDatabase database, IReadOnlyCollection<string> standing)
+        {
+            if (standing == null || !database.Landed.Any(act => SettingAside.Contains(act.Name, StringComparer.Ordinal)))
+            {
+                return;
+            }
+
+            var let = _approvals.SetAside(standing);
+            if (let > 0)
+            {
+                Log().Info("approvals held for a retry were let go, since the authority they were given under was set aside: "
+                    + let.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
         }
 

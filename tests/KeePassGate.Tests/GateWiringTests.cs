@@ -7,6 +7,7 @@ using KeePassGate.Acl;
 using KeePassGate.Audit;
 using KeePassGate.Authority;
 using KeePassGate.Diagnostics;
+using KeePassGate.Gate;
 using KeePassGate.Pairing;
 using KeePassGate.Pipeline;
 using KeePassGate.Store;
@@ -126,7 +127,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(_log);
             var factory = new AuthorityPanelFactory(
                 new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals());
+                new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), new ApprovalBook());
 
             using (var form = Dialogs.WithNestedTabControl("General"))
             using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -157,7 +158,7 @@ namespace KeePassGate.Tests
             var incidents = new GateIncidents(_log);
             var factory = new AuthorityPanelFactory(
                 new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals());
+                new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), new ApprovalBook());
 
             using (var form = Dialogs.WithNestedTabControl("General"))
             using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -191,7 +192,7 @@ namespace KeePassGate.Tests
                 var key = Admit(client);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                    new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals());
+                    new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -221,7 +222,7 @@ namespace KeePassGate.Tests
             }
 
             var factory = new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
             foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
             {
                 using (var form = Dialogs.WithNestedTabControl("General"))
@@ -248,6 +249,72 @@ namespace KeePassGate.Tests
             Assert.That(line.DatabaseId, Is.Null, "the store kept serves no authority");
         }
 
+        [TestCase("start", TestName = "Start store again lets go of the approvals held for the authority it sets aside at OK and never on Cancel")]
+        [TestCase("recreate", TestName = "Recreate lets go of the approvals held for the authority it sets aside at OK and never on Cancel")]
+        [TestCase("delete", TestName = "Delete lets go of the approvals held for the authority it sets aside at OK and never on Cancel")]
+        public void An_authority_set_aside_at_OK_lets_go_of_the_approvals_held_for_it(string how)
+        {
+            // `PAIRING.md` §311: an approval held for a retry under an authority that a start of
+            // the store, a Recreate or a Delete sets aside can never be written, and the dialog's
+            // OK lets go of it, a pairing's and a renewal's alike. An approval held for another
+            // database's authority stays held, and a Cancel lets go of nothing.
+            Assume.That(new AuthorityService(_database.Store, _log).Create().Succeeded, Is.True);
+            string served;
+            using (var reading = _database.Store.Read())
+            {
+                served = StoreAuthorities.Served(reading);
+            }
+
+            var approvals = new ApprovalBook();
+            var until = PairingClock.Default.Read().After(TimeSpan.FromMinutes(6));
+            var pairing = approvals.Hold("pairing", served, new[] { "ops" }, TimeSpan.FromDays(30), AskedProfiles.Unreadable(), until, approvals.Mark());
+            var renewal = approvals.HoldRenewal(
+                "renewal", served, new[] { "ops" }, TimeSpan.FromDays(30), new[] { "ops" }, "entry", "client", until, approvals.Mark(), null);
+            var elsewhere = approvals.Hold("elsewhere", "another authority", new[] { "ops" }, TimeSpan.FromDays(30), AskedProfiles.Unreadable(), until, approvals.Mark());
+
+            var factory = new AuthorityPanelFactory(
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
+                new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), approvals);
+
+            foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
+            {
+                using (var form = Dialogs.WithNestedTabControl("General"))
+                using (var panel = (AuthorityPanel)factory.CreatePanel(form))
+                {
+                    switch (how)
+                    {
+                        case "start":
+                            panel.StartStoreAgain();
+                            break;
+                        case "recreate":
+                            panel.RecreateAuthority();
+                            break;
+                        default:
+                            panel.DeleteAuthority();
+                            break;
+                    }
+
+                    form.DialogResult = answer;
+                    form.RaiseClosed();
+                }
+
+                if (answer == DialogResult.Cancel)
+                {
+                    Assert.That(approvals.Count, Is.EqualTo(3), "a Cancel lets go of nothing");
+                }
+            }
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(StoreAuthorities.Served(reading), Is.Not.EqualTo(served), "the authority was set aside");
+            }
+
+            Assert.That(approvals.Holds(pairing), Is.False, "a pairing's approval goes");
+            Assert.That(approvals.Holds(renewal), Is.False, "a renewal's approval goes");
+            Assert.That(pairing.SetAside && renewal.SetAside, Is.True, "each is marked with why it went");
+            Assert.That(approvals.Holds(elsewhere), Is.True, "another authority's stays");
+        }
+
         [Test]
         public void A_store_started_again_is_written_down_when_the_dialogs_OK_lands_it_and_never_on_Cancel()
         {
@@ -268,7 +335,7 @@ namespace KeePassGate.Tests
             }
 
             var factory = new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
             foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
             {
@@ -318,7 +385,7 @@ namespace KeePassGate.Tests
 
             var reason = _database.Store.Read().Reason;
             var factory = new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
             foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
             {
@@ -377,7 +444,7 @@ namespace KeePassGate.Tests
             }
 
             var factory = new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
             foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
             {
@@ -431,7 +498,7 @@ namespace KeePassGate.Tests
             var audit = new RecordingAudit();
             var candidates = StoreSeeds.Undecided(_database.Store);
             var factory = new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
             foreach (var answer in new[] { DialogResult.Cancel, DialogResult.OK })
             {
                 using (var form = Dialogs.WithNestedTabControl("General"))
@@ -462,7 +529,7 @@ namespace KeePassGate.Tests
             // revocations reached the file was one argument in the wiring that nothing read. The
             // plugin's own load builds it with this constructor, so a null there stops the load.
             Assert.Throws<ArgumentNullException>(() => new AuthorityPanelFactory(
-                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, null, new SessionRefusals()));
+                new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, null, new SessionRefusals(), new ApprovalBook()));
         }
 
         [Test]
@@ -488,7 +555,7 @@ namespace KeePassGate.Tests
                 var pairedWith = Admit(paired);
                 var key = Admit(client, pairedWith);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 RevokeAndClose(factory, pairedWith, DialogResult.Cancel);
 
@@ -524,7 +591,7 @@ namespace KeePassGate.Tests
                 var second = Admit(renewed, client);
                 var elsewhere = new string('e', 64);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -565,7 +632,7 @@ namespace KeePassGate.Tests
                 StoreSeeds.Client(_database.Store, AdmissionRecord.For(
                     twice, DateTimeOffset.UtcNow, new[] { "reader" }, served, new string('d', 64), null).Members());
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 RevokeAndClose(factory, client, DialogResult.OK);
 
@@ -590,7 +657,7 @@ namespace KeePassGate.Tests
                 var key = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                    new AdmissionAudit(new ThrowingAudit()), new SessionRefusals());
+                    new AdmissionAudit(new ThrowingAudit()), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -635,7 +702,7 @@ namespace KeePassGate.Tests
                 session.Refuse(other);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                    new AdmissionAudit(new ThrowingAudit()), session);
+                    new AdmissionAudit(new ThrowingAudit()), session, new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -677,7 +744,7 @@ namespace KeePassGate.Tests
                 var first = Admit(paired);
                 var second = Admit(renewed, first);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 TakeAwayAndClose(factory, first, DialogResult.Cancel);
 
@@ -709,7 +776,7 @@ namespace KeePassGate.Tests
                 var key = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, incidents,
-                    new AdmissionAudit(new ThrowingAudit()), new SessionRefusals());
+                    new AdmissionAudit(new ThrowingAudit()), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -742,7 +809,7 @@ namespace KeePassGate.Tests
                 var first = Admit(paired);
                 var second = Admit(renewed, first);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -786,7 +853,7 @@ namespace KeePassGate.Tests
 
                 StoreSeeds.Client(_database.Store, members);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 TakeAwayAndClose(factory, key, DialogResult.OK);
 
@@ -807,7 +874,7 @@ namespace KeePassGate.Tests
             {
                 var key = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -843,7 +910,7 @@ namespace KeePassGate.Tests
             {
                 var key = Admit(certificate);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))
@@ -886,7 +953,7 @@ namespace KeePassGate.Tests
                 var key = Admit(client);
                 StoreSeeds.Beside(_database.Store);
                 var factory = new AuthorityPanelFactory(
-                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals());
+                    new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null, new AdmissionAudit(audit), new SessionRefusals(), new ApprovalBook());
 
                 RevokeAndClose(factory, key, DialogResult.OK);
 
@@ -995,7 +1062,7 @@ namespace KeePassGate.Tests
 
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
-                    new AdmissionAudit(NullGateAudit.Instance), session);
+                    new AdmissionAudit(NullGateAudit.Instance), session, new ApprovalBook());
 
                 AllowAndClose(factory, key, DialogResult.Cancel);
                 Assert.That(Stands(session, key), Is.True, "Cancel took the press away");
@@ -1026,7 +1093,7 @@ namespace KeePassGate.Tests
 
                 var factory = new AuthorityPanelFactory(
                     new FakeDatabaseSource(_database), new FakePrompt(true), _log, null, null, null,
-                    new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals());
+                    new AdmissionAudit(NullGateAudit.Instance), new SessionRefusals(), new ApprovalBook());
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = (AuthorityPanel)factory.CreatePanel(form))

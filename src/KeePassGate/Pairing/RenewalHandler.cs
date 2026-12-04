@@ -284,7 +284,7 @@ namespace KeePassGate.Pairing
             var blocked = PairingHandler.Settled(target, _options.ApprovalSettle, Blocked, () => _held.Holds(held));
             if (!_held.Holds(held))
             {
-                PairingHandler.Gone(context, held, what, _log);
+                Gone(context, held, what);
                 return;
             }
 
@@ -833,6 +833,25 @@ namespace KeePassGate.Pairing
             }
         }
 
+        /// <summary>
+        /// Answers a renewal whose approval is not held any more, as pairing's is answered, unless
+        /// its authority was set aside, by the OK of a start of the store, a Recreate or a Delete:
+        /// that renewal is told `401 unpaired`, as the write's plan tells it, since no retry under
+        /// that authority can be written, `PAIRING.md` §311.
+        /// </summary>
+        private void Gone(IGateContext context, HeldApproval held, string what)
+        {
+            if (held.SetAside)
+            {
+                _log.Warn(what + " was approved, and the authority it was asked under was set aside before it " +
+                          "could be written, so nothing was issued");
+                context.Respond(401, HttpResponse.ErrorBody("unpaired"));
+                return;
+            }
+
+            PairingHandler.Gone(context, held, what, _log);
+        }
+
         /// <summary>Answers a renewal whose new record was not written.</summary>
         /// <remarks>
         /// Busy keeps the approval held, as pairing's does. What the write's condition refused uses
@@ -863,7 +882,7 @@ namespace KeePassGate.Pairing
                     return;
                 }
 
-                PairingHandler.Gone(context, held, what, _log);
+                Gone(context, held, what);
                 return;
             }
 
@@ -891,7 +910,7 @@ namespace KeePassGate.Pairing
             {
                 case "locked":
                 case "expired":
-                    PairingHandler.Gone(context, held, what, _log);
+                    Gone(context, held, what);
                     return;
 
                 case "unpaired":

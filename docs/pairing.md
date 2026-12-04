@@ -228,7 +228,9 @@ is issued yet, and the program is told to ask again and until when: the end of t
 it was given for the whole pairing. When the same program asks again for exactly the same thing
 before then, it is written without the dialog coming back. A lock of KeePass, closing the
 database or exiting KeePass lets go of every approval kept this way, and asking again after that
-shows the dialog again.
+shows the dialog again. **Start store again**, **Recreate authority** and **Delete authority** let
+go of it too, once the settings dialog's OK is pressed, and there asking again shows nothing: the
+code was made under the authority they set aside, so the program needs a new code.
 
 **The dialog can come back after Approve.** It shows the profiles as the database held them when
 it last read them, and the approval is written only while they still stand that way. If, by the

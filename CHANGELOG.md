@@ -54,6 +54,12 @@ none, since it releases both.
   again** keeps the earlier store, which its window lists as set aside by a start. It deletes
   nothing: the earlier entries stay, passed over, beside the new store's group. Every client of the
   earlier store pairs again. The audit holds a `started` line for it. `STORE.md` §632.
+- **Start store again, Recreate authority and Delete authority let go of the approvals held for a
+  retry under every authority they set aside**, at the settings dialog's **OK**, a pairing's and a
+  renewal's alike: no retry under those authorities can be written. A retry over a connection made
+  before is answered `409 no invitation` for a pairing and `401 unpaired` for a renewal, with
+  nothing written, and so is a request still waiting for KeePass when its approval goes, which was
+  answered `503 busy`. `PAIRING.md` §311.
 - **KeePass asks which store to keep where a database holds several.** Where records of the
   plugin's store stand under more than one store key, as a synchronize with a copy that made a
   store of its own leaves them, nothing is served until a store is kept. A dialog over KeePass's

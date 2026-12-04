@@ -88,13 +88,14 @@ namespace KeePassGate.Host.Tests
                 var lines = new LinesAudit(() => saving);
                 var factory = new AuthorityPanelFactory(
                     new TheDatabase(new OpenDatabase(database.Database, null, writer, log)),
-                    new Agreeing(),
+                    new AgreeingPrompt(),
                     log,
                     null,
                     null,
                     null,
                     new AdmissionAudit(lines),
-                    new SessionRefusals());
+                    new SessionRefusals(),
+                    new ApprovalBook());
 
                 using (var revoked = Issue(database, "agent-revoked"))
                 using (var paired = Issue(database, "agent-paired"))
@@ -149,35 +150,6 @@ namespace KeePassGate.Host.Tests
             using (var reading = DatabaseAuthority.Of(database.Database, null).Read())
             {
                 return new AuthorityIssuer().IssueClient(reading.Material.AuthorityKey, name, new[] { "ops" }).Read();
-            }
-        }
-
-        /// <summary>Answers the same database whatever the dialog.</summary>
-        private sealed class TheDatabase : IGateDatabaseSource
-        {
-            private readonly IGateDatabase _database;
-
-            public TheDatabase(IGateDatabase database)
-            {
-                _database = database;
-            }
-
-            public IGateDatabase ForDialog(Form dialog)
-            {
-                return _database;
-            }
-        }
-
-        /// <summary>An operator who agrees to every question.</summary>
-        private sealed class Agreeing : IOperatorPrompt
-        {
-            public bool Confirm(string title, string question)
-            {
-                return true;
-            }
-
-            public void Tell(string title, string news)
-            {
             }
         }
 

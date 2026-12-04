@@ -104,6 +104,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others()
+        {
+            // `PAIRING.md` §311: a start of the store, a Recreate or a Delete sets aside the
+            // authority an approval was held under, and no retry can be written under it.
+            var pairing = Hold("one");
+            var renewal = Renewal("renewal", "db", "entry", "client");
+            var open = Hold("two", "another db");
+
+            _book.SetAside(new[] { "db" });
+
+            Assert.That(_book.Holds(pairing) || _book.Holds(renewal), Is.False);
+            Assert.That(pairing.SetAside && renewal.SetAside, Is.True, "so a request that finds it gone can tell why");
+            Assert.That(pairing.Cleared || pairing.Taken, Is.False, "neither a lock nor a write");
+            Assert.That(_book.Find("two", "another db"), Is.SameAs(open));
+            Assert.That(open.SetAside, Is.False);
+        }
+
+        [Test]
         public void A_close_that_names_no_database_lets_go_of_every_approval()
         {
             var one = Hold("one");

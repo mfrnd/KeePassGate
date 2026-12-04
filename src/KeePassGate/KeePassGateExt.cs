@@ -547,7 +547,8 @@ namespace KeePassGate
                             _admissions,
                             _incidents,
                             access.Admissions,
-                            _sessionRefusals)
+                            _sessionRefusals,
+                            _approvals)
                         {
                             // The chooser on the tab reads the file the audit opened, as the
                             // chooser over the main window does.

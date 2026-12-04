@@ -1007,6 +1007,38 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_authority_set_aside_while_the_approval_settles_is_answered_no_invitation_with_nothing_spent()
+        {
+            // KeePass busy as the operator approves, then the authority the invitation was made
+            // under set aside by the OK of a start of the store, a Recreate or a Delete, which lets
+            // go of the approval: the wait ends at once, and the pairing is answered as its write's
+            // plan would answer it, `409 no invitation`, rather than `503 busy`, which would invite
+            // a retry that cannot be written. The settle is long, so that what ends the wait is the
+            // approval let go and not a late thread.
+            _options = new PairingOptions { ApprovalSettle = TimeSpan.FromSeconds(30) };
+            System.Threading.Tasks.Task settingAside = null;
+            var approval = new FakePairingApproval(request =>
+            {
+                _target.AdmissionBlocked = "KeePass is saving";
+                settingAside = System.Threading.Tasks.Task.Run(() =>
+                {
+                    System.Threading.Thread.Sleep(300);
+                    _held.SetAside(new[] { _target.DatabaseId });
+                });
+                return PairingApproval.Approved(Array.Empty<string>());
+            });
+            Hello(ClientProof());
+
+            var context = Request("agent-fictitious", Array.Empty<string>(), approval);
+            settingAside.Wait();
+
+            Assert.That(context.Status, Is.EqualTo(409), context.Json);
+            Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+            Assert.That(_book.Outstanding(), Has.Count.EqualTo(1), "nothing is spent");
+            Assert.That(_target.Admitted, Is.Null, "nothing is written");
+        }
+
+        [Test]
         public void A_lock_between_the_operators_answer_and_its_hold_lets_the_answer_go()
         {
             // S083. The dialog had answered and KeePass locked before the answer was held, so the
