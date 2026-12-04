@@ -90,6 +90,11 @@ none, since it releases both.
   again do about it, and where the limit is set. It shows whatever the store's state, and it
   follows the limits typed on the dialog's Advanced tab as soon as the KPG tab is brought back,
   before OK, reading them without changing what is typed. `STORE.md` §622 and §636.
+- **The same note states where the dialog's OK would stop the store or lose its key.** KeePass's OK
+  trims every entry's history to the limits it writes, at once, so where a lower limit typed there
+  would take out a version a record of the store counts by, the note reads **OK with these history
+  limits stops the store.**, or **OK with these history limits loses the store key.** where that
+  record gives the key. `STORE.md` §622 and §636.
 - **The same note states a history size limit that keeps fewer than 10 versions of the store's
   largest entry**, naming the size limit, with the limit and what a version of that entry takes in
   its tooltip. KeePass's default of 6 MB shows nothing until a version passes about 629 KB, which a

@@ -114,7 +114,7 @@ namespace KeePassGate.Store
         private readonly object _title;
         private readonly IStoreStrings _titles;
         private readonly Func<string> _place;
-        private readonly Func<long> _size;
+        private readonly Func<int, long> _size;
 
         /// <summary>An entry under this identifier with these versions, and the title it holds.</summary>
         /// <param name="title">
@@ -127,8 +127,9 @@ namespace KeePassGate.Store
         /// `Place`; null where there is no tree.
         /// </param>
         /// <param name="size">
-        /// What an item of the entry's history made of it now would weigh against the history's
-        /// size limit, worked out only where it is asked for, `Size`; null where there is no tree.
+        /// What each version of the entry weighs against the history's size limit, by its place in
+        /// <paramref name="versions"/>, worked out only where it is asked for, `Size`; null where
+        /// there is no tree.
         /// </param>
         public StoreCandidate(
             byte[] identifier,
@@ -136,7 +137,7 @@ namespace KeePassGate.Store
             object title = null,
             IStoreStrings titles = null,
             Func<string> place = null,
-            Func<long> size = null)
+            Func<int, long> size = null)
         {
             if (identifier == null)
             {
@@ -184,13 +185,14 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// What a version of the entry as it stands weighs against the history's size limit, in
-        /// KeePass's own measure, `STORE.md` §622 and §636: 0 where there is no tree. No reading
-        /// asks for it.
+        /// What a version of the entry weighs against the history's size limit, in KeePass's own
+        /// measure, `STORE.md` §622 and §636: the current version, 0, as an item made of it when asked
+        /// would weigh, and an item of the history, from 1 for the newest, as it weighs there; 0
+        /// where there is no tree. No reading asks for it.
         /// </summary>
-        public long Size()
+        public long Size(int version = 0)
         {
-            return _size == null ? 0 : _size();
+            return _size == null ? 0 : _size(version);
         }
 
         /// <summary>The same entry, with its title, its place and its size, holding these versions.</summary>

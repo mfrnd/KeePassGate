@@ -430,6 +430,71 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Where_OK_would_cut_a_version_a_record_counts_by_the_note_states_that_OK_stops_the_store()
+        {
+            // `STORE.md` §622 and §636: a revocation whose content was edited counts by the third
+            // item of its history; OK trims every entry at once, so a limit below 3 items, or a size
+            // that holds fewer than 3 of them, takes it out at that press.
+            var revoked = StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c'))));
+            ComposeCountingByHistory(StoreRecords.Authority(One, 'a'), revoked, 1000);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.ByHistory, Is.EqualTo(1));
+
+                var stops = StorePanel.Of(true, reading, reading, null, null, 2, null);
+                Assert.That(stops.History, Is.EqualTo("OK with these history limits stops the store."));
+                Assert.That(stops.HistoryHelp, Is.EqualTo(
+                    "KeePass's OK applies the history limits to every entry at once. A record of the store counts by a version kept in its "
+                    + "history, which these limits take out: the store stops at OK. Seal store again, where the Certificate Authority page "
+                    + "offers it, lifts the stop. Raising the limits before OK keeps the store whole. The limits are under Automatic entry "
+                    + "history maintenance, on the Advanced tab of this dialog."));
+
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 3, null).History, Is.EqualTo(StorePanel.HistoryLine(3)), "the third item kept");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 2999).History, Is.EqualTo(StorePanel.OkStopsLine), "two items of 1,000 bytes fit, not three");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 3000).History, Is.Not.EqualTo(StorePanel.OkStopsLine), "three fit");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 0, null).History, Is.EqualTo(StorePanel.OkStopsLine), "no history kept");
+            }
+        }
+
+        [Test]
+        public void Where_OK_would_cut_the_version_that_gives_the_store_key_the_note_states_that_OK_loses_the_key()
+        {
+            var revoked = StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c'))));
+            ComposeCountingByHistory(revoked, StoreRecords.Authority(One, 'a'), 1000);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var page = StorePanel.Of(true, reading, reading, null, null, 1, null);
+                Assert.That(page.History, Is.EqualTo("OK with these history limits loses the store key."));
+                Assert.That(page.HistoryHelp, Is.EqualTo(StorePanel.OkLosesKeyHelp));
+                Assert.That(StorePanel.OkLosesKeyHelp, Is.EqualTo(
+                    "KeePass's OK applies the history limits to every entry at once. The entry holding the store key counts by a version kept "
+                    + "in its history, which these limits take out: at OK the key is lost, nothing of the store is recognized, and Start store "
+                    + "again is the way out. Raising the limits before OK keeps it. The limits are under Automatic entry history maintenance, on "
+                    + "the Advanced tab of this dialog."));
+            }
+        }
+
+        /// <summary>
+        /// A store under <c>One</c> holding <paramref name="plain"/> as written and
+        /// <paramref name="edited"/> with its content edited by hand and two edits after, so that it
+        /// counts by the third item of its history, every version weighing <paramref name="size"/>.
+        /// </summary>
+        private void ComposeCountingByHistory(StoreComposer.Composed plain, StoreComposer.Composed edited, long size)
+        {
+            var changed = StoreVersions.With(edited.Strings, StoreComposer.Data, "{\"edited\":\"by hand\"}");
+            _database.Records.Put(plain);
+            _database.Records.Put(edited.Identifier, size, changed, changed, changed, edited.Strings);
+            var restated = plain.Strings[StoreComposer.Kind] == "revoked" || edited.Strings[StoreComposer.Kind] == "revoked"
+                ? new[] { StoreComposer.Item(("client", Hex('c')), ("kind", "revoked")) }
+                : System.Array.Empty<string>();
+            _database.Records.Put(Head(One, 1, string.Empty, restated));
+        }
+
+        [Test]
         public void A_size_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
         {
             _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);

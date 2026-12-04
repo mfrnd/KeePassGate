@@ -6,6 +6,8 @@ using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
 using KeePassGate.Pairing;
+using KeePassGate.Store;
+using KeePassGate.Testing;
 using KeePassGate.Ui;
 using NUnit.Framework;
 
@@ -289,6 +291,56 @@ namespace KeePassGate.Host.Tests
             Assert.That(Typed(number), Is.True, "the edit is still pending: nothing asked the box its value");
             Assert.That(number.Text, Is.EqualTo("3"), "and still reads as typed");
             Assert.That(_database.Database.HistoryMaxItems, Is.EqualTo(10), "nothing written before OK");
+        }
+
+        [Test]
+        public void A_limit_typed_that_OK_would_cut_a_record_counting_by_its_history_with_is_stated_and_OK_stops_the_store()
+        {
+            // `STORE.md` §622 and §636: a revocation edited by hand, then twice more, counts by the
+            // third item of its history; 2 typed on the Advanced tab is stated as stopping the
+            // store, and the dialog's own OK then does.
+            var created = DatabaseAuthority.Of(_database.Database, null).Create();
+            Assume.That(created.Succeeded, Is.True, created.Message);
+            StoreSeeds.Revoke(DatabaseAuthority.Store(_database.Database), new string('c', 64));
+            var revoked = _database.Database.RootGroup.GetEntries(true)
+                .Single(entry => entry.Strings.ReadSafe(StoreFormat.KindField) == StoreKinds.Revoked);
+            for (var edit = 0; edit < 3; edit++)
+            {
+                revoked.CreateBackup(_database.Database);
+                revoked.Strings.Set(StoreFormat.DataField, new KeePassLib.Security.ProtectedString(true, "{\"edited\":\"" + edit + "\"}"));
+            }
+
+            Assume.That(State(), Is.EqualTo(StoreState.Whole));
+            _injector.Attach(_form);
+            KeePassDialogs.LoadAdvancedPage(_form);
+            KeePassDialogs.LoadRecycleBinPage(_form);
+            var strip = ControlTree.FindByName<TabControl>(_form, KeePassContract.DatabaseSettingsTabControlName);
+            Assume.That(strip.Handle, Is.Not.EqualTo(System.IntPtr.Zero));
+            var ours = strip.TabPages.Cast<TabPage>().Single(page => page.Name == GateTab.PageControlName);
+            var number = (NumericUpDown)KeePassDialogs.Field(_form, KeePassContract.DatabaseSettingsFormHistoryItemsNumberField);
+            strip.SelectedTab = ours;
+            StorePageInFront();
+
+            strip.SelectedTab = strip.TabPages.Cast<TabPage>().Single(page => page.Contains(number));
+            Typing(number, "3");
+            strip.SelectedTab = ours;
+            Assert.That(History().Text, Is.EqualTo(StorePanel.HistoryLine(3)), "the third item kept");
+
+            strip.SelectedTab = strip.TabPages.Cast<TabPage>().Single(page => page.Contains(number));
+            Typing(number, "2");
+            strip.SelectedTab = ours;
+            Assert.That(History().Text, Is.EqualTo(StorePanel.OkStopsLine));
+
+            KeePassDialogs.PressOk(_form);
+            Assert.That(State(), Is.EqualTo(StoreState.Stopped), "and the dialog's own OK stops it");
+        }
+
+        private StoreState State()
+        {
+            using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())
+            {
+                return reading.State;
+            }
         }
 
         [Test]

@@ -498,6 +498,12 @@ entry history maintenance** on the **Advanced** tab of this same dialog, and the
 is typed there as soon as the KPG tab is brought back, before **OK**. It shows whatever state the
 store is in, and where there is no table, under the headline.
 
+**A lower limit takes effect at this dialog's OK, for every entry at once.** KeePass trims every
+entry's history to the limits as **OK** writes them, so where a record of the store counts by a
+version from its history that a lower limit would take out, the note reads **OK with these history
+limits stops the store.**, and where that record holds the store's key, **OK with these history
+limits loses the store key.** Raising the limits again before **OK** keeps the store as it is.
+
 **The size limit beside the count is stated the same way, by the store's largest entry.** KeePass
 also holds each entry's history to a size, 6 MB unless set otherwise, and a large summary entry
 fills that with fewer than 10 versions: past about 629 KB a version, which a store reaches near

@@ -74,8 +74,14 @@ namespace KeePassGate.Host.Tests
                 }
 
                 var walk = StoreSource.Of(database.Database, database.RootGroup);
-                var size = walk.Candidates.Single().Size();
+                var candidate = walk.Candidates.Single();
+                var size = candidate.Size();
                 Assert.That(entry.GetSize(), Is.GreaterThan((ulong)size), "the entry's own measure counts its history");
+                Assert.That(
+                    Enumerable.Range(1, 3).Select(item => candidate.Size(item)),
+                    Is.EqualTo(Enumerable.Range(1, 3).Select(item => (long)entry.History.GetAt(entry.History.UCount - (uint)item).GetSize())),
+                    "each item of the history by its place from the newest, as the reading walks the versions");
+                Assert.That(candidate.Size(4), Is.EqualTo(0), "no fourth item");
 
                 entry.CreateBackup(database.Database);
                 Assert.That(size, Is.EqualTo((long)entry.History.GetAt(entry.History.UCount - 1).GetSize()), "the item that backup added");

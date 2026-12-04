@@ -113,6 +113,15 @@ namespace KeePassGate.Tests.Fakes
             _candidates.Add(_versions.Sized(record, size));
         }
 
+        /// <summary>
+        /// An entry under an identifier with versions the test made, the current first, each
+        /// weighing this much against the history's size limit.
+        /// </summary>
+        public void Put(byte[] identifier, long size, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            _candidates.Add(_versions.Weighed(identifier, size, versions));
+        }
+
         /// <summary>An entry under an identifier, with versions the test made.</summary>
         public void Put(byte[] identifier, params IReadOnlyDictionary<string, string>[] versions)
         {

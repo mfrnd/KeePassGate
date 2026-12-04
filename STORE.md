@@ -5856,7 +5856,18 @@ guard as product code, with its setting, was not run (§644).
   another tab. The controls' names are pinned by `KeePassContractTests`, and a KeePass lacking
   any of the four leaves the note on the database's own setting. *Held by*
   `DatabaseSettingsDialogTests` over the real dialog, a limit typed and the tab brought back,
-  the edit left pending and as typed. **As KeePass applies
+  the edit left pending and as typed. **Where OK would cut a version the store counts by**, the
+  note states that first: KeePass's OK trims every entry's history to the limits at
+  once (§622), so where a record counts by an item of its history that those limits no longer
+  keep, the note reads `OK with these history limits stops the store.`, and where every record
+  that gives the store key is among them, `OK with these history limits loses the store key.`;
+  each tooltip states that OK applies the limits to every entry at once, what is lost, what lifts
+  it, and that raising the limits before OK keeps it. The page works the cut out as
+  `PwEntry.MaintainBackups` trims, the oldest items first while more remain than the item limit
+  and then while they weigh more than the size limit together, each item weighed by its own
+  `GetSize`, over the records counting by their history alone. *Held by* `StorePanelTests` and,
+  over the real dialog and a record edited by hand, `DatabaseSettingsDialogTests`, whose OK then
+  stops the store as stated. **As KeePass applies
   the limit** (measured): 0 keeps no item, every value below 0 keeps every item, and the dialog
   writes -1 for a limit switched off and takes nothing below 0; the size limit alike, 0 keeping no
   item, any value below 0 any size, and the dialog writing -1 switched off and whole MB of

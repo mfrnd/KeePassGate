@@ -71,7 +71,16 @@ namespace KeePassGate.Tests
         /// </summary>
         public StoreCandidate Sized(StoreComposer.Composed record, long size)
         {
-            return new StoreCandidate(record.Identifier, new[] { Version(record.Strings) }, size: () => size);
+            return new StoreCandidate(record.Identifier, new[] { Version(record.Strings) }, size: version => size);
+        }
+
+        /// <summary>
+        /// An entry under an identifier, its versions the current first, each weighing this much
+        /// against the history's size limit, `StoreCandidate.Size`.
+        /// </summary>
+        public StoreCandidate Weighed(byte[] identifier, long size, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            return new StoreCandidate(identifier, versions.Select(Version).ToList(), size: version => size);
         }
 
         /// <summary>Whether a version's check passes under a key, whatever entry holds it.</summary>

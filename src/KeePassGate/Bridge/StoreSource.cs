@@ -71,7 +71,7 @@ namespace KeePassGate.Bridge
                 // page names the entry by it, as KeePass makes a group's path.
                 var group = entry.ParentGroup;
                 candidates.Add(new StoreCandidate(
-                    entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance, () => Place(group), () => VersionSize(entry)));
+                    entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance, () => Place(group), version => VersionSize(entry, version)));
             }
 
             return new Walk(
@@ -108,8 +108,10 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// What an item of the entry's history made of it now weighs against `HistoryMaxSize`:
-        /// KeePass's own `GetSize` of the entry less what it counts for each item of its history.
+        /// What a version of the entry weighs against `HistoryMaxSize`, by its place as the reading
+        /// walks the versions: an item of its history, from 1 for the newest, by its own `GetSize`,
+        /// and the current version, 0, as an item made of it when asked would weigh, KeePass's own
+        /// `GetSize` of the entry less what it counts for each item of its history.
         /// </summary>
         /// <remarks>
         /// **The measure `PwEntry.MaintainBackups` compares**: it adds up `GetSize` over the
@@ -120,8 +122,15 @@ namespace KeePassGate.Bridge
         /// value. `StoreSourcePlacesTests` holds it to the item a backup adds, so a KeePass that
         /// counts otherwise fails there.
         /// </remarks>
-        private static long VersionSize(PwEntry entry)
+        private static long VersionSize(PwEntry entry, int version)
         {
+            var history = entry.History;
+            if (version > 0)
+            {
+                // Newest first, as `Of` walks them: KeePass adds an item at the end.
+                return version > history.UCount ? 0 : (long)history.GetAt(history.UCount - (uint)version).GetSize();
+            }
+
             var whole = (decimal)entry.GetSize();
             foreach (var item in entry.History)
             {

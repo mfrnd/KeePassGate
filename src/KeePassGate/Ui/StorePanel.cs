@@ -360,7 +360,24 @@ namespace KeePassGate.Ui
                 : null;
             var itemsShort = historyLimit != null && historyLimit < HistoryDefault;
             var sizeShort = bySize != null && bySize < HistoryDefault;
-            if (sizeShort && (!itemsShort || bySize < historyLimit))
+
+            // What the dialog's OK would do first of all: it trims every entry's history to the
+            // limits at once, `STORE.md` §622, so a record counting by an item those limits no
+            // longer keep stops the store at that press, and a carrier of the key loses the key.
+            int cut;
+            bool keyLost;
+            Cuts(stored, historyLimit, historySize, out cut, out keyLost);
+            if (keyLost)
+            {
+                page.History = OkLosesKeyLine;
+                page.HistoryHelp = OkLosesKeyHelp;
+            }
+            else if (cut > 0)
+            {
+                page.History = OkStopsLine;
+                page.HistoryHelp = OkStopsHelp(cut);
+            }
+            else if (sizeShort && (!itemsShort || bySize < historyLimit))
             {
                 page.History = SizeLine(bySize.Value);
                 page.HistoryHelp = SizeHelp(bySize.Value, historySize.GetValueOrDefault(), largest);
@@ -372,6 +389,100 @@ namespace KeePassGate.Ui
             }
 
             return page;
+        }
+
+        /// <summary>The note where OK with the limits shown would cut a version a record of the store counts by.</summary>
+        public const string OkStopsLine = "OK with these history limits stops the store.";
+
+        /// <summary>The note where OK with the limits shown would cut the version that gives the store key.</summary>
+        public const string OkLosesKeyLine = "OK with these history limits loses the store key.";
+
+        /// <summary>What <see cref="OkLosesKeyLine"/> costs, in its tooltip.</summary>
+        public const string OkLosesKeyHelp =
+            "KeePass's OK applies the history limits to every entry at once. The entry holding the store key counts by a version kept "
+            + "in its history, which these limits take out: at OK the key is lost, nothing of the store is recognized, and Start store "
+            + "again is the way out. Raising the limits before OK keeps it. The limits are under Automatic entry history maintenance, on "
+            + "the Advanced tab of this dialog.";
+
+        /// <summary>What <see cref="OkStopsLine"/> costs, in its tooltip, worded for any number of records.</summary>
+        internal static string OkStopsHelp(int records)
+        {
+            return "KeePass's OK applies the history limits to every entry at once. "
+                   + (records == 1
+                       ? "A record of the store counts by a version kept in its history, which these limits take out"
+                       : Count(records) + " records of the store count by a version kept in their history, which these limits take out")
+                   + ": the store stops at OK. Seal store again, where the Certificate Authority page offers it, lifts the stop. Raising "
+                   + "the limits before OK keeps the store whole. The limits are under Automatic entry history maintenance, on the Advanced "
+                   + "tab of this dialog.";
+        }
+
+        /// <summary>
+        /// The records of the store counting by an item of their history that KeePass's history
+        /// maintenance with these limits would take out, `STORE.md` §622: how many, and whether every
+        /// record that gives the store key is among them.
+        /// </summary>
+        /// <remarks>
+        /// **As `PwEntry.MaintainBackups` trims**: the oldest items go while more remain than the
+        /// item limit, then while the items left weigh more than the size limit together, so an
+        /// entry keeps its newest items, as many as both allow. A record counts by the item at its
+        /// place among them, from 1 for the newest, and is cut where that place is past what is
+        /// kept. Only records counting by their history are weighed, each item by
+        /// `StoreCandidate.Size`.
+        /// </remarks>
+        internal static void Cuts(StoreReading stored, int? items, long? size, out int records, out bool keyLost)
+        {
+            records = 0;
+            keyLost = false;
+            if (stored == null || stored.InForce == null || (items == null && size == null))
+            {
+                return;
+            }
+
+            var byHex = new Dictionary<string, StoreCandidate>(StringComparer.Ordinal);
+            foreach (var candidate in stored.Candidates)
+            {
+                byHex[candidate.Hex] = candidate;
+            }
+
+            var carriers = 0;
+            var carriersCut = 0;
+            foreach (var record in stored.InForce.Records)
+            {
+                StoreCandidate candidate;
+                var cut = record.ByHistory && byHex.TryGetValue(record.Hex, out candidate) && record.Index > Kept(candidate, items, size);
+                if (record.Form.StoreKey != null)
+                {
+                    carriers++;
+                    carriersCut += cut ? 1 : 0;
+                }
+
+                records += cut ? 1 : 0;
+            }
+
+            keyLost = carriers > 0 && carriersCut == carriers;
+        }
+
+        /// <summary>How many items of its history an entry keeps under these limits, its newest.</summary>
+        private static int Kept(StoreCandidate entry, int? items, long? size)
+        {
+            var held = entry.Versions.Count - 1;
+            var kept = items == null ? held : Math.Min(held, Math.Max(0, items.Value));
+            if (size == null)
+            {
+                return kept;
+            }
+
+            long weight = 0;
+            for (var item = 1; item <= kept; item++)
+            {
+                weight += entry.Size(item);
+                if (weight > size.Value)
+                {
+                    return item - 1;
+                }
+            }
+
+            return kept;
         }
 
         /// <summary>
