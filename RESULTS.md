@@ -675,6 +675,24 @@ own read-only view. Out of reach of every guard run: XML Replace, Database Maint
 Duplicate Entries, Delete Empty Groups, Import, Synchronize, a command on a group above the store, a
 paste of a copied store entry, and reading any value.
 
+**The guard as decided, against the routes left out** (`desktop-hide-and-lock`, the window guard,
+34 runs, each case twice and alike; `measured-window-guard`). With the entry dialog's save
+cancelled, the commands disabled, the decided keys swallowed, a drop refused by its target and by
+the selection and Empty Recycle Bin guarded: the dialog for several entries saved nothing through
+OK or Yes, for nine store entries and for a store entry beside a user's, whose edit was lost with
+it; a mixed selection's quick edits, moves, duplicate and delete were stopped; every Rearrange
+command of a store entry and of the plugin's group, Move to Group among them, was disabled; the
+Find menu's list dialogs offer no change and hand a clicked entry to the main window, where Delete
+was swallowed. Not stopped: the History tab's Restore, which KeePass carries out on the entry
+itself without raising `EntrySaving` (S3's oldest version made current, the version that was
+current kept as a history item); Entry, Data Exchange, Paste Entry with the plugin's group
+selected (a copy pasted into the group); Delete Group of the recycle bin while it held a store
+entry (deleted for good); Duplicate Group and Delete Group of a group above the store; Sort
+Recursively of the root; Move to Group of a user's entry into the plugin's group, after which the
+guard held that entry as the store's. In process, the recognizer in the product's form cost about
+0.4 µs for each entry asked and 3 µs a call; the bin scan 0.4 ms over 1,000 binned entries and
+45 ms over 100,000.
+
 **What a change leaves in the entry**: an edit through the entry dialog and each quick edit add a
 history item holding the earlier version; a move, a delete to the recycle bin, a duplicate and a
 paste add none, and a duplicate or a paste is an entry under a new identifier with the original's
@@ -2932,7 +2950,7 @@ The counts below are the rows of the tables in each `RUN.md` that carry a "Repro
 | `spikes\storage\model` | 46 | 42 | 3 | 0 | 1 | a running time; two descriptions of the programs. Not run: the search that found six counterexamples, against versions of the model that were not kept |
 | `spikes\storage\android` | 69 | 25 | 3 | 0 | 39 | a running time, and two sizes of databases made again with fresh random values. Not run: the emulator flows (9 rows, and 27 of the overwrite and synchronization measurements), the side fact of measured 1.3, whose source was not kept (2 rows), and the claims marked "measured (spike)"; 2 further rows restate tables or are arithmetic |
 | `desktop-windows` | 19 | 1 | 0 | 0 | 17 | nothing: a single case of measurement 5 ran twice, alike; a further row is the runtimes, not compared |
-| `desktop-hide-and-lock` | 12 | 0 | 0 | 0 | 11 | nothing: nothing ran twice; a further row is the runtimes, not compared |
+| `desktop-hide-and-lock` | 25 | 10 | 2 | 0 | 11 | timings: the recognizer's medians and the menu guard's time per event. Not run: the hiding and locking runs of 2026-11-16, of which only `b-block2` ran again; two further rows are runtimes, not compared |
 | `rollback-rule-models` | 25 | 25 | 0 | 0 | 0 | |
 | `edited-refusals` | 35 | 32 | 3 | 0 | 0 | three times: the loads and merges of `keepassxc-cli` and the whole run, under heavier load in the second run |
 | `store-as-a-whole` | 81 | 79 | 2 | 0 | 0 | a file size moving by a few bytes, and the read's milliseconds; the 15 rows of the store as decided, the 15 of the two readings and the 17 of the wider readings of a copy all reproduced |
@@ -2946,7 +2964,7 @@ run, where a family has a second run, ran there.
 | Family | What a run needs | Run again |
 | --- | --- | --- |
 | `desktop-windows` | **a window**: the desktop to itself for minutes at a time, a display of 1280 by 800 or more, Windows' own dialogs in English, a way to start a program under a basic user token, KeePass 2.62 and KeePassXC 2.8.0 from `tools\` | a single case of measurement 5, giving the same events and counts; nothing else |
-| `desktop-hide-and-lock` | **a window**, as above, with KeePass 2.62 alone | not run again |
+| `desktop-hide-and-lock` | **a window**, as above, with KeePass 2.62 alone, under a basic user token from the first command (`Run.ps1 -NoDrive`) | the window guard's 17 cases twice, alike after `compare.py`'s masks, and its two in-process commands twice; of the earlier cases `b-block2` once with the extended probe, as recorded |
 | `rollback-rule-models` | **nothing** but the .NET SDK and the product's commit in the history | twice, byte for byte |
 | `edited-refusals` | **downloads** through `tools\`: KeePass 2.62 and the four KeePassXC releases | twice, line for line but times; the extension of R6 twice, alike |
 | `store-as-a-whole` | **downloads**, as above | twice, line for line but what `compare.py` masks and the file sizes; the store as decided, the two readings and each of the five wider readings of a copy twice as well, every output of the second run the same as its record line for line but the running times |
@@ -3545,9 +3563,11 @@ the composed store, a window, the emulator, or something else.
   repair of duplicate identifiers before a save, which `rules-marker-entry` called by reflection.
 - **A plugin's guards** (section 2.8) were run with a probe plugin and not the product. Not run:
   export, print and maintenance under the hiding switches, which are read to walk the database; a
-  trigger naming an entry; the Find menu's list dialogs reached through KeePass's window manager;
-  the answer Yes to the save question under every control locked, and for several entries under a
-  cancelled save.
+  trigger naming an entry; the answer Yes to the save question under every control locked. The
+  routes the window guard had not been run against were run later, again with a probe plugin
+  (`measured-window-guard`); not run there: paste between two databases, a delete of a group above
+  the store followed by a delete of the recycle bin in one run, and the product's recognizer in the
+  window.
 - **KeePassXC's window**: 2.8.0's reload and merges were run (sections 2.2 and 3.1). Not run: 2.7.12
   in its window; its lock, close and Save As over a changed file; its alternative saving method;
   KeeShare; 2.8.0's remote synchronization and its clone of an entry.

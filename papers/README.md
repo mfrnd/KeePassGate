@@ -70,6 +70,7 @@ evidence to its place here.
 | `ground/measured-drop.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Drop` | `recorded-drop\` there |
 | `ground/measured-auto-compaction.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Auto` | `recorded-auto\` there, with its vectors in `recorded-auto\vectors\` |
 | `ground/measured-carry.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Carry` | `recorded-carry\` there, with its vectors in `recorded-carry\vectors\` |
+| `ground/measured-window-guard.md` | `spikes\storage\probes\desktop-hide-and-lock\`, `RUN.md` section "The window guard" | `recorded\runs\g*\`, `recorded\cost\` and `recorded\logs\guard-*` there |
 
 The two desktop families show windows and the Android records come from an emulator, so neither
 runs again from the branch without those; each `RUN.md` states what did.
