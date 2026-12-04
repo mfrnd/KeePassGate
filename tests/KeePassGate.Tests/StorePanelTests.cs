@@ -175,6 +175,123 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_database_that_keeps_fewer_history_items_than_KeePass_s_default_is_stated_under_the_headline_with_what_that_costs()
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = 3;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                var line = History(panel);
+                Assert.That(line.Visible, Is.True);
+                Assert.That(line.Text, Is.EqualTo("This database keeps 3 history items per entry, so a record whose content is edited by hand stops the store sooner."));
+                Assert.That(Tip(panel, line), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "With 3 items kept, the 4th edit of the entry takes that version out and stops the store; under KeePass's own default of 10 "
+                    + "that is the 11th edit. Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry "
+                    + "holds the store key, the key is lost, and Start store again is the way out. The limit is under Automatic entry history "
+                    + "maintenance, on the Advanced tab of this dialog.")));
+                var table = ControlTree.FindByName<Control>(panel, GateTab.StoreTableName);
+                Assert.That(line.Parent, Is.SameAs(table.Parent), "in the row of the table");
+                Assert.That(line.Parent.Controls.GetChildIndex(line), Is.EqualTo(line.Parent.Controls.GetChildIndex(table) + 1), "to its right");
+                Assert.That(line.Left, Is.GreaterThanOrEqualTo(table.Right), "beside it, not under it");
+            }
+
+            Assert.That(StorePanel.HistoryLine(1), Is.EqualTo("This database keeps 1 history item per entry, so a record whose content is edited by hand stops the store sooner."));
+            Assert.That(StorePanel.HistoryHelp(1), Does.Contain("With 1 item kept, the 2nd edit of the entry"));
+            Assert.That(StorePanel.HistoryHelp(2), Does.Contain("the 3rd edit"));
+            Assert.That(StorePanel.HistoryHelp(9), Does.Contain("With 9 items kept, the 10th edit"));
+        }
+
+        [TestCase(10)]
+        [TestCase(50)]
+        [TestCase(null)]
+        public void A_database_that_keeps_KeePass_s_default_or_more_or_every_item_states_nothing(int? limit)
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = limit;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.False);
+                Assert.That(History(panel).Text, Is.Empty);
+                Assert.That(Tip(panel, History(panel)), Is.Null.Or.Empty);
+            }
+        }
+
+        [Test]
+        public void A_database_that_keeps_no_history_has_a_wording_of_its_own()
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = 0;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Text, Is.EqualTo("This database keeps no history, so a record whose content is edited by hand stops the store at once."));
+                Assert.That(Tip(panel, History(panel)), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "With no history kept, the first such edit stops the store. Seal store again, where the Certificate Authority page offers "
+                    + "it, lifts the stop; where the entry holds the store key, the key is lost, and Start store again is the way out. The limit "
+                    + "is under Automatic entry history maintenance, on the Advanced tab of this dialog.")));
+            }
+        }
+
+        [Test]
+        public void The_history_is_stated_over_a_store_held_back_a_database_with_no_store_yet_and_a_store_that_takes_no_write()
+        {
+            // About the database, and so wherever a database is open, whatever its store.
+            _database = HeldBack.Database(StoreWords.Stopped);
+            _database.HistoryLimit = 0;
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True, "held back");
+            }
+
+            _database = new FakeGateDatabase { HistoryLimit = 2 };
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo(StorePanel.NoStoreHeadline));
+                Assert.That(History(panel).Visible, Is.True, "no store yet");
+            }
+
+            _database = new FakeGateDatabase { HistoryLimit = 2 };
+            StoreSeeds.Authority(_database.Store);
+            _database.Records.Unwritable = "the dialogs that would take a write back could not be watched";
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True, "nothing written in this session");
+            }
+
+            Assert.That(StorePanel.Of(false, null, null, null, null, 0).History, Is.Empty, "no database open");
+        }
+
+        [Test]
+        public void A_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
+        {
+            StoreSeeds.Authority(_database.Store);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(History(panel).Visible, Is.False);
+
+                _database.HistoryLimit = 4;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.True);
+                Assert.That(History(panel).Text, Does.StartWith("This database keeps 4 history items"));
+
+                _database.HistoryLimit = null;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.False);
+            }
+        }
+
+        [Test]
         public void An_entry_passed_over_is_named_on_a_single_line_and_cut_whatever_its_title_and_groups_hold()
         {
             // A title is whatever the program that wrote the entry put there: a line break, a tab
@@ -663,6 +780,11 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(longest.Line.Length, Is.GreaterThanOrEqualTo(Clipped.Limit), "a reason as long as the page cuts one");
+
+            foreach (var limit in new[] { 0, 1, 9 })
+            {
+                Assert.That(longest.History.Length, Is.GreaterThanOrEqualTo(StorePanel.HistoryLine(limit).Length), limit.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         private AuthorityPanel NewPanel()
@@ -701,6 +823,13 @@ namespace KeePassGate.Tests
             return Enumerable.Range(0, table.RowCount)
                 .Select(row => table.GetControlFromPosition(0, row).Text + " | " + table.GetControlFromPosition(1, row).Text)
                 .ToArray();
+        }
+
+        private static Control History(Control panel)
+        {
+            var line = ControlTree.FindByName<Control>(panel, GateTab.StoreHistoryName);
+            Assert.That(line, Is.Not.Null, "no line about the history");
+            return line;
         }
 
         private static Control Line(Control panel)

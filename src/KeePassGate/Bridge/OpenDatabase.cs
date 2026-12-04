@@ -107,6 +107,20 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// `PwDatabase.HistoryMaxItems` as KeePass applies it: every value below 0 keeps every
+        /// item, and 0 keeps none, `OpenDatabaseTests`.
+        /// </summary>
+        /// <remarks>
+        /// **Read at every asking**, so that a limit changed on the Advanced tab of Database
+        /// Settings shows at the Store page's next drawing once that dialog's OK has written it,
+        /// which for a limit switched off is -1.
+        /// </remarks>
+        public int? HistoryLimit
+        {
+            get { return _database.HistoryMaxItems < 0 ? (int?)null : _database.HistoryMaxItems; }
+        }
+
+        /// <summary>
         /// Record that the database has changed, and let the host show it.
         /// </summary>
         /// <remarks>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -81,6 +82,27 @@ namespace KeePassGate.Ui
         /// <summary>The line where the compaction's write would leave no entry holding the store key.</summary>
         public const string KeyLine = "Compacting would leave no entry holding the store key.";
 
+        /// <summary>
+        /// KeePass's own default of history items kept of each entry, which the store's
+        /// measurements assumed, `STORE.md` §622: a database that keeps fewer is stated on the page.
+        /// </summary>
+        public const int HistoryDefault = 10;
+
+        /// <summary>The line under the headline where the database keeps no history at all.</summary>
+        public const string NoHistoryLine =
+            "This database keeps no history, so a record whose content is edited by hand stops the store at once.";
+
+        /// <summary>
+        /// What a record edited by hand counts by, the first sentence of either history line's
+        /// tooltip, `STORE.md` §622.
+        /// </summary>
+        public const string HistoryReason =
+            "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history.";
+
+        /// <summary>Where the limit is set, the last sentence of either history line's tooltip.</summary>
+        public const string HistoryWhere =
+            "The limit is under Automatic entry history maintenance, on the Advanced tab of this dialog.";
+
         /// <summary>The name of each row of the table, in the order shown.</summary>
         public static readonly IReadOnlyList<string> RowNames = new[]
         {
@@ -129,7 +151,13 @@ namespace KeePassGate.Ui
 
         private readonly ToolTip _tips = new ToolTip();
         private readonly Label _headline;
+        private readonly Label _history;
         private readonly TableLayoutPanel _table;
+        private readonly FlowLayoutPanel _facts;
+
+        // Whether the page drawn last shows its table, which `Visible` does not answer while the
+        // page is not on screen.
+        private bool _tableShown;
         private readonly Label _line;
         private readonly Button _compact;
         private readonly Button _choose;
@@ -148,6 +176,13 @@ namespace KeePassGate.Ui
 
             // Air above as well as below, as the Certificate Authority page's first line has.
             _headline = NewText(GateTab.StoreHeadlineName, new Padding(0, Spacing.Gap, 0, Spacing.Gap));
+
+            // About the database rather than the store, so shown whatever the store's state, and
+            // only where the database keeps little or no history: beside the table, in the room
+            // the table leaves to its right, so that the page grows no taller for it, and under
+            // the headline where there is no table, `FitBeside`.
+            _history = NewText(GateTab.StoreHistoryName, new Padding(0, 0, 0, Spacing.Gap));
+            _history.Visible = false;
 
             _table = new TableLayoutPanel
             {
@@ -217,16 +252,63 @@ namespace KeePassGate.Ui
             buttons.Controls.Add(_compact);
             buttons.Controls.Add(_choose);
 
+            _facts = new FlowLayoutPanel
+            {
+                Name = GateTab.StoreFactsName,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
+            };
+            _facts.Controls.Add(_table);
+            _facts.Controls.Add(_history);
+
             Controls.Add(_headline);
-            Controls.Add(_table);
+            Controls.Add(_facts);
             Controls.Add(_line);
             Controls.Add(buttons);
         }
 
-        /// <summary>The labels that wrap, which the tab fits to the page's width.</summary>
+        /// <summary>
+        /// The labels that wrap, which the tab fits to the page's width: the line about the
+        /// history is fitted here instead, to the room the table leaves, <see cref="FitBeside"/>.
+        /// </summary>
         internal IEnumerable<Label> Wrapping
         {
             get { return new[] { _headline, _line }; }
+        }
+
+        // The parameter keeps the name WinForms declares, which CA1725 holds this to.
+        // cspell:ignore levent
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            WindowHandlers.Run("the Store page could not be laid out", () =>
+            {
+                FitBeside();
+                base.OnLayout(levent);
+            });
+        }
+
+        /// <summary>
+        /// Holds the line about the history to the width the table leaves to its right, or to the
+        /// page's width where no table is shown, so that it grows downwards and never sideways.
+        /// </summary>
+        private void FitBeside()
+        {
+            if (_history == null || _table == null)
+            {
+                return;
+            }
+
+            var beside = _tableShown ? _table.Width + _table.Margin.Horizontal : 0;
+            var width = ClientSize.Width - Padding.Horizontal - beside - _history.Margin.Horizontal;
+
+            // Only when it changes: assigning this asks for another layout pass.
+            if (width > 0 && _history.MaximumSize.Width != width)
+            {
+                _history.MaximumSize = new Size(width, 0);
+            }
         }
 
         /// <summary>
@@ -243,7 +325,79 @@ namespace KeePassGate.Ui
         /// Why a stopped store cannot be sealed again, or null where it can, as the Certificate
         /// Authority page asks it, `SealActs.Unsealable`.
         /// </param>
-        internal static StorePage Of(bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable)
+        /// <param name="historyLimit">
+        /// The most history items the database keeps of each entry, null for every item,
+        /// `IGateDatabase.HistoryLimit`: stated under the headline below
+        /// <see cref="HistoryDefault"/> wherever a database is open, whatever the store's state,
+        /// since it is about the database and holds for whatever store it holds or comes to hold.
+        /// </param>
+        internal static StorePage Of(
+            bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable, int? historyLimit = null)
+        {
+            var page = Compose(open, stored, ground, unwritable, unsealable);
+            if (open)
+            {
+                page.History = HistoryLine(historyLimit);
+                page.HistoryHelp = HistoryHelp(historyLimit);
+            }
+
+            return page;
+        }
+
+        /// <summary>
+        /// The line stating a database that keeps fewer history items than KeePass's own default,
+        /// `STORE.md` §622 and §636, worded for any number of them and apart for none; empty for a
+        /// limit of <see cref="HistoryDefault"/> or more, and for no limit.
+        /// </summary>
+        internal static string HistoryLine(int? limit)
+        {
+            if (limit == null || limit >= HistoryDefault)
+            {
+                return string.Empty;
+            }
+
+            return limit <= 0
+                ? NoHistoryLine
+                : "This database keeps " + Count(limit.Value) + (limit == 1 ? " history item" : " history items")
+                  + " per entry, so a record whose content is edited by hand stops the store sooner.";
+        }
+
+        /// <summary>
+        /// What <see cref="HistoryLine"/> costs, in its tooltip: at which edit of an entry the
+        /// version the plugin wrote leaves its history, `STORE.md` §622, and what is lost then,
+        /// the store key among it, §632; null where there is no line.
+        /// </summary>
+        internal static string HistoryHelp(int? limit)
+        {
+            if (limit == null || HistoryLine(limit).Length == 0)
+            {
+                return null;
+            }
+
+            var lost = limit <= 0
+                ? "With no history kept, the first such edit stops the store"
+                : "With " + Count(limit.Value) + (limit == 1 ? " item" : " items") + " kept, the " + Ordinal(limit.Value + 1)
+                  + " edit of the entry takes that version out and stops the store; under KeePass's own default of "
+                  + Count(HistoryDefault) + " that is the " + Ordinal(HistoryDefault + 1) + " edit";
+            return HistoryReason + " " + lost
+                   + ". Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry holds the store key, the key "
+                   + "is lost, and Start store again is the way out. "
+                   + HistoryWhere;
+        }
+
+        /// <summary>A number of an edit in words of order: 2nd, 3rd, 11th.</summary>
+        private static string Ordinal(int number)
+        {
+            var end = number % 100 >= 11 && number % 100 <= 13 ? "th"
+                : number % 10 == 1 ? "st"
+                : number % 10 == 2 ? "nd"
+                : number % 10 == 3 ? "rd"
+                : "th";
+            return Count(number) + end;
+        }
+
+        /// <summary>The page over this reading of the store, but for the line about the database's history.</summary>
+        private static StorePage Compose(bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable)
         {
             if (!open)
             {
@@ -429,6 +583,11 @@ namespace KeePassGate.Ui
                 Tooltips.Set(_tips, _headline, page.HeadlineHelp);
                 Draw(page.Rows);
                 _table.Visible = page.Rows != null;
+                _history.Text = page.History;
+                _history.Visible = page.History.Length > 0;
+                _tableShown = page.Rows != null;
+                _history.Margin = new Padding(_tableShown ? Spacing.Gap : 0, 0, 0, Spacing.Gap);
+                Tooltips.Set(_tips, _history, page.HistoryHelp);
                 _line.Text = page.Line;
                 _line.Visible = page.Line.Length > 0;
                 _compact.Visible = page.ShowsButton;
@@ -480,12 +639,17 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[6], Count(9999999)),
                 new Fact(RowNames[7], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
             };
+            var history = Enumerable.Range(0, HistoryDefault).Select(limit => HistoryLine(limit));
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),
                 rows,
                 lines.OrderByDescending(text => text.Length).First(),
                 true,
-                true) { CanChoose = true };
+                true)
+            {
+                CanChoose = true,
+                History = history.OrderByDescending(text => text.Length).First(),
+            };
         }
 
         /// <summary>
@@ -595,6 +759,21 @@ namespace KeePassGate.Ui
 
         /// <summary>What the headline's state means, in its tooltip, or null for none.</summary>
         public string HeadlineHelp { get; private set; }
+
+        /// <summary>
+        /// The line under the headline stating a database that keeps little or no history, or
+        /// empty for none.
+        /// </summary>
+        public string History
+        {
+            get { return _history; }
+            set { _history = value ?? string.Empty; }
+        }
+
+        private string _history = string.Empty;
+
+        /// <summary>What <see cref="History"/> costs, in its tooltip, or null for none.</summary>
+        public string HistoryHelp { get; set; }
 
         /// <summary>The table's rows, or null where the page shows no table.</summary>
         public IReadOnlyList<Fact> Rows { get; private set; }

@@ -1167,7 +1167,8 @@ namespace KeePassGate.Host.Tests
                 delegate { Show(panel, GateTab.InviteNoticeName, notice); };
 
             // The Store page at its longest, put back whenever a page comes forward for the same
-            // reason: its headline, its four rows at their widest, its line and its button.
+            // reason: its headline, its rows at their widest, the note about the history, its line
+            // and its buttons.
             var store = ControlTree.FindFirst<StorePanel>(panel);
             store.Show(StorePanel.Longest());
             ControlTree.FindFirst<TabControl>(panel).SelectedIndexChanged +=

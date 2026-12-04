@@ -1204,7 +1204,9 @@ namespace KeePassGate.Ui
                     // pages read the new store, and a keep would keep a store the start sets aside;
                     // a seal and a keep are each written first, and neither behind the other,
                     // `STORE.md` §625 and §649.
-                    var page = StorePanel.Of(open, stored, ground.Reading, unwritable, unsealable);
+                    // The database's history limit read at every drawing, as the store is, so that
+                    // a limit changed in Database Settings shows the next time the page is drawn.
+                    var page = StorePanel.Of(open, stored, ground.Reading, unwritable, unsealable, open ? _database.HistoryLimit : null);
                     var pending = _database as IPendingChanges;
                     if (pending != null && (pending.StartWaiting || pending.SealHeld))
                     {

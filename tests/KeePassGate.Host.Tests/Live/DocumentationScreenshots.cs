@@ -624,6 +624,9 @@ namespace KeePassGate.Host.Tests.Live
             {
                 LiveCompactTests.PastHalf(database, LiveCompactTests.Seeded);
                 PassedOver(database);
+
+                // Fewer history items than KeePass's own default, for the line that states it.
+                database.HistoryMaxItems = PictureHistoryLimit;
             });
 
             var log = keePass.ReadPluginLog();
@@ -638,6 +641,8 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(LiveCompactTests.CompactOffered(settings), Is.True, "the page offers no compaction. " + driver.Diagnostics);
             Assert.That(driver.TextMatching(settings, "^" + System.Text.RegularExpressions.Regex.Escape(StorePanel.PassedOverName) + "$"), Is.Not.Null,
                 "the page counts no entry passed over. " + driver.Diagnostics);
+            Assert.That(driver.TextMatching(settings, "^" + System.Text.RegularExpressions.Regex.Escape(StorePanel.HistoryLine(PictureHistoryLimit)) + "$"), Is.Not.Null,
+                "the page states no history limit. " + driver.Diagnostics);
 
             // Let the page finish drawing, as the pages before it are given.
             Thread.Sleep(700);
@@ -656,6 +661,12 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the pictures of the Store page");
             keePass.RestoreDatabase(before);
         }
+
+        /// <summary>
+        /// The history limit of the database the Store page is taken over: fewer items than
+        /// KeePass's own default, so that the picture shows the line stating it, `STORE.md` §636.
+        /// </summary>
+        private const int PictureHistoryLimit = 5;
 
         /// <summary>
         /// An entry passed over, for the Store page's row of them, `STORE.md` §636: an invented

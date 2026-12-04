@@ -83,6 +83,12 @@ none, since it releases both.
   tooltip states that such entries grant nothing and take nothing away, and names the first 20 by
   the path of their group and their title, in the order of KeePass's tree, counting the rest.
   `STORE.md` §621, §636 and §649.
+- **The Store page states a database that keeps little or no history.** Where the database keeps
+  fewer history items than KeePass's own default of 10, a note beside the table states it and that
+  a record whose content is edited by hand then stops the store sooner, or at once where it keeps
+  none; its tooltip names the edit that stops the store, what Seal store again and Start store
+  again do about it, and where the limit is set. It shows whatever the store's state, and a limit
+  changed in Database Settings shows the next time the page is drawn. `STORE.md` §622 and §636.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier

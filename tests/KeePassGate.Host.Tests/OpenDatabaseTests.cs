@@ -61,6 +61,57 @@ namespace KeePassGate.Host.Tests
             Assert.That(new OpenDatabase(_database.Database).Name, Is.EqualTo("invented|copy.kdbx"));
         }
 
+        [TestCase(10, 10, 10)]
+        [TestCase(3, 3, 3)]
+        [TestCase(1, 1, 1)]
+        [TestCase(0, 0, 0)]
+        [TestCase(-1, null, 12)]
+        [TestCase(-2, null, 12)]
+        [TestCase(int.MinValue, null, 12)]
+        public void The_history_limit_is_read_as_KeePass_applies_it(int setting, int? read, int keptOfTwelve)
+        {
+            // `STORE.md` §622 and §636: KeePass keeps that many items at each backup, none at 0,
+            // and every item at any value below 0, which the Store page reads as no limit.
+            _database.Database.HistoryMaxItems = setting;
+            var entry = new KeePassLib.PwEntry(true, true);
+            _database.RootGroup.AddEntry(entry, true);
+            for (var edit = 0; edit < 12; edit++)
+            {
+                entry.CreateBackup(_database.Database);
+                entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit " + edit));
+            }
+
+            Assert.That((int)entry.History.UCount, Is.EqualTo(keptOfTwelve), "what KeePass keeps");
+            Assert.That(new OpenDatabase(_database.Database).HistoryLimit, Is.EqualTo(read), "what the page reads");
+        }
+
+        [Test]
+        public void A_limit_switched_off_in_Database_Settings_is_written_as_no_limit_and_a_limit_of_0_as_none()
+        {
+            // The Advanced tab's box and number, `m_cbHistoryMaxItems` and `m_numHistoryMaxItems`,
+            // through the dialog's own OK: switched off writes -1, and the number goes down to 0.
+            foreach (var setting in new[] { new { On = false, Value = 7m, Read = default(int?) }, new { On = true, Value = 0m, Read = (int?)0 }, new { On = true, Value = 3m, Read = (int?)3 } })
+            {
+                _database.Database.HistoryMaxItems = 10;
+                using (var form = KeePassDialogs.NewDatabaseSettingsForm())
+                {
+                    KeePassDialogs.InitializeFor(form, _database.Database);
+                    KeePassDialogs.LoadAdvancedPage(form);
+                    KeePassDialogs.LoadRecycleBinPage(form);
+                    var box = (System.Windows.Forms.CheckBox)KeePassDialogs.Field(form, "m_cbHistoryMaxItems");
+                    var number = (System.Windows.Forms.NumericUpDown)KeePassDialogs.Field(form, "m_numHistoryMaxItems");
+                    Assert.That(number.Minimum, Is.EqualTo(0m));
+                    box.Checked = setting.On;
+                    number.Value = setting.Value;
+
+                    KeePassDialogs.PressOk(form);
+                }
+
+                Assert.That(new OpenDatabase(_database.Database).HistoryLimit, Is.EqualTo(setting.Read), setting.On + " " + setting.Value);
+                Assert.That(_database.Database.HistoryMaxItems, Is.EqualTo(setting.Read ?? -1));
+            }
+        }
+
         [Test]
         public void A_database_with_nobody_listening_still_records_the_change()
         {

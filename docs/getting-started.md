@@ -486,6 +486,18 @@ gives new identifiers, and the entries of a store set aside. Such an entry grant
 nothing away, wherever it sits. Resting the pointer on the row names the first 20 by the path of
 their group and their title, in the order of KeePass's tree, and counts the rest.
 
+**A database that keeps fewer history items than KeePass's own 10 is stated beside the table**, as
+**This database keeps 5 history items per entry, so a record whose content is edited by hand stops
+the store sooner.**, the database the picture was taken over being set so, and as **This database
+keeps no history, so a record whose content is edited by hand stops the store at once.** where it
+keeps none. The plugin reads a record whose content was changed in KeePass by the version it
+wrote, which KeePass keeps in the entry's history; once that version leaves the history the store
+stops, and the entry that holds the store's key loses the key. Resting the pointer on the note
+names the edit that does it, the 11th under KeePass's own limit. The limit is under **Automatic
+entry history maintenance** on the **Advanced** tab of this same dialog, and the note follows it
+from the next time the page is drawn once **OK** has written it. It shows whatever state the store
+is in, and where there is no table, under the headline.
+
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries, and with them
 the names of the versions of rules and of answers replaced since the last compaction, which each

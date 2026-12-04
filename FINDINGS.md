@@ -372,6 +372,21 @@ clears the clone's own history, adds it, and then calls `MaintainBackups`, which
 how many to keep, and must not: the operator answered that in Database Settings, for KeePass's own
 edits and for anything else that writes. Read off KeePass 2.61.1 rather than from documentation.
 
+**`HistoryMaxItems` keeps every item at any value below 0, and none at 0.** Over twelve backups,
+`CreateBackup` kept 10, 3 and 1 item at those limits, none at 0, and all twelve at -1, -2 and
+`int.MinValue`. Database Settings writes -1 for a limit switched off on its Advanced tab, and its
+number goes down to 0, so a database that keeps no history is a database the operator set to 0.
+Measured on KeePass 2.62 by `OpenDatabaseTests`, through the dialog's own OK; it is what the Store
+page warns of, `STORE.md` §636.
+
+**`HistoryMaxSize` takes items out by their total size, and a large store entry loses its written
+version to it first.** KeePass removes the oldest item while the history's items together exceed
+the limit, 6,291,456 bytes by default, so a version lasts about as many edits as the limit holds
+copies of the entry. A summary entry of the plugin's store of 4,002 items, 994,714 bytes by
+`PwEntry.GetSize`, lost the version the plugin wrote at the 7th edit under the default, and of
+9,002 items at the 3rd, where the item limit of 10 alone keeps it to the 11th. Measured on KeePass
+2.62 by a probe that is not kept; the sizes and the other limits run are in `STORE.md` §622.
+
 **Of the windows the plugin watches, only the entry dialog puts an entry back.** Its own code sets
 an entry's strings, history and attachments, which it does at its OK from the copy it took as it
 opened, so content the plugin protected again while it stood goes unprotected again; reproduced with

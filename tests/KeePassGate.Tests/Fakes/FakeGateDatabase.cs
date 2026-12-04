@@ -39,6 +39,9 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public KeePassGate.Acl.IRuledNodes Nodes { get; set; }
 
+        /// <summary>The database's history limit, KeePass's own default of 10 unless a test sets another.</summary>
+        public int? HistoryLimit { get; set; } = 10;
+
         /// <summary>
         /// What marking the database as modified throws, or null for a mark that works. For the
         /// failure nobody predicted, which the handlers that catch everything have to count.

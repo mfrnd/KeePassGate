@@ -33,7 +33,7 @@ namespace KeePassGate.Host.Tests
             if (initialize == null)
             {
                 throw new InvalidOperationException(
-                    "The settings dialog no longer takes a database through InitEx(bool, PwDatabase).");
+                    "The settings dialog takes no database through InitEx(bool, PwDatabase).");
             }
 
             initialize.Invoke(dialog, new object[] { false, database });
@@ -81,6 +81,30 @@ namespace KeePassGate.Host.Tests
         /// <summary>What the dialog's load fills the recycle bin page in.</summary>
         private const string RecycleBinPageLoaderName = "InitRecycleBinTab";
 
+        /// <summary>
+        /// Fills the Advanced page from the database, as the dialog's own load does before it is
+        /// shown: the history limits among it.
+        /// </summary>
+        public static void LoadAdvancedPage(Form dialog)
+        {
+            Invoke(dialog, AdvancedPageLoaderName, Array.Empty<object>());
+        }
+
+        /// <summary>What the dialog's load fills the Advanced page in.</summary>
+        private const string AdvancedPageLoaderName = "InitAdvancedTab";
+
+        /// <summary>A control of the dialog's, by the name of the field KeePass holds it in.</summary>
+        public static object Field(Form dialog, string name)
+        {
+            var field = dialog.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (field == null)
+            {
+                throw new InvalidOperationException(dialog.GetType().FullName + " has no " + name + ".");
+            }
+
+            return field.GetValue(dialog);
+        }
+
         private static void Invoke(Form dialog, string name, object[] arguments)
         {
             var method = dialog.GetType().GetMethod(
@@ -88,7 +112,7 @@ namespace KeePassGate.Host.Tests
 
             if (method == null)
             {
-                throw new InvalidOperationException(dialog.GetType().FullName + " no longer has " + name + ".");
+                throw new InvalidOperationException(dialog.GetType().FullName + " has no " + name + ".");
             }
 
             method.Invoke(dialog, arguments);

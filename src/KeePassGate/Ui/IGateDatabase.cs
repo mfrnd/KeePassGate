@@ -30,6 +30,13 @@ namespace KeePassGate.Ui
         Acl.IRuledNodes Nodes { get; }
 
         /// <summary>
+        /// The most history items the database keeps of each entry, as its settings hold it,
+        /// 0 for none; null where it keeps every item. What the Store page warns of below
+        /// KeePass's own default, `STORE.md` §622 and §636.
+        /// </summary>
+        int? HistoryLimit { get; }
+
+        /// <summary>
         /// Tells the host there is something to save. It does not save: KeePass decides when, and
         /// a plugin that forces a write from inside a modal dialog is a plugin fighting its host.
         /// </summary>
