@@ -1094,6 +1094,28 @@ namespace KeePassGate.Host.Tests.Live
             return pressed;
         }
 
+        /// <summary>
+        /// Gives the keyboard to a control of the main window by its identifier, the entry list or
+        /// the group tree, for a key KeePass acts on there without a menu.
+        /// </summary>
+        public void FocusOn(string automationId)
+        {
+            var control = Uia.WaitFor("the control " + automationId, () => Uia.ById(_mainWindow, automationId));
+            Keyboard.Front(_mainWindow);
+            control.SetFocus();
+            System.Threading.Thread.Sleep(400);
+            _diagnostics.AppendLine("gave the keyboard to " + automationId);
+        }
+
+        /// <summary>
+        /// A message box or task dialog of KeePass's own, titled with KeePass's name alone, or null
+        /// if none appears in time.
+        /// </summary>
+        public AutomationElement WaitForMessageBox(TimeSpan timeout)
+        {
+            return Uia.WaitForOrNull(() => Window(_process, title => title == "KeePass"), timeout);
+        }
+
         /// <summary>Saves the database with the shortcut KeePass gives it.</summary>
         public void Save()
         {

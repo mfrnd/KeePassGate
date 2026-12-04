@@ -234,5 +234,19 @@ namespace KeePassGate.Host.Tests.Live
             TestNativeMethods.keybd_event(EnterKey, 0, KeyUp, UIntPtr.Zero);
             Thread.Sleep(400);
         }
+
+        /// <summary>
+        /// Delete, which KeePass's tree and list act on without a menu: the selection to the recycle
+        /// bin, or out of it for good.
+        /// </summary>
+        public static void SendDelete()
+        {
+            TestNativeMethods.keybd_event(DeleteKey, 0, 0, UIntPtr.Zero);
+            TestNativeMethods.keybd_event(DeleteKey, 0, KeyUp, UIntPtr.Zero);
+            Thread.Sleep(400);
+        }
+
+        /// <summary>The virtual key of Delete.</summary>
+        private const byte DeleteKey = 0x2E;
     }
 }

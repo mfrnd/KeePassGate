@@ -927,6 +927,39 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         /// <summary>
+        /// Switches the plugin's guard over KeePass's window off in KeePass's configuration, before
+        /// KeePass is started, `STORE.md` §635.
+        /// </summary>
+        /// <remarks>
+        /// On in every other session, as it is for an operator who never switched it. Only over
+        /// <see cref="Configuration"/>, which has no section of a plugin's settings of its own.
+        /// </remarks>
+        public void SwitchTheGuardOff()
+        {
+            // `KeePassSettings.GuardKey`, written as the window under Tools writes it.
+            var path = Paths.Join(_root, "KeePass.config.xml");
+            var configuration = File.ReadAllText(path);
+            const string End = "</Configuration>\r\n";
+            if (configuration.Contains("<Custom>") || !configuration.Contains(End))
+            {
+                throw new InvalidOperationException("only the configuration Configuration holds can be added to");
+            }
+
+            File.WriteAllText(
+                path,
+                configuration.Replace(
+                    End,
+                    "  <Custom>\r\n" +
+                    "    <Item>\r\n" +
+                    "      <Key>" + Bridge.KeePassSettings.GuardKey + "</Key>\r\n" +
+                    "      <Value>false</Value>\r\n" +
+                    "    </Item>\r\n" +
+                    "  </Custom>\r\n" +
+                    End),
+                new UTF8Encoding(false));
+        }
+
+        /// <summary>
         /// Turns on KeePass's lock when Windows is locked or the user is switched, before KeePass
         /// is started.
         /// </summary>
