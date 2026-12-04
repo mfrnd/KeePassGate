@@ -90,6 +90,10 @@ namespace KeePassGate
         // is making good on.
         private IGateSettings _settings;
 
+        // The guard over KeePass's window, `STORE.md` §635, or null where no main window was there
+        // to guard.
+        private StoreGuard _guard;
+
         public override string UpdateUrl
         {
             // There is no update source to point KeePass at. An empty string keeps it from
@@ -195,7 +199,13 @@ namespace KeePassGate
         /// </summary>
         private string SwitchGuard(bool on)
         {
-            return _settings.SaveGuarded(on);
+            var refused = _settings.SaveGuarded(on);
+            if (refused == null && _guard != null)
+            {
+                _guard.Switch(on);
+            }
+
+            return refused;
         }
 
         /// <summary>
@@ -656,6 +666,15 @@ namespace KeePassGate
                 WindowHandlers.Incidents = null;
             });
 
+            Attempt("failed to take the guard off KeePass's window", () =>
+            {
+                if (_guard != null)
+                {
+                    _guard.Dispose();
+                    _guard = null;
+                }
+            });
+
             Attempt("failed to take the grant editor off the group and entry dialogs", () =>
             {
                 if (_grants != null)
@@ -982,6 +1001,16 @@ namespace KeePassGate
                 _log);
 
             _settings = new KeePassSettings(_log);
+
+            // The guard over KeePass's window, on as the setting is, and told again whenever the
+            // window under Tools switches it. KeePass's own message box tells a save it cancels.
+            _guard = new StoreGuard(
+                new MainWindowGuarded(mainWindow),
+                _windows,
+                text => KeePassLib.Utility.MessageService.ShowWarning(text),
+                _incidents,
+                _log);
+            _guard.Switch(_settings.Guarded);
 
             // Locals rather than fields, because nothing outside this call needs either and a
             // field would be a second way to reach KeePass's own window: the router holds the
