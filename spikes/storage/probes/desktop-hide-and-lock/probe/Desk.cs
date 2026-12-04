@@ -707,7 +707,9 @@ static partial class Desk
             case "m3base": M3Base(a[1]); return 0;
             case "m3other": M3Other(a[1]); return 0;
             case "m4base": M4Base(a[1]); return 0;
-            case "hlbase": HlBase(a[1], a.Length > 2 ? a[2] : "top", a.Length > 3 && a[3] == "new"); return 0;
+            case "hlbase": HlBase(a[1], a.Length > 2 ? a[2] : "top", a.Skip(3).Contains("new"), a.Skip(3).Contains("hist")); return 0;
+            case "guardnames": GuardNames(a[1]); return 0;
+            case "guardcost": GuardCost(a[1]); return 0;
             case "dump": DumpTo(a[1], a.Length > 2 ? a[2] : null); return 0;
             case "verdict":
                 for (int i = 1; i < a.Length; i++) Console.WriteLine(Verdict(a[i]));

@@ -16,8 +16,17 @@
 //   menus=off|disable|hide|hideonly  disable (hide: and hide; hideonly: hide without disabling)
 //                       the menu items, context menu items and toolbar buttons that change a node
 //                       while a store node is selected
-//   keyfilter=off|on    an IMessageFilter swallowing the list's and tree's command keys while a
-//                       store node is selected
+//   keyfilter=off|on|decided
+//                       an IMessageFilter swallowing the list's and tree's command keys while a
+//                       store node is selected; decided swallows only the keys STORE.md §635
+//                       lists (Delete with any modifier, Alt with Up, Down, Home or End, Ctrl+V
+//                       with any modifier, Shift+Insert) and leaves Enter, F2 and Insert to the
+//                       entry dialog's cancelled save
+//   names=off|on        the names the guard reaches, read off the running window: every item of
+//                       the main menu, the tool bar and the two context menus at the first update
+//                       with a database open, each menu's items as it opens, and the tool bar's
+//                       buttons whenever their enabled state changes
+//   timing=off|on       the time the menu guard takes at each event, summed up at the end
 //   drag=off|block      DragOver on the tree and the list answered with no effect when a store node
 //                       is dragged or is the target
 //   dragsel=off|on      with drag=block, a drag judged by the main window's selection as well
@@ -125,7 +134,7 @@ namespace HideLock
                     if (st) e.Cancel = true;
                     Write("DefaultEntryAction", "entry=" + Title(e.Entry) + " column=" + e.ColumnId + " cancelled=" + st);
                 });
-            if (Opt("keyfilter", "off") == "on") Application.AddMessageFilter(this);
+            if (Opt("keyfilter", "off") != "off") Application.AddMessageFilter(this);
             if (Opt("drag", "off") == "block")
             {
                 if (_tv != null) _tv.DragOver += (s, e) => Guard("TreeDragOver", () => BlockDrag(e, true));
@@ -143,6 +152,8 @@ namespace HideLock
                 if (_lv != null && _lv.ContextMenuStrip != null)
                     _lv.ContextMenuStrip.Opening += (s, e) => Guard("CtxEntryOpening", () => ApplyMenus("CtxEntryOpening"));
             }
+            // After the guard's own handlers, so that what is read is what the guard left.
+            if (Opt("names", "off") == "on") WatchNames();
             if (Opt("watch", "on") == "on")
             {
                 _poll = new Timer { Interval = 300 };
@@ -193,6 +204,7 @@ namespace HideLock
             if (line != _lastUiLine) { Write(ev + "#" + _uiCount, line); _lastUiLine = line; }
             if (Opt("hide", "off") == "ui") Hide(ev);
             if (Opt("menus", "off") != "off") ApplyMenus(ev);
+            if (Opt("names", "off") == "on") NamesAtUpdate();
             Fp(ev);
             if (_lv != null && _lv.Items.Count > 0) _lastFirst = _lv.Items[0];
         }
@@ -393,6 +405,17 @@ namespace HideLock
 
         private void ApplyMenus(string ev)
         {
+            if (Opt("timing", "off") != "on") { ApplyMenusTimed(ev); return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            ApplyMenusTimed(ev);
+            sw.Stop();
+            _menuTimes.Add(sw.ElapsedTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency);
+        }
+
+        private readonly List<double> _menuTimes = new List<double>();
+
+        private void ApplyMenusTimed(string ev)
+        {
             string what;
             var sel = _mf.GetSelectedEntries() ?? new PwEntry[0];
             var g = _mf.GetSelectedGroup();
@@ -466,7 +489,12 @@ namespace HideLock
                 string what;
                 bool store = StoreSelected(out what);
                 if (!store) return false;
-                if (key == Keys.Delete || key == Keys.F2 || key == Keys.Insert || key == Keys.Return) block = true;
+                if (Opt("keyfilter", "off") == "decided")
+                {
+                    if (key == Keys.Delete) block = true;
+                    if ((mods & Keys.Shift) != 0 && key == Keys.Insert) block = true;
+                }
+                else if (key == Keys.Delete || key == Keys.F2 || key == Keys.Insert || key == Keys.Return) block = true;
                 if ((mods & Keys.Alt) != 0 && (key == Keys.Up || key == Keys.Down || key == Keys.Home || key == Keys.End)) block = true;
                 if ((mods & Keys.Control) != 0 && key == Keys.V) block = true;
                 if (block) Write("KeySwallowed", (onList ? "list" : "tree") + " key=" + key + " mods=" + mods + " " + what);
@@ -500,6 +528,116 @@ namespace HideLock
             {
                 Write("DragBlocked", (tree ? "tree" : "list") + " effect was " + e.Effect + "; " + why + " formats=" + string.Join(",", e.Data.GetFormats()));
                 e.Effect = DragDropEffects.None;
+            }
+        }
+
+        // ------------------------------------------------------------ names, read off the window
+
+        private bool _namesDumped;
+        private string _lastToolbar;
+        private readonly HashSet<ToolStripItem> _namesWatched = new HashSet<ToolStripItem>();
+
+        private void WatchNames()
+        {
+            if (_mf.MainMenuStrip != null) WatchItems(_mf.MainMenuStrip.Items, "menu");
+            foreach (var pair in new[] { Tuple.Create(_tv != null ? _tv.ContextMenuStrip : null, "ctxGroup"), Tuple.Create(_lv != null ? _lv.ContextMenuStrip : null, "ctxEntry") })
+            {
+                if (pair.Item1 == null) continue;
+                var cms = pair.Item1;
+                var label = pair.Item2 + "(" + cms.Name + ")";
+                cms.Opened += (s, e) => Guard("NamesOpened", () => { Write("NamesOpened", label + " " + Items(cms.Items)); Write("Bounds", cms.Name + " " + Bounds(cms)); });
+                WatchItems(cms.Items, label);
+            }
+        }
+
+        // Each item that holds a drop-down logs that drop-down's items once it has opened, by then
+        // filled by KeePass's own handlers and changed by the guard's.
+        private void WatchItems(ToolStripItemCollection items, string path)
+        {
+            foreach (ToolStripItem it in items)
+            {
+                var mi = it as ToolStripDropDownItem;
+                if (mi == null || _namesWatched.Contains(mi)) continue;
+                _namesWatched.Add(mi);
+                var p = path + "/" + Clean(mi.Text).Replace("&", "");
+                mi.DropDownOpened += (s, e) => Guard("NamesOpened", () =>
+                {
+                    Write("NamesOpened", p + "(" + mi.Name + ") " + Items(mi.DropDownItems));
+                    Write("Bounds", mi.Name + " " + Bounds(mi.DropDown));
+                    WatchItems(mi.DropDownItems, p);
+                });
+                WatchItems(mi.DropDownItems, p);
+            }
+        }
+
+        // Each shown item of an open drop-down with its place on the screen, for the driver: UI
+        // automation left some items of the Entry menu out (Add Entry, Select All, Rearrange), so
+        // the driver clicks an item where the drop-down itself places it.
+        private static string Bounds(ToolStrip strip)
+        {
+            var sb = new StringBuilder();
+            foreach (ToolStripItem it in strip.Items)
+            {
+                if (it is ToolStripSeparator || !it.Available) continue;
+                var p = strip.PointToScreen(new Point(it.Bounds.X, it.Bounds.Y));
+                sb.Append(it.Name.Length > 0 ? it.Name : "-").Append('|').Append(Clean(it.Text).Replace("&", "").Replace("|", "/").Replace(";", ","))
+                    .Append('|').Append(p.X).Append(',').Append(p.Y).Append(',').Append(it.Bounds.Width).Append(',').Append(it.Bounds.Height)
+                    .Append('|').Append(it.Enabled ? "on" : "off").Append(";");
+            }
+            return sb.ToString();
+        }
+
+        private static string Items(ToolStripItemCollection items)
+        {
+            var sb = new StringBuilder();
+            foreach (ToolStripItem it in items)
+            {
+                if (it is ToolStripSeparator) continue;
+                var mi = it as ToolStripMenuItem;
+                sb.Append(it.Name.Length > 0 ? it.Name : "(no name)").Append('<').Append(Clean(it.Text).Replace("&", "")).Append('>')
+                    .Append(it.Enabled ? " on" : " off").Append(it.Available ? "" : " hidden");
+                if (mi != null && mi.ShortcutKeys != Keys.None) sb.Append(" key=").Append(mi.ShortcutKeys.ToString().Replace(", ", "+"));
+                if (mi != null && !string.IsNullOrEmpty(mi.ShortcutKeyDisplayString)) sb.Append(" shows=").Append(mi.ShortcutKeyDisplayString);
+                var dd = it as ToolStripDropDownItem;
+                if (dd != null && dd.HasDropDownItems) sb.Append(" [").Append(dd.DropDownItems.Count).Append(']');
+                sb.Append("; ");
+            }
+            return sb.ToString();
+        }
+
+        private void NamesAtUpdate()
+        {
+            var pd = _mf.ActiveDatabase;
+            if (pd == null || !pd.IsOpen) return;
+            var tool = Find<ToolStrip>("m_toolMain");
+            if (!_namesDumped)
+            {
+                _namesDumped = true;
+                Write("Names", "tree=" + (_tv != null ? _tv.Name : "-") + " list=" + (_lv != null ? _lv.Name : "-")
+                    + " toolbar=" + (tool != null ? tool.Name : "-") + " menu=" + (_mf.MainMenuStrip != null ? _mf.MainMenuStrip.Name : "-")
+                    + " ctxGroup=" + (_tv != null && _tv.ContextMenuStrip != null ? _tv.ContextMenuStrip.Name : "-")
+                    + " ctxEntry=" + (_lv != null && _lv.ContextMenuStrip != null ? _lv.ContextMenuStrip.Name : "-"));
+                if (_mf.MainMenuStrip != null) DumpTree(_mf.MainMenuStrip.Items, "menu");
+                if (tool != null) DumpTree(tool.Items, "toolbar");
+                if (_tv != null && _tv.ContextMenuStrip != null) DumpTree(_tv.ContextMenuStrip.Items, "ctxGroup");
+                if (_lv != null && _lv.ContextMenuStrip != null) DumpTree(_lv.ContextMenuStrip.Items, "ctxEntry");
+            }
+            if (tool != null)
+            {
+                var t = Items(tool.Items);
+                string what;
+                StoreSelected(out what);
+                if (t != _lastToolbar) { _lastToolbar = t; Write("Toolbar", what + " " + t); }
+            }
+        }
+
+        private void DumpTree(ToolStripItemCollection items, string path)
+        {
+            Write("NamesAll", path + " " + Items(items));
+            foreach (ToolStripItem it in items)
+            {
+                var dd = it as ToolStripDropDownItem;
+                if (dd != null && dd.HasDropDownItems) DumpTree(dd.DropDownItems, path + "/" + Clean(dd.Text).Replace("&", "") + "(" + dd.Name + ")");
             }
         }
 
@@ -559,7 +697,14 @@ namespace HideLock
         public override void Terminate()
         {
             Write("Terminate", "uiStateUpdated=" + _uiCount + " firstChance=" + _exceptions);
-            if (Opt("keyfilter", "off") == "on") Application.RemoveMessageFilter(this);
+            if (_menuTimes.Count > 0)
+            {
+                var t = _menuTimes.OrderBy(x => x).ToList();
+                Write("MenuGuardTime", "calls=" + t.Count + " median_us=" + t[t.Count / 2].ToString("0.0", CultureInfo.InvariantCulture)
+                    + " p90_us=" + t[(int)(t.Count * 0.9)].ToString("0.0", CultureInfo.InvariantCulture)
+                    + " max_us=" + t[t.Count - 1].ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            if (Opt("keyfilter", "off") != "off") Application.RemoveMessageFilter(this);
         }
     }
 }

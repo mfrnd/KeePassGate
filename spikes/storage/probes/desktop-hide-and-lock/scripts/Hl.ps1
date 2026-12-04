@@ -148,7 +148,7 @@ function Sort-List($kp) {
 
 # ------------------------------------------------------------------ one case
 
-function Run-Case([string] $Name, [hashtable] $Switches, [string] $Place, [hashtable] $Config, [scriptblock] $Body, [switch] $Save) {
+function Run-Case([string] $Name, [hashtable] $Switches, [string] $Place, [hashtable] $Config, [scriptblock] $Body, [switch] $Save, [string[]] $DbOptions = @()) {
     if ($Case -ne 'all' -and -not ($Case.Split(',') -contains $Name)) { return }
     $dir = Join-Path $Work "runs\$Name-$Run"
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
@@ -159,8 +159,9 @@ function Run-Case([string] $Name, [hashtable] $Switches, [string] $Place, [hasht
     $t0 = Get-Date
     Say "case $Name run $Run place=$Place switches=$(($Switches.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ',')"
     $db = Join-Path $dir 'db.kdbx'
-    & $script:Probe hlbase $db $Place | Out-Null
-    & $script:Probe hlbase (Join-Path $dir 'other.kdbx') $Place new | Out-Null
+    if ($DbOptions.Count -gt 0) { Say "database options: $($DbOptions -join ',')" }
+    & $script:Probe hlbase $db $Place @DbOptions | Out-Null
+    & $script:Probe hlbase (Join-Path $dir 'other.kdbx') $Place new @DbOptions | Out-Null
     & $script:Probe dump $db (Join-Path $dir 'dump-before.txt') | Out-Null
     $lines = @("log=$($script:PluginLog)") + @($Switches.GetEnumerator() | ForEach-Object { "$($_.Name)=$($_.Value)" })
     Set-Content -LiteralPath $script:Ini -Value $lines -Encoding ASCII

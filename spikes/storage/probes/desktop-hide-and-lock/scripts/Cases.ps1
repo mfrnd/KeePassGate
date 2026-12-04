@@ -310,3 +310,5 @@ Run-Case 'b-block2' @{ menus = 'disable'; drag = 'block'; dragsel = 'on'; guardb
     Step $kp 'block2 Recycle Bin: Empty' { [void](Kp-Group $kp 'Recycle Bin'); $k = Get-Handles $kp.Process.Id; Kp-Menu $kp @('Group', 'Empty Recycle Bin'); Dialogs $kp $k 'block2-03-empty' }
     Step $kp 'block2 end' { Look $kp 'block2-04-end' -NoShot }
 } -Save
+# The window guard's cases, measured-window-guard.md.
+. (Join-Path $PSScriptRoot 'Guard.ps1')

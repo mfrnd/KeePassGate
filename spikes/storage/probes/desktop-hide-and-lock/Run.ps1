@@ -29,7 +29,11 @@ param(
     [string] $Case = 'all',
     [string] $Drive = 'W:',
     [string] $WorkDir,
-    [int] $RunNumber = 1
+    [int] $RunNumber = 1,
+    # No drive mapping: the work directory is used under its own path, which then has to name no
+    # user. A basic user token is refused subst ("Access denied"), so a run started under one
+    # from its first command takes this.
+    [switch] $NoDrive
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,8 +53,11 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet build plugin failed' }
 
 if (-not $WorkDir) { $WorkDir = Join-Path $family 'work' }
 New-Item -ItemType Directory -Force $WorkDir | Out-Null
-& subst.exe $Drive $WorkDir
-if ($LASTEXITCODE -ne 0) { throw "subst $Drive failed; is the letter free?" }
+if ($NoDrive) { $Drive = (Resolve-Path $WorkDir).Path.TrimEnd([char]92) }
+else {
+    & subst.exe $Drive $WorkDir
+    if ($LASTEXITCODE -ne 0) { throw "subst $Drive failed; is the letter free?" }
+}
 try {
     $w = "$Drive\"
     $kp = Join-Path $w 'kp-hl'
@@ -65,5 +72,5 @@ finally {
     Get-Process -Name KeePass -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -and $_.Path.StartsWith("$Drive\", [StringComparison]::OrdinalIgnoreCase) } |
         Stop-Process -Force -ErrorAction SilentlyContinue
-    & subst.exe $Drive /d
+    if (-not $NoDrive) { & subst.exe $Drive /d }
 }
