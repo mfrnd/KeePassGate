@@ -114,6 +114,7 @@ namespace KeePassGate.Store
         private readonly object _title;
         private readonly IStoreStrings _titles;
         private readonly Func<string> _place;
+        private readonly Func<long> _size;
 
         /// <summary>An entry under this identifier with these versions, and the title it holds.</summary>
         /// <param name="title">
@@ -125,8 +126,17 @@ namespace KeePassGate.Store
         /// The path of the group the entry sits in, worked out only where it is asked for,
         /// `Place`; null where there is no tree.
         /// </param>
+        /// <param name="size">
+        /// What an item of the entry's history made of it now would weigh against the history's
+        /// size limit, worked out only where it is asked for, `Size`; null where there is no tree.
+        /// </param>
         public StoreCandidate(
-            byte[] identifier, IReadOnlyList<StoreVersion> versions, object title = null, IStoreStrings titles = null, Func<string> place = null)
+            byte[] identifier,
+            IReadOnlyList<StoreVersion> versions,
+            object title = null,
+            IStoreStrings titles = null,
+            Func<string> place = null,
+            Func<long> size = null)
         {
             if (identifier == null)
             {
@@ -144,6 +154,7 @@ namespace KeePassGate.Store
             _title = title;
             _titles = titles;
             _place = place;
+            _size = size;
         }
 
         public byte[] Identifier { get; private set; }
@@ -172,10 +183,20 @@ namespace KeePassGate.Store
             return _place == null ? string.Empty : _place() ?? string.Empty;
         }
 
-        /// <summary>The same entry, with its title and its place, holding these versions.</summary>
+        /// <summary>
+        /// What a version of the entry as it stands weighs against the history's size limit, in
+        /// KeePass's own measure, `STORE.md` §622 and §636: 0 where there is no tree. No reading
+        /// asks for it.
+        /// </summary>
+        public long Size()
+        {
+            return _size == null ? 0 : _size();
+        }
+
+        /// <summary>The same entry, with its title, its place and its size, holding these versions.</summary>
         internal StoreCandidate WithVersions(IReadOnlyList<StoreVersion> versions)
         {
-            return new StoreCandidate(Identifier, versions, _title, _titles, _place);
+            return new StoreCandidate(Identifier, versions, _title, _titles, _place, _size);
         }
     }
 }

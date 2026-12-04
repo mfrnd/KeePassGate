@@ -1232,6 +1232,11 @@ namespace KeePassGate.Tests
                 get { return 10; }
             }
 
+            public long? HistorySizeLimit
+            {
+                get { return null; }
+            }
+
             public void MarkModified()
             {
             }

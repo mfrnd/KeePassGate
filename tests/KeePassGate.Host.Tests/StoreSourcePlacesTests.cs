@@ -59,6 +59,29 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void The_size_is_what_the_next_item_of_the_entry_s_history_weighs_against_the_size_limit()
+        {
+            // `STORE.md` §622: `MaintainBackups` adds up `GetSize` over the history's items, and
+            // `GetSize` of the entry counts its history as well.
+            using (var database = TemporaryDatabase.New())
+            {
+                var entry = Entry(database.RootGroup, "Edited");
+                for (var edit = 0; edit < 3; edit++)
+                {
+                    entry.CreateBackup(database.Database);
+                    entry.Strings.Set("KPG.Data", new ProtectedString(true, new string('x', 100 * (edit + 1))));
+                }
+
+                var walk = StoreSource.Of(database.Database, database.RootGroup);
+                var size = walk.Candidates.Single().Size();
+                Assert.That(entry.GetSize(), Is.GreaterThan((ulong)size), "the entry's own measure counts its history");
+
+                entry.CreateBackup(database.Database);
+                Assert.That(size, Is.EqualTo((long)entry.History.GetAt(entry.History.UCount - 1).GetSize()), "the item that backup added");
+            }
+        }
+
         private static PwGroup Group(PwGroup parent, string name)
         {
             var group = new PwGroup(true, true, name, PwIcon.Folder);

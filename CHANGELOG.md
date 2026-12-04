@@ -89,6 +89,11 @@ none, since it releases both.
   none; its tooltip names the edit that stops the store, what Seal store again and Start store
   again do about it, and where the limit is set. It shows whatever the store's state, and a limit
   changed in Database Settings shows the next time the page is drawn. `STORE.md` §622 and §636.
+- **The same note states a history size limit that keeps fewer than 10 versions of the store's
+  largest entry**, naming the size limit, with the limit and what a version of that entry takes in
+  its tooltip. KeePass's default of 6 MB shows nothing until a version passes about 629 KB, which a
+  summary entry reaches near 2,500 items. Where both limits fall short the note names the limit that
+  keeps fewer versions. `STORE.md` §622 and §636.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier

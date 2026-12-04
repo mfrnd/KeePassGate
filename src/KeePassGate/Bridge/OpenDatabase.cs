@@ -121,6 +121,15 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// `PwDatabase.HistoryMaxSize` as KeePass applies it: every value below 0 keeps any size,
+        /// and 0 keeps no item, `OpenDatabaseTests`. Read at every asking, as the item limit is.
+        /// </summary>
+        public long? HistorySizeLimit
+        {
+            get { return _database.HistoryMaxSize < 0 ? (long?)null : _database.HistoryMaxSize; }
+        }
+
+        /// <summary>
         /// Record that the database has changed, and let the host show it.
         /// </summary>
         /// <remarks>

@@ -42,6 +42,9 @@ namespace KeePassGate.Tests.Fakes
         /// <summary>The database's history limit, KeePass's own default of 10 unless a test sets another.</summary>
         public int? HistoryLimit { get; set; } = 10;
 
+        /// <summary>The database's history size limit, KeePass's own default of 6 MB unless a test sets another.</summary>
+        public long? HistorySizeLimit { get; set; } = 6 * 1024 * 1024;
+
         /// <summary>
         /// What marking the database as modified throws, or null for a mark that works. For the
         /// failure nobody predicted, which the handlers that catch everything have to count.

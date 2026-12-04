@@ -3503,8 +3503,13 @@ size limit binds first. At 1 MB, the smallest limit above 0 the dialog sets, the
 of 1,002 items stops it at the 5th edit and every other entry measured at the 11th; at 256 KiB
 that summary entry stops it at the 2nd. A limit below an entry's size keeps no item of it, as no
 history does: at 4 KiB the authority's entry lost the key at the first edit, and at 1 KiB and at
-0 every entry measured stopped the store or lost the key at the first. The KPG tab states the item
-limit (§636) and not the size limit, which is left to a later decision.
+0 every entry measured stopped the store or lost the key at the first. The KPG tab states the size
+limit where it keeps fewer than 10 versions of the store's largest entry, beside the item limit
+(§636). **The measure is KeePass's own**: `PwEntry.MaintainBackups` adds up `PwEntry.GetSize` over
+the history's items, an item being the entry cloned with its history cleared, and `GetSize` of an
+entry counts each item of its history as the item's own `GetSize` and 8 bytes more, so a version
+of an entry weighs `GetSize` of the entry less that for each item of its history
+(`StoreSourcePlacesTests`).
 
 **What the rule does not answer.** An entry that is gone has no history. A record deleted with
 its deletion record ended wider in 30 of 2,880 cells on a store built without summary entries
@@ -5815,17 +5820,33 @@ guard as product code, with its setting, was not run (§644).
   plugin wrote leaves the history, the 11th under the default, that Seal store again lifts the
   stop where the Certificate Authority page offers it, which it does not over a store with no room
   for the seal's write (§625), that the entry holding the store key loses the key and Start store
-  again is the way out, and where the limit is set. A limit of 10 or more, or no limit, shows nothing. The note is about
-  the database and not the store, so it shows wherever a database is open, over a store held
-  back, a database with no store yet and a store that takes no write in the session, under the
-  headline where the page shows no table. It is read through the page's database at every
-  drawing, so a limit changed on Database Settings' Advanced tab shows the next time the page is
-  drawn once that dialog's OK has written it. **As KeePass applies the limit** (measured): 0
-  keeps no item, every value below 0 keeps every item, and the dialog writes -1 for a limit
-  switched off and takes nothing below 0. Beside the table and not under it, since the page's
-  longest form has no line to spare at the tab's room. *Held by* `StorePanelTests`,
-  `OpenDatabaseTests` and `GateTabFitsTests`. **The history's size limit is not stated**: what it
-  takes of a store entry is measured below (§622) and left to a later decision.
+  again is the way out, and where the limit is set. A limit of 10 or more, or no limit, shows
+  nothing. **The size limit is stated by the store's largest entry**: where `HistoryMaxSize` holds
+  fewer than 10 versions of the largest entry the reading does not pass over, a version weighed as
+  KeePass weighs an item of the history (§622), the note names the size limit, `This database's
+  history size limit keeps 6 versions of the store's largest entry, so an edit by hand of that
+  entry's content stops the store sooner.`, or `keeps no version of the store's largest entry, so
+  an edit by hand of that entry's content stops the store at once.` where a version weighs more
+  than the limit; its tooltip gives the limit and what a version of that entry takes, in MB or KB
+  as the Advanced tab counts them, and the edit that stops the store. Where both limits fall short
+  the note names the limit that keeps fewer versions, and the item limit where they keep as many,
+  since that limit holds for every entry. The default 6 MB shows nothing until a version passes
+  a tenth of it, about 629 KB, which a summary entry reaches near 2,500 items. **What it costs**:
+  a look at every entry of the store and every item of its history at every drawing, lengths and
+  no value; over 9,003 entries with ten history items each, 58 ms on a developer's machine in a
+  Debug build, beside 1.7 s for the reading the same drawing makes of that store, and 6.5 ms over
+  1,003 entries. The note is about the database and not the store, so it shows wherever a
+  database is open, over a store held back, a database with no store yet and a store that takes
+  no write in the session, under the headline where the page shows no table. It is read through
+  the page's database at every drawing, so a limit changed on Database Settings' Advanced tab
+  shows the next time the page is drawn once that dialog's OK has written it. **As KeePass applies
+  the limit** (measured): 0 keeps no item, every value below 0 keeps every item, and the dialog
+  writes -1 for a limit switched off and takes nothing below 0; the size limit alike, 0 keeping no
+  item, any value below 0 any size, and the dialog writing -1 switched off and whole MB of
+  1,048,576 bytes otherwise. A database with no store yet has no entry to weigh, so only the item
+  limit shows there. Beside the table and not under it, since the page's longest form has no line
+  to spare at the tab's room. *Held by* `StorePanelTests`,
+  `OpenDatabaseTests`, `StoreSourcePlacesTests` and `GateTabFitsTests`.
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
   table and the button, every explanation in a tooltip. Over a whole store the headline states

@@ -71,7 +71,7 @@ namespace KeePassGate.Bridge
                 // page names the entry by it, as KeePass makes a group's path.
                 var group = entry.ParentGroup;
                 candidates.Add(new StoreCandidate(
-                    entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance, () => Place(group)));
+                    entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance, () => Place(group), () => VersionSize(entry)));
             }
 
             return new Walk(
@@ -106,6 +106,36 @@ namespace KeePassGate.Bridge
         {
             return group == null || group.ParentGroup == null ? string.Empty : group.GetFullPath(StoreCandidate.PathSeparator, false);
         }
+
+        /// <summary>
+        /// What an item of the entry's history made of it now weighs against `HistoryMaxSize`:
+        /// KeePass's own `GetSize` of the entry less what it counts for each item of its history.
+        /// </summary>
+        /// <remarks>
+        /// **The measure `PwEntry.MaintainBackups` compares**: it adds up `GetSize` over the
+        /// history's items, and an item is the entry cloned with its history cleared,
+        /// `CreateBackup`. `GetSize` of the entry counts each item of its history as that item's
+        /// own `GetSize` and <see cref="HistoryItemOverhead"/> more, so the difference is what a
+        /// clone with no history answers, without cloning anything. It reads lengths and never a
+        /// value. `StoreSourcePlacesTests` holds it to the item a backup adds, so a KeePass that
+        /// counts otherwise fails there.
+        /// </remarks>
+        private static long VersionSize(PwEntry entry)
+        {
+            var whole = (decimal)entry.GetSize();
+            foreach (var item in entry.History)
+            {
+                whole -= item.GetSize() + HistoryItemOverhead;
+            }
+
+            return (long)Math.Max(0m, Math.Min(whole, long.MaxValue));
+        }
+
+        /// <summary>
+        /// What KeePass 2.62's `PwEntry.GetSize` adds for each item of an entry's history beyond
+        /// the item's own `GetSize`, in bytes: measured over entries of one to four items.
+        /// </summary>
+        private const int HistoryItemOverhead = 8;
 
         private static bool Carries(PwObjectList<PwEntry> history)
         {

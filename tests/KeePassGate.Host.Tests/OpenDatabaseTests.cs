@@ -85,6 +85,71 @@ namespace KeePassGate.Host.Tests
             Assert.That(new OpenDatabase(_database.Database).HistoryLimit, Is.EqualTo(read), "what the page reads");
         }
 
+        [TestCase(-1L, null, 12)]
+        [TestCase(-2L, null, 12)]
+        [TestCase(long.MinValue, null, 12)]
+        [TestCase(0L, 0L, 0)]
+        [TestCase(1000000000L, 1000000000L, 12)]
+        public void The_history_size_limit_is_read_as_KeePass_applies_it(long setting, long? read, int keptOfTwelve)
+        {
+            // `STORE.md` §622 and §636: with every item allowed by count, KeePass keeps the items
+            // that fit the size, none at 0, and any size at a value below 0.
+            _database.Database.HistoryMaxItems = -1;
+            _database.Database.HistoryMaxSize = setting;
+
+            Assert.That(Backups(12), Is.EqualTo(keptOfTwelve), "what KeePass keeps");
+            Assert.That(new OpenDatabase(_database.Database).HistorySizeLimit, Is.EqualTo(read), "what the page reads");
+        }
+
+        [Test]
+        public void The_history_size_limit_keeps_as_many_items_as_their_sizes_together_fit()
+        {
+            _database.Database.HistoryMaxItems = -1;
+            _database.Database.HistoryMaxSize = -1;
+            var probe = new KeePassLib.PwEntry(true, true);
+            probe.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit 00"));
+            var item = (long)probe.GetSize();
+
+            _database.Database.HistoryMaxSize = 3 * item;
+            Assert.That(Backups(12), Is.EqualTo(3));
+        }
+
+        /// <summary>How many items of its history an entry keeps after this many backups, each of a title as long as the last.</summary>
+        private int Backups(int count)
+        {
+            var entry = new KeePassLib.PwEntry(true, true);
+            entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit 00"));
+            _database.RootGroup.AddEntry(entry, true);
+            for (var edit = 0; edit < count; edit++)
+            {
+                entry.CreateBackup(_database.Database);
+                entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit " + edit.ToString("00", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+
+            return (int)entry.History.UCount;
+        }
+
+        [Test]
+        public void A_size_limit_switched_off_in_Database_Settings_is_written_as_no_limit_and_one_set_is_written_in_MB()
+        {
+            foreach (var setting in new[] { new { On = false, Value = 7m, Read = default(long?) }, new { On = true, Value = 0m, Read = (long?)0 }, new { On = true, Value = 2m, Read = (long?)(2 * 1024 * 1024) } })
+            {
+                _database.Database.HistoryMaxSize = 6 * 1024 * 1024;
+                using (var form = KeePassDialogs.NewDatabaseSettingsForm())
+                {
+                    KeePassDialogs.InitializeFor(form, _database.Database);
+                    KeePassDialogs.LoadAdvancedPage(form);
+                    KeePassDialogs.LoadRecycleBinPage(form);
+                    ((System.Windows.Forms.CheckBox)KeePassDialogs.Field(form, "m_cbHistoryMaxSize")).Checked = setting.On;
+                    ((System.Windows.Forms.NumericUpDown)KeePassDialogs.Field(form, "m_numHistoryMaxSize")).Value = setting.Value;
+
+                    KeePassDialogs.PressOk(form);
+                }
+
+                Assert.That(new OpenDatabase(_database.Database).HistorySizeLimit, Is.EqualTo(setting.Read), setting.On + " " + setting.Value);
+            }
+        }
+
         [Test]
         public void A_limit_switched_off_in_Database_Settings_is_written_as_no_limit_and_a_limit_of_0_as_none()
         {

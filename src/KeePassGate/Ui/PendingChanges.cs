@@ -143,6 +143,12 @@ namespace KeePassGate.Ui
             get { return _database.HistoryLimit; }
         }
 
+        /// <summary>The live database's history size limit, read through: nothing on the tab writes it.</summary>
+        public long? HistorySizeLimit
+        {
+            get { return _database.HistorySizeLimit; }
+        }
+
         /// <summary>Whether anything is waiting for the dialog's OK.</summary>
         public bool Waiting
         {

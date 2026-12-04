@@ -387,6 +387,16 @@ copies of the entry. A summary entry of the plugin's store of 4,002 items, 994,7
 9,002 items at the 3rd, where the item limit of 10 alone keeps it to the 11th. Measured on KeePass
 2.62 by a probe that is not kept; the sizes and the other limits run are in `STORE.md` §622.
 
+**`PwEntry.GetSize` counts the entry's history, each item as its own `GetSize` and 8 bytes
+more.** `MaintainBackups` adds up `GetSize` over the items, and `CreateBackup` adds a deep clone
+with its history cleared, so what a version of an entry weighs against `HistoryMaxSize` is
+`GetSize` of the entry less that, item by item, which the Store page asks of every entry of the
+store. The 8 bytes were found by a probe over entries of one to four items, against a deep clone
+with no history, after the plain difference came out 8 bytes too heavy for each item; `GetSize`
+reads `m_lHistory` and calls itself in KeePass 2.62's IL, and `StoreSourcePlacesTests` holds the
+measure to the item a backup adds. `HistoryMaxSize` keeps any size below 0 and no item at 0, as
+the item limit does, `OpenDatabaseTests`.
+
 **Of the windows the plugin watches, only the entry dialog puts an entry back.** Its own code sets
 an entry's strings, history and attachments, which it does at its OK from the copy it took as it
 opened, so content the plugin protected again while it stood goes unprotected again; reproduced with

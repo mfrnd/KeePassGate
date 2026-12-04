@@ -65,6 +65,15 @@ namespace KeePassGate.Tests
                 new[] { record.Strings }.Concat(history).Select(Version).ToList());
         }
 
+        /// <summary>
+        /// A composed record, under the identifier its content gives, weighing this much against
+        /// the history's size limit, `StoreCandidate.Size`.
+        /// </summary>
+        public StoreCandidate Sized(StoreComposer.Composed record, long size)
+        {
+            return new StoreCandidate(record.Identifier, new[] { Version(record.Strings) }, size: () => size);
+        }
+
         /// <summary>Whether a version's check passes under a key, whatever entry holds it.</summary>
         public static bool Passes(byte[] key, IReadOnlyDictionary<string, string> strings)
         {

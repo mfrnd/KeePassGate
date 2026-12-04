@@ -292,6 +292,123 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_size_limit_that_keeps_fewer_than_ten_versions_of_the_store_s_largest_entry_is_stated_by_name()
+        {
+            // `STORE.md` §622: KeePass's default 6 MB over a summary entry of 4,002 items, as
+            // measured, keeps 6 versions of it.
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 994714);
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True);
+                Assert.That(History(panel).Text, Is.EqualTo(
+                    "This database's history size limit keeps 6 versions of the store's largest entry, so an edit by hand of that entry's "
+                    + "content stops the store sooner."));
+                Assert.That(Tip(panel, History(panel)), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "The history of an entry is held to 6 MB, and a version of the store's largest entry takes 971 KB: with 6 versions kept, the "
+                    + "7th edit of that entry takes the version the plugin wrote out and stops the store. Seal store again, where the Certificate "
+                    + "Authority page offers it, lifts the stop; where the entry holds the store key, the key is lost, and Start store again is "
+                    + "the way out. The limit is under Automatic entry history maintenance, on the Advanced tab of this dialog.")));
+            }
+        }
+
+        [TestCase(629145L, false)]
+        [TestCase(629146L, true)]
+        public void The_default_size_limit_is_stated_only_once_the_store_s_largest_entry_passes_a_tenth_of_it(long largest, bool stated)
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), largest);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var page = StorePanel.Of(true, reading, reading, null, null, 10, 6291456);
+                Assert.That(page.History, stated ? Is.EqualTo(StorePanel.SizeLine(9)) : Is.Empty);
+            }
+        }
+
+        [Test]
+        public void The_limit_that_keeps_fewer_versions_is_the_one_named_and_the_item_limit_on_a_tie()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 994714);
+
+            using (var reading = _database.Store.Read())
+            {
+                // 6 versions by size.
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 3, 6291456).History, Is.EqualTo(StorePanel.HistoryLine(3)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 8, 6291456).History, Is.EqualTo(StorePanel.SizeLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, null, 6291456).History, Is.EqualTo(StorePanel.SizeLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 6, 6291456).History, Is.EqualTo(StorePanel.HistoryLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, null).History, Is.Empty, "no size limit");
+            }
+        }
+
+        [Test]
+        public void A_size_limit_below_the_store_s_largest_entry_keeps_no_version_of_it()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 2236034);
+
+            using (var reading = _database.Store.Read())
+            {
+                var page = StorePanel.Of(true, reading, reading, null, null, 10, 1048576);
+                Assert.That(page.History, Is.EqualTo(
+                    "This database's history size limit keeps no version of the store's largest entry, so an edit by hand of that entry's "
+                    + "content stops the store at once."));
+                Assert.That(page.HistoryHelp, Does.Contain(
+                    "The history of an entry is held to 1 MB, and a version of the store's largest entry takes " + 2.1.ToString("N1", CultureInfo.CurrentCulture) + " MB: more than the limit, so "
+                    + "the first edit of that entry's content stops the store."));
+            }
+        }
+
+        [Test]
+        public void An_entry_passed_over_and_a_database_with_no_store_yet_weigh_nothing_against_the_size_limit()
+        {
+            // A stranger's entry grants nothing and takes nothing away, so its history is none of
+            // the store's; with no store, no entry is the store's.
+            _database.Records.Put(new StoreComposer.Composed(Identifier(0xee), new System.Collections.Generic.SortedDictionary<string, string>(Stranger().ToDictionary(pair => pair.Key, pair => pair.Value))), 5000000);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.None));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 1048576).History, Is.Empty);
+            }
+
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 1656);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.PassedOver, Has.Count.EqualTo(1));
+                Assert.That(StorePanel.Largest(reading), Is.EqualTo(7446));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 1048576).History, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void A_size_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 249920);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(History(panel).Visible, Is.False);
+
+                _database.HistorySizeLimit = 1048576;
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.SizeLine(4)), "1 MB over 249,920 bytes, as measured");
+
+                _database.HistorySizeLimit = null;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.False);
+            }
+        }
+
+        [Test]
         public void An_entry_passed_over_is_named_on_a_single_line_and_cut_whatever_its_title_and_groups_hold()
         {
             // A title is whatever the program that wrote the entry put there: a line break, a tab
@@ -784,6 +901,7 @@ namespace KeePassGate.Tests
             foreach (var limit in new[] { 0, 1, 9 })
             {
                 Assert.That(longest.History.Length, Is.GreaterThanOrEqualTo(StorePanel.HistoryLine(limit).Length), limit.ToString(CultureInfo.InvariantCulture));
+                Assert.That(longest.History.Length, Is.GreaterThanOrEqualTo(StorePanel.SizeLine(limit).Length), "size " + limit.ToString(CultureInfo.InvariantCulture));
             }
         }
 

@@ -331,11 +331,41 @@ namespace KeePassGate.Ui
         /// <see cref="HistoryDefault"/> wherever a database is open, whatever the store's state,
         /// since it is about the database and holds for whatever store it holds or comes to hold.
         /// </param>
+        /// <param name="historySize">
+        /// The most bytes of history the database keeps of each entry, null for no limit,
+        /// `IGateDatabase.HistorySizeLimit`: stated where it holds fewer than
+        /// <see cref="HistoryDefault"/> versions of the store's largest entry,
+        /// <see cref="Largest"/>, and keeps fewer than the item limit does.
+        /// </param>
         internal static StorePage Of(
-            bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable, int? historyLimit = null)
+            bool open,
+            StoreReading stored,
+            StoreReading ground,
+            string unwritable,
+            string unsealable,
+            int? historyLimit = null,
+            long? historySize = null)
         {
             var page = Compose(open, stored, ground, unwritable, unsealable);
-            if (open)
+            if (!open)
+            {
+                return page;
+            }
+
+            // The size limit read against the store only where there is one: the default 6 MB
+            // shows nothing until an entry of the store has grown past a tenth of it.
+            var largest = historySize == null ? 0 : Largest(stored);
+            var bySize = historySize != null && largest > 0
+                ? (int?)Math.Min(historySize.GetValueOrDefault() / largest, int.MaxValue)
+                : null;
+            var itemsShort = historyLimit != null && historyLimit < HistoryDefault;
+            var sizeShort = bySize != null && bySize < HistoryDefault;
+            if (sizeShort && (!itemsShort || bySize < historyLimit))
+            {
+                page.History = SizeLine(bySize.Value);
+                page.HistoryHelp = SizeHelp(bySize.Value, historySize.GetValueOrDefault(), largest);
+            }
+            else
             {
                 page.History = HistoryLine(historyLimit);
                 page.HistoryHelp = HistoryHelp(historyLimit);
@@ -343,6 +373,74 @@ namespace KeePassGate.Ui
 
             return page;
         }
+
+        /// <summary>
+        /// What a version of the store's largest entry weighs against the history's size limit,
+        /// `StoreCandidate.Size`: over every entry the reading does not pass over, 0 where there is
+        /// none or the store could not be read.
+        /// </summary>
+        /// <remarks>
+        /// **A look at every entry of the store, at every drawing of the page**: KeePass's own
+        /// measure, which counts the lengths of an entry's strings and of its history's and reads
+        /// no value. `STORE.md` §636 has what it costs over a store at its ceiling.
+        /// </remarks>
+        internal static long Largest(StoreReading stored)
+        {
+            if (stored == null)
+            {
+                return 0;
+            }
+
+            var passed = new HashSet<string>(stored.PassedOver.Select(candidate => candidate.Hex), StringComparer.Ordinal);
+            return stored.Candidates.Where(candidate => !passed.Contains(candidate.Hex)).Select(candidate => candidate.Size()).DefaultIfEmpty(0).Max();
+        }
+
+        /// <summary>
+        /// The line stating a history size limit that holds fewer than <see cref="HistoryDefault"/>
+        /// versions of the store's largest entry, `STORE.md` §622 and §636, naming the size limit
+        /// and worded for any number of versions, apart for none.
+        /// </summary>
+        internal static string SizeLine(int versions)
+        {
+            return "This database's history size limit keeps " + (versions <= 0 ? "no version" : Count(versions) + (versions == 1 ? " version" : " versions"))
+                   + " of the store's largest entry, so an edit by hand of that entry's content stops the store "
+                   + (versions <= 0 ? "at once." : "sooner.");
+        }
+
+        /// <summary>
+        /// What <see cref="SizeLine"/> costs, in its tooltip: the limit and what a version of the
+        /// largest entry weighs, at which edit of that entry the version the plugin wrote leaves its
+        /// history, and what is lost then.
+        /// </summary>
+        internal static string SizeHelp(int versions, long limit, long largest)
+        {
+            var lost = versions <= 0
+                ? "more than the limit, so the first edit of that entry's content stops the store"
+                : "with " + Count(versions) + (versions == 1 ? " version" : " versions") + " kept, the " + Ordinal(versions + 1)
+                  + " edit of that entry takes the version the plugin wrote out and stops the store";
+            return HistoryReason + " The history of an entry is held to " + Bytes(limit) + ", and a version of the store's largest entry takes "
+                   + Bytes(largest) + ": " + lost + ". " + SealAndStart + HistoryWhere;
+        }
+
+        /// <summary>A size as the Advanced tab of Database Settings counts it, in MB of 1,048,576 bytes, or in KB below one.</summary>
+        private static string Bytes(long bytes)
+        {
+            const long Kilobyte = 1024;
+            const long Megabyte = 1024 * 1024;
+            if (bytes >= Megabyte)
+            {
+                return (bytes / (double)Megabyte).ToString(bytes % Megabyte == 0 ? "N0" : "N1", CultureInfo.CurrentCulture) + " MB";
+            }
+
+            return bytes >= Kilobyte
+                ? Math.Round(bytes / (double)Kilobyte).ToString("N0", CultureInfo.CurrentCulture) + " KB"
+                : Count((int)bytes) + (bytes == 1 ? " byte" : " bytes");
+        }
+
+        /// <summary>What lifts a stop and what is left where the key is lost, the sentence before <see cref="HistoryWhere"/>.</summary>
+        private const string SealAndStart =
+            "Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry holds the store key, the key "
+            + "is lost, and Start store again is the way out. ";
 
         /// <summary>
         /// The line stating a database that keeps fewer history items than KeePass's own default,
@@ -379,10 +477,7 @@ namespace KeePassGate.Ui
                 : "With " + Count(limit.Value) + (limit == 1 ? " item" : " items") + " kept, the " + Ordinal(limit.Value + 1)
                   + " edit of the entry takes that version out and stops the store; under KeePass's own default of "
                   + Count(HistoryDefault) + " that is the " + Ordinal(HistoryDefault + 1) + " edit";
-            return HistoryReason + " " + lost
-                   + ". Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry holds the store key, the key "
-                   + "is lost, and Start store again is the way out. "
-                   + HistoryWhere;
+            return HistoryReason + " " + lost + ". " + SealAndStart + HistoryWhere;
         }
 
         /// <summary>A number of an edit in words of order: 2nd, 3rd, 11th.</summary>
@@ -639,7 +734,8 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[6], Count(9999999)),
                 new Fact(RowNames[7], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
             };
-            var history = Enumerable.Range(0, HistoryDefault).Select(limit => HistoryLine(limit));
+            var history = Enumerable.Range(0, HistoryDefault).Select(limit => HistoryLine(limit))
+                .Concat(Enumerable.Range(0, HistoryDefault).Select(SizeLine));
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),
                 rows,
