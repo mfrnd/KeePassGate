@@ -5723,8 +5723,11 @@ end.
   shortcuts, Ctrl+V with any modifier and Shift+Insert, and Insert on the tree, which adds a group,
   act on the selected group. Select all followed by Delete is Delete on what is then selected.
   Enter, F2 and Insert on the list open the entry dialog, whose save is canceled.
-- **A drop on the tree is refused**, judged by the selection, since KeePass's drag names no entry,
-  and by the group under the pointer.
+- **A drop on the tree is refused**, judged at every move of the drag as KeePass judges its own
+  drop: a group dragged by the group the drag carries, entries dragged by the entries selected,
+  which KeePass's drop moves (the drag of entries names no entry), and either by the group under
+  the pointer. Never by the selected group, which KeePass's own handler, running first, sets to
+  the group under the pointer at each move (read off KeePass 2.62).
 - **Empty Recycle Bin is disabled** while the bin holds an entry of the store, the bin scanned only
   at the opening of the Group menu and of the tree's context menu, since the command has no
   shortcut and no tool bar button, and the scan looks at every entry in the bin.
@@ -5763,8 +5766,6 @@ notes lose nothing, and the group's two flags, searching and auto-type, can be s
 - the History tab's Restore on an entry of the store, in a dialog changed in nothing: KeePass
   writes the chosen version over the entry in its own code, keeps the current version as a history
   item and closes the dialog without the save the guard cancels;
-- a drag of a group of the store while another group is selected, judged by the group under the
-  pointer alone (not run);
 - the group dialog of the plugin's group;
 - copy and paste of an entry of the store into a group that is not the store's, which makes a
   copy under a new identifier;

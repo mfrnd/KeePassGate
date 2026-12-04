@@ -204,6 +204,48 @@ namespace KeePassGate.Host.Tests
             Assert.That(Disabled(), Is.EquivalentTo(GuardedCommands.OfGroup.Where(name => name != "m_menuGroupDelete")));
         }
 
+        [Test]
+        public void The_Alt_moves_and_the_paste_shortcuts_are_judged_with_the_modifiers_held()
+        {
+            // `Control.ModifierKeys` reads the thread's key state, which the test holds.
+            _guard.Switch(true);
+
+            _window.Select(_passwords, _record);
+            Assert.That(Held(Keys.Alt, () => Key(_window.List, Keys.Down)), Is.True, "Alt+Down on an entry of the store");
+            Assert.That(Held(Keys.Alt, () => Key(_window.List, Keys.Home)), Is.True, "Alt+Home");
+            Assert.That(Key(_window.List, Keys.Down), Is.False, "Down alone moves the selection, not the entry");
+            Assert.That(Held(Keys.Control | Keys.Shift, () => Key(_window.List, Keys.V)), Is.False, "a paste into a user's group");
+
+            _window.Select(_plugin);
+            Assert.That(Held(Keys.Control | Keys.Shift, () => Key(_window.List, Keys.V)), Is.True, "Ctrl+Shift+V into the plugin's group");
+            Assert.That(Held(Keys.Control, () => Key(_window.Tree, Keys.V)), Is.True, "Ctrl+V on the tree");
+            Assert.That(Held(Keys.Shift, () => Key(_window.List, Keys.Insert)), Is.True, "Shift+Insert");
+            Assert.That(Held(Keys.Control | Keys.Shift, () => Key(_window.List, Keys.Insert)), Is.False, "only Shift+Insert pastes");
+            Assert.That(Held(Keys.Alt, () => Key(_window.Tree, Keys.Up)), Is.True, "Alt+Up on the plugin's group");
+            Assert.That(Held(Keys.Shift, () => Key(_window.Tree, Keys.Delete)), Is.True, "Shift+Delete on the plugin's group");
+        }
+
+        /// <summary>Runs <paramref name="work"/> with these modifiers held in the thread's key state.</summary>
+        private static bool Held(Keys modifiers, Func<bool> work)
+        {
+            var before = new byte[256];
+            Assert.That(TestNativeMethods.GetKeyboardState(before), Is.True);
+            var held = (byte[])before.Clone();
+            held[0x10] = (modifiers & Keys.Shift) != 0 ? (byte)0x80 : (byte)0;
+            held[0x11] = (modifiers & Keys.Control) != 0 ? (byte)0x80 : (byte)0;
+            held[0x12] = (modifiers & Keys.Alt) != 0 ? (byte)0x80 : (byte)0;
+            Assert.That(TestNativeMethods.SetKeyboardState(held), Is.True);
+            try
+            {
+                Assert.That(Control.ModifierKeys, Is.EqualTo(modifiers), "the modifiers were not held");
+                return work();
+            }
+            finally
+            {
+                TestNativeMethods.SetKeyboardState(before);
+            }
+        }
+
         private IEnumerable<string> Disabled()
         {
             return _window.Items.Where(item => !item.Enabled).Select(item => item.Name);
@@ -217,14 +259,52 @@ namespace KeePassGate.Host.Tests
             return filter.PreFilterMessage(ref message);
         }
 
-        /// <summary>A drag over the tree, away from any group, as WinForms raises it after KeePass's own handler.</summary>
+        /// <summary>A drag of entries over the tree, away from any group, as WinForms raises it after KeePass's own handler.</summary>
         private DragDropEffects Drop()
         {
-            var over = new DragEventArgs(new DataObject("an invented title"), 0, -1000, -1000, DragDropEffects.Move, DragDropEffects.Move);
-            var enter = new DragEventArgs(new DataObject("an invented title"), 0, -1000, -1000, DragDropEffects.Move, DragDropEffects.Move);
-            Raise(_window.Tree, "OnDragEnter", enter);
+            return Drop(new DataObject("an invented title"), new System.Drawing.Point(-1000, -1000));
+        }
+
+        /// <summary>A drag over the tree carrying this, at this point of the screen.</summary>
+        private DragDropEffects Drop(IDataObject data, System.Drawing.Point at)
+        {
+            var over = new DragEventArgs(data, 0, at.X, at.Y, DragDropEffects.Move, DragDropEffects.Move);
             Raise(_window.Tree, "OnDragOver", over);
             return over.Effect;
+        }
+
+        [Test]
+        public void An_entry_dragged_over_the_plugin_s_group_on_its_way_is_refused_there_and_let_onto_an_ordinary_group()
+        {
+            // KeePass's own `DragOver`, which runs first, selects the group under the pointer, so
+            // the selected group is where the drag is and tells nothing of what it carries.
+            var shop = new PwGroup(true, true, "Shop", PwIcon.Folder);
+            _database.RootGroup.AddGroup(shop, true);
+            var onPlugin = _window.Node(_plugin);
+            var onShop = _window.Node(shop);
+            _guard.Switch(true);
+
+            _window.Select(_plugin, _account);
+            Assert.That(Drop(new DataObject("an invented title"), onPlugin), Is.EqualTo(DragDropEffects.None), "onto the plugin's group");
+
+            _window.Select(shop, _account);
+            Assert.That(Drop(new DataObject("an invented title"), onShop), Is.EqualTo(DragDropEffects.Move),
+                "an ordinary entry onto an ordinary group, after passing over the plugin's group");
+        }
+
+        [Test]
+        public void The_plugin_s_group_dragged_onto_an_ordinary_group_is_refused_by_what_the_drag_carries()
+        {
+            // `MainForm.OnGroupsItemDrag` hands the group to `DoDragDrop`, and KeePass's own
+            // `DragOver` has the ordinary group under the pointer selected by then.
+            var shop = new PwGroup(true, true, "Shop", PwIcon.Folder);
+            _database.RootGroup.AddGroup(shop, true);
+            var onShop = _window.Node(shop);
+            _guard.Switch(true);
+
+            _window.Select(shop);
+            Assert.That(Drop(new DataObject(_plugin), onShop), Is.EqualTo(DragDropEffects.None));
+            Assert.That(Drop(new DataObject(_passwords), onShop), Is.EqualTo(DragDropEffects.Move), "an ordinary group");
         }
 
         private static void Raise(object target, string method, EventArgs e)
@@ -332,6 +412,16 @@ namespace KeePassGate.Host.Tests
             public void Refresh()
             {
                 Refreshed++;
+            }
+
+            /// <summary>A node of the tree for this group, and the middle of it on the screen.</summary>
+            public System.Drawing.Point Node(PwGroup group)
+            {
+                var node = new TreeNode(group.Name) { Tag = group };
+                Tree.Nodes.Add(node);
+                var bounds = node.Bounds;
+                Assert.That(bounds.Height, Is.GreaterThan(0), "the tree laid out no node");
+                return Tree.PointToScreen(new System.Drawing.Point(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2)));
             }
 
             public ToolStripItem Item(string name)

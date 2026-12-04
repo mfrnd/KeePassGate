@@ -86,12 +86,9 @@ namespace KeePassGate.Bridge
         private readonly List<ContextMenuStrip> _contexts = new List<ContextMenuStrip>();
 
         // The commands, found by name once, at the first event with a database open: the context
-        // menus' items are copies KeePass makes of the main menu's. A name KeePass lacks is logged once and left out.
+        // menus' items are copies KeePass makes of the main menu's. A name KeePass lacks is logged
+        // once and left out.
         private Dictionary<string, ToolStripItem> _commands;
-
-        // Whether the selection of the drag under way holds a node of the store, worked out once
-        // for the drag at its first `DragOver`, or null.
-        private bool? _dragHolds;
 
         private readonly KeyFilter _keys;
 
@@ -168,7 +165,6 @@ namespace KeePassGate.Bridge
 
                 if (_tree != null)
                 {
-                    _tree.DragEnter += OnDragEnter;
                     _tree.DragOver += OnDragOver;
                 }
 
@@ -197,7 +193,6 @@ namespace KeePassGate.Bridge
 
                 if (_tree != null)
                 {
-                    _tree.DragEnter -= OnDragEnter;
                     _tree.DragOver -= OnDragOver;
                 }
 
@@ -424,16 +419,19 @@ namespace KeePassGate.Bridge
             Guarded("the guard could not follow the opening of a context menu", () => Apply(bin));
         }
 
-        private void OnDragEnter(object sender, DragEventArgs e)
-        {
-            _dragHolds = null;
-        }
-
         /// <summary>
         /// Refuses a drop that would move a node of the store or put something into the plugin's
-        /// group: judged by the selection, since KeePass's drag of entries carries their text and
-        /// names no entry (`measured-hide-and-lock` 4.2), and by the group under the pointer.
+        /// group, judged at every `DragOver` as KeePass judges its own drop.
         /// </summary>
+        /// <remarks>
+        /// **What is dragged**: a group drag carries the group, `MainForm.OnGroupsItemDrag` handing
+        /// it to `DoDragDrop`; an entry drag carries text and names no entry
+        /// (`measured-hide-and-lock` 4.2), and KeePass's drop moves the entries selected at the
+        /// drop, `MoveOrCopySelectedEntries`, so those are what is judged. **Where it lands**: the
+        /// group under the pointer. **Never the selected group**: KeePass's own `DragOver`, which
+        /// runs first, selects the group under the pointer at each call, so the selected group is
+        /// where the drag is, not what it carries (read off KeePass 2.62's IL).
+        /// </remarks>
         private void OnDragOver(object sender, DragEventArgs e)
         {
             if (e == null || e.Effect == DragDropEffects.None)
@@ -443,14 +441,11 @@ namespace KeePassGate.Bridge
 
             Guarded("the guard could not judge a drop", () =>
             {
-                if (_dragHolds == null)
-                {
-                    _dragHolds = StoreNodes.Holds(_window.Group) || Holds(KeyReach.Entries);
-                }
-
+                var dragged = e.Data == null ? null : e.Data.GetData(typeof(PwGroup)) as PwGroup;
                 var node = _tree.GetNodeAt(_tree.PointToClient(new Point(e.X, e.Y)));
                 var target = node == null ? null : node.Tag as PwGroup;
-                if (_dragHolds.Value || StoreNodes.Holds(target))
+                var holds = dragged != null ? StoreNodes.Holds(dragged) : Holds(KeyReach.Entries);
+                if (holds || StoreNodes.Holds(target))
                 {
                     e.Effect = DragDropEffects.None;
                 }
