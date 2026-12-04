@@ -1288,47 +1288,35 @@ namespace KeePassGate.Tests
             }
         }
 
-        [Test]
-        [Ignore("PAIRING.md §312 holds that the dialog is never raised twice for one client and that the next " +
-                "renewal after the first is answered meets what the operator decided; a renewal by the client's " +
-                "second certificate while the approval of its first certificate is held raises the dialog again")]
-        public void A_renewal_by_a_second_certificate_while_its_client_s_approval_is_held_is_not_put_to_the_operator()
+        [TestCase("once", 200, null, 3)]
+        [TestCase("this session", 409, "this session", 2)]
+        [TestCase("until a date", 409, "too early", 2)]
+        [TestCase("forever", 409, "forever", 2)]
+        public void A_refusal_of_a_second_certificate_lets_go_of_the_client_s_held_approval(
+            string given, int status, string error, int asked)
         {
-            var operatorAt = FakeRenewalApproval.Approving();
-
-            using (var old = _authority.IssueAdmittedClient("reader"))
-            {
-                var first = Renew(operatorAt, old, "{}");
-                Assume.That(first.Status, Is.EqualTo(200), first.Json);
-
-                using (var renewed = Identity(first.Json))
-                {
-                    HeldFor(operatorAt, old, "{}");
-
-                    var byTheOther = Renew(operatorAt, renewed, "{}");
-
-                    Assert.That(operatorAt.Asked, Is.EqualTo(2), "the operator answered the client already");
-                    Assert.That(byTheOther.Status, Is.Not.EqualTo(200), byTheOther.Json);
-                }
-            }
-        }
-
-        [TestCase("once", 200, null)]
-        [TestCase("this session", 409, "this session")]
-        [TestCase("forever", 409, "forever")]
-        public void A_refusal_of_a_second_certificate_beside_a_held_approval_stops_the_retry_only_where_it_stands(
-            string given, int status, string error)
-        {
-            // The dialog raised again for the client's second certificate is refused. A standing
-            // answer is about the client, so the retry of the held approval is answered with it
-            // and the approval is let go. A refusal once leaves nothing standing, and the held
-            // approval is written on the retry without the dialog: the client is renewed after
-            // the operator's last answer about it was a refusal.
+            // `PAIRING.md` §312: the dialog raised again for the client's second certificate is
+            // refused, and every approval held for the client in that database is let go with
+            // the refusal, whichever of the four answers it is, so that the operator's latest
+            // word about the client is the word that counts. The held request's retry is then a
+            // request like any other: answered with the answer that stands, where an answer
+            // stands, and put to the operator again where nothing stands, after a refusal once.
             var approving = FakeRenewalApproval.Approving();
-            var refusal = given == "once"
-                ? RenewalApproval.Refused()
-                : RenewalApproval.Refused(given == "forever" ? RenewalRefusal.Forever() : RenewalRefusal.ThisSession());
-            var refusing = new FakeRenewalApproval(refusal);
+            RenewalRefusal standing = null;
+            switch (given)
+            {
+                case "this session":
+                    standing = RenewalRefusal.ThisSession();
+                    break;
+                case "until a date":
+                    standing = RenewalRefusal.Until(_now.AddDays(3));
+                    break;
+                case "forever":
+                    standing = RenewalRefusal.Forever();
+                    break;
+            }
+
+            var refusing = new FakeRenewalApproval(standing == null ? RenewalApproval.Refused() : RenewalApproval.Refused(standing));
 
             using (var old = _authority.IssueAdmittedClient("reader"))
             {
@@ -1343,18 +1331,77 @@ namespace KeePassGate.Tests
 
                     Assert.That(byTheOther.Status, Is.EqualTo(403), byTheOther.Json);
                     Assert.That(refusing.Asked, Is.EqualTo(1));
+                    Assert.That(_held.Count, Is.Zero, "the refusal let go of the approval held for the client");
 
                     var retry = Renew(approving, old, "{}");
 
                     Assert.That(retry.Status, Is.EqualTo(status), retry.Json);
                     if (error != null)
                     {
-                        Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody(error)));
+                        Assert.That(JsonBody.Read(retry.Json).Text("error"), Is.EqualTo(error));
                     }
 
-                    Assert.That(approving.Asked, Is.EqualTo(2), "the retry put nothing to the operator");
-                    Assert.That(_held.Count, Is.Zero, "the held approval is used up or let go");
+                    Assert.That(approving.Asked, Is.EqualTo(asked), "put to the operator again only where nothing stands");
+                    Assert.That(_held.Count, Is.Zero);
                 }
+            }
+        }
+
+        [Test]
+        public void A_refusal_without_asking_lets_go_of_the_client_s_held_approval()
+        {
+            // A standing answer that arrived after the approval was held, here for this session,
+            // refuses the client's second certificate without asking, and that refusal lets go of
+            // the approval held for the client as a refusal on the dialog does. Lifted on the
+            // clients page before the retry, it leaves the retry nothing held: the retry is put to
+            // the operator again rather than written on the approval given before the refusal.
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var client = CertificateDigest.Of(old);
+                var first = Renew(operatorAt, old, "{}");
+                Assume.That(first.Status, Is.EqualTo(200), first.Json);
+
+                using (var renewed = Identity(first.Json))
+                {
+                    HeldFor(operatorAt, old, "{}");
+                    _session.Refuse(client);
+
+                    var byTheOther = Renew(operatorAt, renewed, "{}");
+
+                    Assert.That(byTheOther.Status, Is.EqualTo(409), byTheOther.Json);
+                    Assert.That(operatorAt.Asked, Is.EqualTo(2), "refused without asking");
+                    Assert.That(_held.Count, Is.Zero, "the refusal let go of the approval held for the client");
+
+                    Assume.That(_session.Lift(client), Is.True);
+                    var retry = Renew(operatorAt, old, "{}");
+
+                    Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                    Assert.That(operatorAt.Asked, Is.EqualTo(3), "put to the operator again");
+                }
+            }
+        }
+
+        [Test]
+        public void A_refusal_lets_go_of_its_own_client_s_held_approvals_and_no_other()
+        {
+            // Another client's approval held in the same database stays held through a refusal
+            // of this client, and is written on its retry without the dialog.
+            var approving = FakeRenewalApproval.Approving();
+            var refusing = new FakeRenewalApproval(RenewalApproval.Refused());
+
+            using (var other = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                HeldFor(approving, other, "{}");
+
+                Assume.That(Renew(refusing, old, "{}").Status, Is.EqualTo(403));
+
+                Assert.That(_held.Count, Is.EqualTo(1), "another client's approval stays held");
+                var retry = Renew(approving, other, "{}");
+                Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                Assert.That(approving.Asked, Is.EqualTo(1), "written without the dialog");
             }
         }
 

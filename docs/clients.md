@@ -309,7 +309,11 @@ plugin's name comes up once the renewal dialog has gone: "The answer to the rene
 written:" and the reason, then "Renewal stays refused until KeePass exits." **This is where a
 refusal differs from Approve**: an approval KeePass or the plugin was too busy to write is kept
 and written when the program asks again, while a refusal is answered at once and has nothing to
-wait for. The next renewal after KeePass starts again raises
+wait for. An approval kept that way is for that one request: the same program asking with
+another of its certificates, or for another length, raises the dialog again, and every approval
+given is written. **Any refusal of the program lets go of every approval kept for it**, refusing
+once included, so the program asking again after that is answered by the refusal that stands, or
+raises the dialog again where nothing stands. The next renewal after KeePass starts again raises
 the dialog, where the answer can be given again. If the save ran and the file then does not hold
 what KeePass wrote, the answer stays in force, KeePass shows the database as changed, and the
 message states that the save of the answer could not be confirmed; a save of the database that

@@ -220,7 +220,10 @@ designing around them.
   burn cannot be reverted. **So are approvals KeePass was too busy to write**, in `ApprovalBook`
   beside it, the operator's ruling of 2026-10-14 over an HMAC token on the wire: keyed by a digest of
   exactly the approved request, held for the rest of the pairing budget, used once, let go by a
-  lock, a close of its database and an exit, and compared under the writer's lock at the write
+  lock, a close of its database, an exit, and for a renewal by any refusal of its client, a
+  refusal once included, so the operator's latest word counts: another request of the client is
+  put to the operator again, since an approval belongs to the request and not the client. It is
+  compared under the writer's lock at the write
   with the authority, the profile list, the removals of each approved name off the list that its
   dialog held and the clients it showed regaining that name, and the renewed record it was
   approved against. The client is told `heldUntil` in its `503 busy`. **A pairing whose write

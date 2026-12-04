@@ -317,9 +317,36 @@ namespace KeePassGate.Tests
 
         private HeldApproval Renewal(string databaseId, string entry)
         {
+            return Renewal("renewal", databaseId, entry, "client");
+        }
+
+        private HeldApproval Renewal(string key, string databaseId, string entry, string clientKey)
+        {
             return _book.HoldRenewal(
-                "renewal", databaseId, new[] { "ops" }, TimeSpan.FromDays(30), new[] { "ops" }, entry,
+                key, databaseId, new[] { "ops" }, TimeSpan.FromDays(30), new[] { "ops" }, entry, clientKey,
                 PairingClock.For(() => _now).Read().After(TimeSpan.FromMinutes(6)), _book.Mark(), null);
+        }
+
+        [Test]
+        public void A_refusal_lets_go_of_its_client_s_renewals_in_its_database_and_of_nothing_else()
+        {
+            // `PAIRING.md` §312: a refusal of a client's renewal lets go of every approval held for
+            // that client in that database, whichever certificate or lifetime it was given for,
+            // so that the operator's latest word about the client is the word that counts.
+            var first = Renewal("first", "db", "entry-1", "client");
+            var second = Renewal("second", "db", "entry-2", "client");
+            var other = Renewal("other", "db", "entry-3", "another client");
+            var elsewhere = Renewal("elsewhere", "another db", "entry-4", "client");
+            var pairing = Hold("pairing");
+
+            _book.Refused("db", "client");
+
+            Assert.That(_book.Holds(first), Is.False);
+            Assert.That(_book.Holds(second), Is.False);
+            Assert.That(first.Cleared || first.Taken, Is.False, "let go by a refusal, which is neither");
+            Assert.That(_book.Holds(other), Is.True, "another client's");
+            Assert.That(_book.Holds(elsewhere), Is.True, "the same client in another database");
+            Assert.That(_book.Holds(pairing), Is.True, "a pairing's");
         }
 
         [Test]

@@ -1361,9 +1361,28 @@ still busy a moment after the answer, the approval is held, as a pairing's is, k
 admission key and the lifetime as written, and the answer carries `heldUntil`: nothing is issued
 yet, the audit has its line when the write lands, and the renewal asked again before then is
 written without the dialog, **unless an answer refusing it stands by then**: a merge can bring
-one in, and so can the dialog of a renewal of the same certificate that asked for another
-lifetime. That answer is what the retry is told, as it would be told before any dialog, and the
-approval is let go. The state of a stored answer that will not read and is no answer is gone: a
+one in, and so can the dialog of another renewal of the client. That answer is what the retry is
+told, as it would be told before any dialog, and the approval is let go.
+
+**A held approval belongs to the request exactly as written, and not to the client.** Another
+request of the client while it is held, by another certificate of the client or by the same
+certificate asking for another lifetime, finds no approval under its own key and is put to the
+operator again, and every approval given is written: two approvals, two certificates.
+**Any refusal of the client's renewal lets go of every approval held for the client** in that
+database, a refusal once, in this session, until a date and forever alike, and a refusal
+without asking by an answer that stands, so that the operator's latest word about the client is
+the word that counts. The held request's retry is then a request like any other: answered with
+the answer that stands, and put to the operator again where nothing stands, after a refusal
+once or once a standing answer is lifted. Held by
+`RenewalHandlerTests.A_second_certificate_of_a_client_whose_approval_is_held_puts_the_renewal_to_the_operator_again`,
+`RenewalHandlerTests.The_same_certificate_asking_for_another_lifetime_beside_a_held_approval_puts_the_renewal_to_the_operator_again`,
+`RenewalHandlerTests.A_refusal_of_a_second_certificate_lets_go_of_the_client_s_held_approval`,
+`RenewalHandlerTests.A_refusal_without_asking_lets_go_of_the_client_s_held_approval`,
+`RenewalHandlerTests.A_refusal_lets_go_of_its_own_client_s_held_approvals_and_no_other`
+and
+`ApprovalBookTests.A_refusal_lets_go_of_its_client_s_renewals_in_its_database_and_of_nothing_else`.
+
+The state of a stored answer that will not read and is no answer is gone: a
 reading that cannot be made is `503 busy` or `503 locked`, and a text that does not read refuses.
 What pairing asks again about
 its invitation a renewal asks about its record: one revoked while the operator was deciding, or left
@@ -1409,8 +1428,11 @@ to the writer, since what is left between the two is the same list of waits.
 **One renewal per client is in flight at a time.** A second renewal of a client whose first is
 still being answered, by the same certificate or another of the client's, is told `503 busy` at
 once, before anything about it is read, and the first stays in flight until its answer has been
-kept, the standing half included. So the dialog is never raised twice for one client, and the
-next renewal after the first is answered meets whatever the operator decided.
+kept, the standing half included. So two dialogs for one client never stand at once, and the
+next renewal after the first is answered meets whatever standing answer the operator gave. A
+first renewal answered `503 busy` with `heldUntil` is answered, and its approval belongs to that
+request alone, above: another request of the client raises the dialog again. This reverses "the
+dialog is never raised twice for one client", which a held approval made untrue.
 
 **The old record is left valid.** Nothing is revoked by a renewal: the client gives the old
 certificate up itself with `DELETE /gate/certificate` once the new identity is stored, presenting

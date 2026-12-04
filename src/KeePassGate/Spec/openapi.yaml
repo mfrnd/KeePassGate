@@ -2544,7 +2544,10 @@ components:
         again included, as the dialog's reading finds the store, and `locked` for a database
         locked or closed by then. A lock and KeePass exiting let go of every approval held, and a
         close of a database lets go of that database's, and then the next request raises the
-        dialog again too. `heldUntil` is there only while an approval is held; every other `503`
+        dialog again too. A renewal's approval belongs to that request alone, and any refusal of
+        the client's renewals, a refusal once included, lets go of every approval held for the
+        client in that database: the next request is answered by the refusal that stands, or
+        raises the dialog again where nothing stands. `heldUntil` is there only while an approval is held; every other `503`
         here is `Unavailable`'s.
       headers:
         Retry-After:

@@ -354,6 +354,14 @@ none, since it releases both.
   the save could not be confirmed. An answer that could not be written was held in memory and
   written by the database's next save, whoever made it, with a message at KeePass's exit naming each
   answer no save had taken; neither is left. `PAIRING.md` §312.
+- **A refusal of a renewal lets go of every approval held for the program.** An approval KeePass
+  was too busy to write, held for the program's retry, belongs to that request alone: another
+  renewal of the same program, by another certificate or asking for another lifetime, raises the
+  dialog again, and every approval given is written. Any refusal of the program, **Refuse once**
+  included, and a renewal refused without asking by an answer that stands, now lets go of every
+  approval held for it in that database, so the retry of a request approved before the refusal
+  is put to the operator again or answered with the answer that stands, rather than written.
+  `PAIRING.md` §312.
 - **Breaking: the rules are records in the plugin's store, and every rule is entered again.** A
   profile's rule at a group or an entry, and the setting **Refuse any profile not named here**,
   are entries of the group `KeePassGate`, each under the identifier of the group or entry it is
