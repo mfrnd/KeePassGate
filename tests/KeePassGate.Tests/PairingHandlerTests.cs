@@ -1726,6 +1726,138 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_pairing_on_another_database_beside_a_held_approval_is_put_to_the_operator_and_the_retry_is_written_without_it()
+        {
+            // The approval held for this database's invitation is keyed by that invitation, the
+            // name, the profiles and the lifetime as written, and found for its own database
+            // alone. A pairing on an invitation of another open database is another request: its
+            // dialog comes up and its approval is written there. The held approval is left as it
+            // was, and the retry of its own request, from a fresh hello, is written without the
+            // dialog. Each client is admitted on an approval of its own, to its own database.
+            var approval = Agreeing();
+            HeldFor("agent-first", approval);
+
+            using (var other = TestAuthority.New())
+            {
+                var first = (_invitation, _token, _binding, _connection);
+                OnAnotherDatabase(other);
+                Hello(ClientProof());
+
+                var second = Request("agent-second", new[] { "reader" }, approval);
+
+                Assert.That(approval.Asked, Is.EqualTo(2), "the other database's pairing is put to the operator");
+                Assert.That(second.Status, Is.EqualTo(200), second.Json);
+                Assert.That(other.Admitted.Subject, Is.EqualTo("CN=agent-second"));
+                Assert.That(_target.Admitted, Is.Null, "nothing written to the database of the held approval");
+                Assert.That(_held.Count, Is.EqualTo(1), "the held approval is left as it was");
+
+                (_invitation, _token, _binding, _connection) = first;
+                Hello(ClientProof());
+                var retry = Request("agent-first", new[] { "reader" }, approval);
+
+                Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                Assert.That(approval.Asked, Is.EqualTo(2), "the retry is written without the dialog");
+                Assert.That(_held.Count, Is.Zero);
+                Assert.That(_target.Admitted.Subject, Is.EqualTo("CN=agent-first"));
+            }
+        }
+
+        [Test]
+        public void A_new_invitation_for_the_database_beside_a_held_approval_leaves_the_retry_nothing_to_pair_on()
+        {
+            // A database has a single invitation at a time, so a second pairing on another
+            // invitation of the same database is made on a code that replaced the code the held
+            // approval was given on. Its dialog comes up and its approval is written. The retry
+            // of the held request finds its invitation gone at the hello, `409 no invitation`, and
+            // a connection naming that invitation afresh finds nothing to resolve to. Nothing of
+            // the held approval is written or used for the other request: it stays held, unused,
+            // until its time is up.
+            var approval = Agreeing();
+            HeldFor("agent-first", approval);
+            var first = (_invitation, _token, _binding, _connection);
+
+            AnotherInvitation();
+            Hello(ClientProof());
+            var second = Request("agent-second", new[] { "reader" }, approval);
+
+            Assert.That(approval.Asked, Is.EqualTo(2), "the second pairing is put to the operator");
+            Assert.That(second.Status, Is.EqualTo(200), second.Json);
+            Assert.That(_target.Admitted.Subject, Is.EqualTo("CN=agent-second"));
+
+            (_invitation, _token, _binding, _connection) = first;
+            var retry = Hello(ClientProof());
+
+            Assert.That(retry.Status, Is.EqualTo(409), retry.Json);
+            Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+            Assert.That(_book.Matching(SniName.For(_token)), Is.Empty, "a fresh connection resolves to nothing");
+            Assert.That(approval.Asked, Is.EqualTo(2));
+            Assert.That(_held.Count, Is.EqualTo(1), "held, unused, until its time is up");
+            Assert.That(_target.Admitted.Subject, Is.EqualTo("CN=agent-second"), "a single client admitted");
+        }
+
+        [Test]
+        public void A_request_for_something_else_on_the_invitation_of_a_held_approval_is_put_to_the_operator_and_spends_the_invitation()
+        {
+            // Another name asked for on the invitation of a held approval is another request: its
+            // dialog comes up and its approval is written, spending the invitation. The retry of
+            // the held request finds the invitation gone at its hello. A single client is
+            // admitted, on the second approval, and the held approval stays held, unused, until
+            // its time is up.
+            var approval = Agreeing();
+            HeldFor("agent-first", approval);
+
+            Hello(ClientProof());
+            var other = Request("agent-second", new[] { "reader" }, approval);
+
+            Assert.That(approval.Asked, Is.EqualTo(2), "the other request is put to the operator");
+            Assert.That(other.Status, Is.EqualTo(200), other.Json);
+            Assert.That(_book.Outstanding(), Is.Empty, "the invitation is spent");
+
+            var retry = Hello(ClientProof());
+
+            Assert.That(retry.Status, Is.EqualTo(409), retry.Json);
+            Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+            Assert.That(approval.Asked, Is.EqualTo(2));
+            Assert.That(_held.Count, Is.EqualTo(1), "held, unused, until its time is up");
+            Assert.That(_target.Admitted.Subject, Is.EqualTo("CN=agent-second"), "a single client admitted");
+        }
+
+        /// <summary>
+        /// A pairing by this name asking for `reader`, approved while KeePass is too busy to write,
+        /// so that the approval is held, asserted as held.
+        /// </summary>
+        private void HeldFor(string name, FakePairingApproval approval)
+        {
+            var asked = approval.Asked;
+            _target.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
+            try
+            {
+                Hello(ClientProof());
+                var busy = Request(name, new[] { "reader" }, approval);
+                Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
+                Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
+                Assume.That(approval.Asked, Is.EqualTo(asked + 1));
+                Assume.That(_held.Count, Is.EqualTo(1));
+            }
+            finally
+            {
+                _target.AdmitAnswers = null;
+            }
+        }
+
+        /// <summary>
+        /// An invitation for another open database, and a connection that arrived on it, served
+        /// with that database's host certificate.
+        /// </summary>
+        private void OnAnotherDatabase(TestAuthority other)
+        {
+            _invitation = _book.Invite(other.DatabaseId);
+            _token = _invitation.Token;
+            _binding = PairingProof.Binding(other.Host.CertificateDer);
+            _connection = new PairingConnection(_invitation, other, _binding, _nonce, "127.0.0.1:60002");
+        }
+
+        [Test]
         [Apartment(System.Threading.ApartmentState.STA)]
         public void The_dialog_shown_again_opens_with_what_the_operator_approved_before()
         {
