@@ -48,6 +48,15 @@ namespace KeePassGate.Tests
             return new StoreCandidate(identifier, versions.Select(Version).ToList());
         }
 
+        /// <summary>
+        /// An entry under an identifier, with a title or none, in a group of this path below the
+        /// root, its versions the current first.
+        /// </summary>
+        public StoreCandidate Named(byte[] identifier, string title, string place, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            return new StoreCandidate(identifier, versions.Select(Version).ToList(), title, this, () => place);
+        }
+
         /// <summary>A composed record, under the identifier its content gives.</summary>
         public StoreCandidate Candidate(StoreComposer.Composed record, params IReadOnlyDictionary<string, string>[] history)
         {

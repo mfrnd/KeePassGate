@@ -5773,7 +5773,19 @@ guard as product code, with its setting, was not run (§644).
   row that is only lost are left out, and `DatabaseNodes` walks neither the recycle bin nor the
   plugin's store. *Held by* `DatabaseProfilesTests` and `DatabaseNodesTests`.
 - **It shows entries that are passed over**: an entry with `KPG.` strings that is not the
-  store's (§621). It lists no copy as taking anything away.
+  store's (§621). It lists no copy as taking anything away. Built as a row **Passed over** in the
+  Store page's table, under **Entries**, shown only where there are any: over a store judged under
+  a single key, every entry that is no record and no damage under it, an entry that fails and is
+  not the store's, a copy of a record, and an entry that passes or is tagged under a key set aside
+  alone (§649). The row's tooltip states first that such entries grant nothing and take nothing
+  away, then names each by the path of its group below the root and its title, in the order of
+  KeePass's tree, at most 20 of them and the rest counted. Each name, a title or a group's, is
+  put on a single line, every control character a space, and cut at 48 characters with three
+  dots, never between the halves of a surrogate pair; a title that is empty or blank then is
+  replaced by the first characters of the entry's identifier. The reading keeps the entries it passes over beside its
+  judgment and decides nothing by them: the count the log names beside a state stays as the
+  measured reading counted it, under which an entry under any key found is none passed over.
+  *Held by* `StoreReadingPassedOverTests`, `StoreSourcePlacesTests` and `StorePanelTests`.
 - **It states a database that keeps little or no history** (decision 20), since in such a
   database a single edit of a record's content stops the database or loses the store key (§622).
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
@@ -5816,8 +5828,9 @@ guard as product code, with its setting, was not run (§644).
   presses, no code handed out while it waits, Start store again and Seal store again refused beside
   it and a keep refused beside either, the press hidden while either waits, and a keep that no
   longer applies at OK left out and named, the presses after it written over the store as it
-  stands (`ChooseStoreTests`). It counts the keys set aside and does not list what passes under
-  them: that listing is owed with the listing of the store (§644 item 27).
+  stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
+  and names the entries under them among every entry passed over (above). What the tab shows
+  past the ceiling on keys stays owed (§644 item 27).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back or the store waits to be raised, and it holds the button that raises
   a store (§652).

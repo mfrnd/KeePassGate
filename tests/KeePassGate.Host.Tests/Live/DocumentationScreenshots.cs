@@ -620,7 +620,11 @@ namespace KeePassGate.Host.Tests.Live
         {
             var keePass = _session.KeePass;
             var before = keePass.CopyDatabase(BeforeTheCompaction);
-            keePass.ChangeTheStore(database => LiveCompactTests.PastHalf(database, LiveCompactTests.Seeded));
+            keePass.ChangeTheStore(database =>
+            {
+                LiveCompactTests.PastHalf(database, LiveCompactTests.Seeded);
+                PassedOver(database);
+            });
 
             var log = keePass.ReadPluginLog();
             var driver = KeePassDriver.Start(keePass);
@@ -632,6 +636,8 @@ namespace KeePassGate.Host.Tests.Live
             Assert.That(driver.SelectPage(settings, GateTab.StorePageText), Is.Not.Null, driver.Diagnostics);
             Assert.That(driver.TextStartingWith(settings, AuthorityDescription.Fullness(new KeePassGate.Store.StoreRoom(LiveCompactTests.Seeded + 1, 2, 1))), Is.Not.Null, "the store is not past its share. " + driver.Diagnostics);
             Assert.That(LiveCompactTests.CompactOffered(settings), Is.True, "the page offers no compaction. " + driver.Diagnostics);
+            Assert.That(driver.TextMatching(settings, "^" + System.Text.RegularExpressions.Regex.Escape(StorePanel.PassedOverName) + "$"), Is.Not.Null,
+                "the page counts no entry passed over. " + driver.Diagnostics);
 
             // Let the page finish drawing, as the pages before it are given.
             Thread.Sleep(700);
@@ -649,6 +655,21 @@ namespace KeePassGate.Host.Tests.Live
             driver.CloseDialog(settings);
             Assert.That(driver.ShutDown(), Is.True, "KeePass did not exit cleanly after the pictures of the Store page");
             keePass.RestoreDatabase(before);
+        }
+
+        /// <summary>
+        /// An entry passed over, for the Store page's row of them, `STORE.md` §636: an invented
+        /// note in an invented group, carrying a string of the store's as an entry an import brought
+        /// in from somewhere else can, and no record of any store.
+        /// </summary>
+        private static void PassedOver(KeePassLib.PwDatabase database)
+        {
+            var group = new KeePassLib.PwGroup(true, true, "Imported", KeePassLib.PwIcon.Folder);
+            database.RootGroup.AddGroup(group, true);
+            var entry = new KeePassLib.PwEntry(true, true);
+            entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "Imported note"));
+            entry.Strings.Set(KeePassGate.Store.StoreFormat.KindField, new KeePassLib.Security.ProtectedString(false, "note"));
+            group.AddEntry(entry, true);
         }
 
         /// <summary>

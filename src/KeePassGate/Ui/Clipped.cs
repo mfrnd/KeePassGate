@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace KeePassGate.Ui
 {
     /// <summary>
@@ -51,6 +53,44 @@ namespace KeePassGate.Ui
 
             var flattened = message.Replace('\r', ' ').Replace('\n', ' ').Trim();
             return flattened.Length <= Limit ? flattened : flattened.Substring(0, Limit) + Rest;
+        }
+
+        /// <summary>
+        /// The most characters of a name somebody else chose, a title or a group's name, that a
+        /// list of names shows: enough to tell entries apart, short of a line of a tooltip.
+        /// </summary>
+        public const int NameLimit = 48;
+
+        /// <summary>
+        /// A name somebody else chose, on a single line and cut to <see cref="NameLimit"/>: every
+        /// control character, a line break and a tab among them, a space, and a cut never between
+        /// the two halves of a surrogate pair.
+        /// </summary>
+        /// <remarks>
+        /// **Every control character, and not the line breaks alone**, because a name in a list of
+        /// names that holds one is a name that moves the names after it, and a title is whatever a
+        /// program that wrote the entry put there.
+        /// </remarks>
+        public static string Name(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return string.Empty;
+            }
+
+            var flattened = new string(name.Select(character => char.IsControl(character) ? ' ' : character).ToArray()).Trim();
+            if (flattened.Length <= NameLimit)
+            {
+                return flattened;
+            }
+
+            var cut = NameLimit;
+            if (char.IsHighSurrogate(flattened[cut - 1]))
+            {
+                cut--;
+            }
+
+            return flattened.Substring(0, cut).TrimEnd() + Rest;
         }
     }
 }

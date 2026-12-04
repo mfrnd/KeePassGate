@@ -479,6 +479,13 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 ![The Store page of a store at 50%](images/store-page.png)
 
+**Entries passed over are counted under the entries**, in a row **Passed over** that appears only
+where there are any: entries that carry the plugin's strings and are not the store's, such as a
+stranger's entry an import brought in, a copy of a record made by a duplicate or by an import that
+gives new identifiers, and the entries of a store set aside. Such an entry grants nothing and takes
+nothing away, wherever it sits. Resting the pointer on the row names the first 20 by the path of
+their group and their title, in the order of KeePass's tree, and counts the rest.
+
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries, and with them
 the names of the versions of rules and of answers replaced since the last compaction, which each

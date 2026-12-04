@@ -89,11 +89,16 @@ namespace KeePassGate.Ui
             "Replaced versions",
             "Items",
             "Entries",
+            PassedOverName,
             "Deletion records",
             "Store keys",
         };
 
-        /// <summary>What each row counts, in its tooltip, in the order of <see cref="RowNames"/>.</summary>
+        /// <summary>
+        /// What each row counts, in its tooltip, in the order of <see cref="RowNames"/>: for the row
+        /// of the entries passed over, its first line, under which the entries are named,
+        /// <see cref="PassedOverHelp"/>.
+        /// </summary>
         public static readonly IReadOnlyList<string> RowHelp = new[]
         {
             "About how many more changes fit before the store is full.",
@@ -101,9 +106,26 @@ namespace KeePassGate.Ui
             "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier compaction moved their names. Compact store moves their names into a record of their own.",
             "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
             "Entries of the database that hold the store's strings.",
+            PassedOverFirst,
             "Deletion records the database holds, which KeePass keeps for good.",
             "Store keys found in the database, and of them how many a keep or a start set aside. The entries of the stores set aside stay, passed over.",
         };
+
+        /// <summary>
+        /// The row counting the entries the reading passes over, `STORE.md` §621, §636 and §649,
+        /// shown only where there are any.
+        /// </summary>
+        public const string PassedOverName = "Passed over";
+
+        /// <summary>The first line of that row's tooltip, above the entries it names.</summary>
+        public const string PassedOverFirst =
+            "Entries that carry KeePassGate strings and are not the store's grant nothing and take nothing away.";
+
+        /// <summary>
+        /// How many entries passed over the row's tooltip names, so that the tooltip stays a
+        /// shape the eye can take in; the rest are counted on a line of their own.
+        /// </summary>
+        public const int PassedOverNamed = 20;
 
         private readonly ToolTip _tips = new ToolTip();
         private readonly Label _headline;
@@ -262,15 +284,24 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[2], Count(inForce.VersionsReplaced())),
                 new Fact(RowNames[3], Count(room.Items) + " of " + Count(StoreFormat.MaxItems)),
                 new Fact(RowNames[4], Count(stored.Candidates.Count)),
-                new Fact(RowNames[5], Count(stored.Deletions.Count)),
             };
+
+            // The entries passed over, where there are any, each named in the row's tooltip,
+            // `STORE.md` §636: no copy is listed as taking anything away.
+            var passedOver = stored.PassedOver;
+            if (passedOver.Count > 0)
+            {
+                rows.Add(new Fact(PassedOverName, Count(passedOver.Count), PassedOverHelp(passedOver)));
+            }
+
+            rows.Add(new Fact(RowNames[6], Count(stored.Deletions.Count)));
 
             // The keys found, where more than one is: the stores set aside, which Choose store
             // keeps again, `STORE.md` §649.
             var choosing = stored.Judged && stored.Found.Count > 1;
             if (choosing)
             {
-                rows.Add(new Fact(RowNames[6], Keys(stored.Found.Count, stored.Found.Count - stored.Standing.Count)));
+                rows.Add(new Fact(RowNames[7], Keys(stored.Found.Count, stored.Found.Count - stored.Standing.Count)));
             }
 
             // A line only where the press is off, since a button that is off shows no tooltip.
@@ -284,6 +315,55 @@ namespace KeePassGate.Ui
             var help = !room.ItemsPast && room.CompactsFirst ? CompactsHelp : WholeHelp;
             return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help) { CanChoose = choosing };
         }
+
+        /// <summary>
+        /// The tooltip of the row of the entries passed over: <see cref="PassedOverFirst"/>, then
+        /// each entry on a line of its own, in the order of KeePass's tree, by the path of its
+        /// group and its title, at most <see cref="PassedOverNamed"/> of them and the rest counted.
+        /// </summary>
+        internal static string PassedOverHelp(IReadOnlyList<StoreCandidate> passedOver)
+        {
+            var lines = new List<string> { PassedOverFirst };
+            lines.AddRange(passedOver.Take(PassedOverNamed).Select(Named));
+            var rest = passedOver.Count - PassedOverNamed;
+            if (rest > 0)
+            {
+                lines.Add(Count(rest) + (rest == 1 ? " more entry." : " more entries."));
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>
+        /// An entry by the path of its group and its title, as KeePass's tree reaches it, each name
+        /// on a single line and cut, `Clipped.Name`: the first characters of its identifier in the
+        /// place of a title that is empty or blank once its control characters are spaces.
+        /// </summary>
+        /// <remarks>
+        /// **Each group's name is cut on its own**, so that a long name above takes nothing from
+        /// the names under it; the path is parted at <see cref="StoreCandidate.PathSeparator"/>,
+        /// which a group's own name may hold, and such a name is then cut as two.
+        /// </remarks>
+        private static string Named(StoreCandidate entry)
+        {
+            var title = Clipped.Name(entry.Title());
+            if (title.Length == 0)
+            {
+                title = entry.Hex.Substring(0, UntitledLength);
+            }
+
+            var place = entry.Place();
+            if (place.Length == 0)
+            {
+                return title;
+            }
+
+            var names = place.Split(new[] { StoreCandidate.PathSeparator }, StringSplitOptions.None).Select(Clipped.Name);
+            return string.Join(StoreCandidate.PathSeparator, names) + StoreCandidate.PathSeparator + title;
+        }
+
+        /// <summary>How many characters of its identifier name an entry with no title.</summary>
+        private const int UntitledLength = 8;
 
         /// <summary>What the row of the store keys holds: how many are found, and how many are set aside.</summary>
         internal static string Keys(int found, int aside)
@@ -397,7 +477,8 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[3], Count(most) + " of " + Count(most)),
                 new Fact(RowNames[4], Count(9999999)),
                 new Fact(RowNames[5], Count(9999999)),
-                new Fact(RowNames[6], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
+                new Fact(RowNames[6], Count(9999999)),
+                new Fact(RowNames[7], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
             };
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),
@@ -449,7 +530,8 @@ namespace KeePassGate.Ui
                 {
                     var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, Spacing.Gap, 0), AnchorStyles.Left);
                     var value = Cell(rows[at].ControlName(true), rows[at].Value, new Padding(0), AnchorStyles.Right);
-                    var help = at < RowHelp.Count ? RowHelp[at] : null;
+                    var named = RowNames.ToList().IndexOf(rows[at].Name);
+                    var help = rows[at].Help ?? (named < 0 ? null : RowHelp[named]);
                     if (help != null)
                     {
                         Tooltips.Set(_tips, name, help);

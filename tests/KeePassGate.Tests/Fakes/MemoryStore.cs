@@ -110,6 +110,15 @@ namespace KeePassGate.Tests.Fakes
             _candidates.Add(_versions.Candidate(identifier, versions));
         }
 
+        /// <summary>
+        /// An entry under an identifier, with a title or none, in a group of this path below the
+        /// root, with versions the test made.
+        /// </summary>
+        public void Put(byte[] identifier, string title, string place, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            _candidates.Add(_versions.Named(identifier, title, place, versions));
+        }
+
         /// <summary>Takes an entry out with no deletion record, as a program that keeps none does.</summary>
         public void Drop(string hex)
         {

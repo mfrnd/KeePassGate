@@ -133,6 +133,98 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Entries_passed_over_are_counted_under_the_entries_and_named_in_the_row_s_tooltip_in_the_order_walked()
+        {
+            // `STORE.md` §621 and §636: entries with strings of the store that are not the
+            // store's, here a stranger's brought in by an import, each named by the path of its
+            // group and its title, and by the start of its identifier where it holds no title.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            _database.Records.Put(Identifier(0xee), "Old login", "Mail / Old", Stranger());
+            _database.Records.Put(Identifier(0xed), "At the root", string.Empty, Stranger());
+            _database.Records.Put(Identifier(0xec), null, "Recycle Bin", Stranger());
+            int entries;
+            int deletions;
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                entries = reading.Candidates.Count;
+                deletions = reading.Deletions.Count;
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Rows(panel).Skip(4), Is.EqualTo(new[]
+                {
+                    "Entries | " + N(entries),
+                    "Passed over | 3",
+                    "Deletion records | " + N(deletions),
+                }));
+
+                var expected = Tooltips.Wrapped(
+                    "Entries that carry KeePassGate strings and are not the store's grant nothing and take nothing away.\n"
+                    + "Mail / Old / Old login\n"
+                    + "At the root\n"
+                    + "Recycle Bin / ecececec");
+                foreach (var end in new[] { "Label", "Value" })
+                {
+                    Assert.That(Tip(panel, ControlTree.FindByName<Label>(panel, "KpgFactPassedOver" + end)), Is.EqualTo(expected), end);
+                }
+            }
+        }
+
+        [Test]
+        public void An_entry_passed_over_is_named_on_a_single_line_and_cut_whatever_its_title_and_groups_hold()
+        {
+            // A title is whatever the program that wrote the entry put there: a line break, a tab
+            // or any other control character is a space, a blank title is no title, and a long
+            // title or group name is cut, each on its own.
+            var versions = new StoreVersions();
+            var longName = new string('n', 60);
+            var entries = new[]
+            {
+                versions.Named(Identifier(0xe1), "First line\r\nsecond\tline", "Mail", Stranger()),
+                versions.Named(Identifier(0xe2), " \r\n\t", "Mail", Stranger()),
+                versions.Named(Identifier(0xe3), "Bell\u0007here", string.Empty, Stranger()),
+                versions.Named(Identifier(0xe4), longName, longName + " / Inner\nname", Stranger()),
+            };
+
+            var lines = StorePanel.PassedOverHelp(entries).Split('\n');
+
+            var cut = new string('n', Clipped.NameLimit) + "...";
+            Assert.That(lines.Skip(1), Is.EqualTo(new[]
+            {
+                "Mail / First line  second line",
+                "Mail / e2e2e2e2",
+                "Bell here",
+                cut + " / Inner name / " + cut,
+            }));
+
+            // A cut that would part a surrogate pair is made before the pair.
+            var astral = char.ConvertFromUtf32(0x1F600);
+            var before = new string('a', Clipped.NameLimit - 1);
+            Assert.That(Clipped.Name(before + astral + "tail"), Is.EqualTo(before + "..."));
+        }
+
+        [Test]
+        public void The_tooltip_names_twenty_entries_passed_over_and_counts_the_rest()
+        {
+            var versions = new StoreVersions();
+            var many = Enumerable.Range(0, 23)
+                .Select(at => versions.Named(Identifier((byte)at), "Entry " + at.ToString(CultureInfo.InvariantCulture), "Imported", Stranger()))
+                .ToList();
+
+            var lines = StorePanel.PassedOverHelp(many).Split('\n');
+            Assert.That(lines.First(), Is.EqualTo(StorePanel.PassedOverFirst));
+            Assert.That(lines.Skip(1).Take(20), Is.EqualTo(Enumerable.Range(0, 20).Select(at => "Imported / Entry " + at.ToString(CultureInfo.InvariantCulture))));
+            Assert.That(lines.Skip(21), Is.EqualTo(new[] { "3 more entries." }));
+
+            Assert.That(StorePanel.PassedOverHelp(many.Take(21).ToList()).Split('\n').Last(), Is.EqualTo("1 more entry."));
+            Assert.That(StorePanel.PassedOverHelp(many.Take(20).ToList()).Split('\n'), Has.Length.EqualTo(21), "every entry named, and nothing counted");
+        }
+
+        [Test]
         public void A_store_past_its_share_is_headed_by_how_full_it_is_and_that_its_next_write_compacts_it_first_and_counts_the_changes_left()
         {
             // Over half of the longest string the plugin writes in `after`.
@@ -543,7 +635,7 @@ namespace KeePassGate.Tests
         {
             var longest = StorePanel.Longest();
 
-            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Deletion records", "Store keys" }));
+            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Passed over", "Deletion records", "Store keys" }));
             Assert.That(longest.ShowsButton, Is.True);
             foreach (var headline in new[]
             {
@@ -576,6 +668,17 @@ namespace KeePassGate.Tests
         private AuthorityPanel NewPanel()
         {
             return new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log);
+        }
+
+        private static byte[] Identifier(byte fill)
+        {
+            return Enumerable.Repeat(fill, 16).ToArray();
+        }
+
+        /// <summary>Strings of the store's that no key reads, as a stranger's entry carries them.</summary>
+        private static System.Collections.Generic.IReadOnlyDictionary<string, string> Stranger()
+        {
+            return new System.Collections.Generic.Dictionary<string, string> { { "KPG.Kind", "note" }, { "KPG.Data", "{}" } };
         }
 
         /// <summary>The Store page brought to the front of a panel with a window, as an operator opens it.</summary>

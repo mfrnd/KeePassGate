@@ -77,6 +77,12 @@ none, since it releases both.
   either waits. A keep that no longer applies at **OK** is left out and named, and the presses
   after it are written over the store as it stands. The audit holds a `kept` line once **OK**
   lands it. `STORE.md` §649.
+- **The Store page counts the entries passed over.** Wherever there are any, a row **Passed over**
+  under **Entries** counts the entries that carry the plugin's strings and are not the store's: a
+  stranger's entry an import brought in, a copy of a record, and an entry of a store set aside. Its
+  tooltip states that such entries grant nothing and take nothing away, and names the first 20 by
+  the path of their group and their title, in the order of KeePass's tree, counting the rest.
+  `STORE.md` §621, §636 and §649.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier
