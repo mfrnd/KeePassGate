@@ -48,15 +48,16 @@ takes access away is a further entry, never an entry deleted or changed.
 > **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
 > a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
 > And keeping a store among several of §649: the question over KeePass's main window wherever the
-> store is split, its keep written with a stop under each key it sets aside.
+> store is split, its keep written with a stop under each key it sets aside. And the Store page's
+> two notices of §636: the entries the reading passes over, and a database whose history limits,
+> as the open dialog shows them, keep too little for the history rule (§622).
 > §611, §614, §615, §616, §617, §618, §620, §625, §626, §627, §628, §629, §632, §633, §636,
 > §641, §643, §648, §656 and §657 state which parts those are, and nothing else below describes
 > what the plugin does today. Nothing of the plugin's is in the custom data, and no guard over
-> KeePass's own window is built, by a later decision (§635). **Not built**: of the tab (§636),
-> the entries passed over and the statement of a database that keeps little or no history; the
-> raising of the format, with `frozen` for a store that waits to be raised (§647, §652, §656),
-> which the release that first moves the format number builds. Records under several store keys
-> stop the gate until the operator keeps a store in the dialog over KeePass's main window (§649).
+> KeePass's own window is built, by a later decision (§635). **Not built**: the raising of the
+> format, with `frozen` for a store that waits to be raised (§647, §652, §656), which the release
+> that first moves the format number builds. Records under several store keys stop the gate until
+> the operator keeps a store in the dialog over KeePass's main window (§649).
 > §644 lists what is not measured, with what each pull request ran of it.
 > Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
 > `API.md` and `docs/` into line with the code it adds. Until then those documents hold for
