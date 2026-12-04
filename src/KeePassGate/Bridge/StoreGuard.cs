@@ -124,12 +124,6 @@ namespace KeePassGate.Bridge
             _keys = new KeyFilter(this);
         }
 
-        /// <summary>Whether the guard is on.</summary>
-        public bool On
-        {
-            get { return _on; }
-        }
-
         /// <summary>
         /// Turns the guard on or off, at once: on, it subscribes to what it guards; off, it takes
         /// every subscription back.
@@ -580,7 +574,7 @@ namespace KeePassGate.Bridge
         /// entry's parent, which KeePass sets before the dialog is shown and which the entry is
         /// added to on OK. A history version opened for reading saves nothing, and is left alone.
         /// </remarks>
-        internal string Refusal(PwEntryForm dialog)
+        private string Refusal(PwEntryForm dialog)
         {
             var mode = dialog.EditModeEx;
             if (mode == PwEditMode.ViewReadOnlyEntry)

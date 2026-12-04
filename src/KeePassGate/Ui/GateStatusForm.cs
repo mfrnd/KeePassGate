@@ -538,13 +538,6 @@ namespace KeePassGate.Ui
             return Said(Kept(wanted));
         }
 
-        /// <summary>Whether the guard's box is checked, and what OK would take.</summary>
-        public bool GuardChecked
-        {
-            get { return _guardBox.Checked; }
-            set { _guardBox.Checked = value; }
-        }
-
         /// <summary>
         /// Switches the guard where its box was changed, and answers why it could not, or null
         /// where it did or where the box was left as it was.

@@ -474,8 +474,8 @@ namespace KeePassGate.Tests
             using (var on = new GateStatusForm(Listening(45678), null, Takes, 45678, Switches, true))
             using (var off = new GateStatusForm(Listening(45678), null, Takes, 45678, Switches, false))
             {
-                Assert.That(on.GuardChecked, Is.True);
-                Assert.That(off.GuardChecked, Is.False);
+                Assert.That(GuardBox(on).Checked, Is.True);
+                Assert.That(GuardBox(off).Checked, Is.False);
                 Assert.That(GuardBox(on).Enabled, Is.True);
             }
         }
@@ -495,13 +495,13 @@ namespace KeePassGate.Tests
                 window.Keep();
                 Assert.That(asked, Is.Empty, "an untouched box switched the guard");
 
-                window.GuardChecked = false;
+                GuardBox(window).Checked = false;
                 window.Keep();
                 Assert.That(window.Applied, Is.True);
                 Assert.That(window.Changed, Is.False, "a switched guard has nothing to tell after the window closes");
 
                 window.Keep();
-                window.GuardChecked = true;
+                GuardBox(window).Checked = true;
                 window.Keep();
             }
 
@@ -513,7 +513,7 @@ namespace KeePassGate.Tests
         {
             using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678, on => "KeePass could not write its configuration file.", true))
             {
-                window.GuardChecked = false;
+                GuardBox(window).Checked = false;
 
                 var said = window.Keep();
 
@@ -529,7 +529,7 @@ namespace KeePassGate.Tests
             using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678))
             {
                 Assert.That(GuardBox(window).Enabled, Is.False);
-                Assert.That(window.GuardChecked, Is.True, "the guard is on where nothing is stored");
+                Assert.That(GuardBox(window).Checked, Is.True, "the guard is on where nothing is stored");
             }
         }
 
