@@ -2060,7 +2060,10 @@ next pumps, inside its save or lock, and on the connection thread a client choos
 The kinds:
 
 - **The handlers of KeePass's own events**, the close of the settings dialog and of every dialog
-  the plugin puts a tab on among them. KeePass raises its events with nothing around them, so an
+  the plugin puts a tab on among them, and the guard over KeePass's window, `STORE.md` §635: its
+  handlers of KeePass's update, menus, drag and entry dialog's save, and its filter of the keys of
+  KeePass's tree and list, which WinForms' message loop runs on KeePass's thread before the key
+  reaches KeePass. KeePass raises its events with nothing around them, so an
   escape stops KeePass's own work where it was: a lock of every database stops at the database being
   closed and leaves the databases after it unlocked, and a lock the inactivity timer began leaves
   that timer's critical section held, since KeePass releases it outside a `finally`, so the timer

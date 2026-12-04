@@ -52,6 +52,94 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void The_main_window_still_names_every_control_and_command_the_guard_reaches()
+        {
+            // `STORE.md` §635 and `GuardedCommands`: designer names, found by their names at run
+            // time. A field of the main window carries the name its control or item is given, so
+            // each is pinned as a field of the type the guard treats it as. The items of the two
+            // context menus are no fields: KeePass copies them from the main menu's, turning
+            // `m_menu` into `m_ctx`, so each is pinned by the main menu's item it is a copy of.
+            const BindingFlags Fields = BindingFlags.NonPublic | BindingFlags.Instance;
+            var main = typeof(MainForm);
+
+            Assert.That(main.GetField(Bridge.GuardedCommands.Tree, Fields).FieldType, Is.EqualTo(typeof(CustomTreeViewEx)));
+            Assert.That(main.GetField(Bridge.GuardedCommands.List, Fields).FieldType, Is.EqualTo(typeof(CustomListViewEx)));
+            Assert.That(typeof(TreeView).IsAssignableFrom(typeof(CustomTreeViewEx)), Is.True);
+            Assert.That(typeof(ListView).IsAssignableFrom(typeof(CustomListViewEx)), Is.True);
+            Assert.That(typeof(ToolStrip).IsAssignableFrom(main.GetField(Bridge.GuardedCommands.ToolBar, Fields).FieldType), Is.True);
+            Assert.That(typeof(ContextMenuStrip).IsAssignableFrom(main.GetField("m_ctxGroupList", Fields).FieldType), Is.True);
+            Assert.That(typeof(ContextMenuStrip).IsAssignableFrom(main.GetField("m_ctxPwList", Fields).FieldType), Is.True);
+
+            foreach (var name in Bridge.GuardedCommands.Menus)
+            {
+                var field = main.GetField(name, Fields);
+                Assert.That(field, Is.Not.Null, name + " is gone from KeePass's main window");
+                Assert.That(typeof(ToolStripDropDownItem).IsAssignableFrom(field.FieldType), Is.True, name);
+            }
+
+            foreach (var name in Bridge.GuardedCommands.OfEntries.Concat(Bridge.GuardedCommands.OfGroup).Concat(Bridge.GuardedCommands.OfBin))
+            {
+                var field = main.GetField(name.StartsWith("m_ctx", StringComparison.Ordinal) ? "m_menu" + name.Substring("m_ctx".Length) : name, Fields);
+                Assert.That(field, Is.Not.Null, name + " is gone from KeePass's main window, so the guard leaves its command enabled");
+                Assert.That(typeof(ToolStripItem).IsAssignableFrom(field.FieldType), Is.True, name);
+            }
+
+            // And the copy is still named so, by the method that makes it.
+            var links = KeePassAssembly.GetType("KeePass.UI.MenuItemLinks", false);
+            Assert.That(links, Is.Not.Null, "KeePass no longer makes its context menus' items from the main menu's");
+            var copy = links.GetMethod("CreateCopy", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance);
+            Assert.That(copy, Is.Not.Null);
+            Assert.That(Strings(copy), Is.SupersetOf(new[] { "m_menu", "m_ctx" }),
+                "the copy of a main menu's item is no longer named by turning m_menu into m_ctx");
+        }
+
+        [Test]
+        public void The_public_members_the_guard_reaches_are_still_what_it_takes_them_for()
+        {
+            // Called directly, so the compiler pins that each exists; pinned here as well, so that
+            // this list is the whole of what the guard reaches.
+            Assert.That(typeof(PwEntryForm).GetEvent("EntrySaving").EventHandlerType,
+                Is.EqualTo(typeof(EventHandler<KeePass.Util.CancellableOperationEventArgs>)));
+            Assert.That(typeof(PwEntryForm).GetProperty("EntryRef").PropertyType, Is.EqualTo(typeof(KeePassLib.PwEntry)));
+            Assert.That(typeof(PwEntryForm).GetProperty("EditModeEx").PropertyType, Is.EqualTo(typeof(PwEditMode)));
+            Assert.That(typeof(PwEntryForm).GetProperty("MultipleValuesEntryContext").PropertyType.GetProperty("Entries").PropertyType,
+                Is.EqualTo(typeof(KeePassLib.PwEntry[])));
+            Assert.That(typeof(MainForm).GetEvent("UIStateUpdated").EventHandlerType, Is.EqualTo(typeof(EventHandler)));
+            Assert.That(typeof(MainForm).GetMethod("GetSelectedEntries", Type.EmptyTypes).ReturnType, Is.EqualTo(typeof(KeePassLib.PwEntry[])));
+            Assert.That(typeof(MainForm).GetMethod("GetSelectedGroup", Type.EmptyTypes).ReturnType, Is.EqualTo(typeof(KeePassLib.PwGroup)));
+            Assert.That(typeof(MainForm).GetMethod("UpdateUI", new[]
+            {
+                typeof(bool), typeof(PwDocument), typeof(bool), typeof(KeePassLib.PwGroup), typeof(bool), typeof(KeePassLib.PwGroup), typeof(bool),
+            }), Is.Not.Null);
+        }
+
+        /// <summary>The strings a method's body loads, read off its IL as <see cref="Sites"/> reads calls.</summary>
+        private static System.Collections.Generic.List<string> Strings(MethodBase method)
+        {
+            var body = method.GetMethodBody().GetILAsByteArray();
+            var found = new System.Collections.Generic.List<string>();
+            for (var i = 0; i + 4 < body.Length; i++)
+            {
+                var token = BitConverter.ToInt32(body, i + 1);
+                if (body[i] != 0x72 || (token >> 24) != 0x70)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    found.Add(method.Module.ResolveString(token));
+                }
+                catch (ArgumentException)
+                {
+                    // Not a string's token, which the byte by byte scan meets in operands.
+                }
+            }
+
+            return found;
+        }
+
+        [Test]
         public void The_database_settings_dialog_still_has_the_name_we_look_for()
         {
             var type = KeePassAssembly.GetType(KeePassContract.DatabaseSettingsFormTypeName, false);

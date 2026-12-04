@@ -257,6 +257,31 @@ namespace KeePassGate.Host.Tests
             }
 
             public PwDatabase Database { get; private set; }
+
+            public Form Form
+            {
+                get { return null; }
+            }
+
+            public PwEntry[] Entries
+            {
+                get { return Array.Empty<PwEntry>(); }
+            }
+
+            public PwGroup Group
+            {
+                get { return null; }
+            }
+
+            public event EventHandler Updated
+            {
+                add { }
+                remove { }
+            }
+
+            public void Refresh()
+            {
+            }
         }
 
         /// <summary>KeePass's announcements of its dialogs, raised by the test.</summary>

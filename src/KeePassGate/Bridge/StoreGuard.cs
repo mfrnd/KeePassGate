@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
+using System.Windows.Forms;
 using KeePass.Forms;
 using KeePass.Util;
 using KeePassGate.Diagnostics;
@@ -25,7 +28,7 @@ namespace KeePassGate.Bridge
     /// is made only where an entry outside the plugin's group is asked about, once for each event,
     /// and let go at its end.
     ///
-    /// **Off, it touches nothing and subscribes to nothing**: <see cref="Switch"/> is told the
+    /// **Off, it touches nothing and subscribes to nothing**: <see cref="Switch(bool)"/> is told the
     /// setting as the plugin starts and again when the window under Tools switches it, and takes
     /// back every subscription it made.
     ///
@@ -35,6 +38,13 @@ namespace KeePassGate.Bridge
     /// reach that save, and each left the entry as it was in the measurement
     /// (`measured-hide-and-lock` 3.2, `measured-window-guard` 2). The operator is told why in
     /// KeePass's own message box, over the dialog, which stays open.
+    ///
+    /// **The commands that change a node are disabled** while a node of the store is selected,
+    /// <see cref="GuardedCommands"/>, after KeePass sets them at every update of its window and
+    /// every opening of a menu; **the keys that bypass them are swallowed**; **a drop is refused**,
+    /// judged by the selection and by the group under the pointer; and **Empty Recycle Bin is
+    /// disabled** while the bin holds an entry of the store. None of them is raised before KeePass
+    /// acts, so each stands in KeePass's way rather than undoing anything.
     /// </remarks>
     public sealed class StoreGuard : IDisposable
     {
@@ -68,7 +78,24 @@ namespace KeePassGate.Bridge
         private bool _on;
         private bool _unreadTold;
 
-        /// <summary>A guard over this window, off until <see cref="Switch"/> turns it on.</summary>
+        // The window's controls and menus, found by name the first time the guard is switched on.
+        private bool _controlsFound;
+        private TreeView _tree;
+        private ListView _list;
+        private readonly List<ToolStripDropDownItem> _menus = new List<ToolStripDropDownItem>();
+        private readonly List<ContextMenuStrip> _contexts = new List<ContextMenuStrip>();
+
+        // The commands, found by name once, at the first event with a database open: the context
+        // menus' items are copies KeePass makes of the main menu's. A name KeePass lacks is logged once and left out.
+        private Dictionary<string, ToolStripItem> _commands;
+
+        // Whether the selection of the drag under way holds a node of the store, worked out once
+        // for the drag at its first `DragOver`, or null.
+        private bool? _dragHolds;
+
+        private readonly KeyFilter _keys;
+
+        /// <summary>A guard over this window, off until <see cref="Switch(bool)"/> turns it on.</summary>
         /// <param name="window">KeePass's main window, or a stand-in for it.</param>
         /// <param name="windows">KeePass's announcements of its dialogs.</param>
         /// <param name="tell">
@@ -97,6 +124,7 @@ namespace KeePassGate.Bridge
             _tell = tell;
             _incidents = incidents;
             _log = log ?? NullGateLog.Instance;
+            _keys = new KeyFilter(this);
         }
 
         /// <summary>Whether the guard is on.</summary>
@@ -111,32 +139,441 @@ namespace KeePassGate.Bridge
         /// </summary>
         public void Switch(bool on)
         {
+            Switch(on, true);
+        }
+
+        private void Switch(bool on, bool refresh)
+        {
             if (on == _on)
             {
                 return;
             }
 
             _on = on;
+            FindControls();
             if (on)
             {
                 _windows.WindowAdded += OnWindowAdded;
                 _windows.WindowRemoved += OnWindowRemoved;
+                _window.Updated += OnUpdated;
+                foreach (var menu in _menus)
+                {
+                    menu.DropDownOpening += OnMenuOpening;
+                }
+
+                foreach (var context in _contexts)
+                {
+                    context.Opening += OnContextOpening;
+                }
+
+                if (_tree != null)
+                {
+                    _tree.DragEnter += OnDragEnter;
+                    _tree.DragOver += OnDragOver;
+                }
+
+                Application.AddMessageFilter(_keys);
+            }
+            else
+            {
+                _windows.WindowAdded -= OnWindowAdded;
+                _windows.WindowRemoved -= OnWindowRemoved;
+                foreach (var dialog in _dialogs)
+                {
+                    dialog.EntrySaving -= OnEntrySaving;
+                }
+
+                _dialogs.Clear();
+                _window.Updated -= OnUpdated;
+                foreach (var menu in _menus)
+                {
+                    menu.DropDownOpening -= OnMenuOpening;
+                }
+
+                foreach (var context in _contexts)
+                {
+                    context.Opening -= OnContextOpening;
+                }
+
+                if (_tree != null)
+                {
+                    _tree.DragEnter -= OnDragEnter;
+                    _tree.DragOver -= OnDragOver;
+                }
+
+                Application.RemoveMessageFilter(_keys);
+            }
+
+            // KeePass sets every command again by its own rules, and the guard, on, after it: so
+            // a switch takes effect at once in both directions.
+            if (refresh && _window.Database != null)
+            {
+                _window.Refresh();
+            }
+        }
+
+        /// <summary>The window's controls and menus, found by name once.</summary>
+        private void FindControls()
+        {
+            if (_controlsFound)
+            {
                 return;
             }
 
-            _windows.WindowAdded -= OnWindowAdded;
-            _windows.WindowRemoved -= OnWindowRemoved;
-            foreach (var dialog in _dialogs)
+            _controlsFound = true;
+            var form = _window.Form;
+            _tree = Found<TreeView>(form, GuardedCommands.Tree);
+            _list = Found<ListView>(form, GuardedCommands.List);
+
+            var strip = form == null ? null : form.MainMenuStrip;
+            foreach (var name in GuardedCommands.Menus)
             {
-                dialog.EntrySaving -= OnEntrySaving;
+                var menu = strip == null ? null : strip.Items.Find(name, true).OfType<ToolStripDropDownItem>().FirstOrDefault();
+                if (menu == null)
+                {
+                    Missing(name);
+                    continue;
+                }
+
+                _menus.Add(menu);
             }
 
-            _dialogs.Clear();
+            foreach (var holder in new Control[] { _tree, _list })
+            {
+                if (holder != null && holder.ContextMenuStrip != null)
+                {
+                    _contexts.Add(holder.ContextMenuStrip);
+                }
+                else if (holder != null)
+                {
+                    Missing("the context menu of " + holder.Name);
+                }
+            }
         }
 
+        private T Found<T>(Form form, string name)
+            where T : Control
+        {
+            var found = form == null ? null : form.Controls.Find(name, true).OfType<T>().FirstOrDefault();
+            if (found == null)
+            {
+                Missing(name);
+            }
+
+            return found;
+        }
+
+        /// <summary>A name this KeePass lacks, logged once: the rest of the guard still guards.</summary>
+        private void Missing(string name)
+        {
+            _log.Warn("the guard over KeePass's window finds no " + name + " in this KeePass, so what it guards is not guarded");
+        }
+
+        /// <summary>The commands, found by name the first time they are needed with a database open.</summary>
+        private Dictionary<string, ToolStripItem> Commands()
+        {
+            if (_commands != null)
+            {
+                return _commands;
+            }
+
+            _commands = new Dictionary<string, ToolStripItem>(StringComparer.Ordinal);
+            var form = _window.Form;
+            var strips = new List<ToolStrip>();
+            if (form != null && form.MainMenuStrip != null)
+            {
+                strips.Add(form.MainMenuStrip);
+            }
+
+            strips.AddRange(_contexts);
+            var toolBar = form == null ? null : form.Controls.Find(GuardedCommands.ToolBar, true).OfType<ToolStrip>().FirstOrDefault();
+            if (toolBar != null)
+            {
+                strips.Add(toolBar);
+            }
+            else
+            {
+                Missing(GuardedCommands.ToolBar);
+            }
+
+            foreach (var name in GuardedCommands.OfEntries.Concat(GuardedCommands.OfGroup).Concat(GuardedCommands.OfBin))
+            {
+                var item = strips.Select(strip => strip.Items.Find(name, true).FirstOrDefault()).FirstOrDefault(found => found != null);
+                if (item == null)
+                {
+                    Missing(name);
+                }
+
+                _commands[name] = item;
+            }
+
+            return _commands;
+        }
+
+        /// <summary>
+        /// Disables, after KeePass has set them, the commands that would change a node of the
+        /// store: those of the selected entries where any of them is, those of the selected group
+        /// where it is, and Empty Recycle Bin where the bin holds an entry of the store and the
+        /// event is the opening of a menu that offers it.
+        /// </summary>
+        /// <remarks>
+        /// **Disabled and never enabled**: KeePass enables every command again at each update and
+        /// each opening, by its own rules, and the guard runs after it. A disabled command's
+        /// shortcut does nothing, where a command only hidden still fires from it
+        /// (`measured-hide-and-lock` 4.2). **The bin is scanned only where Empty Recycle Bin can be
+        /// reached**, at the opening of the Group menu and of the tree's context menu, since the
+        /// command has no shortcut and no tool bar button, and the scan costs a look at every entry
+        /// in the bin (`measured-window-guard` 8).
+        /// </remarks>
+        private void Apply(bool bin)
+        {
+            var database = _window.Database;
+            if (database == null)
+            {
+                return;
+            }
+
+            var commands = Commands();
+            using (var judge = Judge())
+            {
+                if (_window.Entries.Any(judge.Holds))
+                {
+                    Disable(commands, GuardedCommands.OfEntries);
+                }
+
+                if (StoreNodes.Holds(_window.Group))
+                {
+                    Disable(commands, GuardedCommands.OfGroup);
+                }
+
+                if (bin && BinHolds(database, judge))
+                {
+                    Disable(commands, GuardedCommands.OfBin);
+                }
+            }
+        }
+
+        private static void Disable(Dictionary<string, ToolStripItem> commands, IEnumerable<string> names)
+        {
+            foreach (var name in names)
+            {
+                ToolStripItem item;
+                if (commands.TryGetValue(name, out item) && item != null && item.Enabled)
+                {
+                    item.Enabled = false;
+                }
+            }
+        }
+
+        /// <summary>Whether the recycle bin holds a node of the store, anywhere inside it.</summary>
+        private static bool BinHolds(PwDatabase database, StoreJudge judge)
+        {
+            if (!database.RecycleBinEnabled)
+            {
+                return false;
+            }
+
+            var bin = database.RootGroup.FindGroup(database.RecycleBinUuid, true);
+            if (bin == null)
+            {
+                return false;
+            }
+
+            return StoreNodes.Holds(bin)
+                   || bin.GetGroups(true).Any(StoreNodes.Holds)
+                   || bin.GetEntries(true).Any(judge.Holds);
+        }
+
+        /// <summary>
+        /// Whether the selection a key acts on holds a node of the store: the entries for a key on
+        /// the list that acts on them, the group for every other.
+        /// </summary>
+        private bool Holds(KeyReach reach)
+        {
+            if (reach == KeyReach.Group)
+            {
+                return StoreNodes.Holds(_window.Group);
+            }
+
+            if (_window.Database == null)
+            {
+                return false;
+            }
+
+            using (var judge = Judge())
+            {
+                return _window.Entries.Any(judge.Holds);
+            }
+        }
+
+        private void OnUpdated(object sender, EventArgs e)
+        {
+            Guarded("the guard could not follow KeePass's update of its commands", () => Apply(false));
+        }
+
+        private void OnMenuOpening(object sender, EventArgs e)
+        {
+            var menu = sender as ToolStripItem;
+            var bin = menu != null && string.Equals(menu.Name, GuardedCommands.GroupMenu, StringComparison.Ordinal);
+            Guarded("the guard could not follow the opening of a menu", () => Apply(bin));
+        }
+
+        private void OnContextOpening(object sender, CancelEventArgs e)
+        {
+            var bin = _tree != null && ReferenceEquals(sender, _tree.ContextMenuStrip);
+            Guarded("the guard could not follow the opening of a context menu", () => Apply(bin));
+        }
+
+        private void OnDragEnter(object sender, DragEventArgs e)
+        {
+            _dragHolds = null;
+        }
+
+        /// <summary>
+        /// Refuses a drop that would move a node of the store or put something into the plugin's
+        /// group: judged by the selection, since KeePass's drag of entries carries their text and
+        /// names no entry (`measured-hide-and-lock` 4.2), and by the group under the pointer.
+        /// </summary>
+        private void OnDragOver(object sender, DragEventArgs e)
+        {
+            if (e == null || e.Effect == DragDropEffects.None)
+            {
+                return;
+            }
+
+            Guarded("the guard could not judge a drop", () =>
+            {
+                if (_dragHolds == null)
+                {
+                    _dragHolds = StoreNodes.Holds(_window.Group) || Holds(KeyReach.Entries);
+                }
+
+                var node = _tree.GetNodeAt(_tree.PointToClient(new Point(e.X, e.Y)));
+                var target = node == null ? null : node.Tag as PwGroup;
+                if (_dragHolds.Value || StoreNodes.Holds(target))
+                {
+                    e.Effect = DragDropEffects.None;
+                }
+            });
+        }
+
+        /// <summary>Runs a handler of KeePass's own window events, recording what it throws.</summary>
+        private void Guarded(string what, Action work)
+        {
+            try
+            {
+                work();
+            }
+            // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events, a kind of catch-all DESIGN.md §141 lists
+            catch (Exception error)
+            {
+                // A kind of catch-all `DESIGN.md` §141 lists: raised on KeePass's thread from its
+                // own update, a menu's opening or a drag, with nothing around it.
+                Record(what, error);
+            }
+        }
+
+        /// <summary>What a key on the tree or the list acts on.</summary>
+        private enum KeyReach
+        {
+            None,
+            Entries,
+            Group,
+        }
+
+        /// <summary>
+        /// The keys of the tree and the list that act without a menu, swallowed while what they act
+        /// on holds a node of the store: KeePass's own key handlers call the commands directly, so a
+        /// disabled command does not stop them (`measured-hide-and-lock` 4.1).
+        /// </summary>
+        /// <remarks>
+        /// Delete with any modifier, which moves to the recycle bin or deletes for good; Alt with
+        /// Up, Down, Home or End, which move; the paste shortcuts, Ctrl+V with any modifier and
+        /// Shift+Insert, which put copies into the selected group; and Insert on the tree, which
+        /// adds a group to the selected group. Enter, F2 and Insert on the list open the entry
+        /// dialog, whose save is the guard's to cancel. Select all then Delete is Delete on what
+        /// is then selected.
+        /// </remarks>
+        private sealed class KeyFilter : IMessageFilter
+        {
+            private const int KeyDown = 0x0100;
+            private const int SystemKeyDown = 0x0104;
+
+            private readonly StoreGuard _guard;
+
+            public KeyFilter(StoreGuard guard)
+            {
+                _guard = guard;
+            }
+
+            public bool PreFilterMessage(ref Message m)
+            {
+                if (m.Msg != KeyDown && m.Msg != SystemKeyDown)
+                {
+                    return false;
+                }
+
+                var tree = _guard._tree;
+                var list = _guard._list;
+                var onTree = tree != null && tree.IsHandleCreated && m.HWnd == tree.Handle;
+                var onList = list != null && list.IsHandleCreated && m.HWnd == list.Handle;
+                if (!onTree && !onList)
+                {
+                    return false;
+                }
+
+                var reach = Reach((Keys)(int)(long)m.WParam & Keys.KeyCode, Control.ModifierKeys, onTree);
+                if (reach == KeyReach.None)
+                {
+                    return false;
+                }
+
+                var swallowed = true;
+                try
+                {
+                    swallowed = _guard.Holds(reach);
+                }
+                // codeql[cs/catch-of-all-exceptions] a handler of KeePass's own events, a kind of catch-all DESIGN.md §141 lists
+                catch (Exception error)
+                {
+                    // A kind of catch-all `DESIGN.md` §141 lists: run by WinForms' message loop on
+                    // KeePass's thread before the key reaches KeePass. A defect swallows the key,
+                    // the closed way.
+                    _guard.Record("the guard could not judge a key", error);
+                }
+
+                return swallowed;
+            }
+
+            private static KeyReach Reach(Keys key, Keys modifiers, bool tree)
+            {
+                var acting = tree ? KeyReach.Group : KeyReach.Entries;
+                if (key == Keys.Delete)
+                {
+                    return acting;
+                }
+
+                if ((modifiers & Keys.Alt) != 0 && (key == Keys.Up || key == Keys.Down || key == Keys.Home || key == Keys.End))
+                {
+                    return acting;
+                }
+
+                if (((modifiers & Keys.Control) != 0 && key == Keys.V) || (modifiers == Keys.Shift && key == Keys.Insert))
+                {
+                    return KeyReach.Group;
+                }
+
+                return tree && key == Keys.Insert && modifiers == Keys.None ? KeyReach.Group : KeyReach.None;
+            }
+        }
+
+        /// <summary>
+        /// Takes back every subscription, as the plugin is unloaded, without asking KeePass to set
+        /// its commands again: the window is closing.
+        /// </summary>
         public void Dispose()
         {
-            Switch(false);
+            Switch(false, false);
         }
 
         /// <summary>
@@ -376,6 +813,21 @@ namespace KeePassGate.Bridge
     {
         /// <summary>The database KeePass shows, or null where none is open.</summary>
         PwDatabase Database { get; }
+
+        /// <summary>The window, whose controls and menus the guard finds by their names.</summary>
+        Form Form { get; }
+
+        /// <summary>The entries selected in the entry list, never null.</summary>
+        PwEntry[] Entries { get; }
+
+        /// <summary>The group selected in the tree, or null.</summary>
+        PwGroup Group { get; }
+
+        /// <summary>Raised once KeePass has set the state of every command again.</summary>
+        event EventHandler Updated;
+
+        /// <summary>Has KeePass set the state of every command again, from its own rules.</summary>
+        void Refresh();
     }
 
     /// <summary>KeePass's main window, as the guard reads it.</summary>
@@ -400,6 +852,37 @@ namespace KeePassGate.Bridge
                 var database = _main.ActiveDatabase;
                 return database != null && database.IsOpen ? database : null;
             }
+        }
+
+        public Form Form
+        {
+            get { return _main; }
+        }
+
+        public PwEntry[] Entries
+        {
+            get { return _main.GetSelectedEntries() ?? Array.Empty<PwEntry>(); }
+        }
+
+        public PwGroup Group
+        {
+            get { return _main.GetSelectedGroup(); }
+        }
+
+        /// <summary>`MainForm.UIStateUpdated`, raised at the end of KeePass's own update of its commands.</summary>
+        public event EventHandler Updated
+        {
+            add { _main.UIStateUpdated += value; }
+            remove { _main.UIStateUpdated -= value; }
+        }
+
+        /// <summary>
+        /// KeePass's own redraw of its title, menus and tool bar, with neither list rebuilt and
+        /// nothing marked as changed, which ends in its update of every command.
+        /// </summary>
+        public void Refresh()
+        {
+            _main.UpdateUI(false, null, false, null, false, null, false);
         }
     }
 }
