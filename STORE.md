@@ -5676,40 +5676,68 @@ Bin delete the whole store with a single question (`measured-hide-and-lock` 2.4)
 
 ### The guard §635
 
-**A guard, on by default, with a setting on the KPG settings to turn it off** (decision 16),
-through KeePass's public members only. It is a convenience against accidents and protects
-nothing: the history rule and the summary entries remain the protection.
+**A guard, on by default, with a setting to turn it off** (decision 16), through KeePass's public
+members only. It is a convenience against accidents and protects nothing: the history rule and
+the summary entries remain the protection.
 
-**The switch is in the plugin's window under Tools** (a later decision). It is kept in KeePass's
-configuration on that machine, as the port is, and switching it writes nothing into any
-database. So it is a setting of the installation, the same for every database that KeePass
-opens, and a database carries no trace of whether its guard was on.
+**The switch is in the plugin's window under Tools** (a later decision): a check box below the
+port, taken at the window's OK and at once, with nothing to start again. It is kept in KeePass's
+configuration on that machine under `KPG.Guard`, as the port is, written to the file at OK, and
+refused where KeePass keeps no configuration, the guard then staying as it was. Switching it
+writes nothing into any database. So it is a setting of the installation, the same for every
+database that KeePass opens, and a database carries no trace of whether its guard was on. Off,
+the guard touches nothing and follows no event of KeePass's.
 
-**What it does**, as measured in KeePass 2.62 with a probe plugin
-(`measured-hide-and-lock` 3.2, 4.2, 6.2):
+**A node of the store is what the API hides** (§633): the plugin's group by its identifier with
+everything inside it, and an entry wherever it sits by what a reading of the store tells of it,
+`StoreNodes`. So the window and the API agree on what is the store's. A reading is made only
+where an entry outside the plugin's group is asked about, once for each event, and let go at its
+end.
 
-- **The entry dialog's save is canceled** for an entry of the store, through
-  `PwEntryForm.EntrySaving`, the dialog's public event that precedes a save, subscribed when
-  `GlobalWindowManager.WindowAdded` announces the dialog, with a short notice. Enter, and "Yes"
-  to KeePass's question whether to save the changes before closing, each left the entry unchanged
-  and the dialog open. A disabled OK button does not do this: answered "Yes", the save question
-  saved the edit anyway.
-- **The commands that change a node are disabled** while a node of the store is selected, in the
-  Entry and Group menus and the context menus. KeePass enables them again at every update of its
-  window, and the plugin, whose handler runs after KeePass's, disabled them again at each of 51
-  updates. A disabled command's shortcut did nothing; a command that was only hidden still fired
-  from its shortcut.
-- **The keys that bypass the menus are swallowed** while a node of the store is selected: Delete,
-  Shift+Delete, Alt+Down, the paste shortcut, and select all followed by Delete.
-- **A drop is refused**, judged by the selection, since KeePass's drag names no entry.
-- **Empty Recycle Bin is disabled** while the bin holds an entry of the store.
-- **Deleting or moving the plugin's group is blocked as a command.**
+**What it does**, built as measured in KeePass 2.62 with a probe plugin
+(`measured-hide-and-lock` 3.2, 4.2, 6.2; `measured-window-guard`):
 
-**What it rests on.** The dialog's event and the window manager's event are public. The controls
-and the menu items are reached by their names in KeePass's own window through public lookup
-methods. Those names are not an interface, so each is pinned by a test, as `KeePassContractTests`
-pins what the plugin reads of KeePass today. KeePass's own read-only view of an entry is not
-used, since it needs a private field.
+- **The entry dialog's save is canceled** for an entry of the store, for several entries holding
+  such an entry, and for Add Entry into a group of the store, through `PwEntryForm.EntrySaving`, the
+  dialog's public event that precedes a save, subscribed when `GlobalWindowManager.WindowAdded`
+  announces the dialog. KeePass's own message box tells why over the dialog, which stays open:
+  "The entry belongs to the KeePassGate store and is not changed here.", for several entries "The
+  selection holds an entry of the KeePassGate store, so no entry of the selection is changed
+  here.", for Add Entry "The group belongs to the KeePassGate store, so no entry is added to the
+  group here.", each followed by "The guard is switched under Tools, KeePassGate (KPG)." OK, Enter
+  and "Yes" to KeePass's question whether to save the changes before closing each reach that save,
+  and a user's entry edited together with an entry of the store is not saved either. A disabled
+  OK button does not do this: answered "Yes", the save question saved the edit anyway.
+- **The commands that change a node are disabled** while a node of the store is selected, after
+  KeePass sets them at every update of its window and every opening of the Entry and Group menus,
+  their Data Exchange menus and both context menus. With an entry of the store selected: Edit
+  Entries (Quick), Duplicate, Delete and Rearrange, Move to Group among its moves; a user's entry
+  selected beside an entry of the store is held with it. With a group of the store selected: Add
+  Group, Duplicate Group, Delete Group, Rearrange with its moves and sorts, Add Entry, the tool
+  bar's Add Entry, Paste Entry and Paste Group. A disabled command's shortcut did nothing; a
+  command that was only hidden still fired from its shortcut. Edit Entry and Edit Group stay
+  enabled: the entry dialog's save is the guard's to cancel, and the group dialog is not guarded.
+- **The keys that bypass the menus are swallowed**, by a filter of the keys of KeePass's tree and
+  list, while what the key acts on holds a node of the store: Delete with any modifier and the Alt
+  moves act on the selected entries on the list and on the selected group on the tree; the paste
+  shortcuts, Ctrl+V with any modifier and Shift+Insert, and Insert on the tree, which adds a group,
+  act on the selected group. Select all followed by Delete is Delete on what is then selected.
+  Enter, F2 and Insert on the list open the entry dialog, whose save is canceled.
+- **A drop on the tree is refused**, judged by the selection, since KeePass's drag names no entry,
+  and by the group under the pointer.
+- **Empty Recycle Bin is disabled** while the bin holds an entry of the store, the bin scanned only
+  at the opening of the Group menu and of the tree's context menu, since the command has no
+  shortcut and no tool bar button, and the scan looks at every entry in the bin.
+- **Deleting or moving the plugin's group is blocked as a command**, by the commands and the keys
+  of a group of the store.
+
+**What it rests on.** The dialog's event, the main window's update event and selection, and the
+window manager's event are public. The controls and the menu items are reached by their names in
+KeePass's own window through public lookup methods, each looked up once. The items of the context
+menus are KeePass's copies of the main menu's, named `m_ctx` where the main menu's are named
+`m_menu`, and are found once a database is open. Those names are not an interface, so each is
+pinned by `KeePassContractTests`, and a name a KeePass lacks is logged once while the rest still
+guards. KeePass's own read-only view of an entry is not used, since it needs a private field.
 
 **The group dialog is not guarded** (decision 22). The group dialog tells a plugin which group it
 is about through a private field only (`measured-hide-and-lock` 3.1). So the guard cancels no
@@ -5719,23 +5747,47 @@ notes lose nothing, and the group's two flags, searching and auto-type, can be s
 (both reasoning; a change made in that dialog was not run).
 
 **What the guard cannot cover** (`measured-hide-and-lock` 6.2; `measured-desktop-windows` 5.2,
-6.2, 6.3):
+6.2, 6.3; `measured-window-guard` 11):
 
 - XML Replace, Database Maintenance, Delete Duplicate Entries, Delete Empty Groups and Import,
   before each of which nothing is raised that a plugin can see;
 - Synchronize, which is announced to a plugin before the merge only while KeePass's trigger
   system is on, and which the guard does not stop;
 - a command on a selection that holds the store without being a node of it: sorting the root's
-  groups moved the plugin's group, and a delete or a duplicate of a group above the store takes
-  the store with it (not run);
+  groups moved the plugin's group, Sort Recursively of the root reordered it, Delete Group of a
+  group above the store moved the whole store into the recycle bin, and Duplicate Group of it
+  made a second group of the plugin's kind under a new identifier, with copies of every entry;
+- Delete Group of the recycle bin while the bin holds an entry of the store, which deletes that
+  entry for good with a single question naming it, where Empty Recycle Bin of the same bin is
+  disabled;
+- the History tab's Restore on an entry of the store, in a dialog changed in nothing: KeePass
+  writes the chosen version over the entry in its own code, keeps the current version as a history
+  item and closes the dialog without the save the guard cancels;
+- a drag of a group of the store while another group is selected, judged by the group under the
+  pointer alone (not run);
 - the group dialog of the plugin's group;
-- copy and paste of an entry of the store, which makes a copy under a new identifier;
+- copy and paste of an entry of the store into a group that is not the store's, which makes a
+  copy under a new identifier;
 - reading and copying every value, a key the guard does not list, a command another plugin adds,
   and every other program.
 
+**Move to Group of a user's entry into the plugin's group is accepted** (`measured-window-guard`
+7): the entry selected is no node of the store, so the guard does not refuse the command. From
+then on the entry is the store's to the guard and to the API alike, `StoreNodes` holding an entry
+by its parent group: the API hides it, the guard keeps it from being changed or moved back out, and
+it grants nothing, since the reading takes an entry as a record only where it carries a string
+named `KPG.` (§621). A drop of a user's entry onto the plugin's group is refused, by the group
+under the pointer.
+
 No public event precedes a delete, a move, a duplicate, a paste or a quick edit: the plugin first
 sees each at the next update of the window, with the database already changed in memory. The
-guard as product code, with its setting, was not run (§644).
+guard as product code, with its setting, is run in a real KeePass (§644).
+
+*Held by*: `StoreGuardDialogTests` (the save of the real entry dialog), `StoreGuardWindowTests`
+(the commands, the keys, the drop and the bin over a window laid out under KeePass's names),
+`KeePassSettingsTests` and `GateStatusFormTests` (the switch), `KeePassContractTests` (every name
+and public member the guard reaches), and `LiveStoreGuardTests` (the routes in a real KeePass, with
+the guard on and off, and the file read back).
 
 ### The KPG tab §636
 
@@ -7469,12 +7521,24 @@ that finds a measurement against a decision reports it and does not design aroun
    content deleted in the entry dialog and set back by the next OK on the KPG tab, as
    `LiveStoreSetBackTests`; every other case above stays owed. *Could overturn*: decisions 18
    and 24.
-4. **The guard as product code in KeePass's window**, with its setting: a change made in the
-   group dialog of the plugin's group; a delete or a duplicate of a group above the store; "Yes"
-   at the save question of the dialog for several entries; a click on OK itself; paste between
-   two databases; and XML Replace, which was read and never run. The whole set of cases was not
-   run again in a single run under the final guard. Owed by the pull request that builds the
-   guard. *Could overturn*: nothing in the store, since the guard protects nothing.
+4. **The guard as product code in KeePass's window**, with its setting. Measured before the build
+   with a probe (`measured-window-guard`): "Yes" at the save question of the dialog for several
+   entries, a click on OK, a delete and a duplicate of a group above the store, the History tab,
+   the quick edits, moves, sorts and deletes by command, the Find menu's list dialogs and a drop,
+   §635 recording what it found. *Run* as product code in a real KeePass 2.62, with the guard on
+   and switched off in KeePass's configuration, and the file read back (`LiveStoreGuardTests`):
+   Edit Entry and Enter on an entry of the store, refused with the message and the dialog left
+   open; Ctrl+D and Delete on it, and Ctrl+I with the plugin's group selected, doing nothing; each
+   reaching KeePass with the guard off; Delete of a recycle bin holding a copy of an entry of the
+   store, going through either way; and the guard switched off on the window under Tools, Ctrl+D
+   then reaching KeePass at once. *Still owed*: the rest of the guarded routes as product code in
+   a real KeePass (the menus and the context menus read, the Alt moves, the pastes, a drop, Empty
+   Recycle Bin, the History tab's Restore and Move to Group into the plugin's group, which §635
+   accepts); a change made in the group dialog of the plugin's group; paste between two
+   databases; XML Replace, which was read and never run; and what a reading of the store costs the
+   guard at each event over a large database, where the probe measured the recognizer over a
+   reading already made. *Could overturn*: nothing in the store, since the guard protects
+   nothing.
 5. **The store's summary entries on a device**, through Keepass2Android's save, edit and merge: a
    summary entry with a long list and a string of tens of thousands of characters, and what an
    edit of a record leaves in its history there. No run on a phone or an emulator carried a

@@ -614,6 +614,16 @@ none, since it releases both.
   for a moment, and an accept entering in that moment threw an exception nothing on its thread
   caught, which ends the process. The gate now closes the listener's socket where it is, and an
   accept there meets a closed socket. 0.2.0 and 0.1.0 have the fault.
+- **The store guard keeps KeePass's own commands off the plugin's group**, `STORE.md` §635, on
+  unless switched off by a new check box, **Store guard**, on the window under Tools, which takes
+  effect at OK and is kept in KeePass's configuration. With an entry or a group of the store
+  selected, the commands that would change it are disabled, Delete, the Alt moves and the paste
+  shortcuts do nothing, a drop is refused, and Empty Recycle Bin is disabled while the bin holds an
+  entry of the store; the entry dialog's save of such an entry is refused with a message box. A
+  convenience against accidents that protects nothing: Synchronize, Import, XML Replace, Database
+  Maintenance, a command on a group above the store, Delete Group of the recycle bin and the
+  History tab's Restore still reach the store, and an ordinary entry moved into the plugin's group
+  is held as the store's from then on.
 
 ## 0.2.0, 2026-11-17
 

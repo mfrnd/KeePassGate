@@ -759,6 +759,18 @@ after that save and stays disabled, and is enabled again once the chooser is can
 and unit tiers make KeePass's two assignments themselves, under the chooser and under the approval
 dialogs; this is what notices a KeePass whose trigger or unblock behaves differently.
 
+**The guard over KeePass's window**, in `LiveStoreGuardTests`: two sessions alike but for the guard,
+on as KeePass starts without an answer, and switched off in KeePass's configuration before KeePass
+starts. In each, on an entry of the plugin's group, Edit Entry and Enter, Ctrl+D and Delete on the
+list; Ctrl+I with that group selected; and Delete on the tree for a recycle bin seeded with a copy
+of an entry of the store. With the guard on, the dialog's save is answered with the guard's message
+box and the dialog stays open, the keys do nothing, and the session ends by switching the guard off
+on the window under Tools, after which Ctrl+D reaches KeePass at once; with it off, each reaches
+KeePass. The file read back holds the entry where it was, or moved and copied, and the bin's copy
+deleted for good either way, a route `STORE.md` §635 leaves to KeePass. The guard's decisions
+themselves are the host tier's, over the real entry dialog in `StoreGuardDialogTests` and over a
+window laid out under KeePass's names in `StoreGuardWindowTests`.
+
 **A stopped store sealed again**, in `LiveSealTests`: a seeded store loses its summary entry and the
 version of the root's rule, each deleted for good with a deletion record before KeePass opens the
 file, and a client is answered `503 stopped`. Seal store again on the KPG tab raises the seal's

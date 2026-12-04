@@ -932,3 +932,20 @@ with both privileges enabled, and once from an elevated PowerShell, holding both
 | **A rename through that handle is held to the directory's ACL too**: `SetFileInformationByHandle` with `FileRenameInfo` was refused where the directory lets files be removed and not added, with the privileges enabled, where `File.Move` went through | the same |
 | **A rename that replaces the previous file asks the previous file's ACL as well**: refused when the previous file allows only appending and its directory refuses removal, done when either lets it go | the probe's replacing cases |
 | **A reader holding the previous file holds that rename off whatever it shares**, the right to delete included, where `File.Delete` lets the name go on this Windows | the probe, with a reader sharing reading alone and a reader sharing everything, and `File.Delete` and then `File.Move` under the second |
+
+## 25. Guarding the plugin's store in KeePass's window
+
+**A guard over KeePass's window was believed to need only its menus and its entry dialog, and KeePass
+reaches a node in more ways than either.** Measured for `STORE.md` §635 with a probe plugin in KeePass
+2.62 before the guard was built, on `spikes/storage-survival` (`measured-hide-and-lock`,
+`measured-window-guard`), and read off KeePass 2.62 where a row states so.
+
+| Fact | How it was established |
+| --- | --- |
+| **The History tab's Restore writes an entry without the dialog's save.** With exactly one history item selected on a dialog changed in nothing, the button restores that version over the entry itself, keeps the current version as a history item and closes the dialog with OK, and `EntrySaving`, which only `SaveEntry` raises, is never raised. A history item deleted first makes the button do nothing | a store entry's dialog under a guard canceling every save, the file read back; `PwEntryForm.OnBtnHistoryRestore` read off the IL |
+| **A menu item only hidden still fires from its shortcut, and a disabled item does not.** WinForms' `ToolStripMenuItem.ProcessCmdKey` fires an enabled item whether it is shown or not, so Ctrl+D and Ctrl+I on a hidden Duplicate and Add Entry opened their dialogs | the probe hiding and disabling the items in turn, the windows read through UI automation |
+| **KeePass's tree and list act on Delete, the Alt moves, Insert and the paste shortcuts themselves**, calling the commands without their menu items, so disabling the items does not stop the keys | `MainForm.HandleEntryKeyEvent` and `HandleGroupKeyEvent` read; a message filter swallowing the keys measured |
+| **KeePass drags entries as text**, the formats String, UnicodeText and Text, so a drop judged by the drag's data never saw an entry of the store; judged by the main window's selection it refused every one | the probe's `DragOver` handler on the tree, both ways |
+| **The context menus' items are no fields of the main window.** KeePass makes them as copies of the main menu's items, named as the main menu's with `m_menu` turned into `m_ctx`, so the guard finds them by those names once a database is open rather than as the plugin loads | `MainForm`'s fields read by reflection, and `KeePass.UI.MenuItemLinks.CreateCopy`'s strings read off the IL; `KeePassContractTests` pins both |
+| **The recycle bin's scan costs a look at every entry in it**, about 0.4 microseconds each: 0.4 ms at 1,000 entries and 45 ms at 100,000, at every event it runs on. The guard scans only where Empty Recycle Bin can be reached, the Group menu's and the tree's context menu's opening, since the command has no shortcut and no tool bar button | in process over KeePassLib 2.62, the median of runs, twice |
+| **UI automation leaves Add Entry, Select All and Rearrange out of KeePass's Entry menu**, and the entry dialog's tabs out of it altogether, so a driver clicks where the plugin's own read of the drop-down places an item | every read of the drop-down in the probe's runs |

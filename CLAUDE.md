@@ -419,11 +419,14 @@ designing around them.
   KeePass that started putting icons on its own tabs would have us appending to somebody else's
   list.
 
-- **What is about the plugin is not on the KPG tab.** The listening socket and the port live
-  on the window `Plugin.GetMenuItem` puts under Tools, because that answer is the same whichever
-  database is open and is wanted when none is. The tab carries what is about the database it is on,
-  and nothing else. **The version is not shown on either**, which is a deletion rather than an
-  oversight: KeePass's own plugins dialog lists every plugin with its version, which is where
+- **What is about the plugin is not on the KPG tab.** The listening socket, the port and the
+  switch of the guard over KeePass's window, `STORE.md` §635, live on the window
+  `Plugin.GetMenuItem` puts under Tools, because that answer is the same whichever database is
+  open and is wanted when none is. The port waits for the next start; the guard's switch is taken
+  at that window's OK, and off, the guard follows no event of KeePass's. The tab carries what is
+  about the database it is on, and nothing else. **The version is not shown on either**, which is
+  a deletion rather than an oversight: KeePass's own plugins dialog lists every plugin with its
+  version, which is where
   somebody checking one looks and where the answer is right for all of them at once. The menu item
   is given a mnemonic of its own: `K`, since KeePass spends g, l, t, d, a, r, p and o on that
   menu's own items. It is handed over through `Plugin.GetMenuItem` rather than added to the Tools
