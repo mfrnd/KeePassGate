@@ -37,6 +37,8 @@ namespace KeePassGate.Host.Tests
         private List<string> _told;
         private StoreGuard _guard;
         private ImageList _icons;
+        private Window _window;
+        private Warnings _log;
 
         [SetUp]
         public void SetUp()
@@ -49,7 +51,9 @@ namespace KeePassGate.Host.Tests
             _windows = new Windows();
             _told = new List<string>();
             _icons = new ImageList();
-            _guard = new StoreGuard(new Window(_database.Database), _windows, _told.Add, null, null);
+            _window = new Window(_database.Database);
+            _log = new Warnings();
+            _guard = new StoreGuard(_window, _windows, _told.Add, null, _log);
             _guard.Switch(true);
         }
 
@@ -249,14 +253,96 @@ namespace KeePassGate.Host.Tests
             return (EventHandler<CancellableOperationEventArgs>)field.GetValue(dialog);
         }
 
-        private sealed class Window : IGuardedWindow
+        [Test]
+        public void A_defect_judging_the_save_cancels_it_tells_why_and_is_recorded()
         {
-            public Window(PwDatabase database)
+            using (var dialog = Dialog(Entry(_passwords, "an invented account"), PwEditMode.EditExistingEntry))
             {
-                Database = database;
+                _window.Throws = true;
+
+                Assert.That(Saves(dialog), Is.False, "the closed way");
+                Assert.That(_told, Is.EqualTo(new[]
+                {
+                    StoreGuard.NotJudged + Environment.NewLine + Environment.NewLine + StoreGuard.SwitchedWhere,
+                }));
+                Assert.That(_log.Lines, Has.Some.Contains("could not judge an entry dialog's save"));
+            }
+        }
+
+        [Test]
+        public void A_store_that_cannot_be_read_is_judged_by_the_plugin_s_group_alone_and_named_once()
+        {
+            // An open database with no tree, which a reading refuses as shut.
+            var shut = new PwDatabase();
+            typeof(PwDatabase).GetField("m_bDatabaseOpened", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(shut, true);
+            Assume.That(shut.IsOpen, Is.True);
+            Assume.That(shut.RootGroup, Is.Null);
+            _window.Shown = shut;
+
+            using (var record = Dialog(_plugin.Entries.First(), PwEditMode.EditExistingEntry))
+            using (var account = Dialog(Entry(_passwords, "an invented account"), PwEditMode.EditExistingEntry))
+            {
+                Assert.That(Saves(record), Is.False, "by the plugin's group");
+                Assert.That(Saves(account), Is.True);
+                Assert.That(Saves(account), Is.True);
             }
 
-            public PwDatabase Database { get; private set; }
+            Assert.That(_log.Lines.Where(line => line.Contains("could not read the store")).ToList(), Has.Count.EqualTo(1));
+        }
+
+        private sealed class Warnings : KeePassGate.Diagnostics.IGateLog
+        {
+            public List<string> Lines { get; } = new List<string>();
+
+            public void Info(string message)
+            {
+            }
+
+            public void Warn(string message)
+            {
+                Lines.Add(message);
+            }
+
+            public void Error(string message, Exception error)
+            {
+                Lines.Add(message);
+            }
+
+            public void Unexpected(string message, Exception error)
+            {
+                Lines.Add(message);
+            }
+        }
+
+        private sealed class Window : IGuardedWindow
+        {
+            private PwDatabase _database;
+
+            public Window(PwDatabase database)
+            {
+                _database = database;
+            }
+
+            /// <summary>Whether reading the database throws, a defect of the window's.</summary>
+            public bool Throws { get; set; }
+
+            public PwDatabase Shown
+            {
+                set { _database = value; }
+            }
+
+            public PwDatabase Database
+            {
+                get
+                {
+                    if (Throws)
+                    {
+                        throw new InvalidOperationException("a defect");
+                    }
+
+                    return _database;
+                }
+            }
 
             public Form Form
             {

@@ -47,7 +47,7 @@ namespace KeePassGate.Host.Tests.Live
         }
 
         [Test]
-        public void Off_the_entry_dialog_saves_and_tells_nothing()
+        public void Off_the_entry_dialog_closes_at_Enter_and_tells_nothing()
         {
             Assert.That(_off.DialogMessage, Is.Null, _off.Diagnostics);
             Assert.That(_off.DialogStayed, Is.False);
@@ -95,6 +95,7 @@ namespace KeePassGate.Host.Tests.Live
         {
             Assert.That(_on.Log, Does.Not.Contain("UNEXPECTED"), _on.Log);
             Assert.That(_off.Log, Does.Not.Contain("UNEXPECTED"), _off.Log);
+            Assert.That(_on.Log, Does.Not.Contain("in this KeePass, so what it guards is not guarded"), "a name the guard reaches is missing from this KeePass");
             Assert.That(_on.Exited && _off.Exited, Is.True, "KeePass did not exit cleanly");
         }
 

@@ -94,6 +94,77 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void Add_Entry_still_gives_its_new_entry_the_group_it_goes_into_before_the_dialog_reads_it()
+        {
+            // What the guard judges Add Entry into a group of the store by, `StoreGuard`: the new
+            // entry's parent, set by `AddEntryEx` before it hands the entry to the dialog.
+            var add = typeof(MainForm).GetMethod("AddEntryEx", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
+            var parent = typeof(KeePassLib.PwEntry).GetProperty("ParentGroup").GetSetMethod(true);
+            var init = typeof(PwEntryForm).GetMethod("InitEx", new[]
+            {
+                typeof(KeePassLib.PwEntry), typeof(PwEditMode), typeof(KeePassLib.PwDatabase), typeof(ImageList), typeof(bool), typeof(bool),
+            });
+
+            Assert.That(add, Is.Not.Null, "Add Entry is no longer AddEntryEx");
+            Assert.That(parent, Is.Not.Null);
+            Assert.That(init, Is.Not.Null);
+
+            var sets = Sites(add, parent, 0x6F).Concat(Sites(add, parent, 0x28)).ToList();
+            var inits = Sites(add, init, 0x6F).Concat(Sites(add, init, 0x28)).ToList();
+            Assert.That(sets, Is.Not.Empty, "Add Entry no longer sets the new entry's parent");
+            Assert.That(inits, Is.Not.Empty, "Add Entry no longer hands the entry to the dialog");
+            Assert.That(sets.Min(), Is.LessThan(inits.Min()), "the parent is set after the dialog has the entry");
+        }
+
+        [Test]
+        public void The_tree_and_the_list_still_carry_the_context_menus_the_guard_follows()
+        {
+            // The guard follows the opening of the tree's and the list's `ContextMenuStrip` and
+            // finds the `m_ctxGroup` and `m_ctxEntry` items in them: read off the designer's IL, a
+            // field loaded, then the menu loaded, then the property set.
+            var build = typeof(MainForm).GetMethod("InitializeComponent", BindingFlags.NonPublic | BindingFlags.Instance);
+            var set = typeof(Control).GetProperty("ContextMenuStrip").GetSetMethod();
+            var body = build.GetMethodBody().GetILAsByteArray();
+            var loaded = new System.Collections.Generic.List<string>();
+            var pairs = new System.Collections.Generic.List<string>();
+
+            for (var i = 0; i + 4 < body.Length; i++)
+            {
+                if (body[i] != 0x7B && body[i] != 0x6F)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var token = BitConverter.ToInt32(body, i + 1);
+                    if (body[i] == 0x7B)
+                    {
+                        loaded.Add(build.Module.ResolveField(token).Name);
+                    }
+                    else
+                    {
+                        var called = build.Module.ResolveMethod(token);
+                        if (called.Module == set.Module && called.MetadataToken == set.MetadataToken && loaded.Count >= 2)
+                        {
+                            pairs.Add(loaded[loaded.Count - 2] + "=" + loaded[loaded.Count - 1]);
+                        }
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    // Not a token of that kind, which the byte by byte scan meets in operands.
+                }
+                catch (BadImageFormatException)
+                {
+                    // The same, for a token that names no row.
+                }
+            }
+
+            Assert.That(pairs, Is.SupersetOf(new[] { "m_tvGroups=m_ctxGroupList", "m_lvEntries=m_ctxPwList" }));
+        }
+
+        [Test]
         public void The_public_members_the_guard_reaches_are_still_what_it_takes_them_for()
         {
             // Called directly, so the compiler pins that each exists; pinned here as well, so that
