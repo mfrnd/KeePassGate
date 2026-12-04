@@ -1321,7 +1321,7 @@ namespace KeePassGate.Host.Tests
         /// as KeePass's own edit makes one, by `PwEntry.CreateBackup`: a copy of the entry with no
         /// history of its own.
         /// </summary>
-        private static List<PwEntry> Fill(PwDatabase database, int history, PwGroup parent = null)
+        private static List<PwEntry> Fill(PwDatabase database, int history, PwGroup parent = null, int count = Entries)
         {
             var groups = Enumerable.Range(0, Groups).Select(index =>
             {
@@ -1330,8 +1330,8 @@ namespace KeePassGate.Host.Tests
                 return group;
             }).ToList();
 
-            var made = new List<PwEntry>(Entries);
-            for (var index = 0; index < Entries; index++)
+            var made = new List<PwEntry>(count);
+            for (var index = 0; index < count; index++)
             {
                 var entry = new PwEntry(true, true);
                 entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "an invented service " + index));
@@ -1350,7 +1350,7 @@ namespace KeePassGate.Host.Tests
             // history: as many as a database of this many entries and items holds.
             Assert.That(
                 made.Sum(entry => 1L + entry.History.UCount + entry.History.Sum(item => (long)item.History.UCount)),
-                Is.EqualTo((long)Entries * (history + 1)),
+                Is.EqualTo((long)count * (history + 1)),
                 "the entries with their history items");
             return made;
         }

@@ -7536,9 +7536,11 @@ that finds a measurement against a decision reports it and does not design aroun
    a real KeePass (the menus and the context menus read, the Alt moves, the pastes, a drop, Empty
    Recycle Bin, the History tab's Restore and Move to Group into the plugin's group, which §635
    accepts); a change made in the group dialog of the plugin's group; paste between two
-   databases; XML Replace, which was read and never run; and what a reading of the store costs the
-   guard at each event over a large database, where the probe measured the recognizer over a
-   reading already made. *Could overturn*: nothing in the store, since the guard protects
+   databases; and XML Replace, which was read and never run. *Measured*: the reading of the store
+   the guard makes at each update of the window while an ordinary entry is selected, 27 ms at the
+   median over 10,000 entries with ten history items each and 257 ms over 100,000, 121 and 349 ms
+   beside a store at the plugin's ceilings (`FINDINGS.md` section 25); which events read the store
+   is still to be settled. *Could overturn*: nothing in the store, since the guard protects
    nothing.
 5. **The store's summary entries on a device**, through Keepass2Android's save, edit and merge: a
    summary entry with a long list and a string of tens of thousands of characters, and what an
