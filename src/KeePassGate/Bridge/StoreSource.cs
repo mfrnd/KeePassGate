@@ -66,7 +66,12 @@ namespace KeePassGate.Bridge
                 var title = entry.Strings.Where(pair => string.Equals(pair.Key, PwDefs.TitleField, StringComparison.Ordinal))
                     .Select(pair => pair.Value)
                     .FirstOrDefault();
-                candidates.Add(new StoreCandidate(entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance));
+
+                // The group the entry sits in as the walk found it, and its path made only where a
+                // page names the entry by it, as KeePass makes a group's path.
+                var group = entry.ParentGroup;
+                candidates.Add(new StoreCandidate(
+                    entry.Uuid.UuidBytes, versions, title, KeePassStrings.Instance, () => Place(group)));
             }
 
             return new Walk(
@@ -86,6 +91,20 @@ namespace KeePassGate.Bridge
             {
                 yield return entry.Uuid.UuidBytes;
             }
+        }
+
+        /// <summary>
+        /// The path of a group below the root, its names from the top down between
+        /// <see cref="StoreCandidate.PathSeparator"/>, by KeePass's own `GetFullPath`: empty for
+        /// the root and for an entry in no group.
+        /// </summary>
+        /// <remarks>
+        /// **The root is asked for no path**: told to leave the topmost group out, `GetFullPath`
+        /// still answers the root's own name for the root itself, `StoreSourcePlacesTests`.
+        /// </remarks>
+        private static string Place(PwGroup group)
+        {
+            return group == null || group.ParentGroup == null ? string.Empty : group.GetFullPath(StoreCandidate.PathSeparator, false);
         }
 
         private static bool Carries(PwObjectList<PwEntry> history)

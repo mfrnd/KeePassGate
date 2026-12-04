@@ -229,6 +229,9 @@ holding the compaction for OK with the room before and after it, and Cancel drop
 `CompactFormTests` every string of the compaction's window and its room at each scaling; and
 `PendingRecordsTests` the compaction held first in the buffer, written with every other press in
 a single write, composed again at OK, and the press that comes to nothing there.
+`StoreReadingPassedOverTests` holds the entries the reading passes over, `STORE.md` §621 and §649,
+with the count the log names as it was; and `StoreSourcePlacesTests`, in the host tier, the order of
+KeePass's tree they come in and the path of the group each sits in, made when asked for.
 
 **The writes are kept as a file for each family of sequences**, `tests/Shared/StoreWrite`, the
 family and `Vectors.json`: `Acts`, the fixed sequences of the authority's and the admissions' acts

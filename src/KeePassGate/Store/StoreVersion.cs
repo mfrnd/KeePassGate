@@ -108,8 +108,12 @@ namespace KeePassGate.Store
     /// </summary>
     public sealed class StoreCandidate
     {
+        /// <summary>What stands between two names of a group's path, <see cref="Place"/>.</summary>
+        public const string PathSeparator = " / ";
+
         private readonly object _title;
         private readonly IStoreStrings _titles;
+        private readonly Func<string> _place;
 
         /// <summary>An entry under this identifier with these versions, and the title it holds.</summary>
         /// <param name="title">
@@ -117,7 +121,12 @@ namespace KeePassGate.Store
         /// asked for, `Title`; null for none.
         /// </param>
         /// <param name="titles">How <paramref name="title"/> is read; null where there is no title.</param>
-        public StoreCandidate(byte[] identifier, IReadOnlyList<StoreVersion> versions, object title = null, IStoreStrings titles = null)
+        /// <param name="place">
+        /// The path of the group the entry sits in, worked out only where it is asked for,
+        /// `Place`; null where there is no tree.
+        /// </param>
+        public StoreCandidate(
+            byte[] identifier, IReadOnlyList<StoreVersion> versions, object title = null, IStoreStrings titles = null, Func<string> place = null)
         {
             if (identifier == null)
             {
@@ -134,6 +143,7 @@ namespace KeePassGate.Store
             Versions = versions;
             _title = title;
             _titles = titles;
+            _place = place;
         }
 
         public byte[] Identifier { get; private set; }
@@ -152,10 +162,20 @@ namespace KeePassGate.Store
             return _title == null || _titles == null ? string.Empty : _titles.Read(_title) ?? string.Empty;
         }
 
-        /// <summary>The same entry, with its title, holding these versions.</summary>
+        /// <summary>
+        /// The path of the group the entry sits in, below the root, as the KPG tab names an entry
+        /// that is passed over by, `STORE.md` §636: empty for an entry of the root group and where
+        /// there is no tree. No reading asks for it.
+        /// </summary>
+        public string Place()
+        {
+            return _place == null ? string.Empty : _place() ?? string.Empty;
+        }
+
+        /// <summary>The same entry, with its title and its place, holding these versions.</summary>
         internal StoreCandidate WithVersions(IReadOnlyList<StoreVersion> versions)
         {
-            return new StoreCandidate(Identifier, versions, _title, _titles);
+            return new StoreCandidate(Identifier, versions, _title, _titles, _place);
         }
     }
 }

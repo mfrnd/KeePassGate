@@ -1,0 +1,86 @@
+using System.Linq;
+using KeePassGate.Bridge;
+using KeePassLib;
+using KeePassLib.Security;
+using NUnit.Framework;
+
+namespace KeePassGate.Host.Tests
+{
+    /// <summary>
+    /// What a store's reading is handed of where each entry sits, `STORE.md` §636: the entries
+    /// that carry a string of the store in the order of KeePass's tree, each with its title and
+    /// the path of its group, which the Store page names an entry passed over by.
+    /// </summary>
+    [TestFixture]
+    public sealed class StoreSourcePlacesTests
+    {
+        [Test]
+        public void Each_entry_is_handed_over_in_the_order_of_KeePass_s_tree_with_its_title_and_the_path_of_its_group()
+        {
+            using (var database = TemporaryDatabase.New())
+            {
+                var root = database.RootGroup;
+                var mail = Group(root, "Mail");
+                var old = Group(mail, "Old");
+                var bin = Group(root, "Recycle Bin");
+                var inOld = Entry(old, "In old");
+                var inMail = Entry(mail, "In mail");
+                var inBin = Entry(bin, "In the bin");
+                var atRoot = Entry(root, "At the root");
+                var untitled = Entry(root, null);
+                Entry(mail, "Ordinary", carries: false);
+
+                var walk = StoreSource.Of(database.Database, root);
+
+                Assert.That(
+                    walk.Candidates.Select(candidate => candidate.Hex),
+                    Is.EqualTo(new[] { atRoot, untitled, inMail, inOld, inBin }.Select(entry => Hex.Of(entry.Uuid.UuidBytes))),
+                    "a group's own entries first, then each group below it in turn, as KeePass's tree lists them");
+                Assert.That(
+                    walk.Candidates.Select(candidate => candidate.Place() + "|" + candidate.Title()),
+                    Is.EqualTo(new[] { "|At the root", "|", "Mail|In mail", "Mail / Old|In old", "Recycle Bin|In the bin" }),
+                    "the root's own name in no path");
+            }
+        }
+
+        [Test]
+        public void The_path_is_of_the_group_the_entry_sits_in_when_it_is_asked_for()
+        {
+            using (var database = TemporaryDatabase.New())
+            {
+                var root = database.RootGroup;
+                var group = Group(root, "Before");
+                Entry(group, "Moved");
+
+                var walk = StoreSource.Of(database.Database, root);
+                group.Name = "After";
+
+                Assert.That(walk.Candidates.Single().Place(), Is.EqualTo("After"), "made when asked for, never kept from the walk");
+            }
+        }
+
+        private static PwGroup Group(PwGroup parent, string name)
+        {
+            var group = new PwGroup(true, true, name, PwIcon.Folder);
+            parent.AddGroup(group, true);
+            return group;
+        }
+
+        private static PwEntry Entry(PwGroup parent, string title, bool carries = true)
+        {
+            var entry = new PwEntry(true, true);
+            if (title != null)
+            {
+                entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, title));
+            }
+
+            if (carries)
+            {
+                entry.Strings.Set("KPG.Kind", new ProtectedString(false, "note"));
+            }
+
+            parent.AddEntry(entry, true);
+            return entry;
+        }
+    }
+}
