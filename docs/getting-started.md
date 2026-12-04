@@ -311,8 +311,8 @@ switched off on the window under **Tools**, **KeePassGate (KPG)**. With an entry
 selected, or a group of it, the commands that would change it are disabled in the menus, the
 context menus and the tool bar: Edit Entries (Quick), Duplicate, Delete and Rearrange for an entry;
 Add Group, Duplicate Group, Delete Group, Rearrange, Add Entry and both pastes for a group. Delete,
-the Alt moves and the paste shortcuts do nothing there, a drag of such an entry or onto the group is
-refused, and Empty Recycle Bin is disabled while the bin holds such an entry. An ordinary entry
+the Alt moves and the paste shortcuts do nothing there, a drag of such an entry, of the group or
+onto the group is refused, and Empty Recycle Bin is disabled while the bin holds such an entry. An ordinary entry
 selected together with such an entry is held with it. Edit Entry still opens an entry, so that it
 can be read, and its OK and Enter are answered with a message box rather than a save:
 
@@ -327,8 +327,9 @@ be switched on.
 some routes in KeePass still reach the group: Synchronize, Import, XML Replace and Database
 Maintenance; Delete Group and Duplicate Group of a group the plugin's group sits in; Delete Group of
 the recycle bin; and Restore on an entry's History tab. Moving an ordinary entry into the group is
-allowed, and the entry is then held as the group's: the guard keeps it there, and no program sees
-it. What protects the plugin's entries is what the paragraphs above state.
+allowed, and the entry is then held as the group's: the guard keeps it there, and no paired program
+reaches it through the gate, while KeePass and every other program still show it. What protects
+the plugin's entries is what the paragraphs above state.
 
 **Switching it** takes effect at the window's OK, with nothing to start again, and is kept in
 KeePass's configuration for every database this KeePass opens, written into none of them. A KeePass

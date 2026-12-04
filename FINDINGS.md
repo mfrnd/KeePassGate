@@ -935,9 +935,9 @@ with both privileges enabled, and once from an elevated PowerShell, holding both
 
 ## 25. Guarding the plugin's store in KeePass's window
 
-**A guard over KeePass's window was believed to need only its menus and its entry dialog, and KeePass
-reaches a node in more ways than either.** Measured for `STORE.md` §635 with a probe plugin in KeePass
-2.62 before the guard was built, on `spikes/storage-survival` (`measured-hide-and-lock`,
+**A guard over KeePass's window was believed to need only its menus and its entry dialog, and
+KeePass reaches a node in more ways than either.** Measured for `STORE.md` §635 with a probe plugin
+in KeePass 2.62 before the guard was built, on `spikes/storage-survival` (`measured-hide-and-lock`,
 `measured-window-guard`), and read off KeePass 2.62 where a row states so.
 
 | Fact | How it was established |
