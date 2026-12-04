@@ -1,0 +1,1 @@
+Not counted: the driver looked for the entry dialog's History tab through UI automation, which did not find it ("not found: tab History"); no step on the History tab ran. Made again with the tab clicked where its accessibility interface places it.

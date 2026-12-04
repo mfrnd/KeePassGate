@@ -1,0 +1,115 @@
+13:14:23.571 case g3-mixed-watch run 1 place=top switches=names=on,watch=on
+13:14:23.982 config: 
+13:14:24.002 started KeePass pid=12196 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:14:24.914 main window: <<db.kdbx - KeePass>>
+13:14:25.064 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:14:25.882 == g3w mixed: menus and context menu
+13:14:26.802 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:30.320 mixed selection: status <<Ready.>>
+13:14:30.423 [g3w-01-toolbar] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=on; Copy URL(s)=on; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:14:31.341 [g3w-01-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=on; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entries...=on; Edit Entries (Quick)=on; Duplicate Entries...=on; Delete Entries=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:14:32.996 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:36.433 mixed selection: status <<Ready.>>
+13:14:37.344 [g3w-01-Quick] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:14:38.203 [g3w-01-Quick] items: Icon...=on; Color=on; Add Tag=on; Remove Tag=on; Expires: Now=on; Expires: Never=on; OTP Generator Settings...=off
+13:14:39.855 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:43.330 mixed selection: status <<Ready.>>
+13:14:44.495 [g3w-01-ctx] item <<Copy User Name>> enabled=False
+13:14:44.499 [g3w-01-ctx] item <<Copy Password>> enabled=False
+13:14:44.502 [g3w-01-ctx] item <<URL(s)>> enabled=True
+13:14:44.505 [g3w-01-ctx] item <<Other Data>> enabled=False
+13:14:44.507 [g3w-01-ctx] item <<Attachments>> enabled=False
+13:14:44.510 [g3w-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:14:44.513 [g3w-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:14:44.515 [g3w-01-ctx] item <<Add Entry...>> enabled=True
+13:14:44.518 [g3w-01-ctx] item <<Edit Entries...>> enabled=True
+13:14:44.522 [g3w-01-ctx] item <<Edit Entries (Quick)>> enabled=True
+13:14:44.525 [g3w-01-ctx] item <<Delete Entries>> enabled=True
+13:14:44.529 [g3w-01-ctx] item <<Select All>> enabled=True
+13:14:44.533 [g3w-01-ctx] item <<Rearrange>> enabled=True
+13:14:44.536 [g3w-01-ctx] item <<More Commands>> enabled=True
+13:14:44.538 [g3w-01-ctx] item <<File>> enabled=True
+13:14:44.541 [g3w-01-ctx] item <<Group>> enabled=True
+13:14:44.544 [g3w-01-ctx] item <<Entry>> enabled=True
+13:14:44.546 [g3w-01-ctx] item <<Find>> enabled=True
+13:14:44.549 [g3w-01-ctx] item <<View>> enabled=True
+13:14:44.553 [g3w-01-ctx] item <<Tools>> enabled=True
+13:14:44.556 [g3w-01-ctx] item <<Help>> enabled=True
+13:14:44.885 == g3w mixed: Edit Entries (Quick), Icon
+13:14:45.813 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:49.300 mixed selection: status <<Ready.>>
+13:14:50.295 [g3w-02] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:14:51.125 [g3w-02] menu <<Icon...>> (m_menuEntryIcon) enabled=True
+13:14:52.083 [g3w-02-icon] WINDOW title=<<Icon Picker>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:14:52.127 [g3w-02-icon]   Text name=<<Find:>> disabled
+13:14:52.130 [g3w-02-icon]   Pane name=<<Cancel>>
+13:14:52.132 [g3w-02-icon]   Pane name=<<More...>>
+13:14:52.134 [g3w-02-icon]   Pane name=<<Delete>> disabled
+13:14:52.137 [g3w-02-icon]   Pane name=<<Add...>>
+13:14:52.141 [g3w-02-icon]   Pane name=<<Use custom icon (stored in the current database):>>
+13:14:52.143 [g3w-02-icon]   Pane name=<<Use standard icon:>>
+13:14:52.146 [g3w-02-icon]   Pane name=<<OK>>
+13:14:52.151 [g3w-02-icon]   win32 STATIC <<&Find:>> disabled
+13:14:52.153 [g3w-02-icon]   win32 BUTTON <<Cancel>>
+13:14:52.154 [g3w-02-icon]   win32 BUTTON <<&More...>>
+13:14:52.156 [g3w-02-icon]   win32 BUTTON <<&Delete>> disabled
+13:14:52.158 [g3w-02-icon]   win32 BUTTON <<&Add...>>
+13:14:52.160 [g3w-02-icon]   win32 BUTTON <<Use &custom icon (stored in the current database):>>
+13:14:52.162 [g3w-02-icon]   win32 BUTTON <<Use &standard icon:>>
+13:14:52.164 [g3w-02-icon]   win32 BUTTON <<OK>>
+13:14:52.569 shot g3w-02-icon.png (508 x 499)
+13:14:52.576 [g3w-02-icons] rows (0): 
+13:14:54.868 [g3w-02-icon-after-ok] dialog visible=False OK enabled=no OK
+13:14:55.155 [g3w-02-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:14:55.239 == g3w mixed: Edit Entries (Quick), Add Tag, kpgtag
+13:14:56.158 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:59.633 mixed selection: status <<Ready.>>
+13:15:00.547 [g3w-03] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:15:01.402 [g3w-03] menu <<Add Tag>> (m_menuEntryTagAdd) enabled=True
+13:15:02.234 [g3w-03] menu <<kpgtag>> (-) enabled=True
+13:15:04.007 [g3w-03-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:15:04.095 == g3w mixed: Alt+Down
+13:15:04.999 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:15:08.499 mixed selection: status <<Ready.>>
+13:15:09.380 == g3w mixed: Ctrl+D
+13:15:14.814 [find-all] no menu item <<All>> under <<Find>>: 
+13:15:18.198 mixed selection: status <<Ready.>>
+13:15:19.227 [g3w-05-dup-1] WINDOW title=<<Duplication Options>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:15:19.259 [g3w-05-dup-1]   Pane name=<<Copy history>>
+13:15:19.261 [g3w-05-dup-1]   Pane name=<<Help: Field References>>
+13:15:19.265 [g3w-05-dup-1]   Text name=<<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:15:19.268 [g3w-05-dup-1]   Pane name=<<Replace user names and passwords by references>>
+13:15:19.270 [g3w-05-dup-1]   Pane name=<<Append "- Copy" to entry titles>>
+13:15:19.272 [g3w-05-dup-1]   Pane name=<<Cancel>>
+13:15:19.275 [g3w-05-dup-1]   Pane name=<<OK>>
+13:15:19.278 [g3w-05-dup-1]   win32 BUTTON <<Copy &history>>
+13:15:19.281 [g3w-05-dup-1]   win32 STATIC <<Help: Field References>>
+13:15:19.282 [g3w-05-dup-1]   win32 STATIC <<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:15:19.284 [g3w-05-dup-1]   win32 BUTTON <<&Replace user names and passwords by references>>
+13:15:19.286 [g3w-05-dup-1]   win32 BUTTON <<&Append "- Copy" to entry titles>>
+13:15:19.289 [g3w-05-dup-1]   win32 BUTTON <<Cancel>>
+13:15:19.291 [g3w-05-dup-1]   win32 BUTTON <<OK>>
+13:15:19.680 shot g3w-05-dup-1.png (375 x 236)
+13:15:19.799 [g3w-05-dup-1] pressed <<OK (clicked)>>
+13:15:25.467 [g3w-05-dup] windows: Duplication Options
+13:15:25.470 == g3w mixed: Delete
+13:15:26.361 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:15:29.865 mixed selection: status <<Ready.>>
+13:15:31.239 [g3w-06-del-1] WINDOW title=<<KeePass>> class=#32770
+13:15:31.284 [g3w-06-del-1]   Image name=<<MainInstructionIcon>>
+13:15:31.288 [g3w-06-del-1]   Text name=<<Are you sure you want to move the selected entries to the recycle bin?>>
+13:15:31.292 [g3w-06-del-1]   Text name=<<- Bank
+- KPG grant 1>>
+13:15:31.294 [g3w-06-del-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:15:31.298 [g3w-06-del-1]   Pane name=<<Yes>>
+13:15:31.302 [g3w-06-del-1]   Pane name=<<No>>
+13:15:31.309 [g3w-06-del-1]   win32 Button <<&Yes>>
+13:15:31.311 [g3w-06-del-1]   win32 Button <<&No>>
+13:15:31.710 shot g3w-06-del-1.png (442 x 180)
+13:15:31.830 [g3w-06-del-1] pressed <<&Yes (clicked)>>
+13:15:37.467 [g3w-06-del] windows: KeePass
+13:15:37.469 == g3w end
+13:15:37.778 [g3w-07-end] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Linked, Bank - Copy, KPG grant 11, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 1 - Copy, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:15:37.862 FLOW DONE
+13:15:37.864 == save at the end
+13:15:45.373 case g3-mixed-watch done in 82 s

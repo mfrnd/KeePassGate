@@ -1,0 +1,1 @@
+Not counted: the driver deleted and restored the list's first row, which is the dialog's own state and not a history item, so the first step changed nothing; the second step ran as written. Made again with the history items picked by their names.

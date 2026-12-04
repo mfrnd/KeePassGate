@@ -1,0 +1,60 @@
+=> # file db.kdbx size=3445 sha256=861d9d1c04c83e4b0569b127cc4abb16bf9383218f4801190f682bc04453d2c8
+=> E S3 H2026-12-04T12:21:30Z S KPG.Body p=0 "{\"kind\":\"admission 1\",\"n\":\"S3\",\"zqx\":\"zqxstore-s3\"}"
+=> E S3 H2026-12-04T12:21:30Z S KPG.Kind p=0 "admission 1"
+=> E S3 H2026-12-04T12:21:30Z S KPG.Secret p=1 "zqxsecret-s3"
+=> E S3 H2026-12-04T12:21:30Z S Notes p=0 ""
+=> E S3 H2026-12-04T12:21:30Z S Password p=1 ""
+=> E S3 H2026-12-04T12:21:30Z S Title p=0 "KPG admission 1"
+=> E S3 H2026-12-04T12:21:30Z S URL p=0 ""
+=> E S3 H2026-12-04T12:21:30Z S UserName p=0 ""
+=> E S3 H2026-12-04T12:21:30Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S3 H2026-12-04T12:21:30Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S3 H2026-12-04T12:21:30Z prev -
+=> E S3 H2026-12-04T12:21:30Z t.accessed 2026-12-04T12:21:30Z
+=> E S3 H2026-12-04T12:21:30Z t.created 2026-11-01T10:12:00Z
+=> E S3 H2026-12-04T12:21:30Z t.expires 0 2026-11-01T10:00:00Z
+=> E S3 H2026-12-04T12:21:30Z t.location 2026-11-01T10:12:00Z
+=> E S3 H2026-12-04T12:21:30Z t.modified 2026-12-04T12:21:30Z
+=> E S3 H2026-12-04T12:21:30Z tags []
+=> E S3 H2026-12-04T12:21:30Z usage 1
+=> E S3 S KPG.Body p=0 "{\"kind\":\"admission 1\",\"n\":\"S3\",\"zqx\":\"zqxstore-s3-v0\"}"
+=> E S3 S KPG.Secret p=1 "zqxsecret-s3-v0"
+=> E S3 S Title p=0 "KPG admission 1 v0"
+=> E S3 t.accessed 2026-12-04T12:21:43Z
+=> E S3 t.modified 2026-12-04T12:21:43Z
+=> E S3 usage 1
+=> G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=S1
+=> G KG t.accessed 2026-12-04T12:21:33Z
+=> G KG usage 2
+=> G Root t.accessed 2026-12-04T12:21:33Z
+=> G Root usage 2
+<= # file db.kdbx size=3397 sha256=fd7dfc60745387597f328d3056d637ffeb86259dfe091d1fa5dafec18001e092
+<= E S3 H2026-11-01T10:03:00Z S KPG.Body p=0 "{\"kind\":\"admission 1\",\"n\":\"S3\",\"zqx\":\"zqxstore-s3-v0\"}"
+<= E S3 H2026-11-01T10:03:00Z S KPG.Kind p=0 "admission 1"
+<= E S3 H2026-11-01T10:03:00Z S KPG.Secret p=1 "zqxsecret-s3-v0"
+<= E S3 H2026-11-01T10:03:00Z S Notes p=0 ""
+<= E S3 H2026-11-01T10:03:00Z S Password p=1 ""
+<= E S3 H2026-11-01T10:03:00Z S Title p=0 "KPG admission 1 v1"
+<= E S3 H2026-11-01T10:03:00Z S URL p=0 ""
+<= E S3 H2026-11-01T10:03:00Z S UserName p=0 ""
+<= E S3 H2026-11-01T10:03:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S3 H2026-11-01T10:03:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S3 H2026-11-01T10:03:00Z prev -
+<= E S3 H2026-11-01T10:03:00Z t.accessed 2026-11-01T10:03:00Z
+<= E S3 H2026-11-01T10:03:00Z t.created 2026-11-01T10:12:00Z
+<= E S3 H2026-11-01T10:03:00Z t.expires 0 2026-11-01T10:00:00Z
+<= E S3 H2026-11-01T10:03:00Z t.location 2026-11-01T10:12:00Z
+<= E S3 H2026-11-01T10:03:00Z t.modified 2026-11-01T10:03:00Z
+<= E S3 H2026-11-01T10:03:00Z tags []
+<= E S3 H2026-11-01T10:03:00Z usage 0
+<= E S3 S KPG.Body p=0 "{\"kind\":\"admission 1\",\"n\":\"S3\",\"zqx\":\"zqxstore-s3\"}"
+<= E S3 S KPG.Secret p=1 "zqxsecret-s3"
+<= E S3 S Title p=0 "KPG admission 1"
+<= E S3 t.accessed 2026-11-01T10:12:00Z
+<= E S3 t.modified 2026-11-01T10:12:00Z
+<= E S3 usage 0
+<= G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

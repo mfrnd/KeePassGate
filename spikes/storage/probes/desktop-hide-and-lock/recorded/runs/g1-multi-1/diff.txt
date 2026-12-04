@@ -1,0 +1,12 @@
+=> # file db.kdbx size=3237 sha256=8d9f35ffb68d8a452c1918a98376f01ceac9c816fdc5ba3207490db21da76cbe
+=> G KG t.accessed 2026-12-04T12:05:12Z
+=> G KG usage 1
+=> G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=U1
+=> G Root t.accessed 2026-12-04T12:05:12Z
+=> G Root usage 1
+<= # file db.kdbx size=3205 sha256=03a3b48be891e9165bd98316bca683226acc56080783cd8985e89833639ca04f
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

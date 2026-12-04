@@ -1,0 +1,495 @@
+KeePass assembly 2.62.0.0 KeePass.exe
+
+== KeePass.Forms.MainForm: fields of a menu, tool strip or control type, by name
+control m_cLastActive : System.Windows.Forms.Control private
+control m_cmbQuickFind : System.Windows.Forms.ComboBox private
+item m_ctxEntryAttachments : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryAutoTypeAdv : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryEditQuick : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryMoveToGroup : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryOtherData : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryRearrange : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntrySep0 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxEntrySep1 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxEntrySep2 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxEntryTagAdd : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryTagRemove : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxEntryUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxGroupFind : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxGroupFindProfiles : System.Windows.Forms.ToolStripMenuItem private
+strip m_ctxGroupList : KeePass.UI.CustomContextMenuStripEx private
+strip m_ctxPwList : KeePass.UI.CustomContextMenuStripEx private
+strip m_ctxTray : KeePass.UI.CustomContextMenuStripEx private
+item m_ctxTrayCancel : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxTrayFileExit : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxTrayGenPw : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxTrayLock : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxTrayOptions : System.Windows.Forms.ToolStripMenuItem private
+item m_ctxTraySep0 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxTraySep1 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxTraySep2 : System.Windows.Forms.ToolStripSeparator private
+item m_ctxTrayTray : System.Windows.Forms.ToolStripMenuItem private
+control m_lvEntries : KeePass.UI.CustomListViewEx private
+item m_menuChangeLanguage : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntry : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryAdd : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryAttachments : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryAutoTypeAdv : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryClipCopy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryClipCopyPlain : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryClipPaste : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColor : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorCustom : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorLightBlue : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorLightGreen : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorLightRed : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorLightYellow : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryColorSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryColorSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryColorStandard : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCompare : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCompare1 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCompare2 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCompareMark : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCompareSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryCopyPassword : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCopyUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryCopyUserName : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryDX : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryDXSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryDelete : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryDuplicate : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryEdit : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryEditQuick : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryEditQuickSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryEditQuickSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryEditQuickSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryExpiresNever : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryExpiresNow : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryExport : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryIcon : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveOneDown : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveOneUp : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveToBottom : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveToGroup : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveToPreviousParent : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryMoveToTop : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryOpenUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryOtherData : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryOtpGenSettings : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryPerformAutoType : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryPrint : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryRearrange : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryRearrangeSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntrySelectAll : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntrySep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntrySep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntrySep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntrySep3 : System.Windows.Forms.ToolStripSeparator private
+item m_menuEntryTagAdd : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryTagNew : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryTagRemove : System.Windows.Forms.ToolStripMenuItem private
+item m_menuEntryUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFile : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileChangeMasterKey : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileClose : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileDbSettings : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileExit : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileExport : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileFind : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileFindInFolder : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileImport : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileLock : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileNew : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileOpen : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileOpenLocal : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileOpenSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileOpenUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFilePrint : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFilePrintDatabase : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFilePrintEmSheet : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFilePrintKeyFile : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFilePrintSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileRecent : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileRecentDummy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSave : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSaveAs : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSaveAsCopy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSaveAsLocal : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSaveAsSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSaveAsUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSep3 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSep4 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSync : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSyncFile : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSyncRecent : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSyncRecentDummy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFileSyncSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFileSyncUrl : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFind : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindAll : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindDupPasswords : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp1 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp14 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp2 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp3 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp30 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp60 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExp7 : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExpIn : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExpInF : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindExpInSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindHistory : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindInDatabase : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindInGroup : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindLarge : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindLastMod : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindParentGroup : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindProfiles : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindPwQuality : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindSep3 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindSep4 : System.Windows.Forms.ToolStripSeparator private
+item m_menuFindSimPasswordsC : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindSimPasswordsP : System.Windows.Forms.ToolStripMenuItem private
+item m_menuFindTag : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroup : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupAdd : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupClipCopy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupClipCopyPlain : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupClipPaste : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupCollapse : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupDX : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupDXSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuGroupDelete : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupDuplicate : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupEdit : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupEmptyRB : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupExpand : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupExport : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupMoveOneDown : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupMoveOneUp : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupMoveSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuGroupMoveSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuGroupMoveSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuGroupMoveToBottom : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupMoveToPreviousParent : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupMoveToTop : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupPrint : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupRearrange : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuGroupSort : System.Windows.Forms.ToolStripMenuItem private
+item m_menuGroupSortRec : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelp : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelpAbout : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelpCheckForUpdates : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelpContents : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelpDonate : System.Windows.Forms.ToolStripMenuItem private
+item m_menuHelpSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuHelpSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuHelpSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuHelpWebsite : System.Windows.Forms.ToolStripMenuItem private
+strip m_menuMain : KeePass.UI.CustomMenuStripEx private
+item m_menuTools : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsAdv : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsAdvSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsDb : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsDbDelDupEntries : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsDbDelEmptyGroups : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsDbDelUnusedIcons : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsDbMaintenance : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsDbSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsDbSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsDbXmlRep : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsGeneratePwList : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsOptions : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsOptionsEnf : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsPlugins : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsPwGenerator : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsRecreateKeyFile : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuToolsTanWizard : System.Windows.Forms.ToolStripMenuItem private
+item m_menuToolsTriggers : System.Windows.Forms.ToolStripMenuItem private
+item m_menuView : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewAlwaysOnTop : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewConfigColumns : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewEntryListGrouping : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_menuViewSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_menuViewSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_menuViewSep3 : System.Windows.Forms.ToolStripSeparator private
+item m_menuViewShowDetailsView : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewShowEntriesOfSubGroups : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewShowToolBar : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewSortBy : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewTanIndices : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewTanOptions : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewTanSimpleList : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewWindowLayout : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewWindowsSideBySide : System.Windows.Forms.ToolStripMenuItem private
+item m_menuViewWindowsStacked : System.Windows.Forms.ToolStripMenuItem private
+control m_richEntryView : KeePass.UI.CustomRichTextBoxEx private
+control m_splitHorizontal : KeePass.UI.CustomSplitContainerEx private
+control m_splitVertical : KeePass.UI.CustomSplitContainerEx private
+item m_statusClipboard : System.Windows.Forms.ToolStripProgressBar private
+strip m_statusMain : System.Windows.Forms.StatusStrip private
+item m_statusPartInfo : System.Windows.Forms.ToolStripStatusLabel private
+item m_statusPartProgress : System.Windows.Forms.ToolStripProgressBar private
+item m_statusPartSelected : System.Windows.Forms.ToolStripStatusLabel private
+control m_tabMain : KeePass.UI.CustomTabControlEx private
+item m_tbAddEntry : System.Windows.Forms.ToolStripSplitButton private
+item m_tbAddEntryDefault : System.Windows.Forms.ToolStripMenuItem private
+item m_tbAutoType : System.Windows.Forms.ToolStripButton private
+item m_tbCloseTab : System.Windows.Forms.ToolStripButton private
+item m_tbCopyPassword : System.Windows.Forms.ToolStripButton private
+item m_tbCopyUrl : System.Windows.Forms.ToolStripButton private
+item m_tbCopyUserName : System.Windows.Forms.ToolStripButton private
+item m_tbEntryViewsDropDown : System.Windows.Forms.ToolStripDropDownButton private
+item m_tbFind : System.Windows.Forms.ToolStripButton private
+item m_tbLockWorkspace : System.Windows.Forms.ToolStripButton private
+item m_tbNewDatabase : System.Windows.Forms.ToolStripButton private
+item m_tbOpenDatabase : System.Windows.Forms.ToolStripButton private
+item m_tbOpenUrl : System.Windows.Forms.ToolStripSplitButton private
+item m_tbOpenUrlDefault : System.Windows.Forms.ToolStripMenuItem private
+item m_tbQuickFind : System.Windows.Forms.ToolStripComboBox private
+item m_tbSaveAll : System.Windows.Forms.ToolStripButton private
+item m_tbSaveDatabase : System.Windows.Forms.ToolStripButton private
+item m_tbSep0 : System.Windows.Forms.ToolStripSeparator private
+item m_tbSep1 : System.Windows.Forms.ToolStripSeparator private
+item m_tbSep2 : System.Windows.Forms.ToolStripSeparator private
+item m_tbSep3 : System.Windows.Forms.ToolStripSeparator private
+item m_tbSep4 : System.Windows.Forms.ToolStripSeparator private
+item m_tbViewsShowAll : System.Windows.Forms.ToolStripMenuItem private
+item m_tbViewsShowExpired : System.Windows.Forms.ToolStripMenuItem private
+strip m_toolMain : KeePass.UI.CustomToolStripEx private
+item m_tsSepCustomToolBar : System.Windows.Forms.ToolStripSeparator private
+item m_tsmiAutoTypeHotpCtx : System.Windows.Forms.ToolStripMenuItem private
+item m_tsmiAutoTypeHotpMenu : System.Windows.Forms.ToolStripMenuItem private
+item m_tsmiAutoTypeTotpCtx : System.Windows.Forms.ToolStripMenuItem private
+item m_tsmiAutoTypeTotpMenu : System.Windows.Forms.ToolStripMenuItem private
+control m_tvGroups : KeePass.UI.CustomTreeViewEx private
+
+== public members a guard rests on, whether each is present and its signature
+KeePass.UI.GlobalWindowManager.WindowAdded: Event System.EventHandler`1[KeePass.UI.GwmWindowEventArgs] WindowAdded
+KeePass.UI.GlobalWindowManager.WindowRemoved: Event System.EventHandler`1[KeePass.UI.GwmWindowEventArgs] WindowRemoved
+KeePass.Forms.PwEntryForm.EntrySaving: Event System.EventHandler`1[KeePass.Util.CancellableOperationEventArgs] EntrySaving
+KeePass.Forms.PwEntryForm.EntrySaved: Event System.EventHandler EntrySaved
+KeePass.Forms.PwEntryForm.EntryRef: Property KeePassLib.PwEntry EntryRef
+KeePass.Forms.PwEntryForm.MultipleValuesEntryContext: Property KeePass.Util.MultipleValues.MultipleValuesEntryContext MultipleValuesEntryContext
+KeePass.Forms.PwEntryForm.EditModeEx: Property KeePass.Forms.PwEditMode EditModeEx
+KeePass.Forms.MainForm.UIStateUpdated: Event System.EventHandler UIStateUpdated
+KeePass.Forms.MainForm.DefaultEntryAction: Event System.EventHandler`1[KeePass.Forms.CancelEntryEventArgs] DefaultEntryAction
+KeePass.Forms.MainForm.GetSelectedEntries: Method KeePassLib.PwEntry[] GetSelectedEntries()
+KeePass.Forms.MainForm.GetSelectedGroup: Method KeePassLib.PwGroup GetSelectedGroup()
+KeePass.Forms.MainForm.ActiveDatabase: Property KeePassLib.PwDatabase ActiveDatabase
+KeePass.Forms.MainForm.MainMenuStrip: Property System.Windows.Forms.MenuStrip MainMenuStrip
+KeePass.Forms.ListViewForm.ResultItem: Property System.Object ResultItem
+KeePass.Forms.ListViewForm.InitEx: Method Void InitEx(System.String, System.String, System.String, System.Drawing.Image, System.Collections.Generic.List`1[System.Object], System.Windows.Forms.ImageList, System.Action`1[System.Windows.Forms.ListView])
+
+== private fields read, and not used by the guard as decided
+KeePass.Forms.PwEntryForm.m_pwEditMode: KeePass.Forms.PwEditMode
+KeePass.Forms.GroupForm.m_pwGroup: KeePassLib.PwGroup
+
+== KeePass.Forms.PwEntryForm: public events, properties and methods declared
+Event System.EventHandler EntrySaved
+Event System.EventHandler`1[KeePass.Util.CancellableOperationEventArgs] EntrySaving
+Method Void InitEx(KeePassLib.PwEntry, KeePass.Forms.PwEditMode, KeePassLib.PwDatabase, System.Windows.Forms.ImageList, Boolean, Boolean)
+Method Void SetExpireIn(Int32, Int32, Int32)
+Method Void UpdateEntryBinaries(Boolean)
+Method Void UpdateEntryBinaries(Boolean, Boolean)
+Method Void UpdateEntryBinaries(Boolean, Boolean, System.String)
+Method Void UpdateEntryStrings(Boolean, Boolean)
+Method Void UpdateEntryStrings(Boolean, Boolean, Boolean)
+Property Boolean HasModifiedEntry
+Property KeePass.Forms.PwEditMode EditModeEx
+Property KeePass.Util.MultipleValues.MultipleValuesEntryContext MultipleValuesEntryContext
+Property KeePassLib.Collections.ProtectedBinaryDictionary EntryBinaries
+Property KeePassLib.Collections.ProtectedStringDictionary EntryStrings
+Property KeePassLib.PwEntry EntryRef
+Property System.Windows.Forms.ContextMenuStrip AttachmentsContextMenu
+Property System.Windows.Forms.ContextMenuStrip AutoTypeContextMenu
+Property System.Windows.Forms.ContextMenuStrip DefaultTimesContextMenu
+Property System.Windows.Forms.ContextMenuStrip HistoryContextMenu
+Property System.Windows.Forms.ContextMenuStrip PasswordGeneratorContextMenu
+Property System.Windows.Forms.ContextMenuStrip StringsContextMenu
+Property System.Windows.Forms.ContextMenuStrip ToolsContextMenu
+== KeePass.Forms.PwEntryForm: fields of a menu, tool strip or control type
+control m_bannerImage : System.Windows.Forms.PictureBox
+control m_btnAutoTypeAdd : System.Windows.Forms.Button
+control m_btnAutoTypeDelete : System.Windows.Forms.Button
+control m_btnAutoTypeDown : System.Windows.Forms.Button
+control m_btnAutoTypeEdit : System.Windows.Forms.Button
+control m_btnAutoTypeEditDefault : System.Windows.Forms.Button
+control m_btnAutoTypeMore : System.Windows.Forms.Button
+control m_btnAutoTypeUp : System.Windows.Forms.Button
+control m_btnBinAdd : System.Windows.Forms.Button
+control m_btnBinDelete : System.Windows.Forms.Button
+control m_btnBinOpen : KeePass.UI.SplitButtonEx
+control m_btnBinSave : System.Windows.Forms.Button
+control m_btnCDDel : System.Windows.Forms.Button
+control m_btnCancel : System.Windows.Forms.Button
+control m_btnGenPw : System.Windows.Forms.Button
+control m_btnHistoryCompare : System.Windows.Forms.Button
+control m_btnHistoryDelete : System.Windows.Forms.Button
+control m_btnHistoryMore : System.Windows.Forms.Button
+control m_btnHistoryRestore : System.Windows.Forms.Button
+control m_btnHistoryView : System.Windows.Forms.Button
+control m_btnIcon : System.Windows.Forms.Button
+control m_btnOK : System.Windows.Forms.Button
+control m_btnPickBgColor : KeePass.UI.ColorButtonEx
+control m_btnPickFgColor : KeePass.UI.ColorButtonEx
+control m_btnStandardExpires : System.Windows.Forms.Button
+control m_btnStrAdd : System.Windows.Forms.Button
+control m_btnStrDelete : System.Windows.Forms.Button
+control m_btnStrEdit : System.Windows.Forms.Button
+control m_btnStrMore : System.Windows.Forms.Button
+control m_btnTags : System.Windows.Forms.Button
+control m_btnTools : System.Windows.Forms.Button
+control m_cbAutoTypeEnabled : System.Windows.Forms.CheckBox
+control m_cbAutoTypeObfuscation : System.Windows.Forms.CheckBox
+control m_cbCustomBackgroundColor : System.Windows.Forms.CheckBox
+control m_cbCustomForegroundColor : System.Windows.Forms.CheckBox
+control m_cbExpires : System.Windows.Forms.CheckBox
+control m_cbHidePassword : System.Windows.Forms.CheckBox
+control m_cbQualityCheck : System.Windows.Forms.CheckBox
+control m_cmbOverrideUrl : KeePass.UI.ImageComboBoxEx
+strip m_ctxAutoType : KeePass.UI.CustomContextMenuStripEx
+item m_ctxAutoTypeCopyItem : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypeCopySeq : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypeCopyWnd : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypeDup : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypePasteItem : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypeSelectAll : System.Windows.Forms.ToolStripMenuItem
+item m_ctxAutoTypeSep0 : System.Windows.Forms.ToolStripSeparator
+item m_ctxAutoTypeSep1 : System.Windows.Forms.ToolStripSeparator
+strip m_ctxBinAttach : KeePass.UI.CustomContextMenuStripEx
+item m_ctxBinImportFile : System.Windows.Forms.ToolStripMenuItem
+item m_ctxBinNew : System.Windows.Forms.ToolStripMenuItem
+strip m_ctxBinOpen : KeePass.UI.CustomContextMenuStripEx
+item m_ctxBinSep0 : System.Windows.Forms.ToolStripSeparator
+strip m_ctxDefaultTimes : KeePass.UI.CustomContextMenuStripEx
+strip m_ctxHst : KeePass.UI.CustomContextMenuStripEx
+item m_ctxHstDeleteAll : System.Windows.Forms.ToolStripMenuItem
+item m_ctxHstSelectAll : System.Windows.Forms.ToolStripMenuItem
+strip m_ctxStr : KeePass.UI.CustomContextMenuStripEx
+item m_ctxStrCopyItem : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrCopyName : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrCopyValue : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveTo : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveToNotes : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveToPassword : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveToTitle : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveToUrl : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrMoveToUserName : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrOtpGen : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrPasteItem : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrSelectAll : System.Windows.Forms.ToolStripMenuItem
+item m_ctxStrSep0 : System.Windows.Forms.ToolStripSeparator
+item m_ctxStrSep1 : System.Windows.Forms.ToolStripSeparator
+item m_ctxStrSep2 : System.Windows.Forms.ToolStripSeparator
+item m_ctxStrSep3 : System.Windows.Forms.ToolStripSeparator
+strip m_ctxTools : KeePass.UI.CustomContextMenuStripEx
+item m_ctxToolsCopyInitialPassword : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefs : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefsInNotes : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefsInPassword : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefsInTitle : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefsInUrl : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsFieldRefsInUserName : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsHelp : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsOtpGen : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsSep0 : System.Windows.Forms.ToolStripSeparator
+item m_ctxToolsSep1 : System.Windows.Forms.ToolStripSeparator
+item m_ctxToolsSep2 : System.Windows.Forms.ToolStripSeparator
+item m_ctxToolsSep3 : System.Windows.Forms.ToolStripSeparator
+item m_ctxToolsUrlHelp : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsUrlSelApp : System.Windows.Forms.ToolStripMenuItem
+item m_ctxToolsUrlSelDoc : System.Windows.Forms.ToolStripMenuItem
+control m_dtExpireDateTime : System.Windows.Forms.DateTimePicker
+control m_grpAttachments : System.Windows.Forms.GroupBox
+control m_grpStringFields : System.Windows.Forms.GroupBox
+control m_lblCreated : System.Windows.Forms.Label
+control m_lblCreatedData : System.Windows.Forms.Label
+control m_lblCustomAutoType : System.Windows.Forms.Label
+control m_lblCustomData : System.Windows.Forms.Label
+control m_lblIcon : System.Windows.Forms.Label
+control m_lblModified : System.Windows.Forms.Label
+control m_lblModifiedData : System.Windows.Forms.Label
+control m_lblNotes : System.Windows.Forms.Label
+control m_lblOverrideUrl : System.Windows.Forms.Label
+control m_lblPassword : System.Windows.Forms.Label
+control m_lblPasswordModified : System.Windows.Forms.Label
+control m_lblPasswordModifiedData : System.Windows.Forms.Label
+control m_lblPasswordRepeat : System.Windows.Forms.Label
+control m_lblQuality : System.Windows.Forms.Label
+control m_lblQualityInfo : System.Windows.Forms.Label
+control m_lblSeparator : System.Windows.Forms.Label
+control m_lblTags : System.Windows.Forms.Label
+control m_lblTitle : System.Windows.Forms.Label
+control m_lblUrl : System.Windows.Forms.Label
+control m_lblUserName : System.Windows.Forms.Label
+control m_lblUuid : System.Windows.Forms.Label
+control m_lblVersions : System.Windows.Forms.Label
+control m_linkAutoTypeObfuscation : System.Windows.Forms.LinkLabel
+control m_linkTagsInh : System.Windows.Forms.LinkLabel
+control m_lvAutoType : KeePass.UI.CustomListViewEx
+control m_lvBinaries : KeePass.UI.CustomListViewEx
+control m_lvCustomData : KeePass.UI.CustomListViewEx
+control m_lvHistory : KeePass.UI.CustomListViewEx
+control m_lvStrings : KeePass.UI.CustomListViewEx
+item m_menuExpire1Month : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpire1Week : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpire1Year : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpire2Weeks : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpire3Months : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpire6Months : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpireNow : System.Windows.Forms.ToolStripMenuItem
+item m_menuExpireSep0 : System.Windows.Forms.ToolStripSeparator
+item m_menuExpireSep1 : System.Windows.Forms.ToolStripSeparator
+item m_menuExpireSep2 : System.Windows.Forms.ToolStripSeparator
+control m_pbQuality : KeePass.UI.QualityProgressBar
+control m_rbAutoTypeOverride : System.Windows.Forms.RadioButton
+control m_rbAutoTypeSeqInherit : System.Windows.Forms.RadioButton
+control m_rtNotes : KeePass.UI.CustomRichTextBoxEx
+control m_tabAdvanced : System.Windows.Forms.TabPage
+control m_tabAutoType : System.Windows.Forms.TabPage
+control m_tabEntry : System.Windows.Forms.TabPage
+control m_tabHistory : System.Windows.Forms.TabPage
+control m_tabMain : System.Windows.Forms.TabControl
+control m_tabProperties : System.Windows.Forms.TabPage
+control m_tbDefaultAutoTypeSeq : System.Windows.Forms.TextBox
+control m_tbPassword : KeePass.UI.SecureTextBoxEx
+control m_tbRepeatPassword : KeePass.UI.SecureTextBoxEx
+control m_tbTags : System.Windows.Forms.TextBox
+control m_tbTitle : System.Windows.Forms.TextBox
+control m_tbUrl : System.Windows.Forms.TextBox
+control m_tbUserName : System.Windows.Forms.TextBox
+control m_tbUuid : System.Windows.Forms.TextBox
+
+== KeePass.Forms.ListViewForm: public events, properties and methods declared
+Method Void InitEx(System.String, System.String, System.String, System.Drawing.Image, System.Collections.Generic.List`1[System.Object], System.Windows.Forms.ImageList, System.Action`1[System.Windows.Forms.ListView])
+Property Boolean EnsureForeground
+Property KeePass.Forms.LvfFlags FlagsEx
+Property KeePassLib.PwDatabase DatabaseEx
+Property System.Object ResultGroup
+Property System.Object ResultItem
+== KeePass.Forms.ListViewForm: fields of a menu, tool strip or control type
+control m_bannerImage : System.Windows.Forms.PictureBox
+control m_lblInfo : System.Windows.Forms.Label
+control m_lvMain : KeePass.UI.CustomListViewEx
+strip m_tsMain : KeePass.UI.CustomToolStripEx
+item m_tsbExport : System.Windows.Forms.ToolStripSplitButton
+item m_tsbHideSensitive : System.Windows.Forms.ToolStripButton
+item m_tsbPrint : System.Windows.Forms.ToolStripButton
+item m_tslFilter : System.Windows.Forms.ToolStripLabel
+item m_tssSep0 : System.Windows.Forms.ToolStripSeparator
+item m_tssSep1 : System.Windows.Forms.ToolStripSeparator
+item m_tstFilter : System.Windows.Forms.ToolStripTextBox

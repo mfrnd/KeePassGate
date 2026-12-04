@@ -1,0 +1,169 @@
+=> # file db.kdbx size=3701 sha256=b753057391faa101fa2a71135e318179a2f78d4c99f08b8f46b9aa716050ca4a
+=> E S1 H2026-11-01T10:10:00Z S KPG.Body p=0 "{\"kind\":\"grant 1\",\"n\":\"S1\",\"zqx\":\"zqxstore-s1\"}"
+=> E S1 H2026-11-01T10:10:00Z S KPG.Kind p=0 "grant 1"
+=> E S1 H2026-11-01T10:10:00Z S KPG.Secret p=1 "zqxsecret-s1"
+=> E S1 H2026-11-01T10:10:00Z S Notes p=0 "zqxstore-notes1"
+=> E S1 H2026-11-01T10:10:00Z S Password p=1 "zqxstore-pw1"
+=> E S1 H2026-11-01T10:10:00Z S Title p=0 "KPG grant 1"
+=> E S1 H2026-11-01T10:10:00Z S URL p=0 ""
+=> E S1 H2026-11-01T10:10:00Z S UserName p=0 "zqxstore-user1"
+=> E S1 H2026-11-01T10:10:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S1 H2026-11-01T10:10:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S1 H2026-11-01T10:10:00Z prev -
+=> E S1 H2026-11-01T10:10:00Z t.accessed 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.created 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S1 H2026-11-01T10:10:00Z t.location 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.modified 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z tags []
+=> E S1 H2026-11-01T10:10:00Z usage 0
+=> E S1 history.count 1
+=> E S1 index 2
+=> E S1 parent Bin (Recycle Bin)
+=> E S1 t.accessed 2026-12-04T12:15:31Z
+=> E S1 t.location 2026-12-04T12:15:31Z
+=> E S1 t.modified 2026-12-04T12:15:02Z
+=> E S1 tags [kpgtag]
+=> E S1 usage 2
+=> E S12 index 7
+=> E S2 index 0
+=> E S3 index 1
+=> E S4 index 2
+=> E S5 index 3
+=> E S6 index 4
+=> E S7 index 5
+=> E S8 index 6
+=> E U2 H2026-11-01T10:30:00Z S Notes p=0 ""
+=> E U2 H2026-11-01T10:30:00Z S Password p=1 "u2-pw"
+=> E U2 H2026-11-01T10:30:00Z S Title p=0 "Bank"
+=> E U2 H2026-11-01T10:30:00Z S URL p=0 ""
+=> E U2 H2026-11-01T10:30:00Z S UserName p=0 "bob-invented"
+=> E U2 H2026-11-01T10:30:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E U2 H2026-11-01T10:30:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E U2 H2026-11-01T10:30:00Z prev -
+=> E U2 H2026-11-01T10:30:00Z t.accessed 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.created 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E U2 H2026-11-01T10:30:00Z t.location 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.modified 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z tags []
+=> E U2 H2026-11-01T10:30:00Z usage 0
+=> E U2 history.count 1
+=> E U2 parent Bin (Recycle Bin)
+=> E U2 t.accessed 2026-12-04T12:15:31Z
+=> E U2 t.location 2026-12-04T12:15:31Z
+=> E U2 t.modified 2026-12-04T12:15:02Z
+=> E U2 tags [kpgtag]
+=> E U2 usage 2
+=> E U3 index 1
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z S Notes p=0 ""
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z S Password p=1 "u2-pw"
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z S Title p=0 "Bank"
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z S URL p=0 ""
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z S UserName p=0 "bob-invented"
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z prev -
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z t.accessed 2026-11-01T10:30:00Z
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z t.created 2026-11-01T10:30:00Z
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z t.location 2026-11-01T10:30:00Z
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z t.modified 2026-11-01T10:30:00Z
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z tags []
+=> E ~c2b2a3fe H2026-11-01T10:30:00Z usage 0
+=> E ~c2b2a3fe S Notes p=0 ""
+=> E ~c2b2a3fe S Password p=1 "u2-pw"
+=> E ~c2b2a3fe S Title p=0 "Bank - Copy"
+=> E ~c2b2a3fe S URL p=0 ""
+=> E ~c2b2a3fe S UserName p=0 "bob-invented"
+=> E ~c2b2a3fe autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~c2b2a3fe history.count 1
+=> E ~c2b2a3fe index 2
+=> E ~c2b2a3fe misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~c2b2a3fe parent PW (Passwords)
+=> E ~c2b2a3fe prev -
+=> E ~c2b2a3fe t.accessed 2026-12-04T12:15:19Z
+=> E ~c2b2a3fe t.created 2026-12-04T12:15:19Z
+=> E ~c2b2a3fe t.expires 0 2026-11-01T10:00:00Z
+=> E ~c2b2a3fe t.location 2026-12-04T12:15:19Z
+=> E ~c2b2a3fe t.modified 2026-12-04T12:15:02Z
+=> E ~c2b2a3fe tags [kpgtag]
+=> E ~c2b2a3fe usage 1
+=> E ~ecb42aef H2026-11-01T10:10:00Z S KPG.Body p=0 "{\"kind\":\"grant 1\",\"n\":\"S1\",\"zqx\":\"zqxstore-s1\"}"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S KPG.Kind p=0 "grant 1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S KPG.Secret p=1 "zqxsecret-s1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S Notes p=0 "zqxstore-notes1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S Password p=1 "zqxstore-pw1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S Title p=0 "KPG grant 1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z S URL p=0 ""
+=> E ~ecb42aef H2026-11-01T10:10:00Z S UserName p=0 "zqxstore-user1"
+=> E ~ecb42aef H2026-11-01T10:10:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~ecb42aef H2026-11-01T10:10:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~ecb42aef H2026-11-01T10:10:00Z prev -
+=> E ~ecb42aef H2026-11-01T10:10:00Z t.accessed 2026-11-01T10:10:00Z
+=> E ~ecb42aef H2026-11-01T10:10:00Z t.created 2026-11-01T10:10:00Z
+=> E ~ecb42aef H2026-11-01T10:10:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E ~ecb42aef H2026-11-01T10:10:00Z t.location 2026-11-01T10:10:00Z
+=> E ~ecb42aef H2026-11-01T10:10:00Z t.modified 2026-11-01T10:10:00Z
+=> E ~ecb42aef H2026-11-01T10:10:00Z tags []
+=> E ~ecb42aef H2026-11-01T10:10:00Z usage 0
+=> E ~ecb42aef S KPG.Body p=0 "{\"kind\":\"grant 1\",\"n\":\"S1\",\"zqx\":\"zqxstore-s1\"}"
+=> E ~ecb42aef S KPG.Kind p=0 "grant 1"
+=> E ~ecb42aef S KPG.Secret p=1 "zqxsecret-s1"
+=> E ~ecb42aef S Notes p=0 "zqxstore-notes1"
+=> E ~ecb42aef S Password p=1 "zqxstore-pw1"
+=> E ~ecb42aef S Title p=0 "KPG grant 1 - Copy"
+=> E ~ecb42aef S URL p=0 ""
+=> E ~ecb42aef S UserName p=0 "zqxstore-user1"
+=> E ~ecb42aef autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~ecb42aef history.count 1
+=> E ~ecb42aef index 8
+=> E ~ecb42aef misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~ecb42aef parent KG (KeePassGate)
+=> E ~ecb42aef prev -
+=> E ~ecb42aef t.accessed 2026-12-04T12:15:19Z
+=> E ~ecb42aef t.created 2026-12-04T12:15:19Z
+=> E ~ecb42aef t.expires 0 2026-11-01T10:00:00Z
+=> E ~ecb42aef t.location 2026-12-04T12:15:19Z
+=> E ~ecb42aef t.modified 2026-12-04T12:15:02Z
+=> E ~ecb42aef tags [kpgtag]
+=> E ~ecb42aef usage 1
+=> F groups 6 entries 17
+=> G Bin children groups=0 entries=3
+=> G Bin t.accessed 2026-12-04T12:15:31Z
+=> G Bin usage 2
+=> G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=U1
+=> G Root t.accessed 2026-12-04T12:15:31Z
+=> G Root usage 2
+<= # file db.kdbx size=3221 sha256=8aa8fec37d783af1c00bcce83e4e79046467f39b48e162c050dddcc1e52e0c0d
+<= E S1 history.count 0
+<= E S1 index 0
+<= E S1 parent KG (KeePassGate)
+<= E S1 t.accessed 2026-11-01T10:10:00Z
+<= E S1 t.location 2026-11-01T10:10:00Z
+<= E S1 t.modified 2026-11-01T10:10:00Z
+<= E S1 tags []
+<= E S1 usage 0
+<= E S12 index 8
+<= E S2 index 1
+<= E S3 index 2
+<= E S4 index 3
+<= E S5 index 4
+<= E S6 index 5
+<= E S7 index 6
+<= E S8 index 7
+<= E U2 history.count 0
+<= E U2 parent PW (Passwords)
+<= E U2 t.accessed 2026-11-01T10:30:00Z
+<= E U2 t.location 2026-11-01T10:30:00Z
+<= E U2 t.modified 2026-11-01T10:30:00Z
+<= E U2 tags []
+<= E U2 usage 0
+<= E U3 index 2
+<= F groups 6 entries 15
+<= G Bin children groups=0 entries=1
+<= G Bin t.accessed 2026-11-01T10:05:00Z
+<= G Bin usage 0
+<= G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

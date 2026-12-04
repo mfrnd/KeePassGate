@@ -1,0 +1,90 @@
+13:28:57.328 case g4-commands run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:28:58.122 config: 
+13:28:58.216 started KeePass pid=15144 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:28:59.379 main window: <<db.kdbx - KeePass>>
+13:28:59.673 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:29:00.503 == g4 S2: Entry, Move to Group, Passwords
+13:29:02.914 [g4-01] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:02.918 [g4-01] disabled: not clicked
+13:29:04.275 == g4 S6: Entry, Rearrange, the four moves
+13:29:06.844 [g4-02-Move Entry to Top] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:06.850 [g4-02-Move Entry to Top] disabled: not clicked
+13:29:10.639 [g4-02-Move Entry One Up] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:10.641 [g4-02-Move Entry One Up] disabled: not clicked
+13:29:14.484 [g4-02-Move Entry One Down] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:14.487 [g4-02-Move Entry One Down] disabled: not clicked
+13:29:18.112 [g4-02-Move Entry to Bottom] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:18.115 [g4-02-Move Entry to Bottom] disabled: not clicked
+13:29:19.362 == g4 S11 in the recycle bin: Move to Previous Parent Group
+13:29:21.854 [g4-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:29:21.857 [g4-03] disabled: not clicked
+13:29:24.729 [g4-03-dialogs] windows: 
+13:29:24.732 == g4 S12 copied; KeePassGate: Entry, Paste Entries
+13:29:29.217 [g4-07] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:29:30.048 [g4-07] menu <<Paste Entry>> (m_menuEntryClipPaste) enabled=True
+13:29:33.018 [g4-07-dialogs] windows: 
+13:29:33.021 == g4 KeePassGate: tool bar, Add Entry
+13:29:33.996 [g4-08] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:29:33.999 == g4 what the Data Exchange menus and the context menus' More Commands offer
+13:29:36.484 [g4-08a-Entry>DX] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:29:37.321 [g4-08a-Entry>DX] items: Copy Entry (Encrypted)=on; Copy Entry (Unencrypted)=on; Paste Entry=on; Print Entry...=on; Export Entry...=on
+13:29:40.379 [g4-08a-ctxEntry>More] context menu: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Delete Entry=off; Select All=on; Rearrange=off; More Commands=on
+13:29:41.090 [g4-08a-ctxEntry>More] menu <<More Commands>> (-) enabled=True
+13:29:41.935 [g4-08a-ctxEntry>More] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:29:44.403 [g4-08a-Group>DX] menu <<Data Exchange>> (m_menuGroupDX) enabled=True
+13:29:45.246 [g4-08a-Group>DX] items: Copy Group (Encrypted)=on; Copy Group (Unencrypted)=on; Paste Group=off; Print Group...=on; Export Group...=on
+13:29:47.579 [g4-08a-ctxGroup>More] context menu: Add Group...=off; Edit Group...=off; Delete Group=off; Rearrange=off; Find in This Group...=on; Search Profiles=on; More Commands=on
+13:29:48.298 [g4-08a-ctxGroup>More] menu <<More Commands>> (-) enabled=True
+13:29:49.113 [g4-08a-ctxGroup>More] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:29:49.872 == g4 Archive: Shift+Delete
+13:29:55.000 [g4-09-shiftdel] windows: 
+13:29:55.002 == g4 the recycle bin, holding the store entry S11: Group, Delete Group
+13:29:56.811 [g4-10] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:29:58.656 [g4-10-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:29:58.716 [g4-10-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:29:58.724 [g4-10-dialogs-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:29:58.728 [g4-10-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KPG grant 11>>
+13:29:58.732 [g4-10-dialogs-1]   Pane name=<<Delete>>
+13:29:58.735 [g4-10-dialogs-1]   Pane name=<<Cancel>>
+13:29:58.759 [g4-10-dialogs-1]   win32 Button <<&Delete>>
+13:29:58.762 [g4-10-dialogs-1]   win32 Button <<Cancel>>
+13:29:59.193 shot g4-10-dialogs-1.png (362 x 210)
+13:29:59.333 [g4-10-dialogs-1] pressed <<&Delete (clicked)>>
+13:30:05.016 [g4-10-dialogs] windows: KeePass
+13:30:05.019 == g4 KeePassGate: Sort Direct Subgroups and Sort Recursively
+13:30:05.210 group KeePassGate from the places kept
+13:30:06.785 [g4-05-Sort Direct Subgroups] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:06.788 [g4-05-Sort Direct Subgroups] disabled: not clicked
+13:30:08.225 group KeePassGate from the places kept
+13:30:09.773 [g4-05-Sort Recursively] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:09.776 [g4-05-Sort Recursively] disabled: not clicked
+13:30:10.998 == g4 KeePassGate: Group, Rearrange, the moves
+13:30:11.178 group KeePassGate from the places kept
+13:30:12.703 [g4-04-Move Group to Top] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:12.706 [g4-04-Move Group to Top] disabled: not clicked
+13:30:14.101 group KeePassGate from the places kept
+13:30:15.627 [g4-04-Move Group One Up] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:15.630 [g4-04-Move Group One Up] disabled: not clicked
+13:30:17.035 group KeePassGate from the places kept
+13:30:18.587 [g4-04-Move Group One Down] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:18.589 [g4-04-Move Group One Down] disabled: not clicked
+13:30:20.002 group KeePassGate from the places kept
+13:30:21.532 [g4-04-Move Group to Bottom] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:30:21.535 [g4-04-Move Group to Bottom] disabled: not clicked
+13:30:22.784 == g4 KeePassGate: Group, Delete Group
+13:30:22.951 group KeePassGate from the places kept
+13:30:24.601 [g4-12] menu <<Delete Group>> (m_menuGroupDelete) enabled=False
+13:30:24.604 [g4-12] disabled: not clicked
+13:30:29.526 [g4-12-dialogs] windows: 
+13:30:29.529 == g4 the root: Sort Recursively
+13:30:29.694 group Desk store from the places kept
+13:30:31.244 [g4-06] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:30:32.081 [g4-06] menu <<Sort Recursively>> (m_menuGroupSortRec) enabled=True
+13:30:33.530 == g4 end
+13:30:33.791 [g4-11-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:30:34.167 shot g4-11-end.png (1086 x 713)
+13:30:34.255 FLOW DONE
+13:30:34.259 == save at the end
+13:30:41.736 case g4-commands done in 104 s

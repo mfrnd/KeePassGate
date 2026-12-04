@@ -1,0 +1,30 @@
+13:40:13.692 case g4-delete run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:40:14.116 config: 
+13:40:14.150 started KeePass pid=14480 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:40:15.064 main window: <<db.kdbx - KeePass>>
+13:40:15.203 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:40:16.039 == g4d KeePassGate: Group, Delete Group
+13:40:17.796 [g4d-01] menu <<Delete Group>> (m_menuGroupDelete) enabled=False
+13:40:17.798 [g4d-01] disabled: not clicked
+13:40:22.715 [g4d-01-dialogs] windows: 
+13:40:22.718 == g4d the recycle bin, holding the store entry S11: Group, Delete Group
+13:40:24.536 [g4d-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:40:26.251 [g4d-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:40:26.295 [g4d-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:40:26.299 [g4d-02-dialogs-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:40:26.303 [g4d-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KPG grant 11>>
+13:40:26.306 [g4d-02-dialogs-1]   Pane name=<<Delete>>
+13:40:26.310 [g4d-02-dialogs-1]   Pane name=<<Cancel>>
+13:40:26.317 [g4d-02-dialogs-1]   win32 Button <<&Delete>>
+13:40:26.321 [g4d-02-dialogs-1]   win32 Button <<Cancel>>
+13:40:26.721 shot g4d-02-dialogs-1.png (362 x 210)
+13:40:26.844 [g4d-02-dialogs-1] pressed <<&Delete (clicked)>>
+13:40:32.465 [g4d-02-dialogs] windows: KeePass
+13:40:32.468 == g4d end
+13:40:32.732 [g4d-03-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:40:33.137 shot g4d-03-end.png (1086 x 713)
+13:40:33.225 FLOW DONE
+13:40:33.227 == save at the end
+13:40:40.711 case g4-delete done in 27 s

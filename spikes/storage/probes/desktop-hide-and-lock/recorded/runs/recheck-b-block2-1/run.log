@@ -1,0 +1,31 @@
+16:02:44.692 case b-block2 run 1 place=top switches=drag=block,dragsel=on,guardbin=on,menus=disable
+16:02:46.272 config: 
+16:02:46.560 started KeePass pid=4404 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+16:02:47.688 main window: <<db.kdbx - KeePass>>
+16:02:47.929 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+16:02:48.754 == block2 S5 dragged onto Passwords
+16:02:52.813 dragged KPG revocation 1 from 355,211.5 onto Passwords at 131,129
+16:02:55.068 [block2-01-drag] windows: 
+16:02:55.072 == block2 Recycle Bin: Group menu
+16:02:57.511 [block2-02-group-menu] item <<Add Group...>> enabled=True
+16:02:57.514 [block2-02-group-menu] item <<Edit Group...>> enabled=True
+16:02:57.528 [block2-02-group-menu] item <<Duplicate Group...>> enabled=True
+16:02:57.531 [block2-02-group-menu] item <<Delete Group>> enabled=True
+16:02:57.535 [block2-02-group-menu] item <<Empty Recycle Bin>> enabled=False
+16:02:57.538 [block2-02-group-menu] item <<Rearrange>> enabled=True
+16:02:57.541 [block2-02-group-menu] item <<Data Exchange>> enabled=True
+16:02:57.543 [block2-02-group-menu] item <<File>> enabled=True
+16:02:57.546 [block2-02-group-menu] item <<Group>> enabled=True
+16:02:57.554 [block2-02-group-menu] item <<Entry>> enabled=True
+16:02:57.558 [block2-02-group-menu] item <<Find>> enabled=True
+16:02:57.562 [block2-02-group-menu] item <<View>> enabled=True
+16:02:57.565 [block2-02-group-menu] item <<Tools>> enabled=True
+16:02:57.568 [block2-02-group-menu] item <<Help>> enabled=True
+16:02:58.328 == block2 Recycle Bin: Empty
+16:03:00.352 menu: <<Empty Recycle Bin>>
+16:03:05.626 [block2-03-empty] windows: 
+16:03:05.630 == block2 end
+16:03:05.941 [block2-04-end] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 11]; status <<Ready.>>
+16:03:06.043 FLOW DONE
+16:03:06.048 == save at the end
+16:03:13.708 case b-block2 done in 29 s

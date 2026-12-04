@@ -1,0 +1,1 @@
+Not counted: after Shift+Delete had deleted Archive for good, the driver clicked the tree at the place Archive had held for the menu's Delete Group, which selected Empty group and moved it into the recycle bin. Made again with the menu's Delete Group asked of KeePassGate itself, after every other step that selects a group.

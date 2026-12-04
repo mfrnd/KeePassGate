@@ -1,0 +1,65 @@
+13:10:00.938 case g3-mixed-watch run 1 place=top switches=names=on,watch=on
+13:10:01.340 config: 
+13:10:01.368 started KeePass pid=5884 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:10:02.265 main window: <<db.kdbx - KeePass>>
+13:10:02.416 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:10:03.240 == g3w mixed: menus and context menu
+13:10:04.392 menu: <<All>>
+13:10:07.893 mixed selection: status <<Ready.>>
+13:10:07.996 [g3w-01-toolbar] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=on; Copy URL(s)=on; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:10:08.925 [g3w-01-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=on; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entries...=on; Edit Entries (Quick)=on; Duplicate Entries...=on; Delete Entries=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:10:10.784 menu: <<All>>
+13:10:14.295 mixed selection: status <<Ready.>>
+13:10:15.187 [g3w-01-Quick] no menu item <<Edit Entry (Quick)>> under <<Entry>>: Copy User Name | Copy Password | URL(s) | Other Data | Attachments | Perform Auto-Type | Add Entry... | Edit Entries... | Edit Entries (Quick) | Duplicate Entries... | Delete Entries | Select All | Rearrange | Compare | Data Exchange
+13:10:17.033 menu: <<All>>
+13:10:20.534 mixed selection: status <<Ready.>>
+13:10:21.687 [g3w-01-ctx] item <<Copy User Name>> enabled=False
+13:10:21.690 [g3w-01-ctx] item <<Copy Password>> enabled=False
+13:10:21.693 [g3w-01-ctx] item <<URL(s)>> enabled=True
+13:10:21.696 [g3w-01-ctx] item <<Other Data>> enabled=False
+13:10:21.699 [g3w-01-ctx] item <<Attachments>> enabled=False
+13:10:21.702 [g3w-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:10:21.705 [g3w-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:10:21.708 [g3w-01-ctx] item <<Add Entry...>> enabled=True
+13:10:21.710 [g3w-01-ctx] item <<Edit Entries...>> enabled=True
+13:10:21.714 [g3w-01-ctx] item <<Edit Entries (Quick)>> enabled=True
+13:10:21.717 [g3w-01-ctx] item <<Delete Entries>> enabled=True
+13:10:21.720 [g3w-01-ctx] item <<Select All>> enabled=True
+13:10:21.723 [g3w-01-ctx] item <<Rearrange>> enabled=True
+13:10:21.726 [g3w-01-ctx] item <<More Commands>> enabled=True
+13:10:21.729 [g3w-01-ctx] item <<File>> enabled=True
+13:10:21.731 [g3w-01-ctx] item <<Group>> enabled=True
+13:10:21.734 [g3w-01-ctx] item <<Entry>> enabled=True
+13:10:21.736 [g3w-01-ctx] item <<Find>> enabled=True
+13:10:21.739 [g3w-01-ctx] item <<View>> enabled=True
+13:10:21.742 [g3w-01-ctx] item <<Tools>> enabled=True
+13:10:21.745 [g3w-01-ctx] item <<Help>> enabled=True
+13:10:22.092 == g3w mixed: Edit Entries (Quick), Icon
+13:10:23.207 menu: <<All>>
+13:10:26.701 mixed selection: status <<Ready.>>
+13:10:27.704 [g3w-02] no menu item <<Edit Entry (Quick)>> under <<Entry>>: Copy User Name | Copy Password | URL(s) | Other Data | Attachments | Perform Auto-Type | Add Entry... | Edit Entries... | Edit Entries (Quick) | Duplicate Entries... | Delete Entries | Select All | Rearrange | Compare | Data Exchange
+13:10:28.766 [g3w-02-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:10:28.849 == g3w mixed: Edit Entries (Quick), Add Tag, kpgtag
+13:10:29.956 menu: <<All>>
+13:10:33.456 mixed selection: status <<Ready.>>
+13:10:34.402 [g3w-03] no menu item <<Edit Entry (Quick)>> under <<Entry>>: Copy User Name | Copy Password | URL(s) | Other Data | Attachments | Perform Auto-Type | Add Entry... | Edit Entries... | Edit Entries (Quick) | Duplicate Entries... | Delete Entries | Select All | Rearrange | Compare | Data Exchange
+13:10:36.053 [g3w-03-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:10:36.138 == g3w mixed: Alt+Down
+13:10:37.265 menu: <<All>>
+13:10:40.814 mixed selection: status <<Ready.>>
+13:10:41.685 == g3w mixed: Ctrl+D
+13:10:48.076 STEP FAILED [g3w mixed: Ctrl+D]: no menu item All at 318
+13:10:48.079 == g3w mixed: Delete
+13:10:54.477 STEP FAILED [g3w mixed: Delete]: no menu item All at 318
+13:10:54.479 == g3w end
+13:10:54.784 [g3w-07-end] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:10:54.886 [g3w-07-end-other1] WINDOW title=<<KeePass>> class=#32770
+13:10:54.897 [g3w-07-end-other1]   Pane name=<<OK>>
+13:10:54.900 [g3w-07-end-other1]   Pane name=<<Cannot move entries because they are not stored in the same group.>>
+13:10:54.903 [g3w-07-end-other1]   win32 Button <<OK>>
+13:10:54.904 [g3w-07-end-other1]   win32 Static <<Cannot move entries because they are not stored in the same group.>>
+13:10:55.287 shot g3w-07-end-other1.png (412 x 147)
+13:10:55.289 FLOW DONE
+13:10:55.291 == save at the end
+13:11:18.577 KeePass did not exit; stopped
+13:11:19.592 case g3-mixed-watch done in 79 s

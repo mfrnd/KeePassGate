@@ -1,0 +1,509 @@
+﻿elevated: False
+command: $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'); powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\desktop-hide-and-lock\Run.ps1 -Unelevated '<session>\unelevated.ps1' -Case g0-names,g0-names-guard,b-block2 -RunNumber 1 -NoDrive
+16:02:44.692 case b-block2 run 1 place=top switches=drag=block,dragsel=on,guardbin=on,menus=disable
+16:02:46.272 config: 
+16:02:46.560 started KeePass pid=4404 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+16:02:47.688 main window: <<db.kdbx - KeePass>>
+16:02:47.929 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+16:02:48.754 == block2 S5 dragged onto Passwords
+16:02:52.813 dragged KPG revocation 1 from 355,211.5 onto Passwords at 131,129
+16:02:55.068 [block2-01-drag] windows: 
+16:02:55.072 == block2 Recycle Bin: Group menu
+16:02:57.511 [block2-02-group-menu] item <<Add Group...>> enabled=True
+16:02:57.514 [block2-02-group-menu] item <<Edit Group...>> enabled=True
+16:02:57.528 [block2-02-group-menu] item <<Duplicate Group...>> enabled=True
+16:02:57.531 [block2-02-group-menu] item <<Delete Group>> enabled=True
+16:02:57.535 [block2-02-group-menu] item <<Empty Recycle Bin>> enabled=False
+16:02:57.538 [block2-02-group-menu] item <<Rearrange>> enabled=True
+16:02:57.541 [block2-02-group-menu] item <<Data Exchange>> enabled=True
+16:02:57.543 [block2-02-group-menu] item <<File>> enabled=True
+16:02:57.546 [block2-02-group-menu] item <<Group>> enabled=True
+16:02:57.554 [block2-02-group-menu] item <<Entry>> enabled=True
+16:02:57.558 [block2-02-group-menu] item <<Find>> enabled=True
+16:02:57.562 [block2-02-group-menu] item <<View>> enabled=True
+16:02:57.565 [block2-02-group-menu] item <<Tools>> enabled=True
+16:02:57.568 [block2-02-group-menu] item <<Help>> enabled=True
+16:02:58.328 == block2 Recycle Bin: Empty
+16:03:00.352 menu: <<Empty Recycle Bin>>
+16:03:05.626 [block2-03-empty] windows: 
+16:03:05.630 == block2 end
+16:03:05.941 [block2-04-end] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 11]; status <<Ready.>>
+16:03:06.043 FLOW DONE
+16:03:06.048 == save at the end
+16:03:13.708 case b-block2 done in 29 s
+16:03:13.742 case g0-names run 1 place=top switches=names=on,watch=on
+16:03:14.157 config: 
+16:03:14.184 started KeePass pid=16956 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+16:03:15.102 main window: <<db.kdbx - KeePass>>
+16:03:15.252 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+16:03:16.086 == names S1 selected: menus
+16:03:17.620 [names-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:03:19.258 [names-01-Entry] item <<Copy User Name>> enabled=True
+16:03:19.266 [names-01-Entry] item <<Copy Password>> enabled=True
+16:03:19.269 [names-01-Entry] item <<URL(s)>> enabled=False
+16:03:19.272 [names-01-Entry] item <<Other Data>> enabled=True
+16:03:19.276 [names-01-Entry] item <<Attachments>> enabled=False
+16:03:19.277 [names-01-Entry] item <<Perform Auto-Type>> enabled=False
+16:03:19.287 [names-01-Entry] item <<Edit Entry...>> enabled=True
+16:03:19.290 [names-01-Entry] item <<Edit Entry (Quick)>> enabled=True
+16:03:19.293 [names-01-Entry] item <<Duplicate Entry...>> enabled=True
+16:03:19.296 [names-01-Entry] item <<Delete Entry>> enabled=True
+16:03:19.300 [names-01-Entry] item <<Compare>> enabled=True
+16:03:19.303 [names-01-Entry] item <<Data Exchange>> enabled=True
+16:03:19.305 [names-01-Entry] item <<File>> enabled=True
+16:03:19.310 [names-01-Entry] item <<Group>> enabled=True
+16:03:19.312 [names-01-Entry] item <<Entry>> enabled=True
+16:03:19.328 [names-01-Entry] item <<Find>> enabled=True
+16:03:19.331 [names-01-Entry] item <<View>> enabled=True
+16:03:19.337 [names-01-Entry] item <<Tools>> enabled=True
+16:03:19.340 [names-01-Entry] item <<Help>> enabled=True
+16:03:21.210 menu: <<Edit Entry (Quick)>>
+16:03:22.806 [names-01-Entry>Edit Entry (Quick)] item <<Icon...>> enabled=True
+16:03:22.813 [names-01-Entry>Edit Entry (Quick)] item <<Color>> enabled=True
+16:03:22.816 [names-01-Entry>Edit Entry (Quick)] item <<Add Tag>> enabled=True
+16:03:22.819 [names-01-Entry>Edit Entry (Quick)] item <<Remove Tag>> enabled=True
+16:03:22.822 [names-01-Entry>Edit Entry (Quick)] item <<Expires: Now>> enabled=True
+16:03:22.824 [names-01-Entry>Edit Entry (Quick)] item <<Expires: Never>> enabled=True
+16:03:22.827 [names-01-Entry>Edit Entry (Quick)] item <<OTP Generator Settings...>> enabled=True
+16:03:22.831 [names-01-Entry>Edit Entry (Quick)] item <<Copy User Name>> enabled=True
+16:03:22.834 [names-01-Entry>Edit Entry (Quick)] item <<Copy Password>> enabled=True
+16:03:22.837 [names-01-Entry>Edit Entry (Quick)] item <<URL(s)>> enabled=False
+16:03:22.839 [names-01-Entry>Edit Entry (Quick)] item <<Other Data>> enabled=True
+16:03:22.842 [names-01-Entry>Edit Entry (Quick)] item <<Attachments>> enabled=False
+16:03:22.845 [names-01-Entry>Edit Entry (Quick)] item <<Perform Auto-Type>> enabled=False
+16:03:22.849 [names-01-Entry>Edit Entry (Quick)] item <<Edit Entry...>> enabled=True
+16:03:22.852 [names-01-Entry>Edit Entry (Quick)] item <<Edit Entry (Quick)>> enabled=True
+16:03:22.860 [names-01-Entry>Edit Entry (Quick)] item <<Duplicate Entry...>> enabled=True
+16:03:22.863 [names-01-Entry>Edit Entry (Quick)] item <<Delete Entry>> enabled=True
+16:03:22.866 [names-01-Entry>Edit Entry (Quick)] item <<Compare>> enabled=True
+16:03:22.869 [names-01-Entry>Edit Entry (Quick)] item <<Data Exchange>> enabled=True
+16:03:22.873 [names-01-Entry>Edit Entry (Quick)] item <<File>> enabled=True
+16:03:22.876 [names-01-Entry>Edit Entry (Quick)] item <<Group>> enabled=True
+16:03:22.879 [names-01-Entry>Edit Entry (Quick)] item <<Entry>> enabled=True
+16:03:22.895 [names-01-Entry>Edit Entry (Quick)] item <<Find>> enabled=True
+16:03:22.900 [names-01-Entry>Edit Entry (Quick)] item <<View>> enabled=True
+16:03:22.903 [names-01-Entry>Edit Entry (Quick)] item <<Tools>> enabled=True
+16:03:22.906 [names-01-Entry>Edit Entry (Quick)] item <<Help>> enabled=True
+16:03:29.679 [names-01-Entry>Rearrange] menu failed: no menu item Rearrange
+16:03:36.356 [names-01-Entry>Move to Group] menu failed: no menu item Move to Group
+16:03:38.227 menu: <<Edit Entry (Quick)>>
+16:03:39.291 menu: <<Add Tag>>
+16:03:40.865 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<New Tag...>> enabled=True
+16:03:40.870 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<kpgtag>> enabled=True
+16:03:40.874 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Icon...>> enabled=True
+16:03:40.877 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Color>> enabled=True
+16:03:40.880 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Add Tag>> enabled=True
+16:03:40.885 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Remove Tag>> enabled=True
+16:03:40.886 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Expires: Now>> enabled=True
+16:03:40.889 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Expires: Never>> enabled=True
+16:03:40.892 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<OTP Generator Settings...>> enabled=True
+16:03:40.897 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Copy User Name>> enabled=True
+16:03:40.899 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Copy Password>> enabled=True
+16:03:40.904 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<URL(s)>> enabled=False
+16:03:40.907 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Other Data>> enabled=True
+16:03:40.909 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Attachments>> enabled=False
+16:03:40.912 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Perform Auto-Type>> enabled=False
+16:03:40.917 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Edit Entry...>> enabled=True
+16:03:40.918 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Edit Entry (Quick)>> enabled=True
+16:03:40.928 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Duplicate Entry...>> enabled=True
+16:03:40.931 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Delete Entry>> enabled=True
+16:03:40.934 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Compare>> enabled=True
+16:03:40.936 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Data Exchange>> enabled=True
+16:03:40.939 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<File>> enabled=True
+16:03:40.942 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Group>> enabled=True
+16:03:40.945 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Entry>> enabled=True
+16:03:40.963 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Find>> enabled=True
+16:03:40.965 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<View>> enabled=True
+16:03:40.969 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Tools>> enabled=True
+16:03:40.973 [names-01-Entry>Edit Entry (Quick)>Add Tag] item <<Help>> enabled=True
+16:03:43.324 [names-01-Group] item <<Add Group...>> enabled=True
+16:03:43.328 [names-01-Group] item <<Edit Group...>> enabled=True
+16:03:43.330 [names-01-Group] item <<Duplicate Group...>> enabled=True
+16:03:43.334 [names-01-Group] item <<Delete Group>> enabled=True
+16:03:43.337 [names-01-Group] item <<Empty Recycle Bin>> enabled=True
+16:03:43.339 [names-01-Group] item <<Rearrange>> enabled=True
+16:03:43.342 [names-01-Group] item <<Data Exchange>> enabled=True
+16:03:43.345 [names-01-Group] item <<File>> enabled=True
+16:03:43.348 [names-01-Group] item <<Group>> enabled=True
+16:03:43.356 [names-01-Group] item <<Entry>> enabled=True
+16:03:43.359 [names-01-Group] item <<Find>> enabled=True
+16:03:43.362 [names-01-Group] item <<View>> enabled=True
+16:03:43.366 [names-01-Group] item <<Tools>> enabled=True
+16:03:43.367 [names-01-Group] item <<Help>> enabled=True
+16:03:45.240 menu: <<Rearrange>>
+16:03:46.782 [names-01-Group>Rearrange] item <<Move Group to Top>> enabled=True
+16:03:46.786 [names-01-Group>Rearrange] item <<Move Group One Up>> enabled=True
+16:03:46.789 [names-01-Group>Rearrange] item <<Move Group One Down>> enabled=True
+16:03:46.792 [names-01-Group>Rearrange] item <<Move Group to Bottom>> enabled=True
+16:03:46.796 [names-01-Group>Rearrange] item <<Move to Previous Parent Group>> enabled=False
+16:03:46.799 [names-01-Group>Rearrange] item <<Sort Direct Subgroups>> enabled=False
+16:03:46.802 [names-01-Group>Rearrange] item <<Sort Recursively>> enabled=False
+16:03:46.803 [names-01-Group>Rearrange] item <<Expand Recursively>> enabled=True
+16:03:46.807 [names-01-Group>Rearrange] item <<Collapse Recursively>> enabled=True
+16:03:46.810 [names-01-Group>Rearrange] item <<Add Group...>> enabled=True
+16:03:46.813 [names-01-Group>Rearrange] item <<Edit Group...>> enabled=True
+16:03:46.816 [names-01-Group>Rearrange] item <<Duplicate Group...>> enabled=True
+16:03:46.819 [names-01-Group>Rearrange] item <<Delete Group>> enabled=True
+16:03:46.823 [names-01-Group>Rearrange] item <<Empty Recycle Bin>> enabled=True
+16:03:46.824 [names-01-Group>Rearrange] item <<Rearrange>> enabled=True
+16:03:46.834 [names-01-Group>Rearrange] item <<Data Exchange>> enabled=True
+16:03:46.837 [names-01-Group>Rearrange] item <<File>> enabled=True
+16:03:46.841 [names-01-Group>Rearrange] item <<Group>> enabled=True
+16:03:46.854 [names-01-Group>Rearrange] item <<Entry>> enabled=True
+16:03:46.857 [names-01-Group>Rearrange] item <<Find>> enabled=True
+16:03:46.860 [names-01-Group>Rearrange] item <<View>> enabled=True
+16:03:46.861 [names-01-Group>Rearrange] item <<Tools>> enabled=True
+16:03:46.865 [names-01-Group>Rearrange] item <<Help>> enabled=True
+16:03:49.292 [names-01-Find] item <<Find...>> enabled=True
+16:03:49.296 [names-01-Find] item <<Find in Selected Group...>> enabled=True
+16:03:49.299 [names-01-Find] item <<Search Profiles>> enabled=True
+16:03:49.301 [names-01-Find] item <<Tag>> enabled=True
+16:03:49.305 [names-01-Find] item <<All>> enabled=True
+16:03:49.308 [names-01-Find] item <<Selected Entry's Group>> enabled=True
+16:03:49.311 [names-01-Find] item <<Expired>> enabled=True
+16:03:49.313 [names-01-Find] item <<Expiring In>> enabled=True
+16:03:49.316 [names-01-Find] item <<Last Modified Entries...>> enabled=True
+16:03:49.319 [names-01-Find] item <<History...>> enabled=True
+16:03:49.322 [names-01-Find] item <<Large Entries...>> enabled=True
+16:03:49.324 [names-01-Find] item <<Duplicate Passwords...>> enabled=True
+16:03:49.327 [names-01-Find] item <<Similar Passwords (Pairs)...>> enabled=True
+16:03:49.332 [names-01-Find] item <<Similar Passwords (Clusters)...>> enabled=True
+16:03:49.335 [names-01-Find] item <<Password Quality...>> enabled=True
+16:03:49.337 [names-01-Find] item <<File>> enabled=True
+16:03:49.340 [names-01-Find] item <<Group>> enabled=True
+16:03:49.343 [names-01-Find] item <<Entry>> enabled=True
+16:03:49.346 [names-01-Find] item <<Find>> enabled=True
+16:03:49.357 [names-01-Find] item <<View>> enabled=True
+16:03:49.360 [names-01-Find] item <<Tools>> enabled=True
+16:03:49.363 [names-01-Find] item <<Help>> enabled=True
+16:03:52.860 [names-01-ctx-entry] item <<Copy User Name>> enabled=True
+16:03:52.864 [names-01-ctx-entry] item <<Copy Password>> enabled=True
+16:03:52.867 [names-01-ctx-entry] item <<URL(s)>> enabled=False
+16:03:52.871 [names-01-ctx-entry] item <<Other Data>> enabled=True
+16:03:52.874 [names-01-ctx-entry] item <<Attachments>> enabled=False
+16:03:52.878 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+16:03:52.881 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+16:03:52.884 [names-01-ctx-entry] item <<Add Entry...>> enabled=True
+16:03:52.887 [names-01-ctx-entry] item <<Edit Entry...>> enabled=True
+16:03:52.892 [names-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=True
+16:03:52.894 [names-01-ctx-entry] item <<Delete Entry>> enabled=True
+16:03:52.897 [names-01-ctx-entry] item <<Select All>> enabled=True
+16:03:52.900 [names-01-ctx-entry] item <<Rearrange>> enabled=True
+16:03:52.903 [names-01-ctx-entry] item <<More Commands>> enabled=True
+16:03:52.906 [names-01-ctx-entry] item <<File>> enabled=True
+16:03:52.910 [names-01-ctx-entry] item <<Group>> enabled=True
+16:03:52.913 [names-01-ctx-entry] item <<Entry>> enabled=True
+16:03:52.916 [names-01-ctx-entry] item <<Find>> enabled=True
+16:03:52.920 [names-01-ctx-entry] item <<View>> enabled=True
+16:03:52.924 [names-01-ctx-entry] item <<Tools>> enabled=True
+16:03:52.928 [names-01-ctx-entry] item <<Help>> enabled=True
+16:03:53.266 == names KeePassGate selected in the tree: group menu and context menu
+16:03:54.304 [names-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:03:55.940 [names-02-Group] item <<Add Group...>> enabled=True
+16:03:55.943 [names-02-Group] item <<Edit Group...>> enabled=True
+16:03:55.946 [names-02-Group] item <<Duplicate Group...>> enabled=True
+16:03:55.949 [names-02-Group] item <<Delete Group>> enabled=True
+16:03:55.954 [names-02-Group] item <<Empty Recycle Bin>> enabled=True
+16:03:55.957 [names-02-Group] item <<Rearrange>> enabled=True
+16:03:55.960 [names-02-Group] item <<Data Exchange>> enabled=True
+16:03:55.962 [names-02-Group] item <<File>> enabled=True
+16:03:55.965 [names-02-Group] item <<Group>> enabled=True
+16:03:55.971 [names-02-Group] item <<Entry>> enabled=True
+16:03:55.975 [names-02-Group] item <<Find>> enabled=True
+16:03:55.978 [names-02-Group] item <<View>> enabled=True
+16:03:55.981 [names-02-Group] item <<Tools>> enabled=True
+16:03:55.983 [names-02-Group] item <<Help>> enabled=True
+16:03:57.851 menu: <<Rearrange>>
+16:03:59.427 [names-02-Group>Rearrange] item <<Move Group to Top>> enabled=True
+16:03:59.432 [names-02-Group>Rearrange] item <<Move Group One Up>> enabled=True
+16:03:59.438 [names-02-Group>Rearrange] item <<Move Group One Down>> enabled=True
+16:03:59.441 [names-02-Group>Rearrange] item <<Move Group to Bottom>> enabled=True
+16:03:59.446 [names-02-Group>Rearrange] item <<Move to Previous Parent Group>> enabled=False
+16:03:59.452 [names-02-Group>Rearrange] item <<Sort Direct Subgroups>> enabled=False
+16:03:59.458 [names-02-Group>Rearrange] item <<Sort Recursively>> enabled=False
+16:03:59.463 [names-02-Group>Rearrange] item <<Expand Recursively>> enabled=True
+16:03:59.467 [names-02-Group>Rearrange] item <<Collapse Recursively>> enabled=True
+16:03:59.474 [names-02-Group>Rearrange] item <<Add Group...>> enabled=True
+16:03:59.477 [names-02-Group>Rearrange] item <<Edit Group...>> enabled=True
+16:03:59.483 [names-02-Group>Rearrange] item <<Duplicate Group...>> enabled=True
+16:03:59.487 [names-02-Group>Rearrange] item <<Delete Group>> enabled=True
+16:03:59.492 [names-02-Group>Rearrange] item <<Empty Recycle Bin>> enabled=True
+16:03:59.496 [names-02-Group>Rearrange] item <<Rearrange>> enabled=True
+16:03:59.508 [names-02-Group>Rearrange] item <<Data Exchange>> enabled=True
+16:03:59.512 [names-02-Group>Rearrange] item <<File>> enabled=True
+16:03:59.519 [names-02-Group>Rearrange] item <<Group>> enabled=True
+16:03:59.536 [names-02-Group>Rearrange] item <<Entry>> enabled=True
+16:03:59.539 [names-02-Group>Rearrange] item <<Find>> enabled=True
+16:03:59.543 [names-02-Group>Rearrange] item <<View>> enabled=True
+16:03:59.546 [names-02-Group>Rearrange] item <<Tools>> enabled=True
+16:03:59.547 [names-02-Group>Rearrange] item <<Help>> enabled=True
+16:04:01.924 [names-02-Entry] item <<Copy User Name>> enabled=False
+16:04:01.930 [names-02-Entry] item <<Copy Password>> enabled=False
+16:04:01.933 [names-02-Entry] item <<URL(s)>> enabled=False
+16:04:01.938 [names-02-Entry] item <<Other Data>> enabled=False
+16:04:01.941 [names-02-Entry] item <<Attachments>> enabled=False
+16:04:01.944 [names-02-Entry] item <<Perform Auto-Type>> enabled=False
+16:04:01.948 [names-02-Entry] item <<Edit Entry...>> enabled=False
+16:04:01.951 [names-02-Entry] item <<Edit Entry (Quick)>> enabled=False
+16:04:01.956 [names-02-Entry] item <<Duplicate Entry...>> enabled=False
+16:04:01.960 [names-02-Entry] item <<Delete Entry>> enabled=False
+16:04:01.965 [names-02-Entry] item <<Compare>> enabled=False
+16:04:01.969 [names-02-Entry] item <<Data Exchange>> enabled=True
+16:04:01.972 [names-02-Entry] item <<File>> enabled=True
+16:04:01.978 [names-02-Entry] item <<Group>> enabled=True
+16:04:01.983 [names-02-Entry] item <<Entry>> enabled=True
+16:04:01.996 [names-02-Entry] item <<Find>> enabled=True
+16:04:02.003 [names-02-Entry] item <<View>> enabled=True
+16:04:02.006 [names-02-Entry] item <<Tools>> enabled=True
+16:04:02.011 [names-02-Entry] item <<Help>> enabled=True
+16:04:04.188 == names Bank selected: menus
+16:04:05.903 [names-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:04:07.559 [names-03-Entry] item <<Copy User Name>> enabled=True
+16:04:07.562 [names-03-Entry] item <<Copy Password>> enabled=True
+16:04:07.566 [names-03-Entry] item <<URL(s)>> enabled=False
+16:04:07.569 [names-03-Entry] item <<Other Data>> enabled=True
+16:04:07.572 [names-03-Entry] item <<Attachments>> enabled=False
+16:04:07.577 [names-03-Entry] item <<Perform Auto-Type>> enabled=True
+16:04:07.580 [names-03-Entry] item <<Edit Entry...>> enabled=True
+16:04:07.583 [names-03-Entry] item <<Edit Entry (Quick)>> enabled=True
+16:04:07.586 [names-03-Entry] item <<Duplicate Entry...>> enabled=True
+16:04:07.588 [names-03-Entry] item <<Delete Entry>> enabled=True
+16:04:07.591 [names-03-Entry] item <<Compare>> enabled=True
+16:04:07.595 [names-03-Entry] item <<Data Exchange>> enabled=True
+16:04:07.598 [names-03-Entry] item <<File>> enabled=True
+16:04:07.599 [names-03-Entry] item <<Group>> enabled=True
+16:04:07.603 [names-03-Entry] item <<Entry>> enabled=True
+16:04:07.616 [names-03-Entry] item <<Find>> enabled=True
+16:04:07.621 [names-03-Entry] item <<View>> enabled=True
+16:04:07.622 [names-03-Entry] item <<Tools>> enabled=True
+16:04:07.625 [names-03-Entry] item <<Help>> enabled=True
+16:04:14.451 [names-03-Entry>Move to Group] menu failed: no menu item Move to Group
+16:04:15.222 == names Recycle Bin selected: group menu
+16:04:17.628 [names-04-Group] item <<Add Group...>> enabled=True
+16:04:17.635 [names-04-Group] item <<Edit Group...>> enabled=True
+16:04:17.642 [names-04-Group] item <<Duplicate Group...>> enabled=True
+16:04:17.645 [names-04-Group] item <<Delete Group>> enabled=True
+16:04:17.650 [names-04-Group] item <<Empty Recycle Bin>> enabled=True
+16:04:17.662 [names-04-Group] item <<Rearrange>> enabled=True
+16:04:17.668 [names-04-Group] item <<Data Exchange>> enabled=True
+16:04:17.672 [names-04-Group] item <<File>> enabled=True
+16:04:17.675 [names-04-Group] item <<Group>> enabled=True
+16:04:17.683 [names-04-Group] item <<Entry>> enabled=True
+16:04:17.684 [names-04-Group] item <<Find>> enabled=True
+16:04:17.689 [names-04-Group] item <<View>> enabled=True
+16:04:17.694 [names-04-Group] item <<Tools>> enabled=True
+16:04:17.697 [names-04-Group] item <<Help>> enabled=True
+16:04:18.455 FLOW DONE
+16:04:24.467 case g0-names done in 71 s
+16:04:24.470 case g0-names-guard run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+16:04:25.042 config: 
+16:04:25.070 started KeePass pid=8224 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+16:04:25.961 main window: <<db.kdbx - KeePass>>
+16:04:26.124 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+16:04:26.963 == gnames S1 selected: menus
+16:04:28.494 [gnames-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:04:30.133 [gnames-01-Entry] item <<Copy User Name>> enabled=True
+16:04:30.137 [gnames-01-Entry] item <<Copy Password>> enabled=True
+16:04:30.141 [gnames-01-Entry] item <<URL(s)>> enabled=False
+16:04:30.144 [gnames-01-Entry] item <<Other Data>> enabled=True
+16:04:30.148 [gnames-01-Entry] item <<Attachments>> enabled=False
+16:04:30.151 [gnames-01-Entry] item <<Perform Auto-Type>> enabled=False
+16:04:30.155 [gnames-01-Entry] item <<Edit Entry...>> enabled=False
+16:04:30.159 [gnames-01-Entry] item <<Edit Entry (Quick)>> enabled=False
+16:04:30.164 [gnames-01-Entry] item <<Duplicate Entry...>> enabled=False
+16:04:30.171 [gnames-01-Entry] item <<Delete Entry>> enabled=False
+16:04:30.176 [gnames-01-Entry] item <<Compare>> enabled=True
+16:04:30.181 [gnames-01-Entry] item <<Data Exchange>> enabled=True
+16:04:30.187 [gnames-01-Entry] item <<File>> enabled=True
+16:04:30.192 [gnames-01-Entry] item <<Group>> enabled=True
+16:04:30.197 [gnames-01-Entry] item <<Entry>> enabled=True
+16:04:30.215 [gnames-01-Entry] item <<Find>> enabled=True
+16:04:30.218 [gnames-01-Entry] item <<View>> enabled=True
+16:04:30.222 [gnames-01-Entry] item <<Tools>> enabled=True
+16:04:30.225 [gnames-01-Entry] item <<Help>> enabled=True
+16:04:32.132 menu: <<Edit Entry (Quick)>>
+16:04:33.683 [gnames-01-Entry>Edit Entry (Quick)] item <<Copy User Name>> enabled=True
+16:04:33.688 [gnames-01-Entry>Edit Entry (Quick)] item <<Copy Password>> enabled=True
+16:04:33.692 [gnames-01-Entry>Edit Entry (Quick)] item <<URL(s)>> enabled=False
+16:04:33.697 [gnames-01-Entry>Edit Entry (Quick)] item <<Other Data>> enabled=True
+16:04:33.703 [gnames-01-Entry>Edit Entry (Quick)] item <<Attachments>> enabled=False
+16:04:33.708 [gnames-01-Entry>Edit Entry (Quick)] item <<Perform Auto-Type>> enabled=False
+16:04:33.715 [gnames-01-Entry>Edit Entry (Quick)] item <<Edit Entry...>> enabled=False
+16:04:33.718 [gnames-01-Entry>Edit Entry (Quick)] item <<Edit Entry (Quick)>> enabled=False
+16:04:33.721 [gnames-01-Entry>Edit Entry (Quick)] item <<Duplicate Entry...>> enabled=False
+16:04:33.724 [gnames-01-Entry>Edit Entry (Quick)] item <<Delete Entry>> enabled=False
+16:04:33.727 [gnames-01-Entry>Edit Entry (Quick)] item <<Compare>> enabled=True
+16:04:33.731 [gnames-01-Entry>Edit Entry (Quick)] item <<Data Exchange>> enabled=True
+16:04:33.734 [gnames-01-Entry>Edit Entry (Quick)] item <<File>> enabled=True
+16:04:33.738 [gnames-01-Entry>Edit Entry (Quick)] item <<Group>> enabled=True
+16:04:33.742 [gnames-01-Entry>Edit Entry (Quick)] item <<Entry>> enabled=True
+16:04:33.758 [gnames-01-Entry>Edit Entry (Quick)] item <<Find>> enabled=True
+16:04:33.763 [gnames-01-Entry>Edit Entry (Quick)] item <<View>> enabled=True
+16:04:33.767 [gnames-01-Entry>Edit Entry (Quick)] item <<Tools>> enabled=True
+16:04:33.771 [gnames-01-Entry>Edit Entry (Quick)] item <<Help>> enabled=True
+16:04:40.813 [gnames-01-Entry>Rearrange] menu failed: no menu item Rearrange
+16:04:47.683 [gnames-01-Entry>Move to Group] menu failed: no menu item Move to Group
+16:04:49.595 menu: <<Edit Entry (Quick)>>
+16:04:55.522 [gnames-01-Entry>Edit Entry (Quick)>Add Tag] menu failed: no menu item Add Tag
+16:04:57.900 [gnames-01-Group] item <<Add Group...>> enabled=False
+16:04:57.903 [gnames-01-Group] item <<Edit Group...>> enabled=False
+16:04:57.907 [gnames-01-Group] item <<Duplicate Group...>> enabled=False
+16:04:57.912 [gnames-01-Group] item <<Delete Group>> enabled=False
+16:04:57.914 [gnames-01-Group] item <<Empty Recycle Bin>> enabled=False
+16:04:57.917 [gnames-01-Group] item <<Rearrange>> enabled=False
+16:04:57.921 [gnames-01-Group] item <<Data Exchange>> enabled=True
+16:04:57.923 [gnames-01-Group] item <<File>> enabled=True
+16:04:57.927 [gnames-01-Group] item <<Group>> enabled=True
+16:04:57.935 [gnames-01-Group] item <<Entry>> enabled=True
+16:04:57.938 [gnames-01-Group] item <<Find>> enabled=True
+16:04:57.943 [gnames-01-Group] item <<View>> enabled=True
+16:04:57.946 [gnames-01-Group] item <<Tools>> enabled=True
+16:04:57.948 [gnames-01-Group] item <<Help>> enabled=True
+16:04:59.782 menu: <<Rearrange>>
+16:05:01.326 [gnames-01-Group>Rearrange] item <<Add Group...>> enabled=False
+16:05:01.329 [gnames-01-Group>Rearrange] item <<Edit Group...>> enabled=False
+16:05:01.332 [gnames-01-Group>Rearrange] item <<Duplicate Group...>> enabled=False
+16:05:01.335 [gnames-01-Group>Rearrange] item <<Delete Group>> enabled=False
+16:05:01.338 [gnames-01-Group>Rearrange] item <<Empty Recycle Bin>> enabled=False
+16:05:01.340 [gnames-01-Group>Rearrange] item <<Rearrange>> enabled=False
+16:05:01.343 [gnames-01-Group>Rearrange] item <<Data Exchange>> enabled=True
+16:05:01.346 [gnames-01-Group>Rearrange] item <<File>> enabled=True
+16:05:01.349 [gnames-01-Group>Rearrange] item <<Group>> enabled=True
+16:05:01.361 [gnames-01-Group>Rearrange] item <<Entry>> enabled=True
+16:05:01.365 [gnames-01-Group>Rearrange] item <<Find>> enabled=True
+16:05:01.369 [gnames-01-Group>Rearrange] item <<View>> enabled=True
+16:05:01.372 [gnames-01-Group>Rearrange] item <<Tools>> enabled=True
+16:05:01.377 [gnames-01-Group>Rearrange] item <<Help>> enabled=True
+16:05:03.748 [gnames-01-Find] item <<Find...>> enabled=True
+16:05:03.751 [gnames-01-Find] item <<Find in Selected Group...>> enabled=True
+16:05:03.754 [gnames-01-Find] item <<Search Profiles>> enabled=True
+16:05:03.758 [gnames-01-Find] item <<Tag>> enabled=True
+16:05:03.761 [gnames-01-Find] item <<All>> enabled=True
+16:05:03.764 [gnames-01-Find] item <<Selected Entry's Group>> enabled=True
+16:05:03.767 [gnames-01-Find] item <<Expired>> enabled=True
+16:05:03.770 [gnames-01-Find] item <<Expiring In>> enabled=True
+16:05:03.772 [gnames-01-Find] item <<Last Modified Entries...>> enabled=True
+16:05:03.775 [gnames-01-Find] item <<History...>> enabled=True
+16:05:03.778 [gnames-01-Find] item <<Large Entries...>> enabled=True
+16:05:03.781 [gnames-01-Find] item <<Duplicate Passwords...>> enabled=True
+16:05:03.784 [gnames-01-Find] item <<Similar Passwords (Pairs)...>> enabled=True
+16:05:03.786 [gnames-01-Find] item <<Similar Passwords (Clusters)...>> enabled=True
+16:05:03.789 [gnames-01-Find] item <<Password Quality...>> enabled=True
+16:05:03.794 [gnames-01-Find] item <<File>> enabled=True
+16:05:03.796 [gnames-01-Find] item <<Group>> enabled=True
+16:05:03.799 [gnames-01-Find] item <<Entry>> enabled=True
+16:05:03.802 [gnames-01-Find] item <<Find>> enabled=True
+16:05:03.817 [gnames-01-Find] item <<View>> enabled=True
+16:05:03.820 [gnames-01-Find] item <<Tools>> enabled=True
+16:05:03.823 [gnames-01-Find] item <<Help>> enabled=True
+16:05:07.275 [gnames-01-ctx-entry] item <<Copy User Name>> enabled=True
+16:05:07.278 [gnames-01-ctx-entry] item <<Copy Password>> enabled=True
+16:05:07.281 [gnames-01-ctx-entry] item <<URL(s)>> enabled=False
+16:05:07.284 [gnames-01-ctx-entry] item <<Other Data>> enabled=True
+16:05:07.287 [gnames-01-ctx-entry] item <<Attachments>> enabled=False
+16:05:07.291 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+16:05:07.294 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+16:05:07.297 [gnames-01-ctx-entry] item <<Add Entry...>> enabled=False
+16:05:07.300 [gnames-01-ctx-entry] item <<Edit Entry...>> enabled=False
+16:05:07.303 [gnames-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=False
+16:05:07.307 [gnames-01-ctx-entry] item <<Delete Entry>> enabled=False
+16:05:07.308 [gnames-01-ctx-entry] item <<Select All>> enabled=True
+16:05:07.312 [gnames-01-ctx-entry] item <<Rearrange>> enabled=False
+16:05:07.315 [gnames-01-ctx-entry] item <<More Commands>> enabled=True
+16:05:07.318 [gnames-01-ctx-entry] item <<File>> enabled=True
+16:05:07.321 [gnames-01-ctx-entry] item <<Group>> enabled=True
+16:05:07.322 [gnames-01-ctx-entry] item <<Entry>> enabled=True
+16:05:07.326 [gnames-01-ctx-entry] item <<Find>> enabled=True
+16:05:07.329 [gnames-01-ctx-entry] item <<View>> enabled=True
+16:05:07.332 [gnames-01-ctx-entry] item <<Tools>> enabled=True
+16:05:07.335 [gnames-01-ctx-entry] item <<Help>> enabled=True
+16:05:07.672 == gnames KeePassGate selected in the tree: group menu and context menu
+16:05:08.578 [gnames-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:05:10.206 [gnames-02-Group] item <<Add Group...>> enabled=False
+16:05:10.209 [gnames-02-Group] item <<Edit Group...>> enabled=False
+16:05:10.212 [gnames-02-Group] item <<Duplicate Group...>> enabled=False
+16:05:10.214 [gnames-02-Group] item <<Delete Group>> enabled=False
+16:05:10.219 [gnames-02-Group] item <<Empty Recycle Bin>> enabled=False
+16:05:10.220 [gnames-02-Group] item <<Rearrange>> enabled=False
+16:05:10.223 [gnames-02-Group] item <<Data Exchange>> enabled=True
+16:05:10.227 [gnames-02-Group] item <<File>> enabled=True
+16:05:10.230 [gnames-02-Group] item <<Group>> enabled=True
+16:05:10.238 [gnames-02-Group] item <<Entry>> enabled=True
+16:05:10.239 [gnames-02-Group] item <<Find>> enabled=True
+16:05:10.243 [gnames-02-Group] item <<View>> enabled=True
+16:05:10.246 [gnames-02-Group] item <<Tools>> enabled=True
+16:05:10.249 [gnames-02-Group] item <<Help>> enabled=True
+16:05:12.128 menu: <<Rearrange>>
+16:05:13.667 [gnames-02-Group>Rearrange] item <<Add Group...>> enabled=False
+16:05:13.670 [gnames-02-Group>Rearrange] item <<Edit Group...>> enabled=False
+16:05:13.673 [gnames-02-Group>Rearrange] item <<Duplicate Group...>> enabled=False
+16:05:13.676 [gnames-02-Group>Rearrange] item <<Delete Group>> enabled=False
+16:05:13.678 [gnames-02-Group>Rearrange] item <<Empty Recycle Bin>> enabled=False
+16:05:13.681 [gnames-02-Group>Rearrange] item <<Rearrange>> enabled=False
+16:05:13.684 [gnames-02-Group>Rearrange] item <<Data Exchange>> enabled=True
+16:05:13.688 [gnames-02-Group>Rearrange] item <<File>> enabled=True
+16:05:13.691 [gnames-02-Group>Rearrange] item <<Group>> enabled=True
+16:05:13.697 [gnames-02-Group>Rearrange] item <<Entry>> enabled=True
+16:05:13.700 [gnames-02-Group>Rearrange] item <<Find>> enabled=True
+16:05:13.703 [gnames-02-Group>Rearrange] item <<View>> enabled=True
+16:05:13.705 [gnames-02-Group>Rearrange] item <<Tools>> enabled=True
+16:05:13.708 [gnames-02-Group>Rearrange] item <<Help>> enabled=True
+16:05:16.079 [gnames-02-Entry] item <<Copy User Name>> enabled=False
+16:05:16.082 [gnames-02-Entry] item <<Copy Password>> enabled=False
+16:05:16.084 [gnames-02-Entry] item <<URL(s)>> enabled=False
+16:05:16.087 [gnames-02-Entry] item <<Other Data>> enabled=False
+16:05:16.090 [gnames-02-Entry] item <<Attachments>> enabled=False
+16:05:16.093 [gnames-02-Entry] item <<Perform Auto-Type>> enabled=False
+16:05:16.097 [gnames-02-Entry] item <<Edit Entry...>> enabled=False
+16:05:16.100 [gnames-02-Entry] item <<Edit Entry (Quick)>> enabled=False
+16:05:16.103 [gnames-02-Entry] item <<Duplicate Entry...>> enabled=False
+16:05:16.109 [gnames-02-Entry] item <<Delete Entry>> enabled=False
+16:05:16.111 [gnames-02-Entry] item <<Compare>> enabled=False
+16:05:16.116 [gnames-02-Entry] item <<Data Exchange>> enabled=True
+16:05:16.118 [gnames-02-Entry] item <<File>> enabled=True
+16:05:16.121 [gnames-02-Entry] item <<Group>> enabled=True
+16:05:16.124 [gnames-02-Entry] item <<Entry>> enabled=True
+16:05:16.135 [gnames-02-Entry] item <<Find>> enabled=True
+16:05:16.137 [gnames-02-Entry] item <<View>> enabled=True
+16:05:16.141 [gnames-02-Entry] item <<Tools>> enabled=True
+16:05:16.145 [gnames-02-Entry] item <<Help>> enabled=True
+16:05:18.319 == gnames Bank selected: menus
+16:05:19.947 [gnames-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+16:05:21.617 [gnames-03-Entry] item <<Copy User Name>> enabled=True
+16:05:21.622 [gnames-03-Entry] item <<Copy Password>> enabled=True
+16:05:21.624 [gnames-03-Entry] item <<URL(s)>> enabled=False
+16:05:21.627 [gnames-03-Entry] item <<Other Data>> enabled=True
+16:05:21.630 [gnames-03-Entry] item <<Attachments>> enabled=False
+16:05:21.634 [gnames-03-Entry] item <<Perform Auto-Type>> enabled=True
+16:05:21.637 [gnames-03-Entry] item <<Edit Entry...>> enabled=True
+16:05:21.639 [gnames-03-Entry] item <<Edit Entry (Quick)>> enabled=True
+16:05:21.644 [gnames-03-Entry] item <<Duplicate Entry...>> enabled=True
+16:05:21.647 [gnames-03-Entry] item <<Delete Entry>> enabled=True
+16:05:21.650 [gnames-03-Entry] item <<Compare>> enabled=True
+16:05:21.652 [gnames-03-Entry] item <<Data Exchange>> enabled=True
+16:05:21.655 [gnames-03-Entry] item <<File>> enabled=True
+16:05:21.658 [gnames-03-Entry] item <<Group>> enabled=True
+16:05:21.661 [gnames-03-Entry] item <<Entry>> enabled=True
+16:05:21.675 [gnames-03-Entry] item <<Find>> enabled=True
+16:05:21.681 [gnames-03-Entry] item <<View>> enabled=True
+16:05:21.683 [gnames-03-Entry] item <<Tools>> enabled=True
+16:05:21.686 [gnames-03-Entry] item <<Help>> enabled=True
+16:05:28.388 [gnames-03-Entry>Move to Group] menu failed: no menu item Move to Group
+16:05:29.141 == gnames Recycle Bin selected: group menu
+16:05:31.568 [gnames-04-Group] item <<Add Group...>> enabled=True
+16:05:31.575 [gnames-04-Group] item <<Edit Group...>> enabled=True
+16:05:31.578 [gnames-04-Group] item <<Duplicate Group...>> enabled=True
+16:05:31.581 [gnames-04-Group] item <<Delete Group>> enabled=True
+16:05:31.584 [gnames-04-Group] item <<Empty Recycle Bin>> enabled=False
+16:05:31.587 [gnames-04-Group] item <<Rearrange>> enabled=True
+16:05:31.591 [gnames-04-Group] item <<Data Exchange>> enabled=True
+16:05:31.594 [gnames-04-Group] item <<File>> enabled=True
+16:05:31.599 [gnames-04-Group] item <<Group>> enabled=True
+16:05:31.605 [gnames-04-Group] item <<Entry>> enabled=True
+16:05:31.608 [gnames-04-Group] item <<Find>> enabled=True
+16:05:31.611 [gnames-04-Group] item <<View>> enabled=True
+16:05:31.615 [gnames-04-Group] item <<Tools>> enabled=True
+16:05:31.616 [gnames-04-Group] item <<Help>> enabled=True
+16:05:32.370 FLOW DONE
+16:05:38.374 case g0-names-guard done in 74 s
+copied 15 files to <branch>\spikes\storage\probes\desktop-hide-and-lock\out

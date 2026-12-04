@@ -1,0 +1,588 @@
+﻿elevated: False
+command: $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'); powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\desktop-hide-and-lock\Run.ps1 -Unelevated '<session>\unelevated.ps1' -Case g4-commands,g4-commands-watch,g4-delete,g4-delete-watch,g4-above,g5-lists,g5-lists-watch,g6-drop,g6-drop-watch -RunNumber 2 -NoDrive
+13:52:26.472 case g4-commands run 2 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:52:27.256 config: 
+13:52:27.381 started KeePass pid=22256 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:52:28.389 main window: <<db.kdbx - KeePass>>
+13:52:28.581 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:52:29.400 == g4 S2: Entry, Move to Group, Passwords
+13:52:31.858 [g4-01] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:31.861 [g4-01] disabled: not clicked
+13:52:33.221 == g4 S6: Entry, Rearrange, the four moves
+13:52:35.643 [g4-02-Move Entry to Top] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:35.648 [g4-02-Move Entry to Top] disabled: not clicked
+13:52:39.314 [g4-02-Move Entry One Up] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:39.317 [g4-02-Move Entry One Up] disabled: not clicked
+13:52:42.959 [g4-02-Move Entry One Down] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:42.962 [g4-02-Move Entry One Down] disabled: not clicked
+13:52:46.678 [g4-02-Move Entry to Bottom] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:46.680 [g4-02-Move Entry to Bottom] disabled: not clicked
+13:52:47.943 == g4 S11 in the recycle bin: Move to Previous Parent Group
+13:52:50.480 [g4-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:52:50.482 [g4-03] disabled: not clicked
+13:52:53.285 [g4-03-dialogs] windows: 
+13:52:53.288 == g4 S12 copied; KeePassGate: Entry, Paste Entries
+13:52:57.306 [g4-07] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:52:58.140 [g4-07] menu <<Paste Entry>> (m_menuEntryClipPaste) enabled=True
+13:53:01.081 [g4-07-dialogs] windows: 
+13:53:01.084 == g4 KeePassGate: tool bar, Add Entry
+13:53:02.081 [g4-08] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:53:02.084 == g4 what the Data Exchange menus and the context menus' More Commands offer
+13:53:04.530 [g4-08a-Entry>DX] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:53:05.401 [g4-08a-Entry>DX] items: Copy Entry (Encrypted)=on; Copy Entry (Unencrypted)=on; Paste Entry=on; Print Entry...=on; Export Entry...=on
+13:53:08.421 [g4-08a-ctxEntry>More] context menu: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Delete Entry=off; Select All=on; Rearrange=off; More Commands=on
+13:53:09.127 [g4-08a-ctxEntry>More] menu <<More Commands>> (-) enabled=True
+13:53:09.959 [g4-08a-ctxEntry>More] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:53:12.438 [g4-08a-Group>DX] menu <<Data Exchange>> (m_menuGroupDX) enabled=True
+13:53:13.284 [g4-08a-Group>DX] items: Copy Group (Encrypted)=on; Copy Group (Unencrypted)=on; Paste Group=off; Print Group...=on; Export Group...=on
+13:53:15.577 [g4-08a-ctxGroup>More] context menu: Add Group...=off; Edit Group...=off; Delete Group=off; Rearrange=off; Find in This Group...=on; Search Profiles=on; More Commands=on
+13:53:16.297 [g4-08a-ctxGroup>More] menu <<More Commands>> (-) enabled=True
+13:53:17.129 [g4-08a-ctxGroup>More] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:53:17.866 == g4 Archive: Shift+Delete
+13:53:22.955 [g4-09-shiftdel] windows: 
+13:53:22.958 == g4 KeePassGate: Sort Direct Subgroups and Sort Recursively
+13:53:24.666 [g4-05-Sort Direct Subgroups] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:24.670 [g4-05-Sort Direct Subgroups] disabled: not clicked
+13:53:27.631 [g4-05-Sort Recursively] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:27.634 [g4-05-Sort Recursively] disabled: not clicked
+13:53:28.899 == g4 KeePassGate: Group, Rearrange, the moves
+13:53:30.614 [g4-04-Move Group to Top] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:30.617 [g4-04-Move Group to Top] disabled: not clicked
+13:53:33.593 [g4-04-Move Group One Up] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:33.595 [g4-04-Move Group One Up] disabled: not clicked
+13:53:36.537 [g4-04-Move Group One Down] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:36.542 [g4-04-Move Group One Down] disabled: not clicked
+13:53:39.501 [g4-04-Move Group to Bottom] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:53:39.504 [g4-04-Move Group to Bottom] disabled: not clicked
+13:53:40.751 == g4 the root: Sort Recursively
+13:53:42.456 [g4-06] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:53:43.288 [g4-06] menu <<Sort Recursively>> (m_menuGroupSortRec) enabled=True
+13:53:44.723 == g4 end
+13:53:44.980 [g4-11-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:53:45.409 shot g4-11-end.png (1086 x 713)
+13:53:45.500 FLOW DONE
+13:53:45.505 == save at the end
+13:53:53.026 case g4-commands done in 87 s
+13:53:53.034 case g4-commands-watch run 2 place=top switches=names=on,watch=on
+13:53:53.465 config: 
+13:53:53.489 started KeePass pid=15280 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:53:54.402 main window: <<db.kdbx - KeePass>>
+13:53:54.550 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:53:55.365 == g4w S2: Entry, Move to Group, Passwords
+13:53:57.673 [g4w-01] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:53:58.521 [g4w-01] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:53:59.355 [g4w-01] menu <<    Passwords>> (-) enabled=True
+13:54:00.773 == g4w S6: Entry, Rearrange, the four moves
+13:54:00.970 group KeePassGate from the places kept
+13:54:03.256 [g4w-02-Move Entry to Top] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:54:04.091 [g4w-02-Move Entry to Top] menu <<Move Entry to Top>> (m_menuEntryMoveToTop) enabled=True
+13:54:05.594 group KeePassGate from the places kept
+13:54:07.823 [g4w-02-Move Entry One Up] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:54:08.659 [g4w-02-Move Entry One Up] menu <<Move Entry One Up>> (m_menuEntryMoveOneUp) enabled=True
+13:54:10.161 group KeePassGate from the places kept
+13:54:12.412 [g4w-02-Move Entry One Down] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:54:13.241 [g4w-02-Move Entry One Down] menu <<Move Entry One Down>> (m_menuEntryMoveOneDown) enabled=True
+13:54:14.735 group KeePassGate from the places kept
+13:54:17.004 [g4w-02-Move Entry to Bottom] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:54:17.838 [g4w-02-Move Entry to Bottom] menu <<Move Entry to Bottom>> (m_menuEntryMoveToBottom) enabled=True
+13:54:19.183 == g4w S11 in the recycle bin: Move to Previous Parent Group
+13:54:19.352 group Recycle Bin from the places kept
+13:54:21.674 [g4w-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:54:22.524 [g4w-03] menu <<Move to Previous Parent Group>> (m_menuEntryMoveToPreviousParent) enabled=False
+13:54:22.527 [g4w-03] disabled: not clicked
+13:54:25.329 [g4w-03-dialogs] windows: 
+13:54:25.332 == g4w S12 copied; KeePassGate: Entry, Paste Entries
+13:54:25.506 group KeePassGate from the places kept
+13:54:27.704 group KeePassGate from the places kept
+13:54:29.346 [g4w-07] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:54:30.197 [g4w-07] menu <<Paste Entry>> (m_menuEntryClipPaste) enabled=True
+13:54:33.066 [g4w-07-dialogs] windows: 
+13:54:33.069 == g4w KeePassGate: tool bar, Add Entry
+13:54:33.242 group KeePassGate from the places kept
+13:54:33.979 [g4w-08] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:54:33.982 == g4w what the Data Exchange menus and the context menus' More Commands offer
+13:54:34.152 group KeePassGate from the places kept
+13:54:36.374 [g4w-08a-Entry>DX] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:54:37.212 [g4w-08a-Entry>DX] items: Copy Entry (Encrypted)=on; Copy Entry (Unencrypted)=on; Paste Entry=on; Print Entry...=on; Export Entry...=on
+13:54:38.145 group KeePassGate from the places kept
+13:54:40.279 [g4w-08a-ctxEntry>More] context menu: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Delete Entry=on; Select All=on; Rearrange=on; More Commands=on
+13:54:40.990 [g4w-08a-ctxEntry>More] menu <<More Commands>> (-) enabled=True
+13:54:41.821 [g4w-08a-ctxEntry>More] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:54:42.738 group KeePassGate from the places kept
+13:54:44.309 [g4w-08a-Group>DX] menu <<Data Exchange>> (m_menuGroupDX) enabled=True
+13:54:45.117 [g4w-08a-Group>DX] items: Copy Group (Encrypted)=on; Copy Group (Unencrypted)=on; Paste Group=off; Print Group...=on; Export Group...=on
+13:54:46.028 group KeePassGate from the places kept
+13:54:47.413 [g4w-08a-ctxGroup>More] context menu: Add Group...=on; Edit Group...=on; Delete Group=on; Rearrange=on; Find in This Group...=on; Search Profiles=on; More Commands=on
+13:54:48.123 [g4w-08a-ctxGroup>More] menu <<More Commands>> (-) enabled=True
+13:54:48.955 [g4w-08a-ctxGroup>More] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:54:49.699 == g4w Archive: Shift+Delete
+13:54:49.869 group Archive from the places kept
+13:54:51.504 [g4w-09-shiftdel-1] WINDOW title=<<KeePass>> class=#32770
+13:54:51.561 [g4w-09-shiftdel-1]   Image name=<<MainInstructionIcon>>
+13:54:51.571 [g4w-09-shiftdel-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:54:51.575 [g4w-09-shiftdel-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KPG grant 9
+- KPG admission 10>>
+13:54:51.579 [g4w-09-shiftdel-1]   Pane name=<<Delete>>
+13:54:51.583 [g4w-09-shiftdel-1]   Pane name=<<Cancel>>
+13:54:51.613 [g4w-09-shiftdel-1]   win32 Button <<&Delete>>
+13:54:51.615 [g4w-09-shiftdel-1]   win32 Button <<Cancel>>
+13:54:51.997 shot g4w-09-shiftdel-1.png (362 x 225)
+13:54:52.138 [g4w-09-shiftdel-1] pressed <<&Delete (clicked)>>
+13:54:57.758 [g4w-09-shiftdel] windows: KeePass
+13:54:57.762 == g4w KeePassGate: Sort Direct Subgroups and Sort Recursively
+13:54:57.927 group KeePassGate from the places kept
+13:54:59.460 [g4w-05-Sort Direct Subgroups] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:00.294 [g4w-05-Sort Direct Subgroups] menu <<Sort Direct Subgroups>> (m_menuGroupSort) enabled=False
+13:55:00.298 [g4w-05-Sort Direct Subgroups] disabled: not clicked
+13:55:01.702 group KeePassGate from the places kept
+13:55:03.245 [g4w-05-Sort Recursively] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:04.068 [g4w-05-Sort Recursively] menu <<Sort Recursively>> (m_menuGroupSortRec) enabled=False
+13:55:04.070 [g4w-05-Sort Recursively] disabled: not clicked
+13:55:05.331 == g4w KeePassGate: Group, Rearrange, the moves
+13:55:05.520 group KeePassGate from the places kept
+13:55:07.065 [g4w-04-Move Group to Top] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:07.924 [g4w-04-Move Group to Top] menu <<Move Group to Top>> (m_menuGroupMoveToTop) enabled=True
+13:55:09.418 group KeePassGate from the places kept
+13:55:10.963 [g4w-04-Move Group One Up] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:11.794 [g4w-04-Move Group One Up] menu <<Move Group One Up>> (m_menuGroupMoveOneUp) enabled=True
+13:55:13.308 group KeePassGate from the places kept
+13:55:14.858 [g4w-04-Move Group One Down] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:15.685 [g4w-04-Move Group One Down] menu <<Move Group One Down>> (m_menuGroupMoveOneDown) enabled=True
+13:55:17.184 group KeePassGate from the places kept
+13:55:18.717 [g4w-04-Move Group to Bottom] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:19.530 [g4w-04-Move Group to Bottom] menu <<Move Group to Bottom>> (m_menuGroupMoveToBottom) enabled=True
+13:55:20.870 == g4w the root: Sort Recursively
+13:55:21.055 group Desk store from the places kept
+13:55:22.601 [g4w-06] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:55:23.444 [g4w-06] menu <<Sort Recursively>> (m_menuGroupSortRec) enabled=True
+13:55:24.903 == g4w end
+13:55:25.153 [g4w-11-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:55:25.538 shot g4w-11-end.png (1086 x 713)
+13:55:25.623 FLOW DONE
+13:55:25.626 == save at the end
+13:55:33.113 case g4-commands-watch done in 100 s
+13:55:33.118 case g4-delete run 2 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:55:33.531 config: 
+13:55:33.560 started KeePass pid=18604 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:55:34.450 main window: <<db.kdbx - KeePass>>
+13:55:34.590 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:55:35.399 == g4d KeePassGate: Group, Delete Group
+13:55:37.102 [g4d-01] menu <<Delete Group>> (m_menuGroupDelete) enabled=False
+13:55:37.104 [g4d-01] disabled: not clicked
+13:55:41.953 [g4d-01-dialogs] windows: 
+13:55:41.958 == g4d the recycle bin, holding the store entry S11: Group, Delete Group
+13:55:43.803 [g4d-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:55:45.484 [g4d-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:55:45.533 [g4d-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:55:45.537 [g4d-02-dialogs-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:55:45.540 [g4d-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KPG grant 11>>
+13:55:45.544 [g4d-02-dialogs-1]   Pane name=<<Delete>>
+13:55:45.547 [g4d-02-dialogs-1]   Pane name=<<Cancel>>
+13:55:45.556 [g4d-02-dialogs-1]   win32 Button <<&Delete>>
+13:55:45.558 [g4d-02-dialogs-1]   win32 Button <<Cancel>>
+13:55:45.952 shot g4d-02-dialogs-1.png (362 x 210)
+13:55:46.080 [g4d-02-dialogs-1] pressed <<&Delete (clicked)>>
+13:55:51.699 [g4d-02-dialogs] windows: KeePass
+13:55:51.701 == g4d end
+13:55:51.983 [g4d-03-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:55:52.384 shot g4d-03-end.png (1086 x 713)
+13:55:52.470 FLOW DONE
+13:55:52.473 == save at the end
+13:55:59.909 case g4-delete done in 27 s
+13:55:59.913 case g4-delete-watch run 2 place=top switches=names=on,watch=on
+13:56:00.319 config: 
+13:56:00.347 started KeePass pid=8344 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:56:01.246 main window: <<db.kdbx - KeePass>>
+13:56:01.394 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:56:02.209 == g4dw KeePassGate: Group, Delete Group
+13:56:03.897 [g4dw-01] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:56:05.614 [g4dw-01-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:56:05.666 [g4dw-01-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:56:05.669 [g4dw-01-dialogs-1]   Text name=<<Are you sure you want to move the selected group to the recycle bin?>>
+13:56:05.675 [g4dw-01-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- Archive
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- KPG profile 1
+- KPG authority 1
+- KPG retirement 1
+- 3 more entries>>
+13:56:05.679 [g4dw-01-dialogs-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:56:05.683 [g4dw-01-dialogs-1]   Pane name=<<Yes>>
+13:56:05.686 [g4dw-01-dialogs-1]   Pane name=<<No>>
+13:56:05.693 [g4dw-01-dialogs-1]   win32 Button <<&Yes>>
+13:56:05.695 [g4dw-01-dialogs-1]   win32 Button <<&No>>
+13:56:06.082 shot g4dw-01-dialogs-1.png (455 x 330)
+13:56:06.217 [g4dw-01-dialogs-1] pressed <<&Yes (clicked)>>
+13:56:11.867 [g4dw-01-dialogs] windows: KeePass
+13:56:11.870 == g4dw the recycle bin, holding the store entry S11: Group, Delete Group
+13:56:12.040 group Recycle Bin from the places kept
+13:56:13.660 [g4dw-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:56:15.360 [g4dw-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:56:15.407 [g4dw-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:56:15.411 [g4dw-02-dialogs-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:56:15.414 [g4dw-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KeePassGate, Archive
+- KPG grant 11
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- KPG profile 1
+- KPG authority 1
+- 4 more entries>>
+13:56:15.418 [g4dw-02-dialogs-1]   Pane name=<<Delete>>
+13:56:15.421 [g4dw-02-dialogs-1]   Pane name=<<Cancel>>
+13:56:15.428 [g4dw-02-dialogs-1]   win32 Button <<&Delete>>
+13:56:15.430 [g4dw-02-dialogs-1]   win32 Button <<Cancel>>
+13:56:15.827 shot g4dw-02-dialogs-1.png (412 x 345)
+13:56:15.948 [g4dw-02-dialogs-1] pressed <<&Delete (clicked)>>
+13:56:21.553 [g4dw-02-dialogs] windows: KeePass
+13:56:21.556 == g4dw end
+13:56:21.796 [g4dw-03-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:56:22.200 shot g4dw-03-end.png (1086 x 713)
+13:56:22.285 FLOW DONE
+13:56:22.288 == save at the end
+13:56:29.714 case g4-delete-watch done in 30 s
+13:56:29.717 case g4-above run 2 place=deep switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:56:30.359 config: 
+13:56:30.390 started KeePass pid=13236 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:56:31.279 main window: <<db.kdbx - KeePass>>
+13:56:31.429 group rows: 2019, Archive, Desk store, Empty group, KeePassGate, Misc, Old, Passwords, Recycle Bin
+13:56:32.241 == g4a Passwords: Group, Duplicate Group
+13:56:33.982 [g4a-01] menu <<Duplicate Group...>> (m_menuGroupDuplicate) enabled=True
+13:56:35.631 [g4a-01-dialogs-1] WINDOW title=<<Duplication Options>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:56:35.671 [g4a-01-dialogs-1]   Pane name=<<Copy history>>
+13:56:35.676 [g4a-01-dialogs-1]   Pane name=<<Help: Field References>>
+13:56:35.682 [g4a-01-dialogs-1]   Text name=<<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:56:35.685 [g4a-01-dialogs-1]   Pane name=<<Replace user names and passwords by references>>
+13:56:35.688 [g4a-01-dialogs-1]   Pane name=<<Append "- Copy" to entry titles>>
+13:56:35.690 [g4a-01-dialogs-1]   Pane name=<<Cancel>>
+13:56:35.692 [g4a-01-dialogs-1]   Pane name=<<OK>>
+13:56:35.696 [g4a-01-dialogs-1]   win32 BUTTON <<Copy &history>>
+13:56:35.698 [g4a-01-dialogs-1]   win32 STATIC <<Help: Field References>>
+13:56:35.699 [g4a-01-dialogs-1]   win32 STATIC <<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:56:35.701 [g4a-01-dialogs-1]   win32 BUTTON <<&Replace user names and passwords by references>>
+13:56:35.703 [g4a-01-dialogs-1]   win32 BUTTON <<&Append "- Copy" to entry titles>>
+13:56:35.705 [g4a-01-dialogs-1]   win32 BUTTON <<Cancel>>
+13:56:35.706 [g4a-01-dialogs-1]   win32 BUTTON <<OK>>
+13:56:36.108 shot g4a-01-dialogs-1.png (375 x 236)
+13:56:36.243 [g4a-01-dialogs-1] pressed <<OK (clicked)>>
+13:56:41.848 [g4a-01-dialogs] windows: Duplication Options
+13:56:41.851 == g4a Passwords: Group, Delete Group
+13:56:43.674 [g4a-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:56:45.405 [g4a-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:56:45.451 [g4a-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:56:45.456 [g4a-02-dialogs-1]   Text name=<<Are you sure you want to move the selected group to the recycle bin?>>
+13:56:45.459 [g4a-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- Old, 2019, Misc, ...
+- Mail account
+- Bank
+- Linked
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- 6 more entries>>
+13:56:45.463 [g4a-02-dialogs-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:56:45.467 [g4a-02-dialogs-1]   Pane name=<<Yes>>
+13:56:45.471 [g4a-02-dialogs-1]   Pane name=<<No>>
+13:56:45.479 [g4a-02-dialogs-1]   win32 Button <<&Yes>>
+13:56:45.482 [g4a-02-dialogs-1]   win32 Button <<&No>>
+13:56:45.873 shot g4a-02-dialogs-1.png (455 x 330)
+13:56:45.994 [g4a-02-dialogs-1] pressed <<&Yes (clicked)>>
+13:56:51.623 [g4a-02-dialogs] windows: KeePass
+13:56:51.626 == g4a Recycle Bin: Group, Empty Recycle Bin
+13:56:51.798 group Recycle Bin from the places kept
+13:56:53.416 [g4a-03] menu <<Empty Recycle Bin>> (m_menuGroupEmptyRB) enabled=False
+13:56:53.418 [g4a-03] disabled: not clicked
+13:56:58.275 [g4a-03-dialogs] windows: 
+13:56:58.278 == g4a end
+13:56:58.560 [g4a-04-end] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 11]; status <<Ready.>>
+13:56:58.966 shot g4a-04-end.png (1086 x 713)
+13:56:59.054 FLOW DONE
+13:56:59.057 == save at the end
+13:57:06.538 case g4-above done in 37 s
+13:57:06.542 case g5-lists run 2 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:57:06.957 config: 
+13:57:06.990 started KeePass pid=17188 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:57:07.878 main window: <<db.kdbx - KeePass>>
+13:57:08.031 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:57:08.852 == g5 Find, Last Modified Entries
+13:57:09.829 [g5-01] menu <<Last Modified Entries...>> (m_menuFindLastMod) enabled=True
+13:57:12.290 [g5-01-dialog] WINDOW title=<<Last Modified>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:57:12.323 [g5-01-dialog]   Thumb name=<<Grip>>
+13:57:12.328 [g5-01-dialog]   Button name=<<Print...>>
+13:57:12.332 [g5-01-dialog]   Button name=<<Export...>>
+13:57:12.337 [g5-01-dialog]   Text name=<<Filter:>>
+13:57:12.736 shot g5-01-dialog.png (696 x 561)
+13:57:12.792 [g5-01] rows (15): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account
+13:57:12.797 [g5-01] clicking the row <<KPG profile 12>>
+13:57:14.655 [g5-01] after the click: dialog visible=False
+13:57:14.936 [g5-01-selected] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:15.351 shot g5-01-selected.png (1086 x 713)
+13:57:19.645 [g5-01-del] windows: 
+13:57:19.912 [g5-01-after-del] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:20.092 == g5 Find, Large Entries
+13:57:21.069 [g5-02] menu <<Large Entries...>> (m_menuFindLarge) enabled=True
+13:57:23.553 [g5-02-dialog] WINDOW title=<<Large Entries>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:57:23.590 [g5-02-dialog]   Thumb name=<<Grip>>
+13:57:23.594 [g5-02-dialog]   Button name=<<Print...>>
+13:57:23.597 [g5-02-dialog]   Button name=<<Export...>>
+13:57:23.602 [g5-02-dialog]   Text name=<<Filter:>>
+13:57:24.035 shot g5-02-dialog.png (696 x 561)
+13:57:24.082 [g5-02] rows (15): Mail account, Linked, KPG grant 1, KPG admission 10, KPG profile 1, KPG revocation 1, KPG retirement 1, KPG profile 12, KPG authority 1, KPG admission 2, KPG admission 1, KPG grant 11, KPG grant 9, KPG grant 2, Bank
+13:57:24.085 [g5-02] clicking the row <<KPG grant 1>>
+13:57:25.935 [g5-02] after the click: dialog visible=False
+13:57:26.217 [g5-02-selected] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:26.652 shot g5-02-selected.png (1086 x 713)
+13:57:30.935 [g5-02-del] windows: 
+13:57:31.197 [g5-02-after-del] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:31.365 == g5 Find, History
+13:57:32.360 [g5-03] menu <<History...>> (m_menuFindHistory) enabled=True
+13:57:34.831 [g5-03-dialog] WINDOW title=<<History>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:57:34.865 [g5-03-dialog]   Thumb name=<<Grip>>
+13:57:34.869 [g5-03-dialog]   Button name=<<Print...>>
+13:57:34.873 [g5-03-dialog]   Button name=<<Export...>>
+13:57:34.879 [g5-03-dialog]   Text name=<<Filter:>>
+13:57:35.289 shot g5-03-dialog.png (696 x 561)
+13:57:35.339 [g5-03] rows (16): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account, Mail account
+13:57:35.343 [g5-03] clicking the row <<KPG profile 12>>
+13:57:37.187 [g5-03] after the click: dialog visible=False
+13:57:37.443 [g5-03-selected] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:37.834 shot g5-03-selected.png (1086 x 713)
+13:57:42.141 [g5-03-del] windows: 
+13:57:42.412 [g5-03-after-del] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:57:42.576 == g5 Find, Password Quality
+13:57:43.562 [g5-04] menu <<Password Quality...>> (m_menuFindPwQuality) enabled=True
+13:57:46.040 [g5-04-dialog] WINDOW title=<<Password Quality>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:57:46.076 [g5-04-dialog]   Thumb name=<<Grip>>
+13:57:46.081 [g5-04-dialog]   Button name=<<Print...>>
+13:57:46.085 [g5-04-dialog]   Button name=<<Export...>>
+13:57:46.089 [g5-04-dialog]   Button name=<<???>>
+13:57:46.093 [g5-04-dialog]   Text name=<<Filter:>>
+13:57:46.522 shot g5-04-dialog.png (696 x 561)
+13:57:46.545 [g5-04] rows (3): Mail account, Bank, Linked
+13:57:49.635 == g5 Find, Duplicate Passwords
+13:57:50.637 [g5-05] menu <<Duplicate Passwords...>> (m_menuFindDupPasswords) enabled=True
+13:57:53.081 [g5-05-dialog] WINDOW title=<<KeePass>> class=#32770
+13:57:53.093 [g5-05-dialog]   Pane name=<<OK>>
+13:57:53.097 [g5-05-dialog]   Pane name=<<No duplicate passwords have been found.>>
+13:57:53.100 [g5-05-dialog]   win32 Button <<OK>>
+13:57:53.102 [g5-05-dialog]   win32 Static <<No duplicate passwords have been found.>>
+13:57:53.479 shot g5-05-dialog.png (313 x 147)
+13:57:53.484 [g5-05] no list
+13:57:56.541 == g5 Find, Similar Passwords
+13:57:57.549 [g5-06] menu <<Similar Passwords (Pairs)...>> (m_menuFindSimPasswordsP) enabled=True
+13:58:00.015 [g5-06-dialog] WINDOW title=<<Similar Passwords>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:58:00.055 [g5-06-dialog]   Thumb name=<<Grip>>
+13:58:00.059 [g5-06-dialog]   Button name=<<Print...>>
+13:58:00.062 [g5-06-dialog]   Button name=<<Export...>>
+13:58:00.066 [g5-06-dialog]   Button name=<<???>>
+13:58:00.070 [g5-06-dialog]   Text name=<<Filter:>> disabled
+13:58:00.076 [g5-06-dialog]   Text name=<<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:58:00.080 [g5-06-dialog]   win32 STATIC <<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:58:00.493 shot g5-06-dialog.png (696 x 561)
+13:58:00.521 [g5-06] rows (6): Mail account, Bank, Bank, Linked, Mail account, Linked
+13:58:03.617 == g5 end
+13:58:03.894 [g5-09-end] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:58:03.983 FLOW DONE
+13:58:03.987 == save at the end
+13:58:11.413 case g5-lists done in 65 s
+13:58:11.416 case g5-lists-watch run 2 place=top switches=names=on,watch=on
+13:58:12.464 config: 
+13:58:12.490 started KeePass pid=11580 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:58:13.391 main window: <<db.kdbx - KeePass>>
+13:58:13.535 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:58:14.349 == g5w Find, Last Modified Entries
+13:58:15.311 [g5w-01] menu <<Last Modified Entries...>> (m_menuFindLastMod) enabled=True
+13:58:17.773 [g5w-01-dialog] WINDOW title=<<Last Modified>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:58:17.805 [g5w-01-dialog]   Thumb name=<<Grip>>
+13:58:17.809 [g5w-01-dialog]   Button name=<<Print...>>
+13:58:17.813 [g5w-01-dialog]   Button name=<<Export...>>
+13:58:17.829 [g5w-01-dialog]   Text name=<<Filter:>>
+13:58:18.240 shot g5w-01-dialog.png (696 x 561)
+13:58:18.290 [g5w-01] rows (15): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account
+13:58:18.293 [g5w-01] clicking the row <<KPG profile 12>>
+13:58:20.137 [g5w-01] after the click: dialog visible=False
+13:58:20.400 [g5w-01-selected] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:58:20.783 shot g5w-01-selected.png (1086 x 713)
+13:58:21.884 [g5w-01-del-1] WINDOW title=<<KeePass>> class=#32770
+13:58:21.935 [g5w-01-del-1]   Image name=<<MainInstructionIcon>>
+13:58:21.940 [g5w-01-del-1]   Text name=<<Are you sure you want to move the selected entry to the recycle bin?>>
+13:58:21.944 [g5w-01-del-1]   Text name=<<- KPG profile 12>>
+13:58:21.947 [g5w-01-del-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:58:21.951 [g5w-01-del-1]   Pane name=<<Yes>>
+13:58:21.973 [g5w-01-del-1]   Pane name=<<No>>
+13:58:21.981 [g5w-01-del-1]   win32 Button <<&Yes>>
+13:58:21.983 [g5w-01-del-1]   win32 Button <<&No>>
+13:58:22.374 shot g5w-01-del-1.png (442 x 165)
+13:58:22.486 [g5w-01-del-1] pressed <<&Yes (clicked)>>
+13:58:28.128 [g5w-01-del] windows: KeePass
+13:58:28.392 [g5w-01-after-del] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1]; status <<Ready.>>
+13:58:28.567 == g5w Find, Large Entries
+13:58:29.594 [g5w-02] menu <<Large Entries...>> (m_menuFindLarge) enabled=True
+13:58:32.080 [g5w-02-dialog] WINDOW title=<<Large Entries>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:58:32.111 [g5w-02-dialog]   Thumb name=<<Grip>>
+13:58:32.115 [g5w-02-dialog]   Button name=<<Print...>>
+13:58:32.118 [g5w-02-dialog]   Button name=<<Export...>>
+13:58:32.123 [g5w-02-dialog]   Text name=<<Filter:>>
+13:58:32.540 shot g5w-02-dialog.png (696 x 561)
+13:58:32.588 [g5w-02] rows (15): Mail account, Linked, KPG grant 1, KPG admission 10, KPG profile 1, KPG revocation 1, KPG retirement 1, KPG admission 1, KPG authority 1, KPG profile 12, KPG admission 2, KPG grant 11, KPG grant 2, KPG grant 9, Bank
+13:58:32.590 [g5w-02] clicking the row <<KPG grant 1>>
+13:58:34.423 [g5w-02] after the click: dialog visible=False
+13:58:34.706 [g5w-02-selected] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1]; status <<Ready.>>
+13:58:35.114 shot g5w-02-selected.png (1086 x 713)
+13:58:36.188 [g5w-02-del-1] WINDOW title=<<KeePass>> class=#32770
+13:58:36.233 [g5w-02-del-1]   Image name=<<MainInstructionIcon>>
+13:58:36.237 [g5w-02-del-1]   Text name=<<Are you sure you want to move the selected entry to the recycle bin?>>
+13:58:36.241 [g5w-02-del-1]   Text name=<<- KPG grant 1>>
+13:58:36.244 [g5w-02-del-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:58:36.248 [g5w-02-del-1]   Pane name=<<Yes>>
+13:58:36.252 [g5w-02-del-1]   Pane name=<<No>>
+13:58:36.259 [g5w-02-del-1]   win32 Button <<&Yes>>
+13:58:36.261 [g5w-02-del-1]   win32 Button <<&No>>
+13:58:36.625 shot g5w-02-del-1.png (442 x 165)
+13:58:36.761 [g5w-02-del-1] pressed <<&Yes (clicked)>>
+13:58:42.366 [g5w-02-del] windows: KeePass
+13:58:42.638 [g5w-02-after-del] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1]; status <<Ready.>>
+13:58:42.803 == g5w Find, History
+13:58:43.821 [g5w-03] menu <<History...>> (m_menuFindHistory) enabled=True
+13:58:46.265 [g5w-03-dialog] WINDOW title=<<History>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:58:46.297 [g5w-03-dialog]   Thumb name=<<Grip>>
+13:58:46.300 [g5w-03-dialog]   Button name=<<Print...>>
+13:58:46.304 [g5w-03-dialog]   Button name=<<Export...>>
+13:58:46.308 [g5w-03-dialog]   Text name=<<Filter:>>
+13:58:46.723 shot g5w-03-dialog.png (696 x 561)
+13:58:46.774 [g5w-03] rows (16): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account, Mail account
+13:58:46.776 [g5w-03] clicking the row <<KPG profile 12>>
+13:58:48.621 [g5w-03] after the click: dialog visible=False
+13:58:48.886 [g5w-03-selected] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 11, KPG profile 12, KPG grant 1]; status <<Ready.>>
+13:58:49.282 shot g5w-03-selected.png (1086 x 713)
+13:58:50.354 [g5w-03-del-1] WINDOW title=<<KeePass>> class=#32770
+13:58:50.399 [g5w-03-del-1]   Image name=<<MainInstructionIcon>>
+13:58:50.403 [g5w-03-del-1]   Text name=<<Are you sure you want to permanently delete the selected entry?>>
+13:58:50.406 [g5w-03-del-1]   Text name=<<- KPG profile 12>>
+13:58:50.409 [g5w-03-del-1]   Pane name=<<Delete>>
+13:58:50.413 [g5w-03-del-1]   Pane name=<<Cancel>>
+13:58:50.421 [g5w-03-del-1]   win32 Button <<&Delete>>
+13:58:50.422 [g5w-03-del-1]   win32 Button <<Cancel>>
+13:58:50.805 shot g5w-03-del-1.png (362 x 165)
+13:58:50.927 [g5w-03-del-1] pressed <<&Delete (clicked)>>
+13:58:56.533 [g5w-03-del] windows: KeePass
+13:58:56.771 [g5w-03-after-del] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 11, KPG grant 1]; status <<Ready.>>
+13:58:56.937 == g5w Find, Password Quality
+13:58:57.957 [g5w-04] menu <<Password Quality...>> (m_menuFindPwQuality) enabled=True
+13:59:00.419 [g5w-04-dialog] WINDOW title=<<Password Quality>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:59:00.452 [g5w-04-dialog]   Thumb name=<<Grip>>
+13:59:00.456 [g5w-04-dialog]   Button name=<<Print...>>
+13:59:00.459 [g5w-04-dialog]   Button name=<<Export...>>
+13:59:00.464 [g5w-04-dialog]   Button name=<<???>>
+13:59:00.469 [g5w-04-dialog]   Text name=<<Filter:>>
+13:59:00.855 shot g5w-04-dialog.png (696 x 561)
+13:59:00.874 [g5w-04] rows (3): Mail account, Bank, Linked
+13:59:03.985 == g5w Find, Duplicate Passwords
+13:59:04.960 [g5w-05] menu <<Duplicate Passwords...>> (m_menuFindDupPasswords) enabled=True
+13:59:07.379 [g5w-05-dialog] WINDOW title=<<KeePass>> class=#32770
+13:59:07.390 [g5w-05-dialog]   Pane name=<<OK>>
+13:59:07.392 [g5w-05-dialog]   Pane name=<<No duplicate passwords have been found.>>
+13:59:07.395 [g5w-05-dialog]   win32 Button <<OK>>
+13:59:07.397 [g5w-05-dialog]   win32 Static <<No duplicate passwords have been found.>>
+13:59:07.799 shot g5w-05-dialog.png (313 x 147)
+13:59:07.804 [g5w-05] no list
+13:59:10.877 == g5w Find, Similar Passwords
+13:59:11.863 [g5w-06] menu <<Similar Passwords (Pairs)...>> (m_menuFindSimPasswordsP) enabled=True
+13:59:14.344 [g5w-06-dialog] WINDOW title=<<Similar Passwords>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:59:14.380 [g5w-06-dialog]   Thumb name=<<Grip>>
+13:59:14.384 [g5w-06-dialog]   Button name=<<Print...>>
+13:59:14.388 [g5w-06-dialog]   Button name=<<Export...>>
+13:59:14.393 [g5w-06-dialog]   Button name=<<???>>
+13:59:14.397 [g5w-06-dialog]   Text name=<<Filter:>> disabled
+13:59:14.402 [g5w-06-dialog]   Text name=<<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:59:14.407 [g5w-06-dialog]   win32 STATIC <<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:59:14.795 shot g5w-06-dialog.png (696 x 561)
+13:59:14.824 [g5w-06] rows (6): Mail account, Bank, Bank, Linked, Mail account, Linked
+13:59:17.919 == g5w end
+13:59:18.172 [g5w-09-end] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 11, KPG grant 1]; status <<Ready.>>
+13:59:18.259 FLOW DONE
+13:59:18.262 == save at the end
+13:59:25.693 case g5-lists-watch done in 74 s
+13:59:25.699 case g6-drop run 2 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:59:26.110 config: 
+13:59:26.136 started KeePass pid=5808 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:59:27.037 main window: <<db.kdbx - KeePass>>
+13:59:27.179 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:59:27.993 == g6 Find All: Bank's row dragged onto KPG grant 1's row
+13:59:28.891 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:59:33.855 dragged row Bank onto row KPG grant 1
+13:59:35.802 [g6-01] windows: 
+13:59:36.088 [g6-01-after] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:59:36.177 == g6 Passwords: Bank dragged onto KeePassGate in the tree
+13:59:40.110 dragged Bank from 355,154.5 onto KeePassGate at 131,165
+13:59:42.052 [g6-02] windows: 
+13:59:42.299 [g6-02-after] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked]; status <<Ready.>>
+13:59:42.385 == g6 Passwords: Mail account, Entry, Move to Group, KeePassGate
+13:59:44.825 [g6-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:59:45.642 [g6-03] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:59:46.493 [g6-03] menu <<    KeePassGate>> (-) enabled=True
+13:59:48.163 [g6-03-after] title <<db.kdbx* - KeePass>>; tree []; list [Bank, Linked]; status <<Ready.>>
+13:59:48.259 == g6 KeePassGate: Mail account, now in the store's group: menus, a drag back, Delete
+13:59:48.423 group KeePassGate from the places kept
+13:59:50.703 [g6-04-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=on; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:59:51.604 group KeePassGate from the places kept
+13:59:55.366 dragged Mail account from 355,306.5 onto Passwords at 131,129
+13:59:57.283 [g6-04-drag] windows: 
+13:59:57.447 group KeePassGate from the places kept
+13:59:59.665 [g6-04-move] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:59:59.667 [g6-04-move] disabled: not clicked
+14:00:01.288 [g6-04-after] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, Mail account]; status <<Ready.>>
+14:00:01.688 shot g6-04-after.png (1086 x 713)
+14:00:01.775 FLOW DONE
+14:00:01.778 == save at the end
+14:00:09.209 case g6-drop done in 44 s
+14:00:09.214 case g6-drop-watch run 2 place=top switches=names=on,watch=on
+14:00:09.622 config: 
+14:00:09.648 started KeePass pid=1840 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+14:00:10.551 main window: <<db.kdbx - KeePass>>
+14:00:10.708 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+14:00:11.530 == g6w Find All: Bank's row dragged onto KPG grant 1's row
+14:00:12.414 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+14:00:17.335 dragged row Bank onto row KPG grant 1
+14:00:19.260 [g6w-01] windows: 
+14:00:19.566 [g6w-01-after] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+14:00:19.668 == g6w Passwords: Bank dragged onto KeePassGate in the tree
+14:00:23.572 dragged Bank from 355,154.5 onto KeePassGate at 131,165
+14:00:25.497 [g6w-02] windows: 
+14:00:25.748 [g6w-02-after] title <<db.kdbx* - KeePass>>; tree []; list [Mail account, Linked]; status <<Ready.>>
+14:00:25.834 == g6w Passwords: Mail account, Entry, Move to Group, KeePassGate
+14:00:25.997 group Passwords from the places kept
+14:00:28.245 [g6w-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+14:00:29.078 [g6w-03] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+14:00:29.914 [g6w-03] menu <<    KeePassGate>> (-) enabled=True
+14:00:31.586 [g6w-03-after] title <<db.kdbx* - KeePass>>; tree []; list [Linked]; status <<Ready.>>
+14:00:31.672 == g6w KeePassGate: Mail account, now in the store's group: menus, a drag back, Delete
+14:00:31.836 group KeePassGate from the places kept
+14:00:34.087 [g6w-04-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=on; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+14:00:35.003 group KeePassGate from the places kept
+14:00:38.771 dragged Mail account from 355,325.5 onto Passwords at 131,129
+14:00:40.700 [g6w-04-drag] windows: 
+14:00:40.857 group KeePassGate from the places kept
+14:00:46.708 [g6w-04-move] Mail account is no longer in KeePassGate: the move is not asked
+14:00:47.595 [g6w-04-after] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, Bank]; status <<Ready.>>
+14:00:48.010 shot g6w-04-after.png (1086 x 713)
+14:00:48.110 FLOW DONE
+14:00:48.113 == save at the end
+14:00:55.518 case g6-drop-watch done in 46 s
+copied 437 files to <branch>\spikes\storage\probes\desktop-hide-and-lock\out

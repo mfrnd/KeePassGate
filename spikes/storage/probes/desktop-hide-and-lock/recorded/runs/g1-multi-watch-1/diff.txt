@@ -1,0 +1,307 @@
+=> # file db.kdbx size=4117 sha256=534e68edbad4d696736458d353db648b1be29b3b079426247e2c5847b09e015d
+=> E S1 H2026-11-01T10:10:00Z S KPG.Body p=0 "{\"kind\":\"grant 1\",\"n\":\"S1\",\"zqx\":\"zqxstore-s1\"}"
+=> E S1 H2026-11-01T10:10:00Z S KPG.Kind p=0 "grant 1"
+=> E S1 H2026-11-01T10:10:00Z S KPG.Secret p=1 "zqxsecret-s1"
+=> E S1 H2026-11-01T10:10:00Z S Notes p=0 "zqxstore-notes1"
+=> E S1 H2026-11-01T10:10:00Z S Password p=1 "zqxstore-pw1"
+=> E S1 H2026-11-01T10:10:00Z S Title p=0 "KPG grant 1"
+=> E S1 H2026-11-01T10:10:00Z S URL p=0 ""
+=> E S1 H2026-11-01T10:10:00Z S UserName p=0 "zqxstore-user1"
+=> E S1 H2026-11-01T10:10:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S1 H2026-11-01T10:10:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S1 H2026-11-01T10:10:00Z prev -
+=> E S1 H2026-11-01T10:10:00Z t.accessed 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.created 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S1 H2026-11-01T10:10:00Z t.location 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z t.modified 2026-11-01T10:10:00Z
+=> E S1 H2026-11-01T10:10:00Z tags []
+=> E S1 H2026-11-01T10:10:00Z usage 0
+=> E S1 H2026-12-04T12:06:31Z S KPG.Body p=0 "{\"kind\":\"grant 1\",\"n\":\"S1\",\"zqx\":\"zqxstore-s1\"}"
+=> E S1 H2026-12-04T12:06:31Z S KPG.Kind p=0 "grant 1"
+=> E S1 H2026-12-04T12:06:31Z S KPG.Secret p=1 "zqxsecret-s1"
+=> E S1 H2026-12-04T12:06:31Z S Notes p=0 "zqxstore-notes1"
+=> E S1 H2026-12-04T12:06:31Z S Password p=1 "zqxstore-pw1"
+=> E S1 H2026-12-04T12:06:31Z S Title p=0 "KPG grant 1"
+=> E S1 H2026-12-04T12:06:31Z S URL p=0 "https://zqx-multi.invalid/"
+=> E S1 H2026-12-04T12:06:31Z S UserName p=0 "zqxstore-user1"
+=> E S1 H2026-12-04T12:06:31Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S1 H2026-12-04T12:06:31Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S1 H2026-12-04T12:06:31Z prev -
+=> E S1 H2026-12-04T12:06:31Z t.accessed 2026-12-04T12:06:31Z
+=> E S1 H2026-12-04T12:06:31Z t.created 2026-11-01T10:10:00Z
+=> E S1 H2026-12-04T12:06:31Z t.expires 0 2026-11-01T10:00:00Z
+=> E S1 H2026-12-04T12:06:31Z t.location 2026-11-01T10:10:00Z
+=> E S1 H2026-12-04T12:06:31Z t.modified 2026-12-04T12:06:31Z
+=> E S1 H2026-12-04T12:06:31Z tags []
+=> E S1 H2026-12-04T12:06:31Z usage 1
+=> E S1 S URL p=0 "https://zqx-mixed.invalid/"
+=> E S1 history.count 2
+=> E S1 t.accessed 2026-12-04T12:06:47Z
+=> E S1 t.modified 2026-12-04T12:06:47Z
+=> E S1 usage 2
+=> E S12 H2026-11-01T10:21:00Z S KPG.Body p=0 "{\"kind\":\"profile 12\",\"n\":\"S12\",\"zqx\":\"zqxstore-s12\"}"
+=> E S12 H2026-11-01T10:21:00Z S KPG.Kind p=0 "profile 12"
+=> E S12 H2026-11-01T10:21:00Z S KPG.Secret p=1 "zqxsecret-s12"
+=> E S12 H2026-11-01T10:21:00Z S Notes p=0 ""
+=> E S12 H2026-11-01T10:21:00Z S Password p=1 ""
+=> E S12 H2026-11-01T10:21:00Z S Title p=0 "KPG profile 12"
+=> E S12 H2026-11-01T10:21:00Z S URL p=0 ""
+=> E S12 H2026-11-01T10:21:00Z S UserName p=0 ""
+=> E S12 H2026-11-01T10:21:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S12 H2026-11-01T10:21:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S12 H2026-11-01T10:21:00Z prev -
+=> E S12 H2026-11-01T10:21:00Z t.accessed 2026-11-01T10:21:00Z
+=> E S12 H2026-11-01T10:21:00Z t.created 2026-11-01T10:21:00Z
+=> E S12 H2026-11-01T10:21:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S12 H2026-11-01T10:21:00Z t.location 2026-11-01T10:21:00Z
+=> E S12 H2026-11-01T10:21:00Z t.modified 2026-11-01T10:21:00Z
+=> E S12 H2026-11-01T10:21:00Z tags []
+=> E S12 H2026-11-01T10:21:00Z usage 0
+=> E S12 S URL p=0 "https://zqx-multi.invalid/"
+=> E S12 history.count 1
+=> E S12 t.accessed 2026-12-04T12:06:31Z
+=> E S12 t.modified 2026-12-04T12:06:31Z
+=> E S12 usage 1
+=> E S2 H2026-11-01T10:11:00Z S KPG.Body p=0 "{\"kind\":\"grant 2\",\"n\":\"S2\",\"zqx\":\"zqxstore-s2\"}"
+=> E S2 H2026-11-01T10:11:00Z S KPG.Kind p=0 "grant 2"
+=> E S2 H2026-11-01T10:11:00Z S KPG.Secret p=1 "zqxsecret-s2"
+=> E S2 H2026-11-01T10:11:00Z S Notes p=0 ""
+=> E S2 H2026-11-01T10:11:00Z S Password p=1 ""
+=> E S2 H2026-11-01T10:11:00Z S Title p=0 "KPG grant 2"
+=> E S2 H2026-11-01T10:11:00Z S URL p=0 ""
+=> E S2 H2026-11-01T10:11:00Z S UserName p=0 ""
+=> E S2 H2026-11-01T10:11:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S2 H2026-11-01T10:11:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S2 H2026-11-01T10:11:00Z prev -
+=> E S2 H2026-11-01T10:11:00Z t.accessed 2026-11-01T10:11:00Z
+=> E S2 H2026-11-01T10:11:00Z t.created 2026-11-01T10:11:00Z
+=> E S2 H2026-11-01T10:11:00Z t.expires 1 2026-01-01T00:00:00Z
+=> E S2 H2026-11-01T10:11:00Z t.location 2026-11-01T10:11:00Z
+=> E S2 H2026-11-01T10:11:00Z t.modified 2026-11-01T10:11:00Z
+=> E S2 H2026-11-01T10:11:00Z tags []
+=> E S2 H2026-11-01T10:11:00Z usage 0
+=> E S2 S URL p=0 "https://zqx-multi.invalid/"
+=> E S2 history.count 1
+=> E S2 t.accessed 2026-12-04T12:06:31Z
+=> E S2 t.modified 2026-12-04T12:06:31Z
+=> E S2 usage 1
+=> E S3 H2026-11-01T10:12:00Z S KPG.Body p=0 "{\"kind\":\"admission 1\",\"n\":\"S3\",\"zqx\":\"zqxstore-s3\"}"
+=> E S3 H2026-11-01T10:12:00Z S KPG.Kind p=0 "admission 1"
+=> E S3 H2026-11-01T10:12:00Z S KPG.Secret p=1 "zqxsecret-s3"
+=> E S3 H2026-11-01T10:12:00Z S Notes p=0 ""
+=> E S3 H2026-11-01T10:12:00Z S Password p=1 ""
+=> E S3 H2026-11-01T10:12:00Z S Title p=0 "KPG admission 1"
+=> E S3 H2026-11-01T10:12:00Z S URL p=0 ""
+=> E S3 H2026-11-01T10:12:00Z S UserName p=0 ""
+=> E S3 H2026-11-01T10:12:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S3 H2026-11-01T10:12:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S3 H2026-11-01T10:12:00Z prev -
+=> E S3 H2026-11-01T10:12:00Z t.accessed 2026-11-01T10:12:00Z
+=> E S3 H2026-11-01T10:12:00Z t.created 2026-11-01T10:12:00Z
+=> E S3 H2026-11-01T10:12:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S3 H2026-11-01T10:12:00Z t.location 2026-11-01T10:12:00Z
+=> E S3 H2026-11-01T10:12:00Z t.modified 2026-11-01T10:12:00Z
+=> E S3 H2026-11-01T10:12:00Z tags []
+=> E S3 H2026-11-01T10:12:00Z usage 0
+=> E S3 S URL p=0 "https://zqx-multi.invalid/"
+=> E S3 history.count 1
+=> E S3 t.accessed 2026-12-04T12:06:31Z
+=> E S3 t.modified 2026-12-04T12:06:31Z
+=> E S3 usage 1
+=> E S4 H2026-11-01T10:13:00Z S KPG.Body p=0 "{\"kind\":\"admission 2\",\"n\":\"S4\",\"zqx\":\"zqxstore-s4\"}"
+=> E S4 H2026-11-01T10:13:00Z S KPG.Kind p=0 "admission 2"
+=> E S4 H2026-11-01T10:13:00Z S KPG.Secret p=1 "zqxsecret-s4"
+=> E S4 H2026-11-01T10:13:00Z S Notes p=0 ""
+=> E S4 H2026-11-01T10:13:00Z S Password p=1 ""
+=> E S4 H2026-11-01T10:13:00Z S Title p=0 "KPG admission 2"
+=> E S4 H2026-11-01T10:13:00Z S URL p=0 ""
+=> E S4 H2026-11-01T10:13:00Z S UserName p=0 ""
+=> E S4 H2026-11-01T10:13:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S4 H2026-11-01T10:13:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S4 H2026-11-01T10:13:00Z prev -
+=> E S4 H2026-11-01T10:13:00Z t.accessed 2026-11-01T10:13:00Z
+=> E S4 H2026-11-01T10:13:00Z t.created 2026-11-01T10:13:00Z
+=> E S4 H2026-11-01T10:13:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S4 H2026-11-01T10:13:00Z t.location 2026-11-01T10:13:00Z
+=> E S4 H2026-11-01T10:13:00Z t.modified 2026-11-01T10:13:00Z
+=> E S4 H2026-11-01T10:13:00Z tags []
+=> E S4 H2026-11-01T10:13:00Z usage 0
+=> E S4 S URL p=0 "https://zqx-multi.invalid/"
+=> E S4 history.count 1
+=> E S4 t.accessed 2026-12-04T12:06:31Z
+=> E S4 t.modified 2026-12-04T12:06:31Z
+=> E S4 usage 1
+=> E S5 H2026-11-01T10:14:00Z S KPG.Body p=0 "{\"kind\":\"revocation 1\",\"n\":\"S5\",\"zqx\":\"zqxstore-s5\"}"
+=> E S5 H2026-11-01T10:14:00Z S KPG.Kind p=0 "revocation 1"
+=> E S5 H2026-11-01T10:14:00Z S KPG.Secret p=1 "zqxsecret-s5"
+=> E S5 H2026-11-01T10:14:00Z S Notes p=0 ""
+=> E S5 H2026-11-01T10:14:00Z S Password p=1 ""
+=> E S5 H2026-11-01T10:14:00Z S Title p=0 "KPG revocation 1"
+=> E S5 H2026-11-01T10:14:00Z S URL p=0 ""
+=> E S5 H2026-11-01T10:14:00Z S UserName p=0 ""
+=> E S5 H2026-11-01T10:14:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S5 H2026-11-01T10:14:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S5 H2026-11-01T10:14:00Z prev -
+=> E S5 H2026-11-01T10:14:00Z t.accessed 2026-11-01T10:14:00Z
+=> E S5 H2026-11-01T10:14:00Z t.created 2026-11-01T10:14:00Z
+=> E S5 H2026-11-01T10:14:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S5 H2026-11-01T10:14:00Z t.location 2026-11-01T10:14:00Z
+=> E S5 H2026-11-01T10:14:00Z t.modified 2026-11-01T10:14:00Z
+=> E S5 H2026-11-01T10:14:00Z tags []
+=> E S5 H2026-11-01T10:14:00Z usage 0
+=> E S5 S URL p=0 "https://zqx-multi.invalid/"
+=> E S5 history.count 1
+=> E S5 t.accessed 2026-12-04T12:06:31Z
+=> E S5 t.modified 2026-12-04T12:06:31Z
+=> E S5 usage 1
+=> E S6 H2026-11-01T10:15:00Z S KPG.Body p=0 "{\"kind\":\"profile 1\",\"n\":\"S6\",\"zqx\":\"zqxstore-s6\"}"
+=> E S6 H2026-11-01T10:15:00Z S KPG.Kind p=0 "profile 1"
+=> E S6 H2026-11-01T10:15:00Z S KPG.Secret p=1 "zqxsecret-s6"
+=> E S6 H2026-11-01T10:15:00Z S Notes p=0 ""
+=> E S6 H2026-11-01T10:15:00Z S Password p=1 ""
+=> E S6 H2026-11-01T10:15:00Z S Title p=0 "KPG profile 1"
+=> E S6 H2026-11-01T10:15:00Z S URL p=0 ""
+=> E S6 H2026-11-01T10:15:00Z S UserName p=0 ""
+=> E S6 H2026-11-01T10:15:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S6 H2026-11-01T10:15:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S6 H2026-11-01T10:15:00Z prev -
+=> E S6 H2026-11-01T10:15:00Z t.accessed 2026-11-01T10:15:00Z
+=> E S6 H2026-11-01T10:15:00Z t.created 2026-11-01T10:15:00Z
+=> E S6 H2026-11-01T10:15:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S6 H2026-11-01T10:15:00Z t.location 2026-11-01T10:15:00Z
+=> E S6 H2026-11-01T10:15:00Z t.modified 2026-11-01T10:15:00Z
+=> E S6 H2026-11-01T10:15:00Z tags [kpgtag]
+=> E S6 H2026-11-01T10:15:00Z usage 0
+=> E S6 S URL p=0 "https://zqx-multi.invalid/"
+=> E S6 history.count 1
+=> E S6 t.accessed 2026-12-04T12:06:31Z
+=> E S6 t.modified 2026-12-04T12:06:31Z
+=> E S6 usage 1
+=> E S7 H2026-11-01T10:16:00Z S KPG.Body p=0 "{\"kind\":\"authority 1\",\"n\":\"S7\",\"zqx\":\"zqxstore-s7\"}"
+=> E S7 H2026-11-01T10:16:00Z S KPG.Kind p=0 "authority 1"
+=> E S7 H2026-11-01T10:16:00Z S KPG.Secret p=1 "zqxsecret-s7"
+=> E S7 H2026-11-01T10:16:00Z S Notes p=0 ""
+=> E S7 H2026-11-01T10:16:00Z S Password p=1 ""
+=> E S7 H2026-11-01T10:16:00Z S Title p=0 "KPG authority 1"
+=> E S7 H2026-11-01T10:16:00Z S URL p=0 ""
+=> E S7 H2026-11-01T10:16:00Z S UserName p=0 ""
+=> E S7 H2026-11-01T10:16:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S7 H2026-11-01T10:16:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S7 H2026-11-01T10:16:00Z prev -
+=> E S7 H2026-11-01T10:16:00Z t.accessed 2026-11-01T10:16:00Z
+=> E S7 H2026-11-01T10:16:00Z t.created 2026-11-01T10:16:00Z
+=> E S7 H2026-11-01T10:16:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S7 H2026-11-01T10:16:00Z t.location 2026-11-01T10:16:00Z
+=> E S7 H2026-11-01T10:16:00Z t.modified 2026-11-01T10:16:00Z
+=> E S7 H2026-11-01T10:16:00Z tags []
+=> E S7 H2026-11-01T10:16:00Z usage 0
+=> E S7 S URL p=0 "https://zqx-multi.invalid/"
+=> E S7 history.count 1
+=> E S7 t.accessed 2026-12-04T12:06:31Z
+=> E S7 t.modified 2026-12-04T12:06:31Z
+=> E S7 usage 1
+=> E S8 H2026-11-01T10:17:00Z S KPG.Body p=0 "{\"kind\":\"retirement 1\",\"n\":\"S8\",\"zqx\":\"zqxstore-s8\"}"
+=> E S8 H2026-11-01T10:17:00Z S KPG.Kind p=0 "retirement 1"
+=> E S8 H2026-11-01T10:17:00Z S KPG.Secret p=1 "zqxsecret-s8"
+=> E S8 H2026-11-01T10:17:00Z S Notes p=0 ""
+=> E S8 H2026-11-01T10:17:00Z S Password p=1 ""
+=> E S8 H2026-11-01T10:17:00Z S Title p=0 "KPG retirement 1"
+=> E S8 H2026-11-01T10:17:00Z S URL p=0 ""
+=> E S8 H2026-11-01T10:17:00Z S UserName p=0 ""
+=> E S8 H2026-11-01T10:17:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E S8 H2026-11-01T10:17:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E S8 H2026-11-01T10:17:00Z prev -
+=> E S8 H2026-11-01T10:17:00Z t.accessed 2026-11-01T10:17:00Z
+=> E S8 H2026-11-01T10:17:00Z t.created 2026-11-01T10:17:00Z
+=> E S8 H2026-11-01T10:17:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E S8 H2026-11-01T10:17:00Z t.location 2026-11-01T10:17:00Z
+=> E S8 H2026-11-01T10:17:00Z t.modified 2026-11-01T10:17:00Z
+=> E S8 H2026-11-01T10:17:00Z tags []
+=> E S8 H2026-11-01T10:17:00Z usage 0
+=> E S8 S URL p=0 "https://zqx-multi.invalid/"
+=> E S8 history.count 1
+=> E S8 t.accessed 2026-12-04T12:06:31Z
+=> E S8 t.modified 2026-12-04T12:06:31Z
+=> E S8 usage 1
+=> E U2 H2026-11-01T10:30:00Z S Notes p=0 ""
+=> E U2 H2026-11-01T10:30:00Z S Password p=1 "u2-pw"
+=> E U2 H2026-11-01T10:30:00Z S Title p=0 "Bank"
+=> E U2 H2026-11-01T10:30:00Z S URL p=0 ""
+=> E U2 H2026-11-01T10:30:00Z S UserName p=0 "bob-invented"
+=> E U2 H2026-11-01T10:30:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E U2 H2026-11-01T10:30:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E U2 H2026-11-01T10:30:00Z prev -
+=> E U2 H2026-11-01T10:30:00Z t.accessed 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.created 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.expires 0 2026-11-01T10:00:00Z
+=> E U2 H2026-11-01T10:30:00Z t.location 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z t.modified 2026-11-01T10:30:00Z
+=> E U2 H2026-11-01T10:30:00Z tags []
+=> E U2 H2026-11-01T10:30:00Z usage 0
+=> E U2 S URL p=0 "https://zqx-mixed.invalid/"
+=> E U2 history.count 1
+=> E U2 t.accessed 2026-12-04T12:06:47Z
+=> E U2 t.modified 2026-12-04T12:06:47Z
+=> E U2 usage 1
+=> G KG t.accessed 2026-12-04T12:06:20Z
+=> G KG usage 1
+=> G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=U1
+=> G Root t.accessed 2026-12-04T12:06:20Z
+=> G Root usage 1
+<= # file db.kdbx size=3205 sha256=f210b71407123f209c42917fbcff9548e0a2612971da901de5625bef94c15399
+<= E S1 S URL p=0 ""
+<= E S1 history.count 0
+<= E S1 t.accessed 2026-11-01T10:10:00Z
+<= E S1 t.modified 2026-11-01T10:10:00Z
+<= E S1 usage 0
+<= E S12 S URL p=0 ""
+<= E S12 history.count 0
+<= E S12 t.accessed 2026-11-01T10:21:00Z
+<= E S12 t.modified 2026-11-01T10:21:00Z
+<= E S12 usage 0
+<= E S2 S URL p=0 ""
+<= E S2 history.count 0
+<= E S2 t.accessed 2026-11-01T10:11:00Z
+<= E S2 t.modified 2026-11-01T10:11:00Z
+<= E S2 usage 0
+<= E S3 S URL p=0 ""
+<= E S3 history.count 0
+<= E S3 t.accessed 2026-11-01T10:12:00Z
+<= E S3 t.modified 2026-11-01T10:12:00Z
+<= E S3 usage 0
+<= E S4 S URL p=0 ""
+<= E S4 history.count 0
+<= E S4 t.accessed 2026-11-01T10:13:00Z
+<= E S4 t.modified 2026-11-01T10:13:00Z
+<= E S4 usage 0
+<= E S5 S URL p=0 ""
+<= E S5 history.count 0
+<= E S5 t.accessed 2026-11-01T10:14:00Z
+<= E S5 t.modified 2026-11-01T10:14:00Z
+<= E S5 usage 0
+<= E S6 S URL p=0 ""
+<= E S6 history.count 0
+<= E S6 t.accessed 2026-11-01T10:15:00Z
+<= E S6 t.modified 2026-11-01T10:15:00Z
+<= E S6 usage 0
+<= E S7 S URL p=0 ""
+<= E S7 history.count 0
+<= E S7 t.accessed 2026-11-01T10:16:00Z
+<= E S7 t.modified 2026-11-01T10:16:00Z
+<= E S7 usage 0
+<= E S8 S URL p=0 ""
+<= E S8 history.count 0
+<= E S8 t.accessed 2026-11-01T10:17:00Z
+<= E S8 t.modified 2026-11-01T10:17:00Z
+<= E S8 usage 0
+<= E U2 S URL p=0 ""
+<= E U2 history.count 0
+<= E U2 t.accessed 2026-11-01T10:30:00Z
+<= E U2 t.modified 2026-11-01T10:30:00Z
+<= E U2 usage 0
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

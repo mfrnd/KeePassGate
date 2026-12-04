@@ -1,0 +1,59 @@
+13:03:30.211 case g0-names run 1 place=top switches=names=on,watch=on
+13:03:30.997 config: 
+13:03:31.294 started KeePass pid=12972 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:03:32.339 main window: <<db.kdbx - KeePass>>
+13:03:32.553 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:03:33.380 == names S1 selected: menus
+13:03:35.001 [names-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:03:35.983 [names-01-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:03:37.652 [names-01-Entry>Edit Entry (Quick)] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:03:38.510 [names-01-Entry>Edit Entry (Quick)] items: Icon...=on; Color=on; Add Tag=on; Remove Tag=on; Expires: Now=on; Expires: Never=on; OTP Generator Settings...=on
+13:03:40.171 [names-01-Entry>Rearrange] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:03:41.035 [names-01-Entry>Rearrange] items: Move Entry to Top=on; Move Entry One Up=on; Move Entry One Down=on; Move Entry to Bottom=on; Move to Group=on; Move to Previous Parent Group=off
+13:03:42.704 [names-01-Entry>Rearrange>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:03:43.564 [names-01-Entry>Rearrange>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:03:44.396 [names-01-Entry>Rearrange>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:03:46.052 [names-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:03:46.886 [names-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Add Tag>> (m_menuEntryTagAdd) enabled=True
+13:03:47.697 [names-01-Entry>Edit Entry (Quick)>Add Tag] items: New Tag...=on; kpgtag=on
+13:03:49.344 [names-01-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:03:50.985 [names-01-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:03:51.816 [names-01-Group>Rearrange] items: Move Group to Top=on; Move Group One Up=on; Move Group One Down=on; Move Group to Bottom=on; Move to Previous Parent Group=off; Sort Direct Subgroups=off; Sort Recursively=off; Expand Recursively=on; Collapse Recursively=on
+13:03:53.491 [names-01-Find] items: Find...=on; Find in Selected Group...=on; Search Profiles=on; Tag=on; All=on; Selected Entry's Group=on; Expired=on; Expiring In=on; Last Modified Entries...=on; History...=on; Large Entries...=on; Duplicate Passwords...=on; Similar Passwords (Pairs)...=on; Similar Passwords (Clusters)...=on; Password Quality...=on
+13:03:56.969 [names-01-ctx-entry] item <<Copy User Name>> enabled=True
+13:03:56.974 [names-01-ctx-entry] item <<Copy Password>> enabled=True
+13:03:56.977 [names-01-ctx-entry] item <<URL(s)>> enabled=False
+13:03:56.980 [names-01-ctx-entry] item <<Other Data>> enabled=True
+13:03:56.983 [names-01-ctx-entry] item <<Attachments>> enabled=False
+13:03:56.986 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:03:56.989 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:03:56.992 [names-01-ctx-entry] item <<Add Entry...>> enabled=True
+13:03:56.995 [names-01-ctx-entry] item <<Edit Entry...>> enabled=True
+13:03:56.999 [names-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=True
+13:03:57.002 [names-01-ctx-entry] item <<Delete Entry>> enabled=True
+13:03:57.005 [names-01-ctx-entry] item <<Select All>> enabled=True
+13:03:57.008 [names-01-ctx-entry] item <<Rearrange>> enabled=True
+13:03:57.010 [names-01-ctx-entry] item <<More Commands>> enabled=True
+13:03:57.013 [names-01-ctx-entry] item <<File>> enabled=True
+13:03:57.016 [names-01-ctx-entry] item <<Group>> enabled=True
+13:03:57.019 [names-01-ctx-entry] item <<Entry>> enabled=True
+13:03:57.022 [names-01-ctx-entry] item <<Find>> enabled=True
+13:03:57.024 [names-01-ctx-entry] item <<View>> enabled=True
+13:03:57.027 [names-01-ctx-entry] item <<Tools>> enabled=True
+13:03:57.031 [names-01-ctx-entry] item <<Help>> enabled=True
+13:03:57.365 == names KeePassGate selected in the tree: group menu and context menu
+13:03:58.293 [names-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:03:59.212 [names-02-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:04:00.859 [names-02-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:04:01.674 [names-02-Group>Rearrange] items: Move Group to Top=on; Move Group One Up=on; Move Group One Down=on; Move Group to Bottom=on; Move to Previous Parent Group=off; Sort Direct Subgroups=off; Sort Recursively=off; Expand Recursively=on; Collapse Recursively=on
+13:04:03.343 [names-02-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=off; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=off; Data Exchange=on
+13:04:06.471 == names Bank selected: menus
+13:04:09.000 [names-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:04:10.243 [names-03-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=on; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:04:14.708 [names-03-Entry>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:04:15.764 [names-03-Entry>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:04:16.625 [names-03-Entry>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:04:17.374 == names Recycle Bin selected: group menu
+13:04:19.100 [names-04-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:04:19.853 FLOW DONE
+13:04:25.855 case g0-names done in 56 s

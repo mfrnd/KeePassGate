@@ -1,0 +1,1 @@
+Not counted: the drag back to Passwords succeeded in this run, and the driver then looked for Mail account in KeePassGate for the last move, did not find it and stopped the step. Made again with that move skipped where the entry has left the group.

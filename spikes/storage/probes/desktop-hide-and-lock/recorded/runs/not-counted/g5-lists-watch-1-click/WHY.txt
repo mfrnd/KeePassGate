@@ -1,0 +1,1 @@
+Not counted: a single click on a row of the list dialog closed it and handed the entry to the main window, and the driver then asked the closed list for the row's place for a right click, which failed ("AccessibleObjectFromWindow"); no Delete was pressed. Made again with the single click as the step and Delete pressed in the main window after it.

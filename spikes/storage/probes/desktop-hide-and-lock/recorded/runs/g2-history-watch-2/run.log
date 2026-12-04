@@ -1,0 +1,100 @@
+13:48:55.883 case g2-history-watch run 2 place=top switches=names=on,watch=on
+13:48:55.885 database options: hist
+13:48:56.563 config: 
+13:48:56.588 started KeePass pid=16540 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:48:57.467 main window: <<db.kdbx - KeePass>>
+13:48:57.608 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:48:58.429 == g2w S3, History: Delete an item, Restore after it, OK, Escape, Yes
+13:49:02.227 [g2w-01-1] WINDOW title=<<Edit Entry>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:49:02.334 [g2w-01-1]   Pane name=<<General>>
+13:49:02.339 [g2w-01-1]   Text name=<<Title:>>
+13:49:02.343 [g2w-01-1]   Document name=<<Title:>> text=<<>>
+13:49:02.355 [g2w-01-1]   Pane name=<<Expires:>>
+13:49:02.358 [g2w-01-1]   Text name=<<0 ch.>>
+13:49:02.362 [g2w-01-1]   Text name=<<Icon:>>
+13:49:02.367 [g2w-01-1]   Text name=<<Notes:>>
+13:49:02.369 [g2w-01-1]   Pane name=<<04.12.2026 00:00:00>>
+13:49:02.372 [g2w-01-1]   Pane name=<<KPG admission 1>>
+13:49:02.376 [g2w-01-1]   Text name=<<URL:>>
+13:49:02.380 [g2w-01-1]   Text name=<<Quality:>>
+13:49:02.385 [g2w-01-1]   Text name=<<Password:>>
+13:49:02.388 [g2w-01-1]   Text name=<<Repeat:>>
+13:49:02.392 [g2w-01-1]   Text name=<<User name:>>
+13:49:02.395 [g2w-01-1]   Text name=<<UUID:>>
+13:49:02.398 [g2w-01-1]   Pane name=<<Tools>>
+13:49:02.400 [g2w-01-1]   Pane name=<<Cancel>>
+13:49:02.402 [g2w-01-1]   Pane name=<<OK>>
+13:49:02.411 [g2w-01-1]   win32 Window.8 <<General>>
+13:49:02.413 [g2w-01-1]   win32 STATIC <<&Title:>>
+13:49:02.415 [g2w-01-1]   win32 BUTTON <<&Expires:>>
+13:49:02.417 [g2w-01-1]   win32 STATIC <<0 ch.>>
+13:49:02.418 [g2w-01-1]   win32 STATIC <<&Icon:>>
+13:49:02.420 [g2w-01-1]   win32 STATIC <<&Notes:>>
+13:49:02.422 [g2w-01-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:49:02.424 [g2w-01-1]   win32 EDIT <<KPG admission 1>>
+13:49:02.426 [g2w-01-1]   win32 STATIC <<UR&L:>>
+13:49:02.428 [g2w-01-1]   win32 STATIC <<Quality:>>
+13:49:02.429 [g2w-01-1]   win32 STATIC <<&Password:>>
+13:49:02.431 [g2w-01-1]   win32 STATIC <<&Repeat:>>
+13:49:02.433 [g2w-01-1]   win32 STATIC <<&User name:>>
+13:49:02.435 [g2w-01-1]   win32 BUTTON <<T&ools>>
+13:49:02.436 [g2w-01-1]   win32 BUTTON <<Cancel>>
+13:49:02.438 [g2w-01-1]   win32 BUTTON <<OK>>
+13:49:02.833 shot g2w-01-1.png (491 x 513)
+13:49:06.831 [g2w-01] windows: Edit Entry
+13:49:08.164 shot g2w-01-history.png (491 x 513)
+13:49:08.197 [g2w-01-rows] rows (4): Dialog (unsaved), Current (01.11.2026 11:12:00), 01.11.2026 11:03:00, 01.11.2026 11:02:00
+13:49:08.200 [g2w-01] deleting the history item <<01.11.2026 11:03:00>>
+13:49:09.930 [g2w-01-rows-after-delete] rows (3): Dialog (unsaved), Current (01.11.2026 11:12:00), 01.11.2026 11:02:00
+13:49:09.932 [g2w-01] restoring the history item <<01.11.2026 11:02:00>>
+13:49:11.834 [g2w-01-after-restore] dialog visible=True OK enabled=True
+13:49:14.110 [g2w-01-after-ok] dialog visible=False OK enabled=no OK
+13:49:14.113 [g2w-01] no dialog stands
+13:49:14.375 [g2w-01-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:49:14.463 == g2w S3, History: Restore on a dialog changed in nothing
+13:49:18.512 [g2w-02-1] WINDOW title=<<Edit Entry>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:49:18.613 [g2w-02-1]   Pane name=<<General>>
+13:49:18.617 [g2w-02-1]   Text name=<<Title:>>
+13:49:18.621 [g2w-02-1]   Document name=<<Title:>> text=<<>>
+13:49:18.623 [g2w-02-1]   Pane name=<<Expires:>>
+13:49:18.626 [g2w-02-1]   Text name=<<0 ch.>>
+13:49:18.630 [g2w-02-1]   Text name=<<Icon:>>
+13:49:18.634 [g2w-02-1]   Text name=<<Notes:>>
+13:49:18.637 [g2w-02-1]   Pane name=<<04.12.2026 00:00:00>>
+13:49:18.639 [g2w-02-1]   Pane name=<<KPG admission 1>>
+13:49:18.642 [g2w-02-1]   Text name=<<URL:>>
+13:49:18.645 [g2w-02-1]   Text name=<<Quality:>>
+13:49:18.648 [g2w-02-1]   Text name=<<Password:>>
+13:49:18.652 [g2w-02-1]   Text name=<<Repeat:>>
+13:49:18.655 [g2w-02-1]   Text name=<<User name:>>
+13:49:18.660 [g2w-02-1]   Text name=<<UUID:>>
+13:49:18.663 [g2w-02-1]   Pane name=<<Tools>>
+13:49:18.665 [g2w-02-1]   Pane name=<<Cancel>>
+13:49:18.667 [g2w-02-1]   Pane name=<<OK>>
+13:49:18.676 [g2w-02-1]   win32 Window.8 <<General>>
+13:49:18.677 [g2w-02-1]   win32 STATIC <<&Title:>>
+13:49:18.679 [g2w-02-1]   win32 BUTTON <<&Expires:>>
+13:49:18.681 [g2w-02-1]   win32 STATIC <<0 ch.>>
+13:49:18.683 [g2w-02-1]   win32 STATIC <<&Icon:>>
+13:49:18.685 [g2w-02-1]   win32 STATIC <<&Notes:>>
+13:49:18.686 [g2w-02-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:49:18.688 [g2w-02-1]   win32 EDIT <<KPG admission 1>>
+13:49:18.690 [g2w-02-1]   win32 STATIC <<UR&L:>>
+13:49:18.691 [g2w-02-1]   win32 STATIC <<Quality:>>
+13:49:18.693 [g2w-02-1]   win32 STATIC <<&Password:>>
+13:49:18.695 [g2w-02-1]   win32 STATIC <<&Repeat:>>
+13:49:18.696 [g2w-02-1]   win32 STATIC <<&User name:>>
+13:49:18.699 [g2w-02-1]   win32 BUTTON <<T&ools>>
+13:49:18.700 [g2w-02-1]   win32 BUTTON <<Cancel>>
+13:49:18.702 [g2w-02-1]   win32 BUTTON <<OK>>
+13:49:19.109 shot g2w-02-1.png (491 x 513)
+13:49:23.144 [g2w-02] windows: Edit Entry
+13:49:24.495 shot g2w-02-history.png (491 x 513)
+13:49:24.523 [g2w-02-rows] rows (3): Dialog (unsaved), Current (04.12.2026 13:49:11), 01.11.2026 11:02:00
+13:49:24.526 [g2w-02] restoring the oldest history item <<01.11.2026 11:02:00>>
+13:49:27.405 [g2w-02-after-restore] dialog visible=False OK enabled=no OK
+13:49:27.789 [g2w-02-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 1, KPG grant 2, KPG admission 1 v0, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:49:28.197 shot g2w-02-main.png (1086 x 713)
+13:49:28.281 FLOW DONE
+13:49:28.283 == save at the end
+13:49:35.733 case g2-history-watch done in 40 s

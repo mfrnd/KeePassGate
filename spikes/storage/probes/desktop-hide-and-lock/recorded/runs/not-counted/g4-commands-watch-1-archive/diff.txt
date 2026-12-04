@@ -1,0 +1,178 @@
+=> # file db.kdbx size=2917 sha256=69098019b82e81fe4912c56f01760fc5332b04b68d98559663f514ebe4e602c9
+=> D Bin 2026-12-04T12:26:27Z
+=> D EG 2026-12-04T12:26:27Z
+=> D KGA 2026-12-04T12:26:05Z
+=> D S10 2026-12-04T12:26:05Z
+=> D S11 2026-12-04T12:26:27Z
+=> D S9 2026-12-04T12:26:05Z
+=> D count 6
+=> E S12 index 6
+=> E S2 index 3
+=> E S2 parent PW (Passwords)
+=> E S2 t.location 2026-12-04T12:25:10Z
+=> E S3 index 1
+=> E S4 index 2
+=> E S5 index 3
+=> E S6 index 7
+=> E S6 t.location 2026-12-04T12:25:29Z
+=> E S7 index 4
+=> E S8 index 5
+=> E ~d3099d49 S KPG.Body p=0 "{\"kind\":\"profile 12\",\"n\":\"S12\",\"zqx\":\"zqxstore-s12\"}"
+=> E ~d3099d49 S KPG.Kind p=0 "profile 12"
+=> E ~d3099d49 S KPG.Secret p=1 "zqxsecret-s12"
+=> E ~d3099d49 S Notes p=0 ""
+=> E ~d3099d49 S Password p=1 ""
+=> E ~d3099d49 S Title p=0 "KPG profile 12"
+=> E ~d3099d49 S URL p=0 ""
+=> E ~d3099d49 S UserName p=0 ""
+=> E ~d3099d49 autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~d3099d49 history.count 0
+=> E ~d3099d49 index 8
+=> E ~d3099d49 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~d3099d49 parent KG (KeePassGate)
+=> E ~d3099d49 prev -
+=> E ~d3099d49 t.accessed 2026-12-04T12:25:42Z
+=> E ~d3099d49 t.created 2026-12-04T12:25:42Z
+=> E ~d3099d49 t.expires 0 2026-11-01T10:00:00Z
+=> E ~d3099d49 t.location 2026-12-04T12:25:42Z
+=> E ~d3099d49 t.modified 2026-11-01T10:21:00Z
+=> E ~d3099d49 tags []
+=> E ~d3099d49 usage 0
+=> F groups 3 entries 13
+=> G KG children groups=0 entries=9
+=> G KG index 0
+=> G KG t.accessed 2026-12-04T12:26:03Z
+=> G KG usage 13
+=> G PW children groups=0 entries=4
+=> G PW index 1
+=> G Root children groups=2 entries=0
+=> G Root t.accessed 2026-12-04T12:26:57Z
+=> G Root usage 18
+<= # file db.kdbx size=3205 sha256=df88b8f20cf6eea81a39b2aebc05d504e9f3463b8ed2b905fe00f2e1a299f661
+<= D count 0
+<= E S10 S KPG.Body p=0 "{\"kind\":\"admission 10\",\"n\":\"S10\",\"zqx\":\"zqxstore-s10\"}"
+<= E S10 S KPG.Kind p=0 "admission 10"
+<= E S10 S KPG.Secret p=1 "zqxsecret-s10"
+<= E S10 S Notes p=0 ""
+<= E S10 S Password p=1 ""
+<= E S10 S Title p=0 "KPG admission 10"
+<= E S10 S URL p=0 ""
+<= E S10 S UserName p=0 ""
+<= E S10 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S10 history.count 0
+<= E S10 index 1
+<= E S10 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S10 parent KGA (Archive)
+<= E S10 prev -
+<= E S10 t.accessed 2026-11-01T10:19:00Z
+<= E S10 t.created 2026-11-01T10:19:00Z
+<= E S10 t.expires 0 2026-11-01T10:00:00Z
+<= E S10 t.location 2026-11-01T10:19:00Z
+<= E S10 t.modified 2026-11-01T10:19:00Z
+<= E S10 tags []
+<= E S10 usage 0
+<= E S11 S KPG.Body p=0 "{\"kind\":\"grant 11\",\"n\":\"S11\",\"zqx\":\"zqxstore-s11\"}"
+<= E S11 S KPG.Kind p=0 "grant 11"
+<= E S11 S KPG.Secret p=1 "zqxsecret-s11"
+<= E S11 S Notes p=0 ""
+<= E S11 S Password p=1 ""
+<= E S11 S Title p=0 "KPG grant 11"
+<= E S11 S URL p=0 ""
+<= E S11 S UserName p=0 ""
+<= E S11 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S11 history.count 0
+<= E S11 index 0
+<= E S11 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S11 parent Bin (Recycle Bin)
+<= E S11 prev -
+<= E S11 t.accessed 2026-11-01T10:20:00Z
+<= E S11 t.created 2026-11-01T10:20:00Z
+<= E S11 t.expires 0 2026-11-01T10:00:00Z
+<= E S11 t.location 2026-11-01T10:20:00Z
+<= E S11 t.modified 2026-11-01T10:20:00Z
+<= E S11 tags []
+<= E S11 usage 0
+<= E S12 index 8
+<= E S2 index 1
+<= E S2 parent KG (KeePassGate)
+<= E S2 t.location 2026-11-01T10:11:00Z
+<= E S3 index 2
+<= E S4 index 3
+<= E S5 index 4
+<= E S6 index 5
+<= E S6 t.location 2026-11-01T10:15:00Z
+<= E S7 index 6
+<= E S8 index 7
+<= E S9 S KPG.Body p=0 "{\"kind\":\"grant 9\",\"n\":\"S9\",\"zqx\":\"zqxstore-s9\"}"
+<= E S9 S KPG.Kind p=0 "grant 9"
+<= E S9 S KPG.Secret p=1 "zqxsecret-s9"
+<= E S9 S Notes p=0 ""
+<= E S9 S Password p=1 ""
+<= E S9 S Title p=0 "KPG grant 9"
+<= E S9 S URL p=0 ""
+<= E S9 S UserName p=0 ""
+<= E S9 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S9 history.count 0
+<= E S9 index 0
+<= E S9 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S9 parent KGA (Archive)
+<= E S9 prev -
+<= E S9 t.accessed 2026-11-01T10:18:00Z
+<= E S9 t.created 2026-11-01T10:18:00Z
+<= E S9 t.expires 0 2026-11-01T10:00:00Z
+<= E S9 t.location 2026-11-01T10:18:00Z
+<= E S9 t.modified 2026-11-01T10:18:00Z
+<= E S9 tags []
+<= E S9 usage 0
+<= F groups 6 entries 15
+<= G Bin children groups=0 entries=1
+<= G Bin flags icon=43 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+<= G Bin index 1
+<= G Bin name "Recycle Bin"
+<= G Bin notes ""
+<= G Bin parent Root (Desk store)
+<= G Bin prev -
+<= G Bin t.accessed 2026-11-01T10:05:00Z
+<= G Bin t.created 2026-11-01T10:05:00Z
+<= G Bin t.expires 0 2026-11-01T10:00:00Z
+<= G Bin t.location 2026-11-01T10:05:00Z
+<= G Bin t.modified 2026-11-01T10:05:00Z
+<= G Bin tags []
+<= G Bin usage 0
+<= G EG children groups=0 entries=0
+<= G EG flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G EG index 3
+<= G EG name "Empty group"
+<= G EG notes ""
+<= G EG parent Root (Desk store)
+<= G EG prev -
+<= G EG t.accessed 2026-11-01T10:05:00Z
+<= G EG t.created 2026-11-01T10:05:00Z
+<= G EG t.expires 0 2026-11-01T10:00:00Z
+<= G EG t.location 2026-11-01T10:05:00Z
+<= G EG t.modified 2026-11-01T10:05:00Z
+<= G EG tags []
+<= G EG usage 0
+<= G KG children groups=1 entries=9
+<= G KG index 2
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G KGA children groups=0 entries=2
+<= G KGA flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G KGA index 0
+<= G KGA name "Archive"
+<= G KGA notes ""
+<= G KGA parent KG (KeePassGate)
+<= G KGA prev -
+<= G KGA t.accessed 2026-11-01T10:06:00Z
+<= G KGA t.created 2026-11-01T10:06:00Z
+<= G KGA t.expires 0 2026-11-01T10:00:00Z
+<= G KGA t.location 2026-11-01T10:06:00Z
+<= G KGA t.modified 2026-11-01T10:06:00Z
+<= G KGA tags []
+<= G KGA usage 0
+<= G PW children groups=0 entries=3
+<= G PW index 0
+<= G Root children groups=4 entries=0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

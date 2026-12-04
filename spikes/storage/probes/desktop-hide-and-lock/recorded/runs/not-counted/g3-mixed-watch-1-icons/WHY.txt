@@ -1,0 +1,1 @@
+Not counted: the icon picker's first list (custom icons, empty) was read, so no icon was picked and the dialog was left with nothing chosen; before Ctrl+D the Find menu did not open at the first click, so the selection was not the mixed one. Made again with the list holding the most rows and a second click on Find.

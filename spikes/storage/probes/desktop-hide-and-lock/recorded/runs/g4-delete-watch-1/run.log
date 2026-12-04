@@ -1,0 +1,61 @@
+13:40:40.715 case g4-delete-watch run 1 place=top switches=names=on,watch=on
+13:40:41.118 config: 
+13:40:41.146 started KeePass pid=8504 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:40:42.043 main window: <<db.kdbx - KeePass>>
+13:40:42.183 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:40:43.002 == g4dw KeePassGate: Group, Delete Group
+13:40:44.716 [g4dw-01] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:40:46.420 [g4dw-01-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:40:46.464 [g4dw-01-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:40:46.468 [g4dw-01-dialogs-1]   Text name=<<Are you sure you want to move the selected group to the recycle bin?>>
+13:40:46.473 [g4dw-01-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- Archive
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- KPG profile 1
+- KPG authority 1
+- KPG retirement 1
+- 3 more entries>>
+13:40:46.477 [g4dw-01-dialogs-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:40:46.481 [g4dw-01-dialogs-1]   Pane name=<<Yes>>
+13:40:46.485 [g4dw-01-dialogs-1]   Pane name=<<No>>
+13:40:46.493 [g4dw-01-dialogs-1]   win32 Button <<&Yes>>
+13:40:46.495 [g4dw-01-dialogs-1]   win32 Button <<&No>>
+13:40:46.896 shot g4dw-01-dialogs-1.png (455 x 330)
+13:40:47.016 [g4dw-01-dialogs-1] pressed <<&Yes (clicked)>>
+13:40:52.687 [g4dw-01-dialogs] windows: KeePass
+13:40:52.690 == g4dw the recycle bin, holding the store entry S11: Group, Delete Group
+13:40:52.849 group Recycle Bin from the places kept
+13:40:54.483 [g4dw-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:40:56.184 [g4dw-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:40:56.231 [g4dw-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:40:56.235 [g4dw-02-dialogs-1]   Text name=<<Are you sure you want to permanently delete the selected group?>>
+13:40:56.239 [g4dw-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- KeePassGate, Archive
+- KPG grant 11
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- KPG profile 1
+- KPG authority 1
+- 4 more entries>>
+13:40:56.242 [g4dw-02-dialogs-1]   Pane name=<<Delete>>
+13:40:56.247 [g4dw-02-dialogs-1]   Pane name=<<Cancel>>
+13:40:56.254 [g4dw-02-dialogs-1]   win32 Button <<&Delete>>
+13:40:56.257 [g4dw-02-dialogs-1]   win32 Button <<Cancel>>
+13:40:56.658 shot g4dw-02-dialogs-1.png (412 x 345)
+13:40:56.799 [g4dw-02-dialogs-1] pressed <<&Delete (clicked)>>
+13:41:02.477 [g4dw-02-dialogs] windows: KeePass
+13:41:02.479 == g4dw end
+13:41:02.725 [g4dw-03-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:41:03.140 shot g4dw-03-end.png (1086 x 713)
+13:41:03.232 FLOW DONE
+13:41:03.246 == save at the end
+13:41:10.708 case g4-delete-watch done in 30 s

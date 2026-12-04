@@ -1,0 +1,71 @@
+13:33:29.891 case g5-lists-watch run 1 place=top switches=names=on,watch=on
+13:33:30.292 config: 
+13:33:30.317 started KeePass pid=13528 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:33:31.228 main window: <<db.kdbx - KeePass>>
+13:33:31.397 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:33:32.226 == g5w Find, Last Modified Entries
+13:33:33.210 [g5w-01] menu <<Last Modified Entries...>> (m_menuFindLastMod) enabled=True
+13:33:35.662 [g5w-01-dialog] WINDOW title=<<Last Modified>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:33:35.705 [g5w-01-dialog]   Thumb name=<<Grip>>
+13:33:35.710 [g5w-01-dialog]   Button name=<<Print...>>
+13:33:35.713 [g5w-01-dialog]   Button name=<<Export...>>
+13:33:35.719 [g5w-01-dialog]   Text name=<<Filter:>>
+13:33:36.111 shot g5w-01-dialog.png (696 x 561)
+13:33:36.169 [g5w-01] rows (15): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account
+13:33:36.813 STEP FAILED [g5w Find, Last Modified Entries]: Exception calling "Location" with "2" argument(s): "AccessibleObjectFromWindow hr -2147467259" at 448
+13:33:36.815 == g5w Find, Large Entries
+13:33:37.829 [g5w-02] menu <<Large Entries...>> (m_menuFindLarge) enabled=True
+13:33:40.333 [g5w-02-dialog] WINDOW title=<<Large Entries>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:33:40.369 [g5w-02-dialog]   Thumb name=<<Grip>>
+13:33:40.373 [g5w-02-dialog]   Button name=<<Print...>>
+13:33:40.377 [g5w-02-dialog]   Button name=<<Export...>>
+13:33:40.382 [g5w-02-dialog]   Text name=<<Filter:>>
+13:33:40.779 shot g5w-02-dialog.png (696 x 561)
+13:33:40.835 [g5w-02] rows (15): Mail account, Linked, KPG grant 1, KPG admission 10, KPG profile 1, KPG revocation 1, KPG retirement 1, KPG profile 12, KPG authority 1, KPG admission 2, KPG admission 1, KPG grant 11, KPG grant 9, KPG grant 2, Bank
+13:33:41.466 STEP FAILED [g5w Find, Large Entries]: Exception calling "Location" with "2" argument(s): "AccessibleObjectFromWindow hr -2147467259" at 448
+13:33:41.469 == g5w Find, History
+13:33:42.492 [g5w-03] menu <<History...>> (m_menuFindHistory) enabled=True
+13:33:44.982 [g5w-03-dialog] WINDOW title=<<History>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:33:45.017 [g5w-03-dialog]   Thumb name=<<Grip>>
+13:33:45.020 [g5w-03-dialog]   Button name=<<Print...>>
+13:33:45.024 [g5w-03-dialog]   Button name=<<Export...>>
+13:33:45.028 [g5w-03-dialog]   Text name=<<Filter:>>
+13:33:45.445 shot g5w-03-dialog.png (696 x 561)
+13:33:45.500 [g5w-03] rows (16): Linked, Bank, KPG profile 12, KPG grant 11, KPG admission 10, KPG grant 9, KPG retirement 1, KPG authority 1, KPG profile 1, KPG revocation 1, KPG admission 2, KPG admission 1, KPG grant 2, KPG grant 1, Mail account, Mail account
+13:33:46.137 STEP FAILED [g5w Find, History]: Exception calling "Location" with "2" argument(s): "AccessibleObjectFromWindow hr -2147467259" at 448
+13:33:46.139 == g5w Find, Password Quality
+13:33:47.203 [g5w-04] menu <<Password Quality...>> (m_menuFindPwQuality) enabled=True
+13:33:49.691 [g5w-04-dialog] WINDOW title=<<Password Quality>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:33:49.751 [g5w-04-dialog]   Thumb name=<<Grip>>
+13:33:49.756 [g5w-04-dialog]   Button name=<<Print...>>
+13:33:49.772 [g5w-04-dialog]   Button name=<<Export...>>
+13:33:49.778 [g5w-04-dialog]   Button name=<<●●●>>
+13:33:49.783 [g5w-04-dialog]   Text name=<<Filter:>>
+13:33:50.173 shot g5w-04-dialog.png (696 x 561)
+13:33:50.192 [g5w-04] rows (3): Mail account, Bank, Linked
+13:33:53.602 == g5w Find, Duplicate Passwords
+13:33:54.689 [g5w-05] menu <<Duplicate Passwords...>> (m_menuFindDupPasswords) enabled=True
+13:33:57.152 [g5w-05-dialog] WINDOW title=<<KeePass>> class=#32770
+13:33:57.166 [g5w-05-dialog]   Pane name=<<OK>>
+13:33:57.169 [g5w-05-dialog]   Pane name=<<No duplicate passwords have been found.>>
+13:33:57.171 [g5w-05-dialog]   win32 Button <<OK>>
+13:33:57.173 [g5w-05-dialog]   win32 Static <<No duplicate passwords have been found.>>
+13:33:57.571 shot g5w-05-dialog.png (313 x 147)
+13:33:57.575 [g5w-05] no list
+13:34:00.982 == g5w Find, Similar Passwords
+13:34:02.073 [g5w-06] menu <<Similar Passwords (Pairs)...>> (m_menuFindSimPasswordsP) enabled=True
+13:34:04.574 [g5w-06-dialog] WINDOW title=<<Similar Passwords>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:34:04.639 [g5w-06-dialog]   Thumb name=<<Grip>>
+13:34:04.644 [g5w-06-dialog]   Button name=<<Print...>>
+13:34:04.648 [g5w-06-dialog]   Button name=<<Export...>>
+13:34:04.653 [g5w-06-dialog]   Button name=<<●●●>>
+13:34:04.661 [g5w-06-dialog]   Text name=<<Filter:>> disabled
+13:34:04.669 [g5w-06-dialog]   Text name=<<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:34:04.673 [g5w-06-dialog]   win32 STATIC <<The list shows entries that are using similar, but not identical passwords. For finding entries that are using the same passwords, use the 'Duplicate Passwords' command (in the main menu).>>
+13:34:05.069 shot g5w-06-dialog.png (696 x 561)
+13:34:05.106 [g5w-06] rows (6): Mail account, Bank, Bank, Linked, Mail account, Linked
+13:34:08.444 == g5w end
+13:34:08.841 [g5w-09-end] title <<db.kdbx - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:34:08.946 FLOW DONE
+13:34:08.948 == save at the end
+13:34:16.504 case g5-lists-watch done in 47 s

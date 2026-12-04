@@ -1,0 +1,160 @@
+13:05:09.334 case g1-multi run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:05:09.732 config: 
+13:05:09.960 started KeePass pid=7352 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:05:10.863 main window: <<db.kdbx - KeePass>>
+13:05:11.012 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:05:11.834 == g1 KeePassGate, Ctrl+A, Enter: one dialog for the nine; URL typed; OK
+13:05:15.973 [g1-01-multi-1] WINDOW title=<<Edit Entries (9)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:05:16.117 [g1-01-multi-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:16.126 [g1-01-multi-1]   Pane name=<<General>>
+13:05:16.133 [g1-01-multi-1]   Text name=<<Title:>>
+13:05:16.142 [g1-01-multi-1]   Document name=<<Title:>> text=<<(Multiple values)>>
+13:05:16.145 [g1-01-multi-1]   Pane name=<<Expires:>>
+13:05:16.149 [g1-01-multi-1]   Text name=<<? ch.>> disabled
+13:05:16.155 [g1-01-multi-1]   Text name=<<Icon:>>
+13:05:16.158 [g1-01-multi-1]   Pane name=<<●●●●●●●●●●●●●●●●●>>
+13:05:16.160 [g1-01-multi-1]   Pane name=<<●●●●●●●●●●●●●●●●●>>
+13:05:16.164 [g1-01-multi-1]   Text name=<<Notes:>>
+13:05:16.167 [g1-01-multi-1]   Pane name=<<04.12.2026 00:00:00>>
+13:05:16.170 [g1-01-multi-1]   Pane name=<<(Multiple values)>>
+13:05:16.174 [g1-01-multi-1]   Text name=<<URL:>>
+13:05:16.177 [g1-01-multi-1]   Text name=<<Quality:>> disabled
+13:05:16.181 [g1-01-multi-1]   Text name=<<Password:>>
+13:05:16.184 [g1-01-multi-1]   Text name=<<Repeat:>>
+13:05:16.190 [g1-01-multi-1]   Text name=<<User name:>>
+13:05:16.193 [g1-01-multi-1]   Pane name=<<(Multiple values)>>
+13:05:16.197 [g1-01-multi-1]   Text name=<<UUID:>>
+13:05:16.201 [g1-01-multi-1]   Pane name=<<Tools>>
+13:05:16.205 [g1-01-multi-1]   Pane name=<<Cancel>>
+13:05:16.208 [g1-01-multi-1]   Pane name=<<OK>>
+13:05:16.252 [g1-01-multi-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:16.255 [g1-01-multi-1]   win32 Window.8 <<General>>
+13:05:16.257 [g1-01-multi-1]   win32 STATIC <<&Title:>>
+13:05:16.259 [g1-01-multi-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:05:16.261 [g1-01-multi-1]   win32 BUTTON <<&Expires:>>
+13:05:16.264 [g1-01-multi-1]   win32 STATIC <<? ch.>> disabled
+13:05:16.267 [g1-01-multi-1]   win32 STATIC <<&Icon:>>
+13:05:16.269 [g1-01-multi-1]   win32 EDIT <<●●●●●●●●●●●●●●●●●>>
+13:05:16.271 [g1-01-multi-1]   win32 EDIT <<●●●●●●●●●●●●●●●●●>>
+13:05:16.273 [g1-01-multi-1]   win32 STATIC <<&Notes:>>
+13:05:16.275 [g1-01-multi-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:05:16.280 [g1-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:05:16.287 [g1-01-multi-1]   win32 STATIC <<UR&L:>>
+13:05:16.289 [g1-01-multi-1]   win32 STATIC <<Quality:>> disabled
+13:05:16.291 [g1-01-multi-1]   win32 STATIC <<&Password:>>
+13:05:16.293 [g1-01-multi-1]   win32 STATIC <<&Repeat:>>
+13:05:16.296 [g1-01-multi-1]   win32 STATIC <<&User name:>>
+13:05:16.298 [g1-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:05:16.300 [g1-01-multi-1]   win32 BUTTON <<T&ools>>
+13:05:16.302 [g1-01-multi-1]   win32 BUTTON <<Cancel>>
+13:05:16.305 [g1-01-multi-1]   win32 BUTTON <<OK>>
+13:05:16.737 shot g1-01-multi-1.png (491 x 513)
+13:05:20.772 [g1-01-multi] windows: Edit Entries (9)
+13:05:21.013 [g1-01] dialog visible=True OK enabled=True
+13:05:22.645 [g1-01] URL box <<https://zqx-multi.invalid/>>
+13:05:23.056 shot g1-01-typed.png (491 x 513)
+13:05:24.708 [g1-01-after-ok] dialog visible=True OK enabled=True
+13:05:24.711 == g1 the same dialog: Escape, Yes to the save question
+13:05:26.842 [g1-02-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:26.914 [g1-02-question-1]   Image name=<<MainInstructionIcon>>
+13:05:26.918 [g1-02-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:26.926 [g1-02-question-1]   Pane name=<<Yes>>
+13:05:26.929 [g1-02-question-1]   Pane name=<<No>>
+13:05:26.934 [g1-02-question-1]   Pane name=<<Cancel>>
+13:05:26.943 [g1-02-question-1]   win32 Button <<&Yes>>
+13:05:26.945 [g1-02-question-1]   win32 Button <<&No>>
+13:05:26.947 [g1-02-question-1]   win32 Button <<Cancel>>
+13:05:27.332 shot g1-02-question-1.png (362 x 120)
+13:05:27.482 [g1-02-question-1] pressed <<&Yes (clicked)>>
+13:05:32.114 [g1-02-after-Yes] dialog visible=True OK enabled=True
+13:05:32.500 shot g1-02-after-yes.png (491 x 513)
+13:05:34.562 [close-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:34.624 [close-question-1]   Image name=<<MainInstructionIcon>>
+13:05:34.628 [close-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:34.634 [close-question-1]   Pane name=<<Yes>>
+13:05:34.638 [close-question-1]   Pane name=<<No>>
+13:05:34.641 [close-question-1]   Pane name=<<Cancel>>
+13:05:34.649 [close-question-1]   win32 Button <<&Yes>>
+13:05:34.650 [close-question-1]   win32 Button <<&No>>
+13:05:34.652 [close-question-1]   win32 Button <<Cancel>>
+13:05:35.027 shot close-question-1.png (362 x 120)
+13:05:35.151 [close-question-1] pressed <<&No (clicked)>>
+13:05:39.293 [g1-02-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:05:39.385 == g1 mixed: Bank and KPG grant 1, Enter, URL typed, OK, then Escape and Yes
+13:05:40.547 menu: <<All>>
+13:05:44.006 mixed selection: status <<Ready.>>
+13:05:46.338 [g1-03-mixed-1] WINDOW title=<<Edit Entries (2)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:05:46.446 [g1-03-mixed-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:46.449 [g1-03-mixed-1]   Pane name=<<General>>
+13:05:46.453 [g1-03-mixed-1]   Text name=<<Title:>>
+13:05:46.457 [g1-03-mixed-1]   Document name=<<Title:>> text=<<(Multiple values)>>
+13:05:46.459 [g1-03-mixed-1]   Pane name=<<Expires:>>
+13:05:46.463 [g1-03-mixed-1]   Text name=<<? ch.>> disabled
+13:05:46.468 [g1-03-mixed-1]   Text name=<<Icon:>>
+13:05:46.470 [g1-03-mixed-1]   Pane name=<<●●●●●●●●●●●●●●●●●>>
+13:05:46.472 [g1-03-mixed-1]   Pane name=<<●●●●●●●●●●●●●●●●●>>
+13:05:46.476 [g1-03-mixed-1]   Text name=<<Notes:>>
+13:05:46.478 [g1-03-mixed-1]   Pane name=<<04.12.2026 00:00:00>>
+13:05:46.481 [g1-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:05:46.484 [g1-03-mixed-1]   Text name=<<URL:>>
+13:05:46.487 [g1-03-mixed-1]   Text name=<<Quality:>> disabled
+13:05:46.492 [g1-03-mixed-1]   Text name=<<Password:>>
+13:05:46.495 [g1-03-mixed-1]   Text name=<<Repeat:>>
+13:05:46.498 [g1-03-mixed-1]   Text name=<<User name:>>
+13:05:46.500 [g1-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:05:46.504 [g1-03-mixed-1]   Text name=<<UUID:>>
+13:05:46.506 [g1-03-mixed-1]   Pane name=<<Tools>>
+13:05:46.508 [g1-03-mixed-1]   Pane name=<<Cancel>>
+13:05:46.511 [g1-03-mixed-1]   Pane name=<<OK>>
+13:05:46.519 [g1-03-mixed-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:46.521 [g1-03-mixed-1]   win32 Window.8 <<General>>
+13:05:46.523 [g1-03-mixed-1]   win32 STATIC <<&Title:>>
+13:05:46.525 [g1-03-mixed-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:05:46.526 [g1-03-mixed-1]   win32 BUTTON <<&Expires:>>
+13:05:46.528 [g1-03-mixed-1]   win32 STATIC <<? ch.>> disabled
+13:05:46.530 [g1-03-mixed-1]   win32 STATIC <<&Icon:>>
+13:05:46.531 [g1-03-mixed-1]   win32 EDIT <<●●●●●●●●●●●●●●●●●>>
+13:05:46.533 [g1-03-mixed-1]   win32 EDIT <<●●●●●●●●●●●●●●●●●>>
+13:05:46.535 [g1-03-mixed-1]   win32 STATIC <<&Notes:>>
+13:05:46.536 [g1-03-mixed-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:05:46.538 [g1-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:05:46.540 [g1-03-mixed-1]   win32 STATIC <<UR&L:>>
+13:05:46.546 [g1-03-mixed-1]   win32 STATIC <<Quality:>> disabled
+13:05:46.548 [g1-03-mixed-1]   win32 STATIC <<&Password:>>
+13:05:46.550 [g1-03-mixed-1]   win32 STATIC <<&Repeat:>>
+13:05:46.552 [g1-03-mixed-1]   win32 STATIC <<&User name:>>
+13:05:46.553 [g1-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:05:46.555 [g1-03-mixed-1]   win32 BUTTON <<T&ools>>
+13:05:46.557 [g1-03-mixed-1]   win32 BUTTON <<Cancel>>
+13:05:46.559 [g1-03-mixed-1]   win32 BUTTON <<OK>>
+13:05:46.990 shot g1-03-mixed-1.png (491 x 513)
+13:05:51.296 [g1-03-mixed] windows: Edit Entries (2)
+13:05:51.520 [g1-03] dialog visible=True OK enabled=True
+13:05:54.824 [g1-03-after-ok] dialog visible=True OK enabled=True
+13:05:56.866 [g1-03-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:56.929 [g1-03-question-1]   Image name=<<MainInstructionIcon>>
+13:05:56.933 [g1-03-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:56.936 [g1-03-question-1]   Pane name=<<Yes>>
+13:05:56.941 [g1-03-question-1]   Pane name=<<No>>
+13:05:56.946 [g1-03-question-1]   Pane name=<<Cancel>>
+13:05:56.955 [g1-03-question-1]   win32 Button <<&Yes>>
+13:05:56.957 [g1-03-question-1]   win32 Button <<&No>>
+13:05:56.959 [g1-03-question-1]   win32 Button <<Cancel>>
+13:05:57.335 shot g1-03-question-1.png (362 x 120)
+13:05:57.473 [g1-03-question-1] pressed <<&Yes (clicked)>>
+13:06:02.929 [g1-03-after-Yes] dialog visible=True OK enabled=True
+13:06:05.150 [close-question-1] WINDOW title=<<KeePass>> class=#32770
+13:06:05.215 [close-question-1]   Image name=<<MainInstructionIcon>>
+13:06:05.219 [close-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:06:05.224 [close-question-1]   Pane name=<<Yes>>
+13:06:05.228 [close-question-1]   Pane name=<<No>>
+13:06:05.234 [close-question-1]   Pane name=<<Cancel>>
+13:06:05.248 [close-question-1]   win32 Button <<&Yes>>
+13:06:05.251 [close-question-1]   win32 Button <<&No>>
+13:06:05.253 [close-question-1]   win32 Button <<Cancel>>
+13:06:05.646 shot close-question-1.png (362 x 120)
+13:06:05.755 [close-question-1] pressed <<&No (clicked)>>
+13:06:09.917 [g1-03-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:06:10.018 FLOW DONE
+13:06:10.021 == save at the end
+13:06:17.549 case g1-multi done in 68 s

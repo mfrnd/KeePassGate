@@ -1,0 +1,57 @@
+=> # file db.kdbx size=3173 sha256=e21aaaf7a136a288350ca6d5da037c312a81c2f0429209a9a60c391a3bd77da7
+=> D Bin 2026-12-04T12:55:46Z
+=> D S11 2026-12-04T12:55:46Z
+=> D count 2
+=> F groups 5 entries 14
+=> G EG index 2
+=> G KG index 1
+=> G KG t.accessed 2026-12-04T12:55:35Z
+=> G KG usage 1
+=> G Root children groups=3 entries=0
+=> G Root t.accessed 2026-12-04T12:55:42Z
+=> G Root usage 2
+<= # file db.kdbx size=3205 sha256=551fd6928ca4472d3ab18dba745daa2786f1ee2e72f9a297baf9ae7f499ba658
+<= D count 0
+<= E S11 S KPG.Body p=0 "{\"kind\":\"grant 11\",\"n\":\"S11\",\"zqx\":\"zqxstore-s11\"}"
+<= E S11 S KPG.Kind p=0 "grant 11"
+<= E S11 S KPG.Secret p=1 "zqxsecret-s11"
+<= E S11 S Notes p=0 ""
+<= E S11 S Password p=1 ""
+<= E S11 S Title p=0 "KPG grant 11"
+<= E S11 S URL p=0 ""
+<= E S11 S UserName p=0 ""
+<= E S11 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S11 history.count 0
+<= E S11 index 0
+<= E S11 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S11 parent Bin (Recycle Bin)
+<= E S11 prev -
+<= E S11 t.accessed 2026-11-01T10:20:00Z
+<= E S11 t.created 2026-11-01T10:20:00Z
+<= E S11 t.expires 0 2026-11-01T10:00:00Z
+<= E S11 t.location 2026-11-01T10:20:00Z
+<= E S11 t.modified 2026-11-01T10:20:00Z
+<= E S11 tags []
+<= E S11 usage 0
+<= F groups 6 entries 15
+<= G Bin children groups=0 entries=1
+<= G Bin flags icon=43 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+<= G Bin index 1
+<= G Bin name "Recycle Bin"
+<= G Bin notes ""
+<= G Bin parent Root (Desk store)
+<= G Bin prev -
+<= G Bin t.accessed 2026-11-01T10:05:00Z
+<= G Bin t.created 2026-11-01T10:05:00Z
+<= G Bin t.expires 0 2026-11-01T10:00:00Z
+<= G Bin t.location 2026-11-01T10:05:00Z
+<= G Bin t.modified 2026-11-01T10:05:00Z
+<= G Bin tags []
+<= G Bin usage 0
+<= G EG index 3
+<= G KG index 2
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G Root children groups=4 entries=0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

@@ -1,0 +1,63 @@
+13:37:03.713 case g4-commands run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:37:04.514 config: 
+13:37:04.638 started KeePass pid=19244 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:37:05.666 main window: <<db.kdbx - KeePass>>
+13:37:05.869 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:37:06.682 == g4 S2: Entry, Move to Group, Passwords
+13:37:09.162 [g4-01] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:09.165 [g4-01] disabled: not clicked
+13:37:10.524 == g4 S6: Entry, Rearrange, the four moves
+13:37:12.960 [g4-02-Move Entry to Top] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:12.966 [g4-02-Move Entry to Top] disabled: not clicked
+13:37:16.698 [g4-02-Move Entry One Up] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:16.700 [g4-02-Move Entry One Up] disabled: not clicked
+13:37:20.383 [g4-02-Move Entry One Down] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:20.386 [g4-02-Move Entry One Down] disabled: not clicked
+13:37:24.064 [g4-02-Move Entry to Bottom] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:24.066 [g4-02-Move Entry to Bottom] disabled: not clicked
+13:37:25.317 == g4 S11 in the recycle bin: Move to Previous Parent Group
+13:37:27.833 [g4-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:37:27.835 [g4-03] disabled: not clicked
+13:37:30.718 [g4-03-dialogs] windows: 
+13:37:30.721 == g4 S12 copied; KeePassGate: Entry, Paste Entries
+13:37:34.748 [g4-07] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:37:35.591 [g4-07] menu <<Paste Entry>> (m_menuEntryClipPaste) enabled=True
+13:37:38.531 [g4-07-dialogs] windows: 
+13:37:38.533 == g4 KeePassGate: tool bar, Add Entry
+13:37:39.524 [g4-08] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:37:39.526 == g4 what the Data Exchange menus and the context menus' More Commands offer
+13:37:42.007 [g4-08a-Entry>DX] menu <<Data Exchange>> (m_menuEntryDX) enabled=True
+13:37:42.828 [g4-08a-Entry>DX] items: Copy Entry (Encrypted)=on; Copy Entry (Unencrypted)=on; Paste Entry=on; Print Entry...=on; Export Entry...=on
+13:37:45.862 [g4-08a-ctxEntry>More] context menu: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Delete Entry=off; Select All=on; Rearrange=off; More Commands=on
+13:37:46.578 [g4-08a-ctxEntry>More] menu <<More Commands>> (-) enabled=True
+13:37:47.397 [g4-08a-ctxEntry>More] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:37:49.860 [g4-08a-Group>DX] menu <<Data Exchange>> (m_menuGroupDX) enabled=True
+13:37:50.716 [g4-08a-Group>DX] items: Copy Group (Encrypted)=on; Copy Group (Unencrypted)=on; Paste Group=off; Print Group...=on; Export Group...=on
+13:37:53.043 [g4-08a-ctxGroup>More] context menu: Add Group...=off; Edit Group...=off; Delete Group=off; Rearrange=off; Find in This Group...=on; Search Profiles=on; More Commands=on
+13:37:53.757 [g4-08a-ctxGroup>More] menu <<More Commands>> (-) enabled=True
+13:37:54.593 [g4-08a-ctxGroup>More] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:37:55.334 == g4 Archive: Shift+Delete
+13:38:00.513 [g4-09-shiftdel] windows: 
+13:38:00.515 == g4 KeePassGate: Sort Direct Subgroups and Sort Recursively
+13:38:02.281 [g4-05-Sort Direct Subgroups] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:02.284 [g4-05-Sort Direct Subgroups] disabled: not clicked
+13:38:05.235 [g4-05-Sort Recursively] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:05.237 [g4-05-Sort Recursively] disabled: not clicked
+13:38:06.498 == g4 KeePassGate: Group, Rearrange, the moves
+13:38:08.244 [g4-04-Move Group to Top] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:08.246 [g4-04-Move Group to Top] disabled: not clicked
+13:38:11.225 [g4-04-Move Group One Up] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:11.227 [g4-04-Move Group One Up] disabled: not clicked
+13:38:14.220 [g4-04-Move Group One Down] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:14.223 [g4-04-Move Group One Down] disabled: not clicked
+13:38:17.189 [g4-04-Move Group to Bottom] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:38:17.191 [g4-04-Move Group to Bottom] disabled: not clicked
+13:38:18.420 == g4 the root: Sort Recursively
+13:38:20.165 [g4-06] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:38:20.999 [g4-06] menu <<Sort Recursively>> (m_menuGroupSortRec) enabled=True
+13:38:22.448 == g4 end
+13:38:22.710 [g4-11-end] title <<db.kdbx* - KeePass>>; tree []; list []; status <<Ready.>>
+13:38:23.160 shot g4-11-end.png (1086 x 713)
+13:38:23.259 FLOW DONE
+13:38:23.264 == save at the end
+13:38:30.824 case g4-commands done in 87 s

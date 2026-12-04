@@ -1,0 +1,91 @@
+13:07:34.181 case g2-history run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:07:34.196 database options: hist
+13:07:34.976 config: 
+13:07:35.102 started KeePass pid=11804 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:07:36.166 main window: <<db.kdbx - KeePass>>
+13:07:36.433 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:07:37.258 == g2 S3, History: Delete an item, Restore after it, OK, Escape, Yes
+13:07:41.398 [g2-01-1] WINDOW title=<<Edit Entry>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:07:41.583 [g2-01-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:07:41.592 [g2-01-1]   Pane name=<<General>>
+13:07:41.596 [g2-01-1]   Text name=<<Title:>>
+13:07:41.605 [g2-01-1]   Document name=<<Title:>> text=<<>>
+13:07:41.608 [g2-01-1]   Pane name=<<Expires:>>
+13:07:41.611 [g2-01-1]   Text name=<<0 ch.>>
+13:07:41.619 [g2-01-1]   Text name=<<Icon:>>
+13:07:41.625 [g2-01-1]   Text name=<<Notes:>>
+13:07:41.627 [g2-01-1]   Pane name=<<04.12.2026 00:00:00>>
+13:07:41.630 [g2-01-1]   Pane name=<<KPG admission 1>>
+13:07:41.633 [g2-01-1]   Text name=<<URL:>>
+13:07:41.639 [g2-01-1]   Text name=<<Quality:>>
+13:07:41.643 [g2-01-1]   Text name=<<Password:>>
+13:07:41.647 [g2-01-1]   Text name=<<Repeat:>>
+13:07:41.650 [g2-01-1]   Text name=<<User name:>>
+13:07:41.654 [g2-01-1]   Text name=<<UUID:>>
+13:07:41.656 [g2-01-1]   Pane name=<<Tools>>
+13:07:41.658 [g2-01-1]   Pane name=<<Cancel>>
+13:07:41.660 [g2-01-1]   Pane name=<<OK>>
+13:07:41.689 [g2-01-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:07:41.691 [g2-01-1]   win32 Window.8 <<General>>
+13:07:41.693 [g2-01-1]   win32 STATIC <<&Title:>>
+13:07:41.695 [g2-01-1]   win32 BUTTON <<&Expires:>>
+13:07:41.697 [g2-01-1]   win32 STATIC <<0 ch.>>
+13:07:41.699 [g2-01-1]   win32 STATIC <<&Icon:>>
+13:07:41.701 [g2-01-1]   win32 STATIC <<&Notes:>>
+13:07:41.703 [g2-01-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:07:41.705 [g2-01-1]   win32 EDIT <<KPG admission 1>>
+13:07:41.707 [g2-01-1]   win32 STATIC <<UR&L:>>
+13:07:41.709 [g2-01-1]   win32 STATIC <<Quality:>>
+13:07:41.711 [g2-01-1]   win32 STATIC <<&Password:>>
+13:07:41.713 [g2-01-1]   win32 STATIC <<&Repeat:>>
+13:07:41.715 [g2-01-1]   win32 STATIC <<&User name:>>
+13:07:41.718 [g2-01-1]   win32 BUTTON <<T&ools>>
+13:07:41.720 [g2-01-1]   win32 BUTTON <<Cancel>>
+13:07:41.722 [g2-01-1]   win32 BUTTON <<OK>>
+13:07:42.140 shot g2-01-1.png (491 x 513)
+13:07:45.780 [g2-01] windows: Edit Entry
+13:07:49.395 STEP FAILED [g2 S3, History: Delete an item, Restore after it, OK, Escape, Yes]: not found: tab History at 314
+13:07:49.397 == g2 S3, History: Restore on a dialog changed in nothing
+13:07:55.263 [g2-02-1] WINDOW title=<<Edit Entry>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:07:55.434 [g2-02-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:07:55.438 [g2-02-1]   Pane name=<<General>>
+13:07:55.444 [g2-02-1]   Text name=<<Title:>>
+13:07:55.448 [g2-02-1]   Document name=<<Title:>> text=<<>>
+13:07:55.451 [g2-02-1]   Pane name=<<Expires:>>
+13:07:55.454 [g2-02-1]   Text name=<<0 ch.>>
+13:07:55.459 [g2-02-1]   Text name=<<Icon:>>
+13:07:55.464 [g2-02-1]   Text name=<<Notes:>>
+13:07:55.467 [g2-02-1]   Pane name=<<04.12.2026 00:00:00>>
+13:07:55.469 [g2-02-1]   Pane name=<<KPG admission 1>>
+13:07:55.473 [g2-02-1]   Text name=<<URL:>>
+13:07:55.476 [g2-02-1]   Text name=<<Quality:>>
+13:07:55.479 [g2-02-1]   Text name=<<Password:>>
+13:07:55.483 [g2-02-1]   Text name=<<Repeat:>>
+13:07:55.486 [g2-02-1]   Text name=<<User name:>>
+13:07:55.490 [g2-02-1]   Text name=<<UUID:>>
+13:07:55.493 [g2-02-1]   Pane name=<<Tools>>
+13:07:55.496 [g2-02-1]   Pane name=<<Cancel>>
+13:07:55.498 [g2-02-1]   Pane name=<<OK>>
+13:07:55.508 [g2-02-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:07:55.510 [g2-02-1]   win32 Window.8 <<General>>
+13:07:55.512 [g2-02-1]   win32 STATIC <<&Title:>>
+13:07:55.514 [g2-02-1]   win32 BUTTON <<&Expires:>>
+13:07:55.516 [g2-02-1]   win32 STATIC <<0 ch.>>
+13:07:55.518 [g2-02-1]   win32 STATIC <<&Icon:>>
+13:07:55.520 [g2-02-1]   win32 STATIC <<&Notes:>>
+13:07:55.521 [g2-02-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:07:55.523 [g2-02-1]   win32 EDIT <<KPG admission 1>>
+13:07:55.525 [g2-02-1]   win32 STATIC <<UR&L:>>
+13:07:55.527 [g2-02-1]   win32 STATIC <<Quality:>>
+13:07:55.530 [g2-02-1]   win32 STATIC <<&Password:>>
+13:07:55.531 [g2-02-1]   win32 STATIC <<&Repeat:>>
+13:07:55.533 [g2-02-1]   win32 STATIC <<&User name:>>
+13:07:55.535 [g2-02-1]   win32 BUTTON <<T&ools>>
+13:07:55.537 [g2-02-1]   win32 BUTTON <<Cancel>>
+13:07:55.538 [g2-02-1]   win32 BUTTON <<OK>>
+13:07:55.921 shot g2-02-1.png (491 x 513)
+13:07:59.698 [g2-02] windows: Edit Entry
+13:08:03.240 STEP FAILED [g2 S3, History: Restore on a dialog changed in nothing]: not found: tab History at 314
+13:08:03.243 FLOW DONE
+13:08:03.246 == save at the end
+13:08:12.023 case g2-history done in 38 s

@@ -1,0 +1,4 @@
+=> # file db.kdbx size=3237 sha256=6452d6b5ae1cc70dee70c8299d19edd36f69e80191260ac50b4535e89a332a73
+=> G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=U1
+<= # file db.kdbx size=3205 sha256=7092d00465abadd8959967b10df018b29ab626e79627992da47d81eed904141b
+<= G PW flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-

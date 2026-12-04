@@ -1,0 +1,51 @@
+=> # file db.kdbx size=3301 sha256=a2f09bc1a0c398ba14519b8095484e3e4bc93d0f77c63fc0c12d91aa087beac8
+=> E ~c84ed4f8 S KPG.Body p=0 "{\"kind\":\"profile 12\",\"n\":\"S12\",\"zqx\":\"zqxstore-s12\"}"
+=> E ~c84ed4f8 S KPG.Kind p=0 "profile 12"
+=> E ~c84ed4f8 S KPG.Secret p=1 "zqxsecret-s12"
+=> E ~c84ed4f8 S Notes p=0 ""
+=> E ~c84ed4f8 S Password p=1 ""
+=> E ~c84ed4f8 S Title p=0 "KPG profile 12"
+=> E ~c84ed4f8 S URL p=0 ""
+=> E ~c84ed4f8 S UserName p=0 ""
+=> E ~c84ed4f8 autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~c84ed4f8 history.count 0
+=> E ~c84ed4f8 index 9
+=> E ~c84ed4f8 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~c84ed4f8 parent KG (KeePassGate)
+=> E ~c84ed4f8 prev -
+=> E ~c84ed4f8 t.accessed 2026-12-04T12:52:58Z
+=> E ~c84ed4f8 t.created 2026-12-04T12:52:58Z
+=> E ~c84ed4f8 t.expires 0 2026-11-01T10:00:00Z
+=> E ~c84ed4f8 t.location 2026-12-04T12:52:58Z
+=> E ~c84ed4f8 t.modified 2026-11-01T10:21:00Z
+=> E ~c84ed4f8 tags []
+=> E ~c84ed4f8 usage 0
+=> F groups 6 entries 16
+=> G Bin index 3
+=> G Bin t.accessed 2026-12-04T12:52:48Z
+=> G Bin usage 1
+=> G EG index 0
+=> G KG children groups=1 entries=10
+=> G KG index 1
+=> G KG t.accessed 2026-12-04T12:53:38Z
+=> G KG usage 19
+=> G KGA t.accessed 2026-12-04T12:53:18Z
+=> G KGA usage 1
+=> G PW index 2
+=> G Root t.accessed 2026-12-04T12:53:41Z
+=> G Root usage 21
+<= # file db.kdbx size=3221 sha256=5700158a54648d29235a979870f7d33547b10c39f3100f0e24725d55062c7ac5
+<= F groups 6 entries 15
+<= G Bin index 1
+<= G Bin t.accessed 2026-11-01T10:05:00Z
+<= G Bin usage 0
+<= G EG index 3
+<= G KG children groups=1 entries=9
+<= G KG index 2
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G KGA t.accessed 2026-11-01T10:06:00Z
+<= G KGA usage 0
+<= G PW index 0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

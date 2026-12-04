@@ -1,0 +1,195 @@
+=> # file db.kdbx size=3157 sha256=62cd2074527036c72c217be4849e47d759b6e108c247972b5da85b82dbc7baa7
+=> D Bin 2026-12-04T12:31:52Z
+=> D KGA 2026-12-04T12:31:42Z
+=> D S10 2026-12-04T12:31:42Z
+=> D S11 2026-12-04T12:31:52Z
+=> D S9 2026-12-04T12:31:42Z
+=> D count 5
+=> E S12 index 6
+=> E S2 index 3
+=> E S2 parent PW (Passwords)
+=> E S2 t.location 2026-12-04T12:30:48Z
+=> E S3 index 1
+=> E S4 index 2
+=> E S5 index 3
+=> E S6 index 7
+=> E S6 t.location 2026-12-04T12:31:07Z
+=> E S7 index 4
+=> E S8 index 5
+=> E ~7b138ed7 S KPG.Body p=0 "{\"kind\":\"profile 12\",\"n\":\"S12\",\"zqx\":\"zqxstore-s12\"}"
+=> E ~7b138ed7 S KPG.Kind p=0 "profile 12"
+=> E ~7b138ed7 S KPG.Secret p=1 "zqxsecret-s12"
+=> E ~7b138ed7 S Notes p=0 ""
+=> E ~7b138ed7 S Password p=1 ""
+=> E ~7b138ed7 S Title p=0 "KPG profile 12"
+=> E ~7b138ed7 S URL p=0 ""
+=> E ~7b138ed7 S UserName p=0 ""
+=> E ~7b138ed7 autotype enabled=1 obfuscation=0 seq="" assoc=0
+=> E ~7b138ed7 history.count 0
+=> E ~7b138ed7 index 8
+=> E ~7b138ed7 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+=> E ~7b138ed7 parent KG (KeePassGate)
+=> E ~7b138ed7 prev -
+=> E ~7b138ed7 t.accessed 2026-12-04T12:31:19Z
+=> E ~7b138ed7 t.created 2026-12-04T12:31:19Z
+=> E ~7b138ed7 t.expires 0 2026-11-01T10:00:00Z
+=> E ~7b138ed7 t.location 2026-12-04T12:31:19Z
+=> E ~7b138ed7 t.modified 2026-11-01T10:21:00Z
+=> E ~7b138ed7 tags []
+=> E ~7b138ed7 usage 0
+=> F groups 5 entries 13
+=> G EG index 0
+=> G EG t.accessed 2026-12-04T12:32:06Z
+=> G EG t.location 2026-12-04T12:32:08Z
+=> G EG usage 3
+=> G KG children groups=0 entries=9
+=> G KG index 1
+=> G KG t.accessed 2026-12-04T12:32:10Z
+=> G KG t.location 2026-12-04T12:32:12Z
+=> G KG usage 14
+=> G PW children groups=0 entries=4
+=> G PW parent ~51e1e49b (Recycle Bin)
+=> G PW t.accessed 2026-12-04T12:32:26Z
+=> G PW t.location 2026-12-04T12:32:26Z
+=> G PW usage 4
+=> G Root children groups=3 entries=0
+=> G Root t.accessed 2026-12-04T12:32:31Z
+=> G Root usage 24
+=> G ~51e1e49b children groups=1 entries=0
+=> G ~51e1e49b flags icon=43 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+=> G ~51e1e49b index 2
+=> G ~51e1e49b name "Recycle Bin"
+=> G ~51e1e49b notes ""
+=> G ~51e1e49b parent Root (Desk store)
+=> G ~51e1e49b prev -
+=> G ~51e1e49b t.accessed 2026-12-04T12:32:26Z
+=> G ~51e1e49b t.created 2026-12-04T12:32:26Z
+=> G ~51e1e49b t.expires 0 2026-12-04T12:30:42Z
+=> G ~51e1e49b t.location 2026-12-04T12:32:26Z
+=> G ~51e1e49b t.modified 2026-12-04T12:32:26Z
+=> G ~51e1e49b tags []
+=> G ~51e1e49b usage 1
+=> M recycleBin enabled=1 group=~51e1e49b changed 2026-11-01T10:05:00Z
+<= # file db.kdbx size=3205 sha256=04c01dfa6ff4b042b7c8394575fd78dfa4aab03a3ced3bf9da3be688c8f092dd
+<= D count 0
+<= E S10 S KPG.Body p=0 "{\"kind\":\"admission 10\",\"n\":\"S10\",\"zqx\":\"zqxstore-s10\"}"
+<= E S10 S KPG.Kind p=0 "admission 10"
+<= E S10 S KPG.Secret p=1 "zqxsecret-s10"
+<= E S10 S Notes p=0 ""
+<= E S10 S Password p=1 ""
+<= E S10 S Title p=0 "KPG admission 10"
+<= E S10 S URL p=0 ""
+<= E S10 S UserName p=0 ""
+<= E S10 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S10 history.count 0
+<= E S10 index 1
+<= E S10 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S10 parent KGA (Archive)
+<= E S10 prev -
+<= E S10 t.accessed 2026-11-01T10:19:00Z
+<= E S10 t.created 2026-11-01T10:19:00Z
+<= E S10 t.expires 0 2026-11-01T10:00:00Z
+<= E S10 t.location 2026-11-01T10:19:00Z
+<= E S10 t.modified 2026-11-01T10:19:00Z
+<= E S10 tags []
+<= E S10 usage 0
+<= E S11 S KPG.Body p=0 "{\"kind\":\"grant 11\",\"n\":\"S11\",\"zqx\":\"zqxstore-s11\"}"
+<= E S11 S KPG.Kind p=0 "grant 11"
+<= E S11 S KPG.Secret p=1 "zqxsecret-s11"
+<= E S11 S Notes p=0 ""
+<= E S11 S Password p=1 ""
+<= E S11 S Title p=0 "KPG grant 11"
+<= E S11 S URL p=0 ""
+<= E S11 S UserName p=0 ""
+<= E S11 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S11 history.count 0
+<= E S11 index 0
+<= E S11 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S11 parent Bin (Recycle Bin)
+<= E S11 prev -
+<= E S11 t.accessed 2026-11-01T10:20:00Z
+<= E S11 t.created 2026-11-01T10:20:00Z
+<= E S11 t.expires 0 2026-11-01T10:00:00Z
+<= E S11 t.location 2026-11-01T10:20:00Z
+<= E S11 t.modified 2026-11-01T10:20:00Z
+<= E S11 tags []
+<= E S11 usage 0
+<= E S12 index 8
+<= E S2 index 1
+<= E S2 parent KG (KeePassGate)
+<= E S2 t.location 2026-11-01T10:11:00Z
+<= E S3 index 2
+<= E S4 index 3
+<= E S5 index 4
+<= E S6 index 5
+<= E S6 t.location 2026-11-01T10:15:00Z
+<= E S7 index 6
+<= E S8 index 7
+<= E S9 S KPG.Body p=0 "{\"kind\":\"grant 9\",\"n\":\"S9\",\"zqx\":\"zqxstore-s9\"}"
+<= E S9 S KPG.Kind p=0 "grant 9"
+<= E S9 S KPG.Secret p=1 "zqxsecret-s9"
+<= E S9 S Notes p=0 ""
+<= E S9 S Password p=1 ""
+<= E S9 S Title p=0 "KPG grant 9"
+<= E S9 S URL p=0 ""
+<= E S9 S UserName p=0 ""
+<= E S9 autotype enabled=1 obfuscation=0 seq="" assoc=0
+<= E S9 history.count 0
+<= E S9 index 0
+<= E S9 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+<= E S9 parent KGA (Archive)
+<= E S9 prev -
+<= E S9 t.accessed 2026-11-01T10:18:00Z
+<= E S9 t.created 2026-11-01T10:18:00Z
+<= E S9 t.expires 0 2026-11-01T10:00:00Z
+<= E S9 t.location 2026-11-01T10:18:00Z
+<= E S9 t.modified 2026-11-01T10:18:00Z
+<= E S9 tags []
+<= E S9 usage 0
+<= F groups 6 entries 15
+<= G Bin children groups=0 entries=1
+<= G Bin flags icon=43 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+<= G Bin index 1
+<= G Bin name "Recycle Bin"
+<= G Bin notes ""
+<= G Bin parent Root (Desk store)
+<= G Bin prev -
+<= G Bin t.accessed 2026-11-01T10:05:00Z
+<= G Bin t.created 2026-11-01T10:05:00Z
+<= G Bin t.expires 0 2026-11-01T10:00:00Z
+<= G Bin t.location 2026-11-01T10:05:00Z
+<= G Bin t.modified 2026-11-01T10:05:00Z
+<= G Bin tags []
+<= G Bin usage 0
+<= G EG index 3
+<= G EG t.accessed 2026-11-01T10:05:00Z
+<= G EG t.location 2026-11-01T10:05:00Z
+<= G EG usage 0
+<= G KG children groups=1 entries=9
+<= G KG index 2
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG t.location 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G KGA children groups=0 entries=2
+<= G KGA flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+<= G KGA index 0
+<= G KGA name "Archive"
+<= G KGA notes ""
+<= G KGA parent KG (KeePassGate)
+<= G KGA prev -
+<= G KGA t.accessed 2026-11-01T10:06:00Z
+<= G KGA t.created 2026-11-01T10:06:00Z
+<= G KGA t.expires 0 2026-11-01T10:00:00Z
+<= G KGA t.location 2026-11-01T10:06:00Z
+<= G KGA t.modified 2026-11-01T10:06:00Z
+<= G KGA tags []
+<= G KGA usage 0
+<= G PW children groups=0 entries=3
+<= G PW parent Root (Desk store)
+<= G PW t.accessed 2026-11-01T10:05:00Z
+<= G PW t.location 2026-11-01T10:05:00Z
+<= G PW usage 0
+<= G Root children groups=4 entries=0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0
+<= M recycleBin enabled=1 group=Bin changed 2026-11-01T10:05:00Z

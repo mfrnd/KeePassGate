@@ -1,0 +1,33 @@
+14:00:09.214 case g6-drop-watch run 2 place=top switches=names=on,watch=on
+14:00:09.622 config: 
+14:00:09.648 started KeePass pid=1840 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+14:00:10.551 main window: <<db.kdbx - KeePass>>
+14:00:10.708 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+14:00:11.530 == g6w Find All: Bank's row dragged onto KPG grant 1's row
+14:00:12.414 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+14:00:17.335 dragged row Bank onto row KPG grant 1
+14:00:19.260 [g6w-01] windows: 
+14:00:19.566 [g6w-01-after] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+14:00:19.668 == g6w Passwords: Bank dragged onto KeePassGate in the tree
+14:00:23.572 dragged Bank from 355,154.5 onto KeePassGate at 131,165
+14:00:25.497 [g6w-02] windows: 
+14:00:25.748 [g6w-02-after] title <<db.kdbx* - KeePass>>; tree []; list [Mail account, Linked]; status <<Ready.>>
+14:00:25.834 == g6w Passwords: Mail account, Entry, Move to Group, KeePassGate
+14:00:25.997 group Passwords from the places kept
+14:00:28.245 [g6w-03] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+14:00:29.078 [g6w-03] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+14:00:29.914 [g6w-03] menu <<    KeePassGate>> (-) enabled=True
+14:00:31.586 [g6w-03-after] title <<db.kdbx* - KeePass>>; tree []; list [Linked]; status <<Ready.>>
+14:00:31.672 == g6w KeePassGate: Mail account, now in the store's group: menus, a drag back, Delete
+14:00:31.836 group KeePassGate from the places kept
+14:00:34.087 [g6w-04-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=on; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+14:00:35.003 group KeePassGate from the places kept
+14:00:38.771 dragged Mail account from 355,325.5 onto Passwords at 131,129
+14:00:40.700 [g6w-04-drag] windows: 
+14:00:40.857 group KeePassGate from the places kept
+14:00:46.708 [g6w-04-move] Mail account is no longer in KeePassGate: the move is not asked
+14:00:47.595 [g6w-04-after] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, Bank]; status <<Ready.>>
+14:00:48.010 shot g6w-04-after.png (1086 x 713)
+14:00:48.110 FLOW DONE
+14:00:48.113 == save at the end
+14:00:55.518 case g6-drop-watch done in 46 s

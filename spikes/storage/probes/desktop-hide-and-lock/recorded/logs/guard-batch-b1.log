@@ -1,0 +1,396 @@
+﻿elevated: False
+command: $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine'); powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\desktop-hide-and-lock\Run.ps1 -Unelevated '<session>\unelevated.ps1' -Case g0-names,g0-names-guard,g1-multi,g1-multi-watch -RunNumber 1 -NoDrive
+13:03:30.211 case g0-names run 1 place=top switches=names=on,watch=on
+13:03:30.997 config: 
+13:03:31.294 started KeePass pid=12972 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:03:32.339 main window: <<db.kdbx - KeePass>>
+13:03:32.553 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:03:33.380 == names S1 selected: menus
+13:03:35.001 [names-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:03:35.983 [names-01-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:03:37.652 [names-01-Entry>Edit Entry (Quick)] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:03:38.510 [names-01-Entry>Edit Entry (Quick)] items: Icon...=on; Color=on; Add Tag=on; Remove Tag=on; Expires: Now=on; Expires: Never=on; OTP Generator Settings...=on
+13:03:40.171 [names-01-Entry>Rearrange] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:03:41.035 [names-01-Entry>Rearrange] items: Move Entry to Top=on; Move Entry One Up=on; Move Entry One Down=on; Move Entry to Bottom=on; Move to Group=on; Move to Previous Parent Group=off
+13:03:42.704 [names-01-Entry>Rearrange>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:03:43.564 [names-01-Entry>Rearrange>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:03:44.396 [names-01-Entry>Rearrange>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:03:46.052 [names-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=True
+13:03:46.886 [names-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Add Tag>> (m_menuEntryTagAdd) enabled=True
+13:03:47.697 [names-01-Entry>Edit Entry (Quick)>Add Tag] items: New Tag...=on; kpgtag=on
+13:03:49.344 [names-01-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:03:50.985 [names-01-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:03:51.816 [names-01-Group>Rearrange] items: Move Group to Top=on; Move Group One Up=on; Move Group One Down=on; Move Group to Bottom=on; Move to Previous Parent Group=off; Sort Direct Subgroups=off; Sort Recursively=off; Expand Recursively=on; Collapse Recursively=on
+13:03:53.491 [names-01-Find] items: Find...=on; Find in Selected Group...=on; Search Profiles=on; Tag=on; All=on; Selected Entry's Group=on; Expired=on; Expiring In=on; Last Modified Entries...=on; History...=on; Large Entries...=on; Duplicate Passwords...=on; Similar Passwords (Pairs)...=on; Similar Passwords (Clusters)...=on; Password Quality...=on
+13:03:56.969 [names-01-ctx-entry] item <<Copy User Name>> enabled=True
+13:03:56.974 [names-01-ctx-entry] item <<Copy Password>> enabled=True
+13:03:56.977 [names-01-ctx-entry] item <<URL(s)>> enabled=False
+13:03:56.980 [names-01-ctx-entry] item <<Other Data>> enabled=True
+13:03:56.983 [names-01-ctx-entry] item <<Attachments>> enabled=False
+13:03:56.986 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:03:56.989 [names-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:03:56.992 [names-01-ctx-entry] item <<Add Entry...>> enabled=True
+13:03:56.995 [names-01-ctx-entry] item <<Edit Entry...>> enabled=True
+13:03:56.999 [names-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=True
+13:03:57.002 [names-01-ctx-entry] item <<Delete Entry>> enabled=True
+13:03:57.005 [names-01-ctx-entry] item <<Select All>> enabled=True
+13:03:57.008 [names-01-ctx-entry] item <<Rearrange>> enabled=True
+13:03:57.010 [names-01-ctx-entry] item <<More Commands>> enabled=True
+13:03:57.013 [names-01-ctx-entry] item <<File>> enabled=True
+13:03:57.016 [names-01-ctx-entry] item <<Group>> enabled=True
+13:03:57.019 [names-01-ctx-entry] item <<Entry>> enabled=True
+13:03:57.022 [names-01-ctx-entry] item <<Find>> enabled=True
+13:03:57.024 [names-01-ctx-entry] item <<View>> enabled=True
+13:03:57.027 [names-01-ctx-entry] item <<Tools>> enabled=True
+13:03:57.031 [names-01-ctx-entry] item <<Help>> enabled=True
+13:03:57.365 == names KeePassGate selected in the tree: group menu and context menu
+13:03:58.293 [names-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:03:59.212 [names-02-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:04:00.859 [names-02-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=True
+13:04:01.674 [names-02-Group>Rearrange] items: Move Group to Top=on; Move Group One Up=on; Move Group One Down=on; Move Group to Bottom=on; Move to Previous Parent Group=off; Sort Direct Subgroups=off; Sort Recursively=off; Expand Recursively=on; Collapse Recursively=on
+13:04:03.343 [names-02-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=off; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=off; Data Exchange=on
+13:04:06.471 == names Bank selected: menus
+13:04:09.000 [names-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:04:10.243 [names-03-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=on; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:04:14.708 [names-03-Entry>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:04:15.764 [names-03-Entry>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:04:16.625 [names-03-Entry>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:04:17.374 == names Recycle Bin selected: group menu
+13:04:19.100 [names-04-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=on; Rearrange=on; Data Exchange=on
+13:04:19.853 FLOW DONE
+13:04:25.855 case g0-names done in 56 s
+13:04:25.881 case g0-names-guard run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:04:26.600 config: 
+13:04:26.627 started KeePass pid=14104 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:04:27.834 main window: <<db.kdbx - KeePass>>
+13:04:28.001 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:04:28.833 == gnames S1 selected: menus
+13:04:30.389 [gnames-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:04:31.301 [gnames-01-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:04:32.965 [gnames-01-Entry>Edit Entry (Quick)] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:04:32.969 [gnames-01-Entry>Edit Entry (Quick)] disabled: not clicked
+13:04:34.621 [gnames-01-Entry>Rearrange] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:04:34.624 [gnames-01-Entry>Rearrange] disabled: not clicked
+13:04:36.303 [gnames-01-Entry>Rearrange>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:04:36.307 [gnames-01-Entry>Rearrange>Move to Group] disabled: not clicked
+13:04:37.994 [gnames-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:04:37.997 [gnames-01-Entry>Edit Entry (Quick)>Add Tag] disabled: not clicked
+13:04:39.662 [gnames-01-Group] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:04:41.328 [gnames-01-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:04:41.331 [gnames-01-Group>Rearrange] disabled: not clicked
+13:04:42.959 [gnames-01-Find] items: Find...=on; Find in Selected Group...=on; Search Profiles=on; Tag=on; All=on; Selected Entry's Group=on; Expired=on; Expiring In=on; Last Modified Entries...=on; History...=on; Large Entries...=on; Duplicate Passwords...=on; Similar Passwords (Pairs)...=on; Similar Passwords (Clusters)...=on; Password Quality...=on
+13:04:46.351 [gnames-01-ctx-entry] item <<Copy User Name>> enabled=True
+13:04:46.355 [gnames-01-ctx-entry] item <<Copy Password>> enabled=True
+13:04:46.359 [gnames-01-ctx-entry] item <<URL(s)>> enabled=False
+13:04:46.362 [gnames-01-ctx-entry] item <<Other Data>> enabled=True
+13:04:46.365 [gnames-01-ctx-entry] item <<Attachments>> enabled=False
+13:04:46.368 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:04:46.370 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:04:46.373 [gnames-01-ctx-entry] item <<Add Entry...>> enabled=False
+13:04:46.375 [gnames-01-ctx-entry] item <<Edit Entry...>> enabled=False
+13:04:46.378 [gnames-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=False
+13:04:46.381 [gnames-01-ctx-entry] item <<Delete Entry>> enabled=False
+13:04:46.384 [gnames-01-ctx-entry] item <<Select All>> enabled=True
+13:04:46.387 [gnames-01-ctx-entry] item <<Rearrange>> enabled=False
+13:04:46.392 [gnames-01-ctx-entry] item <<More Commands>> enabled=True
+13:04:46.395 [gnames-01-ctx-entry] item <<File>> enabled=True
+13:04:46.398 [gnames-01-ctx-entry] item <<Group>> enabled=True
+13:04:46.401 [gnames-01-ctx-entry] item <<Entry>> enabled=True
+13:04:46.405 [gnames-01-ctx-entry] item <<Find>> enabled=True
+13:04:46.408 [gnames-01-ctx-entry] item <<View>> enabled=True
+13:04:46.411 [gnames-01-ctx-entry] item <<Tools>> enabled=True
+13:04:46.414 [gnames-01-ctx-entry] item <<Help>> enabled=True
+13:04:46.744 == gnames KeePassGate selected in the tree: group menu and context menu
+13:04:47.646 [gnames-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:04:48.586 [gnames-02-Group] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:04:50.245 [gnames-02-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:04:50.249 [gnames-02-Group>Rearrange] disabled: not clicked
+13:04:51.998 [gnames-02-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=off; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=off; Data Exchange=on
+13:04:54.326 == gnames Bank selected: menus
+13:04:55.958 [gnames-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:04:56.894 [gnames-03-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=on; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:04:58.566 [gnames-03-Entry>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:04:59.393 [gnames-03-Entry>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:05:00.228 [gnames-03-Entry>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:05:00.981 == gnames Recycle Bin selected: group menu
+13:05:02.721 [gnames-04-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=off; Rearrange=on; Data Exchange=on
+13:05:03.461 FLOW DONE
+13:05:09.328 case g0-names-guard done in 43 s
+13:05:09.334 case g1-multi run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:05:09.732 config: 
+13:05:09.960 started KeePass pid=7352 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:05:10.863 main window: <<db.kdbx - KeePass>>
+13:05:11.012 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:05:11.834 == g1 KeePassGate, Ctrl+A, Enter: one dialog for the nine; URL typed; OK
+13:05:15.973 [g1-01-multi-1] WINDOW title=<<Edit Entries (9)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:05:16.117 [g1-01-multi-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:16.126 [g1-01-multi-1]   Pane name=<<General>>
+13:05:16.133 [g1-01-multi-1]   Text name=<<Title:>>
+13:05:16.142 [g1-01-multi-1]   Document name=<<Title:>> text=<<(Multiple values)
+>>
+13:05:16.145 [g1-01-multi-1]   Pane name=<<Expires:>>
+13:05:16.149 [g1-01-multi-1]   Text name=<<? ch.>> disabled
+13:05:16.155 [g1-01-multi-1]   Text name=<<Icon:>>
+13:05:16.158 [g1-01-multi-1]   Pane name=<<?????????????????>>
+13:05:16.160 [g1-01-multi-1]   Pane name=<<?????????????????>>
+13:05:16.164 [g1-01-multi-1]   Text name=<<Notes:>>
+13:05:16.167 [g1-01-multi-1]   Pane name=<<04.12.2026 00:00:00>>
+13:05:16.170 [g1-01-multi-1]   Pane name=<<(Multiple values)>>
+13:05:16.174 [g1-01-multi-1]   Text name=<<URL:>>
+13:05:16.177 [g1-01-multi-1]   Text name=<<Quality:>> disabled
+13:05:16.181 [g1-01-multi-1]   Text name=<<Password:>>
+13:05:16.184 [g1-01-multi-1]   Text name=<<Repeat:>>
+13:05:16.190 [g1-01-multi-1]   Text name=<<User name:>>
+13:05:16.193 [g1-01-multi-1]   Pane name=<<(Multiple values)>>
+13:05:16.197 [g1-01-multi-1]   Text name=<<UUID:>>
+13:05:16.201 [g1-01-multi-1]   Pane name=<<Tools>>
+13:05:16.205 [g1-01-multi-1]   Pane name=<<Cancel>>
+13:05:16.208 [g1-01-multi-1]   Pane name=<<OK>>
+13:05:16.252 [g1-01-multi-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:16.255 [g1-01-multi-1]   win32 Window.8 <<General>>
+13:05:16.257 [g1-01-multi-1]   win32 STATIC <<&Title:>>
+13:05:16.259 [g1-01-multi-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:05:16.261 [g1-01-multi-1]   win32 BUTTON <<&Expires:>>
+13:05:16.264 [g1-01-multi-1]   win32 STATIC <<? ch.>> disabled
+13:05:16.267 [g1-01-multi-1]   win32 STATIC <<&Icon:>>
+13:05:16.269 [g1-01-multi-1]   win32 EDIT <<?????????????????>>
+13:05:16.271 [g1-01-multi-1]   win32 EDIT <<?????????????????>>
+13:05:16.273 [g1-01-multi-1]   win32 STATIC <<&Notes:>>
+13:05:16.275 [g1-01-multi-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:05:16.280 [g1-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:05:16.287 [g1-01-multi-1]   win32 STATIC <<UR&L:>>
+13:05:16.289 [g1-01-multi-1]   win32 STATIC <<Quality:>> disabled
+13:05:16.291 [g1-01-multi-1]   win32 STATIC <<&Password:>>
+13:05:16.293 [g1-01-multi-1]   win32 STATIC <<&Repeat:>>
+13:05:16.296 [g1-01-multi-1]   win32 STATIC <<&User name:>>
+13:05:16.298 [g1-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:05:16.300 [g1-01-multi-1]   win32 BUTTON <<T&ools>>
+13:05:16.302 [g1-01-multi-1]   win32 BUTTON <<Cancel>>
+13:05:16.305 [g1-01-multi-1]   win32 BUTTON <<OK>>
+13:05:16.737 shot g1-01-multi-1.png (491 x 513)
+13:05:20.772 [g1-01-multi] windows: Edit Entries (9)
+13:05:21.013 [g1-01] dialog visible=True OK enabled=True
+13:05:22.645 [g1-01] URL box <<https://zqx-multi.invalid/>>
+13:05:23.056 shot g1-01-typed.png (491 x 513)
+13:05:24.708 [g1-01-after-ok] dialog visible=True OK enabled=True
+13:05:24.711 == g1 the same dialog: Escape, Yes to the save question
+13:05:26.842 [g1-02-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:26.914 [g1-02-question-1]   Image name=<<MainInstructionIcon>>
+13:05:26.918 [g1-02-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:26.926 [g1-02-question-1]   Pane name=<<Yes>>
+13:05:26.929 [g1-02-question-1]   Pane name=<<No>>
+13:05:26.934 [g1-02-question-1]   Pane name=<<Cancel>>
+13:05:26.943 [g1-02-question-1]   win32 Button <<&Yes>>
+13:05:26.945 [g1-02-question-1]   win32 Button <<&No>>
+13:05:26.947 [g1-02-question-1]   win32 Button <<Cancel>>
+13:05:27.332 shot g1-02-question-1.png (362 x 120)
+13:05:27.482 [g1-02-question-1] pressed <<&Yes (clicked)>>
+13:05:32.114 [g1-02-after-Yes] dialog visible=True OK enabled=True
+13:05:32.500 shot g1-02-after-yes.png (491 x 513)
+13:05:34.562 [close-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:34.624 [close-question-1]   Image name=<<MainInstructionIcon>>
+13:05:34.628 [close-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:34.634 [close-question-1]   Pane name=<<Yes>>
+13:05:34.638 [close-question-1]   Pane name=<<No>>
+13:05:34.641 [close-question-1]   Pane name=<<Cancel>>
+13:05:34.649 [close-question-1]   win32 Button <<&Yes>>
+13:05:34.650 [close-question-1]   win32 Button <<&No>>
+13:05:34.652 [close-question-1]   win32 Button <<Cancel>>
+13:05:35.027 shot close-question-1.png (362 x 120)
+13:05:35.151 [close-question-1] pressed <<&No (clicked)>>
+13:05:39.293 [g1-02-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:05:39.385 == g1 mixed: Bank and KPG grant 1, Enter, URL typed, OK, then Escape and Yes
+13:05:40.547 menu: <<All>>
+13:05:44.006 mixed selection: status <<Ready.>>
+13:05:46.338 [g1-03-mixed-1] WINDOW title=<<Edit Entries (2)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:05:46.446 [g1-03-mixed-1]   Text name=<<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:46.449 [g1-03-mixed-1]   Pane name=<<General>>
+13:05:46.453 [g1-03-mixed-1]   Text name=<<Title:>>
+13:05:46.457 [g1-03-mixed-1]   Document name=<<Title:>> text=<<(Multiple values)
+>>
+13:05:46.459 [g1-03-mixed-1]   Pane name=<<Expires:>>
+13:05:46.463 [g1-03-mixed-1]   Text name=<<? ch.>> disabled
+13:05:46.468 [g1-03-mixed-1]   Text name=<<Icon:>>
+13:05:46.470 [g1-03-mixed-1]   Pane name=<<?????????????????>>
+13:05:46.472 [g1-03-mixed-1]   Pane name=<<?????????????????>>
+13:05:46.476 [g1-03-mixed-1]   Text name=<<Notes:>>
+13:05:46.478 [g1-03-mixed-1]   Pane name=<<04.12.2026 00:00:00>>
+13:05:46.481 [g1-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:05:46.484 [g1-03-mixed-1]   Text name=<<URL:>>
+13:05:46.487 [g1-03-mixed-1]   Text name=<<Quality:>> disabled
+13:05:46.492 [g1-03-mixed-1]   Text name=<<Password:>>
+13:05:46.495 [g1-03-mixed-1]   Text name=<<Repeat:>>
+13:05:46.498 [g1-03-mixed-1]   Text name=<<User name:>>
+13:05:46.500 [g1-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:05:46.504 [g1-03-mixed-1]   Text name=<<UUID:>>
+13:05:46.506 [g1-03-mixed-1]   Pane name=<<Tools>>
+13:05:46.508 [g1-03-mixed-1]   Pane name=<<Cancel>>
+13:05:46.511 [g1-03-mixed-1]   Pane name=<<OK>>
+13:05:46.519 [g1-03-mixed-1]   win32 STATIC <<Probe: this is a KeePassGate store entry and is read-only.>>
+13:05:46.521 [g1-03-mixed-1]   win32 Window.8 <<General>>
+13:05:46.523 [g1-03-mixed-1]   win32 STATIC <<&Title:>>
+13:05:46.525 [g1-03-mixed-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:05:46.526 [g1-03-mixed-1]   win32 BUTTON <<&Expires:>>
+13:05:46.528 [g1-03-mixed-1]   win32 STATIC <<? ch.>> disabled
+13:05:46.530 [g1-03-mixed-1]   win32 STATIC <<&Icon:>>
+13:05:46.531 [g1-03-mixed-1]   win32 EDIT <<?????????????????>>
+13:05:46.533 [g1-03-mixed-1]   win32 EDIT <<?????????????????>>
+13:05:46.535 [g1-03-mixed-1]   win32 STATIC <<&Notes:>>
+13:05:46.536 [g1-03-mixed-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:05:46.538 [g1-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:05:46.540 [g1-03-mixed-1]   win32 STATIC <<UR&L:>>
+13:05:46.546 [g1-03-mixed-1]   win32 STATIC <<Quality:>> disabled
+13:05:46.548 [g1-03-mixed-1]   win32 STATIC <<&Password:>>
+13:05:46.550 [g1-03-mixed-1]   win32 STATIC <<&Repeat:>>
+13:05:46.552 [g1-03-mixed-1]   win32 STATIC <<&User name:>>
+13:05:46.553 [g1-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:05:46.555 [g1-03-mixed-1]   win32 BUTTON <<T&ools>>
+13:05:46.557 [g1-03-mixed-1]   win32 BUTTON <<Cancel>>
+13:05:46.559 [g1-03-mixed-1]   win32 BUTTON <<OK>>
+13:05:46.990 shot g1-03-mixed-1.png (491 x 513)
+13:05:51.296 [g1-03-mixed] windows: Edit Entries (2)
+13:05:51.520 [g1-03] dialog visible=True OK enabled=True
+13:05:54.824 [g1-03-after-ok] dialog visible=True OK enabled=True
+13:05:56.866 [g1-03-question-1] WINDOW title=<<KeePass>> class=#32770
+13:05:56.929 [g1-03-question-1]   Image name=<<MainInstructionIcon>>
+13:05:56.933 [g1-03-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:05:56.936 [g1-03-question-1]   Pane name=<<Yes>>
+13:05:56.941 [g1-03-question-1]   Pane name=<<No>>
+13:05:56.946 [g1-03-question-1]   Pane name=<<Cancel>>
+13:05:56.955 [g1-03-question-1]   win32 Button <<&Yes>>
+13:05:56.957 [g1-03-question-1]   win32 Button <<&No>>
+13:05:56.959 [g1-03-question-1]   win32 Button <<Cancel>>
+13:05:57.335 shot g1-03-question-1.png (362 x 120)
+13:05:57.473 [g1-03-question-1] pressed <<&Yes (clicked)>>
+13:06:02.929 [g1-03-after-Yes] dialog visible=True OK enabled=True
+13:06:05.150 [close-question-1] WINDOW title=<<KeePass>> class=#32770
+13:06:05.215 [close-question-1]   Image name=<<MainInstructionIcon>>
+13:06:05.219 [close-question-1]   Text name=<<Do you want to save the changes before closing?>>
+13:06:05.224 [close-question-1]   Pane name=<<Yes>>
+13:06:05.228 [close-question-1]   Pane name=<<No>>
+13:06:05.234 [close-question-1]   Pane name=<<Cancel>>
+13:06:05.248 [close-question-1]   win32 Button <<&Yes>>
+13:06:05.251 [close-question-1]   win32 Button <<&No>>
+13:06:05.253 [close-question-1]   win32 Button <<Cancel>>
+13:06:05.646 shot close-question-1.png (362 x 120)
+13:06:05.755 [close-question-1] pressed <<&No (clicked)>>
+13:06:09.917 [g1-03-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:06:10.018 FLOW DONE
+13:06:10.021 == save at the end
+13:06:17.549 case g1-multi done in 68 s
+13:06:17.553 case g1-multi-watch run 1 place=top switches=names=on,watch=on
+13:06:17.969 config: 
+13:06:17.994 started KeePass pid=11256 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:06:18.932 main window: <<db.kdbx - KeePass>>
+13:06:19.127 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:06:19.956 == g1w KeePassGate, Ctrl+A, Enter: one dialog for the nine; URL typed; OK
+13:06:24.148 [g1w-01-multi-1] WINDOW title=<<Edit Entries (9)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:06:24.299 [g1w-01-multi-1]   Pane name=<<General>>
+13:06:24.303 [g1w-01-multi-1]   Text name=<<Title:>>
+13:06:24.307 [g1w-01-multi-1]   Document name=<<Title:>> text=<<(Multiple values)
+>>
+13:06:24.312 [g1w-01-multi-1]   Pane name=<<Expires:>>
+13:06:24.317 [g1w-01-multi-1]   Text name=<<? ch.>> disabled
+13:06:24.322 [g1w-01-multi-1]   Text name=<<Icon:>>
+13:06:24.325 [g1w-01-multi-1]   Pane name=<<?????????????????>>
+13:06:24.327 [g1w-01-multi-1]   Pane name=<<?????????????????>>
+13:06:24.330 [g1w-01-multi-1]   Text name=<<Notes:>>
+13:06:24.333 [g1w-01-multi-1]   Pane name=<<04.12.2026 00:00:00>>
+13:06:24.336 [g1w-01-multi-1]   Pane name=<<(Multiple values)>>
+13:06:24.340 [g1w-01-multi-1]   Text name=<<URL:>>
+13:06:24.345 [g1w-01-multi-1]   Text name=<<Quality:>> disabled
+13:06:24.350 [g1w-01-multi-1]   Text name=<<Password:>>
+13:06:24.355 [g1w-01-multi-1]   Text name=<<Repeat:>>
+13:06:24.358 [g1w-01-multi-1]   Text name=<<User name:>>
+13:06:24.360 [g1w-01-multi-1]   Pane name=<<(Multiple values)>>
+13:06:24.364 [g1w-01-multi-1]   Text name=<<UUID:>>
+13:06:24.367 [g1w-01-multi-1]   Pane name=<<Tools>>
+13:06:24.369 [g1w-01-multi-1]   Pane name=<<Cancel>>
+13:06:24.372 [g1w-01-multi-1]   Pane name=<<OK>>
+13:06:24.388 [g1w-01-multi-1]   win32 Window.8 <<General>>
+13:06:24.389 [g1w-01-multi-1]   win32 STATIC <<&Title:>>
+13:06:24.391 [g1w-01-multi-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:06:24.393 [g1w-01-multi-1]   win32 BUTTON <<&Expires:>>
+13:06:24.395 [g1w-01-multi-1]   win32 STATIC <<? ch.>> disabled
+13:06:24.397 [g1w-01-multi-1]   win32 STATIC <<&Icon:>>
+13:06:24.399 [g1w-01-multi-1]   win32 EDIT <<?????????????????>>
+13:06:24.401 [g1w-01-multi-1]   win32 EDIT <<?????????????????>>
+13:06:24.403 [g1w-01-multi-1]   win32 STATIC <<&Notes:>>
+13:06:24.405 [g1w-01-multi-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:06:24.407 [g1w-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:06:24.409 [g1w-01-multi-1]   win32 STATIC <<UR&L:>>
+13:06:24.411 [g1w-01-multi-1]   win32 STATIC <<Quality:>> disabled
+13:06:24.413 [g1w-01-multi-1]   win32 STATIC <<&Password:>>
+13:06:24.415 [g1w-01-multi-1]   win32 STATIC <<&Repeat:>>
+13:06:24.417 [g1w-01-multi-1]   win32 STATIC <<&User name:>>
+13:06:24.419 [g1w-01-multi-1]   win32 EDIT <<(Multiple values)>>
+13:06:24.420 [g1w-01-multi-1]   win32 BUTTON <<T&ools>>
+13:06:24.422 [g1w-01-multi-1]   win32 BUTTON <<Cancel>>
+13:06:24.424 [g1w-01-multi-1]   win32 BUTTON <<OK>>
+13:06:24.833 shot g1w-01-multi-1.png (491 x 513)
+13:06:28.870 [g1w-01-multi] windows: Edit Entries (9)
+13:06:29.132 [g1w-01] dialog visible=True OK enabled=True
+13:06:30.733 [g1w-01] URL box <<https://zqx-multi.invalid/>>
+13:06:31.127 shot g1w-01-typed.png (491 x 513)
+13:06:33.402 [g1w-01-after-ok] dialog visible=False OK enabled=no OK
+13:06:33.406 == g1w the same dialog: Escape, Yes to the save question
+13:06:33.409 [g1w-02] no dialog stands
+13:06:33.740 [g1w-02-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12]; status <<Ready.>>
+13:06:33.847 == g1w mixed: Bank and KPG grant 1, Enter, URL typed, OK, then Escape and Yes
+13:06:35.039 menu: <<All>>
+13:06:38.845 mixed selection: status <<Ready.>>
+13:06:41.140 [g1w-03-mixed-1] WINDOW title=<<Edit Entries (2)>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:06:41.345 [g1w-03-mixed-1]   Pane name=<<General>>
+13:06:41.350 [g1w-03-mixed-1]   Text name=<<Title:>>
+13:06:41.356 [g1w-03-mixed-1]   Document name=<<Title:>> text=<<(Multiple values)
+>>
+13:06:41.358 [g1w-03-mixed-1]   Pane name=<<Expires:>>
+13:06:41.362 [g1w-03-mixed-1]   Text name=<<? ch.>> disabled
+13:06:41.365 [g1w-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:06:41.370 [g1w-03-mixed-1]   Text name=<<Icon:>>
+13:06:41.374 [g1w-03-mixed-1]   Pane name=<<?????????????????>>
+13:06:41.376 [g1w-03-mixed-1]   Pane name=<<?????????????????>>
+13:06:41.381 [g1w-03-mixed-1]   Text name=<<Notes:>>
+13:06:41.383 [g1w-03-mixed-1]   Pane name=<<04.12.2026 00:00:00>>
+13:06:41.387 [g1w-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:06:41.391 [g1w-03-mixed-1]   Text name=<<URL:>>
+13:06:41.395 [g1w-03-mixed-1]   Text name=<<Quality:>> disabled
+13:06:41.399 [g1w-03-mixed-1]   Text name=<<Password:>>
+13:06:41.402 [g1w-03-mixed-1]   Text name=<<Repeat:>>
+13:06:41.406 [g1w-03-mixed-1]   Text name=<<User name:>>
+13:06:41.409 [g1w-03-mixed-1]   Pane name=<<(Multiple values)>>
+13:06:41.412 [g1w-03-mixed-1]   Text name=<<UUID:>>
+13:06:41.414 [g1w-03-mixed-1]   Pane name=<<Tools>>
+13:06:41.416 [g1w-03-mixed-1]   Pane name=<<Cancel>>
+13:06:41.418 [g1w-03-mixed-1]   Pane name=<<OK>>
+13:06:41.428 [g1w-03-mixed-1]   win32 Window.8 <<General>>
+13:06:41.430 [g1w-03-mixed-1]   win32 STATIC <<&Title:>>
+13:06:41.432 [g1w-03-mixed-1]   win32 RICHEDIT50W <<(Multiple values)>>
+13:06:41.433 [g1w-03-mixed-1]   win32 BUTTON <<&Expires:>>
+13:06:41.435 [g1w-03-mixed-1]   win32 STATIC <<? ch.>> disabled
+13:06:41.437 [g1w-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:06:41.439 [g1w-03-mixed-1]   win32 STATIC <<&Icon:>>
+13:06:41.440 [g1w-03-mixed-1]   win32 EDIT <<?????????????????>>
+13:06:41.442 [g1w-03-mixed-1]   win32 EDIT <<?????????????????>>
+13:06:41.444 [g1w-03-mixed-1]   win32 STATIC <<&Notes:>>
+13:06:41.446 [g1w-03-mixed-1]   win32 SysDateTimePick32 <<04.12.2026 00:00:00>>
+13:06:41.447 [g1w-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:06:41.449 [g1w-03-mixed-1]   win32 STATIC <<UR&L:>>
+13:06:41.451 [g1w-03-mixed-1]   win32 STATIC <<Quality:>> disabled
+13:06:41.452 [g1w-03-mixed-1]   win32 STATIC <<&Password:>>
+13:06:41.454 [g1w-03-mixed-1]   win32 STATIC <<&Repeat:>>
+13:06:41.456 [g1w-03-mixed-1]   win32 STATIC <<&User name:>>
+13:06:41.458 [g1w-03-mixed-1]   win32 EDIT <<(Multiple values)>>
+13:06:41.459 [g1w-03-mixed-1]   win32 BUTTON <<T&ools>>
+13:06:41.461 [g1w-03-mixed-1]   win32 BUTTON <<Cancel>>
+13:06:41.463 [g1w-03-mixed-1]   win32 BUTTON <<OK>>
+13:06:41.849 shot g1w-03-mixed-1.png (491 x 513)
+13:06:45.030 [g1w-03-mixed] windows: Edit Entries (2)
+13:06:45.355 [g1w-03] dialog visible=True OK enabled=True
+13:06:49.244 [g1w-03-after-ok] dialog visible=False OK enabled=no OK
+13:06:49.247 [g1w-03] no dialog stands
+13:06:49.716 [g1w-03-main] title <<db.kdbx* - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:06:49.900 FLOW DONE
+13:06:49.904 == save at the end
+13:06:57.483 case g1-multi-watch done in 40 s
+copied 35 files to <branch>\spikes\storage\probes\desktop-hide-and-lock\out

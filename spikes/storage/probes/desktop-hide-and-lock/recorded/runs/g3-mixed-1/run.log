@@ -1,0 +1,65 @@
+13:13:18.363 case g3-mixed run 1 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:13:19.304 config: 
+13:13:19.320 started KeePass pid=16488 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:13:20.212 main window: <<db.kdbx - KeePass>>
+13:13:20.373 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:13:21.189 == g3 mixed: menus and context menu
+13:13:22.140 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:25.640 mixed selection: status <<Ready.>>
+13:13:25.760 [g3-01-toolbar] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=off; Copy Password=off; Open URL(s)=on; Copy URL(s)=on; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:13:26.709 [g3-01-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=on; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=on; Edit Entries...=off; Edit Entries (Quick)=off; Duplicate Entries...=off; Delete Entries=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:13:28.405 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:31.931 mixed selection: status <<Ready.>>
+13:13:32.835 [g3-01-Quick] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:13:32.838 [g3-01-Quick] disabled: not clicked
+13:13:34.485 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:37.973 mixed selection: status <<Ready.>>
+13:13:39.146 [g3-01-ctx] item <<Copy User Name>> enabled=False
+13:13:39.154 [g3-01-ctx] item <<Copy Password>> enabled=False
+13:13:39.157 [g3-01-ctx] item <<URL(s)>> enabled=True
+13:13:39.161 [g3-01-ctx] item <<Other Data>> enabled=False
+13:13:39.164 [g3-01-ctx] item <<Attachments>> enabled=False
+13:13:39.167 [g3-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:13:39.171 [g3-01-ctx] item <<Perform Auto-Type>> enabled=False
+13:13:39.173 [g3-01-ctx] item <<Add Entry...>> enabled=True
+13:13:39.176 [g3-01-ctx] item <<Edit Entries...>> enabled=False
+13:13:39.179 [g3-01-ctx] item <<Edit Entries (Quick)>> enabled=False
+13:13:39.182 [g3-01-ctx] item <<Delete Entries>> enabled=False
+13:13:39.185 [g3-01-ctx] item <<Select All>> enabled=True
+13:13:39.188 [g3-01-ctx] item <<Rearrange>> enabled=False
+13:13:39.191 [g3-01-ctx] item <<More Commands>> enabled=True
+13:13:39.193 [g3-01-ctx] item <<File>> enabled=True
+13:13:39.196 [g3-01-ctx] item <<Group>> enabled=True
+13:13:39.200 [g3-01-ctx] item <<Entry>> enabled=True
+13:13:39.204 [g3-01-ctx] item <<Find>> enabled=True
+13:13:39.206 [g3-01-ctx] item <<View>> enabled=True
+13:13:39.210 [g3-01-ctx] item <<Tools>> enabled=True
+13:13:39.213 [g3-01-ctx] item <<Help>> enabled=True
+13:13:39.555 == g3 mixed: Edit Entries (Quick), Icon
+13:13:40.477 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:43.965 mixed selection: status <<Ready.>>
+13:13:44.951 [g3-02] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:13:44.953 [g3-02] disabled: not clicked
+13:13:45.987 [g3-02-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:13:46.070 == g3 mixed: Edit Entries (Quick), Add Tag, kpgtag
+13:13:47.021 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:50.456 mixed selection: status <<Ready.>>
+13:13:51.372 [g3-03] menu <<Edit Entries (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:13:51.374 [g3-03] disabled: not clicked
+13:13:53.041 [g3-03-main] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:13:53.135 == g3 mixed: Alt+Down
+13:13:54.048 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:13:57.513 mixed selection: status <<Ready.>>
+13:13:58.389 == g3 mixed: Ctrl+D
+13:13:59.289 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:02.783 mixed selection: status <<Ready.>>
+13:14:07.030 [g3-05-dup] windows: 
+13:14:07.033 == g3 mixed: Delete
+13:14:07.967 [find-all] menu <<All>> (m_menuFindAll) enabled=True
+13:14:11.483 mixed selection: status <<Ready.>>
+13:14:15.738 [g3-06-del] windows: 
+13:14:15.742 == g3 end
+13:14:16.030 [g3-07-end] title <<db.kdbx - KeePass>>; tree [Desk store, Passwords, Recycle Bin, KeePassGate, Archive, Empty group]; list [Mail account, Bank, Linked, KPG grant 11, KPG grant 1, KPG grant 2, KPG admission 1, KPG admission 2, KPG revocation 1, KPG profile 1, KPG authority 1, KPG retirement 1, KPG profile 12, KPG grant 9, KPG admission 10]; status <<Ready.>>
+13:14:16.121 FLOW DONE
+13:14:16.125 == save at the end
+13:14:23.567 case g3-mixed done in 65 s

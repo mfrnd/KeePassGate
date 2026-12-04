@@ -1,0 +1,40 @@
+=> # file db.kdbx size=3269 sha256=11ee03df443189ad30d187f4a05e220fae9c74b92356e56c1d47445e85e51117
+=> E U1 index 1
+=> E U1 t.accessed 2026-12-04T12:35:34Z
+=> E U1 t.location 2026-12-04T12:35:34Z
+=> E U1 usage 1
+=> E U2 index 9
+=> E U2 parent KG (KeePassGate)
+=> E U2 t.accessed 2026-12-04T12:35:18Z
+=> E U2 t.location 2026-12-04T12:35:18Z
+=> E U2 usage 2
+=> E U3 index 0
+=> G KG children groups=1 entries=10
+=> G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=S1
+=> G KG t.accessed 2026-12-04T12:35:36Z
+=> G KG usage 4
+=> G PW children groups=0 entries=2
+=> G PW t.accessed 2026-12-04T12:35:34Z
+=> G PW usage 4
+=> G Root t.accessed 2026-12-04T12:35:36Z
+=> G Root usage 8
+<= # file db.kdbx size=3221 sha256=0b4685684a1037a7a911af5d8ea1e6c5652316fd02ff053fcc7c15cd7aa551e3
+<= E U1 index 0
+<= E U1 t.accessed 2026-08-01T12:00:00Z
+<= E U1 t.location 2025-06-01T12:00:00Z
+<= E U1 usage 0
+<= E U2 index 1
+<= E U2 parent PW (Passwords)
+<= E U2 t.accessed 2026-11-01T10:30:00Z
+<= E U2 t.location 2026-11-01T10:30:00Z
+<= E U2 usage 0
+<= E U3 index 2
+<= G KG children groups=1 entries=9
+<= G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-
+<= G KG t.accessed 2026-11-01T10:05:00Z
+<= G KG usage 0
+<= G PW children groups=0 entries=3
+<= G PW t.accessed 2026-11-01T10:05:00Z
+<= G PW usage 0
+<= G Root t.accessed 2026-11-01T10:00:00Z
+<= G Root usage 0

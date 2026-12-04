@@ -1,0 +1,22 @@
+machine processors 12, 64-bit process, Stopwatch 10000000 Hz, high resolution True
+reading: 2 keys, 24 tags, 50 passing copies
+
+G7a the recognizer over a selection (Any, as the guard asks): median microseconds per call, and per entry
+selection | entries | answer | median us | ns per entry
+user entries, 4 levels down (none of the store: every entry asked) | 1 | False | 3.9 | 3900
+store entries in the plugin's group (the first answers) | 1 | True | 3.1 | 3100
+user entries then one store entry last, outside the group | 1 | True | 3.2 | 3200
+user entries, 4 levels down (none of the store: every entry asked) | 100 | False | 45.9 | 459
+store entries in the plugin's group (the first answers) | 100 | True | 3.1 | 31
+user entries then one store entry last, outside the group | 100 | True | 44.6 | 446
+user entries, 4 levels down (none of the store: every entry asked) | 10000 | False | 4118.7 | 412
+store entries in the plugin's group (the first answers) | 10000 | True | 3.1 | 0
+user entries then one store entry last, outside the group | 10000 | True | 4177.1 | 418
+
+G7b the bin scan for Empty Recycle Bin (GetEntries(true) then Any): median microseconds per call
+bin | entries | answer | median us | ns per entry
+user entries only | 0 | False | 3.2 | -
+user entries only | 1000 | False | 405.2 | 405
+user entries, one store entry last | 1000 | True | 403.3 | 403
+user entries only | 100000 | False | 45271.0 | 453
+user entries, one store entry last | 100000 | True | 44085.2 | 441

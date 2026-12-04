@@ -1,0 +1,57 @@
+13:45:33.657 case g0-names-guard run 2 place=top switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:45:34.299 config: 
+13:45:34.326 started KeePass pid=20732 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:45:35.215 main window: <<db.kdbx - KeePass>>
+13:45:35.374 group rows: Archive, Desk store, Empty group, KeePassGate, Passwords, Recycle Bin
+13:45:36.198 == gnames S1 selected: menus
+13:45:37.723 [gnames-01-toolbar-S1] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:45:38.642 [gnames-01-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=on; Data Exchange=on
+13:45:40.296 [gnames-01-Entry>Edit Entry (Quick)] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:45:40.298 [gnames-01-Entry>Edit Entry (Quick)] disabled: not clicked
+13:45:41.955 [gnames-01-Entry>Rearrange] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:45:41.957 [gnames-01-Entry>Rearrange] disabled: not clicked
+13:45:43.647 [gnames-01-Entry>Rearrange>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=False
+13:45:43.650 [gnames-01-Entry>Rearrange>Move to Group] disabled: not clicked
+13:45:45.304 [gnames-01-Entry>Edit Entry (Quick)>Add Tag] menu <<Edit Entry (Quick)>> (m_menuEntryEditQuick) enabled=False
+13:45:45.307 [gnames-01-Entry>Edit Entry (Quick)>Add Tag] disabled: not clicked
+13:45:46.972 [gnames-01-Group] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:45:48.602 [gnames-01-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:45:48.604 [gnames-01-Group>Rearrange] disabled: not clicked
+13:45:50.250 [gnames-01-Find] items: Find...=on; Find in Selected Group...=on; Search Profiles=on; Tag=on; All=on; Selected Entry's Group=on; Expired=on; Expiring In=on; Last Modified Entries...=on; History...=on; Large Entries...=on; Duplicate Passwords...=on; Similar Passwords (Pairs)...=on; Similar Passwords (Clusters)...=on; Password Quality...=on
+13:45:53.649 [gnames-01-ctx-entry] item <<Copy User Name>> enabled=True
+13:45:53.654 [gnames-01-ctx-entry] item <<Copy Password>> enabled=True
+13:45:53.657 [gnames-01-ctx-entry] item <<URL(s)>> enabled=False
+13:45:53.660 [gnames-01-ctx-entry] item <<Other Data>> enabled=True
+13:45:53.662 [gnames-01-ctx-entry] item <<Attachments>> enabled=False
+13:45:53.665 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:45:53.668 [gnames-01-ctx-entry] item <<Perform Auto-Type>> enabled=False
+13:45:53.671 [gnames-01-ctx-entry] item <<Add Entry...>> enabled=False
+13:45:53.674 [gnames-01-ctx-entry] item <<Edit Entry...>> enabled=False
+13:45:53.676 [gnames-01-ctx-entry] item <<Edit Entry (Quick)>> enabled=False
+13:45:53.679 [gnames-01-ctx-entry] item <<Delete Entry>> enabled=False
+13:45:53.682 [gnames-01-ctx-entry] item <<Select All>> enabled=True
+13:45:53.686 [gnames-01-ctx-entry] item <<Rearrange>> enabled=False
+13:45:53.689 [gnames-01-ctx-entry] item <<More Commands>> enabled=True
+13:45:53.691 [gnames-01-ctx-entry] item <<File>> enabled=True
+13:45:53.694 [gnames-01-ctx-entry] item <<Group>> enabled=True
+13:45:53.698 [gnames-01-ctx-entry] item <<Entry>> enabled=True
+13:45:53.701 [gnames-01-ctx-entry] item <<Find>> enabled=True
+13:45:53.704 [gnames-01-ctx-entry] item <<View>> enabled=True
+13:45:53.707 [gnames-01-ctx-entry] item <<Tools>> enabled=True
+13:45:53.710 [gnames-01-ctx-entry] item <<Help>> enabled=True
+13:45:54.060 == gnames KeePassGate selected in the tree: group menu and context menu
+13:45:54.951 [gnames-02-toolbar-KG] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=off; Copy User Name=off; Copy Password=off; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=off; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:45:55.859 [gnames-02-Group] items: Add Group...=off; Edit Group...=off; Duplicate Group...=off; Delete Group=off; Empty Recycle Bin=off; Rearrange=off; Data Exchange=on
+13:45:57.519 [gnames-02-Group>Rearrange] menu <<Rearrange>> (m_menuGroupRearrange) enabled=False
+13:45:57.522 [gnames-02-Group>Rearrange] disabled: not clicked
+13:45:59.171 [gnames-02-Entry] items: Copy User Name=off; Copy Password=off; URL(s)=off; Other Data=off; Attachments=off; Perform Auto-Type=off; Add Entry...=off; Edit Entry...=off; Edit Entry (Quick)=off; Duplicate Entry...=off; Delete Entry=off; Select All=on; Rearrange=off; Compare=off; Data Exchange=on
+13:46:01.323 == gnames Bank selected: menus
+13:46:02.927 [gnames-03-toolbar-Bank] tool bar: New Database=on; Open Database=on; Save Database=on; Add Entry=on; Copy User Name=on; Copy Password=on; Open URL(s)=off; Copy URL(s)=off; Perform Auto-Type=on; Find=on; Find Entries=on; Lock Workspace=on; Open=on
+13:46:03.828 [gnames-03-Entry] items: Copy User Name=on; Copy Password=on; URL(s)=off; Other Data=on; Attachments=off; Perform Auto-Type=on; Add Entry...=on; Edit Entry...=on; Edit Entry (Quick)=on; Duplicate Entry...=on; Delete Entry=on; Select All=on; Rearrange=on; Compare=on; Data Exchange=on
+13:46:05.469 [gnames-03-Entry>Move to Group] menu <<Rearrange>> (m_menuEntryRearrange) enabled=True
+13:46:06.289 [gnames-03-Entry>Move to Group] menu <<Move to Group>> (m_menuEntryMoveToGroup) enabled=True
+13:46:07.124 [gnames-03-Entry>Move to Group] items: Desk store=on;     Passwords=on;     Recycle Bin=on;     KeePassGate=on;         Archive=on;     Empty group=on
+13:46:07.862 == gnames Recycle Bin selected: group menu
+13:46:09.544 [gnames-04-Group] items: Add Group...=on; Edit Group...=on; Duplicate Group...=on; Delete Group=on; Empty Recycle Bin=off; Rearrange=on; Data Exchange=on
+13:46:10.283 FLOW DONE
+13:46:16.238 case g0-names-guard done in 43 s

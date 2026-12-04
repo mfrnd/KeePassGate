@@ -1,0 +1,55 @@
+15:02:47.044 Initialize options=guardbin=on,drag=block,menus=disable,dragsel=on tree=True list=True
+15:02:47.255 UIStateUpdated#1 treeRebuilt=True listRebuilt=True storeNodes=1 storeItems=9 listItems=9 entries=0 group=KeePassGate(store) storeSelected=True
+15:02:47.262 Menus at=UIStateUpdated entries=0 group=KeePassGate(store) foundEnabled=12 changed=12
+15:02:47.265 Store at=UIStateUpdated store=12 groups=2 records=0 modified=0 [KPG grant 1@KeePassGate t=20261101101000 h=0 icon=0; KPG admission 10@Archive t=20261101101900 h=0 icon=0; KPG grant 11@Recycle Bin t=20261101102000 h=0 icon=0; KPG profile 12@KeePassGate t=20261101102100 h=0 icon=0; KPG grant 2@KeePassGate t=20261101101100 h=0 icon=0 exp; KPG admission 1@KeePassGate t=20261101101200 h=0 icon=0; KPG admission 2@KeePassGate t=20261101101300 h=0 icon=0; KPG revocation 1@KeePassGate t=20261101101400 h=0 icon=0; KPG profile 1@KeePassGate t=20261101101500 h=0 icon=0; KPG authority 1@KeePassGate t=20261101101600 h=0 icon=0; KPG retirement 1@KeePassGate t=20261101101700 h=0 icon=0; KPG grant 9@Archive t=20261101101800 h=0 icon=0; ]
+15:02:48.755 DRIVER block2 S5 dragged onto Passwords
+15:02:49.082 UIStateUpdated#2 treeRebuilt=False listRebuilt=True storeNodes=1 storeItems=9 listItems=9 entries=0 group=KeePassGate(store) storeSelected=True
+15:02:49.083 Menus at=UIStateUpdated entries=0 group=KeePassGate(store) foundEnabled=11 changed=11
+15:02:49.919 UIStateUpdated#3 treeRebuilt=False listRebuilt=False storeNodes=1 storeItems=9 listItems=9 entries=1(store) group=KeePassGate(store) storeSelected=True
+15:02:49.919 Menus at=UIStateUpdated entries=1(store) group=KeePassGate(store) foundEnabled=30 changed=30
+15:02:49.930 Menus at=UIStateUpdated entries=1(store) group=KeePassGate(store) foundEnabled=29 changed=29
+15:02:51.004 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.050 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.110 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.156 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.205 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.253 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.299 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.347 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.397 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.446 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.493 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.540 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.589 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.636 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.669 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.732 DragBlocked tree effect was Move; onto the store group formats=System.String,UnicodeText,Text
+15:02:51.734 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.783 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.832 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.878 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.928 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:51.976 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.024 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.070 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.119 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.167 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.229 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.293 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.359 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.424 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.488 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.553 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.617 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.682 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.746 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.810 DragBlocked tree effect was Move; store entries selected while dragging formats=System.String,UnicodeText,Text
+15:02:52.823 Menus at=UIStateUpdated entries=1(store) group=KeePassGate(store) foundEnabled=29 changed=29
+15:02:55.073 DRIVER block2 Recycle Bin: Group menu
+15:02:55.391 UIStateUpdated#6 treeRebuilt=False listRebuilt=True storeNodes=1 storeItems=1 listItems=1 entries=0 group=Recycle Bin storeSelected=False
+15:02:56.077 Menus at=DropDownOpening m_menuGroup entries=0 group=Recycle Bin foundEnabled=1 changed=1
+15:02:58.332 DRIVER block2 Recycle Bin: Empty
+15:02:59.442 Menus at=DropDownOpening m_menuGroup entries=0 group=Recycle Bin foundEnabled=1 changed=1
+15:03:05.633 DRIVER block2 end
+15:03:06.049 DRIVER save at the end
+15:03:07.744 Terminate uiStateUpdated=7 firstChance=0

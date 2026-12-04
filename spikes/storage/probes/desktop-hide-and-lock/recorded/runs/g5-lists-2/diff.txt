@@ -1,0 +1,4 @@
+=> # file db.kdbx size=3221 sha256=04a73fed1bc4fc634aafaa16adfd734e4f6723178718df4259489bf2d59019cb
+=> G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=S1
+<= # file db.kdbx size=3205 sha256=999e0bf4352963a5b3ace17c8846d104aea3718edc6a98715e25aa1622799ee7
+<= G KG flags icon=48 customIcon=- search=0 autotype=0 expanded=1 seq="" lastTop=-

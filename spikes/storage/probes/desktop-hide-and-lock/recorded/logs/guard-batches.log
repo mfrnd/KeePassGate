@@ -1,0 +1,11 @@
+batch first cases g0-names,g0-names-guard,b-block2 run 1: 11 s
+batch first2 cases g0-names,g0-names-guard,b-block2 run 1: 11 s
+batch first3 cases g0-names,g0-names-guard,b-block2 run 1: 181 s
+batch b1 cases g0-names,g0-names-guard,g1-multi,g1-multi-watch run 1: 222 s
+batch b2 cases g2-history,g2-history-watch,g3-mixed,g3-mixed-watch run 1: 232 s
+batch b3 cases g2-history,g2-history-watch,g3-mixed,g3-mixed-watch,g4-commands,g4-commands-watch run 1: 432 s
+batch b4 cases g2-history,g2-history-watch,g3-mixed-watch,g4-commands,g4-commands-watch,g4-above run 1: 462 s
+batch b5 cases g4-commands,g4-commands-watch,g5-lists,g5-lists-watch,g6-drop,g6-drop-watch run 1: 421 s
+batch b6 cases g4-commands,g4-commands-watch,g4-delete,g4-delete-watch,g5-lists,g5-lists-watch,g6-drop-watch run 1: 441 s
+batch r2a cases g0-names,g0-names-guard,g1-multi,g1-multi-watch,g2-history,g2-history-watch,g3-mixed,g3-mixed-watch run 2: 451 s
+batch r2b cases g4-commands,g4-commands-watch,g4-delete,g4-delete-watch,g4-above,g5-lists,g5-lists-watch,g6-drop,g6-drop-watch run 2: 522 s

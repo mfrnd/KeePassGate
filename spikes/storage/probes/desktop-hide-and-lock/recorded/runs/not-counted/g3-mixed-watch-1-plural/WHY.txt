@@ -1,0 +1,1 @@
+Not counted: the driver looked for "Edit Entry (Quick)", which KeePass names "Edit Entries (Quick)" for several entries, so neither quick edit ran; in the run without the guard, Find, All was then looked for through UI automation, which did not find it, and the last two steps did not run. Made again with the plural name and every menu opened where the plugin places its items.

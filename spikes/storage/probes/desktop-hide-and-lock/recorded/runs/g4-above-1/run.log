@@ -1,0 +1,61 @@
+13:27:09.596 case g4-above run 1 place=deep switches=dialogs=cancelsave,drag=block,dragsel=on,guardbin=on,keyfilter=decided,menus=disable,names=on,timing=on
+13:27:10.011 config: 
+13:27:10.043 started KeePass pid=12232 token: TokenIsElevated=1 ElevationType=2 Integrity=0x3000 AdministratorsEnabled=False
+13:27:10.969 main window: <<db.kdbx - KeePass>>
+13:27:11.196 group rows: 2019, Archive, Desk store, Empty group, KeePassGate, Misc, Old, Passwords, Recycle Bin
+13:27:12.020 == g4a Passwords: Group, Duplicate Group
+13:27:13.762 [g4a-01] menu <<Duplicate Group...>> (m_menuGroupDuplicate) enabled=True
+13:27:15.442 [g4a-01-dialogs-1] WINDOW title=<<Duplication Options>> class=WindowsForms10.Window.8.app.0.2bf8098_r6_ad1
+13:27:15.474 [g4a-01-dialogs-1]   Pane name=<<Copy history>>
+13:27:15.486 [g4a-01-dialogs-1]   Pane name=<<Help: Field References>>
+13:27:15.492 [g4a-01-dialogs-1]   Text name=<<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:27:15.495 [g4a-01-dialogs-1]   Pane name=<<Replace user names and passwords by references>>
+13:27:15.497 [g4a-01-dialogs-1]   Pane name=<<Append "- Copy" to entry titles>>
+13:27:15.499 [g4a-01-dialogs-1]   Pane name=<<Cancel>>
+13:27:15.501 [g4a-01-dialogs-1]   Pane name=<<OK>>
+13:27:15.506 [g4a-01-dialogs-1]   win32 BUTTON <<Copy &history>>
+13:27:15.508 [g4a-01-dialogs-1]   win32 STATIC <<Help: Field References>>
+13:27:15.510 [g4a-01-dialogs-1]   win32 STATIC <<If this option is enabled, the copies will reference the user names and passwords of the original entries. When a user name or password is changed in an original entry, the copy will automatically use the new data, too.>>
+13:27:15.512 [g4a-01-dialogs-1]   win32 BUTTON <<&Replace user names and passwords by references>>
+13:27:15.514 [g4a-01-dialogs-1]   win32 BUTTON <<&Append "- Copy" to entry titles>>
+13:27:15.516 [g4a-01-dialogs-1]   win32 BUTTON <<Cancel>>
+13:27:15.517 [g4a-01-dialogs-1]   win32 BUTTON <<OK>>
+13:27:15.926 shot g4a-01-dialogs-1.png (375 x 236)
+13:27:16.048 [g4a-01-dialogs-1] pressed <<OK (clicked)>>
+13:27:21.996 [g4a-01-dialogs] windows: Duplication Options
+13:27:21.999 == g4a Passwords: Group, Delete Group
+13:27:23.921 [g4a-02] menu <<Delete Group>> (m_menuGroupDelete) enabled=True
+13:27:25.700 [g4a-02-dialogs-1] WINDOW title=<<KeePass>> class=#32770
+13:27:25.766 [g4a-02-dialogs-1]   Image name=<<MainInstructionIcon>>
+13:27:25.770 [g4a-02-dialogs-1]   Text name=<<Are you sure you want to move the selected group to the recycle bin?>>
+13:27:25.774 [g4a-02-dialogs-1]   Text name=<<Deleting a group will also delete all entries and subgroups in that group.
+
+- Old, 2019, Misc, ...
+- Mail account
+- Bank
+- Linked
+- KPG grant 1
+- KPG grant 2
+- KPG admission 1
+- KPG admission 2
+- KPG revocation 1
+- 6 more entries>>
+13:27:25.777 [g4a-02-dialogs-1]   CheckBox name=<<Do not show this dialog again; always 'Yes'.>>
+13:27:25.782 [g4a-02-dialogs-1]   Pane name=<<Yes>>
+13:27:25.785 [g4a-02-dialogs-1]   Pane name=<<No>>
+13:27:25.794 [g4a-02-dialogs-1]   win32 Button <<&Yes>>
+13:27:25.795 [g4a-02-dialogs-1]   win32 Button <<&No>>
+13:27:26.175 shot g4a-02-dialogs-1.png (455 x 330)
+13:27:26.299 [g4a-02-dialogs-1] pressed <<&Yes (clicked)>>
+13:27:32.281 [g4a-02-dialogs] windows: KeePass
+13:27:32.284 == g4a Recycle Bin: Group, Empty Recycle Bin
+13:27:32.519 group Recycle Bin from the places kept
+13:27:34.198 [g4a-03] menu <<Empty Recycle Bin>> (m_menuGroupEmptyRB) enabled=False
+13:27:34.200 [g4a-03] disabled: not clicked
+13:27:39.386 [g4a-03-dialogs] windows: 
+13:27:39.388 == g4a end
+13:27:39.814 [g4a-04-end] title <<db.kdbx* - KeePass>>; tree []; list [KPG grant 11]; status <<Ready.>>
+13:27:40.217 shot g4a-04-end.png (1086 x 713)
+13:27:40.327 FLOW DONE
+13:27:40.330 == save at the end
+13:27:47.897 case g4-above done in 38 s
