@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -81,6 +82,27 @@ namespace KeePassGate.Ui
         /// <summary>The line where the compaction's write would leave no entry holding the store key.</summary>
         public const string KeyLine = "Compacting would leave no entry holding the store key.";
 
+        /// <summary>
+        /// KeePass's own default of history items kept of each entry, which the store's
+        /// measurements assumed, `STORE.md` §622: a database that keeps fewer is stated on the page.
+        /// </summary>
+        public const int HistoryDefault = 10;
+
+        /// <summary>The line under the headline where the database keeps no history at all.</summary>
+        public const string NoHistoryLine =
+            "This database keeps no history, so a record whose content is edited by hand stops the store at once.";
+
+        /// <summary>
+        /// What a record edited by hand counts by, the first sentence of either history line's
+        /// tooltip, `STORE.md` §622.
+        /// </summary>
+        public const string HistoryReason =
+            "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history.";
+
+        /// <summary>Where the limit is set, the last sentence of either history line's tooltip.</summary>
+        public const string HistoryWhere =
+            "The limit is under Automatic entry history maintenance, on the Advanced tab of this dialog.";
+
         /// <summary>The name of each row of the table, in the order shown.</summary>
         public static readonly IReadOnlyList<string> RowNames = new[]
         {
@@ -89,11 +111,16 @@ namespace KeePassGate.Ui
             "Replaced versions",
             "Items",
             "Entries",
+            PassedOverName,
             "Deletion records",
             "Store keys",
         };
 
-        /// <summary>What each row counts, in its tooltip, in the order of <see cref="RowNames"/>.</summary>
+        /// <summary>
+        /// What each row counts, in its tooltip, in the order of <see cref="RowNames"/>: for the row
+        /// of the entries passed over, its first line, under which the entries are named,
+        /// <see cref="PassedOverHelp"/>.
+        /// </summary>
         public static readonly IReadOnlyList<string> RowHelp = new[]
         {
             "About how many more changes fit before the store is full.",
@@ -101,13 +128,36 @@ namespace KeePassGate.Ui
             "Versions of rules and of answers to renewals that versions in force name as replaced, where no earlier compaction moved their names. Compact store moves their names into a record of their own.",
             "Items the next summary entry of the store holds, of the most a summary entry has names for. Compact store leaves them as they are.",
             "Entries of the database that hold the store's strings.",
+            PassedOverFirst,
             "Deletion records the database holds, which KeePass keeps for good.",
             "Store keys found in the database, and of them how many a keep or a start set aside. The entries of the stores set aside stay, passed over.",
         };
 
+        /// <summary>
+        /// The row counting the entries the reading passes over, `STORE.md` §621, §636 and §649,
+        /// shown only where there are any.
+        /// </summary>
+        public const string PassedOverName = "Passed over";
+
+        /// <summary>The first line of that row's tooltip, above the entries it names.</summary>
+        public const string PassedOverFirst =
+            "Entries that carry KeePassGate strings and are not the store's grant nothing and take nothing away.";
+
+        /// <summary>
+        /// How many entries passed over the row's tooltip names, so that the tooltip stays a
+        /// shape the eye can take in; the rest are counted on a line of their own.
+        /// </summary>
+        public const int PassedOverNamed = 20;
+
         private readonly ToolTip _tips = new ToolTip();
         private readonly Label _headline;
+        private readonly Label _history;
         private readonly TableLayoutPanel _table;
+        private readonly FlowLayoutPanel _facts;
+
+        // Whether the page drawn last shows its table, which `Visible` does not answer while the
+        // page is not on screen.
+        private bool _tableShown;
         private readonly Label _line;
         private readonly Button _compact;
         private readonly Button _choose;
@@ -126,6 +176,13 @@ namespace KeePassGate.Ui
 
             // Air above as well as below, as the Certificate Authority page's first line has.
             _headline = NewText(GateTab.StoreHeadlineName, new Padding(0, Spacing.Gap, 0, Spacing.Gap));
+
+            // About the database rather than the store, so shown whatever the store's state, and
+            // only where the database keeps little or no history: beside the table, in the room
+            // the table leaves to its right, so that the page grows no taller for it, and under
+            // the headline where there is no table, `FitBeside`.
+            _history = NewText(GateTab.StoreHistoryName, new Padding(0, 0, 0, Spacing.Gap));
+            _history.Visible = false;
 
             _table = new TableLayoutPanel
             {
@@ -195,16 +252,63 @@ namespace KeePassGate.Ui
             buttons.Controls.Add(_compact);
             buttons.Controls.Add(_choose);
 
+            _facts = new FlowLayoutPanel
+            {
+                Name = GateTab.StoreFactsName,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0)
+            };
+            _facts.Controls.Add(_table);
+            _facts.Controls.Add(_history);
+
             Controls.Add(_headline);
-            Controls.Add(_table);
+            Controls.Add(_facts);
             Controls.Add(_line);
             Controls.Add(buttons);
         }
 
-        /// <summary>The labels that wrap, which the tab fits to the page's width.</summary>
+        /// <summary>
+        /// The labels that wrap, which the tab fits to the page's width: the line about the
+        /// history is fitted here instead, to the room the table leaves, <see cref="FitBeside"/>.
+        /// </summary>
         internal IEnumerable<Label> Wrapping
         {
             get { return new[] { _headline, _line }; }
+        }
+
+        // The parameter keeps the name WinForms declares, which CA1725 holds this to.
+        // cspell:ignore levent
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            WindowHandlers.Run("the Store page could not be laid out", () =>
+            {
+                FitBeside();
+                base.OnLayout(levent);
+            });
+        }
+
+        /// <summary>
+        /// Holds the line about the history to the width the table leaves to its right, or to the
+        /// page's width where no table is shown, so that it grows downwards and never sideways.
+        /// </summary>
+        private void FitBeside()
+        {
+            if (_history == null || _table == null)
+            {
+                return;
+            }
+
+            var beside = _tableShown ? _table.Width + _table.Margin.Horizontal : 0;
+            var width = ClientSize.Width - Padding.Horizontal - beside - _history.Margin.Horizontal;
+
+            // Only when it changes: assigning this asks for another layout pass.
+            if (width > 0 && _history.MaximumSize.Width != width)
+            {
+                _history.MaximumSize = new Size(width, 0);
+            }
         }
 
         /// <summary>
@@ -221,7 +325,285 @@ namespace KeePassGate.Ui
         /// Why a stopped store cannot be sealed again, or null where it can, as the Certificate
         /// Authority page asks it, `SealActs.Unsealable`.
         /// </param>
-        internal static StorePage Of(bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable)
+        /// <param name="historyLimit">
+        /// The most history items the database keeps of each entry, null for every item,
+        /// `IGateDatabase.HistoryLimit`: stated under the headline below
+        /// <see cref="HistoryDefault"/> wherever a database is open, whatever the store's state,
+        /// since it is about the database and holds for whatever store it holds or comes to hold.
+        /// </param>
+        /// <param name="historySize">
+        /// The most bytes of history the database keeps of each entry, null for no limit,
+        /// `IGateDatabase.HistorySizeLimit`: stated where it holds fewer than
+        /// <see cref="HistoryDefault"/> versions of the store's largest entry,
+        /// <see cref="Largest"/>, and keeps fewer than the item limit does.
+        /// </param>
+        internal static StorePage Of(
+            bool open,
+            StoreReading stored,
+            StoreReading ground,
+            string unwritable,
+            string unsealable,
+            int? historyLimit = null,
+            long? historySize = null)
+        {
+            var page = Compose(open, stored, ground, unwritable, unsealable);
+            if (!open)
+            {
+                return page;
+            }
+
+            // The size limit read against the store only where there is one: the default 6 MB
+            // shows nothing until an entry of the store has grown past a tenth of it.
+            var largest = historySize == null ? 0 : Largest(stored);
+            var bySize = historySize != null && largest > 0
+                ? (int?)Math.Min(historySize.GetValueOrDefault() / largest, int.MaxValue)
+                : null;
+            var itemsShort = historyLimit != null && historyLimit < HistoryDefault;
+            var sizeShort = bySize != null && bySize < HistoryDefault;
+
+            // What the dialog's OK would do first of all: it trims every entry's history to the
+            // limits at once, `STORE.md` §622, so a record counting by an item those limits no
+            // longer keep stops the store at that press, and a carrier of the key loses the key.
+            int cut;
+            bool keyLost;
+            Cuts(stored, historyLimit, historySize, out cut, out keyLost);
+            if (keyLost)
+            {
+                page.History = OkLosesKeyLine;
+                page.HistoryHelp = OkLosesKeyHelp;
+            }
+            else if (cut > 0)
+            {
+                page.History = OkStopsLine;
+                page.HistoryHelp = OkStopsHelp(cut);
+            }
+            else if (sizeShort && (!itemsShort || bySize < historyLimit))
+            {
+                page.History = SizeLine(bySize.Value);
+                page.HistoryHelp = SizeHelp(bySize.Value, historySize.GetValueOrDefault(), largest);
+            }
+            else
+            {
+                page.History = HistoryLine(historyLimit);
+                page.HistoryHelp = HistoryHelp(historyLimit);
+            }
+
+            return page;
+        }
+
+        /// <summary>The note where OK with the limits shown would cut a version a record of the store counts by.</summary>
+        public const string OkStopsLine = "OK with these history limits stops the store.";
+
+        /// <summary>The note where OK with the limits shown would cut the version that gives the store key.</summary>
+        public const string OkLosesKeyLine = "OK with these history limits loses the store key.";
+
+        /// <summary>What <see cref="OkLosesKeyLine"/> costs, in its tooltip.</summary>
+        public const string OkLosesKeyHelp =
+            "KeePass's OK applies the history limits to every entry at once. The entry holding the store key counts by a version kept "
+            + "in its history, which these limits take out: at OK the key is lost, nothing of the store is recognized, and Start store "
+            + "again is the way out. Raising the limits before OK keeps it. The limits are under Automatic entry history maintenance, on "
+            + "the Advanced tab of this dialog.";
+
+        /// <summary>What <see cref="OkStopsLine"/> costs, in its tooltip, worded for any number of records.</summary>
+        internal static string OkStopsHelp(int records)
+        {
+            return "KeePass's OK applies the history limits to every entry at once. "
+                   + (records == 1
+                       ? "A record of the store counts by a version kept in its history, which these limits take out"
+                       : Count(records) + " records of the store count by a version kept in their history, which these limits take out")
+                   + ": the store stops at OK. Seal store again, where the Certificate Authority page offers it, lifts the stop. Raising "
+                   + "the limits before OK keeps the store whole. The limits are under Automatic entry history maintenance, on the Advanced "
+                   + "tab of this dialog.";
+        }
+
+        /// <summary>
+        /// The records of the store counting by an item of their history that KeePass's history
+        /// maintenance with these limits would take out, `STORE.md` §622: how many, and whether every
+        /// record that gives the store key is among them.
+        /// </summary>
+        /// <remarks>
+        /// **As `PwEntry.MaintainBackups` trims**: the oldest items go while more remain than the
+        /// item limit, then while the items left weigh more than the size limit together, so an
+        /// entry keeps its newest items, as many as both allow. A record counts by the item at its
+        /// place among them, from 1 for the newest, and is cut where that place is past what is
+        /// kept. Only records counting by their history are weighed, each item by
+        /// `StoreCandidate.Size`.
+        /// </remarks>
+        internal static void Cuts(StoreReading stored, int? items, long? size, out int records, out bool keyLost)
+        {
+            records = 0;
+            keyLost = false;
+            if (stored == null || stored.InForce == null || (items == null && size == null))
+            {
+                return;
+            }
+
+            var byHex = new Dictionary<string, StoreCandidate>(StringComparer.Ordinal);
+            foreach (var candidate in stored.Candidates)
+            {
+                byHex[candidate.Hex] = candidate;
+            }
+
+            var carriers = 0;
+            var carriersCut = 0;
+            foreach (var record in stored.InForce.Records)
+            {
+                StoreCandidate candidate;
+                var cut = record.ByHistory && byHex.TryGetValue(record.Hex, out candidate) && record.Index > Kept(candidate, items, size);
+                if (record.Form.StoreKey != null)
+                {
+                    carriers++;
+                    carriersCut += cut ? 1 : 0;
+                }
+
+                records += cut ? 1 : 0;
+            }
+
+            keyLost = carriers > 0 && carriersCut == carriers;
+        }
+
+        /// <summary>How many items of its history an entry keeps under these limits, its newest.</summary>
+        private static int Kept(StoreCandidate entry, int? items, long? size)
+        {
+            var held = entry.Versions.Count - 1;
+            var kept = items == null ? held : Math.Min(held, Math.Max(0, items.Value));
+            if (size == null)
+            {
+                return kept;
+            }
+
+            long weight = 0;
+            for (var item = 1; item <= kept; item++)
+            {
+                weight += entry.Size(item);
+                if (weight > size.Value)
+                {
+                    return item - 1;
+                }
+            }
+
+            return kept;
+        }
+
+        /// <summary>
+        /// What a version of the store's largest entry weighs against the history's size limit,
+        /// `StoreCandidate.Size`: over every entry the reading does not pass over, 0 where there is
+        /// none or the store could not be read.
+        /// </summary>
+        /// <remarks>
+        /// **A look at every entry of the store, at every drawing of the page**: KeePass's own
+        /// measure, which counts the lengths of an entry's strings and of its history's and reads
+        /// no value. `STORE.md` §636 has what it costs over a store at its ceiling.
+        /// </remarks>
+        internal static long Largest(StoreReading stored)
+        {
+            if (stored == null)
+            {
+                return 0;
+            }
+
+            var passed = new HashSet<string>(stored.PassedOver.Select(candidate => candidate.Hex), StringComparer.Ordinal);
+            return stored.Candidates.Where(candidate => !passed.Contains(candidate.Hex)).Select(candidate => candidate.Size()).DefaultIfEmpty(0).Max();
+        }
+
+        /// <summary>
+        /// The line stating a history size limit that holds fewer than <see cref="HistoryDefault"/>
+        /// versions of the store's largest entry, `STORE.md` §622 and §636, naming the size limit
+        /// and worded for any number of versions, apart for none.
+        /// </summary>
+        internal static string SizeLine(int versions)
+        {
+            return "This database's history size limit keeps " + (versions <= 0 ? "no version" : Count(versions) + (versions == 1 ? " version" : " versions"))
+                   + " of the store's largest entry, so an edit by hand of that entry's content stops the store "
+                   + (versions <= 0 ? "at once." : "sooner.");
+        }
+
+        /// <summary>
+        /// What <see cref="SizeLine"/> costs, in its tooltip: the limit and what a version of the
+        /// largest entry weighs, at which edit of that entry the version the plugin wrote leaves its
+        /// history, and what is lost then.
+        /// </summary>
+        internal static string SizeHelp(int versions, long limit, long largest)
+        {
+            var lost = versions <= 0
+                ? "more than the limit, so the first edit of that entry's content stops the store"
+                : "with " + Count(versions) + (versions == 1 ? " version" : " versions") + " kept, the " + Ordinal(versions + 1)
+                  + " edit of that entry takes the version the plugin wrote out and stops the store";
+            return HistoryReason + " The history of an entry is held to " + Bytes(limit) + ", and a version of the store's largest entry takes "
+                   + Bytes(largest) + ": " + lost + ". " + SealAndStart + HistoryWhere;
+        }
+
+        /// <summary>A size as the Advanced tab of Database Settings counts it, in MB of 1,048,576 bytes, or in KB below one.</summary>
+        private static string Bytes(long bytes)
+        {
+            const long Kilobyte = 1024;
+            const long Megabyte = 1024 * 1024;
+            if (bytes >= Megabyte)
+            {
+                return (bytes / (double)Megabyte).ToString(bytes % Megabyte == 0 ? "N0" : "N1", CultureInfo.CurrentCulture) + " MB";
+            }
+
+            return bytes >= Kilobyte
+                ? Math.Round(bytes / (double)Kilobyte).ToString("N0", CultureInfo.CurrentCulture) + " KB"
+                : Count((int)bytes) + (bytes == 1 ? " byte" : " bytes");
+        }
+
+        /// <summary>What lifts a stop and what is left where the key is lost, the sentence before <see cref="HistoryWhere"/>.</summary>
+        private const string SealAndStart =
+            "Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry holds the store key, the key "
+            + "is lost, and Start store again is the way out. ";
+
+        /// <summary>
+        /// The line stating a database that keeps fewer history items than KeePass's own default,
+        /// `STORE.md` §622 and §636, worded for any number of them and apart for none; empty for a
+        /// limit of <see cref="HistoryDefault"/> or more, and for no limit.
+        /// </summary>
+        internal static string HistoryLine(int? limit)
+        {
+            if (limit == null || limit >= HistoryDefault)
+            {
+                return string.Empty;
+            }
+
+            return limit <= 0
+                ? NoHistoryLine
+                : "This database keeps " + Count(limit.Value) + (limit == 1 ? " history item" : " history items")
+                  + " per entry, so a record whose content is edited by hand stops the store sooner.";
+        }
+
+        /// <summary>
+        /// What <see cref="HistoryLine"/> costs, in its tooltip: at which edit of an entry the
+        /// version the plugin wrote leaves its history, `STORE.md` §622, and what is lost then,
+        /// the store key among it, §632; null where there is no line.
+        /// </summary>
+        internal static string HistoryHelp(int? limit)
+        {
+            if (limit == null || HistoryLine(limit).Length == 0)
+            {
+                return null;
+            }
+
+            var lost = limit <= 0
+                ? "With no history kept, the first such edit stops the store"
+                : "With " + Count(limit.Value) + (limit == 1 ? " item" : " items") + " kept, the " + Ordinal(limit.Value + 1)
+                  + " edit of the entry takes that version out and stops the store; under KeePass's own default of "
+                  + Count(HistoryDefault) + " that is the " + Ordinal(HistoryDefault + 1) + " edit";
+            return HistoryReason + " " + lost + ". " + SealAndStart + HistoryWhere;
+        }
+
+        /// <summary>A number of an edit in words of order: 2nd, 3rd, 11th.</summary>
+        private static string Ordinal(int number)
+        {
+            var end = number % 100 >= 11 && number % 100 <= 13 ? "th"
+                : number % 10 == 1 ? "st"
+                : number % 10 == 2 ? "nd"
+                : number % 10 == 3 ? "rd"
+                : "th";
+            return Count(number) + end;
+        }
+
+        /// <summary>The page over this reading of the store, but for the line about the database's history.</summary>
+        private static StorePage Compose(bool open, StoreReading stored, StoreReading ground, string unwritable, string unsealable)
         {
             if (!open)
             {
@@ -262,15 +644,24 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[2], Count(inForce.VersionsReplaced())),
                 new Fact(RowNames[3], Count(room.Items) + " of " + Count(StoreFormat.MaxItems)),
                 new Fact(RowNames[4], Count(stored.Candidates.Count)),
-                new Fact(RowNames[5], Count(stored.Deletions.Count)),
             };
+
+            // The entries passed over, where there are any, each named in the row's tooltip,
+            // `STORE.md` §636: no copy is listed as taking anything away.
+            var passedOver = stored.PassedOver;
+            if (passedOver.Count > 0)
+            {
+                rows.Add(new Fact(PassedOverName, Count(passedOver.Count), PassedOverHelp(passedOver)));
+            }
+
+            rows.Add(new Fact(RowNames[6], Count(stored.Deletions.Count)));
 
             // The keys found, where more than one is: the stores set aside, which Choose store
             // keeps again, `STORE.md` §649.
             var choosing = stored.Judged && stored.Found.Count > 1;
             if (choosing)
             {
-                rows.Add(new Fact(RowNames[6], Keys(stored.Found.Count, stored.Found.Count - stored.Standing.Count)));
+                rows.Add(new Fact(RowNames[7], Keys(stored.Found.Count, stored.Found.Count - stored.Standing.Count)));
             }
 
             // A line only where the press is off, since a button that is off shows no tooltip.
@@ -284,6 +675,55 @@ namespace KeePassGate.Ui
             var help = !room.ItemsPast && room.CompactsFirst ? CompactsHelp : WholeHelp;
             return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help) { CanChoose = choosing };
         }
+
+        /// <summary>
+        /// The tooltip of the row of the entries passed over: <see cref="PassedOverFirst"/>, then
+        /// each entry on a line of its own, in the order of KeePass's tree, by the path of its
+        /// group and its title, at most <see cref="PassedOverNamed"/> of them and the rest counted.
+        /// </summary>
+        internal static string PassedOverHelp(IReadOnlyList<StoreCandidate> passedOver)
+        {
+            var lines = new List<string> { PassedOverFirst };
+            lines.AddRange(passedOver.Take(PassedOverNamed).Select(Named));
+            var rest = passedOver.Count - PassedOverNamed;
+            if (rest > 0)
+            {
+                lines.Add(Count(rest) + (rest == 1 ? " more entry." : " more entries."));
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>
+        /// An entry by the path of its group and its title, as KeePass's tree reaches it, each name
+        /// on a single line and cut, `Clipped.Name`: the first characters of its identifier in the
+        /// place of a title that is empty or blank once its control characters are spaces.
+        /// </summary>
+        /// <remarks>
+        /// **Each group's name is cut on its own**, so that a long name above takes nothing from
+        /// the names under it; the path is parted at <see cref="StoreCandidate.PathSeparator"/>,
+        /// which a group's own name may hold, and such a name is then cut as two.
+        /// </remarks>
+        private static string Named(StoreCandidate entry)
+        {
+            var title = Clipped.Name(entry.Title());
+            if (title.Length == 0)
+            {
+                title = entry.Hex.Substring(0, UntitledLength);
+            }
+
+            var place = entry.Place();
+            if (place.Length == 0)
+            {
+                return title;
+            }
+
+            var names = place.Split(new[] { StoreCandidate.PathSeparator }, StringSplitOptions.None).Select(Clipped.Name);
+            return string.Join(StoreCandidate.PathSeparator, names) + StoreCandidate.PathSeparator + title;
+        }
+
+        /// <summary>How many characters of its identifier name an entry with no title.</summary>
+        private const int UntitledLength = 8;
 
         /// <summary>What the row of the store keys holds: how many are found, and how many are set aside.</summary>
         internal static string Keys(int found, int aside)
@@ -349,6 +789,11 @@ namespace KeePassGate.Ui
                 Tooltips.Set(_tips, _headline, page.HeadlineHelp);
                 Draw(page.Rows);
                 _table.Visible = page.Rows != null;
+                _history.Text = page.History;
+                _history.Visible = page.History.Length > 0;
+                _tableShown = page.Rows != null;
+                _history.Margin = new Padding(_tableShown ? Spacing.Gap : 0, 0, 0, Spacing.Gap);
+                Tooltips.Set(_tips, _history, page.HistoryHelp);
                 _line.Text = page.Line;
                 _line.Visible = page.Line.Length > 0;
                 _compact.Visible = page.ShowsButton;
@@ -397,14 +842,21 @@ namespace KeePassGate.Ui
                 new Fact(RowNames[3], Count(most) + " of " + Count(most)),
                 new Fact(RowNames[4], Count(9999999)),
                 new Fact(RowNames[5], Count(9999999)),
-                new Fact(RowNames[6], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
+                new Fact(RowNames[6], Count(9999999)),
+                new Fact(RowNames[7], Keys(StoreFormat.MaxKeys, StoreFormat.MaxKeys - 1)),
             };
+            var history = Enumerable.Range(0, HistoryDefault).Select(limit => HistoryLine(limit))
+                .Concat(Enumerable.Range(0, HistoryDefault).Select(SizeLine));
             return new StorePage(
                 headlines.OrderByDescending(text => text.Length).First(),
                 rows,
                 lines.OrderByDescending(text => text.Length).First(),
                 true,
-                true) { CanChoose = true };
+                true)
+            {
+                CanChoose = true,
+                History = history.OrderByDescending(text => text.Length).First(),
+            };
         }
 
         /// <summary>
@@ -449,7 +901,8 @@ namespace KeePassGate.Ui
                 {
                     var name = Cell(rows[at].ControlName(false), rows[at].Name, new Padding(0, 0, Spacing.Gap, 0), AnchorStyles.Left);
                     var value = Cell(rows[at].ControlName(true), rows[at].Value, new Padding(0), AnchorStyles.Right);
-                    var help = at < RowHelp.Count ? RowHelp[at] : null;
+                    var named = RowNames.ToList().IndexOf(rows[at].Name);
+                    var help = rows[at].Help ?? (named < 0 ? null : RowHelp[named]);
                     if (help != null)
                     {
                         Tooltips.Set(_tips, name, help);
@@ -513,6 +966,21 @@ namespace KeePassGate.Ui
 
         /// <summary>What the headline's state means, in its tooltip, or null for none.</summary>
         public string HeadlineHelp { get; private set; }
+
+        /// <summary>
+        /// The line under the headline stating a database that keeps little or no history, or
+        /// empty for none.
+        /// </summary>
+        public string History
+        {
+            get { return _history; }
+            set { _history = value ?? string.Empty; }
+        }
+
+        private string _history = string.Empty;
+
+        /// <summary>What <see cref="History"/> costs, in its tooltip, or null for none.</summary>
+        public string HistoryHelp { get; set; }
 
         /// <summary>The table's rows, or null where the page shows no table.</summary>
         public IReadOnlyList<Fact> Rows { get; private set; }

@@ -77,6 +77,29 @@ none, since it releases both.
   either waits. A keep that no longer applies at **OK** is left out and named, and the presses
   after it are written over the store as it stands. The audit holds a `kept` line once **OK**
   lands it. `STORE.md` §649.
+- **The Store page counts the entries passed over.** Wherever there are any, a row **Passed over**
+  under **Entries** counts the entries that carry the plugin's strings and are not the store's: a
+  stranger's entry an import brought in, a copy of a record, and an entry of a store set aside. Its
+  tooltip states that such entries grant nothing and take nothing away, and names the first 20 by
+  the path of their group and their title, in the order of KeePass's tree, counting the rest.
+  `STORE.md` §621, §636 and §649.
+- **The Store page states a database that keeps little or no history.** Where the database keeps
+  fewer history items than KeePass's own default of 10, a note beside the table states it and that
+  a record whose content is edited by hand then stops the store sooner, or at once where it keeps
+  none; its tooltip names the edit that stops the store, what Seal store again and Start store
+  again do about it, and where the limit is set. It shows whatever the store's state, and it
+  follows the limits typed on the dialog's Advanced tab as soon as the KPG tab is brought back,
+  before OK, reading them without changing what is typed. `STORE.md` §622 and §636.
+- **The same note states where the dialog's OK would stop the store or lose its key.** KeePass's OK
+  trims every entry's history to the limits it writes, at once, so where a lower limit typed there
+  would take out a version a record of the store counts by, the note reads **OK with these history
+  limits stops the store.**, or **OK with these history limits loses the store key.** where that
+  record gives the key. `STORE.md` §622 and §636.
+- **The same note states a history size limit that keeps fewer than 10 versions of the store's
+  largest entry**, naming the size limit, with the limit and what a version of that entry takes in
+  its tooltip. KeePass's default of 6 MB shows nothing until a version passes about 629 KB, which a
+  summary entry reaches near 2,500 items. Where both limits fall short the note names the limit that
+  keeps fewer versions. `STORE.md` §622 and §636.
 - **The X on the clients page revokes the client, with every certificate it holds.** The page
   lists a client's certificates as a group of rows: the certificate admitted last carries the
   client's name and the X, and each earlier certificate is indented under it as `earlier

@@ -372,6 +372,47 @@ clears the clone's own history, adds it, and then calls `MaintainBackups`, which
 how many to keep, and must not: the operator answered that in Database Settings, for KeePass's own
 edits and for anything else that writes. Read off KeePass 2.61.1 rather than from documentation.
 
+**`HistoryMaxItems` keeps every item at any value below 0, and none at 0.** Over twelve backups,
+`CreateBackup` kept 10, 3 and 1 item at those limits, none at 0, and all twelve at -1, -2 and
+`int.MinValue`. Database Settings writes -1 for a limit switched off on its Advanced tab, and its
+number goes down to 0, so a database that keeps no history is a database the operator set to 0.
+Measured on KeePass 2.62 by `OpenDatabaseTests`, through the dialog's own OK; it is what the Store
+page warns of, `STORE.md` §636.
+
+**Database Settings' OK trims every entry's history at once.** `OnBtnOK` sets `HistoryMaxItems`
+and `HistoryMaxSize` from the Advanced tab and then calls `PwDatabase.MaintainBackups`, so a limit
+lowered there cuts the history of every entry of the database at that press, with no entry
+edited: a record of the plugin's store counting by an item of its history loses it then, `STORE.md`
+§622. Read off KeePass 2.62's IL and held by `KeePassContractTests`, which presses that OK over an
+entry of six items with the limit at 2.
+
+**`NumericUpDown.Value` commits an edit left half typed.** While the box's text was changed by
+typing and not yet taken, its `UserEdit` is set, and asking `Value` parses the text, sets the value,
+raises `ValueChanged`, writes the box's own form of the number back over the text and clears the
+flag; a text that does not parse is replaced by the last value. `Text` reads what is typed and
+changes nothing. Measured on .NET Framework 4.8 by a probe that is not kept, and held for KeePass's
+own dialog by `DatabaseSettingsDialogTests`, which types a limit and finds the edit still pending
+after the Store page has read it. The page reads the Advanced tab's number boxes by `Text` for that
+reason, `STORE.md` §636.
+
+**`HistoryMaxSize` takes items out by their total size, and a large store entry loses its written
+version to it first.** KeePass removes the oldest item while the history's items together exceed
+the limit, 6,291,456 bytes by default, so a version lasts about as many edits as the limit holds
+copies of the entry. A summary entry of the plugin's store of 4,002 items, 994,714 bytes by
+`PwEntry.GetSize`, lost the version the plugin wrote at the 7th edit under the default, and of
+9,002 items at the 3rd, where the item limit of 10 alone keeps it to the 11th. Measured on KeePass
+2.62 by a probe that is not kept; the sizes and the other limits run are in `STORE.md` §622.
+
+**`PwEntry.GetSize` counts the entry's history, each item as its own `GetSize` and 8 bytes
+more.** `MaintainBackups` adds up `GetSize` over the items, and `CreateBackup` adds a deep clone
+with its history cleared, so what a version of an entry weighs against `HistoryMaxSize` is
+`GetSize` of the entry less that, item by item, which the Store page asks of every entry of the
+store. The 8 bytes were found by a probe over entries of one to four items, against a deep clone
+with no history, after the plain difference came out 8 bytes too heavy for each item; `GetSize`
+reads `m_lHistory` and calls itself in KeePass 2.62's IL, and `StoreSourcePlacesTests` holds the
+measure to the item a backup adds. `HistoryMaxSize` keeps any size below 0 and no item at 0, as
+the item limit does, `OpenDatabaseTests`.
+
 **Of the windows the plugin watches, only the entry dialog puts an entry back.** Its own code sets
 an entry's strings, history and attachments, which it does at its OK from the copy it took as it
 opened, so content the plugin protected again while it stood goes unprotected again; reproduced with
@@ -932,3 +973,22 @@ with both privileges enabled, and once from an elevated PowerShell, holding both
 | **A rename through that handle is held to the directory's ACL too**: `SetFileInformationByHandle` with `FileRenameInfo` was refused where the directory lets files be removed and not added, with the privileges enabled, where `File.Move` went through | the same |
 | **A rename that replaces the previous file asks the previous file's ACL as well**: refused when the previous file allows only appending and its directory refuses removal, done when either lets it go | the probe's replacing cases |
 | **A reader holding the previous file holds that rename off whatever it shares**, the right to delete included, where `File.Delete` lets the name go on this Windows | the probe, with a reader sharing reading alone and a reader sharing everything, and `File.Delete` and then `File.Move` under the second |
+
+## 25. What KeePass's window does to an entry by hand
+
+**A person's change in KeePass's window was believed to reach an entry only through the menus and
+the entry dialog's save, and KeePass reaches an entry in more ways than either.** Measured in
+KeePass 2.62 with a probe plugin, for a guard over KeePass's window that was built and then not
+taken, `STORE.md` §635: the reports are `measured-hide-and-lock` and `measured-window-guard` on
+`spikes/storage-survival`, and the guard with its tests is on `spikes/window-guard`. A row read off
+KeePass 2.62 rather than run states so.
+
+| Fact | How it was established |
+| --- | --- |
+| **The History tab's Restore writes an entry without the dialog's save.** With exactly a single history item selected on a dialog changed in nothing, the button restores that version over the entry itself, keeps the current version as a history item and closes the dialog with OK, and `EntrySaving`, which only `SaveEntry` raises, is never raised. A history item deleted first makes the button do nothing | a store entry's dialog with and without a probe canceling every save, the file read back; `PwEntryForm.OnBtnHistoryRestore` read off the IL, and every method of `PwEntryForm` scanned for a call that changes the entry |
+| **A menu item only hidden still fires from its shortcut, and a disabled item does not.** WinForms' `ToolStripMenuItem.ProcessCmdKey` fires an enabled item whether it is shown or not, so Ctrl+D and Ctrl+I on a hidden Duplicate and Add Entry opened their dialogs | the probe hiding and disabling the items in turn, the windows read through UI automation |
+| **KeePass's tree and list act on Delete, the Alt moves, Insert and the paste shortcuts themselves**, calling the commands without their menu items, so a disabled item does not stop its key there | `MainForm.HandleEntryKeyEvent` and `HandleGroupKeyEvent` read; a message filter swallowing the keys measured |
+| **KeePass drags entries as text**, the formats String, UnicodeText and Text, so a drop judged by the drag's data never sees an entry; the list has no drop handler of its own, and a row dropped on a row does nothing | the probe's `DragOver` handler on the tree; `OnPwListItemDrag` read |
+| **The context menus' items are no fields of the main window.** KeePass makes them as copies of the main menu's items, named as the main menu's with `m_menu` turned into `m_ctx`, and they are found by those names once a database is open rather than as a plugin loads | `MainForm`'s fields read by reflection, and `KeePass.UI.MenuItemLinks.CreateCopy`'s strings read off the IL; `KeePassContractTests` on `spikes/window-guard` pins both |
+| **UI automation leaves Add Entry, Select All and Rearrange out of KeePass's Entry menu**, and the entry dialog's tabs out of it altogether, so a driver clicks where the plugin's own read of the drop-down places an item | every read of the drop-down in the probe's runs |
+| **A reading of the plugin's store made afresh grows with the database.** A reading with no checked form kept took 1.6 ms at the median over 1,000 entries with ten history items each, 27 ms over 10,000 and 257 ms over 100,000, and beside a store at the plugin's ceilings 123, 121 and 349 ms. KeePass raises `UIStateUpdated` at a change of the list's selection at most once in 100 ms, and leaves a change inside that to its main timer's next tick, so whatever reads the store afresh at that event holds KeePass's thread that long at each | `StoreReadingCostTests.What_the_guard_s_judgment_of_a_selection_costs` on `spikes/window-guard`, explicit, in Debug, twenty-one runs after a first, five at 100,000 entries; `MainForm.OnPwListSelectedIndexChanged` read off KeePass 2.62's IL |

@@ -44,6 +44,8 @@ namespace KeePassGate.Store
         private readonly ISet<int> _tags;
         private readonly ISet<string> _passing;
         private readonly Func<string, bool> _retires;
+        private readonly Func<IReadOnlyList<StoreCandidate>> _passedOverOf;
+        private IReadOnlyList<StoreCandidate> _passedOver;
         private StoreKept _owned;
 
         private StoreReading(
@@ -65,6 +67,7 @@ namespace KeePassGate.Store
             Reason = judged.Reason;
             Damaged = judged.Damage;
             Passed = judged.Passed;
+            _passedOverOf = judged.PassedOver;
             ByHistory = judged.ByHistory;
             Judged = judged.Judged;
             InForce = judged.InForce;
@@ -130,8 +133,23 @@ namespace KeePassGate.Store
         /// </summary>
         internal IReadOnlyList<StoreDamage> Damaged { get; private set; }
 
-        /// <summary>How many candidates are no record and no damage, passed over and shown.</summary>
+        /// <summary>
+        /// How many candidates are no record and no damage under any key found, as the measured
+        /// reading counted them: what the log names beside a state.
+        /// </summary>
         public int Passed { get; private set; }
+
+        /// <summary>
+        /// Every entry the reading passes over, in the order the entries were walked, `STORE.md`
+        /// §621 and §649: under the single key that stands, every candidate that is no record and
+        /// no damage under it, an entry under a key set aside among them; every candidate where no
+        /// key is found; and none where no single key stands. What the Store page lists, worked
+        /// out the first time it is asked for and never by a connection.
+        /// </summary>
+        internal IReadOnlyList<StoreCandidate> PassedOver
+        {
+            get { return _passedOver ?? (_passedOver = _passedOverOf()); }
+        }
 
         /// <summary>How many records count by a version from their history, `STORE.md` §622.</summary>
         public int ByHistory { get; private set; }

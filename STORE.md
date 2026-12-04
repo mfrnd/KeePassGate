@@ -48,16 +48,17 @@ takes access away is a further entry, never an entry deleted or changed.
 > **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
 > a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
 > And keeping a store among several of §649: the question over KeePass's main window wherever the
-> store is split, its keep written with a stop under each key it sets aside.
+> store is split, its keep written with a stop under each key it sets aside. And the Store page's
+> two notices of §636: the entries the reading passes over, and a database whose history limits,
+> as the open dialog shows them, keep too little for the history rule (§622).
 > §611, §614, §615, §616, §617, §618, §620, §625, §626, §627, §628, §629, §632, §633, §636,
 > §641, §643, §648, §656 and §657 state which parts those are, and nothing else below describes
-> what the plugin does today. Nothing of the plugin's is in the custom data. **Not built**: the
-> guard over KeePass's own windows, with its switch (§635); of the tab (§636), the entries passed
-> over and the statement of a database that keeps little or no history; the raising of the
+> what the plugin does today. Nothing of the plugin's is in the custom data, and no guard over
+> KeePass's own window is built, by a later decision (§635). **Not built**: the raising of the
 > format, with `frozen` for a store that waits to be raised (§647, §652, §656), which the release
-> that first moves the format number builds. Records under several store keys stop the gate
-> until the operator keeps a store in the dialog over KeePass's main window (§649). §644 lists
-> what is not measured, with what each pull request ran of it.
+> that first moves the format number builds. Records under several store keys stop the gate until
+> the operator keeps a store in the dialog over KeePass's main window (§649).
+> §644 lists what is not measured, with what each pull request ran of it.
 > Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
 > `API.md` and `docs/` into line with the code it adds. Until then those documents hold for
 > 0.2.0 where they describe a part not built, and this document holds for what replaces its
@@ -90,7 +91,8 @@ takes access away is a further entry, never an entry deleted or changed.
   rules: a mask a version records is what the tab showed arriving at the press, cut to what
   arrives at the node in the write's own reading (§617); a state has a column of its own in
   the grant editor's table, with a tooltip for each word; and every text above that table
-  takes at most two lines (§657).
+  takes at most two lines (§657). A decision of 2026-12-04 reversed the guard of decision 16
+  with its switch: no guard over KeePass's window is built (§635).
 - **Measured** names a fact that was run, with where: a report is named by its file name under
   `papers/ground/` on that branch, without `.md`, and its section, as `measured-decided-store` 3.5.
   The reports hold the counts and the reproduction of each run; this document quotes a count only
@@ -295,8 +297,7 @@ group was deleted has a new identifier, so no deletion record of the earlier gro
 design paper 3.1).
 
 **The group is where the plugin writes, and not what it reads.** A record counts wherever it sits
-(§621), so the group decides where a new record is put, what the tab lists (§636), and what the
-guard covers (§635).
+(§621), so the group decides where a new record is put and what the tab lists (§636).
 
 **Which group the plugin writes into** (S11). A write puts what it adds into the group, among
 the groups with the prefix that sit outside the recycle bin, that directly holds the most
@@ -3486,7 +3487,34 @@ at no item the rule softens nothing, and nothing can be written again. The limit
 which Database Maintenance cuts, are the operator's own settings, and the store relies on both.
 The KPG tab states this for a database whose settings keep little or no history (§636), and the
 published list names it as a condition (§637). The plugin refuses nothing because of it and
-leaves the settings alone.
+leaves the settings alone. **A limit lowered in Database Settings cuts at that dialog's OK**:
+KeePass's `OnBtnOK` sets both limits and then calls `PwDatabase.MaintainBackups`, which trims the
+history of every entry of the database at once, so a record counting by an item of its history
+that the lower limit no longer keeps stops the store at that press, with no entry edited, and the
+entry carrying the store key loses the key (`KeePassContractTests`, §636).
+
+**The history's size limit takes the written version out as well** (measured, KeePass 2.62,
+through `PwEntry.CreateBackup` over entries the product wrote, with the item limit at 10; the probe
+is not kept). KeePass removes the oldest item while the items of an entry's history together
+exceed `HistoryMaxSize`, by `PwEntry.GetSize`, so the written version lasts about as many edits as
+the limit holds copies of the entry. The default limit is 6 MiB, 6,291,456 bytes, set in whole MB
+on the Advanced tab. Measured sizes: an authority's entry 7,446 bytes, a revocation 1,306, a
+summary entry 1,656 with two items, 249,920 with 1,002 items written in four writes and 315,348
+with 1,000 items written one write each, 547,852 with 2,202 items, 994,714 with 4,002 and
+2,236,034 with 9,002. Under the default the summary entry stops the store at the 11th edit up to
+2,202 items, as the item limit has it, at the 7th with 4,002 items and at the 3rd with 9,002: past
+about 629,000 bytes, a tenth of the limit, which the summary entry reaches near 2,500 items, the
+size limit binds first. At 1 MB, the smallest limit above 0 the dialog sets, the summary entry
+of 1,002 items stops it at the 5th edit and every other entry measured at the 11th; at 256 KiB
+that summary entry stops it at the 2nd. A limit below an entry's size keeps no item of it, as no
+history does: at 4 KiB the authority's entry lost the key at the first edit, and at 1 KiB and at
+0 every entry measured stopped the store or lost the key at the first. The KPG tab states the size
+limit where it keeps fewer than 10 versions of the store's largest entry, beside the item limit
+(§636). **The measure is KeePass's own**: `PwEntry.MaintainBackups` adds up `PwEntry.GetSize` over
+the history's items, an item being the entry cloned with its history cleared, and `GetSize` of an
+entry counts each item of its history as the item's own `GetSize` and 8 bytes more, so a version
+of an entry weighs `GetSize` of the entry less that for each item of its history
+(`StoreSourcePlacesTests`).
 
 **What the rule does not answer.** An entry that is gone has no history. A record deleted with
 its deletion record ended wider in 30 of 2,880 cells on a store built without summary entries
@@ -4992,8 +5020,8 @@ thread 93 ms at the median and 120 at worst, and 112 ms at the median with ten h
 every entry, the keys found, the keep records read and the entries of each store set aside checked
 under their own key (`FINDINGS.md`).
 
-**The path by hand remains possible.** With the guard switched off, the operator deletes the
-plugin's group for good, synchronizes that deletion into every copy, and creates an authority.
+**The path by hand remains possible.** In KeePass's window the operator deletes the plugin's
+group for good, synchronizes that deletion into every copy, and creates an authority.
 It is the operator's own act on the file, and it sets nothing aside: an earlier store that a
 merge brings back is then a second key, and the operator is asked which store to keep (§649).
 
@@ -5674,68 +5702,73 @@ removal ran at the window's own update event, KeePass's thread threw
 (`measured-hide-and-lock` 2.3, 6.1). Placing the group under the recycle bin let Empty Recycle
 Bin delete the whole store with a single question (`measured-hide-and-lock` 2.4).
 
-### The guard §635
+### No guard over KeePass's window §635
 
-**A guard, on by default, with a setting on the KPG settings to turn it off** (decision 16),
-through KeePass's public members only. It is a convenience against accidents and protects
-nothing: the history rule and the summary entries remain the protection.
+**No guard over KeePass's window is built, and no switch for a guard** (a later decision, of
+2026-12-04). It reverses the guard of decision 16, which was to be on by default with a setting
+to turn it off, through KeePass's public members only: the entry dialog's save canceled for an
+entry of the store, the commands that change a node disabled while a node of the store is
+selected, the keys that bypass the menus swallowed, a drop refused, and Empty Recycle Bin
+disabled while the bin holds an entry of the store. It reverses with it the later decision that
+put the guard's switch in the plugin's window under Tools. The other half of decision 16, no
+hiding (§634), stands. **The plugin makes no change to KeePass's own window to prevent what a
+person does there.** The reason is what this section stated while the guard stood: the guard was
+a convenience against accidents and protected nothing. The store's own rules are the protection:
+the history rule (§622), the summary entries (§611) and the stops (§624, §632, §649), none of
+which asks what KeePass's window allowed.
 
-**The switch is in the plugin's window under Tools** (a later decision). It is kept in KeePass's
-configuration on that machine, as the port is, and switching it writes nothing into any
-database. So it is a setting of the installation, the same for every database that KeePass
-opens, and a database carries no trace of whether its guard was on.
+**It was measured and built before the reversal, and both are kept.** The measurement is
+`measured-hide-and-lock` 3, 4 and 6.2 and `measured-window-guard`, on `spikes/storage-survival`.
+The guard as product code, with its switch, its tests in the unit and host tiers and a fixture in
+a real KeePass, is on `spikes/window-guard`, which is never merged, with this section and
+`FINDINGS.md` as they stood for it. What of the measurement holds without a guard is below, and
+in `FINDINGS.md` section 25.
 
-**What it does**, as measured in KeePass 2.62 with a probe plugin
-(`measured-hide-and-lock` 3.2, 4.2, 6.2):
+**What KeePass's window leaves to a person.** Every command, key, drop, dialog and maintenance
+route of KeePass reaches the store's entries and the plugin's group as it reaches any other entry
+or group, and so does every other program: the entry dialog, the quick edits, Duplicate, Delete,
+Rearrange and Move to Group, copy and paste, a drag, Empty Recycle Bin, the group dialog, a command
+on a group above the store, Synchronize, Import, XML Replace and Database Maintenance. §637 names
+which of those are unsupported on a KeePassGate database. The store's rules decide what such an
+edit does, and in KeePass 2.62, as measured:
 
-- **The entry dialog's save is canceled** for an entry of the store, through
-  `PwEntryForm.EntrySaving`, the dialog's public event that precedes a save, subscribed when
-  `GlobalWindowManager.WindowAdded` announces the dialog, with a short notice. Enter, and "Yes"
-  to KeePass's question whether to save the changes before closing, each left the entry unchanged
-  and the dialog open. A disabled OK button does not do this: answered "Yes", the save question
-  saved the edit anyway.
-- **The commands that change a node are disabled** while a node of the store is selected, in the
-  Entry and Group menus and the context menus. KeePass enables them again at every update of its
-  window, and the plugin, whose handler runs after KeePass's, disabled them again at each of 51
-  updates. A disabled command's shortcut did nothing; a command that was only hidden still fired
-  from its shortcut.
-- **The keys that bypass the menus are swallowed** while a node of the store is selected: Delete,
-  Shift+Delete, Alt+Down, the paste shortcut, and select all followed by Delete.
-- **A drop is refused**, judged by the selection, since KeePass's drag names no entry.
-- **Empty Recycle Bin is disabled** while the bin holds an entry of the store.
-- **Deleting or moving the plugin's group is blocked as a command.**
-
-**What it rests on.** The dialog's event and the window manager's event are public. The controls
-and the menu items are reached by their names in KeePass's own window through public lookup
-methods. Those names are not an interface, so each is pinned by a test, as `KeePassContractTests`
-pins what the plugin reads of KeePass today. KeePass's own read-only view of an entry is not
-used, since it needs a private field.
-
-**The group dialog is not guarded** (decision 22). The group dialog tells a plugin which group it
-is about through a private field only (`measured-hide-and-lock` 3.1). So the guard cancels no
-save of a group dialog and does not judge a group dialog by the selection in the main window.
-The group is found by its identifier and a record counts wherever it sits, so a new name or new
-notes lose nothing, and the group's two flags, searching and auto-type, can be switched on there
-(both reasoning; a change made in that dialog was not run).
-
-**What the guard cannot cover** (`measured-hide-and-lock` 6.2; `measured-desktop-windows` 5.2,
-6.2, 6.3):
-
-- XML Replace, Database Maintenance, Delete Duplicate Entries, Delete Empty Groups and Import,
-  before each of which nothing is raised that a plugin can see;
-- Synchronize, which is announced to a plugin before the merge only while KeePass's trigger
-  system is on, and which the guard does not stop;
-- a command on a selection that holds the store without being a node of it: sorting the root's
-  groups moved the plugin's group, and a delete or a duplicate of a group above the store takes
-  the store with it (not run);
-- the group dialog of the plugin's group;
-- copy and paste of an entry of the store, which makes a copy under a new identifier;
-- reading and copying every value, a key the guard does not list, a command another plugin adds,
-  and every other program.
-
-No public event precedes a delete, a move, a duplicate, a paste or a quick edit: the plugin first
-sees each at the next update of the window, with the database already changed in memory. The
-guard as product code, with its setting, was not run (§644).
+- **The entry dialog and a quick edit put the earlier version into the entry's history**, the
+  dialog the whole version before its save and each quick edit an item of its own
+  (`measured-hide-and-lock` 4.3). So the version the plugin wrote is still in the file, the record
+  counts by it under the history rule (§622), and the plugin's next own write sets the entry back
+  (§628). Past the history limit, or in a database that keeps no history, the store stops until it
+  is sealed again (§624, §625), and the entry that carries the store key loses the key (§632).
+- **Restore on the History tab writes an earlier version over the entry without the dialog's
+  save.** With exactly a single history item selected on a dialog changed in nothing, KeePass
+  restores that version over the entry itself, keeps the current version as a history item and
+  closes the dialog with OK; `EntrySaving`, which only the dialog's save raises, is never raised
+  (`measured-window-guard` 3). For the store it is an edit like any other, read by the history
+  rule (§622).
+- **A duplicate or a paste makes a copy under a new identifier**, with no history and the
+  original's modification time (`measured-hide-and-lock` 4.3). A copy is no record: the reading
+  passes it over and the API hides it (§621, §633).
+- **A group above the store takes the store with it.** Delete Group of such a group moved the whole
+  store into the recycle bin, where every record still counts (§621); Duplicate Group made a second
+  group like the plugin's under a new identifier, with copies of every entry; and Sort Recursively
+  of the root reordered the plugin's group among the root's groups (`measured-window-guard` 5.2).
+  Nothing reads the group's place (§606).
+- **Delete Group of the recycle bin, and Empty Recycle Bin, delete what of the store the bin holds
+  for good**, each with a single question (`measured-window-guard` 5.2;
+  `measured-hide-and-lock` 2.4). A record deleted with its deletion record is still restated by
+  the summary entry (§622); both carriers deleted is §639, and the entry that carries the store key
+  deleted is a store started again (§632, §641).
+- **An ordinary entry moved into the plugin's group**, by Move to Group or a drag, is no record,
+  since it carries no `KPG.` string (§621), and grants nothing; the API leaves it out from then
+  on, with everything else in that group (§633; `measured-window-guard` 7, the API's part
+  reasoning).
+- **The group dialog of the plugin's group** changes nothing the store reads: the group is found
+  by its identifier and a record counts wherever it sits, so a new name or new notes lose nothing,
+  and the group's two flags, searching and auto-type, can be switched on there (reasoning; a change
+  made in that dialog was not run). Decision 22, which left that dialog out of the guard, has
+  nothing left to decide.
+- **Synchronize, Import, XML Replace and Database Maintenance** change the store as §637 to §641
+  set out (`measured-hide-and-lock` 6.2; `measured-desktop-windows` 5.2, 6.2, 6.3), and a file
+  that brings a second store key holds the gate back until the operator keeps a store (§649).
 
 ### The KPG tab §636
 
@@ -5773,9 +5806,81 @@ guard as product code, with its setting, was not run (§644).
   row that is only lost are left out, and `DatabaseNodes` walks neither the recycle bin nor the
   plugin's store. *Held by* `DatabaseProfilesTests` and `DatabaseNodesTests`.
 - **It shows entries that are passed over**: an entry with `KPG.` strings that is not the
-  store's (§621). It lists no copy as taking anything away.
+  store's (§621). It lists no copy as taking anything away. Built as a row **Passed over** in the
+  Store page's table, under **Entries**, shown only where there are any: over a store judged under
+  a single key, every entry that is no record and no damage under it, an entry that fails and is
+  not the store's, a copy of a record, and an entry that passes or is tagged under a key set aside
+  alone (§649). The row's tooltip states first that such entries grant nothing and take nothing
+  away, then names each by the path of its group below the root and its title, in the order of
+  KeePass's tree, at most 20 of them and the rest counted. Each name, a title or a group's, is
+  put on a single line, every control character a space, and cut at 48 characters with three
+  dots, never between the halves of a surrogate pair; a title that is empty or blank then is
+  replaced by the first characters of the entry's identifier. The reading keeps the entries it passes over beside its
+  judgment and decides nothing by them: the count the log names beside a state stays as the
+  measured reading counted it, under which an entry under any key found is none passed over.
+  *Held by* `StoreReadingPassedOverTests`, `StoreSourcePlacesTests` and `StorePanelTests`.
 - **It states a database that keeps little or no history** (decision 20), since in such a
   database a single edit of a record's content stops the database or loses the store key (§622).
+  Built on the Store page: where the database keeps fewer history items than KeePass's own
+  default of 10, the limit the store's measurements assumed, a note beside the table, in the room
+  the table leaves to its right, states it and what it costs, `This database keeps 3 history items
+  per entry, so a record whose content is edited by hand stops the store sooner.`, worded for any
+  number, and where it keeps none, `This database keeps no history, so a record whose content is
+  edited by hand stops the store at once.`; its tooltip names the edit at which the version the
+  plugin wrote leaves the history, the 11th under the default, that Seal store again lifts the
+  stop where the Certificate Authority page offers it, which it does not over a store with no room
+  for the seal's write (§625), that the entry holding the store key loses the key and Start store
+  again is the way out, and where the limit is set. A limit of 10 or more, or no limit, shows
+  nothing. **The size limit is stated by the store's largest entry**: where `HistoryMaxSize` holds
+  fewer than 10 versions of the largest entry the reading does not pass over, a version weighed as
+  KeePass weighs an item of the history (§622), the note names the size limit, `This database's
+  history size limit keeps 6 versions of the store's largest entry, so an edit by hand of that
+  entry's content stops the store sooner.`, or `keeps no version of the store's largest entry, so
+  an edit by hand of that entry's content stops the store at once.` where a version weighs more
+  than the limit; its tooltip gives the limit and what a version of that entry takes, in MB or KB
+  as the Advanced tab counts them, and the edit that stops the store. Where both limits fall short
+  the note names the limit that keeps fewer versions, and the item limit where they keep as many,
+  since that limit holds for every entry. The default 6 MB shows nothing until a version passes
+  a tenth of it, about 629 KB, which a summary entry reaches near 2,500 items. **What it costs**:
+  a look at every entry of the store and every item of its history at every drawing, lengths and
+  no value; over 9,003 entries with ten history items each, 58 ms on a developer's machine in a
+  Debug build, beside 1.7 s for the reading the same drawing makes of that store, and 6.5 ms over
+  1,003 entries. The note is about the database and not the store, so it shows wherever a
+  database is open, over a store held back, a database with no store yet and a store that takes
+  no write in the session, under the headline where the page shows no table. **It follows the
+  open dialog** (decided): the limits are read at every drawing off the Advanced tab of the
+  Database Settings dialog the tab is on, as that dialog's OK would write them, so a limit typed
+  there shows before OK. The four controls are read and never changed, and nothing is subscribed
+  to them: a check box by `Checked`, and a number box by its `Text`, read as the box reads it,
+  held to its bounds and cut to a whole number, never by `Value`, which commits an edit left half
+  typed (measured). A text that does not read leaves that limit on the database's own setting. The
+  one handler the tab puts on the dialog is a listen-only handler on its tab strip, which draws
+  the page again when the KPG tab comes forward. Until that strip has been switched once the page
+  reads the database's own limits: KeePass puts the tab on the dialog while the dialog loads and
+  fills the Advanced tab later in the same load, so before that the controls hold their designer
+  defaults, and a limit there can differ from the database's only once the operator has been to
+  another tab. The controls' names are pinned by `KeePassContractTests`, and a KeePass lacking
+  any of the four leaves the note on the database's own setting. *Held by*
+  `DatabaseSettingsDialogTests` over the real dialog, a limit typed and the tab brought back,
+  the edit left pending and as typed. **Where OK would cut a version the store counts by**, the
+  note states that first: KeePass's OK trims every entry's history to the limits at
+  once (§622), so where a record counts by an item of its history that those limits no longer
+  keep, the note reads `OK with these history limits stops the store.`, and where every record
+  that gives the store key is among them, `OK with these history limits loses the store key.`;
+  each tooltip states that OK applies the limits to every entry at once, what is lost, what lifts
+  it, and that raising the limits before OK keeps it. The page works the cut out as
+  `PwEntry.MaintainBackups` trims, the oldest items first while more remain than the item limit
+  and then while they weigh more than the size limit together, each item weighed by its own
+  `GetSize`, over the records counting by their history alone. *Held by* `StorePanelTests` and,
+  over the real dialog and a record edited by hand, `DatabaseSettingsDialogTests`, whose OK then
+  stops the store as stated. **As KeePass applies
+  the limit** (measured): 0 keeps no item, every value below 0 keeps every item, and the dialog
+  writes -1 for a limit switched off and takes nothing below 0; the size limit alike, 0 keeping no
+  item, any value below 0 any size, and the dialog writing -1 switched off and whole MB of
+  1,048,576 bytes otherwise. A database with no store yet has no entry to weigh, so only the item
+  limit shows there. Beside the table and not under it, since the page's longest form has no line
+  to spare at the tab's room. *Held by* `StorePanelTests`,
+  `OpenDatabaseTests`, `StoreSourcePlacesTests` and `GateTabFitsTests`.
 - **It shows the store's size** (decision 21), since the store grows without pruning (§643).
   Built as a fourth page, **Store**, drawn as the Certificate Authority page is: a headline, a
   table and the button, every explanation in a tooltip. Over a whole store the headline states
@@ -5816,8 +5921,9 @@ guard as product code, with its setting, was not run (§644).
   presses, no code handed out while it waits, Start store again and Seal store again refused beside
   it and a keep refused beside either, the press hidden while either waits, and a keep that no
   longer applies at OK left out and named, the presses after it written over the store as it
-  stands (`ChooseStoreTests`). It counts the keys set aside and does not list what passes under
-  them: that listing is owed with the listing of the store (§644 item 27).
+  stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
+  and names the entries under them among every entry passed over (above). What the tab shows
+  past the ceiling on keys stays owed (§644 item 27).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back or the store waits to be raised, and it holds the button that raises
   a store (§652).
@@ -5968,7 +6074,7 @@ wherever a change could only be refused at OK and that can be known as the dialo
 - where the store holds the gate back or cannot be judged (§656, §649);
 - where nothing is written into the store in the session (§627);
 - on a node of the plugin's store, which no route reaches (§633) and whose entry dialog puts
-  its copy of the entry back at its OK (§626), ahead of the guard of §635;
+  its copy of the entry back at its OK (§626);
 - where several entries are edited together;
 - on an earlier version of an entry, where the tab shows the entry's rules as they stand, since
   a rule belongs to the entry and to no version of it (§617): every row the entry's own tab
@@ -6221,7 +6327,7 @@ and 10 are the import of §640; 144 merges after a deletion by hand, none wider;
 every deletion record was removed, all as decided; 590 cells of an edited, moved or deleted entry
 of the store, none wider; and 300 random histories with no failure of the model's check
 (`measured-decided-store` 2, 3). Every part ran twice with the same output. Nothing was run with
-the API, as the plugin, with the guard, in a window or on a device (§644). A sequence that needs
+the API, as the plugin, in a window or on a device (§644). A sequence that needs
 what was not run is in no paragraph below.
 
 ### Fail-open §639
@@ -6243,10 +6349,10 @@ was not measured.
 
 **A decision is deleted in both of its entries, and a merge then carries no deletion record**
 (row 2). *Who:* a person who deletes two entries of the store for good, a decision's own record
-and the summary entry, in the copy where the decision was made, past the guard or with it off;
-then KeePassXC, or an import method of KeePass that carries no deletion record. *What happens:*
-the other copy is never told, and admits the revoked client or keeps the removed name. *What
-covers it:* a Synchronize, which carries the deletion records and stops the database.
+and the summary entry, by hand in the copy where the decision was made; then KeePassXC, or an
+import method of KeePass that carries no deletion record. *What happens:* the other copy is never
+told, and admits the revoked client or keeps the removed name. *What covers it:* a Synchronize,
+which carries the deletion records and stops the database.
 *Measured:* in the model, replayed, and 3 histories in 24 cells of 20,000
 (`measured-store-as-a-whole` 2.1, 2.4); and through the product for a certificate taken away,
 over real databases merged by `PwDatabase.MergeIn`: with the record and the summary entry both
@@ -6306,9 +6412,9 @@ with a copy from before the revocation.
 **The store is sealed again after a decision was deleted in both carriers, each with a deletion
 record, whose subject nothing left names** (no row of its own; closed, §611). *Who:* a revocation, a
 retirement or a removal of a name is made in a copy, and its record and the summary entry are
-deleted with a deletion record each, past the guard or with it off, so that the client's record, the
-authority's or the addition goes with the decision and nothing left names the subject; the store
-stops; the operator seals it. *What happens, where the seal restates the decision by its subject
+deleted by hand with a deletion record each, so that the client's record, the authority's or the
+addition goes with the decision and nothing left names the subject; the store stops; the operator
+seals it. *What happens, where the seal restates the decision by its subject
 alone:* the seal's summary entry restates nothing of it, the deletion record is its only carrier,
 and a copy from before the decision then brings the subject back: by Overwrite if newer, Overwrite
 existing, Keep existing or KeePassXC into the copy from before, or by any method but Create new IDs
@@ -6326,28 +6432,27 @@ records kept and cleared.
 **The new key's carrier and the stop of a store started again both deleted or edited by hand**
 (the shape of row 3; §632). *Who:* a person who deletes for good, or edits past the history limit,
 both the entry of the authority the start made, which carries the new key, and the stop under the
-earlier key, past the guard or with it off, in a single copy or in two copies a merge then brings
-together. *What happens:* the new key is found nowhere, and nothing is left that stops the earlier
-store, since the stop has a single carrier, its own entry, by design, and a deletion record of it
-tells of a key the earlier store cannot name once the new key is lost. The earlier store is served
-whole, its clients admitted, its rules and answers in force. *What covers it:* nothing in the
-store; the guard keeps both entries from being deleted on the tab (§635), and either deletion
-alone serves nothing more than before it (as measured, T11 and T12). A second carrier of the stop
-that a deletion of an entry does not take away would close it, and none is built: the class is
-accepted. *Measured:* in the model and on real files, the only class of any part outside the
-classes accepted, shrunk to the start and the two deletions, in either order, with or without a
-deletion record, and with an edit of the authority's entry (`measured-started-again` 9, T16).
+earlier key, by hand, in a single copy or in two copies a merge then brings together. *What
+happens:* the new key is found nowhere, and nothing is left that stops the earlier store, since the
+stop has a single carrier, its own entry, by design, and a deletion record of it tells of a key the
+earlier store cannot name once the new key is lost. The earlier store is served whole, its clients
+admitted, its rules and answers in force. *What covers it:* nothing in the store, and nothing in
+KeePass's window, which deletes both entries as it deletes any other (§635); either deletion alone
+serves nothing more than before it (as measured, T11 and T12). A second carrier of the stop that a
+deletion of an entry does not take away would close it, and none is built: the class is accepted.
+*Measured:* in the model and on real files, the only class of any part outside the classes
+accepted, shrunk to the start and the two deletions, in either order, with or without a deletion
+record, and with an edit of the authority's entry (`measured-started-again` 9, T16).
 *Pinned* by `StoreWriteShapeTests` T16, as accepted and never as decided.
 
 **The kept key's carrier and the stop of a keep both deleted or edited by hand** (beside the
-class above; §649). *Who:* a person who deletes for good, or edits past
-the history limit, both the entry that carries the key a keep kept and the stop the keep wrote
-under a key it set aside, past the guard or with it off. *What happens:* the key kept is found
-nowhere, nothing stops the store set aside, and that store is served whole with its clients, as
-the earlier store is in the class above. *What covers it:* the same as above, and either deletion
-alone serves nothing more than before it: the key kept lost alone leaves each store set aside
-stopped by its stop (`measured-kept-store` 15.1, K1d). *Measured:* in the model and on files,
-K1dd; no search drew it. *Pinned* by `StoreWriteShapeTests` K1dd, as accepted.
+class above; §649). *Who:* a person who deletes for good, or edits past the history limit, both
+the entry that carries the key a keep kept and the stop the keep wrote under a key it set aside,
+by hand. *What happens:* the key kept is found nowhere, nothing stops the store set aside, and
+that store is served whole with its clients, as the earlier store is in the class above. *What
+covers it:* the same as above, and either deletion alone serves nothing more than before it: the
+key kept lost alone leaves each store set aside stopped by its stop (`measured-kept-store` 15.1,
+K1d). *Measured:* in the model and on files, K1dd; no search drew it. *Pinned* by `StoreWriteShapeTests` K1dd, as accepted.
 
 **A whole store from outside once the database's own key is lost** (§649). *Who:* a person who
 deletes or edits by hand the entry carrying the database's first authority, which loses the
@@ -6437,7 +6542,7 @@ copied node on files, and up to 17 histories of 20,000 a cell (`measured-store-a
 `measured-decided-store` 2.1).
 
 **An entry of the store is deleted by hand to take a client or a name away** (row 11). *Who:* a
-person who deletes an admission as any entry is deleted, past the guard or with it off. *What
+person who deletes an admission by hand, as any entry is deleted. *What
 happens:* in the recycle bin the entry still counts. Deleted for good, the client is refused only
 where the deletion record reaches: a KeePassXC merge leaves the other copy admitting the client,
 and a merge with a stale copy brings the entry back where no deletion record remains. That is
@@ -6738,12 +6843,12 @@ earlier narrowing.
 *What covers it:* the loss is accepted for each of these causes, with the warning of §632
 (decision 19). The plugin's next own write sets the entry back while a version of it still passes
 (§628). For a deletion, a copy the deletion record has not reached still holds the store; for an
-edit no copy helped, since the edited entry won either merge. The guard, while on, swallowed the
-Delete key on the group. *Measured:* the loss of the key by deletion and by edits, and the
-narrower reading after Create, on real files (`measured-decided-store` 3.5;
-`measured-store-as-a-whole` 3.4). A rule set again after the loss was run in the model and not on
-files (`measured-store-as-a-whole` 5). The group's deletion was run in the window, and its
-reading is reasoning.
+edit no copy helped, since the edited entry won either merge. KeePass's window deletes and edits
+these entries and the group as it does any other (§635). *Measured:* the loss of the key by
+deletion and by edits, and the narrower reading after Create, on real files
+(`measured-decided-store` 3.5; `measured-store-as-a-whole` 3.4). A rule set again after the loss
+was run in the model and not on files (`measured-store-as-a-whole` 5). The group's deletion was
+run in the window, and its reading is reasoning.
 
 **The operator starts the store again with the command.** *Who:* the operator, on the KPG tab,
 past the warning (§632). *What happens:* what the loss of the key does, by a decision and at
@@ -7469,12 +7574,12 @@ that finds a measurement against a decision reports it and does not design aroun
    content deleted in the entry dialog and set back by the next OK on the KPG tab, as
    `LiveStoreSetBackTests`; every other case above stays owed. *Could overturn*: decisions 18
    and 24.
-4. **The guard as product code in KeePass's window**, with its setting: a change made in the
-   group dialog of the plugin's group; a delete or a duplicate of a group above the store; "Yes"
-   at the save question of the dialog for several entries; a click on OK itself; paste between
-   two databases; and XML Replace, which was read and never run. The whole set of cases was not
-   run again in a single run under the final guard. Owed by the pull request that builds the
-   guard. *Could overturn*: nothing in the store, since the guard protects nothing.
+4. **A guard over KeePass's window**: owed by nothing, since none is built (§635). Measured with
+   a probe before the reversal (`measured-window-guard`), and built and run as product code, with
+   its switch, on `spikes/window-guard`, which is never merged. Of what KeePass's window does by
+   hand, a change made in the group dialog of the plugin's group, paste between two databases
+   and XML Replace, which was read and never run, stay unmeasured. *Could overturn*: nothing in
+   the store, since the guard protected nothing.
 5. **The store's summary entries on a device**, through Keepass2Android's save, edit and merge: a
    summary entry with a long list and a string of tens of thousands of characters, and what an
    edit of a record leaves in its history there. No run on a phone or an emulator carried a
@@ -8097,7 +8202,8 @@ for the rules**, which was left to the pull request that keeps the rules in the 
 - **S16. Which word a client gets while the gate holds back, and to which requests.** A word for
   each reason, and the five words of §656. Fixed for the core: the operations that `frozen` is
   answered to, and the order of the words where several states hold, §656.
-- **S17. Where the guard's setting lives.** The plugin's window under Tools, §635.
+- **S17. Where the guard's setting lives.** Nowhere: no guard over KeePass's window is built, and
+  no setting for a guard, §635.
 - **S18. Whether a string is protected.** Fixed for the first writes: a string whose protection
   was taken off is protected again at the plugin's next own write, as an edited record is set
   back, §628.

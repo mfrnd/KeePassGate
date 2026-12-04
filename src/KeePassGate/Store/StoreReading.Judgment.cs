@@ -46,6 +46,12 @@ namespace KeePassGate.Store
 
             public int Passed { get; private set; }
 
+            /// <summary>
+            /// The candidates no single store takes as its own, worked out where they are asked
+            /// for: none where no store is judged.
+            /// </summary>
+            public Func<IReadOnlyList<StoreCandidate>> PassedOver { get; private set; } = () => Array.Empty<StoreCandidate>();
+
             public int ByHistory { get; private set; }
 
             /// <summary>The names of the keys that stand, in the order they were found: none where no key is judged.</summary>
@@ -115,6 +121,7 @@ namespace KeePassGate.Store
                     return new Judgment(StoreState.None, "the database holds no store key")
                     {
                         Passed = candidates.Count,
+                        PassedOver = () => candidates,
                     };
                 }
 
@@ -238,9 +245,32 @@ namespace KeePassGate.Store
                 judged.Standing = standingNames;
                 judged.KeptRead = keptRead;
                 judged.Passed = passed;
+                var recordsUnder = records[store];
+                var damageUnder = damage[store];
+                judged.PassedOver = () => PassedOverOf(candidates, recordsUnder, damageUnder);
                 judged.ByHistory = records[store].Count(record => record.ByHistory);
                 judged.Retires = id => StoreInForce.Retired(keys[store], records[store], byTag, new[] { id }).Contains(id);
                 return judged;
+            }
+
+            /// <summary>
+            /// The candidates that are no record and no damage under the key that stands, in the
+            /// order the entries were walked, `STORE.md` §621 and §649: an entry that fails and
+            /// is not the store's, a copy of a record, and an entry that passes or is tagged under
+            /// a key set aside alone.
+            /// </summary>
+            /// <remarks>
+            /// **Asked of the judgment already made, and deciding nothing.** Worked out from the
+            /// records and the damage under that key, so it is the complement of what the store
+            /// takes as its own, and wider than <see cref="Passed"/>, which counts as the measured
+            /// reading counted, an entry under any key found taken as no entry passed over.
+            /// </remarks>
+            private static IReadOnlyList<StoreCandidate> PassedOverOf(
+                IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<FoundRecord> records, IReadOnlyList<StoreDamage> damage)
+            {
+                var taken = new HashSet<string>(records.Select(record => record.Hex), StringComparer.Ordinal);
+                taken.UnionWith(damage.Select(damaged => damaged.Hex));
+                return candidates.Where(candidate => !taken.Contains(candidate.Hex)).ToList();
             }
 
             /// <summary>

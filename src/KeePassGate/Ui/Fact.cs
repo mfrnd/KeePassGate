@@ -18,11 +18,18 @@ namespace KeePassGate.Ui
     /// </remarks>
     public sealed class Fact
     {
-        public Fact(string name, string value)
+        public Fact(string name, string value, string help = null)
         {
             Name = name;
             Value = value;
+            Help = help;
         }
+
+        /// <summary>
+        /// What this row in particular holds, in its tooltip, where the tooltip a table gives every
+        /// row of the name does not reach; null for none.
+        /// </summary>
+        public string Help { get; private set; }
 
         /// <summary>The left column. No colon: the layout is what separates it from the value.</summary>
         public string Name { get; private set; }

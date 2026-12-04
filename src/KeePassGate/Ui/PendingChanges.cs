@@ -137,6 +137,24 @@ namespace KeePassGate.Ui
             get { return _database.Nodes; }
         }
 
+        /// <summary>The live database's history limit, read through: nothing on the tab writes it.</summary>
+        public int? HistoryLimit
+        {
+            get { return _database.HistoryLimit; }
+        }
+
+        /// <summary>The live database's history size limit, read through: nothing on the tab writes it.</summary>
+        public long? HistorySizeLimit
+        {
+            get { return _database.HistorySizeLimit; }
+        }
+
+        /// <summary>The limits the dialog shows, read through: nothing on the tab writes them.</summary>
+        public HistoryLimits ShownHistory
+        {
+            get { return _database.ShownHistory; }
+        }
+
         /// <summary>Whether anything is waiting for the dialog's OK.</summary>
         public bool Waiting
         {

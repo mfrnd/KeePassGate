@@ -104,10 +104,37 @@ namespace KeePassGate.Tests.Fakes
             _candidates.Add(_versions.Candidate(record));
         }
 
+        /// <summary>
+        /// A record composed by the test, put into the store as it is, weighing this much against
+        /// the history's size limit as KeePass measures an entry.
+        /// </summary>
+        public void Put(StoreComposer.Composed record, long size)
+        {
+            _candidates.Add(_versions.Sized(record, size));
+        }
+
+        /// <summary>
+        /// An entry under an identifier with versions the test made, the current first, each
+        /// weighing this much against the history's size limit.
+        /// </summary>
+        public void Put(byte[] identifier, long size, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            _candidates.Add(_versions.Weighed(identifier, size, versions));
+        }
+
         /// <summary>An entry under an identifier, with versions the test made.</summary>
         public void Put(byte[] identifier, params IReadOnlyDictionary<string, string>[] versions)
         {
             _candidates.Add(_versions.Candidate(identifier, versions));
+        }
+
+        /// <summary>
+        /// An entry under an identifier, with a title or none, in a group of this path below the
+        /// root, with versions the test made.
+        /// </summary>
+        public void Put(byte[] identifier, string title, string place, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            _candidates.Add(_versions.Named(identifier, title, place, versions));
         }
 
         /// <summary>Takes an entry out with no deletion record, as a program that keeps none does.</summary>

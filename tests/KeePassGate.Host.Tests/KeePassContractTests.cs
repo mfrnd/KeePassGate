@@ -108,6 +108,52 @@ namespace KeePassGate.Host.Tests
             Assert.That(typeof(GlobalWindowManager).GetMethod("RemoveWindow", new[] { typeof(Form) }), Is.Not.Null);
         }
 
+        [TestCase(KeePassContract.DatabaseSettingsFormHistoryItemsCheckField, typeof(CheckBox))]
+        [TestCase(KeePassContract.DatabaseSettingsFormHistoryItemsNumberField, typeof(NumericUpDown))]
+        [TestCase(KeePassContract.DatabaseSettingsFormHistorySizeCheckField, typeof(CheckBox))]
+        [TestCase(KeePassContract.DatabaseSettingsFormHistorySizeNumberField, typeof(NumericUpDown))]
+        public void The_settings_dialog_still_holds_the_history_limits_the_Store_page_reads(string field, Type type)
+        {
+            // `STORE.md` §636: the Store page's note reads these off the Advanced tab before OK, and
+            // falls back to the database's own setting where any of them is gone. A number box is
+            // read by its text alone, which is why its type matters as much as its name.
+            var found = KeePassAssembly.GetType(KeePassContract.DatabaseSettingsFormTypeName, false)
+                .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance);
+
+            Assert.That(found, Is.Not.Null, field + " is gone from the settings dialog, and the note reads the database's own limit");
+            Assert.That(found.FieldType, Is.EqualTo(type));
+        }
+
+        [Test]
+        public void The_settings_dialog_s_OK_trims_every_entry_s_history_to_the_limits_it_writes()
+        {
+            // `STORE.md` §622 and §636: OK sets both limits and then calls `MaintainBackups`, so a
+            // lowered limit cuts every entry's history at that press, which the note warns of.
+            using (var database = TemporaryDatabase.New())
+            {
+                var entry = new KeePassLib.PwEntry(true, true);
+                database.RootGroup.AddEntry(entry, true);
+                for (var edit = 0; edit < 6; edit++)
+                {
+                    entry.CreateBackup(database.Database);
+                    entry.Strings.Set(KeePassLib.PwDefs.TitleField, new KeePassLib.Security.ProtectedString(false, "edit " + edit));
+                }
+
+                Assume.That(entry.History.UCount, Is.EqualTo(6u));
+                using (var form = KeePassDialogs.NewDatabaseSettingsForm())
+                {
+                    KeePassDialogs.InitializeFor(form, database.Database);
+                    KeePassDialogs.LoadAdvancedPage(form);
+                    KeePassDialogs.LoadRecycleBinPage(form);
+                    ((NumericUpDown)KeePassDialogs.Field(form, KeePassContract.DatabaseSettingsFormHistoryItemsNumberField)).Value = 2;
+
+                    KeePassDialogs.PressOk(form);
+                }
+
+                Assert.That(entry.History.UCount, Is.EqualTo(2u), "cut at OK, with no edit of the entry");
+            }
+        }
+
         [Test]
         public void The_settings_dialog_still_names_the_database_it_is_editing()
         {

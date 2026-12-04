@@ -133,6 +133,438 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Entries_passed_over_are_counted_under_the_entries_and_named_in_the_row_s_tooltip_in_the_order_walked()
+        {
+            // `STORE.md` §621 and §636: entries with strings of the store that are not the
+            // store's, here a stranger's brought in by an import, each named by the path of its
+            // group and its title, and by the start of its identifier where it holds no title.
+            StoreSeeds.Authority(_database.Store);
+            StoreSeeds.Name(_database.Store, "pf");
+            _database.Records.Put(Identifier(0xee), "Old login", "Mail / Old", Stranger());
+            _database.Records.Put(Identifier(0xed), "At the root", string.Empty, Stranger());
+            _database.Records.Put(Identifier(0xec), null, "Recycle Bin", Stranger());
+            int entries;
+            int deletions;
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                entries = reading.Candidates.Count;
+                deletions = reading.Deletions.Count;
+            }
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(Rows(panel).Skip(4), Is.EqualTo(new[]
+                {
+                    "Entries | " + N(entries),
+                    "Passed over | 3",
+                    "Deletion records | " + N(deletions),
+                }));
+
+                var expected = Tooltips.Wrapped(
+                    "Entries that carry KeePassGate strings and are not the store's grant nothing and take nothing away.\n"
+                    + "Mail / Old / Old login\n"
+                    + "At the root\n"
+                    + "Recycle Bin / ecececec");
+                foreach (var end in new[] { "Label", "Value" })
+                {
+                    Assert.That(Tip(panel, ControlTree.FindByName<Label>(panel, "KpgFactPassedOver" + end)), Is.EqualTo(expected), end);
+                }
+            }
+        }
+
+        [Test]
+        public void A_database_that_keeps_fewer_history_items_than_KeePass_s_default_is_stated_under_the_headline_with_what_that_costs()
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = 3;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                var line = History(panel);
+                Assert.That(line.Visible, Is.True);
+                Assert.That(line.Text, Is.EqualTo("This database keeps 3 history items per entry, so a record whose content is edited by hand stops the store sooner."));
+                Assert.That(Tip(panel, line), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "With 3 items kept, the 4th edit of the entry takes that version out and stops the store; under KeePass's own default of 10 "
+                    + "that is the 11th edit. Seal store again, where the Certificate Authority page offers it, lifts the stop; where the entry "
+                    + "holds the store key, the key is lost, and Start store again is the way out. The limit is under Automatic entry history "
+                    + "maintenance, on the Advanced tab of this dialog.")));
+                var table = ControlTree.FindByName<Control>(panel, GateTab.StoreTableName);
+                Assert.That(line.Parent, Is.SameAs(table.Parent), "in the row of the table");
+                Assert.That(line.Parent.Controls.GetChildIndex(line), Is.EqualTo(line.Parent.Controls.GetChildIndex(table) + 1), "to its right");
+                Assert.That(line.Left, Is.GreaterThanOrEqualTo(table.Right), "beside it, not under it");
+            }
+
+            Assert.That(StorePanel.HistoryLine(1), Is.EqualTo("This database keeps 1 history item per entry, so a record whose content is edited by hand stops the store sooner."));
+            Assert.That(StorePanel.HistoryHelp(1), Does.Contain("With 1 item kept, the 2nd edit of the entry"));
+            Assert.That(StorePanel.HistoryHelp(2), Does.Contain("the 3rd edit"));
+            Assert.That(StorePanel.HistoryHelp(9), Does.Contain("With 9 items kept, the 10th edit"));
+        }
+
+        [TestCase(10)]
+        [TestCase(50)]
+        [TestCase(null)]
+        public void A_database_that_keeps_KeePass_s_default_or_more_or_every_item_states_nothing(int? limit)
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = limit;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.False);
+                Assert.That(History(panel).Text, Is.Empty);
+                Assert.That(Tip(panel, History(panel)), Is.Null.Or.Empty);
+            }
+        }
+
+        [Test]
+        public void A_database_that_keeps_no_history_has_a_wording_of_its_own()
+        {
+            StoreSeeds.Authority(_database.Store);
+            _database.HistoryLimit = 0;
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Text, Is.EqualTo("This database keeps no history, so a record whose content is edited by hand stops the store at once."));
+                Assert.That(Tip(panel, History(panel)), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "With no history kept, the first such edit stops the store. Seal store again, where the Certificate Authority page offers "
+                    + "it, lifts the stop; where the entry holds the store key, the key is lost, and Start store again is the way out. The limit "
+                    + "is under Automatic entry history maintenance, on the Advanced tab of this dialog.")));
+            }
+        }
+
+        [Test]
+        public void The_history_is_stated_over_a_store_held_back_a_database_with_no_store_yet_and_a_store_that_takes_no_write()
+        {
+            // About the database, and so wherever a database is open, whatever its store.
+            _database = HeldBack.Database(StoreWords.Stopped);
+            _database.HistoryLimit = 0;
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True, "held back");
+            }
+
+            _database = new FakeGateDatabase { HistoryLimit = 2 };
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(Text(panel, GateTab.StoreHeadlineName), Is.EqualTo(StorePanel.NoStoreHeadline));
+                Assert.That(History(panel).Visible, Is.True, "no store yet");
+            }
+
+            _database = new FakeGateDatabase { HistoryLimit = 2 };
+            StoreSeeds.Authority(_database.Store);
+            _database.Records.Unwritable = "the dialogs that would take a write back could not be watched";
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True, "nothing written in this session");
+            }
+
+            Assert.That(StorePanel.Of(false, null, null, null, null, 0).History, Is.Empty, "no database open");
+        }
+
+        [Test]
+        public void A_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
+        {
+            StoreSeeds.Authority(_database.Store);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(History(panel).Visible, Is.False);
+
+                _database.HistoryLimit = 4;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.True);
+                Assert.That(History(panel).Text, Does.StartWith("This database keeps 4 history items"));
+
+                _database.HistoryLimit = null;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.False);
+            }
+        }
+
+        [Test]
+        public void A_size_limit_that_keeps_fewer_than_ten_versions_of_the_store_s_largest_entry_is_stated_by_name()
+        {
+            // `STORE.md` §622: KeePass's default 6 MB over a summary entry of 4,002 items, as
+            // measured, keeps 6 versions of it.
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 994714);
+
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assert.That(History(panel).Visible, Is.True);
+                Assert.That(History(panel).Text, Is.EqualTo(
+                    "This database's history size limit keeps 6 versions of the store's largest entry, so an edit by hand of that entry's "
+                    + "content stops the store sooner."));
+                Assert.That(Tip(panel, History(panel)), Is.EqualTo(Tooltips.Wrapped(
+                    "A record whose content was edited by hand counts by the version the plugin wrote, which KeePass keeps in the entry's history. "
+                    + "The history of an entry is held to 6 MB, and a version of the store's largest entry takes 971 KB: with 6 versions kept, the "
+                    + "7th edit of that entry takes the version the plugin wrote out and stops the store. Seal store again, where the Certificate "
+                    + "Authority page offers it, lifts the stop; where the entry holds the store key, the key is lost, and Start store again is "
+                    + "the way out. The limit is under Automatic entry history maintenance, on the Advanced tab of this dialog.")));
+            }
+        }
+
+        [TestCase(629145L, false)]
+        [TestCase(629146L, true)]
+        public void The_default_size_limit_is_stated_only_once_the_store_s_largest_entry_passes_a_tenth_of_it(long largest, bool stated)
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), largest);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var page = StorePanel.Of(true, reading, reading, null, null, 10, 6291456);
+                Assert.That(page.History, stated ? Is.EqualTo(StorePanel.SizeLine(9)) : Is.Empty);
+            }
+        }
+
+        [Test]
+        public void The_limit_that_keeps_fewer_versions_is_the_one_named_and_the_item_limit_on_a_tie()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 994714);
+
+            using (var reading = _database.Store.Read())
+            {
+                // 6 versions by size.
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 3, 6291456).History, Is.EqualTo(StorePanel.HistoryLine(3)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 8, 6291456).History, Is.EqualTo(StorePanel.SizeLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, null, 6291456).History, Is.EqualTo(StorePanel.SizeLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 6, 6291456).History, Is.EqualTo(StorePanel.HistoryLine(6)));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, null).History, Is.Empty, "no size limit");
+            }
+        }
+
+        [Test]
+        public void A_size_limit_below_the_store_s_largest_entry_keeps_no_version_of_it()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 2236034);
+
+            using (var reading = _database.Store.Read())
+            {
+                var page = StorePanel.Of(true, reading, reading, null, null, 10, 1048576);
+                Assert.That(page.History, Is.EqualTo(
+                    "This database's history size limit keeps no version of the store's largest entry, so an edit by hand of that entry's "
+                    + "content stops the store at once."));
+                Assert.That(page.HistoryHelp, Does.Contain(
+                    "The history of an entry is held to 1 MB, and a version of the store's largest entry takes " + 2.1.ToString("N1", CultureInfo.CurrentCulture) + " MB: more than the limit, so "
+                    + "the first edit of that entry's content stops the store."));
+            }
+        }
+
+        [Test]
+        public void An_entry_passed_over_and_a_database_with_no_store_yet_weigh_nothing_against_the_size_limit()
+        {
+            // A stranger's entry grants nothing and takes nothing away, so its history is none of
+            // the store's; with no store, no entry is the store's.
+            _database.Records.Put(new StoreComposer.Composed(Identifier(0xee), new System.Collections.Generic.SortedDictionary<string, string>(Stranger().ToDictionary(pair => pair.Key, pair => pair.Value))), 5000000);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.None));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 1048576).History, Is.Empty);
+            }
+
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 1656);
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.PassedOver, Has.Count.EqualTo(1));
+                Assert.That(StorePanel.Largest(reading), Is.EqualTo(7446));
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 1048576).History, Is.Empty);
+            }
+        }
+
+        [Test]
+        public void Once_the_dialog_s_tabs_are_switched_the_note_follows_the_limits_the_dialog_shows()
+        {
+            // `STORE.md` §636: KeePass puts the tab on the dialog before it fills its Advanced
+            // tab, so the page reads the database's own setting until the dialog's tabs have been
+            // switched, and from then on what the dialog shows, drawn again as its tab comes back.
+            StoreSeeds.Authority(_database.Store);
+            _database.ShownHistory = new HistoryLimits(3, null);
+
+            using (var dialog = new Form())
+            using (var strip = new TabControl())
+            {
+                var advanced = new TabPage("Advanced");
+                var ours = new TabPage("KPG");
+                strip.TabPages.Add(advanced);
+                strip.TabPages.Add(ours);
+                dialog.Controls.Add(strip);
+                var panel = NewPanel();
+                ours.Controls.Add(panel);
+                strip.SelectedTab = ours;
+                dialog.CreateControl();
+                Assume.That(strip.Handle, Is.Not.EqualTo(System.IntPtr.Zero));
+                Front(panel);
+
+                Assert.That(History(panel).Text, Is.Empty, "the database's own 10, before any switch");
+
+                strip.SelectedTab = advanced;
+                strip.SelectedTab = ours;
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.HistoryLine(3)), "drawn again as the tab came back");
+
+                _database.ShownHistory = new HistoryLimits(null, null);
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.Empty, "a limit switched off on the dialog");
+
+                _database.ShownHistory = null;
+                _database.HistoryLimit = 2;
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.HistoryLine(2)), "the database's own where the dialog's controls are not found");
+            }
+        }
+
+        [Test]
+        public void Where_OK_would_cut_a_version_a_record_counts_by_the_note_states_that_OK_stops_the_store()
+        {
+            // `STORE.md` §622 and §636: a revocation whose content was edited counts by the third
+            // item of its history; OK trims every entry at once, so a limit below 3 items, or a size
+            // that holds fewer than 3 of them, takes it out at that press.
+            var revoked = StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c'))));
+            ComposeCountingByHistory(StoreRecords.Authority(One, 'a'), revoked, 1000);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                Assume.That(reading.ByHistory, Is.EqualTo(1));
+
+                var stops = StorePanel.Of(true, reading, reading, null, null, 2, null);
+                Assert.That(stops.History, Is.EqualTo("OK with these history limits stops the store."));
+                Assert.That(stops.HistoryHelp, Is.EqualTo(
+                    "KeePass's OK applies the history limits to every entry at once. A record of the store counts by a version kept in its "
+                    + "history, which these limits take out: the store stops at OK. Seal store again, where the Certificate Authority page "
+                    + "offers it, lifts the stop. Raising the limits before OK keeps the store whole. The limits are under Automatic entry "
+                    + "history maintenance, on the Advanced tab of this dialog."));
+
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 3, null).History, Is.EqualTo(StorePanel.HistoryLine(3)), "the third item kept");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 2999).History, Is.EqualTo(StorePanel.OkStopsLine), "two items of 1,000 bytes fit, not three");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 10, 3000).History, Is.Not.EqualTo(StorePanel.OkStopsLine), "three fit");
+                Assert.That(StorePanel.Of(true, reading, reading, null, null, 0, null).History, Is.EqualTo(StorePanel.OkStopsLine), "no history kept");
+            }
+        }
+
+        [Test]
+        public void Where_OK_would_cut_the_version_that_gives_the_store_key_the_note_states_that_OK_loses_the_key()
+        {
+            var revoked = StoreComposer.Record(One, "revoked", "client:" + Hex('c'), StoreComposer.Content(("client", Hex('c'))));
+            ComposeCountingByHistory(revoked, StoreRecords.Authority(One, 'a'), 1000);
+
+            using (var reading = _database.Store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
+                var page = StorePanel.Of(true, reading, reading, null, null, 1, null);
+                Assert.That(page.History, Is.EqualTo("OK with these history limits loses the store key."));
+                Assert.That(page.HistoryHelp, Is.EqualTo(StorePanel.OkLosesKeyHelp));
+                Assert.That(StorePanel.OkLosesKeyHelp, Is.EqualTo(
+                    "KeePass's OK applies the history limits to every entry at once. The entry holding the store key counts by a version kept "
+                    + "in its history, which these limits take out: at OK the key is lost, nothing of the store is recognized, and Start store "
+                    + "again is the way out. Raising the limits before OK keeps it. The limits are under Automatic entry history maintenance, on "
+                    + "the Advanced tab of this dialog."));
+            }
+        }
+
+        /// <summary>
+        /// A store under <c>One</c> holding <paramref name="plain"/> as written and
+        /// <paramref name="edited"/> with its content edited by hand and two edits after, so that it
+        /// counts by the third item of its history, every version weighing <paramref name="size"/>.
+        /// </summary>
+        private void ComposeCountingByHistory(StoreComposer.Composed plain, StoreComposer.Composed edited, long size)
+        {
+            var changed = StoreVersions.With(edited.Strings, StoreComposer.Data, "{\"edited\":\"by hand\"}");
+            _database.Records.Put(plain);
+            _database.Records.Put(edited.Identifier, size, changed, changed, changed, edited.Strings);
+            var restated = plain.Strings[StoreComposer.Kind] == "revoked" || edited.Strings[StoreComposer.Kind] == "revoked"
+                ? new[] { StoreComposer.Item(("client", Hex('c')), ("kind", "revoked")) }
+                : System.Array.Empty<string>();
+            _database.Records.Put(Head(One, 1, string.Empty, restated));
+        }
+
+        [Test]
+        public void A_size_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
+        {
+            _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);
+            _database.Records.Put(Head(One, 1, string.Empty), 249920);
+            using (var panel = NewPanel())
+            {
+                Front(panel);
+                Assume.That(History(panel).Visible, Is.False);
+
+                _database.HistorySizeLimit = 1048576;
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.SizeLine(4)), "1 MB over 249,920 bytes, as measured");
+
+                _database.HistorySizeLimit = null;
+                panel.Describe();
+                Assert.That(History(panel).Visible, Is.False);
+            }
+        }
+
+        [Test]
+        public void An_entry_passed_over_is_named_on_a_single_line_and_cut_whatever_its_title_and_groups_hold()
+        {
+            // A title is whatever the program that wrote the entry put there: a line break, a tab
+            // or any other control character is a space, a blank title is no title, and a long
+            // title or group name is cut, each on its own.
+            var versions = new StoreVersions();
+            var longName = new string('n', 60);
+            var entries = new[]
+            {
+                versions.Named(Identifier(0xe1), "First line\r\nsecond\tline", "Mail", Stranger()),
+                versions.Named(Identifier(0xe2), " \r\n\t", "Mail", Stranger()),
+                versions.Named(Identifier(0xe3), "Bell\u0007here", string.Empty, Stranger()),
+                versions.Named(Identifier(0xe4), longName, longName + " / Inner\nname", Stranger()),
+            };
+
+            var lines = StorePanel.PassedOverHelp(entries).Split('\n');
+
+            var cut = new string('n', Clipped.NameLimit) + "...";
+            Assert.That(lines.Skip(1), Is.EqualTo(new[]
+            {
+                "Mail / First line  second line",
+                "Mail / e2e2e2e2",
+                "Bell here",
+                cut + " / Inner name / " + cut,
+            }));
+
+            // A cut that would part a surrogate pair is made before the pair.
+            var astral = char.ConvertFromUtf32(0x1F600);
+            var before = new string('a', Clipped.NameLimit - 1);
+            Assert.That(Clipped.Name(before + astral + "tail"), Is.EqualTo(before + "..."));
+        }
+
+        [Test]
+        public void The_tooltip_names_twenty_entries_passed_over_and_counts_the_rest()
+        {
+            var versions = new StoreVersions();
+            var many = Enumerable.Range(0, 23)
+                .Select(at => versions.Named(Identifier((byte)at), "Entry " + at.ToString(CultureInfo.InvariantCulture), "Imported", Stranger()))
+                .ToList();
+
+            var lines = StorePanel.PassedOverHelp(many).Split('\n');
+            Assert.That(lines.First(), Is.EqualTo(StorePanel.PassedOverFirst));
+            Assert.That(lines.Skip(1).Take(20), Is.EqualTo(Enumerable.Range(0, 20).Select(at => "Imported / Entry " + at.ToString(CultureInfo.InvariantCulture))));
+            Assert.That(lines.Skip(21), Is.EqualTo(new[] { "3 more entries." }));
+
+            Assert.That(StorePanel.PassedOverHelp(many.Take(21).ToList()).Split('\n').Last(), Is.EqualTo("1 more entry."));
+            Assert.That(StorePanel.PassedOverHelp(many.Take(20).ToList()).Split('\n'), Has.Length.EqualTo(21), "every entry named, and nothing counted");
+        }
+
+        [Test]
         public void A_store_past_its_share_is_headed_by_how_full_it_is_and_that_its_next_write_compacts_it_first_and_counts_the_changes_left()
         {
             // Over half of the longest string the plugin writes in `after`.
@@ -543,7 +975,7 @@ namespace KeePassGate.Tests
         {
             var longest = StorePanel.Longest();
 
-            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Deletion records", "Store keys" }));
+            Assert.That(longest.Rows.Select(row => row.Name), Is.EqualTo(new[] { "Changes left", "Replaced entries", "Replaced versions", "Items", "Entries", "Passed over", "Deletion records", "Store keys" }));
             Assert.That(longest.ShowsButton, Is.True);
             foreach (var headline in new[]
             {
@@ -571,11 +1003,28 @@ namespace KeePassGate.Tests
             }
 
             Assert.That(longest.Line.Length, Is.GreaterThanOrEqualTo(Clipped.Limit), "a reason as long as the page cuts one");
+
+            foreach (var limit in new[] { 0, 1, 9 })
+            {
+                Assert.That(longest.History.Length, Is.GreaterThanOrEqualTo(StorePanel.HistoryLine(limit).Length), limit.ToString(CultureInfo.InvariantCulture));
+                Assert.That(longest.History.Length, Is.GreaterThanOrEqualTo(StorePanel.SizeLine(limit).Length), "size " + limit.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         private AuthorityPanel NewPanel()
         {
             return new AuthorityPanel(new PendingDatabase(_database, _log), new FakePrompt(true), _log);
+        }
+
+        private static byte[] Identifier(byte fill)
+        {
+            return Enumerable.Repeat(fill, 16).ToArray();
+        }
+
+        /// <summary>Strings of the store's that no key reads, as a stranger's entry carries them.</summary>
+        private static System.Collections.Generic.IReadOnlyDictionary<string, string> Stranger()
+        {
+            return new System.Collections.Generic.Dictionary<string, string> { { "KPG.Kind", "note" }, { "KPG.Data", "{}" } };
         }
 
         /// <summary>The Store page brought to the front of a panel with a window, as an operator opens it.</summary>
@@ -598,6 +1047,13 @@ namespace KeePassGate.Tests
             return Enumerable.Range(0, table.RowCount)
                 .Select(row => table.GetControlFromPosition(0, row).Text + " | " + table.GetControlFromPosition(1, row).Text)
                 .ToArray();
+        }
+
+        private static Control History(Control panel)
+        {
+            var line = ControlTree.FindByName<Control>(panel, GateTab.StoreHistoryName);
+            Assert.That(line, Is.Not.Null, "no line about the history");
+            return line;
         }
 
         private static Control Line(Control panel)

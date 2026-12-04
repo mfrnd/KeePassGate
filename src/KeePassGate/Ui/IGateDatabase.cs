@@ -30,6 +30,29 @@ namespace KeePassGate.Ui
         Acl.IRuledNodes Nodes { get; }
 
         /// <summary>
+        /// The most history items the database keeps of each entry, as its settings hold it,
+        /// 0 for none; null where it keeps every item. What the Store page warns of below
+        /// KeePass's own default, `STORE.md` §622 and §636.
+        /// </summary>
+        int? HistoryLimit { get; }
+
+        /// <summary>
+        /// The most bytes of history the database keeps of each entry, as its settings hold it,
+        /// 0 for none; null where it keeps any size. What the Store page holds against the store's
+        /// largest entry, `STORE.md` §622 and §636.
+        /// </summary>
+        long? HistorySizeLimit { get; }
+
+        /// <summary>
+        /// The history limits as the Database Settings dialog this database is open on shows them,
+        /// read off its Advanced tab without changing anything there; null where there is no such
+        /// dialog or its controls are not found, and the Store page then reads the database's own,
+        /// `STORE.md` §636. Asked only once that dialog's tabs have been switched, since before the
+        /// dialog has loaded its controls hold what its designer put there.
+        /// </summary>
+        HistoryLimits ShownHistory { get; }
+
+        /// <summary>
         /// Tells the host there is something to save. It does not save: KeePass decides when, and
         /// a plugin that forces a write from inside a modal dialog is a plugin fighting its host.
         /// </summary>

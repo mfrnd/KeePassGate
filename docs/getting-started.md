@@ -479,6 +479,40 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 ![The Store page of a store at 50%](images/store-page.png)
 
+**Entries passed over are counted under the entries**, in a row **Passed over** that appears only
+where there are any: entries that carry the plugin's strings and are not the store's, such as a
+stranger's entry an import brought in, a copy of a record made by a duplicate or by an import that
+gives new identifiers, and the entries of a store set aside. Such an entry grants nothing and takes
+nothing away, wherever it sits. Resting the pointer on the row names the first 20 by the path of
+their group and their title, in the order of KeePass's tree, and counts the rest.
+
+**A database that keeps fewer history items than KeePass's own 10 is stated beside the table**, as
+**This database keeps 5 history items per entry, so a record whose content is edited by hand stops
+the store sooner.**, the database the picture was taken over being set so, and as **This database
+keeps no history, so a record whose content is edited by hand stops the store at once.** where it
+keeps none. The plugin reads a record whose content was changed in KeePass by the version it
+wrote, which KeePass keeps in the entry's history; once that version leaves the history the store
+stops, and the entry that holds the store's key loses the key. Resting the pointer on the note
+names the edit that does it, the 11th under KeePass's own limit. The limit is under **Automatic
+entry history maintenance** on the **Advanced** tab of this same dialog, and the note follows what
+is typed there as soon as the KPG tab is brought back, before **OK**. It shows whatever state the
+store is in, and where there is no table, under the headline.
+
+**A lower limit takes effect at this dialog's OK, for every entry at once.** KeePass trims every
+entry's history to the limits as **OK** writes them, so where a record of the store counts by a
+version from its history that a lower limit would take out, the note reads **OK with these history
+limits stops the store.**, and where that record holds the store's key, **OK with these history
+limits loses the store key.** Raising the limits again before **OK** keeps the store as it is.
+
+**The size limit beside the count is stated the same way, by the store's largest entry.** KeePass
+also holds each entry's history to a size, 6 MB unless set otherwise, and a large summary entry
+fills that with fewer than 10 versions: past about 629 KB a version, which a store reaches near
+2,500 revocations, retirements and other decisions it restates. The note then reads, as **This
+database's history size limit keeps 6 versions of the store's largest entry, so an edit by hand of
+that entry's content stops the store sooner.**, and resting the pointer on it gives the limit, what
+a version of that entry takes and the edit that stops the store. Where both limits fall short, the
+note names the one that keeps fewer versions, and the count where they keep as many.
+
 **Compact store** gives the store its room back under the key it has, by moving the names of
 replaced summary entries into a record of their own, a ledger of replaced entries, and with them
 the names of the versions of rules and of answers replaced since the last compaction, which each

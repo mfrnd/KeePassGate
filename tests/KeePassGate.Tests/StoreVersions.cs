@@ -48,12 +48,39 @@ namespace KeePassGate.Tests
             return new StoreCandidate(identifier, versions.Select(Version).ToList());
         }
 
+        /// <summary>
+        /// An entry under an identifier, with a title or none, in a group of this path below the
+        /// root, its versions the current first.
+        /// </summary>
+        public StoreCandidate Named(byte[] identifier, string title, string place, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            return new StoreCandidate(identifier, versions.Select(Version).ToList(), title, this, () => place);
+        }
+
         /// <summary>A composed record, under the identifier its content gives.</summary>
         public StoreCandidate Candidate(StoreComposer.Composed record, params IReadOnlyDictionary<string, string>[] history)
         {
             return new StoreCandidate(
                 record.Identifier,
                 new[] { record.Strings }.Concat(history).Select(Version).ToList());
+        }
+
+        /// <summary>
+        /// A composed record, under the identifier its content gives, weighing this much against
+        /// the history's size limit, `StoreCandidate.Size`.
+        /// </summary>
+        public StoreCandidate Sized(StoreComposer.Composed record, long size)
+        {
+            return new StoreCandidate(record.Identifier, new[] { Version(record.Strings) }, size: version => size);
+        }
+
+        /// <summary>
+        /// An entry under an identifier, its versions the current first, each weighing this much
+        /// against the history's size limit, `StoreCandidate.Size`.
+        /// </summary>
+        public StoreCandidate Weighed(byte[] identifier, long size, params IReadOnlyDictionary<string, string>[] versions)
+        {
+            return new StoreCandidate(identifier, versions.Select(Version).ToList(), size: version => size);
         }
 
         /// <summary>Whether a version's check passes under a key, whatever entry holds it.</summary>

@@ -46,6 +46,23 @@ namespace KeePassGate
         public const string DatabaseSettingsFormDatabaseProperty = "DatabaseEx";
 
         /// <summary>
+        /// The check box on that dialog's Advanced tab that switches the limit on history items on,
+        /// a `CheckBox`. Read, with the three below, for the Store page's note about the history,
+        /// `STORE.md` §636, and only ever read: a KeePass that renames any of the four leaves the
+        /// note on the database's own settings.
+        /// </summary>
+        public const string DatabaseSettingsFormHistoryItemsCheckField = "m_cbHistoryMaxItems";
+
+        /// <summary>The number of history items kept on that tab, a `NumericUpDown`.</summary>
+        public const string DatabaseSettingsFormHistoryItemsNumberField = "m_numHistoryMaxItems";
+
+        /// <summary>The check box that switches the history size limit on, a `CheckBox`.</summary>
+        public const string DatabaseSettingsFormHistorySizeCheckField = "m_cbHistoryMaxSize";
+
+        /// <summary>The history size limit on that tab in whole MB, a `NumericUpDown`.</summary>
+        public const string DatabaseSettingsFormHistorySizeNumberField = "m_numHistoryMaxSize";
+
+        /// <summary>
         /// The dialog behind Edit Group and Add Group. A write to the group one of these is open
         /// on is refused, because it holds a copy of the group's properties and custom data and
         /// puts it back on OK.

@@ -633,6 +633,16 @@ namespace KeePassGate.Ui
         public const string StoreHeadlineName = "KpgStoreHeadline";
 
         /// <summary>
+        /// The note beside the table stating a database that keeps fewer history items than
+        /// KeePass's own default, with what that costs the store in its tooltip, `STORE.md` §622
+        /// and §636, under the headline where no table is shown; shown only for such a database.
+        /// </summary>
+        public const string StoreHistoryName = "KpgStoreHistory";
+
+        /// <summary>The row holding the table and, to its right, the note about the history.</summary>
+        public const string StoreFactsName = "KpgStoreFacts";
+
+        /// <summary>
         /// The changes left and what the store holds, as a table: a name in one column and a count
         /// in the other.
         /// </summary>
