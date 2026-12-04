@@ -7,7 +7,7 @@ using KeePassGate.Diagnostics;
 namespace KeePassGate.Bridge
 {
     /// <summary>
-    /// The plugin's own settings, kept in KeePass's configuration.
+    /// The plugin's own settings, kept in KeePass's configuration: the port and the guard.
     /// </summary>
     /// <remarks>
     /// **In KeePass's configuration rather than in a database**, because the gate belongs to the
@@ -111,5 +111,48 @@ namespace KeePassGate.Bridge
             _log.Info("the port was set to " + port.ToString(CultureInfo.InvariantCulture));
             return null;
         }
+
+        /// <summary>
+        /// Whether the guard over KeePass's window is on, `STORE.md` §635: on unless the operator
+        /// switched it off, and on for a stored value that is no answer.
+        /// </summary>
+        public bool Guarded
+        {
+            get { return !string.Equals(Program.Config.CustomConfig.GetString(GuardKey, null), Off, StringComparison.Ordinal); }
+        }
+
+        /// <summary>What the guard switched off is written as, the single value that switches it off.</summary>
+        private const string Off = "false";
+
+        /// <summary>
+        /// Remembers whether the guard is on, written to the file as a port is.
+        /// </summary>
+        /// <remarks>
+        /// **Refused where KeePass keeps no configuration**, as a port is, and the guard then stays
+        /// as it was: an answer that does not reach the next start is not an answer that was kept,
+        /// and the guard on is the answer every start without an answer gives.
+        /// </remarks>
+        public string SaveGuarded(bool on)
+        {
+            if (!Program.Config.Application.ConfigSave)
+            {
+                return "KeePass is set not to save its configuration, so the guard cannot be switched.";
+            }
+
+            var before = Program.Config.CustomConfig.GetString(GuardKey, null);
+            Program.Config.CustomConfig.SetString(GuardKey, on ? "true" : Off);
+
+            if (!_write())
+            {
+                Program.Config.CustomConfig.SetString(GuardKey, before);
+                return "KeePass could not write its configuration file.";
+            }
+
+            _log.Info("the guard over KeePass's window was switched " + (on ? "on" : "off"));
+            return null;
+        }
+
+        /// <summary>Where whether the guard is on is written, in KeePass's own configuration.</summary>
+        public const string GuardKey = "KPG.Guard";
     }
 }

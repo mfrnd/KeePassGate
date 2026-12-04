@@ -5,15 +5,17 @@ namespace KeePassGate
     // window, and putting it under `Ui` made `Bridge/KeePassSettings.cs` take a `using` on the
     // user interface in order to say what it is.
     /// <summary>
-    /// The one thing about the gate an operator can change: which port it listens on.
+    /// What an operator can change about the plugin as a whole: which port the gate listens on,
+    /// and whether the guard over KeePass's window is on, `STORE.md` §635.
     /// </summary>
     /// <remarks>
-    /// **It belongs to the installation rather than to a database.** One KeePass runs one gate, and
+    /// **Both belong to the installation rather than to a database.** One KeePass runs one gate, and
     /// that gate serves every database open in it, so the port cannot sensibly be a property of any
-    /// one of them: two databases open at once would carry two answers to a question with one.
-    /// That is why this is edited on the plugin's own window rather than on the tab inside a
-    /// database's settings, and why it is stored in KeePass's configuration rather than in a
-    /// `.kdbx`.
+    /// one of them: two databases open at once would carry two answers to a question with one. The
+    /// guard is the same for every database KeePass opens, and a database carries no trace of
+    /// whether it was on. That is why both are edited on the plugin's own window rather than on
+    /// the tab inside a database's settings, and why both are stored in KeePass's configuration
+    /// rather than in a `.kdbx`.
     ///
     /// An interface because the storage is KeePass's and everything above the boundary is written
     /// against seams small enough to test without a password manager in the room.
@@ -28,6 +30,17 @@ namespace KeePassGate
         /// null when it did.
         /// </summary>
         string Save(int port);
+
+        /// <summary>
+        /// Whether the guard over KeePass's window is on: on unless the operator switched it off.
+        /// </summary>
+        bool Guarded { get; }
+
+        /// <summary>
+        /// Remembers whether the guard is on, for this session and the next start. Answers with
+        /// why it could not, or null when it did.
+        /// </summary>
+        string SaveGuarded(bool on);
     }
 
     /// <summary>What a port has to be before anything tries to listen on it.</summary>

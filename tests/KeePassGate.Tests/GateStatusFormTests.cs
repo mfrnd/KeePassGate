@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -465,6 +466,81 @@ namespace KeePassGate.Tests
                 Assert.That(advice.Top - facts.Bottom, Is.GreaterThanOrEqualTo(window.Font.Height),
                     "the refusal has a line of its own");
             }
+        }
+
+        [Test]
+        public void The_guard_s_box_opens_on_what_the_setting_holds()
+        {
+            using (var on = new GateStatusForm(Listening(45678), null, Takes, 45678, Switches, true))
+            using (var off = new GateStatusForm(Listening(45678), null, Takes, 45678, Switches, false))
+            {
+                Assert.That(on.GuardChecked, Is.True);
+                Assert.That(off.GuardChecked, Is.False);
+                Assert.That(GuardBox(on).Enabled, Is.True);
+            }
+        }
+
+        [Test]
+        public void OK_switches_the_guard_where_the_box_moved_and_asks_nothing_where_it_did_not()
+        {
+            var asked = new List<bool>();
+            Func<bool, string> guard = on =>
+            {
+                asked.Add(on);
+                return null;
+            };
+
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678, guard, true))
+            {
+                window.Keep();
+                Assert.That(asked, Is.Empty, "an untouched box switched the guard");
+
+                window.GuardChecked = false;
+                window.Keep();
+                Assert.That(window.Applied, Is.True);
+                Assert.That(window.Changed, Is.False, "a switched guard has nothing to tell after the window closes");
+
+                window.Keep();
+                window.GuardChecked = true;
+                window.Keep();
+            }
+
+            Assert.That(asked, Is.EqualTo(new[] { false, true }), "switched once each way, and not again for an OK that moved nothing");
+        }
+
+        [Test]
+        public void A_switch_that_could_not_be_kept_holds_the_window_open_with_the_reason()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678, on => "KeePass could not write its configuration file.", true))
+            {
+                window.GuardChecked = false;
+
+                var said = window.Keep();
+
+                Assert.That(window.Applied, Is.False);
+                Assert.That(said, Is.EqualTo("The guard was not switched: KeePass could not write its configuration file."));
+                Assert.That(window.Result, Is.EqualTo(said));
+            }
+        }
+
+        [Test]
+        public void A_window_with_nothing_to_switch_the_guard_with_offers_no_box_to_press()
+        {
+            using (var window = new GateStatusForm(Listening(45678), null, Takes, 45678))
+            {
+                Assert.That(GuardBox(window).Enabled, Is.False);
+                Assert.That(window.GuardChecked, Is.True, "the guard is on where nothing is stored");
+            }
+        }
+
+        private static string Switches(bool on)
+        {
+            return null;
+        }
+
+        private static CheckBox GuardBox(Form window)
+        {
+            return (CheckBox)window.Controls.Find(GateStatusForm.GuardBoxName, true).Single();
         }
 
         [Test]

@@ -190,6 +190,15 @@ namespace KeePassGate
         }
 
         /// <summary>
+        /// Switches the guard over KeePass's window, `STORE.md` §635: kept in KeePass's
+        /// configuration, and taken at once.
+        /// </summary>
+        private string SwitchGuard(bool on)
+        {
+            return _settings.SaveGuarded(on);
+        }
+
+        /// <summary>
         /// The plugin's entry in KeePass's own menus: one item, under Tools.
         /// </summary>
         /// <remarks>
@@ -294,7 +303,14 @@ namespace KeePassGate
             {
                 string said = null;
 
-                using (var window = new GateStatusForm(_listener, _incidents, ChangePort, Wanted()))
+                var settings = _settings;
+                using (var window = new GateStatusForm(
+                    _listener,
+                    _incidents,
+                    ChangePort,
+                    Wanted(),
+                    settings == null ? (Func<bool, string>)null : SwitchGuard,
+                    settings == null || settings.Guarded))
                 {
                     // KeePass's main window held disabled under it, as under every dialog of the
                     // plugin's: `WindowEnabling` gives the reason.

@@ -65,6 +65,29 @@ namespace KeePassGate.Ui
         private readonly ToolTip _tips;
         private readonly Label _result;
 
+        private readonly Func<bool, string> _guard;
+
+        /// <summary>Whether the guard is on, as the window opened or as OK last switched it.</summary>
+        private bool _guarded;
+        private readonly CheckBox _guardBox;
+
+        /// <summary>The box that switches the guard over KeePass's window, for the tests that drive it.</summary>
+        public const string GuardBoxName = "KpgStatusGuardBox";
+
+        /// <summary>The name of the guard's row.</summary>
+        public const string GuardLabelText = "Store guard";
+
+        /// <summary>What the guard's box reads.</summary>
+        public const string GuardBoxText = "Keep KeePass's commands off the store";
+
+        /// <summary>What the guard's box explains when the pointer rests on it.</summary>
+        public const string GuardHelp =
+            "On: KeePass's commands that change an entry or a group of the KeePassGate store are "
+            + "disabled, the keys that bypass them do nothing, and the entry dialog does not save an "
+            + "entry of the store. A convenience against accidents, which protects nothing: other "
+            + "programs and other routes still reach the store. The same for every database, and "
+            + "taken at once.";
+
         public GateStatusForm(IGateStatus gate, GateIncidents incidents)
             : this(gate, incidents, null, 0)
         {
@@ -86,8 +109,24 @@ namespace KeePassGate.Ui
         /// </param>
         public GateStatusForm(
             IGateStatus gate, GateIncidents incidents, Func<int, string> apply, int chosen)
+            : this(gate, incidents, apply, chosen, null, true)
+        {
+        }
+
+        /// <summary>
+        /// The same, with the guard's box enabled when there is a way to switch the guard.
+        /// </summary>
+        /// <param name="guard">
+        /// Switches the guard over KeePass's window, `STORE.md` §635, at once and for the next
+        /// start, and answers with why it could not, or null when it did.
+        /// </param>
+        /// <param name="guarded">Whether the guard is on as the window opens.</param>
+        public GateStatusForm(
+            IGateStatus gate, GateIncidents incidents, Func<int, string> apply, int chosen, Func<bool, string> guard, bool guarded)
         {
             _apply = apply;
+            _guard = guard;
+            _guarded = guarded;
             _where = gate != null && gate.IsListening ? gate.Port : 0;
 
             Name = FormName;
@@ -167,7 +206,7 @@ namespace KeePassGate.Ui
             // did not line up with anything, because two panels sizing themselves separately agree
             // only by accident. In the table, the names are one column and the answers are the
             // other, and the socket that is listening sits directly above the box that changes it.
-            facts.RowCount = rows.Count + 2;
+            facts.RowCount = rows.Count + 3;
 
             for (var at = 0; at < rows.Count; at++)
             {
@@ -277,6 +316,27 @@ namespace KeePassGate.Ui
 
             facts.Controls.Add(name, 0, rows.Count + 1);
             facts.Controls.Add(setting, 1, rows.Count + 1);
+
+            // **The guard over KeePass's window**, `STORE.md` §635, a setting of the installation
+            // as the port is, and taken at OK rather than at the next start: nothing has to be
+            // bound again for it. Disabled where nothing behind the window can switch it.
+            _guardBox = new CheckBox
+            {
+                Name = GuardBoxName,
+                Text = GuardBoxText,
+                AutoSize = true,
+                Checked = guarded,
+                Enabled = guard != null,
+                Margin = new Padding(0, LogicalToDeviceUnits(Spacing.Gap - TextInset), 0, 0)
+            };
+
+            Tooltips.Set(_tips, _guardBox, GuardHelp);
+
+            var guardName = Cell("KpgStatusGuardLabel", GuardLabelText, false);
+            guardName.Margin = new Padding(guardName.Margin.Left, LogicalToDeviceUnits(Spacing.Gap), guardName.Margin.Right, 0);
+
+            facts.Controls.Add(guardName, 0, rows.Count + 2);
+            facts.Controls.Add(_guardBox, 1, rows.Count + 2);
 
             layout.Controls.Add(facts);
 
@@ -434,6 +494,14 @@ namespace KeePassGate.Ui
             Applied = false;
             Changed = false;
 
+            // The guard first, since its switch takes effect at once and needs nothing of the
+            // port: a port refused below leaves a guard switched here as switched.
+            var guard = KeepGuard();
+            if (guard != null)
+            {
+                return Said(guard);
+            }
+
             if (_apply == null)
             {
                 return Said("Nothing here can change the port.");
@@ -468,6 +536,38 @@ namespace KeePassGate.Ui
             Changed = true;
 
             return Said(Kept(wanted));
+        }
+
+        /// <summary>Whether the guard's box is checked, and what OK would take.</summary>
+        public bool GuardChecked
+        {
+            get { return _guardBox.Checked; }
+            set { _guardBox.Checked = value; }
+        }
+
+        /// <summary>
+        /// Switches the guard where its box was changed, and answers why it could not, or null
+        /// where it did or where the box was left as it was.
+        /// </summary>
+        /// <remarks>
+        /// **Told nothing where it was switched**, since the box already shows what it is.
+        /// </remarks>
+        private string KeepGuard()
+        {
+            var wanted = _guardBox.Checked;
+            if (_guard == null || wanted == _guarded)
+            {
+                return null;
+            }
+
+            var refused = _guard(wanted);
+            if (refused != null)
+            {
+                return "The guard was not switched: " + refused;
+            }
+
+            _guarded = wanted;
+            return null;
         }
 
         /// <summary>What OK says when the box was not moved, which writes nothing.</summary>

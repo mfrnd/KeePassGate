@@ -21,6 +21,7 @@ namespace KeePassGate.Host.Tests
     public sealed class KeePassSettingsTests
     {
         private string _was;
+        private string _guardWas;
         private bool _saving;
         private int _writes;
 
@@ -29,6 +30,8 @@ namespace KeePassGate.Host.Tests
         {
             _was = Program.Config.CustomConfig.GetString(KeePassSettings.PortKey, null);
             Program.Config.CustomConfig.SetString(KeePassSettings.PortKey, null);
+            _guardWas = Program.Config.CustomConfig.GetString(KeePassSettings.GuardKey, null);
+            Program.Config.CustomConfig.SetString(KeePassSettings.GuardKey, null);
             _saving = Program.Config.Application.ConfigSave;
             _writes = 0;
         }
@@ -37,7 +40,63 @@ namespace KeePassGate.Host.Tests
         public void TearDown()
         {
             Program.Config.CustomConfig.SetString(KeePassSettings.PortKey, _was);
+            Program.Config.CustomConfig.SetString(KeePassSettings.GuardKey, _guardWas);
             Program.Config.Application.ConfigSave = _saving;
+        }
+
+        [Test]
+        public void The_guard_is_on_where_nothing_was_stored()
+        {
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.True, "`STORE.md` §635: on by default");
+        }
+
+        [Test]
+        public void The_guard_switched_off_is_read_back_off_under_its_own_key_and_written_then_and_there()
+        {
+            var settings = Writing(true);
+
+            Assert.That(settings.SaveGuarded(false), Is.Null);
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.False);
+            Assert.That(Program.Config.CustomConfig.GetString("KPG.Guard", null), Is.Not.Null,
+                "a renamed key would switch every operator's guard back on at the next start");
+            Assert.That(_writes, Is.EqualTo(1), "the configuration was not written when the guard was switched");
+
+            Assert.That(settings.SaveGuarded(true), Is.Null);
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.True);
+        }
+
+        [Test]
+        public void A_switch_the_file_did_not_take_is_not_kept_and_the_guard_stays_as_it_was()
+        {
+            var refused = Writing(false).SaveGuarded(false);
+
+            Assert.That(refused, Does.Contain("could not write"));
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.True,
+                "a switch the operator was told was not kept would reach the file at the next exit");
+        }
+
+        [Test]
+        public void A_KeePass_told_not_to_save_its_configuration_keeps_the_guard_on()
+        {
+            Program.Config.Application.ConfigSave = false;
+
+            var refused = Writing(true).SaveGuarded(false);
+
+            Assert.That(refused, Does.Contain("not to save its configuration"));
+            Assert.That(_writes, Is.Zero);
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.True);
+        }
+
+        [TestCase("off")]
+        [TestCase("0")]
+        [TestCase("")]
+        public void A_stored_value_that_is_no_switch_leaves_the_guard_on(string stored)
+        {
+            // Written by hand or by another program. The guard on is the answer every start
+            // without an answer gives.
+            Program.Config.CustomConfig.SetString(KeePassSettings.GuardKey, stored);
+
+            Assert.That(new KeePassSettings(NullGateLog.Instance).Guarded, Is.True);
         }
 
         [Test]
