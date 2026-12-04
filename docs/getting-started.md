@@ -494,9 +494,9 @@ keeps none. The plugin reads a record whose content was changed in KeePass by th
 wrote, which KeePass keeps in the entry's history; once that version leaves the history the store
 stops, and the entry that holds the store's key loses the key. Resting the pointer on the note
 names the edit that does it, the 11th under KeePass's own limit. The limit is under **Automatic
-entry history maintenance** on the **Advanced** tab of this same dialog, and the note follows it
-from the next time the page is drawn once **OK** has written it. It shows whatever state the store
-is in, and where there is no table, under the headline.
+entry history maintenance** on the **Advanced** tab of this same dialog, and the note follows what
+is typed there as soon as the KPG tab is brought back, before **OK**. It shows whatever state the
+store is in, and where there is no table, under the headline.
 
 **The size limit beside the count is stated the same way, by the store's largest entry.** KeePass
 also holds each entry's history to a size, 6 MB unless set otherwise, and a large summary entry

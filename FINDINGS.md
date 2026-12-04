@@ -379,6 +379,22 @@ number goes down to 0, so a database that keeps no history is a database the ope
 Measured on KeePass 2.62 by `OpenDatabaseTests`, through the dialog's own OK; it is what the Store
 page warns of, `STORE.md` §636.
 
+**Database Settings' OK trims every entry's history at once.** `OnBtnOK` sets `HistoryMaxItems`
+and `HistoryMaxSize` from the Advanced tab and then calls `PwDatabase.MaintainBackups`, so a limit
+lowered there cuts the history of every entry of the database at that press, with no entry
+edited: a record of the plugin's store counting by an item of its history loses it then, `STORE.md`
+§622. Read off KeePass 2.62's IL and held by `KeePassContractTests`, which presses that OK over an
+entry of six items with the limit at 2.
+
+**`NumericUpDown.Value` commits an edit left half typed.** While the box's text was changed by
+typing and not yet taken, its `UserEdit` is set, and asking `Value` parses the text, sets the value,
+raises `ValueChanged`, writes the box's own form of the number back over the text and clears the
+flag; a text that does not parse is replaced by the last value. `Text` reads what is typed and
+changes nothing. Measured on .NET Framework 4.8 by a probe that is not kept, and held for KeePass's
+own dialog by `DatabaseSettingsDialogTests`, which types a limit and finds the edit still pending
+after the Store page has read it. The page reads the Advanced tab's number boxes by `Text` for that
+reason, `STORE.md` §636.
+
 **`HistoryMaxSize` takes items out by their total size, and a large store entry loses its written
 version to it first.** KeePass removes the oldest item while the history's items together exceed
 the limit, 6,291,456 bytes by default, so a version lasts about as many edits as the limit holds

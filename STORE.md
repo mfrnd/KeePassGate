@@ -3486,7 +3486,11 @@ at no item the rule softens nothing, and nothing can be written again. The limit
 which Database Maintenance cuts, are the operator's own settings, and the store relies on both.
 The KPG tab states this for a database whose settings keep little or no history (§636), and the
 published list names it as a condition (§637). The plugin refuses nothing because of it and
-leaves the settings alone.
+leaves the settings alone. **A limit lowered in Database Settings cuts at that dialog's OK**:
+KeePass's `OnBtnOK` sets both limits and then calls `PwDatabase.MaintainBackups`, which trims the
+history of every entry of the database at once, so a record counting by an item of its history
+that the lower limit no longer keeps stops the store at that press, with no entry edited, and the
+entry carrying the store key loses the key (`KeePassContractTests`, §636).
 
 **The history's size limit takes the written version out as well** (measured, KeePass 2.62,
 through `PwEntry.CreateBackup` over entries the product wrote, with the item limit at 10; the probe
@@ -5837,9 +5841,22 @@ guard as product code, with its setting, was not run (§644).
   Debug build, beside 1.7 s for the reading the same drawing makes of that store, and 6.5 ms over
   1,003 entries. The note is about the database and not the store, so it shows wherever a
   database is open, over a store held back, a database with no store yet and a store that takes
-  no write in the session, under the headline where the page shows no table. It is read through
-  the page's database at every drawing, so a limit changed on Database Settings' Advanced tab
-  shows the next time the page is drawn once that dialog's OK has written it. **As KeePass applies
+  no write in the session, under the headline where the page shows no table. **It follows the
+  open dialog** (decided): the limits are read at every drawing off the Advanced tab of the
+  Database Settings dialog the tab is on, as that dialog's OK would write them, so a limit typed
+  there shows before OK. The four controls are read and never changed, and nothing is subscribed
+  to them: a check box by `Checked`, and a number box by its `Text`, read as the box reads it,
+  held to its bounds and cut to a whole number, never by `Value`, which commits an edit left half
+  typed (measured). A text that does not read leaves that limit on the database's own setting. The
+  one handler the tab puts on the dialog is a listen-only handler on its tab strip, which draws
+  the page again when the KPG tab comes forward. Until that strip has been switched once the page
+  reads the database's own limits: KeePass puts the tab on the dialog while the dialog loads and
+  fills the Advanced tab later in the same load, so before that the controls hold their designer
+  defaults, and a limit there can differ from the database's only once the operator has been to
+  another tab. The controls' names are pinned by `KeePassContractTests`, and a KeePass lacking
+  any of the four leaves the note on the database's own setting. *Held by*
+  `DatabaseSettingsDialogTests` over the real dialog, a limit typed and the tab brought back,
+  the edit left pending and as typed. **As KeePass applies
   the limit** (measured): 0 keeps no item, every value below 0 keeps every item, and the dialog
   writes -1 for a limit switched off and takes nothing below 0; the size limit alike, 0 keeping no
   item, any value below 0 any size, and the dialog writing -1 switched off and whole MB of

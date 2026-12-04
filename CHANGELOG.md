@@ -87,8 +87,9 @@ none, since it releases both.
   fewer history items than KeePass's own default of 10, a note beside the table states it and that
   a record whose content is edited by hand then stops the store sooner, or at once where it keeps
   none; its tooltip names the edit that stops the store, what Seal store again and Start store
-  again do about it, and where the limit is set. It shows whatever the store's state, and a limit
-  changed in Database Settings shows the next time the page is drawn. `STORE.md` §622 and §636.
+  again do about it, and where the limit is set. It shows whatever the store's state, and it
+  follows the limits typed on the dialog's Advanced tab as soon as the KPG tab is brought back,
+  before OK, reading them without changing what is typed. `STORE.md` §622 and §636.
 - **The same note states a history size limit that keeps fewer than 10 versions of the store's
   largest entry**, naming the size limit, with the limit and what a version of that entry takes in
   its tooltip. KeePass's default of 6 MB shows nothing until a version passes about 629 KB, which a

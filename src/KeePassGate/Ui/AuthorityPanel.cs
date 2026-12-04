@@ -1150,9 +1150,65 @@ namespace KeePassGate.Ui
             }
         }
 
+        /// <summary>
+        /// Subscribes <see cref="OnDialogTabChanged"/> to the nearest tab strip above this panel,
+        /// which on Database Settings is KeePass's own, once; nothing where there is none. Asked at
+        /// every layout and every drawing, `STORE.md` §636: the one handler this plugin puts on a
+        /// control of KeePass's dialog, and it only listens.
+        /// </summary>
+        private void WatchDialogTabs()
+        {
+            if (_dialogTabs != null)
+            {
+                return;
+            }
+
+            for (var at = Parent; at != null; at = at.Parent)
+            {
+                var tabs = at as TabControl;
+                if (tabs != null)
+                {
+                    _dialogTabs = tabs;
+                    tabs.SelectedIndexChanged += OnDialogTabChanged;
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A tab of the dialog brought forward: from then on the page reads the history limits the
+        /// dialog's Advanced tab shows, and where the tab in front is this one, it is drawn again.
+        /// </summary>
+        /// <remarks>
+        /// **The dialog's own controls only once its tabs have been switched**, since KeePass puts
+        /// this tab on the dialog while the dialog loads and fills the Advanced tab later in the
+        /// same load: before that, its controls hold what its designer put there. A limit on them can
+        /// differ from the database's only once the operator has been to another tab, which is a
+        /// switch of this very strip.
+        /// </remarks>
+        private void OnDialogTabChanged(object sender, EventArgs e)
+        {
+            WindowHandlers.Run("the KPG tab could not follow the dialog's tabs", () =>
+            {
+                _dialogSwitched = true;
+                var tabs = sender as TabControl;
+                var page = tabs == null ? null : tabs.SelectedTab;
+                if (page != null && page.Contains(this))
+                {
+                    Describe();
+                    PerformLayout();
+                }
+            });
+        }
+
+        private TabControl _dialogTabs;
+        private bool _dialogSwitched;
+
         /// <summary>Reads the database again and redraws. Safe to call at any time.</summary>
         public void Describe()
         {
+            WatchDialogTabs();
+
             // **Read once for the whole redraw**: the authority, the records, and how far each
             // record gets with the gate. The page reads again every time it is asked to, because
             // the database changes while this dialog is open; what it stopped doing is reading the
@@ -1204,16 +1260,18 @@ namespace KeePassGate.Ui
                     // pages read the new store, and a keep would keep a store the start sets aside;
                     // a seal and a keep are each written first, and neither behind the other,
                     // `STORE.md` §625 and §649.
-                    // The database's history limits read at every drawing, as the store is, so that
-                    // a limit changed in Database Settings shows the next time the page is drawn.
+                    // The history limits read at every drawing, as the store is: as the dialog's
+                    // Advanced tab shows them once its tabs have been switched, where its controls
+                    // are found, and otherwise as the database holds them, `OnDialogTabChanged`.
+                    var shown = open && _dialogSwitched ? _database.ShownHistory : null;
                     var page = StorePanel.Of(
                         open,
                         stored,
                         ground.Reading,
                         unwritable,
                         unsealable,
-                        open ? _database.HistoryLimit : null,
-                        open ? _database.HistorySizeLimit : null);
+                        !open ? null : shown != null ? shown.Items : _database.HistoryLimit,
+                        !open ? null : shown != null ? shown.Size : _database.HistorySizeLimit);
                     var pending = _database as IPendingChanges;
                     if (pending != null && (pending.StartWaiting || pending.SealHeld))
                     {
@@ -1783,6 +1841,14 @@ namespace KeePassGate.Ui
                     _admissions.Landed -= OnAdmitted;
                 }
 
+                // KeePass's dialog outlives nothing here, but its tab strip is not ours to leave a
+                // handler on.
+                if (_dialogTabs != null)
+                {
+                    _dialogTabs.SelectedIndexChanged -= OnDialogTabChanged;
+                    _dialogTabs = null;
+                }
+
                 if (_valueFont != null)
                 {
                     _valueFont.Dispose();
@@ -1900,6 +1966,9 @@ namespace KeePassGate.Ui
         {
             WindowHandlers.Run("the KPG tab could not be laid out", () =>
             {
+                // A layout is the first thing this panel is told once its page is on a tab strip,
+                // whichever of the two was put where first.
+                WatchDialogTabs();
                 FitToWidth();
                 base.OnLayout(e);
             });

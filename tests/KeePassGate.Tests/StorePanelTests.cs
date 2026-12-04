@@ -389,6 +389,47 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void Once_the_dialog_s_tabs_are_switched_the_note_follows_the_limits_the_dialog_shows()
+        {
+            // `STORE.md` §636: KeePass puts the tab on the dialog before it fills its Advanced
+            // tab, so the page reads the database's own setting until the dialog's tabs have been
+            // switched, and from then on what the dialog shows, drawn again as its tab comes back.
+            StoreSeeds.Authority(_database.Store);
+            _database.ShownHistory = new HistoryLimits(3, null);
+
+            using (var dialog = new Form())
+            using (var strip = new TabControl())
+            {
+                var advanced = new TabPage("Advanced");
+                var ours = new TabPage("KPG");
+                strip.TabPages.Add(advanced);
+                strip.TabPages.Add(ours);
+                dialog.Controls.Add(strip);
+                var panel = NewPanel();
+                ours.Controls.Add(panel);
+                strip.SelectedTab = ours;
+                dialog.CreateControl();
+                Assume.That(strip.Handle, Is.Not.EqualTo(System.IntPtr.Zero));
+                Front(panel);
+
+                Assert.That(History(panel).Text, Is.Empty, "the database's own 10, before any switch");
+
+                strip.SelectedTab = advanced;
+                strip.SelectedTab = ours;
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.HistoryLine(3)), "drawn again as the tab came back");
+
+                _database.ShownHistory = new HistoryLimits(null, null);
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.Empty, "a limit switched off on the dialog");
+
+                _database.ShownHistory = null;
+                _database.HistoryLimit = 2;
+                panel.Describe();
+                Assert.That(History(panel).Text, Is.EqualTo(StorePanel.HistoryLine(2)), "the database's own where the dialog's controls are not found");
+            }
+        }
+
+        [Test]
         public void A_size_limit_changed_in_Database_Settings_shows_the_next_time_the_page_is_drawn()
         {
             _database.Records.Put(StoreRecords.Authority(One, 'a'), 7446);

@@ -262,6 +262,79 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>Whether any authority stands in the real database's store.</summary>
+        [Test]
+        public void A_history_limit_typed_on_the_Advanced_tab_is_stated_when_the_KPG_tab_comes_forward_and_left_as_typed()
+        {
+            // `STORE.md` §636: the tab is put on the dialog as it loads, before KeePass fills the
+            // Advanced tab; the operator then types a limit there and comes back. The page states
+            // the limit typed, before OK, and reads it without committing the edit.
+            _injector.Attach(_form);
+            KeePassDialogs.LoadAdvancedPage(_form);
+            KeePassDialogs.LoadRecycleBinPage(_form);
+            var strip = ControlTree.FindByName<TabControl>(_form, KeePassContract.DatabaseSettingsTabControlName);
+            Assume.That(strip.Handle, Is.Not.EqualTo(System.IntPtr.Zero));
+            var ours = strip.TabPages.Cast<TabPage>().Single(page => page.Name == GateTab.PageControlName);
+            var advanced = strip.TabPages.Cast<TabPage>().Single(page => page.Contains((Control)KeePassDialogs.Field(_form, KeePassContract.DatabaseSettingsFormHistoryItemsNumberField)));
+            strip.SelectedTab = ours;
+            StorePageInFront();
+            Assume.That(History().Text, Is.Empty, "the database keeps KeePass's own 10");
+
+            strip.SelectedTab = advanced;
+            var number = (NumericUpDown)KeePassDialogs.Field(_form, KeePassContract.DatabaseSettingsFormHistoryItemsNumberField);
+            Assume.That(((CheckBox)KeePassDialogs.Field(_form, KeePassContract.DatabaseSettingsFormHistoryItemsCheckField)).Checked, Is.True);
+            Typing(number, "3");
+            strip.SelectedTab = ours;
+
+            Assert.That(History().Text, Is.EqualTo(StorePanel.HistoryLine(3)));
+            Assert.That(Typed(number), Is.True, "the edit is still pending: nothing asked the box its value");
+            Assert.That(number.Text, Is.EqualTo("3"), "and still reads as typed");
+            Assert.That(_database.Database.HistoryMaxItems, Is.EqualTo(10), "nothing written before OK");
+        }
+
+        [Test]
+        public void Before_the_dialog_s_tabs_are_switched_the_page_reads_the_database_s_own_limit()
+        {
+            // The Advanced tab is filled after the tab is put on the dialog, so until then its
+            // controls hold what the designer put there.
+            _database.Database.HistoryMaxItems = 4;
+            _injector.Attach(_form);
+            StorePageInFront();
+
+            Assert.That(History().Text, Is.EqualTo(StorePanel.HistoryLine(4)));
+        }
+
+        /// <summary>
+        /// Text typed into a number box, into the text box inside it, which sets the box's own flag that
+        /// an edit is pending, and only asking its `Value` clears it.
+        /// </summary>
+        private static void Typing(NumericUpDown box, string text)
+        {
+            OpenDatabaseTests.Edit(box).Text = text;
+        }
+
+        private static bool Typed(NumericUpDown box)
+        {
+            return (bool)UserEdit.GetValue(box, null);
+        }
+
+        private static readonly System.Reflection.PropertyInfo UserEdit =
+            typeof(UpDownBase).GetProperty("UserEdit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+        private void StorePageInFront()
+        {
+            var inner = ControlTree.FindByName<TabControl>(_form, GateTab.SubTabsName);
+            Assume.That(inner.Handle, Is.Not.EqualTo(System.IntPtr.Zero));
+            inner.SelectedTab = ControlTree.FindByName<TabPage>(_form, GateTab.StorePageName);
+            Panel().Describe();
+        }
+
+        private Control History()
+        {
+            var line = ControlTree.FindByName<Control>(_form, GateTab.StoreHistoryName);
+            Assert.That(line, Is.Not.Null, "no note about the history");
+            return line;
+        }
+
         private bool HoldsAnAuthority()
         {
             using (var reading = new KdbxStore(_database.Database, GateVersion.Current, null).Read())

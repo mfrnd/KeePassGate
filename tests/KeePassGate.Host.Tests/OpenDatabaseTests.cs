@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using KeePassGate.Authority;
 using KeePassGate.Bridge;
@@ -114,6 +115,12 @@ namespace KeePassGate.Host.Tests
             Assert.That(Backups(12), Is.EqualTo(3));
         }
 
+        /// <summary>The text box inside a number box, which typing writes into.</summary>
+        internal static System.Windows.Forms.TextBox Edit(System.Windows.Forms.NumericUpDown box)
+        {
+            return box.Controls.OfType<System.Windows.Forms.TextBox>().Single();
+        }
+
         /// <summary>How many items of its history an entry keeps after this many backups, each of a title as long as the last.</summary>
         private int Backups(int count)
         {
@@ -127,6 +134,46 @@ namespace KeePassGate.Host.Tests
             }
 
             return (int)entry.History.UCount;
+        }
+
+        [Test]
+        public void The_limits_a_dialog_shows_are_read_off_its_text_as_its_OK_would_write_them()
+        {
+            // `STORE.md` §636: switched off reads as no limit, a number as the box reads it, held
+            // to its bounds, the size in MB, and a text that does not read as the database's own.
+            _database.Database.HistoryMaxItems = 10;
+            _database.Database.HistoryMaxSize = 6 * 1024 * 1024;
+            using (var form = KeePassDialogs.NewDatabaseSettingsForm())
+            {
+                KeePassDialogs.InitializeFor(form, _database.Database);
+                KeePassDialogs.LoadAdvancedPage(form);
+                var open = new OpenDatabase(_database.Database, null, null, null, form);
+                var items = (System.Windows.Forms.NumericUpDown)KeePassDialogs.Field(form, KeePassContract.DatabaseSettingsFormHistoryItemsNumberField);
+                var size = (System.Windows.Forms.NumericUpDown)KeePassDialogs.Field(form, KeePassContract.DatabaseSettingsFormHistorySizeNumberField);
+
+                Assert.That(open.ShownHistory.Items, Is.EqualTo(10));
+                Assert.That(open.ShownHistory.Size, Is.EqualTo(6L * 1024 * 1024));
+
+                Edit(items).Text = "3";
+                Edit(size).Text = "2";
+                Assert.That(open.ShownHistory.Items, Is.EqualTo(3));
+                Assert.That(open.ShownHistory.Size, Is.EqualTo(2L * 1024 * 1024));
+
+                Edit(items).Text = "three";
+                Assert.That(open.ShownHistory.Items, Is.EqualTo(10), "a text that does not read: the database's own");
+
+                ((System.Windows.Forms.CheckBox)KeePassDialogs.Field(form, KeePassContract.DatabaseSettingsFormHistoryItemsCheckField)).Checked = false;
+                ((System.Windows.Forms.CheckBox)KeePassDialogs.Field(form, KeePassContract.DatabaseSettingsFormHistorySizeCheckField)).Checked = false;
+                Assert.That(open.ShownHistory.Items, Is.Null);
+                Assert.That(open.ShownHistory.Size, Is.Null);
+            }
+
+            using (var other = new System.Windows.Forms.Form())
+            {
+                Assert.That(new OpenDatabase(_database.Database, null, null, null, other).ShownHistory, Is.Null, "a dialog without the controls");
+            }
+
+            Assert.That(new OpenDatabase(_database.Database).ShownHistory, Is.Null, "no dialog");
         }
 
         [Test]
