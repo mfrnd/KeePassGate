@@ -1184,6 +1184,68 @@ namespace KeePassGate.Host.Tests
         }
 
         [Test]
+        public void An_approval_held_across_a_store_started_again_is_answered_no_invitation_with_nothing_written()
+        {
+            // `STORE.md` §632: Start store again sets the earlier authority aside with its key. A
+            // pairing the operator approved while the TAN wizard was open is held, and the store is
+            // started again on the KPG tab before the retry, whose OK lets go of the approval. A
+            // connection naming the invitation afresh resolves to no target, since no database
+            // serves the authority it was made under, so its handshake is refused. A retry over a
+            // connection resolved before the start finds nothing held, and no dialog comes up over
+            // a reading that does not serve that authority: it is answered `409 no invitation`,
+            // with nothing written or saved and the invitation unspent.
+            using (var book = new InvitationBook(TimeSpan.FromMinutes(10), null, _log))
+            using (var targets = Targets())
+            using (var form = TanWizard())
+            {
+                var target = targets.Current().Single();
+                var invitation = book.Invite(target.DatabaseId);
+                var held = new ApprovalBook();
+                var dialogs = 0;
+                var operatorAt = new LookingAndAgreeing(request =>
+                {
+                    dialogs++;
+                    GlobalWindowManager.AddWindow(form);
+                });
+                var handler = new PairingHandler(
+                    book, operatorAt, new PairingOptions { ApprovalSettle = TimeSpan.Zero }, new AuthorityIssuer(), null, null, _log, held);
+
+                try
+                {
+                    var busy = Pair(handler, target, invitation, "agent-fictitious", new[] { "ops" });
+
+                    Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
+                    Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
+                    Assume.That(held.Count, Is.EqualTo(1));
+                }
+                finally
+                {
+                    GlobalWindowManager.RemoveWindow(form);
+                }
+
+                TabPresses.StartStoreAgainAndOk(_database.Database, _writer, held);
+                Assume.That(Served(), Is.Not.EqualTo(target.DatabaseId), "the store was started again");
+                Assert.That(held.Count, Is.Zero, "the start let go of the approval");
+                var before = Snapshot();
+                _saves = 0;
+
+                using (var afresh = new GateResolver(targets, book, _log).Resolve(SniName.For(invitation.Token)))
+                {
+                    Assert.That(afresh.Outcome, Is.EqualTo(GateOutcome.NoMatch), "a connection made after the start finds no target");
+                }
+
+                var retry = Pair(handler, target, invitation, "agent-fictitious", new[] { "ops" });
+
+                Assert.That(retry.Status, Is.EqualTo(409), retry.Json);
+                Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody("no invitation")));
+                Assert.That(dialogs, Is.EqualTo(1), "no dialog over a reading that does not serve the authority");
+                Assert.That(book.Outstanding().Count, Is.EqualTo(1), "the invitation is not spent");
+                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
+                Assert.That(Snapshot(), Is.EqualTo(before));
+            }
+        }
+
+        [Test]
         public void A_summary_entry_deleted_for_good_while_the_dialog_stands_is_answered_stopped_with_nothing_spent()
         {
             // The store asked again in the write's own turn, `STORE.md` §627: a store that came to
@@ -2385,6 +2447,12 @@ namespace KeePassGate.Host.Tests
                 return new AuthorityIssuer().IssueClient(
                     reading.Material.AuthorityKey, "agent-fictitious", new[] { "ops" }).Read();
             }
+        }
+
+        /// <summary>The authority the database's store serves.</summary>
+        private string Served()
+        {
+            return StoreSeeds.Served(new StoredAdmissions(_database.Database).Store);
         }
 
         /// <summary>A pairing's admission under the authority the database serves.</summary>

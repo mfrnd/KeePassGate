@@ -149,15 +149,18 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
-        /// The store as the tree holds it: every entry of the plugin's group with the size of its
-        /// history and its strings, and every deletion record, so that a write taken back out can
-        /// be compared whole.
+        /// The store as the tree holds it: every entry of each group of the plugin's own with the
+        /// size of its history and its strings, and every deletion record, so that a write taken
+        /// back out can be compared whole. Each group, since a store started again leaves the
+        /// group of the earlier store beside its own, `STORE.md` §632.
         /// </summary>
         public string Snapshot()
         {
             var text = new StringBuilder();
-            var group = Group();
-            if (group != null)
+            var groups = _database.RootGroup.Groups
+                .Where(found => StoreFormat.IsGroupIdentifier(found.Uuid.UuidBytes))
+                .OrderBy(found => found.Uuid.ToHexString(), StringComparer.Ordinal);
+            foreach (var group in groups)
             {
                 foreach (var entry in group.Entries.OrderBy(entry => entry.Uuid.ToHexString(), StringComparer.Ordinal))
                 {

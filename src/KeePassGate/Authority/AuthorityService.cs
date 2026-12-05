@@ -52,6 +52,25 @@ namespace KeePassGate.Authority
         public const string KeepName = "keeping an authority";
 
         /// <summary>
+        /// The act that starts the store again, `STORE.md` §632, setting every authority standing
+        /// aside with its key: an act whose landing lets go of the approvals held under
+        /// those authorities, `PAIRING.md` §311.
+        /// </summary>
+        public const string StartAgainName = "Start again";
+
+        /// <summary>The act that retires every authority standing and makes another, likewise.</summary>
+        public const string RecreateName = "Recreate";
+
+        /// <summary>The act that retires every authority standing, likewise.</summary>
+        public const string DeleteName = "Delete";
+
+        /// <summary>
+        /// The act that makes an authority where none stands, which sets nothing aside and lets
+        /// go of nothing.
+        /// </summary>
+        public const string CreateName = "Create";
+
+        /// <summary>
         /// Why a press is refused where the store has no room for its write, `STORE.md` §643,
         /// before what makes room: a write that needs room, an item more or a longer `after`.
         /// </summary>
@@ -222,7 +241,7 @@ namespace KeePassGate.Authority
                 var standing = Standing(reading);
                 if (standing.Count > 0)
                 {
-                    var written = Write(Retirements(reading, "Delete", standing, null), out waits);
+                    var written = Write(Retirements(reading, DeleteName, standing, null), out waits);
                     if (written != null)
                     {
                         _log.Warn("the authority could not be deleted: " + written);
@@ -727,7 +746,7 @@ namespace KeePassGate.Authority
                     StoreAct act;
                     if (again)
                     {
-                        act = new StoreAct("Start again", key, null, Started(reading, key, issued), null, starts: true, admitted: ClientsAdmitted);
+                        act = new StoreAct(StartAgainName, key, null, Started(reading, key, issued), null, starts: true, admitted: ClientsAdmitted);
                     }
                     else
                     {
@@ -735,7 +754,7 @@ namespace KeePassGate.Authority
                         records.Add(issued);
                         var stood = new HashSet<string>(Standing(reading), StringComparer.Ordinal);
                         act = new StoreAct(
-                            verb == "created" ? "Create" : "Recreate",
+                            verb == "created" ? CreateName : RecreateName,
                             key,
                             reading.State == StoreState.None ? null : reading.InForce.Key.Name,
                             records,
@@ -820,7 +839,7 @@ namespace KeePassGate.Authority
                     { StoreKinds.Id, Hex.Of(NewRandom(StandInLength)) },
                     { StoreKinds.StoreKey, Hex.Of(key) },
                 }));
-                act = new StoreAct("Create", key, starts ? null : reading.InForce.Key.Name, records, null);
+                act = new StoreAct(CreateName, key, starts ? null : reading.InForce.Key.Name, records, null);
 
                 var write = CompactActs.Planned(reading, new[] { act }, GateVersion.Current, line);
                 if (write.Refused != null)
@@ -931,7 +950,7 @@ namespace KeePassGate.Authority
                     return null;
                 }
 
-                var act = Retirements(reading, "Delete", standing, null);
+                var act = Retirements(reading, DeleteName, standing, null);
                 try
                 {
                     var write = CompactActs.Planned(reading, new[] { act }, GateVersion.Current, _store.Line);

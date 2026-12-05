@@ -870,6 +870,60 @@ namespace KeePassGate.Host.Tests
             }
         }
 
+        [Test]
+        public void A_renewal_approved_and_held_across_a_store_started_again_is_answered_unpaired_with_nothing_written()
+        {
+            // `STORE.md` §632: Start store again sets the earlier authority aside with its key. A
+            // renewal the operator approved while KeePass was waiting on a message box is held,
+            // and the store is started again on the KPG tab before the retry, whose OK lets go of
+            // the approval. A connection made then finds no target for the client's certificate,
+            // held by
+            // `OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_a_store_started_again_finds_no_target`.
+            // A retry over a connection resolved before the start is answered `401 unpaired` by
+            // the handler's first reading, which finds no admission for the certificate in the
+            // store started again, with nothing issued, written or saved and nobody asked again.
+            using (var renewal = new RealRenewal(this))
+            {
+                renewal.Book = new ApprovalBook();
+                var raised = false;
+                try
+                {
+                    var busy = renewal.Ask(
+                        RenewalApproval.Approved(new[] { "ops" }),
+                        () =>
+                        {
+                            MessageService.ExternalIncrementMessageCount();
+                            raised = true;
+                        });
+
+                    Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
+                    Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
+                    Assume.That(renewal.Book.Count, Is.EqualTo(1));
+                }
+                finally
+                {
+                    if (raised)
+                    {
+                        MessageService.ExternalDecrementMessageCount();
+                    }
+                }
+
+                TabPresses.StartStoreAgainAndOk(_database.Database, renewal.Writer, renewal.Book);
+                Assume.That(new StoredAdmissions(_database.Database).Find(renewal.Key), Is.Null, "the store was started again");
+                Assert.That(renewal.Book.Count, Is.Zero, "the start let go of the approval");
+                var before = new StoredAdmissions(_database.Database).Snapshot();
+                _saves = 0;
+
+                var retry = renewal.Ask(RenewalApproval.Approved(new[] { "ops" }), null);
+
+                Assert.That(retry.Status, Is.EqualTo(401), retry.Json);
+                Assert.That(retry.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
+                Assert.That(renewal.Asked, Is.EqualTo(1), "nobody was asked again");
+                Assert.That(_saves, Is.Zero, "nothing was written, so nothing was saved");
+                Assert.That(new StoredAdmissions(_database.Database).Snapshot(), Is.EqualTo(before));
+            }
+        }
+
         private bool _failSaves;
 
         /// <summary>The file as it was, put back after a save, which the writer then cannot read back.</summary>
@@ -1002,6 +1056,12 @@ namespace KeePassGate.Host.Tests
             /// <summary>Run once, on the next write's turn, before the write itself.</summary>
             public Action BeforeTheWrite { get; set; }
 
+            /// <summary>
+            /// The approvals held for a retry, shared by every renewal asked here, or null for a
+            /// book of each handler's own.
+            /// </summary>
+            public ApprovalBook Book { get; set; }
+
             public string Key
             {
                 get { return _key; }
@@ -1036,7 +1096,9 @@ namespace KeePassGate.Host.Tests
                 new ServedDatabase(null, _target).PutOn(context);
                 ConnectionPeer.PutOn(context, "127.0.0.1:60001");
 
-                var handler = new RenewalHandler(new Operator(this, answer, meanwhile), _session, null, null);
+                var handler = Book == null
+                    ? new RenewalHandler(new Operator(this, answer, meanwhile), _session, null, null)
+                    : new RenewalHandler(new Operator(this, answer, meanwhile), _session, Book, null, null);
                 handler.Renew(context);
                 return context;
             }

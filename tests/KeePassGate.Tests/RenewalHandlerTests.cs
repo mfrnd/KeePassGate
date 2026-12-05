@@ -431,7 +431,7 @@ namespace KeePassGate.Tests
                 StoreSeeds.Admit(page.Store, old, _now, "reader");
                 var factory = new KeePassGate.Ui.AuthorityPanelFactory(
                     new FakeDatabaseSource(page), new FakePrompt(true), _log, null, null, null,
-                    new AdmissionAudit(NullGateAudit.Instance), _session);
+                    new AdmissionAudit(NullGateAudit.Instance), _session, _held);
 
                 using (var form = Dialogs.WithNestedTabControl("General"))
                 using (var panel = factory.CreatePanel(form))
@@ -1251,6 +1251,227 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_second_certificate_of_a_client_whose_approval_is_held_puts_the_renewal_to_the_operator_again()
+        {
+            // An approval held for the client's earlier certificate is keyed by that certificate
+            // and the lifetime as written, `ApprovalBook.Renewal`, and the client's place in
+            // flight ends with the request answered `503 busy`. A renewal by the client's renewed
+            // certificate before the retry finds no approval under its own key and raises the
+            // dialog for the same client again; approved there, it is issued, and the held
+            // approval is still written on the retry of its own request, without the dialog. Two
+            // certificates are issued, each on an approval of its own.
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var first = Renew(operatorAt, old, "{}");
+                Assume.That(first.Status, Is.EqualTo(200), first.Json);
+
+                using (var renewed = Identity(first.Json))
+                {
+                    HeldFor(operatorAt, old, "{}");
+
+                    var byTheOther = Renew(operatorAt, renewed, "{}");
+
+                    Assert.That(operatorAt.Asked, Is.EqualTo(3), "the dialog came up again for the same client");
+                    Assert.That(operatorAt.LastRequest.Client, Is.EqualTo(CertificateDigest.Of(renewed)));
+                    Assert.That(byTheOther.Status, Is.EqualTo(200), byTheOther.Json);
+                    Assert.That(_held.Count, Is.EqualTo(1), "the approval held for the earlier certificate is left as it was");
+
+                    var retry = Renew(operatorAt, old, "{}");
+
+                    Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                    Assert.That(operatorAt.Asked, Is.EqualTo(3), "the retry is written without the dialog");
+                    Assert.That(_held.Count, Is.Zero);
+                    SameClientTwice(old, byTheOther, retry);
+                }
+            }
+        }
+
+        [TestCase("once", 200, null, 3)]
+        [TestCase("this session", 409, "this session", 2)]
+        [TestCase("until a date", 409, "too early", 2)]
+        [TestCase("forever", 409, "forever", 2)]
+        public void A_refusal_of_a_second_certificate_lets_go_of_the_client_s_held_approval(
+            string given, int status, string error, int asked)
+        {
+            // `PAIRING.md` §312: the dialog raised again for the client's second certificate is
+            // refused, and every approval held for the client in that database is let go with
+            // the refusal, whichever of the four answers it is, so that the operator's latest
+            // word about the client is the word that counts. The held request's retry is then a
+            // request like any other: answered with the answer that stands, where an answer
+            // stands, and put to the operator again where nothing stands, after a refusal once.
+            var approving = FakeRenewalApproval.Approving();
+            RenewalRefusal standing = null;
+            switch (given)
+            {
+                case "this session":
+                    standing = RenewalRefusal.ThisSession();
+                    break;
+                case "until a date":
+                    standing = RenewalRefusal.Until(_now.AddDays(3));
+                    break;
+                case "forever":
+                    standing = RenewalRefusal.Forever();
+                    break;
+            }
+
+            var refusing = new FakeRenewalApproval(standing == null ? RenewalApproval.Refused() : RenewalApproval.Refused(standing));
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var first = Renew(approving, old, "{}");
+                Assume.That(first.Status, Is.EqualTo(200), first.Json);
+
+                using (var renewed = Identity(first.Json))
+                {
+                    HeldFor(approving, old, "{}");
+
+                    var byTheOther = Renew(refusing, renewed, "{}");
+
+                    Assert.That(byTheOther.Status, Is.EqualTo(403), byTheOther.Json);
+                    Assert.That(refusing.Asked, Is.EqualTo(1));
+                    Assert.That(_held.Count, Is.Zero, "the refusal let go of the approval held for the client");
+
+                    var retry = Renew(approving, old, "{}");
+
+                    Assert.That(retry.Status, Is.EqualTo(status), retry.Json);
+                    if (error != null)
+                    {
+                        Assert.That(JsonBody.Read(retry.Json).Text("error"), Is.EqualTo(error));
+                    }
+
+                    Assert.That(approving.Asked, Is.EqualTo(asked), "put to the operator again only where nothing stands");
+                    Assert.That(_held.Count, Is.Zero);
+                }
+            }
+        }
+
+        [Test]
+        public void A_refusal_without_asking_lets_go_of_the_client_s_held_approval()
+        {
+            // A standing answer that arrived after the approval was held, here for this session,
+            // refuses the client's second certificate without asking, and that refusal lets go of
+            // the approval held for the client as a refusal on the dialog does. Lifted on the
+            // clients page before the retry, it leaves the retry nothing held: the retry is put to
+            // the operator again rather than written on the approval given before the refusal.
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var client = CertificateDigest.Of(old);
+                var first = Renew(operatorAt, old, "{}");
+                Assume.That(first.Status, Is.EqualTo(200), first.Json);
+
+                using (var renewed = Identity(first.Json))
+                {
+                    HeldFor(operatorAt, old, "{}");
+                    _session.Refuse(client);
+
+                    var byTheOther = Renew(operatorAt, renewed, "{}");
+
+                    Assert.That(byTheOther.Status, Is.EqualTo(409), byTheOther.Json);
+                    Assert.That(operatorAt.Asked, Is.EqualTo(2), "refused without asking");
+                    Assert.That(_held.Count, Is.Zero, "the refusal let go of the approval held for the client");
+
+                    Assume.That(_session.Lift(client), Is.True);
+                    var retry = Renew(operatorAt, old, "{}");
+
+                    Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                    Assert.That(operatorAt.Asked, Is.EqualTo(3), "put to the operator again");
+                }
+            }
+        }
+
+        [Test]
+        public void A_refusal_lets_go_of_its_own_client_s_held_approvals_and_no_other()
+        {
+            // Another client's approval held in the same database stays held through a refusal
+            // of this client, and is written on its retry without the dialog.
+            var approving = FakeRenewalApproval.Approving();
+            var refusing = new FakeRenewalApproval(RenewalApproval.Refused());
+
+            using (var other = _authority.IssueAdmittedClient("reader"))
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                HeldFor(approving, other, "{}");
+
+                Assume.That(Renew(refusing, old, "{}").Status, Is.EqualTo(403));
+
+                Assert.That(_held.Count, Is.EqualTo(1), "another client's approval stays held");
+                var retry = Renew(approving, other, "{}");
+                Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                Assert.That(approving.Asked, Is.EqualTo(1), "written without the dialog");
+            }
+        }
+
+        [Test]
+        public void The_same_certificate_asking_for_another_lifetime_beside_a_held_approval_puts_the_renewal_to_the_operator_again()
+        {
+            // The approval is held under the lifetime as written, so the same certificate asking
+            // for another lifetime is another request: the dialog comes up for it, its approval is
+            // issued, and the held approval is still written on the retry of its own request.
+            // Two certificates are issued from the same certificate, each on an approval of its own.
+            var operatorAt = FakeRenewalApproval.Approving();
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                HeldFor(operatorAt, old, "{}");
+
+                var another = Renew(operatorAt, old, "{\"lifetime\":\"P30D\"}");
+
+                Assert.That(operatorAt.Asked, Is.EqualTo(2), "the dialog came up again for the same certificate");
+                Assert.That(another.Status, Is.EqualTo(200), another.Json);
+                Assert.That(_held.Count, Is.EqualTo(1), "the approval held under the other lifetime is left as it was");
+
+                var retry = Renew(operatorAt, old, "{}");
+
+                Assert.That(retry.Status, Is.EqualTo(200), retry.Json);
+                Assert.That(operatorAt.Asked, Is.EqualTo(2), "the retry is written without the dialog");
+                Assert.That(_held.Count, Is.Zero);
+                SameClientTwice(old, another, retry);
+            }
+        }
+
+        /// <summary>
+        /// Renews with this certificate while KeePass is too busy to write, so that the approval
+        /// is held, and asserts that it was.
+        /// </summary>
+        private void HeldFor(FakeRenewalApproval operatorAt, X509Certificate2 certificate, string body)
+        {
+            var asked = operatorAt.Asked;
+            _authority.AdmitAnswers = AdmissionWrite.Busy("KeePass is saving");
+            try
+            {
+                var busy = Renew(operatorAt, certificate, body);
+                Assume.That(busy.Status, Is.EqualTo(503), busy.Json);
+                Assume.That(JsonBody.Read(busy.Json).Text("heldUntil"), Is.Not.Null, busy.Json);
+                Assume.That(operatorAt.Asked, Is.EqualTo(asked + 1));
+                Assume.That(_held.Count, Is.EqualTo(1));
+            }
+            finally
+            {
+                _authority.AdmitAnswers = null;
+            }
+        }
+
+        /// <summary>
+        /// Asserts that two renewals issued two certificates, each admitted as the client that
+        /// paired with this certificate.
+        /// </summary>
+        private void SameClientTwice(X509Certificate2 paired, GateContext earlier, GateContext later)
+        {
+            var client = CertificateDigest.Of(paired);
+            using (var first = Identity(earlier.Json))
+            using (var second = Identity(later.Json))
+            {
+                Assert.That(CertificateDigest.Of(first), Is.Not.EqualTo(CertificateDigest.Of(second)), "two certificates");
+                Assert.That(_authority.Admission(CertificateDigest.Of(first)).Record.ClientKey, Is.EqualTo(client));
+                Assert.That(_authority.Admission(CertificateDigest.Of(second)).Record.ClientKey, Is.EqualTo(client));
+            }
+        }
+
+        [Test]
         public void A_lock_while_the_approval_settles_is_answered_as_the_lock_and_writes_nothing()
         {
             // KeePass busy as the operator answers, then a lock: the approval is let go, and the
@@ -1281,6 +1502,38 @@ namespace KeePassGate.Tests
 
                 Assert.That(context.Status, Is.EqualTo(503), context.Json);
                 Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("locked")));
+                Assert.That(_authority.Admitted, Is.Null);
+            }
+        }
+
+        [Test]
+        public void An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing()
+        {
+            // KeePass busy as the operator answers, then the authority set aside by the OK of a
+            // start of the store, a Recreate or a Delete, which lets go of the approval: the wait
+            // ends at once, and the renewal is answered as a renewal under an authority set aside
+            // is, `401 unpaired`, rather than `503 busy`, which would invite a retry that cannot
+            // be written. The settle is long for the reason the lock test above gives.
+            _options.ApprovalSettle = TimeSpan.FromSeconds(30);
+            var operatorAt = FakeRenewalApproval.Approving();
+            System.Threading.Tasks.Task settingAside = null;
+            operatorAt.Meanwhile = () =>
+            {
+                _authority.AdmissionBlocked = "KeePass is saving";
+                settingAside = System.Threading.Tasks.Task.Run(() =>
+                {
+                    System.Threading.Thread.Sleep(300);
+                    _held.SetAside(new[] { _authority.DatabaseId });
+                });
+            };
+
+            using (var old = _authority.IssueAdmittedClient("reader"))
+            {
+                var context = Renew(operatorAt, old, "{}");
+                settingAside.Wait();
+
+                Assert.That(context.Status, Is.EqualTo(401), context.Json);
+                Assert.That(context.Json, Is.EqualTo(HttpResponse.ErrorBody("unpaired")));
                 Assert.That(_authority.Admitted, Is.Null);
             }
         }

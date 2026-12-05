@@ -913,10 +913,21 @@ namespace KeePassGate.Pairing
         /// lands first takes it and spends the invitation, so the other was told `503 busy` and its
         /// retry was turned away at the name. It is told `409 no invitation` now, as a request
         /// whose invitation went while the operator decided is. A lock or a close is still
-        /// `503 locked`, since the invitation outlives both.
+        /// `503 locked`, since the invitation outlives both. **An approval let go because its
+        /// authority was set aside**, by the OK of a start of the store, a Recreate or a Delete, is
+        /// told `409 no invitation` as the write's plan tells it, with the invitation unspent: no
+        /// retry under that authority can be written, `PAIRING.md` §311.
         /// </remarks>
         private void Gone(IGateContext context, Invitation invitation, HeldApproval held, string what)
         {
+            if (held.SetAside)
+            {
+                _log.Warn(what + " was approved, and the authority it was asked under was set aside before it " +
+                          "could be written, so nothing was issued");
+                context.Respond(409, HttpResponse.ErrorBody("no invitation"));
+                return;
+            }
+
             if (!held.Cleared && !Outstanding(invitation))
             {
                 _log.Warn(what + " was approved, and " +

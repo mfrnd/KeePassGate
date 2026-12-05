@@ -46,6 +46,12 @@ namespace KeePassGate.Pairing
     /// that, the second read the standing answer before the operator gave it, waited its turn for
     /// the screen, and raised the same dialog again the moment the first closed.
     ///
+    /// **An approval held for a retry belongs to the request, not the client.** It is held under
+    /// the certificate that asked and the lifetime as written, so another renewal of the client,
+    /// by another certificate or for another lifetime, is put to the operator again, and every
+    /// approval given is written. **Any refusal of the client lets go of every approval held for
+    /// it**, a refusal once and a refusal without asking among them, `PAIRING.md` §312.
+    ///
     /// **Every answer is written to the audit**, against the certificate that asked: approved, with
     /// the key issued in its place, once the new record is in the database, by the write that put
     /// it there; refused, with which of the operator's four answers it was, or by one they gave
@@ -253,11 +259,11 @@ namespace KeePassGate.Pairing
                 // operator has answered exactly this, so nothing is put in front of them again.
                 // **A standing answer given since outranks it**, as it outranks the dialog: a merge
                 // can bring one in, and so can the dialog of a renewal that asked for another
-                // lifetime, which is a request of its own. The approval is let go, so the next
-                // renewal after the answer is lifted asks the operator rather than using it.
+                // lifetime, which is a request of its own. The refusal lets the approval go with
+                // every other approval held for the client, so the next renewal after the answer is
+                // lifted asks the operator rather than using it.
                 if (Refusing(context, target, key, admitted))
                 {
-                    _held.Take(held);
                     return;
                 }
 
@@ -278,7 +284,7 @@ namespace KeePassGate.Pairing
             var blocked = PairingHandler.Settled(target, _options.ApprovalSettle, Blocked, () => _held.Holds(held));
             if (!_held.Holds(held))
             {
-                PairingHandler.Gone(context, held, what, _log);
+                Gone(context, held, what);
                 return;
             }
 
@@ -424,6 +430,11 @@ namespace KeePassGate.Pairing
                     return null;
 
                 case PairingDecision.Refused:
+                    // Every approval held for the client goes with any of the four answers, once
+                    // among them, so that the operator's latest word about the client counts,
+                    // `PAIRING.md` §312: a retry of a request approved before is put to the
+                    // operator again, or answered with the answer that stands.
+                    _held.Refused(target.DatabaseId, record.ClientKey);
                     Refused(context, target, key, record.ClientKey, decision.Standing, Shown(admitted));
 
                     // Which of the four answers the operator gave, whether or not the standing
@@ -462,6 +473,7 @@ namespace KeePassGate.Pairing
                 decision.Lifetime,
                 request.Profiles,
                 record.Entry,
+                record.ClientKey,
                 arrived.After(_options.ApprovalHeld),
                 mark,
                 request.Profiles.Concat(request.Dropped));
@@ -525,6 +537,10 @@ namespace KeePassGate.Pairing
         private void RefusedWithoutAsking(
             IGateContext context, string databaseId, string key, string clientKey, RenewalRefusal standing)
         {
+            // A refusal like any other, which lets go of every approval held for the client, so
+            // that an answer lifted before the retry leaves nothing approved before it to write.
+            _held.Refused(databaseId, clientKey);
+
             // Written down like the dialog's refusals, and paced: nobody is asked, so a client can
             // send these as fast as it likes, and every one is answered at once.
             _audit.RenewalRefusedWithoutAsking(databaseId, key, clientKey, standing);
@@ -817,6 +833,25 @@ namespace KeePassGate.Pairing
             }
         }
 
+        /// <summary>
+        /// Answers a renewal whose approval is not held any more, as pairing's is answered, unless
+        /// its authority was set aside, by the OK of a start of the store, a Recreate or a Delete:
+        /// that renewal is told `401 unpaired`, as the write's plan tells it, since no retry under
+        /// that authority can be written, `PAIRING.md` §311.
+        /// </summary>
+        private void Gone(IGateContext context, HeldApproval held, string what)
+        {
+            if (held.SetAside)
+            {
+                _log.Warn(what + " was approved, and the authority it was asked under was set aside before it " +
+                          "could be written, so nothing was issued");
+                context.Respond(401, HttpResponse.ErrorBody("unpaired"));
+                return;
+            }
+
+            PairingHandler.Gone(context, held, what, _log);
+        }
+
         /// <summary>Answers a renewal whose new record was not written.</summary>
         /// <remarks>
         /// Busy keeps the approval held, as pairing's does. What the write's condition refused uses
@@ -847,7 +882,7 @@ namespace KeePassGate.Pairing
                     return;
                 }
 
-                PairingHandler.Gone(context, held, what, _log);
+                Gone(context, held, what);
                 return;
             }
 
@@ -875,7 +910,7 @@ namespace KeePassGate.Pairing
             {
                 case "locked":
                 case "expired":
-                    PairingHandler.Gone(context, held, what, _log);
+                    Gone(context, held, what);
                     return;
 
                 case "unpaired":

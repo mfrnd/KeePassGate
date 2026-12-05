@@ -37,6 +37,7 @@ namespace KeePassGate.Pairing
             IEnumerable<string> listed,
             AskedProfiles shown,
             string record,
+            string clientKey,
             PairingMoment until)
         {
             Key = key;
@@ -48,6 +49,7 @@ namespace KeePassGate.Pairing
             _listed = new HashSet<string>(listed ?? Array.Empty<string>(), StringComparer.Ordinal);
             _shown = shown;
             Record = record;
+            ClientKey = clientKey;
             Ends = until;
         }
 
@@ -81,6 +83,12 @@ namespace KeePassGate.Pairing
         public string Record { get; private set; }
 
         /// <summary>
+        /// The client key of the admission a renewal renews, by which a refusal of the client's
+        /// renewals lets it go, or null for a pairing.
+        /// </summary>
+        public string ClientKey { get; private set; }
+
+        /// <summary>
         /// When it stops being held, which is the end of the pairing budget it was given in, as the
         /// wall clock read it then: what a `503 busy` sends as `heldUntil`.
         /// </summary>
@@ -103,6 +111,12 @@ namespace KeePassGate.Pairing
         /// written, or the same request approved again took its place.
         /// </summary>
         public bool Taken { get; internal set; }
+
+        /// <summary>
+        /// Whether the authority it was approved under was set aside, by a start of the store, a
+        /// Recreate or a Delete, which lets it go: no write under that authority can be made.
+        /// </summary>
+        public bool SetAside { get; internal set; }
 
         /// <summary>
         /// Whether the database still holds what this was approved against, and where it does not,
@@ -274,7 +288,13 @@ namespace KeePassGate.Pairing
     /// rather than the system clock, `PAIRING.md` §306, and **cleared by a lock, a close of its
     /// database and KeePass exiting**, so an approval never outlives the session of the database
     /// it was given in, and an approval still settling when KeePass locks is never written after
-    /// the unlock for a client whose connection the unlock closed.
+    /// the unlock for a client whose connection the unlock closed. **A refusal of a client's
+    /// renewal lets go of every renewal approval held for that client** in that database,
+    /// <see cref="Refused"/>: the approval belongs to the request exactly as written, and the
+    /// operator's latest word about the client is the word that counts. **An authority set
+    /// aside lets go of every approval held under it**, <see cref="SetAside"/>, at the settings
+    /// dialog's OK of a start of the store, a Recreate or a Delete, since no write under it can be
+    /// made, `PAIRING.md` §311.
     ///
     /// **An answer given across a clear is cleared with it**, which is what <see cref="Mark"/> is
     /// for. The handler takes a mark before the operator is asked and hands it to
@@ -433,7 +453,7 @@ namespace KeePassGate.Pairing
             }
 
             var listed = (profiles ?? Array.Empty<string>()).Where(shown.Listed.Contains);
-            return Held(new HeldApproval(key, databaseId, profiles, lifetime, null, listed, shown, null, until), mark);
+            return Held(new HeldApproval(key, databaseId, profiles, lifetime, null, listed, shown, null, null, until), mark);
         }
 
         /// <summary>
@@ -443,6 +463,10 @@ namespace KeePassGate.Pairing
         /// <param name="record">
         /// The identifier of the admission's entry, `STORE.md` §627. Required: an approval held
         /// without it would be compared as a pairing's, with no admission asked about.
+        /// </param>
+        /// <param name="clientKey">
+        /// The client key of that admission, by which a refusal of the client's renewals lets the
+        /// approval go, <see cref="Refused"/>.
         /// </param>
         /// <param name="asked">
         /// The names the decision rested on beyond the approved ones, which the write compares as
@@ -457,6 +481,7 @@ namespace KeePassGate.Pairing
             TimeSpan lifetime,
             IEnumerable<string> listed,
             string record,
+            string clientKey,
             PairingMoment until,
             long mark,
             IEnumerable<string> asked)
@@ -466,7 +491,39 @@ namespace KeePassGate.Pairing
                 throw new ArgumentException("A renewal is held with the entry of the admission it renews.", nameof(record));
             }
 
-            return Held(new HeldApproval(key, databaseId, profiles, lifetime, asked, listed, null, record, until), mark);
+            return Held(new HeldApproval(key, databaseId, profiles, lifetime, asked, listed, null, record, clientKey, until), mark);
+        }
+
+        /// <summary>
+        /// Lets go of every approval held for a renewal of this client in this database, whichever
+        /// certificate or lifetime it was given for: what a refusal of the client's renewals does,
+        /// `PAIRING.md` §312.
+        /// </summary>
+        /// <remarks>
+        /// **The operator's latest word about the client is the word that counts**: an approval
+        /// given before a refusal, held for a retry, is not written after it. **Neither flag is
+        /// set on what goes**, since no request holds such an approval while the refusal is given:
+        /// a client has a single renewal in flight at a time, `RenewalHandler`, and that renewal is
+        /// the renewal refused. A retry finds nothing held and is a request like any other.
+        /// </remarks>
+        public void Refused(string databaseId, string clientKey)
+        {
+            if (clientKey == null)
+            {
+                return;
+            }
+
+            lock (_lock)
+            {
+                foreach (var key in _held
+                    .Where(pair => string.Equals(pair.Value.ClientKey, clientKey, StringComparison.Ordinal)
+                                   && string.Equals(pair.Value.DatabaseId, databaseId, StringComparison.Ordinal))
+                    .Select(pair => pair.Key)
+                    .ToList())
+                {
+                    _held.Remove(key);
+                }
+            }
         }
 
         /// <summary>
@@ -566,6 +623,39 @@ namespace KeePassGate.Pairing
                 held.Taken = true;
                 _held.Remove(held.Key);
                 return true;
+            }
+        }
+
+        /// <summary>
+        /// Lets go of every approval held under these authorities, which the settings dialog's OK
+        /// of a start of the store, a Recreate or a Delete of the authority does, `PAIRING.md` §311.
+        /// </summary>
+        /// <remarks>
+        /// **Each is marked with why it went**, <see cref="HeldApproval.SetAside"/>, so that a
+        /// request whose approval goes while it waits for KeePass is answered as its write's plan
+        /// would answer it, `409 no invitation` or `401 unpaired`, and not `503 busy`, which would
+        /// invite a retry that no write under that authority can take. No mark is taken for it: an
+        /// answer given after the OK is held under the authority it was asked under, and the
+        /// write's plan, or for a renewal the reading after the dialog, refuses it.
+        /// </remarks>
+        /// <returns>How many approvals it let go.</returns>
+        public int SetAside(IReadOnlyCollection<string> databaseIds)
+        {
+            if (databaseIds == null || databaseIds.Count == 0)
+            {
+                return 0;
+            }
+
+            lock (_lock)
+            {
+                var going = _held.Where(pair => databaseIds.Contains(pair.Value.DatabaseId, StringComparer.Ordinal)).ToList();
+                foreach (var pair in going)
+                {
+                    pair.Value.SetAside = true;
+                    _held.Remove(pair.Key);
+                }
+
+                return going.Count;
             }
         }
 

@@ -104,6 +104,24 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others()
+        {
+            // `PAIRING.md` §311: a start of the store, a Recreate or a Delete sets aside the
+            // authority an approval was held under, and no retry can be written under it.
+            var pairing = Hold("one");
+            var renewal = Renewal("renewal", "db", "entry", "client");
+            var open = Hold("two", "another db");
+
+            _book.SetAside(new[] { "db" });
+
+            Assert.That(_book.Holds(pairing) || _book.Holds(renewal), Is.False);
+            Assert.That(pairing.SetAside && renewal.SetAside, Is.True, "so a request that finds it gone can tell why");
+            Assert.That(pairing.Cleared || pairing.Taken, Is.False, "neither a lock nor a write");
+            Assert.That(_book.Find("two", "another db"), Is.SameAs(open));
+            Assert.That(open.SetAside, Is.False);
+        }
+
+        [Test]
         public void A_close_that_names_no_database_lets_go_of_every_approval()
         {
             var one = Hold("one");
@@ -317,9 +335,36 @@ namespace KeePassGate.Tests
 
         private HeldApproval Renewal(string databaseId, string entry)
         {
+            return Renewal("renewal", databaseId, entry, "client");
+        }
+
+        private HeldApproval Renewal(string key, string databaseId, string entry, string clientKey)
+        {
             return _book.HoldRenewal(
-                "renewal", databaseId, new[] { "ops" }, TimeSpan.FromDays(30), new[] { "ops" }, entry,
+                key, databaseId, new[] { "ops" }, TimeSpan.FromDays(30), new[] { "ops" }, entry, clientKey,
                 PairingClock.For(() => _now).Read().After(TimeSpan.FromMinutes(6)), _book.Mark(), null);
+        }
+
+        [Test]
+        public void A_refusal_lets_go_of_its_client_s_renewals_in_its_database_and_of_nothing_else()
+        {
+            // `PAIRING.md` §312: a refusal of a client's renewal lets go of every approval held for
+            // that client in that database, whichever certificate or lifetime it was given for,
+            // so that the operator's latest word about the client is the word that counts.
+            var first = Renewal("first", "db", "entry-1", "client");
+            var second = Renewal("second", "db", "entry-2", "client");
+            var other = Renewal("other", "db", "entry-3", "another client");
+            var elsewhere = Renewal("elsewhere", "another db", "entry-4", "client");
+            var pairing = Hold("pairing");
+
+            _book.Refused("db", "client");
+
+            Assert.That(_book.Holds(first), Is.False);
+            Assert.That(_book.Holds(second), Is.False);
+            Assert.That(first.Cleared || first.Taken, Is.False, "let go by a refusal, which is neither");
+            Assert.That(_book.Holds(other), Is.True, "another client's");
+            Assert.That(_book.Holds(elsewhere), Is.True, "the same client in another database");
+            Assert.That(_book.Holds(pairing), Is.True, "a pairing's");
         }
 
         [Test]

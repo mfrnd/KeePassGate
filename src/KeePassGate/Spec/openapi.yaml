@@ -2535,17 +2535,24 @@ components:
         not hold, is answered nothing yet to a pairing: the same request puts the dialog in front
         of the operator again, stating that it is shown again. To a renewal it is answered
         `503 busy` with no `heldUntil`, and the next request puts the dialog in front of the
-        operator again. An authority that was recreated or deleted is answered
-        `409 no invitation` to a pairing and `401 unpaired` to a renewal, as a record that went
-        is, also where several other authorities stand by then. A second authority standing
+        operator again. An authority that was recreated or deleted, or a store started again, is
+        answered `409 no invitation` to a pairing and `401 unpaired` to a renewal, as a record
+        that went is, also where several other authorities stand by then, and the settings
+        dialog's OK that recreates or deletes the authority or starts the store again lets go of
+        every approval held under each authority that stood before it, all of which it sets
+        aside; a request still waiting for KeePass then is answered the same at once. A second
+        authority standing
         beside it is answered `503 undecided`, and a plugin's store that came to hold the gate
         back its word, as `Unavailable` has them. A pairing whose store stopped serving its
         authority after the request was read is answered the same before a dialog, a dialog shown
         again included, as the dialog's reading finds the store, and `locked` for a database
         locked or closed by then. A lock and KeePass exiting let go of every approval held, and a
         close of a database lets go of that database's, and then the next request raises the
-        dialog again too. `heldUntil` is there only while an approval is held; every other `503`
-        here is `Unavailable`'s.
+        dialog again too. A renewal's approval belongs to that request alone, and any refusal of
+        the client's renewals, a refusal once included, lets go of every approval held for the
+        client in that database: the next request is answered by the refusal that stands, or
+        raises the dialog again where nothing stands. `heldUntil` is there only while an approval
+        is held; every other `503` here is `Unavailable`'s.
       headers:
         Retry-After:
           $ref: "#/components/headers/RetryAfter"

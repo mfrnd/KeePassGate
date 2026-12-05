@@ -934,6 +934,22 @@ written; anything different is put to the operator again, since the gate makes t
 and nothing else is on the wire. Answering at once used to let a client retrying on busy put the
 dialog the operator had just answered in front of them again.
 
+**A new invitation for the database leaves the held approval nothing to be written on.** A
+database has a single invitation at a time, so a code made while an approval is held replaces
+the code the approval was given on. The client was told `heldUntil`, and its retry cannot
+succeed: a connection naming the replaced code afresh resolves to nothing and its handshake is
+refused, and a retry over a connection resolved before is answered `409 no invitation` at its
+hello. The approval stays held, unused, until its time is up, and nothing of it is written or
+used for a request on the new code, which is put to the operator as any request is. Another
+request on the same code, another name for instance, is put to the operator in the same way,
+and spends the code once approved, which leaves the held request the same answer. Held by
+`PairingHandlerTests.A_new_invitation_for_the_database_beside_a_held_approval_leaves_the_retry_nothing_to_pair_on`
+and
+`PairingHandlerTests.A_request_for_something_else_on_the_invitation_of_a_held_approval_is_put_to_the_operator_and_spends_the_invitation`;
+a pairing on another database's code, which leaves the held approval to be written on its
+retry, by
+`PairingHandlerTests.A_pairing_on_another_database_beside_a_held_approval_is_put_to_the_operator_and_the_retry_is_written_without_it`.
+
 **What it was approved against is compared at the write, under the writer's lock**: the authority
 served, and for each approved profile whether the list holds it exactly as it did when the operator
 answered, since the write would otherwise put a name back that was taken off in between. **And
@@ -1163,11 +1179,35 @@ while several authorities stand and once the operator has kept an authority
 (`OpenDatabaseTargetsTests.A_connection_naming_the_gate_of_an_authority_that_no_longer_stands_finds_no_target`).
 **A store started again is such an authority gone**, `STORE.md` §632: the earlier store's
 authority is set aside with its key, so a client it issued finds no target and its handshake is
-refused, and a pairing or a renewal whose approval was held against it is answered `409 no
-invitation` or `401 unpaired` with nothing written, as for an authority recreated: the plan's own
-refusal of an authority that does not stand, which the pairing tests run for an authority recreated
-and retired and none runs for a store started again. Every client of the earlier store pairs again
-under the new authority.
+refused. Every client of the earlier store pairs again under the new authority. **The settings
+dialog's OK that lands a start of the store, a Recreate or a Delete lets go of every approval
+held under the authorities that stood before it**, a pairing's and a renewal's alike, read from
+the store before the OK writes, since no retry under them can be written. So a retry over a
+connection resolved before the OK finds nothing held: a pairing's raises no dialog, since its
+reading does not serve the authority, and is answered `409 no invitation` with the invitation
+unspent, and a renewal's is answered `401 unpaired` by its first reading, which finds no
+admission for its certificate. Nothing is written either way. A request waiting for KeePass when
+its approval goes is answered at once in the same words, `409 no invitation` or `401 unpaired`,
+and not `503 busy`, which would invite a retry no write can take. **The rule stops at those
+acts on the tab.** These other ways of setting an authority aside let go of nothing:
+keeping an authority among several, on the tab or over KeePass's main window, which retires the
+others; keeping a store on the Store page, `STORE.md` §649, which sets aside the other store keys
+with their authorities; and a synchronize that brings in a retirement or a start made in another
+copy. In each, an approval held under an authority set aside stays held until its time is up,
+or until its retry uses it up, and its retry cannot be written: a pairing's is refused by its
+write's plan and answered `409 no invitation`, with the invitation unspent, and a renewal's is
+answered `401 unpaired`, by its first reading where that reading finds no admission in force for
+its certificate, and otherwise by its write's plan. A synchronize that leaves the store holding
+the gate back is answered the store's word instead, as any request then is, `STORE.md` §656.
+Held by
+`PairingInRealDatabaseTests.An_approval_held_across_a_store_started_again_is_answered_no_invitation_with_nothing_written`,
+`RenewalInRealDatabaseTests.A_renewal_approved_and_held_across_a_store_started_again_is_answered_unpaired_with_nothing_written`,
+`GateWiringTests.An_authority_set_aside_at_OK_lets_go_of_the_approvals_held_for_it` for each of
+those acts,
+`ApprovalBookTests.An_authority_set_aside_lets_go_of_its_own_approvals_and_no_others`,
+`PairingHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_no_invitation_with_nothing_spent`
+and
+`RenewalHandlerTests.An_authority_set_aside_while_the_approval_settles_is_answered_unpaired_and_writes_nothing`.
 The condition that the handler hands the write compares no authority: the plan has held it by
 then. Held by
 `PairingInRealDatabaseTests.An_authority_retired_beside_several_others_while_the_dialog_stands_is_answered_no_invitation_with_nothing_spent`,
@@ -1177,11 +1217,13 @@ database, by
 `PairingInRealDatabaseTests.A_pairing_whose_authority_is_recreated_before_its_write_is_told_its_invitation_is_gone`.
 The approval is used up at the write, and the invitation spent there, last, so nothing that can
 still answer busy comes after the burn. **A lock and KeePass exiting let go of every approval
-held, and a close of a database lets go of that database's**, and an approval still settling
-when KeePass locks is answered `503 locked` rather than written into the database an unlock
-opens again. So is an approval the operator gave across the lock or the close, which arrives
-after it, §308. A close let go of every database's until the operator's ruling of 2026-11-01,
-which told a pairing approved for a database still open that its database was locked.
+held, a close of a database lets go of that database's, and a start of the store, a Recreate or
+a Delete lets go of those held under the authorities it sets aside**, above, and an approval
+still settling when KeePass locks is answered `503 locked` rather than written into the database
+an unlock opens again. So is an approval the operator gave across the lock or the close, which
+arrives after it, §308. A close let go of every database's until the operator's ruling of
+2026-11-01, which told a pairing approved for a database still open that its database was
+locked.
 
 **Two exchanges on one invitation can find the same approval held**, since a client may start again
 from a hello while its first request is still waiting, and the write that lands first uses it up.
@@ -1361,9 +1403,28 @@ still busy a moment after the answer, the approval is held, as a pairing's is, k
 admission key and the lifetime as written, and the answer carries `heldUntil`: nothing is issued
 yet, the audit has its line when the write lands, and the renewal asked again before then is
 written without the dialog, **unless an answer refusing it stands by then**: a merge can bring
-one in, and so can the dialog of a renewal of the same certificate that asked for another
-lifetime. That answer is what the retry is told, as it would be told before any dialog, and the
-approval is let go. The state of a stored answer that will not read and is no answer is gone: a
+one in, and so can the dialog of another renewal of the client. That answer is what the retry is
+told, as it would be told before any dialog, and the approval is let go.
+
+**A held approval belongs to the request exactly as written, and not to the client.** Another
+request of the client while it is held, by another certificate of the client or by the same
+certificate asking for another lifetime, finds no approval under its own key and is put to the
+operator again, and every approval given is written: two approvals, two certificates.
+**Any refusal of the client's renewal lets go of every approval held for the client** in that
+database, a refusal once, in this session, until a date and forever alike, and a refusal
+without asking by an answer that stands, so that the operator's latest word about the client is
+the word that counts. The held request's retry is then a request like any other: answered with
+the answer that stands, and put to the operator again where nothing stands, after a refusal
+once or once a standing answer is lifted. Held by
+`RenewalHandlerTests.A_second_certificate_of_a_client_whose_approval_is_held_puts_the_renewal_to_the_operator_again`,
+`RenewalHandlerTests.The_same_certificate_asking_for_another_lifetime_beside_a_held_approval_puts_the_renewal_to_the_operator_again`,
+`RenewalHandlerTests.A_refusal_of_a_second_certificate_lets_go_of_the_client_s_held_approval`,
+`RenewalHandlerTests.A_refusal_without_asking_lets_go_of_the_client_s_held_approval`,
+`RenewalHandlerTests.A_refusal_lets_go_of_its_own_client_s_held_approvals_and_no_other`
+and
+`ApprovalBookTests.A_refusal_lets_go_of_its_client_s_renewals_in_its_database_and_of_nothing_else`.
+
+The state of a stored answer that will not read and is no answer is gone: a
 reading that cannot be made is `503 busy` or `503 locked`, and a text that does not read refuses.
 What pairing asks again about
 its invitation a renewal asks about its record: one revoked while the operator was deciding, or left
@@ -1409,8 +1470,11 @@ to the writer, since what is left between the two is the same list of waits.
 **One renewal per client is in flight at a time.** A second renewal of a client whose first is
 still being answered, by the same certificate or another of the client's, is told `503 busy` at
 once, before anything about it is read, and the first stays in flight until its answer has been
-kept, the standing half included. So the dialog is never raised twice for one client, and the
-next renewal after the first is answered meets whatever the operator decided.
+kept, the standing half included. So two dialogs for one client never stand at once, and the
+next renewal after the first is answered meets whatever standing answer the operator gave. A
+first renewal answered `503 busy` with `heldUntil` is answered, and its approval belongs to that
+request alone, above: another request of the client raises the dialog again. This reverses "the
+dialog is never raised twice for one client", which a held approval made untrue.
 
 **The old record is left valid.** Nothing is revoked by a renewal: the client gives the old
 certificate up itself with `DELETE /gate/certificate` once the new identity is stored, presenting
