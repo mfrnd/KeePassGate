@@ -1,0 +1,14 @@
+PART session-start 417.64 16:17:05
+modprobe rc=0
+PART emu-start 418.05
+### 2026-12-05T16:18:05.831Z booted after 59 s
+PART booted-and-set 487.00
+PART runs 487.37
+2026-12-05T16:20:28.253Z k2a add-r1: rc=1, 1 failures, k2a-add-r1.kdbx 
+PART after-add 620.04
+2026-12-05T16:22:37.806Z k2a merge-AB-r1: rc=0, 0 failures, k2a-merge-AB-r1.kdbx 
+PART after-merge 749.59
+2026-12-05T16:27:20.829Z dav dav-AB-r1: rc=0, 0 failures, cache-localbackup.kdbx cache.kdbx server.kdbx 
+PART after-dav 1032.61
+PART torn-down 1039.69
+PART session-done 1039.70 16:27:27

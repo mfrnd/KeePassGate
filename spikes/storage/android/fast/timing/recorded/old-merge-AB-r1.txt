@@ -1,0 +1,44 @@
+parts:
+  header               0.8 s
+  force-stop           0.1 s
+  pm-clear             0.2 s
+  appops               0.1 s
+  rm-download          0.1 s
+  push                 0.0 s
+  hash-check           0.0 s
+  flow               125.7 s
+  sleep-2              2.0 s
+  ls                   0.1 s
+  pull                 0.1 s
+  force-stop-end       0.3 s
+  all                129.5 s
+flow lines: seconds; dumps n/s; input s; other adb s; flow sleep s; k.py sleep s; rest s
+     0.0    0/  0.0   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:4 include k2a-open.flow
+     0.6    0/  0.0   0.0   0.6   0.0   0.0    0.0  k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c and...
+    10.2    3/  7.4   0.8   0.0   0.0   2.0    0.0  k2a-open.flow:5 clear ^OK$ start_open_file 40
+     2.6    1/  1.8   0.8   0.0   0.0   0.0    0.0  k2a-open.flow:6 tap start_open_file
+     4.4    1/  3.6   0.8   0.0   0.0   0.0    0.0  k2a-open.flow:7 tap ^System.file.picker$
+     3.2    1/  3.2   0.0   0.0   0.0   0.0    0.0  k2a-open.flow:8 waitfor Show.roots 20
+     0.0    0/  0.0   0.0   0.0   0.0   0.0    0.0  k2a-open.flow:9 include picker.flow
+     8.8    3/  6.3   2.2   0.0   0.0   0.3    0.0  picker.flow:4 pick k2a-merge-AB-r1.kdbx
+     4.6    1/  4.6   0.0   0.0   0.0   0.0    0.0  k2a-open.flow:10 waitfor password_edit 30
+    14.2    2/  4.4   7.5   0.0   0.0   2.3    0.0  k2a-open.flow:11 typepwck password_edit dummy-password-for-a-throwa...
+    24.2    1/  2.0  22.2   0.0   0.0   0.0    0.0  k2a-open.flow:12 tap pass_ok
+     8.8    2/  8.1   0.0   0.0   0.0   0.7    0.0  k2a-open.flow:13 waitfor fabAddNew 60
+     0.1    0/  0.0   0.0   0.1   0.0   0.0    0.0  k2a-merge.flow:5 adb push <home>/speedup/old/files/bases/big-B...
+     0.1    0/  0.0   0.0   0.1   0.0   0.0    0.0  k2a-merge.flow:6 sh sha256sum /sdcard/Download/k2a-merge-AB-r1.kdbx
+     3.0    0/  0.0   0.0   0.0   3.0   0.0    0.0  k2a-merge.flow:7 sleep 3
+     3.2    1/  2.1   1.1   0.0   0.0   0.0    0.0  k2a-merge.flow:8 tap fabAddNew
+     2.7    1/  1.9   0.7   0.0   0.0   0.0    0.0  k2a-merge.flow:9 tap fabAddNewEntry
+     3.2    1/  2.4   0.8   0.0   0.0   0.0    0.0  k2a-merge.flow:10 maybe ^No$ 4
+     3.0    1/  3.0   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:11 waitfor entry_title 20
+     3.1    1/  2.2   0.9   0.0   0.0   0.0    0.0  k2a-merge.flow:12 tap entry_title
+     3.2    0/  0.0   3.2   0.0   0.0   0.0    0.0  k2a-merge.flow:13 text phone-entry
+     3.3    1/  2.2   1.0   0.0   0.0   0.0    0.0  k2a-merge.flow:14 tap menu_save
+     3.2    1/  3.2   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:15 waitfor Merge.changes 60
+     2.2    1/  2.2   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:16 list
+     3.0    1/  2.1   0.9   0.0   0.0   0.0    0.0  k2a-merge.flow:17 tap ^Yes,.merge$
+     4.2    1/  4.2   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:18 waitfor fabAddNew 60
+     5.0    0/  0.0   0.0   0.0   5.0   0.0    0.0  k2a-merge.flow:19 sleep 5
+     2.0    1/  2.0   0.0   0.0   0.0   0.0    0.0  k2a-merge.flow:20 list
+flow total 125.7 s: dumps 26 taking 68.7 s (2.64 s each), input 43.0 s, other adb 0.7 s, flow sleeps 8.0 s, k.py sleeps 5.3 s, the rest (host commands, Python) 0.0 s
