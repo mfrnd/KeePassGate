@@ -310,8 +310,12 @@ def main(argv):
                 cases.append(ln.split())
     say(f'run {stamp}: {len(cases)} cases, reset by {reset}')
     part('emulator')
+    # ANDROID_SNAPSHOT_COMPRESS=0: the snapshot's memory is saved uncompressed. The emulator
+    # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
+    # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
+    # (RUN.md 18.3).
     emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
-                           stderr=subprocess.STDOUT)
+                           stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
     appium = None
     state = {'session': None}
     failed = 0
