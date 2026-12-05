@@ -566,9 +566,10 @@ it, counts a summary entry replaced. **The page offers it only over a whole stor
 over a store that holds the gate back the headline names the state as the Certificate Authority
 page does, with
 what it costs in its tooltip, and under a stopped store whose seal that page offers, a line names
-**Seal store again**. A compaction gives back the room the names take, and none of the room the items take: an
-item for each revocation, each certificate taken away and each retirement, which only **Start store
-again** gives back.
+**Seal store again**. A compaction gives back the room the names take, and the room the statements
+of certificates taken away take among the items, which it moves into its ledger. It gives back none
+of the room the other items take, an item for each revocation and each retirement among them, which
+only **Start store again** gives back.
 
 ## Starting the store again
 
