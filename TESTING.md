@@ -378,7 +378,7 @@ writes it under Database Maintenance. `StoreKeepMergeTests` plays K1, K2, K8 and
 `measured-kept-store` over two real databases by each of KeePass's five merge methods in both
 directions, a copy merged into by new identifiers held to how it read. `StoreReadingCostTests`
 holds, explicitly, the question of which store to keep over thirty-two keys and the keep written
-after it.
+after it, and both part by part over two, three, eight and thirty-two keys.
 
 **It compacts a store in real databases.** `CompactInRealDatabaseTests` presses Compact store on the
 KPG tab's buffer over a store of a thousand writes and writes it at the dialog's OK through the real
