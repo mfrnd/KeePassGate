@@ -3150,15 +3150,27 @@ a record written from a copy left a file with no store key (`measured-two-readin
 `measured-copies-extended` 3 to 5). Both reports stay on the branch as measurements of readings
 not taken.
 
-**Damage** is a candidate with no version that passes whose identifier begins with the tag of
-some kind the plugin knows, under the store key: an entry that sits under an identifier of the
-store and is not what the plugin wrote.
+**Damage** is a candidate with no version that passes under any key found whose identifier begins
+with the tag of some kind the plugin knows under the store key: an entry that sits under an
+identifier of the store and is not what the plugin wrote.
 
 **An entry that fails and is not the store's** is a candidate with no version that passes and no
 such tag. It is passed over and shown on the tab, and is never damage. KeePass's importer brings
 a stranger's entry with `KPG.` strings in unchanged (evaluation 4.1); that such an entry would
-otherwise stop the gate is reasoning. An entry that passes under a key not kept is passed over
-and shown in the same way (§649).
+otherwise stop the gate is reasoning.
+
+**An entry that passes under a key not kept** is passed over and shown in the same way (§649),
+and is no damage also where its identifier begins with the tag of a kind under the store key.
+Such an entry has no version that passes under the store key, so under either reading it grants
+nothing there and takes nothing away. Read as damage, it would stop the store kept: by chance,
+where a tag under the key not kept meets a tag under the store key, about once in 17 million
+pairs of tags, and on purpose for whoever holds the key not kept, who can try keys until a tag
+under that key meets a tag of the store, which the identifiers of the store's records show. An
+entry of the store whose own versions all fail and that carries a version passing under another
+key reads under the store key as an entry stripped of its strings does (above), and that version
+has to give the entry's whole identifier under the other key (reasoning). The measured reading
+reads such an entry in the same way: `probe/read.py` counts as damage only a candidate that
+passes under no key found, though no run gave it such an entry.
 
 **Where no key is found**, nothing is recognized as the store's, and nothing is served (§632).
 
