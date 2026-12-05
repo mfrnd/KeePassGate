@@ -278,6 +278,42 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_reading_made_from_another_answers_nothing_once_that_reading_is_let_go()
+        {
+            // A reading as if a key were kept takes the checked forms of the reading it is made
+            // from, and a reading of a store a write leaves those of the reading it is made from,
+            // whose keys that reading overwrites as it is let go: past that, each refuses to hand
+            // out a key, a record or a form holding a key, rather than hand out overwritten bytes.
+            var store = new ComposedStore(One);
+            store.Add(StoreRecords.Authority(Two, 'b'));
+            // Let go inside as well as at the end, which a reading takes twice.
+            using (var reading = Afresh(store))
+            {
+                Refused(reading);
+            }
+        }
+
+        private static void Refused(StoreReading reading)
+        {
+            using (var one = reading.AsIf(StoreComposer.KeyName(One)))
+            using (var applied = one.AsApplied(one.Candidates, one.Deletions))
+            {
+                Assert.That(one.Found, Has.Count.EqualTo(2), "answered while the reading it is made from stands");
+                Assert.That(applied.Found, Has.Count.EqualTo(2), "answered while the reading it is made from stands");
+
+                reading.Dispose();
+                Assert.Throws<InvalidOperationException>(() => one.Found.Count.ToString(CultureInfo.InvariantCulture), "the keys found");
+                Assert.Throws<InvalidOperationException>(() => { _ = one.InForce; }, "what is in force");
+                Assert.Throws<InvalidOperationException>(() => one.Answering.Count.ToString(CultureInfo.InvariantCulture), "the authorities answering");
+                Assert.Throws<InvalidOperationException>(() => one.Retires(Hex('a')), "the retirements");
+                Assert.That(applied.Found, Has.Count.EqualTo(2), "the reading made from it stands, and answers");
+
+                one.Dispose();
+                Assert.Throws<InvalidOperationException>(() => applied.Found.Count.ToString(CultureInfo.InvariantCulture), "made from a reading let go");
+            }
+        }
+
+        [Test]
         public void A_key_found_nowhere_reads_as_nothing_and_neither_does_a_store_past_the_ceiling()
         {
             var store = new ComposedStore(One);

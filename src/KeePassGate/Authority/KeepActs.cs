@@ -130,9 +130,14 @@ namespace KeePassGate.Authority
         /// **A single reading as if the key were kept, and a single reading of what the write
         /// leaves**: the plan and the compaction due beside it are made over the reading given, or
         /// made here, and the plan reads what its write leaves once, to tell whether that store has
-        /// room, and hands that reading's answers on, `StoreWrite.Left`. Read again for each, the
-        /// question over thirty-two keys beside ten thousand entries held KeePass's thread for 4.9
-        /// seconds, and read once for 2.2, measured in Release (`FINDINGS.md` section 22).
+        /// room, and hands that reading's answers on, `StoreWrite.Left`. **Each of those readings
+        /// takes the checked forms of the reading it is made from**, `StoreReading.AsIf` and
+        /// `StoreReading.AsApplied`: a version that reading checked under every key found is not
+        /// checked again, and what each checks afresh is the keep's own records and a version of
+        /// an entry's history that reading did not check under every key. Read again for each,
+        /// the question over thirty-two keys beside ten thousand entries held KeePass's thread for
+        /// 4.9 seconds, read once for 2.2, and with the forms taken for 0.71 to 0.78 in series
+        /// where it took 2.55 without them, measured in Release (`FINDINGS.md` section 22).
         /// </remarks>
         /// <param name="kept">
         /// The store under the key the act keeps read as if that key were kept, which the caller
@@ -192,7 +197,9 @@ namespace KeePassGate.Authority
 
         /// <summary>
         /// How many clients the stores under the keys a keep sets aside admit, each read as if its
-        /// key were kept, `ClientReaches.Admitted`: what the audit of a store kept counts.
+        /// key were kept, `ClientReaches.Admitted`: what the audit of a store kept counts. Each
+        /// reading takes the checked forms of the writer's, `StoreReading.AsIf`, so what each
+        /// store costs is its authority read, and no version checked again.
         /// </summary>
         private static int Admitted(StoreReading reading, IReadOnlyList<string> setAside)
         {

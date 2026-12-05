@@ -37,7 +37,9 @@ namespace KeePassGate.Store
     /// **A reading made afresh owns its forms, and whoever asked for it lets it go**, which
     /// overwrites every key they hold, `CA.md` §208: <see cref="Afresh"/>, what the plugin's own
     /// screens and writer read. A gate's reading does not, since the readings it keeps for a
-    /// database let go of their forms themselves, and letting go of such a reading does nothing.
+    /// database let go of their forms themselves, and letting go of such a reading does nothing. A
+    /// reading made from another, <see cref="AsIf"/> and <see cref="AsApplied"/>, takes the forms
+    /// of the other and overwrites the keys of the forms it made alone, and is let go first.
     /// </remarks>
     public sealed partial class StoreReading : IDisposable
     {
@@ -48,6 +50,13 @@ namespace KeePassGate.Store
         private IReadOnlyList<StoreCandidate> _passedOver;
         private StoreKept _owned;
 
+        /// <summary>
+        /// The forms of the reading this was made from, <see cref="AsIf"/> and
+        /// <see cref="AsApplied"/>, whose forms this takes and lets go of none of; null for a
+        /// reading made of nothing but its candidates.
+        /// </summary>
+        private StoreKept _lender;
+
         private StoreReading(
             ISet<int> tags,
             ISet<string> passing,
@@ -57,7 +66,7 @@ namespace KeePassGate.Store
             IReadOnlyList<byte[]> deletions)
         {
             _tags = tags;
-            Found = keys;
+            _found = keys;
             Standing = judged.Standing;
             KeptRead = judged.KeptRead;
             Candidates = candidates;
@@ -70,8 +79,8 @@ namespace KeePassGate.Store
             _passedOverOf = judged.PassedOver;
             ByHistory = judged.ByHistory;
             Judged = judged.Judged;
-            InForce = judged.InForce;
-            Answering = judged.Answering;
+            _inForce = judged.InForce;
+            _answering = judged.Answering;
             _retires = judged.Retires;
         }
 
@@ -86,7 +95,12 @@ namespace KeePassGate.Store
         /// started again writes a stop under, `STORE.md` §632. Each is held by the form that gave
         /// it, and overwritten when the forms are let go.
         /// </summary>
-        internal IReadOnlyList<FoundKey> Found { get; private set; }
+        internal IReadOnlyList<FoundKey> Found
+        {
+            get { return Answerable(_found); }
+        }
+
+        private readonly IReadOnlyList<FoundKey> _found;
 
         /// <summary>
         /// The names of the keys that stand, `STORE.md` §649: the store key alone in a store
@@ -159,7 +173,12 @@ namespace KeePassGate.Store
         /// or stopped: null for a database with no store key, a store under several keys, and a
         /// store of a form the plugin does not read.
         /// </summary>
-        internal StoreInForce InForce { get; private set; }
+        internal StoreInForce InForce
+        {
+            get { return Answerable(_inForce); }
+        }
+
+        private readonly StoreInForce _inForce;
 
         /// <summary>
         /// The authorities a word is answered under, `STORE.md` §656: each that stands under each
@@ -167,7 +186,12 @@ namespace KeePassGate.Store
         /// store's state; none for a database with no store key, and none past
         /// `StoreFormat.MaxKeys`, where no key is judged.
         /// </summary>
-        internal IReadOnlyList<FoundRecord> Answering { get; private set; }
+        internal IReadOnlyList<FoundRecord> Answering
+        {
+            get { return Answerable(_answering); }
+        }
+
+        private readonly IReadOnlyList<FoundRecord> _answering;
 
         /// <summary>
         /// Whether a retirement under a key that stands names this authority, by record, by an
@@ -178,7 +202,7 @@ namespace KeePassGate.Store
         /// <param name="id">The authority's `id`, hashed against the deletion records of retirements.</param>
         internal bool Retires(string id)
         {
-            return id != null && _retires(id);
+            return id != null && Answerable(_retires)(id);
         }
 
         /// <summary>
@@ -300,7 +324,9 @@ namespace KeePassGate.Store
         /// <see cref="Standing"/> is the named key alone.
         ///
         /// **A reading of its own for each key asked**, made only where the operator's choice of a
-        /// store asks it, never at a connection or in the gate's hold.
+        /// store asks it, never at a connection or in the gate's hold. **It takes the checked forms
+        /// of this reading**, <see cref="Owned"/>, so that a version this reading asked about every
+        /// key found is not checked again for each key a question reads as if it were kept.
         /// </remarks>
         internal StoreReading AsIf(string keyName)
         {
@@ -309,22 +335,57 @@ namespace KeePassGate.Store
                 return null;
             }
 
-            return Owned(Candidates, Deletions, _presentEntries, _nodes, keyName);
+            return Owned(Candidates, Deletions, _presentEntries, _nodes, keyName, _owned);
         }
 
+        /// <summary>
+        /// The store read afresh from these candidates and deletion records, with no tree, as
+        /// <see cref="Afresh"/> reads them, taking the checked forms of this reading,
+        /// <see cref="Owned"/>: the store a write planned over this reading leaves, applied in
+        /// memory, `StoreWrite.Applied`, most of whose versions are this reading's own.
+        /// </summary>
+        internal StoreReading AsApplied(IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<byte[]> deletions)
+        {
+            return Owned(candidates, deletions, null, null, null, _owned);
+        }
+
+        /// <summary>
+        /// A reading made afresh into forms of its own, taking the checked forms the lender holds
+        /// where a lender is given.
+        /// </summary>
+        /// <remarks>
+        /// **What a reading made from another takes of it** (<see cref="AsIf"/> and
+        /// <see cref="AsApplied"/>): the checked form of each version the other read, found by the
+        /// entry and the very objects of the version, `StoreKept`, as a gate's reading takes those
+        /// of the reading before it, `STORE.md` §620. A form is taken only once that reading is
+        /// over, when nothing changes it, and is read again from its strings where it was not
+        /// asked about every key found; a version that reading did not hold is read afresh. **A
+        /// cache of the same text, made in the same turn over the same candidates**, so it changes
+        /// no answer, and nothing is kept beyond the two readings.
+        ///
+        /// **It is let go before the reading it was made from**, as each caller holds the two, and
+        /// overwrites no key of a form it took: those are the other reading's to overwrite. Asked
+        /// once that reading is let go, it refuses to hand out a key, a record or a form holding
+        /// a key, <see cref="Answerable"/>, rather than hand out the bytes that reading overwrote.
+        /// </remarks>
+        /// <param name="lender">
+        /// The forms of the reading this is made from, or null for a reading of its own.
+        /// </param>
         private static StoreReading Owned(
             IReadOnlyList<StoreCandidate> candidates,
             IReadOnlyList<byte[]> deletions,
             IReadOnlyList<byte[]> present,
             Func<IEnumerable<byte[]>> nodes,
-            string only)
+            string only,
+            StoreKept lender = null)
         {
             var owned = new StoreKept();
             StoreReading reading = null;
             try
             {
-                reading = Of(candidates, deletions, null, owned, nodes, only);
+                reading = Of(candidates, deletions, lender, owned, nodes, only);
                 reading._owned = owned;
+                reading._lender = lender;
                 reading._presentEntries = present;
                 reading._nodes = nodes;
                 return reading;
@@ -335,14 +396,14 @@ namespace KeePassGate.Store
                 // handed every form it made to them whatever it threw.
                 if (reading == null)
                 {
-                    owned.Clear();
+                    LetGo(owned, lender);
                 }
             }
         }
 
         /// <summary>
         /// Overwrites every key the forms this reading owns hold, and drops the forms: nothing for a
-        /// reading that owns none.
+        /// reading that owns none, and nothing of a form taken from the reading it was made from.
         /// </summary>
         public void Dispose()
         {
@@ -350,7 +411,44 @@ namespace KeePassGate.Store
             _owned = null;
             if (owned != null)
             {
+                LetGo(owned, _lender);
+            }
+
+            _lender = null;
+        }
+
+        /// <summary>
+        /// What this reading answers, or a refusal where it was made from a reading let go since,
+        /// <see cref="Owned"/>: that reading overwrote the keys of the forms this took, so a key,
+        /// a record or a form holding a key is not handed out, and nothing is composed under bytes
+        /// overwritten.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// The reading this was made from was let go before this was.
+        /// </exception>
+        private T Answerable<T>(T answer)
+        {
+            var lender = _lender;
+            if (lender != null && lender.LetGo)
+            {
+                throw new InvalidOperationException("A reading made from another was asked after that reading was let go, which overwrote the keys of the forms it took.");
+            }
+
+            return answer;
+        }
+
+        /// <summary>
+        /// Overwrites the key of every form held here that the lender does not hold.
+        /// </summary>
+        private static void LetGo(StoreKept owned, StoreKept lender)
+        {
+            if (lender == null)
+            {
                 owned.Clear();
+            }
+            else
+            {
+                owned.Leave(lender);
             }
         }
 

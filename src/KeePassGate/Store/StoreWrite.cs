@@ -177,7 +177,7 @@ namespace KeePassGate.Store
                     // refused as full (`measured-kept-store` K10): a store kept is a store the
                     // plugin goes on writing, and Start store again is the way out of a store with no
                     // room.
-                    var left = Leaves(reading, write);
+                    var left = Leaves(reading, kept ?? made, write);
                     if (left.State == StoreState.Frozen)
                     {
                         return Full("the store kept would have no room for its next write: " + left.Reason, write.LeftOut);
@@ -795,12 +795,14 @@ namespace KeePassGate.Store
 
         /// <summary>
         /// How the store a keep's write leaves reads: the write applied in memory and read once,
-        /// `STORE.md` §643 and §649.
+        /// `STORE.md` §643 and §649, taking the checked forms of the store under the key kept read
+        /// as if that key were kept, `StoreReading.AsApplied`, which every version of the store
+        /// but the write's own was read with.
         /// </summary>
-        private static StoreLeft Leaves(StoreReading reading, StoreWrite kept)
+        private static StoreLeft Leaves(StoreReading reading, StoreReading asIf, StoreWrite kept)
         {
             var applied = kept.Applied(reading.Candidates, reading.Deletions);
-            using (var after = StoreReading.Afresh(applied.Key, applied.Value))
+            using (var after = asIf.AsApplied(applied.Key, applied.Value))
             {
                 return new StoreLeft(after.Standing.ToList(), after.State, after.Reason);
             }

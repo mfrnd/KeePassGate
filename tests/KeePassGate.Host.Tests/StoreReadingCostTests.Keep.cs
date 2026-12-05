@@ -168,7 +168,7 @@ namespace KeePassGate.Host.Tests
                     var write = parts.Time("the question, the keeps planned, what each leaves read among it", () => CompactActs.Planned(reading, new[] { act }, GateVersion.Current, line, alone));
                     Assert.That(write.Refused, Is.Null);
                     Assert.That(write.Left.Standing, Is.EqualTo(new[] { name }));
-                    parts.Time("the question, of the plans the readings of what each keep leaves, timed again apart", () => Leaves(reading, write));
+                    parts.Time("the question, of the plans the readings of what each keep leaves, timed again apart", () => Leaves(reading, alone, write));
                 }
                 finally
                 {
@@ -191,11 +191,14 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>The store a keep's write leaves, read as `StoreWrite.Plan` reads it.</summary>
-        private static int Leaves(StoreReading reading, StoreWrite write)
+        /// <summary>
+        /// The store a keep's write leaves, read as `StoreWrite.Plan` reads it, with the forms of
+        /// the store read as if the key were kept.
+        /// </summary>
+        private static int Leaves(StoreReading reading, StoreReading alone, StoreWrite write)
         {
             var applied = write.Applied(reading.Candidates, reading.Deletions);
-            using (var after = StoreReading.Afresh(applied.Key, applied.Value))
+            using (var after = alone.AsApplied(applied.Key, applied.Value))
             {
                 return after.Standing.Count;
             }

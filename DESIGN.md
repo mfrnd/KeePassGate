@@ -1424,10 +1424,14 @@ So the rules here:
   past thirty-two keys nothing is judged and the store is split. The question of which store to
   keep, asked on KeePass's thread over the main window and never at a connection, reads each store
   once as if its key were kept, plans its keep over that reading and reads once what the keep
-  leaves: measured over thirty-two keys beside the ten thousand entries below it, in Release, it
-  took 2.20 seconds at the median, about 69 milliseconds a store, nearly all of it those two
-  readings of the whole file, and the keep written after it 1.18 seconds, a cost of the ceiling
-  rather than of a split two copies leave.
+  leaves, each reading taking the checked forms of the reading it is made from, so that a version
+  checked under every key found is not checked again for each key, and what is checked afresh is
+  each keep's own records and a version of an entry's history the reading before did not check
+  under every key: measured over thirty-two keys beside the ten thousand entries below it, in
+  Release, it took 0.71 to 0.78 seconds at the median, where it took 2.55 with each reading
+  checking every version afresh, and the keep written after it 0.33 to 0.43 seconds against 1.27,
+  most of what is left the authority of each store read and each keep's own records checked under
+  every key, a cost of the ceiling rather than of a split two copies leave.
 
   **Measured through the real router and vault**, over ten thousand entries in a hundred groups
   beside a store of 282 entries, in Release, the median of twenty-one runs: without history, the

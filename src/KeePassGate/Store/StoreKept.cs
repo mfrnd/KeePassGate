@@ -6,8 +6,10 @@ using System.Runtime.CompilerServices;
 namespace KeePassGate.Store
 {
     /// <summary>
-    /// The checked forms of the last reading, by the identifier of the entry and the objects of
-    /// each version, name for name: what a gate keeps between two holds, `STORE.md` §620.
+    /// The checked forms of a reading, by the identifier of the entry and the objects of each
+    /// version, name for name: what a gate keeps of its last reading between two holds,
+    /// `STORE.md` §620, and what a reading made from another takes of the other's forms,
+    /// `StoreReading.AsIf` and `StoreReading.AsApplied`.
     /// </summary>
     /// <remarks>
     /// **Nothing else is kept**: no candidate, no key that stands, no record that counts, no
@@ -22,14 +24,24 @@ namespace KeePassGate.Store
     ///
     /// **Not shared between two databases**: each served database has its own, so a form checked
     /// under one database's key is never an answer for another's.
+    ///
+    /// **Let go once**, by <see cref="Clear"/> or <see cref="Leave"/>, after which
+    /// <see cref="LetGo"/> answers true: a reading that took forms from here refuses to answer
+    /// past that, since the keys of those forms may be overwritten.
     /// </remarks>
     internal sealed class StoreKept
     {
         private readonly Dictionary<Slot, List<StoreChecked>> _forms = new Dictionary<Slot, List<StoreChecked>>();
 
+        /// <summary>
+        /// Whether the forms were let go, by <see cref="Clear"/> or <see cref="Leave"/>.
+        /// </summary>
+        public bool LetGo { get; private set; }
+
         /// <summary>Overwrites every key held and drops every form.</summary>
         public void Clear()
         {
+            LetGo = true;
             foreach (var form in _forms.Values.SelectMany(forms => forms))
             {
                 form.Forget();
@@ -66,11 +78,16 @@ namespace KeePassGate.Store
         }
 
         /// <summary>
-        /// Overwrites the keys of every form kept here that the next forms do not hold, which is
-        /// a version no entry holds any more.
+        /// Overwrites the keys of every form kept here that <paramref name="next"/> does not
+        /// hold, and drops every form. Asked by two callers: a gate, of its last reading's forms
+        /// once the next reading kept its own, where a form not carried is a version no entry
+        /// holds any more; and a reading made from another, of its own forms as it is let go,
+        /// with the other's as <paramref name="next"/>, where a form not held there is a form
+        /// that reading made alone.
         /// </summary>
         internal void Leave(StoreKept next)
         {
+            LetGo = true;
             var carried = new HashSet<StoreChecked>(next._forms.Values.SelectMany(forms => forms));
             foreach (var form in _forms.Values.SelectMany(forms => forms).Where(form => !carried.Contains(form)))
             {

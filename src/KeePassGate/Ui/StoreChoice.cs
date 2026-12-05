@@ -20,7 +20,11 @@ namespace KeePassGate.Ui
     /// `KeepActs.Unkeepable`, the row naming why where it would not. **A single reading for each
     /// key**, which the plan of its keep is made over as well, and a single reading of what that
     /// keep would leave, made here, on KeePass's thread, where the question is asked, and never at
-    /// a connection.
+    /// a connection. Each of those readings takes the checked forms of the reading it is made
+    /// from, `StoreReading.AsIf` and `StoreReading.AsApplied`: a version that reading checked
+    /// under every key found is not checked again for each row, and what each checks afresh is
+    /// the keep's own records and a version of an entry's history that reading did not check
+    /// under every key.
     ///
     /// **A store from outside is told from the database's own** by what it holds, as the
     /// measurement found it (`measured-kept-store` 9): an authority or none, no client, no name
