@@ -44,6 +44,26 @@ namespace KeePassGate.Tests
         [TestCaseSource(nameof(KeepSequences))]
         public void A_sequence_of_a_store_kept_among_several_writes_and_reads_what_the_model_did(string name)
         {
+            PlayedKeeps(name, null);
+        }
+
+        [TestCaseSource(nameof(KeepSequences))]
+        public void Each_store_a_keep_reads_answers_alike_read_from_the_whole_store_s_forms_and_afresh(string name)
+        {
+            // At the start and after every step, over the store as each copy holds it: each key
+            // found read as if it were kept, the keep of each planned over that reading, the store
+            // it leaves and the clients of the stores it sets aside, each from the readings the
+            // product makes and from readings made afresh for it alone.
+            PlayedKeeps(name, ReadsAsAfresh);
+        }
+
+        /// <summary>
+        /// A sequence of the keep vectors played and held to the model, with
+        /// <paramref name="after"/> asked at the start and after every step about the copy it
+        /// changed; null asks nothing.
+        /// </summary>
+        private static void PlayedKeeps(string name, Action<MemoryStore, string> after)
+        {
             var sequence = (JObject)VectorsAsText("Keeps")["sequences"][name];
             var steps = (JArray)sequence["steps"];
             var moment = DateTimeOffset.Parse((string)steps[0]["clock"], CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
@@ -71,6 +91,7 @@ namespace KeePassGate.Tests
                 var edited = new HashSet<string>(StringComparer.Ordinal);
                 Keys(sequence["start"], first, keys);
                 AssertStarted(sequence["start"], sequence, first, clients, labels, authorities, modelKeys, byModelName, keys, shortName + ", the start");
+                after?.Invoke(first, shortName + ", the start");
 
                 foreach (var step in steps)
                 {
@@ -150,6 +171,7 @@ namespace KeePassGate.Tests
                     Authorities(step, store, authorities);
                     Keys(step, store, keys);
                     AssertStarted(step, sequence, store, clients, labels, authorities, modelKeys, byModelName, keys, where);
+                    after?.Invoke(store, where);
                     gives[copy] = (JObject)step["answer"]["rules"]["gives"];
                 }
             }
@@ -362,6 +384,197 @@ namespace KeePassGate.Tests
             }
 
             store.Put(StoreRecords.Head(key, 1, string.Empty, items.ToArray()));
+        }
+
+        /// <summary>
+        /// Holds what the product reads of each store a keep would keep to what readings made
+        /// afresh for it alone read: the store read as if each key found were kept, the keep of
+        /// that key planned over it, why it could not be kept, the store its write leaves and the
+        /// clients of the stores it sets aside; and the whole store's keys left whole once each of
+        /// those readings is let go.
+        /// </summary>
+        private static void ReadsAsAfresh(MemoryStore store, string where)
+        {
+            using (var reading = store.Read())
+            {
+                if (!reading.Judged || reading.Found.Count == 0)
+                {
+                    return;
+                }
+
+                var keys = reading.Found.Select(found => Hex.Of(found.Bytes)).ToList();
+                var nodes = store.Tree.Count == 0 ? null : store.Tree.ToList();
+                foreach (var name in reading.Found.Select(found => found.Name).ToList())
+                {
+                    var about = where + ", the store under " + name.Substring(0, 8);
+                    using (var shared = reading.AsIf(name))
+                    {
+                        var forms = new StoreKept();
+                        try
+                        {
+                            var afresh = StoreReading.Of(reading.Candidates, reading.Deletions, null, forms, nodes == null ? null : (Func<IEnumerable<byte[]>>)(() => nodes), name);
+                            Assert.That(Described(shared), Is.EqualTo(Described(afresh)), about + " read as if its key were kept");
+                            Assert.That(ClientReaches.Admitted(shared, DateTimeOffset.UtcNow), Is.EqualTo(ClientReaches.Admitted(afresh, DateTimeOffset.UtcNow)), about + ", its clients");
+                            var described = Described(shared);
+                            var held = KeysOf(shared);
+                            KeptAlike(store, reading, name, shared, afresh, nodes, about);
+
+                            // Every reading the keep's plan made from this reading is let go by
+                            // then: this reading's keys are whole, and it answers as before.
+                            Assert.That(KeysOf(shared), Is.EqualTo(held), about + ": its keys, whole once every reading made from it is let go");
+                            Assert.That(Described(shared), Is.EqualTo(described), about + ", read again once every reading made from it is let go");
+                        }
+                        finally
+                        {
+                            forms.Clear();
+                        }
+                    }
+                }
+
+                Assert.That(reading.Found.Select(found => Hex.Of(found.Bytes)), Is.EqualTo(keys), where + ": the keys found, whole once every reading made from the store is let go");
+            }
+        }
+
+        /// <summary>
+        /// The keep of a key planned over the store read as if it were kept, once over the
+        /// product's reading and once over a reading made afresh: why it could not be kept, the
+        /// plan, the store its write leaves, read afresh as well, and the clients set aside.
+        /// </summary>
+        private static void KeptAlike(
+            MemoryStore store, StoreReading reading, string name, StoreReading shared, StoreReading afresh, IReadOnlyList<byte[]> nodes, string about)
+        {
+            string refused;
+            var act = KeepActs.Keep(reading, name, out refused);
+            if (act == null)
+            {
+                return;
+            }
+
+            try
+            {
+                // The plan over the product's reading first, alone, and its keys held whole once
+                // the reading of what the keep leaves, made from it, is let go: before anything
+                // else is read of it.
+                var held = KeysOf(shared);
+                var unkept = Refusal(KeepActs.Unkept(reading, act, store.Line, shared));
+                Assert.That(KeysOf(shared), Is.EqualTo(held), about + ": its keys, whole once the reading of what the keep leaves is let go");
+                Assert.That(unkept, Is.EqualTo(Refusal(KeepActs.Unkept(reading, act, store.Line, afresh))), about + ", why it could not be kept");
+
+                var write = CompactActs.Planned(reading, new[] { act }, store.Plugin, store.Line, shared);
+                var again = CompactActs.Planned(reading, new[] { act }, store.Plugin, store.Line, afresh);
+                Assert.That(Planned(write), Is.EqualTo(Planned(again)), about + ", the keep planned");
+                if (write.Refused != null || write.Empty)
+                {
+                    return;
+                }
+
+                var applied = write.Applied(reading.Candidates, reading.Deletions);
+                using (var left = StoreReading.Afresh(applied.Key, applied.Value))
+                {
+                    Assert.That(
+                        string.Join(" ", write.Left.Standing) + "|" + write.Left.State + "|" + write.Left.Reason,
+                        Is.EqualTo(string.Join(" ", left.Standing) + "|" + left.State + "|" + left.Reason),
+                        about + ", the store the keep leaves");
+                }
+
+                var setAside = 0;
+                foreach (var other in reading.Found.Select(found => found.Name).Where(found => found != name))
+                {
+                    var forms = new StoreKept();
+                    try
+                    {
+                        setAside += ClientReaches.Admitted(
+                            StoreReading.Of(reading.Candidates, reading.Deletions, null, forms, nodes == null ? null : (Func<IEnumerable<byte[]>>)(() => nodes), other),
+                            DateTimeOffset.UtcNow);
+                    }
+                    finally
+                    {
+                        forms.Clear();
+                    }
+                }
+
+                write.CountKept(reading);
+                Assert.That(write.Kept.Clients, Is.EqualTo(setAside), about + ", the clients of the stores the keep sets aside");
+            }
+            finally
+            {
+                act.Forget();
+            }
+        }
+
+        /// <summary>
+        /// The bytes of every key a reading holds: each key found, and the key in force and the
+        /// key each record in force holds, where something is in force.
+        /// </summary>
+        private static List<string> KeysOf(StoreReading reading)
+        {
+            var keys = reading.Found.Select(found => Hex.Of(found.Bytes)).ToList();
+            if (reading.InForce != null)
+            {
+                keys.Add(Hex.Of(reading.InForce.Key.Bytes));
+                keys.AddRange(reading.InForce.Records.Where(record => record.Form.StoreKey != null).Select(record => Hex.Of(record.Form.StoreKey.Bytes)));
+            }
+
+            return keys;
+        }
+
+        private static string Refusal(KeepRefusal refusal)
+        {
+            return refusal == null ? "keepable" : refusal.Kind + ": " + refusal.Reason;
+        }
+
+        /// <summary>
+        /// What a plan comes to: refused and why, or what it adds, each record by what it holds
+        /// but the random member every content holds, what it deletes and what it sets back.
+        /// </summary>
+        private static string Planned(StoreWrite write)
+        {
+            return string.Join(
+                "\n",
+                "refused " + write.Refused + " no room " + write.NoRoom + " empty " + write.Empty,
+                "add " + string.Join(" ", write.Add.Select(record => record.Kind
+                    + "{" + string.Join(",", record.Members.Where(member => member.Key != StoreKinds.Nonce).OrderBy(member => member.Key, StringComparer.Ordinal).Select(member => member.Key + "=" + member.Value)) + "}"
+                    + "[" + string.Join(",", record.Strings.Where(pair => pair.Key.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal)).OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Value)) + "]")),
+                "delete " + string.Join(" ", write.Delete),
+                "deletions " + string.Join(" ", write.Deletions),
+                "set back " + string.Join(" ", write.SetBack.Select(pair => pair.Key + ":" + pair.Value)),
+                "left out " + string.Join(" ", write.LeftOut),
+                "left " + (write.Left == null ? "none" : string.Join(" ", write.Left.Standing) + " " + write.Left.State + " " + write.Left.Reason));
+        }
+
+        /// <summary>
+        /// Everything a reading answers that a keep, the choice of a store or the clients set aside
+        /// read of it, as text.
+        /// </summary>
+        private static string Described(StoreReading reading)
+        {
+            var lines = new List<string>
+            {
+                "state " + reading.State + " " + reading.Reason + " judged " + reading.Judged,
+                "found " + string.Join(" ", reading.Found.Select(found => found.Name)),
+                "standing " + string.Join(" ", reading.Standing),
+                "kept read " + string.Join(" ", reading.KeptRead),
+                "damaged " + string.Join(" ", reading.Damaged.Select(damaged => damaged.Hex + ":" + damaged.Kind)),
+                "passed " + reading.Passed + " by history " + reading.ByHistory,
+                "passed over " + string.Join(" ", reading.PassedOver.Select(candidate => candidate.Hex)),
+                "answering " + string.Join(" ", reading.Answering.Select(record => record.Hex)),
+            };
+
+            var inForce = reading.InForce;
+            if (inForce != null)
+            {
+                lines.Add("key " + inForce.Key.Name + " format " + inForce.Format + " plugin " + inForce.Plugin);
+                lines.Add("records " + string.Join(" ", inForce.Records.Select(record => record.Hex + ":" + record.Index + ":" + record.Form.Kind + ":" + record.InForce)));
+                lines.Add("after " + string.Join(" ", inForce.After.OrderBy(id => id, StringComparer.Ordinal)));
+                lines.Add("heads " + string.Join(" ", inForce.HeadsInForce.Select(record => record.Hex)) + " lost " + string.Join(" ", inForce.LostHeads) + " ledgers lost " + string.Join(" ", inForce.LostLedgers));
+                lines.Add("not restated " + string.Join(" ", inForce.NotRestated().Select(record => record.Hex)));
+                lines.Add("restated " + string.Join(" ", inForce.Restated().Select(item => item.Kind + "{" + string.Join(",", item.Members.OrderBy(member => member.Key, StringComparer.Ordinal).Select(member => member.Key + "=" + member.Value)) + "}")));
+                lines.Add("objects " + string.Join(" ", inForce.Objects.OrderBy(text => text, StringComparer.Ordinal).Select(text => text + "=" + string.Join(",", inForce.VersionsOf(text).Select(version => version.Id)))));
+                var room = inForce.Room;
+                lines.Add("room " + room.Items + " " + room.Named + " " + room.Height + " " + room.HasRoom + " " + room.ItemsLeft + " " + room.Reason);
+            }
+
+            return string.Join("\n", lines);
         }
     }
 }
