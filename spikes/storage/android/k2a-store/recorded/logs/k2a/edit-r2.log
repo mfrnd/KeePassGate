@@ -1,0 +1,94 @@
+### 2026-12-05T10:12:13.172Z run k2a edit-r2 flow=k2a-p1.flow opened=big-A arriving=-  (versionName=1.15-r6)
+Success
+<home>/k2a-store/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 89.1 MB/s (312133 bytes in 0.003s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T10:12:14.126Z] k2a-p1.flow:3 include k2a-open.flow
+[2026-12-05T10:12:14.126Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: keepass2android.keepass2android
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=114ms (0ms mobile, 0ms wifi, 114ms not connected)
+args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "keepass2android.keepass2android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="keepass2android.keepass2android"
+data="android.intent.category.LAUNCHER"
+[2026-12-05T10:12:14.919Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-05T10:12:25.731Z]   cleared 'Change log' with (859, 1883)
+[2026-12-05T10:12:29.703Z] k2a-open.flow:6 tap start_open_file
+[2026-12-05T10:12:32.528Z]   tapped (540, 1025) 'Open file...'
+[2026-12-05T10:12:32.528Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-05T10:12:37.206Z]   tapped (229, 516) 'System file picker'
+[2026-12-05T10:12:37.206Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-05T10:12:40.948Z] k2a-open.flow:9 include picker.flow
+[2026-12-05T10:12:40.948Z] picker.flow:4 pick k2a-edit-r2.kdbx
+[2026-12-05T10:12:49.039Z]   focused and entered '^k2a\\-edit\\-r2\\.kdbx$'
+[2026-12-05T10:12:49.039Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-05T10:12:53.799Z] k2a-open.flow:11 typepwck password_edit dummy-password-for-a-throwaway-file
+[2026-12-05T10:13:07.605Z]   typed the password (35 characters)
+[2026-12-05T10:13:07.605Z] k2a-open.flow:12 tap pass_ok
+[2026-12-05T10:13:10.749Z]   tapped (942, 1437) 'Unlock'
+[2026-12-05T10:13:10.749Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-05T10:13:18.163Z] k2a-p1.flow:4 tap ^P1$
+[2026-12-05T10:13:20.711Z]   tapped (231, 902) 'P1'
+[2026-12-05T10:13:20.712Z] k2a-p1.flow:5 waitfor entry_edit 20
+[2026-12-05T10:13:23.378Z] k2a-p1.flow:6 tap entry_edit
+[2026-12-05T10:13:26.105Z]   tapped (959, 2041) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-05T10:13:26.105Z] k2a-p1.flow:7 waitfor entry_password 20
+[2026-12-05T10:13:29.138Z] k2a-p1.flow:8 appendpw entry_password -phone
+[2026-12-05T10:13:39.143Z]   appended to the focused field (was 8 characters)
+[2026-12-05T10:13:39.143Z] k2a-p1.flow:9 tap menu_save
+[2026-12-05T10:13:42.310Z]   tapped (882, 233) 'Save'
+[2026-12-05T10:13:42.310Z] k2a-p1.flow:10 waitfor entry_edit 120
+[2026-12-05T10:13:49.008Z] k2a-p1.flow:11 sleep 5
+[2026-12-05T10:13:54.008Z] k2a-p1.flow:12 list
+  ViewGroup           (540, 1036)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1036)  id=content                      text='' desc=''
+  ViewGroup           (540, 1036)  id=main_content                 text='' desc=''
+  ScrollView          (540, 1196)  id=entry_scroll                 text='' desc=''
+  LinearLayout        (540, 959)   id=entry_contents               text='' desc=''
+  LinearLayout        (540, 959)   id=entry_table                  text='' desc=''
+  LinearLayout        (540, 413)   id=entryfield_container_username text='' desc=''
+  TextView            (600, 387)   id=entry_user_name_label        text='User Name' desc=''
+  RelativeLayout c    (617, 450)   id=username_container           text='' desc=''
+  TextView            (551, 450)   id=entry_user_name              text='user-p1-changed' desc=''
+  ImageView           (986, 444)   id=username_vdots               text='' desc=''
+  LinearLayout        (540, 576)   id=entryfield_container_password text='' desc=''
+  TextView            (600, 550)   id=entry_password_label         text='Password' desc=''
+  RelativeLayout c    (617, 613)   id=password_container           text='' desc=''
+  TextView            (551, 613)   id=entry_password               text='••••••••••••••' desc=''
+  ImageView           (986, 607)   id=password_vdots               text='' desc=''
+  LinearLayout        (540, 739)   id=entryfield_container_created text='' desc=''
+  TextView            (600, 713)   id=entry_created_label          text='Created' desc=''
+  TextView            (600, 776)   id=entry_created                text='12/5/2026 10:50 AM' desc=''
+  LinearLayout        (540, 902)   id=entryfield_container_modified text='' desc=''
+  TextView            (600, 876)   id=entry_modified_label         text='Modified' desc=''
+  TextView            (600, 939)   id=entry_modified               text='12/5/2026 11:13 AM' desc=''
+  LinearLayout        (540, 1296)  id=entry_history_container      text='' desc=''
+  TextView            (600, 1039)  id=                             text='Previous versions' desc=''
+  LinearLayout        (617, 1333)  id=previous_versions            text='' desc=''
+  Button         c    (617, 1135)  id=                             text='12/5/2026 10:50 AM' desc=''
+  Button         c    (617, 1267)  id=                             text='12/5/2026 10:51 AM' desc=''
+  Button         c    (617, 1399)  id=                             text='12/5/2026 10:51 AM' desc=''
+  Button         c    (617, 1531)  id=                             text='12/5/2026 10:51 AM' desc=''
+  ImageButton    c    (959, 2041)  id=entry_edit                   text='' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (201, 233)   id=                             text='P1' desc=''
+  Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+  Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  View                (540, 72)    id=statusBarBackground          text='' desc=''
+  View                (0, 0)       id=navigationBarBackground      text='' desc=''
+total 312
+-rw------- 1 u0_a159 u0_a159 313573 2026-12-05 11:13:42.620000000 +0100 k2a-edit-r2.kdbx
+device k2a-edit-r2.kdbx sha256 6ab6f1536ff3b82ee23ac737b7d50360fbb6201954beb62f154c2a3682b65c66
+/sdcard/Download/k2a-edit-r2.kdbx: 1 file pulled, 0 skipped. 33.6 MB/s (313573 bytes in 0.009s)
+### flow rc=0 2026-12-05T10:13:58.550Z

@@ -1,0 +1,133 @@
+### 2026-12-05T10:06:48.876Z run k2a merge-AB-r1 flow=k2a-merge.flow opened=big-A arriving=big-B  (versionName=1.15-r6)
+Success
+<home>/k2a-store/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 47.1 MB/s (312133 bytes in 0.006s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-05T10:06:49.924Z] k2a-merge.flow:4 include k2a-open.flow
+[2026-12-05T10:06:49.924Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: keepass2android.keepass2android
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=27ms (0ms mobile, 0ms wifi, 27ms not connected)
+args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "keepass2android.keepass2android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="keepass2android.keepass2android"
+data="android.intent.category.LAUNCHER"
+[2026-12-05T10:06:50.702Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-05T10:06:56.129Z]   cleared 'Change log' with (832, 1311)
+[2026-12-05T10:07:00.768Z]   cleared 'Change log' with (859, 1883)
+[2026-12-05T10:07:04.513Z] k2a-open.flow:6 tap start_open_file
+[2026-12-05T10:07:14.029Z]   tapped (540, 1025) 'Open file...'
+[2026-12-05T10:07:14.030Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-05T10:07:18.486Z]   tapped (229, 516) 'System file picker'
+[2026-12-05T10:07:18.486Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-05T10:07:21.668Z] k2a-open.flow:9 include picker.flow
+[2026-12-05T10:07:21.669Z] picker.flow:4 pick k2a-merge-AB-r1.kdbx
+[2026-12-05T10:07:29.520Z]   focused and entered '^k2a\\-merge\\-AB\\-r1\\.kdbx$'
+[2026-12-05T10:07:29.520Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-05T10:07:34.097Z] k2a-open.flow:11 typepwck password_edit dummy-password-for-a-throwaway-file
+[2026-12-05T10:07:48.700Z]   typed the password (35 characters)
+[2026-12-05T10:07:48.700Z] k2a-open.flow:12 tap pass_ok
+[2026-12-05T10:07:51.935Z]   tapped (942, 1437) 'Unlock'
+[2026-12-05T10:07:51.935Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-05T10:07:58.895Z] k2a-merge.flow:5 adb push <home>/k2a-store/files/bases/big-B.kdbx /sdcard/Download/k2a-merge-AB-r1.kdbx
+<home>/k2a-store/files/bases/big-B.kdbx: 1 file pushed, 0 skipped. 14.8 MB/s (311829 bytes in 0.020s)
+[2026-12-05T10:07:59.101Z] k2a-merge.flow:6 sh sha256sum /sdcard/Download/k2a-merge-AB-r1.kdbx
+0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384  /sdcard/Download/k2a-merge-AB-r1.kdbx
+[2026-12-05T10:07:59.141Z] k2a-merge.flow:7 sleep 3
+[2026-12-05T10:08:02.141Z] k2a-merge.flow:8 tap fabAddNew
+[2026-12-05T10:08:05.315Z]   tapped (959, 1607) 'keepass2android.keepass2android:id/fabAddNew'
+[2026-12-05T10:08:05.315Z] k2a-merge.flow:9 tap fabAddNewEntry
+[2026-12-05T10:08:08.459Z]   tapped (871, 1211) 'Add entry'
+[2026-12-05T10:08:08.459Z] k2a-merge.flow:10 maybe ^No$ 4
+[2026-12-05T10:08:14.084Z]   maybe tapped (634, 1431) 'No'
+[2026-12-05T10:08:14.084Z] k2a-merge.flow:11 waitfor entry_title 20
+[2026-12-05T10:08:17.341Z] k2a-merge.flow:12 tap entry_title
+[2026-12-05T10:08:20.203Z]   tapped (473, 445) 'name'
+[2026-12-05T10:08:20.203Z] k2a-merge.flow:13 text phone-entry
+[2026-12-05T10:08:23.210Z] k2a-merge.flow:14 tap menu_save
+[2026-12-05T10:08:26.071Z]   tapped (882, 233) 'Save'
+[2026-12-05T10:08:26.071Z] k2a-merge.flow:15 waitfor Merge.changes 60
+[2026-12-05T10:08:29.124Z] k2a-merge.flow:16 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 830)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 808)   id=title_template               text='' desc=''
+  TextView            (401, 833)   id=alertTitle                   text='Merge changes?' desc=''
+  View                (540, 899)   id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1030)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1030)  id=scrollView                   text='' desc=''
+  TextView            (540, 1030)  id=message                      text='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' desc=''
+  ScrollView          (540, 1376)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1244)  id=button3                      text='Cancel' desc=''
+  Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
+  Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
+[2026-12-05T10:08:31.485Z] k2a-merge.flow:17 tap ^Yes,.merge$
+[2026-12-05T10:08:34.664Z]   tapped (314, 1508) 'Yes, merge'
+[2026-12-05T10:08:34.665Z] k2a-merge.flow:18 waitfor fabAddNew 60
+[2026-12-05T10:08:43.284Z] k2a-merge.flow:19 sleep 5
+[2026-12-05T10:08:48.285Z] k2a-merge.flow:20 list
+  ViewGroup           (540, 1036)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1036)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (296, 386)   id=group_text                   text='Banking' desc=''
+  TextView            (325, 451)   id=group_label                  text='Group - One entry' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (291, 560)   id=group_text                   text='General' desc=''
+  TextView            (325, 625)   id=group_label                  text='Group - One entry' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (362, 734)   id=group_text                   text='KeePassGate' desc=''
+  TextView            (347, 799)   id=group_label                  text='Group - 1198 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 930)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 930)    id=icon                         text='' desc=''
+  TextView            (231, 902)   id=entry_text                   text='P1' desc=''
+  TextView            (350, 967)   id=entry_text_detail            text='user-p1-changed' desc=''
+  ImageView           (992, 930)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 1094)   id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 1094)   id=icon                         text='' desc=''
+  TextView            (342, 1094)  id=entry_text                   text='phone-entry' desc=''
+  ImageView           (992, 1094)  id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1901)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1901)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2065)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (160, 233)   id=                             text='Invented' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  View                (540, 72)    id=statusBarBackground          text='' desc=''
+  View                (0, 0)       id=navigationBarBackground      text='' desc=''
+total 312
+-rw------- 1 u0_a159 u0_a159 313253 2026-12-05 11:08:39.300000000 +0100 k2a-merge-AB-r1.kdbx
+device k2a-merge-AB-r1.kdbx sha256 552eeea2e09d07e1093bb31e5947c137972a957c4621ce6090eb1e7948e31ebf
+/sdcard/Download/k2a-merge-AB-r1.kdbx: 1 file pulled, 0 skipped. 9.6 MB/s (313253 bytes in 0.031s)
+### flow rc=0 2026-12-05T10:08:53.071Z

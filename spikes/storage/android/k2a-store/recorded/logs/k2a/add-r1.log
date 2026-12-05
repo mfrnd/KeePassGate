@@ -1,0 +1,57 @@
+### 2026-12-05T09:56:15.879Z run k2a add-r1 flow=k2a-A.flow opened=big-A arriving=-  (versionName=1.15-r6)
+Success
+<home>/k2a-store/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 29.4 MB/s (312133 bytes in 0.010s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T09:56:17.283Z] k2a-A.flow:2 include k2a-open.flow
+[2026-12-05T09:56:17.286Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: keepass2android.keepass2android
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=24ms (0ms mobile, 0ms wifi, 24ms not connected)
+args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "keepass2android.keepass2android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="keepass2android.keepass2android"
+data="android.intent.category.LAUNCHER"
+[2026-12-05T09:56:22.994Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-05T09:56:31.038Z]   cleared 'Change log' with (859, 1883)
+[2026-12-05T09:56:34.651Z] k2a-open.flow:6 tap start_open_file
+[2026-12-05T09:56:37.319Z]   tapped (540, 1025) 'Open file...'
+[2026-12-05T09:56:37.319Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-05T09:56:47.033Z]   tapped (229, 516) 'System file picker'
+[2026-12-05T09:56:47.033Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-05T09:56:54.313Z] k2a-open.flow:9 include picker.flow
+[2026-12-05T09:56:54.314Z] picker.flow:4 pick k2a-add-r1.kdbx
+[2026-12-05T09:57:13.153Z]   focused and entered '^k2a\\-add\\-r1\\.kdbx$'
+[2026-12-05T09:57:13.155Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-05T09:57:21.764Z] k2a-open.flow:11 typepwck password_edit dummy-password-for-a-throwaway-file
+[2026-12-05T09:57:35.597Z]   typed the password (35 characters)
+[2026-12-05T09:57:35.597Z] k2a-open.flow:12 tap pass_ok
+[2026-12-05T09:57:38.797Z]   tapped (942, 1437) 'Unlock'
+[2026-12-05T09:57:38.797Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-05T09:57:45.767Z] k2a-A.flow:3 include k2a-add.flow
+[2026-12-05T09:57:45.768Z] k2a-add.flow:3 tap fabAddNew
+[2026-12-05T09:57:48.459Z]   tapped (959, 1607) 'keepass2android.keepass2android:id/fabAddNew'
+[2026-12-05T09:57:48.459Z] k2a-add.flow:4 tap fabAddNewEntry
+[2026-12-05T09:57:51.521Z]   tapped (871, 1211) 'Add entry'
+[2026-12-05T09:57:51.521Z] k2a-add.flow:5 maybe ^No$ 4
+[2026-12-05T09:57:54.590Z]   maybe tapped (634, 1431) 'No'
+[2026-12-05T09:57:54.590Z] k2a-add.flow:6 waitfor entry_title 20
+[2026-12-05T09:57:57.439Z] k2a-add.flow:7 tap entry_title
+[2026-12-05T09:58:00.401Z]   tapped (473, 445) 'name'
+[2026-12-05T09:58:00.401Z] k2a-add.flow:8 text phone-entry
+[2026-12-05T09:58:03.846Z] k2a-add.flow:9 tap menu_save
+[2026-12-05T09:58:07.646Z]   tapped (882, 233) 'Save'
+[2026-12-05T09:58:07.646Z] k2a-add.flow:10 waitfor fabAddNew 60
+[2026-12-05T09:58:11.557Z] k2a-add.flow:11 sleep 4
+total 312
+-rw------- 1 u0_a159 u0_a159 313573 2026-12-05 10:58:07.824000000 +0100 k2a-add-r1.kdbx
+device k2a-add-r1.kdbx sha256 bcca7b9c4727de5dc91886cb03938049999e598fc0eb8728992419fd48b20ada
+/sdcard/Download/k2a-add-r1.kdbx: 1 file pulled, 0 skipped. 27.4 MB/s (313573 bytes in 0.011s)
+### flow rc=0 2026-12-05T09:58:18.140Z

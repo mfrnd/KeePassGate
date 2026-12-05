@@ -1,0 +1,149 @@
+### 2026-12-05T10:13:58.678Z run k2a rec-r2 flow=k2a-removed.flow opened=big-A arriving=-  (versionName=1.15-r6)
+Success
+<home>/k2a-store/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 377.9 MB/s (312133 bytes in 0.001s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T10:14:00.013Z] k2a-removed.flow:6 include k2a-open.flow
+[2026-12-05T10:14:00.013Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: keepass2android.keepass2android
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=61ms (0ms mobile, 0ms wifi, 61ms not connected)
+args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "keepass2android.keepass2android"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="keepass2android.keepass2android"
+data="android.intent.category.LAUNCHER"
+[2026-12-05T10:14:00.811Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-05T10:14:09.343Z]   cleared 'Change log' with (859, 1883)
+[2026-12-05T10:14:12.580Z] k2a-open.flow:6 tap start_open_file
+[2026-12-05T10:14:15.345Z]   tapped (540, 1025) 'Open file...'
+[2026-12-05T10:14:15.346Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-05T10:14:19.470Z]   tapped (229, 516) 'System file picker'
+[2026-12-05T10:14:19.470Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-05T10:14:22.053Z] k2a-open.flow:9 include picker.flow
+[2026-12-05T10:14:22.054Z] picker.flow:4 pick k2a-rec-r2.kdbx
+[2026-12-05T10:14:30.812Z]   focused and entered '^k2a\\-rec\\-r2\\.kdbx$'
+[2026-12-05T10:14:30.812Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-05T10:14:35.665Z] k2a-open.flow:11 typepwck password_edit dummy-password-for-a-throwaway-file
+[2026-12-05T10:14:49.130Z]   typed the password (35 characters)
+[2026-12-05T10:14:49.130Z] k2a-open.flow:12 tap pass_ok
+[2026-12-05T10:14:52.241Z]   tapped (942, 1437) 'Unlock'
+[2026-12-05T10:14:52.241Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-05T10:14:59.755Z] k2a-removed.flow:7 tap ^KeePassGate$
+[2026-12-05T10:15:05.585Z]   tapped (362, 734) 'KeePassGate'
+[2026-12-05T10:15:05.586Z] k2a-removed.flow:8 sleep 3
+[2026-12-05T10:15:08.586Z] k2a-removed.flow:9 scrollto ^KPG.removed 200
+[2026-12-05T10:19:24.231Z]   '^KPG.removed' on screen after 53 swipe(s)
+[2026-12-05T10:19:24.231Z] k2a-removed.flow:10 tap ^KPG.removed
+[2026-12-05T10:19:27.077Z]   tapped (495, 1425) 'KPG removed c3118398'
+[2026-12-05T10:19:27.077Z] k2a-removed.flow:11 waitfor entry_edit 60
+[2026-12-05T10:19:30.133Z] k2a-removed.flow:12 tap entry_edit
+[2026-12-05T10:19:33.735Z]   tapped (959, 2041) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-05T10:19:33.736Z] k2a-removed.flow:13 waitfor entry_title 60
+[2026-12-05T10:19:37.108Z] k2a-removed.flow:14 sh input swipe 540 1700 540 700 500
+[2026-12-05T10:19:38.515Z] k2a-removed.flow:15 sleep 2
+[2026-12-05T10:19:40.515Z] k2a-removed.flow:16 sh input swipe 540 1700 540 700 500
+[2026-12-05T10:19:42.087Z] k2a-removed.flow:17 sleep 2
+[2026-12-05T10:19:44.088Z] k2a-removed.flow:18 list
+  ViewGroup           (540, 1036)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1036)  id=content                      text='' desc=''
+  ViewGroup           (540, 1036)  id=main_content                 text='' desc=''
+  ScrollView          (540, 1196)  id=entry_scroll                 text='' desc=''
+  LinearLayout        (534, 761)   id=entry_extras_container       text='' desc=''
+  LinearLayout        (534, 629)   id=advanced_container           text='' desc=''
+  EditText       c    (468, 422)   id=                             text='{"name":"audit","nonce":"f364832e678e055a350f632a834a534d"}' desc=''
+  Button         c    (958, 456)   id=edit_extra                   text='' desc=''
+  EditText       c    (468, 608)   id=                             text='removed' desc=''
+  Button         c    (958, 608)   id=edit_extra                   text='' desc=''
+  EditText       c    (468, 815)   id=                             text='c5b0e2f848c30cd187b12da746117a0ccb922825edc134314792abe5021b9464' desc=''
+  Button         c    (958, 870)   id=edit_extra                   text='' desc=''
+  Button         c    (534, 1003)  id=add_advanced                 text='Add additional string' desc=''
+  Button         c    (534, 1135)  id=configure_totp               text='Configure TOTP' desc=''
+  LinearLayout        (534, 1344)  id=entry_binaries_container     text='' desc=''
+  LinearLayout        (534, 1399)  id=binaries                     text='' desc=''
+  Button         c    (534, 1399)  id=                             text='Add file attachment' desc=''
+  LinearLayout        (534, 1571)  id=tags_section                 text='' desc=''
+  EditText       c    (534, 1578)  id=entry_tags                   text='tag1, tag2' desc=''
+  ImageButton    x    (110, 1578)  id=text_input_start_icon        text='' desc=''
+  LinearLayout        (534, 1761)  id=entry_override_url_container text='' desc=''
+  EditText       c    (534, 1768)  id=entry_override_url           text='override URL' desc=''
+  ImageButton    x    (110, 1768)  id=text_input_start_icon        text='' desc=''
+  LinearLayout        (534, 1969)  id=expires_section              text='' desc=''
+  TextView            (518, 2021)  id=entry_group_name_label       text='Expires' desc=''
+  CheckBox       cx   (110, 2052)  id=entry_expires_checkbox       text='' desc=''
+  EditText       cD   (578, 2052)  id=entry_expires                text='Never' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (292, 233)   id=                             text='Edit entry' desc=''
+  Button         c    (882, 233)   id=menu_save                    text='' desc='Save'
+  Button         c    (1014, 233)  id=menu_cancel                  text='' desc='Cancel'
+  View                (540, 72)    id=statusBarBackground          text='' desc=''
+  View                (0, 0)       id=navigationBarBackground      text='' desc=''
+[2026-12-05T10:19:46.290Z] k2a-removed.flow:19 appendto ^\{" PHONE
+[2026-12-05T10:20:07.364Z]   appendto: '^\\{"' never took the focus (attempt 1)
+[2026-12-05T10:20:19.911Z]   appended 'PHONE': '{"name":"audit","nonce":"f364832e678e055a350f632a834aPHONE534d"}'
+[2026-12-05T10:20:19.911Z] k2a-removed.flow:20 tap menu_save
+[2026-12-05T10:20:22.935Z]   tapped (882, 233) 'Save'
+[2026-12-05T10:20:22.935Z] k2a-removed.flow:21 waitfor entry_edit 120
+[2026-12-05T10:20:27.054Z] k2a-removed.flow:22 sleep 5
+[2026-12-05T10:20:32.054Z] k2a-removed.flow:23 list
+  ViewGroup           (540, 1036)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1036)  id=content                      text='' desc=''
+  ViewGroup           (540, 1036)  id=main_content                 text='' desc=''
+  ScrollView          (540, 1196)  id=entry_scroll                 text='' desc=''
+  LinearLayout        (540, 1130)  id=entry_contents               text='' desc=''
+  LinearLayout        (540, 1130)  id=entry_table                  text='' desc=''
+  LinearLayout        (540, 500)   id=entryfield_container_comment text='' desc=''
+  TextView            (600, 387)   id=entry_comment_label          text='Notes' desc=''
+  RelativeLayout c    (617, 537)   id=comment_container            text='' desc=''
+  TextView       c    (551, 537)   id=entry_comment                text='KeePassGate data. Managed on the KPG tab in KeePass. Deleting an entry here revokes nothing.' desc=''
+  ImageView           (986, 444)   id=comment_vdots                text='' desc=''
+  LinearLayout        (540, 1033)  id=extra_strings_container      text='' desc=''
+  LinearLayout        (617, 1049)  id=extra_strings                text='' desc=''
+  LinearLayout        (617, 750)   id=extra_title_container        text='' desc=''
+  TextView            (600, 757)   id=entry_title                  text='KPG.Mac' desc=''
+  RelativeLayout c    (617, 885)   id=extra_container              text='' desc=''
+  TextView            (567, 885)   id=entry_extra_visible          text='c5b0e2f848c30cd187b12da746117a0ccb922825edc134314792abe5021b9464' desc=''
+  ImageView           (1003, 807)  id=extra_vdots                  text='' desc=''
+  LinearLayout        (617, 1020)  id=extra_title_container        text='' desc=''
+  TextView            (600, 1027)  id=entry_title                  text='KPG.Kind' desc=''
+  RelativeLayout c    (617, 1092)  id=extra_container              text='' desc=''
+  TextView            (567, 1092)  id=entry_extra_visible          text='removed' desc=''
+  ImageView           (1003, 1077) id=extra_vdots                  text='' desc=''
+  LinearLayout        (617, 1164)  id=extra_title_container        text='' desc=''
+  TextView            (600, 1171)  id=entry_title                  text='KPG.Data' desc=''
+  RelativeLayout c    (617, 1293)  id=extra_container              text='' desc=''
+  TextView            (567, 1293)  id=entry_extra_visible          text='{"name":"audit","nonce":"f364832e678e055a350f632a834aPHONE534d"}' desc=''
+  ImageView           (1003, 1221) id=extra_vdots                  text='' desc=''
+  LinearLayout        (540, 1478)  id=entryfield_container_created text='' desc=''
+  TextView            (600, 1452)  id=entry_created_label          text='Created' desc=''
+  TextView            (600, 1515)  id=entry_created                text='12/5/2026 10:50 AM' desc=''
+  LinearLayout        (540, 1641)  id=entryfield_container_modified text='' desc=''
+  TextView            (600, 1615)  id=entry_modified_label         text='Modified' desc=''
+  TextView            (600, 1678)  id=entry_modified               text='12/5/2026 11:20 AM' desc=''
+  LinearLayout        (540, 1837)  id=entry_history_container      text='' desc=''
+  TextView            (600, 1778)  id=                             text='Previous versions' desc=''
+  LinearLayout        (617, 1874)  id=previous_versions            text='' desc=''
+  Button         c    (617, 1874)  id=                             text='12/5/2026 10:50 AM' desc=''
+  ImageButton    c    (959, 2041)  id=entry_edit                   text='' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (429, 233)   id=                             text='KPG removed c3118398' desc=''
+  Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+  Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  View                (540, 72)    id=statusBarBackground          text='' desc=''
+  View                (0, 0)       id=navigationBarBackground      text='' desc=''
+total 312
+-rw------- 1 u0_a159 u0_a159 313653 2026-12-05 11:20:23.088000000 +0100 k2a-rec-r2.kdbx
+device k2a-rec-r2.kdbx sha256 d8ab4ad310051d3f2ec4189f4b535eb134ea6f28aa94f89012d7f434e5b6f4d6
+/sdcard/Download/k2a-rec-r2.kdbx: 1 file pulled, 0 skipped. 27.0 MB/s (313653 bytes in 0.011s)
+### flow rc=0 2026-12-05T10:20:36.701Z

@@ -1,0 +1,49 @@
+elevated: False
+command: wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- bash '<home>/k2a-store/session.sh' <home>/k2a-store/batches/main.txt
+### 2026-12-05T09:55:07Z session <home>/k2a-store/batches/main.txt
+### 2026-12-05T09:55:07Z root-setup
+modprobe rc=0
+crw-rw-rw- 1 root root 10, 232 Dec  5 10:53 /dev/kvm
+crw-rw-rw- 1 root root 10, 232 Dec  5 10:53 /dev/kvm
+kvm:x:993:<user>
+openjdk version "17.0.21.0.3" 2026-10-24
+               total        used        free      shared  buff/cache   available
+Mem:              11           0           9           0           2          11
+12
+/dev/sdd       1007G  9.1G  947G   1% /
+### 2026-12-05T09:55:07.770Z waiting for boot (up to 600 s)
+powershell.exe : * daemon not running; starting now at tcp:5037
+At <scratch>\unelevated.p
+s1:22 char:5
++     & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ($Co ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (* daemon not ru...now at tcp:5037:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+* daemon started successfully
+### 2026-12-05T09:55:59.187Z booted after 52 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sat Dec  5 09:56:13 UTC 2026
+Sat Dec  5 09:56:13 UTC 2026
+installed: versionName=1.15-r6
+    versionCode=254 minSdk=21 targetSdk=36
+    versionName=1.15-r6
+awk: fatal: cannot open file `<home>/android.sha256' for reading: No such file or directory
+installed apk /data/app/~~PlZATi09Ik1JI7GJ1Hbo1w==/keepass2android.keepass2android-v8eaxqv070ILU4VJQx39xA==/base.apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d, pinned 
+### 2026-12-05T09:56:15Z batch <home>/k2a-store/batches/main.txt
+2026-12-05T09:58:18.182Z k2a add-r1: rc=0, 0 failures, k2a-add-r1.kdbx 
+2026-12-05T10:00:07.601Z k2a edit-r1: rc=0, 0 failures, k2a-edit-r1.kdbx 
+2026-12-05T10:06:48.830Z k2a rec-r1: rc=0, 0 failures, k2a-rec-r1.kdbx 
+2026-12-05T10:08:53.106Z k2a merge-AB-r1: rc=0, 0 failures, k2a-merge-AB-r1.kdbx 
+2026-12-05T10:10:40.763Z k2a merge-BA-r1: rc=0, 0 failures, k2a-merge-BA-r1.kdbx 
+2026-12-05T10:12:13.115Z k2a add-r2: rc=0, 0 failures, k2a-add-r2.kdbx 
+2026-12-05T10:13:58.603Z k2a edit-r2: rc=0, 0 failures, k2a-edit-r2.kdbx 
+2026-12-05T10:20:36.722Z k2a rec-r2: rc=0, 0 failures, k2a-rec-r2.kdbx 
+2026-12-05T10:22:23.403Z k2a merge-AB-r2: rc=0, 0 failures, k2a-merge-AB-r2.kdbx 
+2026-12-05T10:24:07.209Z k2a merge-BA-r2: rc=0, 0 failures, k2a-merge-BA-r2.kdbx 
+### batch main.txt done 2026-12-05T10:24:07.220Z
+OK: killing emulator, bye bye
+OK
+no emulator, adb or driver process left
+### 2026-12-05T10:24:13Z session done
