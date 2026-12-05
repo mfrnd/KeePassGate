@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""One run of emulator cases, every case from the same starting state, the program driven over a
+live Appium session.
+
+    python3 run.py [--reset snapshot|app] <batch file> [<batch file> ...]
+
+As the WSL user, KVM opened to that user first (the family's root-setup.sh, as root). A batch line:
+
+    <case> <opened base> <arriving base or -> <tag>
+
+with <case> one of `k2a_cases.CASES`. The run:
+
+1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
+   family's wait-boot.sh: root, animations off, the screen kept on);
+2. starts the Appium server and a session, which installs its driver's server on the device;
+3. brings Keepass2Android to the state every case starts from: its data cleared, preferences A
+   (the family's setprefs.sh: only "Allow cleartext HTTP" stored), all-files access allowed,
+   started, the first-start notices answered, back at its start screen; and the system file picker
+   opened once from it and left showing the device's Download folder (by the device's root and
+   Download, if it did not open there), then closed with nothing picked, so that the program knows
+   no file and holds no cache;
+4. with --reset snapshot (the default): saves that state as the snapshot `kpg-fast`;
+5. for each case: loads the snapshot (or, with --reset app, does step 3 again), makes a new session
+   when the load ended the old one's instrumentation, puts the opened base in place (Download, or
+   the WebDAV server's directory), runs the case's steps, and pulls every file left in Download, or
+   the server's file and the cache, into work/runs/<program>/<tag>/, with the opened file copied to
+   files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt when the case ended
+   without a failure, as the family's run-m.sh and run-dav.sh do;
+6. deletes the snapshot, uninstalls the driver's server, stops the emulator, the server and adb.
+
+Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
+marks each part of the run in out/run-<utc>.log, and a line per case gives its parts' times.
+"""
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+
+FAST = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, FAST)
+import k2a_cases  # noqa: E402
+import steps  # noqa: E402
+import wd  # noqa: E402
+
+HOME = os.environ['HOME']
+W = os.environ.get('KPG_FAST_WORK', HOME + '/kpg-fast')
+T = W + '/tools'
+K = FAST + '/k2a'
+SDK = os.environ.get('ANDROID_HOME', HOME + '/android-sdk')
+ADB = SDK + '/platform-tools/adb'
+NODE = T + '/node-24.22.3/bin'
+PKG = 'keepass2android.keepass2android'
+PW = 'dummy-password-for-a-throwaway-file'
+SNAP = 'kpg-fast'
+PORT = 4723
+DAVPW = os.environ.get('KPG_DAV_PASSWORD', '')
+os.environ['PATH'] = NODE + ':' + SDK + '/platform-tools:' + os.environ['PATH']
+os.environ['ANDROID_SERIAL'] = 'emulator-5554'
+os.environ['ANDROID_HOME'] = os.environ['ANDROID_SDK_ROOT'] = SDK
+os.environ['KPG_FAST_WORK'] = W
+CAPS = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'appium:udid': 'emulator-5554',
+        'appium:noReset': True, 'appium:newCommandTimeout': 7200, 'appium:disableWindowAnimation': True,
+        'appium:skipUnlock': True}
+AGAIN = dict(CAPS, **{'appium:skipServerInstallation': True, 'appium:skipDeviceInitialization': True})
+DRIVER_PACKAGES = ('io.appium.uiautomator2.server', 'io.appium.uiautomator2.server.test', 'io.appium.settings')
+EMULATOR = ['-avd', 'kpg30', '-port', '5554', '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot-load',
+            '-no-snapshot-save', '-gpu', 'swiftshader_indirect', '-accel', 'on', '-netdelay', 'none', '-netspeed', 'full']
+LOG = None
+
+
+def up():
+    with open('/proc/uptime') as f:
+        return float(f.read().split()[0])
+
+
+def utc():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+
+
+def say(m):
+    print(m, flush=True)
+    if LOG:
+        LOG.write(m + '\n')
+        LOG.flush()
+
+
+def part(name):
+    say(f'PART {name} {up():.2f} {utc()}')
+
+
+def adb(*a, timeout=180):
+    r = subprocess.run([ADB, *a], capture_output=True, text=True, errors='replace', timeout=timeout)
+    return (r.stdout or '') + (r.stderr or '')
+
+
+def sh(*a):
+    r = subprocess.run(['sh', *a], capture_output=True, text=True, errors='replace')
+    return (r.stdout + r.stderr).strip()
+
+
+def sha(path):
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def wait_adb():
+    t0 = time.monotonic()
+    while 'ok' not in adb('shell', 'echo', 'ok', timeout=10):
+        if time.monotonic() - t0 > 60:
+            raise RuntimeError('adb did not answer')
+        time.sleep(0.2)
+
+
+def appium_up():
+    env = dict(os.environ, APPIUM_HOME=T + '/appium')
+    p = subprocess.Popen([NODE + '/node', T + '/appium/node_modules/appium/index.js', '--port', str(PORT),
+                          '--log-level', 'warn', '--relaxed-security', '--session-override'],
+                         stdout=open(W + '/out/appium.log', 'a'), stderr=subprocess.STDOUT, env=env)
+    t0 = time.monotonic()
+    while True:
+        try:
+            urllib.request.urlopen(f'http://127.0.0.1:{PORT}/status', timeout=2).read()
+            return p
+        except OSError:
+            if time.monotonic() - t0 > 120:
+                raise
+            time.sleep(0.3)
+
+
+def new_session(caps):
+    """A session, its driver told to wait at most 1 s for the screen to be idle before an action
+    (10 s by default, which a screen with a blinking cursor spends in full)."""
+    s = wd.Session(f'http://127.0.0.1:{PORT}', caps)
+    # Every window searched, not only the one the driver takes for the active one: a dialog over
+    # a menu that had just closed was seen missed for 25 s while on the screen.
+    s.s('POST', '/appium/settings', {'settings': {'waitForIdleTimeout': 1000, 'enableMultiWindows': True}})
+    return s
+
+
+def wait_server(out):
+    """The device reaching the WebDAV server: after a snapshot load its network was seen to come
+    back some seconds after adb did."""
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < 60:
+        r = adb('shell', 'printf "HEAD / HTTP/1.0\\r\\n\\r\\n" | toybox nc -w 2 10.0.2.2 8080 | head -1', timeout=15)
+        if 'HTTP/' in r:
+            out(f'the server reached from the device after {time.monotonic() - t0:.1f} s: {r.strip()}')
+            return
+        time.sleep(0.5)
+    out('the device did NOT reach the WebDAV server within 60 s')
+
+
+def alive(session):
+    try:
+        session.s('GET', '/window/rect', timeout=20)
+        return True
+    except (wd.WebDriverError, OSError):
+        return False
+
+
+def prep(session, out):
+    """The state every case starts from (step 3 of the module's comment)."""
+    adb('shell', 'am', 'force-stop', PKG)
+    out(adb('shell', 'pm', 'clear', PKG).strip())
+    out(sh(K + '/setprefs.sh', 'A'))
+    out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
+    adb('shell', 'rm -f /sdcard/Download/*')
+    adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+    t0 = time.monotonic()
+    while session.wait('rid:start_open_file', 1) is None:
+        ok = session.wait('text:OK', 2)
+        if ok is not None:
+            title = session.find(*session.by('rid:alertTitle'))
+            out(f'  answered {session.text_of(title) if title else "a notice"!r} with OK')
+            session.click(ok)
+        if time.monotonic() - t0 > 90:
+            raise RuntimeError('no start screen')
+    r = steps.Runner(session, adb, out)
+    r.run([('tap', 'rid:start_open_file'), ('tap', 'text:System file picker'), ('waitfor', 'desc:Show roots', 30)], {})
+    els = session.s('POST', '/elements', {'using': '-android uiautomator',
+                                          'value': 'new UiSelector().resourceIdMatches(".*:id/breadcrumb_text")'})
+    crumbs = [session.text_of(x.get(wd.W3C) or x.get('ELEMENT')) for x in els]
+    out(f'  the picker opened at {" > ".join(crumbs)}')
+    if not (crumbs and crumbs[-1] == 'Download' and crumbs[0].startswith('sdk_gphone')):
+        r.run([('tap', 'desc:Show roots'), ('tap', 'textre:^sdk_gphone.*'), ('tap', 'text:Download', 30)], {})
+    for _ in range(4):
+        if session.wait('rid:start_open_file', 2) is not None:
+            break
+        session.key(4)
+    if session.wait('rid:start_open_file', 5) is None:
+        raise RuntimeError('not back at the start screen')
+    out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{PKG} && ls -R no_backup files shared_prefs 2>&1').split()))
+
+
+def one_case(state, reset, case, opened, arriving, tag):
+    kind, flow = k2a_cases.CASES[case]
+    prog = 'k2a' if kind == 'main' else 'k2a-dav'
+    work = f'{W}/work/runs/{prog}/{tag}'
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work)
+    os.makedirs(f'{W}/out/runs/{prog}', exist_ok=True)
+    os.makedirs(f'{W}/files/pulled/{prog}', exist_ok=True)
+    bases = W + '/files/bases'
+    times = []
+    rc = 0
+    with open(f'{W}/out/runs/{prog}/{tag}.log', 'w', encoding='utf-8') as lg:
+        def out(m):
+            lg.write(m + '\n')
+            lg.flush()
+        out(f'### {utc()} {case} {prog} {tag} opened={opened} arriving={arriving} reset={reset}')
+        t0 = time.monotonic()
+        if reset == 'snapshot':
+            out(adb('emu', 'avd', 'snapshot', 'load', SNAP).strip())
+            wait_adb()
+            # A load brings back the clock of the moment the snapshot was saved, and the device
+            # does not set it again: set to the host's, as a device that had stayed on would be.
+            out(f"device clock {adb('shell', 'date -u +%Y-%m-%dT%H:%M:%S').strip()}, host {utc()}")
+            out('device clock set: ' + adb('shell', 'date -u ' + datetime.now(timezone.utc).strftime('%m%d%H%M%Y.%S')).strip())
+            times.append(('snapshot load', time.monotonic() - t0))
+            t0 = time.monotonic()
+            if not alive(state['session']):
+                state['session'] = new_session(AGAIN)
+                out(f'new session after the load ({time.monotonic() - t0:.1f} s)')
+            times.append(('session', time.monotonic() - t0))
+        else:
+            if not alive(state['session']):
+                state['session'] = new_session(AGAIN)
+                out(f'new session ({time.monotonic() - t0:.1f} s)')
+            prep(state['session'], out)
+            times.append(('app reset', time.monotonic() - t0))
+        session = state['session']
+        t1 = time.monotonic()
+        name = f'{prog}-{tag}' if kind == 'main' else f'kpg-{tag}'
+        ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K,
+               'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
+               'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root', 'DAVLOG': W + '/out/dav.log'}
+        if kind == 'main':
+            out(adb('push', f'{bases}/{opened}.kdbx', f'/sdcard/Download/{name}.kdbx').strip())
+            out(f"opened sha256 {adb('shell', 'sha256sum', f'/sdcard/Download/{name}.kdbx').split(' ')[0]}, given {ctx['OPENEDSHA']}")
+        else:
+            os.makedirs(ctx['DAVROOT'], exist_ok=True)
+            for f in os.listdir(ctx['DAVROOT']):
+                os.remove(os.path.join(ctx['DAVROOT'], f))
+            out(sh(K + '/dav.sh', 'put', name + '.kdbx', f'{bases}/{opened}.kdbx'))
+            wait_server(out)
+        if arriving != '-':
+            out(f"arriving sha256 {ctx['SRCSHA']}")
+        times.append(('the file put in place', time.monotonic() - t1))
+        t2 = time.monotonic()
+        try:
+            steps.Runner(session, adb, out).run(flow, ctx)
+        except (steps.Failed, wd.WebDriverError, OSError) as e:
+            out(f'[{utc()}] FAILED: {e}')
+            rc = 1
+            # What the system said about the program meanwhile: a process that died, a kill for
+            # memory, a crash.
+            for ln in adb('logcat', '-d', '-v', 'time', '-t', '4000').splitlines():
+                if re.search(r'keepass2android.*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|Process keepass2android', ln, re.I):
+                    out('  logcat: ' + ln[:220])
+            out('  memory: ' + ' '.join(adb('shell', 'head -3 /proc/meminfo').split()))
+        times.append(('the steps', time.monotonic() - t2))
+        t3 = time.monotonic()
+        if kind == 'main':
+            out(adb('shell', 'ls', '-l', '--full-time', '/sdcard/Download/'))
+            for f in adb('shell', 'ls /sdcard/Download/').split():
+                out(f"device {f} sha256 {adb('shell', 'sha256sum', '/sdcard/Download/' + f).split(' ')[0]}")
+                out(adb('pull', '/sdcard/Download/' + f, f'{work}/{f}').strip())
+            got = f'{work}/{name}.kdbx'
+        else:
+            out(sh(K + '/dav.sh', 'stat', name + '.kdbx', 'end'))
+            shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
+            out(sh(K + '/pull-cache.sh', work, 'cache'))
+            got = f'{work}/server.kdbx'
+        out(f'### flow rc={rc} {utc()}')
+        times.append(('the pull', time.monotonic() - t3))
+    if rc == 0 and os.path.exists(got):
+        shutil.copy(got, f'{W}/files/pulled/{prog}/{tag}.kdbx')
+        lines = [f'{prog} {tag} {opened}' + (f' {arriving}' if arriving != '-' else '')]
+        if kind == 'dav' and os.path.exists(f'{work}/cache.kdbx'):
+            shutil.copy(f'{work}/cache.kdbx', f'{W}/files/pulled/{prog}/{tag}-cache.kdbx')
+            lines.append(f'{prog} {tag}-cache {opened}' + (f' {arriving}' if arriving != '-' else ''))
+        man = f'{W}/files/pulled/manifest.txt'
+        keep = []
+        if os.path.exists(man):
+            keep = [x for x in open(man).read().splitlines() if x and not any(x.startswith(f'{prog} {t} ') for t in (tag, tag + '-cache'))]
+        with open(man, 'w') as f:
+            f.write('\n'.join(keep + lines) + '\n')
+    total = sum(d for _, d in times)
+    say(f'CASE {utc()} {prog} {tag}: rc={rc}, {total:.1f} s: ' + ', '.join(f'{n} {d:.1f} s' for n, d in times))
+    return rc
+
+
+def main(argv):
+    global LOG
+    reset = 'snapshot'
+    if argv[:1] == ['--reset']:
+        reset, argv = argv[1], argv[2:]
+    os.makedirs(W + '/out', exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    LOG = open(f'{W}/out/run-{stamp}.log', 'w', encoding='utf-8')
+    cases = []
+    for b in argv:
+        for ln in open(b, encoding='utf-8').read().splitlines():
+            if ln.strip() and not ln.startswith('#'):
+                cases.append(ln.split())
+    say(f'run {stamp}: {len(cases)} cases, reset by {reset}')
+    part('emulator')
+    emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
+                           stderr=subprocess.STDOUT)
+    appium = None
+    state = {'session': None}
+    failed = 0
+    try:
+        say(sh(K + '/wait-boot.sh', '600'))
+        v = adb('shell', 'dumpsys', 'package', PKG)
+        say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
+        apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
+        say(f"installed apk sha256 {adb('shell', 'sha256sum', apk).split(' ')[0]}")
+        if any(k[0] == 'dav' for k in cases):
+            if not DAVPW:
+                raise RuntimeError('KPG_DAV_PASSWORD is not set')
+            say(sh(K + '/dav.sh', 'start'))
+        part('driver')
+        appium = appium_up()
+        state['session'] = new_session(CAPS)
+        part('prep')
+        prep(state['session'], say)
+        if reset == 'snapshot':
+            part('snapshot-save')
+            say(adb('emu', 'avd', 'snapshot', 'save', SNAP).strip())
+        part('cases')
+        for c in cases:
+            failed += one_case(state, reset, *c)
+        part('cases-done')
+    finally:
+        try:
+            if reset == 'snapshot':
+                adb('emu', 'avd', 'snapshot', 'delete', SNAP)
+            if state['session'] is not None:
+                state['session'].quit()
+            for p in DRIVER_PACKAGES:
+                adb('uninstall', p)
+            sh(K + '/dav.sh', 'stop')
+        finally:
+            if appium is not None:
+                appium.terminate()
+            adb('emu', 'kill')
+            try:
+                emu.wait(60)
+            except subprocess.TimeoutExpired:
+                emu.kill()
+            adb('kill-server')
+            part('stopped')
+    say(f'{len(cases)} cases, {failed} failed')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

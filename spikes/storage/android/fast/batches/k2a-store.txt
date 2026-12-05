@@ -1,0 +1,16 @@
+# The k2a-store measurement's cases that need the program on the screen: whether it asks before
+# writing over a file that changed (criterion 2), and the question's words, at a save (merge) and
+# at "Synchronize cache copy with source" (dav), each direction twice; and the plain save (save)
+# twice, as the reference for what a case costs. The saves, edits and merges as files (criteria 1
+# and 3) run through the source harness: source\k2a-store.jobs.
+#   <case> <opened base> <arriving base or -> <tag>
+save big-A - add-r1
+merge big-A big-B merge-AB-r1
+merge big-B big-A merge-BA-r1
+dav big-A big-B dav-AB-r1
+dav big-B big-A dav-BA-r1
+save big-A - add-r2
+merge big-A big-B merge-AB-r2
+merge big-B big-A merge-BA-r2
+dav big-A big-B dav-AB-r2
+dav big-B big-A dav-BA-r2

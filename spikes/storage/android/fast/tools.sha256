@@ -1,0 +1,25 @@
+# What the fast way of running fetches besides the SDK and the APKs, which `..\k2a-store\scripts\
+# android.sha256` pins. Four columns, as there: the file's hash; a name and the file, which is where
+# `fetch-tools.sh` puts it under the tools directory's `dl`; the signer (`-`: an archive has none);
+# and where it is downloaded from. `fetch-tools.sh` refuses a file whose hash is not its line's, and,
+# for the two archives, one whose hash is not also the value its publisher lists beside it.
+#
+# Maestro 2.12.1 (2026-11-02), the release a month old on 2026-12-05; the hash is the one in its
+# release's `checksums_sha256.txt` and the digest GitHub reports for the asset. It runs on the JDK 17
+# that `root-setup.sh` installs.
+54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  maestro-2.12.1/maestro.zip  -  https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
+#
+# Node.js 24.22.3 (2026-11-10, LTS), for Appium only; the hash is the one in the release's
+# SHASUMS256.txt. Appium 4.0.0 (2026-11-15) and its UiAutomator2 driver 9.2.0 (2026-11-15) come
+# through npm, which checks every package of both trees against the registry's integrity value; the
+# two lines below are the registry's value for the two packages named, which `fetch-tools.sh` reads
+# back out of the lock files npm wrote.
+4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb  node-24.22.3/node-v24.22.3-linux-x64.tar.xz  -  https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz
+sha512-8Ev8mJAMWFQhht2fL7UtjHocsdfTfec+xd2aydSZbcJJIs3JKudP8UPH867Rv1feeXD1hd2K4SJh5JF5u1hOaA==  npm/appium@4.0.0  -  https://registry.npmjs.org/appium/-/appium-4.0.0.tgz
+sha512-OMGqOnxH1Gk0oCwThprn39PtG+prKOx5b6K9rUjichv5TAhZzeIMiPcJ2ZvJvwdJAEBXF2Yar+7h8sktII3OQg==  npm/appium-uiautomator2-driver@9.2.0  -  https://registry.npmjs.org/appium-uiautomator2-driver/-/appium-uiautomator2-driver-9.2.0.tgz
+#
+# Android emulator 37.3.10 (build 16970787), the stable channel's release on 2026-12-05, for the
+# snapshot measurement of RUN.md 18.3 only; the runs use the SDK's 37.2.13. Google's SDK repository
+# (repository2-3.xml) publishes its SHA-1, 5f7314368fc6c05c937f6991bb4106214dc389e7, which
+# fetch-tools.sh checks as well; the SHA-256 is the file's that arrived with that SHA-1.
+a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26  emulator-37.3.10/emulator-linux_x64-16970787.zip  -  https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip
