@@ -40,7 +40,16 @@ namespace KeePassGate.Tests
             _log = new RecordingGateLog();
             _database = new FakeGateDatabase();
             _injector = new TabPageInjector(
-                new AuthorityPanelFactory(new FakeDatabaseSource(_database), new FakePrompt(false), _log, null),
+                new AuthorityPanelFactory(
+                    new FakeDatabaseSource(_database),
+                    new FakePrompt(false),
+                    _log,
+                    null,
+                    null,
+                    null,
+                    new AdmissionAudit(NullGateAudit.Instance),
+                    new SessionRefusals(),
+                    new ApprovalBook()),
                 _log);
             _host = new GateHost(_windows, new TypeNameFormMatcher(typeof(TestDialogForm).FullName), _injector, _log);
         }

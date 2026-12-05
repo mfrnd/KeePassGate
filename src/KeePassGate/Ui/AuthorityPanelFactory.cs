@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
-using KeePassGate.Audit;
 using KeePassGate.Authority;
 using KeePassGate.Diagnostics;
 using KeePassGate.Pairing;
@@ -32,26 +31,8 @@ namespace KeePassGate.Ui
         private readonly SessionRefusals _session;
         private readonly ApprovalBook _approvals;
 
-        public AuthorityPanelFactory(
-            IGateDatabaseSource databases,
-            IOperatorPrompt prompt,
-            IGateLog log,
-            IInvitations invitations)
-            : this(
-                databases,
-                prompt,
-                log,
-                invitations,
-                null,
-                null,
-                new AdmissionAudit(NullGateAudit.Instance),
-                new SessionRefusals(),
-                new ApprovalBook())
-        {
-        }
-
         /// <summary>
-        /// The same, telling every panel it builds what to listen to for a record landing,
+        /// Builds the KPG tab's panels, telling every panel what to listen to for a record landing,
         /// counting what escapes the dialog's close where the plugin's window shows it, writing
         /// down each revocation the dialog's OK lands, and letting go of the approvals held for a
         /// retry under an authority that OK sets aside.
@@ -70,18 +51,15 @@ namespace KeePassGate.Ui
         /// the client's requests they put an end to. **Required here**, because a factory given
         /// none wrote nothing down and said nothing about it, so whether the operator's revocations
         /// reached the file was decided by one argument in the plugin's wiring that no test read.
-        /// The constructor above, which a test builds, writes into nothing on purpose.
         ///
         /// **The renewals refused in this session are the plugin's own too**, the set the renewal
         /// handler answers from, and required for the same reason: a tab given a set of its own
-        /// would show none of the gate's answers, lift none of them, and say nothing about it. The
-        /// constructor above gives it an empty one, a session in which nothing has been refused.
+        /// would show none of the gate's answers, lift none of them, and say nothing about it.
         ///
         /// **The approvals held for a retry are the plugin's own as well**, the book the pairing
         /// and renewal handlers hold approvals in, which the dialog's OK lets go of under an
         /// authority it sets aside, and required for the same reason: a factory given a book of
-        /// its own lets go of nothing the gate holds. The constructor above gives it a book
-        /// nothing else holds.
+        /// its own lets go of nothing the gate holds.
         /// </remarks>
         public AuthorityPanelFactory(
             IGateDatabaseSource databases,
