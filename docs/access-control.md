@@ -634,7 +634,8 @@ relying on it. An earlier version of an entry, restored from its history, change
 Rules can be changed in two copies of a database before the copies are synchronized in KeePass,
 on two machines for instance. Each change is an entry of its own in the plugin's group, so a
 synchronize brings each copy the changes it lacks, and the gate never grants more at a group or
-entry than the rules standing there allow together.
+entry than the rules standing there allow together. [Other programs](other-programs.md) lists the
+programs besides KeePass that can bring the copies together.
 
 **Different profiles changed at the same group or entry do not meet.** Both changes hold, and
 nothing is left to settle.

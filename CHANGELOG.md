@@ -162,6 +162,9 @@ and a 0.2 client fails against a 0.3 gate on the identity route, below.
   typed on the Advanced tab before OK, reading "OK with these history limits stops the store." or
   "OK with these history limits loses the store key." where they would, and names a history size
   limit that keeps fewer than 10 versions of the store's largest entry.
+- **Other programs that open the database**, [`docs/other-programs.md`](docs/other-programs.md):
+  which programs save and merge a database without losing what the plugin keeps, as measured,
+  with their conditions, and what the others cost.
 
 ### Changed
 

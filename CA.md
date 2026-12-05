@@ -428,14 +428,18 @@ is out of force, `STORE.md` §623. An admission of that authority that this copy
 pairing made in the other copy leaves, names a retired issuer: it admits nobody, the clients page
 counts it under the list, and the plugin's next write of its own deletes it.
 
-**All of this is a claim about KeePass 2.48 or later with the plugin in it.** Other programs open
-the database, and what they do to it was measured on `spikes/revocation-merge`, for KeePassXC 2.4.1
-to 2.8.0 and KeePass 2.47. **Saving in any of them keeps every key and its value, and usually not
-the times**: the file goes back to an older format, 4.0 or even 3.1, unless something else in it is
-4.1 as well, such as the previous parent a KeePass delete or move records, and only KeePassXC 2.7.0
-or later keeps the times even then. A revocation survived that while it was a key, being only
-ever added, while a standing answer to a renewal goes to whichever copy still carries a time at
-the next synchronize in KeePass, as the profile list did while it was a key. **A KeePassXC merge,
+**What other programs do to custom data was measured as well, and none of the store is there.**
+The paragraphs below are about how other programs treat a database's custom data and a node's,
+which is what moved the store into entries; what they do to the store's entries, and which of
+them a database may be shared with, is `STORE.md` §603 and §637 and
+[`docs/other-programs.md`](docs/other-programs.md). What they do to custom data was measured on
+`spikes/revocation-merge`, for KeePassXC 2.4.1 to 2.8.0 and KeePass 2.47. **Saving in any of
+them keeps every key and its value, and usually not the times**: the file goes back to an older
+format, 4.0 or even 3.1, unless something else in it is 4.1 as well, such as the previous parent a
+KeePass delete or move records, and only KeePassXC 2.7.0 or later keeps the times even then. A
+revocation survived that while it was a key, being only ever added, while a standing answer to a
+renewal goes to whichever copy still carries a time at the next synchronize in KeePass, as the
+profile list did while it was a key. **A KeePassXC merge,
 from 2.4.2, replaces the custom data of the database it merges into with the other copy's,
 whole**, whenever the other copy was read in a later second, which a copy chosen to merge from
 nearly always is. Merging an older copy into the paired database therefore takes away every key
@@ -470,10 +474,11 @@ had narrowed what a group above grants, a client reached more. **That is what a 
 record of the store reverses**, `STORE.md` §617: none of those saves and merges reaches a rule
 through a node's custom data any more.
 
-Nothing here detects any of it. After any change made outside KeePass, the clients page, the
-Profiles page and the authority are where to look. What the same programs do to the entries
-that the authority, the admissions, the revocations, the profile names and the rules are kept
-in is `STORE.md` §603 and §637.
+None of it reaches what the plugin keeps, since nothing of the plugin's is in custom data. What
+the same programs do to the entries that the authority, the admissions, the revocations, the
+profile names and the rules are kept in is `STORE.md` §603 and §637, and
+[`docs/other-programs.md`](docs/other-programs.md) lists the programs a database may be shared
+with, their conditions and what the others cost.
 
 **KeePass's own Database Maintenance dialog lists the keys of this dictionary on its Plugin Data
 tab, and deletes any of them on request.** None of that is a way to manage what this plugin

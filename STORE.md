@@ -6229,18 +6229,20 @@ group and entry dialogs at every scaling, `GrantTabFitsTests`.
 
 ## 10. Other programs and operations §637
 
-Which programs a KeePassGate database can be shared with is published later, as a list of its
-own in the operator's documentation, from the measurements (decision 5). It names operations
-beside programs. This section is what that list rests on: evaluation 5 holds each program
-against the three criteria of §602 with every run, and the reports it cites hold the runs.
+Which programs a KeePassGate database can be shared with is listed in the operator's
+documentation, [`docs/other-programs.md`](docs/other-programs.md), from the measurements
+(decision 5). It names operations beside programs. This section is what that list rests on:
+evaluation 5 holds each program against the three criteria of §602 with every run, and the
+reports it cites hold the runs.
 
 | Program | Standing | Conditions |
 | --- | --- | --- |
-| KeePass 2.62 with the plugin | Compatible, the reference | Synchronize is the only way two copies are brought together. Answering "Overwrite" when KeePass reports a changed file loses the other writer's changes, and Save As over the same path writes without asking. A database that keeps little or no history is named as a condition |
+| KeePass 2.62 with the plugin | Compatible, with conditions, and the reference | Synchronize is the only way two copies are brought together. Answering "Overwrite" when KeePass reports a changed file loses the other writer's changes, and Save As over the same path writes without asking. A database that keeps little or no history is named as a condition |
 | KeePassXC 2.8.0 | Compatible, with conditions | Its merge carries no deletion record, so what was deleted comes back. "Overwrite", or "Ignore" and then a save, loses the other writer's changes. Its window was measured for 2.8.0 only; four releases were measured through `keepassxc-cli` |
-| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Every run was on an emulator |
-| KeePassDX 4.5.8 | Incompatible, by criteria 2 and 3 | It writes over a changed file at its next save with no question that could stop it, and its merge keeps no deletion record. Saving alone in it keeps every place the store uses |
-| KeePassDroid 2.7 | Incompatible, by criteria 2 and 3 | It writes over a changed file without asking and has no merge. Measured on an emulator |
+| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Every run was on an emulator, with the store as built in `measured-k2a-store` |
+| KeePassDX 4.5.8 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file at its next save with no question that could stop it, and its merge keeps no deletion record. Saving alone in it keeps every place the store uses |
+| KeePassDroid 2.7 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file without asking and has no merge. Measured on an emulator |
+| Every other program and release | Not measured | Whatever puts an older copy over the file has the effect of the first sequence of §639 |
 
 **The third criterion is applied for each place the store relies on.** KeePassXC applies and
 carries no deletion record, and is listed with that as a stated condition: what the plugin
@@ -7545,9 +7547,16 @@ that finds a measurement against a decision reports it and does not design aroun
    the store, since the guard protected nothing.
 5. **The store's summary entries on a device**, through Keepass2Android's save, edit and merge: a
    summary entry with a long list and a string of tens of thousands of characters, and what an
-   edit of a record leaves in its history there. No run on a phone or an emulator carried a
-   summary entry. Owed before the published list names Keepass2Android for the store. *Could
-   overturn*: criteria 1 and 3 for Keepass2Android.
+   edit of a record leaves in its history there. *Run* on the emulator over two files the
+   product wrote, a summary entry of 855 items naming 725 others and strings of up to 25,032
+   characters among their 1,198 entries of the store (`measured-k2a-store`): every save, edit and
+   merge kept every entry of the store and every deletion record, the question came before any
+   write on the phone's storage and over WebDAV, "Yes, merge" read as KeePass's Synchronize of
+   the same two files, and a record edited by hand counted by its history and was set back by
+   the product's next write. Keepass2Android's own code ran the kinds of record built since in
+   2,100 saves and 2,400 merges with no difference from KeePassLib's. It overturns nothing, and
+   the list names Keepass2Android on it. "No, overwrite", Cancel and "Always merge on conflict"
+   were not run on these files, nor a third copy or a history at its limit.
 6. **A rule that waits for the next save**, on files and in the window: the dialog's OK while a
    save runs, a save that is answered with Synchronize and so saves twice, and KeePass ending
    before a save. Owed by the pull request that builds §629, with what §626, §627 and §629
