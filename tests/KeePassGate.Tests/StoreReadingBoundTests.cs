@@ -122,6 +122,36 @@ namespace KeePassGate.Tests
             Assert.That(beyond.Holds(new byte[16]), Is.False, "an entry of the operator's is served");
         }
 
+        [Test]
+        public void Past_the_ceiling_a_key_found_again_is_held_by_the_form_the_next_reading_keeps()
+        {
+            // Past the ceiling a second carrier of a key found already is never asked about it,
+            // so a reading after the first carrier went reads that carrier's form again from its
+            // strings: the key the reading finds is the form read again, which the forms kept
+            // next hold, and not the form it replaces, whose key is overwritten as the forms kept
+            // before are let go.
+            var versions = new StoreVersions();
+            var first = versions.Candidate(Authority(0));
+            var again = versions.Candidate(Authority(0, new string('f', 64)));
+            var candidates = new[] { first, again }
+                .Concat(Enumerable.Range(1, StoreFormat.MaxKeys).Select(index => versions.Candidate(Authority(index))))
+                .ToList();
+
+            var kept = new StoreKept();
+            Assert.That(StoreReading.Of(candidates, Array.Empty<byte[]>(), null, kept).Judged, Is.False, "past the ceiling");
+
+            var next = new StoreKept();
+            var reading = StoreReading.Of(candidates.Skip(1).ToList(), Array.Empty<byte[]>(), kept, next);
+            kept.Leave(next);
+
+            Assert.That(reading.Judged, Is.False, "past the ceiling still");
+            Assert.That(
+                reading.Found.Select(found => Hex.Of(found.Bytes)),
+                Is.EqualTo(Enumerable.Range(0, StoreFormat.MaxKeys + 1).Select(index => Hex.Of(KeyOf(index)))),
+                "every key found whole once the forms kept before are let go");
+            next.Clear();
+        }
+
         private static (List<StoreCandidate> Candidates, byte[] Stranger, byte[] Stripped) Keyed(int keys)
         {
             var versions = new StoreVersions();
@@ -158,8 +188,13 @@ namespace KeePassGate.Tests
 
         private static StoreComposer.Composed Authority(int index)
         {
+            return Authority(index, index.ToString("x64", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>An authority under the key of this place, with this `id`.</summary>
+        private static StoreComposer.Composed Authority(int index, string id)
+        {
             var key = KeyOf(index);
-            var id = index.ToString("x64", CultureInfo.InvariantCulture);
             return StoreComposer.Record(
                 key, "authority", "authority:" + id,
                 StoreComposer.Content(("id", id), ("nonce", Nonce), ("storeKey", StoreComposer.HexOf(key))));

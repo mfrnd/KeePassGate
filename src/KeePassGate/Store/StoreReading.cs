@@ -514,8 +514,12 @@ namespace KeePassGate.Store
                             continue;
                         }
 
+                        // The key the form holds once ready, which is a form read again from its
+                        // strings where the form kept was not asked about it: the forms kept next
+                        // hold that form, and the form it replaces is let go, its key overwritten.
                         var form = Ready(forms[at], index, candidates[at], new[] { key });
-                        if (form.Passes(key, candidates[at].Identifier))
+                        key = form.StoreKey;
+                        if (key != null && form.Passes(key, candidates[at].Identifier))
                         {
                             names.Add(key.Name);
                             keys.Add(key);
