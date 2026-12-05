@@ -11,646 +11,224 @@ none, since it releases both.
 
 ## 0.3.0, unreleased
 
-- **Breaking: no authority that 0.2 made is served, so a database is given an authority again and
-  every program paired again.** The authority, its host certificate and the gate key are now a
-  record in the plugin's store: an entry in a group of the plugin's own named `KeePassGate`, its
-  content protected in memory as a password is, under a check keyed by the store's own key. Create,
-  Recreate and Delete on the KPG tab write it there at the settings dialog's OK, and so does keeping
-  an authority where copies of the database each made their own. 0.2 kept the authority in the
-  database's custom data, and that is reversed rather than migrated: 0.3 reads nothing there about
-  the authority and changes nothing there, so a database 0.2 paired shows no authority on the tab
-  and is served nothing until **Create authority** and OK, from which it is served; a save puts the
-  authority in the file. Each program then pairs again, and the profile names are entered again
-  once the authority is created, on the Profiles page or by approving a pairing that asks for
-  them, below. The admission records, the revocations and the list of profile names 0.2 wrote
-  stay where they were, are read by nothing, and admit, refuse and name nobody. A
-  database whose store holds no key is served nothing, but for `503 lost` below. An edit to what the
-  plugin wrote in an entry of the store is undone at the plugin's next write into the store, with
-  the edit kept in the entry's history; in a database that keeps no history such an edit stops the
-  store, and a title or notes changed on such an entry are not put back. **Keep this authority** is
-  refused while KeePass's entry dialog is open on an entry the choice would delete or put back,
-  since that dialog's OK writes its own copy over it. `STORE.md` §614, §626, §627, §628 and §645.
-- **Seal store again lifts a stopped store.** On the Certificate Authority page, in the place of
-  **Recreate authority**, wherever the store is stopped and the seal's write can be made. It opens a
-  window listing what the deletion records show as deleted, what each was about and what sealing
-  makes of it, states that what was deleted with no deletion record cannot be shown, and counts what
-  the seal keeps; **Seal again** there holds the seal for the settings dialog's **OK**, with every
-  other press of the dialog in a single write, and the pages read the store as the seal leaves it
-  from the press on. The seal writes a version granting nothing for each rule, switch and answer to
-  a renewal whose version was lost, deletes every entry of the store that no longer passes, and
-  writes a summary entry over what is in force; composed again at **OK** over the store as it stands
-  then. A revocation, a retirement or a removal of a name whose subject the database names nowhere
-  is listed by its kind, and the summary entry restates it by the keyed hash its deletion record
-  holds, so that a copy from before the decision that brings the subject back finds it refused. The
-  audit holds a `sealed` line for it. `STORE.md` §625 and §611.
-- **Start store again makes a new store under a new key.** On the Certificate Authority page, in the
-  place of **Create authority**, wherever the database holds a store key and an authority stands,
-  whole or damaged, the store full or not, or the store holds the gate back, stopped, under more
-  than one key or written by a later plugin. It asks first, **No** the default, naming everything
-  that has to be entered again; **Yes** holds the start for the settings dialog's **OK**, and the
-  pages read the new store from the press on, **Recreate authority** making another authority for it
-  and **Delete authority** refused until **OK** or **Cancel**. The write sets every earlier store
-  key aside and stops each earlier store, so that a new key lost serves nothing until **Seal store
-  again** keeps the earlier store, which its window lists as set aside by a start. It deletes
-  nothing: the earlier entries stay, passed over, beside the new store's group. Every client of the
-  earlier store pairs again. The audit holds a `started` line for it. `STORE.md` §632.
-- **Start store again, Recreate authority and Delete authority let go of the approvals held for a
-  retry under every authority they set aside**, at the settings dialog's **OK**, a pairing's and a
-  renewal's alike: no retry under those authorities can be written. A retry over a connection made
-  before is answered `409 no invitation` for a pairing and `401 unpaired` for a renewal, with
-  nothing written, and so is a request still waiting for KeePass when its approval goes, which was
-  answered `503 busy`. `PAIRING.md` §311.
-- **KeePass asks which store to keep where a database holds several.** Where records of the
-  plugin's store stand under more than one store key, as a synchronize with a copy that made a
-  store of its own leaves them, nothing is served until a store is kept. A dialog over KeePass's
-  main window, at an open, an unlock or a save, lists each store with its authority, when that was
-  made, its clients, how many profile names and rules it holds, how many records count under it,
-  and why it cannot be kept where it cannot; **Keep this store** writes, under the key kept, a keep
-  record naming each other key found and, under each other key, a stop, marks the database and
-  saves nothing. The stores set aside count for nothing from then on, in this copy and in every copy
-  the answer reaches; their entries stay, passed over. A store stopped for damage, of a later
-  format or with no room is listed and not kept. Cancel serves nothing, and the question is asked
-  again at the next open, unlock or save of that database. Where the store kept holds several
-  authorities, the question of which authority to keep follows. The audit holds a `kept` line for
-  it, and an `authority kept` line for an authority kept among several, over the main window or
-  with **Choose** on the KPG tab. `STORE.md` §649.
-- **Choose store on the Store page keeps a store set aside again.** Wherever the store stands whole
-  and more than one store key is found, the page counts the keys found and those set aside, and
-  **Choose store** opens the same dialog over every key found, the store that stands listed and not
-  kept again. The keep is held for the settings dialog's **OK** with every other press, the pages
-  reading the store kept from the press on; no code is handed out while it waits, **Start store
-  again** and **Seal store again** are refused beside it, and **Choose store** is hidden while
-  either waits. A keep that no longer applies at **OK** is left out and named, and the presses
-  after it are written over the store as it stands. The audit holds a `kept` line once **OK**
-  lands it. `STORE.md` §649.
-- **The Store page counts the entries passed over.** Wherever there are any, a row **Passed over**
-  under **Entries** counts the entries that carry the plugin's strings and are not the store's: a
-  stranger's entry an import brought in, a copy of a record, and an entry of a store set aside. Its
-  tooltip states that such entries grant nothing and take nothing away, and names the first 20 by
-  the path of their group and their title, in the order of KeePass's tree, counting the rest.
-  `STORE.md` §621, §636 and §649.
-- **The Store page states a database that keeps little or no history.** Where the database keeps
-  fewer history items than KeePass's own default of 10, a note beside the table states it and that
-  a record whose content is edited by hand then stops the store sooner, or at once where it keeps
-  none; its tooltip names the edit that stops the store, what Seal store again and Start store
-  again do about it, and where the limit is set. It shows whatever the store's state, and it
-  follows the limits typed on the dialog's Advanced tab as soon as the KPG tab is brought back,
-  before OK, reading them without changing what is typed. `STORE.md` §622 and §636.
-- **The same note states where the dialog's OK would stop the store or lose its key.** KeePass's OK
-  trims every entry's history to the limits it writes, at once, so where a lower limit typed there
-  would take out a version a record of the store counts by, the note reads **OK with these history
-  limits stops the store.**, or **OK with these history limits loses the store key.** where that
-  record gives the key. `STORE.md` §622 and §636.
-- **The same note states a history size limit that keeps fewer than 10 versions of the store's
-  largest entry**, naming the size limit, with the limit and what a version of that entry takes in
-  its tooltip. KeePass's default of 6 MB shows nothing until a version passes about 629 KB, which a
-  summary entry reaches near 2,500 items. Where both limits fall short the note names the limit that
-  keeps fewer versions. `STORE.md` §622 and §636.
-- **The X on the clients page revokes the client, with every certificate it holds.** The page
-  lists a client's certificates as a group of rows: the certificate admitted last carries the
-  client's name and the X, and each earlier certificate is indented under it as `earlier
-  certificate`, with no X. Pressing the X, or **Revoke** on that row's menu, takes every row of
-  the client away at OK. It used to take away the certificate of the row pressed and leave the
-  client's other certificates working. A revoked client is refused whatever a copy of the database
-  from before the revocation still holds, and wherever and whenever a certificate of that client
-  was issued, a certificate renewed on another machine before it learned of the revocation among
-  them; it pairs again, as a new client. The audit holds a `revoked` line for each certificate of
-  the client that the database held, and a single line with `admissionKey` as `null` where it held
-  none. The row's menu names the certificate of its row on its first line. `STORE.md` §615.
-- **The clients page takes a single certificate away.** **Take certificate away** in a row's
-  menu takes that row's certificate and no other, at OK: the client keeps every other
-  certificate it holds, whichever of its certificates was taken away first, and is not revoked.
-  Where the row was the client's first row, the next row becomes its first row, with the name
-  and the X; where it was the client's only certificate, the client leaves the list. It is how
-  a certificate is removed that a renewal issued and the program never received, or that a
-  program renewed from and did not give up. It ends that certificate alone and not what was
-  already renewed from it, so a certificate that may have been stolen and renewed from is ended
-  by revoking the client. The audit holds a single `revoked` line for the certificate, with its
-  client's key, or with no client's key where the certificate admitted nobody. `STORE.md` §648.
-- **An admission, a revocation and a certificate taken away are records in the plugin's
-  store**, entries of the group `KeePassGate`, as the authority is. A pairing and a renewal write
-  the admission there and save the database before the certificate is handed over, as before, and
-  KeePass's group tree and entry list are rebuilt once the write has landed, which puts the selected
-  group's entries in place of search results the operator was looking at. `DELETE
-  /gate/certificate`, `pykeepassgate revoke`, gives up the certificate it is called with and no
-  other, so a program's other certificates keep working, the certificate a renewal issued among
-  them, as before. A pairing, a renewal or a certificate given up is answered `503 busy` while
-  KeePass's entry dialog is open on an entry of the plugin's group that the write would delete or
-  put back, and is written while Database Maintenance is open, as the next entry describes.
-  Nothing a program is sent changes.
-  **A paired database is a KDBX 4.0 file, whatever is refused.** A saved database that holds an
-  authority, a profile name, a program paired and a renewal refused forever, and nothing of the
-  plugin's in its custom data, is a 4.0 file, where the first program paired, the first profile
-  named and the first renewal refused forever or until a day each used to make it a 4.1 file. A
-  database that 0.2 wrote stays a 4.1 file for as long as what 0.2 kept there is in it.
-  `STORE.md` §612, §615, §618, §626, §627 and §648.
-- **A pairing, a renewal, a certificate given up and a renewal refused on the renewal dialog are
-  written while KeePass's Database Maintenance dialog is open**, where 0.2 wrote none of them
-  until the dialog closed. A press of one of that dialog's buttons inside the save such a write
-  ends in leaves the write landed and the plugin's store whole, measured in process and in a real
-  KeePass, and the plugin does not watch that dialog. `STORE.md` §626.
-- **Breaking: a renewal refused under 0.2, forever or until a day, is refused no more after the
-  move.** The standing answers to a renewal are records in the plugin's store, entries of the
-  group `KeePassGate`, about a program rather than a certificate. 0.2 kept each answer in the
-  database's custom data, under the certificate it was about, and that is reversed rather than
-  migrated: 0.3 reads nothing there and changes nothing there. A program that was refused pairs
-  again like every other, and is asked about at its next renewal. `STORE.md` §618 and §645.
-- **An answer forever or until a day is about a program, every certificate it holds**, a
-  certificate a renewal issued among them, and the red name, the answer and **Allow renewal**
-  are on the program's own row of the clients page. The row of an earlier certificate of the
-  program carries none of them, and its menu offers **Take certificate away** alone. A second
-  renewal of a program is `503 busy` while its first is being answered, also by another
-  certificate. `PAIRING.md` §312.
-- **Of two answers given in two copies of a database, the stricter holds once the copies
-  meet**, forever over a day and of two days the later, and **Allow renewal** in a copy that
-  had not received a refusal does not lift it. An answer given on the renewal dialog while a
-  merge brought another answer in leaves that answer standing beside it. Where the time of the
-  answer decided before, the copy whose answer was later won. `PAIRING.md` §312.
-- **An answer whose entry was deleted, in KeePass or by another program, refuses forever until
-  Allow renewal**, and so does an answer whose text the plugin does not read. The clients page
-  shows "Renewal refused: answer lost" or "Renewal refused: answer unreadable" on the program's
-  row, and the log names the cause at each renewal refused for it. `STORE.md` §618.
-- **Allow renewal is written into the plugin's store at the settings dialog's OK with the tab's
-  other changes, and kept by the next save**, as they are. A lift lost with an unsaved database
-  leaves the refusal of the file standing. An answer the renewal dialog gives while the settings
-  dialog is open stands at OK: Allow renewal lifts what the page showed when it was pressed.
-  Allow renewal, given where the store takes no write in the session, lifts an answer for this
-  session and states why a stored answer stays. `STORE.md` §618 and §627.
-- **An answer that lands rebuilds KeePass's group tree and entry list**, as every write into the
-  plugin's group does, and an approved renewal that a refusal arriving by a merge stops issues
-  nothing and is answered with that refusal at once, `409` as before any dialog, as a revocation
-  landed since is answered `401`. `DESIGN.md` §119.
-- **Breaking: the profile names are records in the plugin's store, and a database is given its
-  names again.** Each name is added by an entry of the group `KeePassGate` and taken off the list
-  by a further entry. 0.2 kept the whole list as a single value in the database's custom data,
-  `KPG.Profiles`, and that is reversed rather than migrated: 0.3 reads nothing of that value, so
-  in a database whose profiles 0.2 named, the Profiles page lists no name, and each name is
-  entered again there or comes back when a pairing that asks for it is approved. The rules for
-  groups and entries are entered again as well, below.
-  **A name needs the authority first.** On a database with no authority the Profiles page
-  refuses a name with "This database has no certificate authority yet. Create it on the
-  Certificate Authority page first."; a name added after **Create authority** on the same visit
-  to the dialog is written with the authority at OK. 0.2 took a name before any authority.
-  **The list has no ceiling.** 0.2 held 32 names at most: the page refused a further name, and
-  a name that a pairing or the dialog's OK brought to a full list was left off. A pairing still
-  asks for 32 names at most. **Copies of a database that each changed their names keep every
-  change once they are synchronized in KeePass.** A name added in a copy is on the list in
-  every copy it is synchronized with, and a name removed in a copy is off the list in each,
-  including where another copy had added it again without knowing of that removal, until it is
-  added again, on the Profiles page or by approving a pairing that asks for it, which puts it
-  back also where a copy deleted the removal's entries for good and nothing of the removal is
-  left but its deletion record; 0.2 kept the list of the copy changed last and dropped every
-  other copy's. A pairing approved for a name the list does not hold adds the name in the same
-  write as the admission, saved with it and taken back out with it where the save fails, as
-  before. A name added and removed again on a single visit to the settings dialog writes
-  nothing. Where nothing can be written into the plugin's group in the session, and where the
-  database is answered `503 split` or `503 outdated`, below, the Profiles page shows neither the
-  row that adds a name nor the X. `STORE.md` §616, §627 and §636.
-- **A name added on the Profiles page is not written over a removal that arrived before OK.** A
-  removal wins over an addition made without knowing of it, on the settings dialog as between
-  copies: where a removal of the name, made in another copy of the database, is synchronized in
-  while the dialog is open, OK does not add the name. The line under the list states so while
-  the dialog is open, and the plugin's log names the name at OK. Everything else on the tab is
-  written, and the name comes back by being added on the page again. `STORE.md` §627.
-- **A pairing approved for a name off the list puts the name back only over the removals its
-  dialog showed, and for the clients it showed.** The approval dialog shows a name off the list as
-  restored wherever the database knows a removal of it, made in this copy or brought in by a
-  synchronize, a removal it knows only as a deleted entry among them, or a client still holds it,
-  and as added only where neither holds. Where a synchronize brings a further removal of the name,
-  or a client regaining it that the dialog did not show, between Approve and the write or while an
-  approval KeePass was too busy to write is held, the pairing writes nothing and spends nothing,
-  and the client is not answered yet: the same request puts the
-  dialog in front of the operator again, with no other request's dialog in between. That dialog
-  states beside Refresh "Shown again: the table changed.", the same whatever Approve found and
-  naming no profile, since the rows show what changed; it opens with the lifetime
-  the operator picked before and with each profile checked only where the operator left it
-  checked and its state is unchanged, shows as restored each name Approve found removed, so that
-  its approval writes the name back, and holds Approve disabled for a second from when it comes
-  up, so that a click meant for the dialog before cannot answer it. A lock of KeePass or a close
-  of the database before it comes back is answered `503 locked`, and an invitation gone by then
-  `409 no invitation`. The client is answered once an approval is
-  written, the operator refuses, or the pairing budget is used up: a dialog shown again has what
-  is left of that budget, and with less than thirty seconds left the client is answered
-  `503 busy` with nothing spent. Where the client asks again for an approval KeePass was too busy
-  to write and its write finds the profiles moved, that request puts the dialog up in the same
-  way. Nothing of it outlives the request. The plugin's log names each cause Approve found, and no
-  profile. An approved name on the list is held to its place there alone, and a renewal
-  adds no name. A pairing or renewal dialog that KeePass never put on the screen is answered
-  `503 busy` and written to the audit as nothing, as nobody saw it. `STORE.md` §616
-  and `PAIRING.md` §311.
-- **The approval dialog reads the database as it comes up and every second while it stands, and
-  shows a change only on Refresh.** The reading is taken on KeePass's thread with the store key,
-  as a write reads, at the moment the dialog comes up rather than before the request waits for
-  the screen, so a removal the database knows only as a deleted entry of a name it names nowhere
-  else is shown as such from the first dialog, whose approval writes the name back. While the
-  dialog stands, a reading that shows otherwise than the table touches no row: **Refresh** is
-  enabled, **Approve** disabled, and beside Refresh the dialog reads "The database changed.", the
-  tooltip of Refresh "Refresh shows the change. (F5)", and "Refresh (F5)" where the pointer rests
-  on Refresh disabled. Refresh is a square button with KeePass's own picture for Synchronize and
-  no text, as tall as Refuse and Approve, at the right end of the line above the table, named
-  "Refresh" for a screen reader, and F5 presses it wherever the focus is; the footer holds the
-  countdown and the answers alone. Refresh shows the profiles as they stand, unchecks a row it makes
-  Approve do more for and keeps every other check, highlights in light yellow each row whose state
-  or clients it changed, with a tooltip stating what changed, as on a dialog shown again,
-  brings the first row it changed into view, and enables Approve again a second later, a second in
-  which no key but Enter and Escape does anything, no mnemonic, Tab, arrow or Space among them, and
-  Enter and Escape refuse. A control disabled while it holds the focus hands the focus to the view
-  the table's rows scroll in, with the same second held back, so that a second Space neither
-  refuses nor toggles a row; the view draws the focus round itself, on a frame of the table's own,
-  whatever turned the focus cues on, as a box does. A change
-  that alters nothing the table shows enables nothing. While KeePass is part way through work of
-  its own, the dialog reads nothing; while the database cannot be read, Approve and Refresh are
-  disabled and beside Refresh the dialog reads "The database cannot be read for now.", and the
-  plugin's log records a reading that fails once as the readings begin to fail and once as they
-  read again; once a reading under the dialog threw, it reads "The database cannot be read." until
-  the dialog ends. Words too long for the line are cut with an ellipsis and whole in their
-  tooltip, and read left to right in a right to left window. A store that stops
-  serving the authority the pairing arrived under while the dialog stands closes the dialog, and
-  the client is answered as before a dialog, with nothing spent and no line in the audit; the
-  plugin's log calls that dialog taken off the screen and never unanswered. Where
-  Approve finds a change that no reading under the dialog showed, the dialog comes back only where
-  a row reads otherwise than before, a client regaining a restored name among them; where every
-  row reads as before, the approval is written as given. `PAIRING.md` §303 and §311.
-- **No approval dialog is shown over a store that stopped serving the authority the pairing
-  arrived under**, as a synchronize bringing a second authority or a retirement of the authority
-  served, or the database being locked or closed, can leave it before the dialog's reading, a
-  dialog shown again included. The client is answered as the
-  write answers the same store: the store's word under `503`, `503 undecided`,
-  `409 no invitation` for an authority no longer served, or `503 locked`. Nothing is spent, and
-  the plugin's log names the invitation, the database and the cause. `PAIRING.md` §303.
-- **The approval dialog shows the profiles asked for as a table, with the check boxes and what
-  Approve does for each name in columns of their own.** The columns are **Grant**, the check box
-  alone; **Profile**, the name alone; **Approve also**, empty for a name on the list, "adds the
-  profile" for a name the database knows no removal of, and "restores the profile" for a name it
-  knows a removal of, made in this copy or brought in by a synchronize, or that a client still
-  holds; and **Regained by**, the clients that regain a restored name, each on a line of its own
-  however many there are, the other cells of the row at its top. The headings stay in place over
-  rows that scroll by pixels, by the wheel, the small turns of a precision touchpad added up, the
-  scroll bar, and the arrows, Page Up, Page Down, Home and End while a box or the table itself has
-  the focus, so that a row taller than the table is shown to its last line, and nothing scrolls
-  sideways. A box keeps the focus while the keys scroll it out of sight, and the table stays where
-  the keys put it until the focus moves to a box or a Refresh brings a row into view. A thin line
-  parts each row from the next, and a row taller than the table scrolls as the rest do, its box,
-  name and state leaving with its first line. Scrolled to the end, as a row
-  brought into view there leaves it, the table's top cuts no line and no box, and less than a row
-  stays empty below the last row. A highlight reaches the table's
-  edge, or the scroll bar's where the table scrolls, and the focus on a box is drawn clear of the
-  box and inside its row. A screen reader reads every part of the dialog by a name of its own, a
-  row by its profile.
-  **No sentence of the dialog names a profile or a client.**
-  Above the table, "Profiles the client asks for:", and above that, "Approve issues a certificate
-  and saves this database. The KPG tab revokes the certificate." Nothing under the table explains
-  a state: the pointer resting on a cell under **Approve also** shows what Approve does, "Approve
-  adds the profile to this database. Rules already naming the profile apply at once." and "Approve
-  restores the profile for every rule and client still naming the profile.", which a screen
-  reader reads after the name, before the clients regaining it. A line too long for its column
-  ends in "..." and the cell shows its whole text in a tooltip. A check changes only by a click
-  on its box or by Space on a box in sight: Space on a box out of sight brings its row into view
-  and changes no check. A letter typed on a box changes nothing, and a double click is a single
-  click.
-  On a dialog shown again, a row whose state changed since the dialog before opens unchecked and
-  is highlighted in light yellow over its whole height, whether or not it is then checked, with a
-  tooltip stating what changed, which a screen reader reads with the name: "The row changed after
-  the profile was first shown: Approve now also adds the profile.", "... Approve now also restores
-  the profile." or "... this database names the profile now." where the state changed, and
-  "... clients were added.", "... clients were removed." or "... clients were added and removed."
-  where only the clients regaining it did; under a high contrast setting its text takes the
-  theme's link color instead. A
-  row the operator unchecked whose state did not change opens unchecked with no highlight. The
-  renewal dialog shows its profiles in the same table, below. A list of profiles taller
-  than it shows, on either dialog, ends at the top of its rows on a line cut in half at the bottom
-  of the table, half of whatever line the table's bottom meets, and no line under the table states
-  it in words; a list that shows everything ends where its rows end. A scroll reaches the screen
-  whole: the rows are painted into a single buffer and every scroll paints the whole table, so that
-  no picture of the screen shows a strip the scroll uncovered still holding the lines it held
-  before. A dialog is as tall as what it shows as it comes up, and where a Refresh makes the rows
-  taller than the table shows, the table grows with them, up to ten lines, and the dialog grows
-  downward by as much, its top edge where it stood and the answers lower, kept inside the working
-  area of its screen; rows a Refresh makes shorter leave the table and the dialog as they stood. A
-  request for no profile reads "The client asks for no profile." above the table, its tooltip
-  "Approved, the client reaches nothing.", so that the words beside Refresh stand whole.
-  `PAIRING.md` §303 and §311.
-- **The renewal dialog shows the profiles of the client's record in the pairing dialog's table**,
-  under **Grant** and **Profile**: a profile the database names has a check box, checked, and a
-  profile the database no longer names has a red X in place of a box, a mark that takes neither
-  the focus nor a press, and its name in gray, the tooltip of both reading "This database no
-  longer names the profile, so the new certificate omits the profile. Approve restores no
-  profile." in place of the line under the list that named what was not carried over; under a
-  high contrast setting the X takes the theme's text color. A screen reader reads such a row as
-  its name and that sentence, once, and the table scrolls by the keys with no box in it. A long
-  name is cut with an ellipsis and shown
-  whole in its tooltip rather than widening the dialog. The dialog's words are shorter:
-  "KeePassGate: a client is asking to renew a certificate", "Approve issues a new certificate.
-  The current certificate keeps every profile until the client gives that certificate up.",
-  "Profiles the client holds:" and "Certificate expires (UTC)". Where the
-  record holds no profile the database still names, "The new certificate reaches no profile."
-  stands in bold above the line naming the table, as the pairing dialog shows its notice. What a
-  renewal grants, writes and audits is unchanged.
-  `PAIRING.md` §312.
-- **A renewal refused forever or until a day saves the database, as Approve does, and a refusal that
-  could not be saved holds for this session only.** "Refuse until a date..." and "Refuse forever"
-  write the answer and save the database before the program is told `403 refused`, and the renewal
-  dialog states which answers save in a line of its own: "Approve, Refuse until a date and Refuse
-  forever save this database." Where KeePass is part way through work of its own, the TAN wizard is
-  open on the database, another copy replaced the file, an entry dialog holds an entry of the
-  plugin's group the answer's write touches, the plugin's store does not take the write, or the save
-  does not land, the answer holds until KeePass exits, answered `409 this session`, and a message
-  under the plugin's name states at once that the answer was not written, and why. A save whose file
-  does not verify leaves the answer in force with the database marked, and the message states that
-  the save could not be confirmed. An answer that could not be written was held in memory and
-  written by the database's next save, whoever made it, with a message at KeePass's exit naming each
-  answer no save had taken; neither is left. `PAIRING.md` §312.
-- **A refusal of a renewal lets go of every approval held for the program.** An approval KeePass
-  was too busy to write, held for the program's retry, belongs to that request alone: another
-  renewal of the same program, by another certificate or asking for another lifetime, raises the
-  dialog again, and every approval given is written. Any refusal of the program, **Refuse once**
-  included, and a renewal refused without asking by an answer that stands, now lets go of every
-  approval held for it in that database, so the retry of a request approved before the refusal
-  is put to the operator again or answered with the answer that stands, rather than written.
-  `PAIRING.md` §312.
-- **Breaking: the rules are records in the plugin's store, and every rule is entered again.** A
-  profile's rule at a group or an entry, and the setting **Refuse any profile not named here**,
-  are entries of the group `KeePassGate`, each under the identifier of the group or entry it is
-  about, and nothing of a rule is written on that group or entry. 0.2 kept a group's or an
-  entry's rules in its custom data, and that is reversed rather than migrated: 0.3 reads nothing
-  there and changes nothing there, so in a database whose rules 0.2 wrote, every **KPG** tab
-  shows no rule and no program is granted anything until the rules are set again, once the
-  authority is created and the profiles are named. What 0.2 wrote stays where it was and grants
-  and refuses nothing. Nothing a program is sent changes, and nothing in PyKeePassGate.
-  `STORE.md` §617 and §645.
-- **Breaking: a copy of a group or an entry carries no rule.** A rule belongs to its group or
-  entry by identifier, so **Duplicate Entry**, **Duplicate Group**, a copy made into another
-  group or another database and an entry made from a template have no rule: the copy grants
-  what reaches it from the groups above, where under 0.2 it carried the rules of what it was
-  copied from. A copy of an entry that a rule of its own kept narrow is therefore as open as
-  the group it lands in until a rule is set on the copy. A group or an entry that is moved
-  keeps its rule. **Restoring an earlier version of an entry changes no rule**, where under 0.2
-  it put back the rules that version held, and the **KPG** tab of an earlier version shows the
-  entry's rules as they stand, and takes no change. `STORE.md` §617.
-- **Breaking: a rule cannot be set before the database has its authority.** On a database with
-  no authority the **KPG** tab of a group or an entry takes no change and reads "No
-  certificate authority yet. The KPG tab of the database settings creates the authority." 0.2
-  took a rule before any authority. `STORE.md` §657.
-- **The rules changed on a KPG tab are written together at the dialog's OK.** A press on the tab
-  changes nothing in the database; **OK** writes every change of the tab, puts it in force from
-  the gate's next request and marks the database as changed, also where nothing else on the
-  dialog was touched, so KeePass treats the rules as any unsaved change; Cancel, Escape and
-  the close box discard them, and Escape after a change of rules alone asks nothing. A change
-  of rules alone gives the group or entry no new modification time and an entry no new version
-  in its history. A row or a check box changed on the tab stands on a light yellow until the
-  dialog closes, with "Changed on this tab. OK writes the change, and Cancel discards the
-  change." in its tooltip. With no list open on the table, Enter and Escape are the dialog's OK
-  and Cancel. `STORE.md` §629.
-- **A change that OK did not keep is told in a message once the dialog has closed**, "Not every
-  change made on the KPG tab was kept." or "No change made on the KPG tab was kept.", with a
-  line for each cause, and the plugin's log names the group or entry by the first eight
-  characters of its identifier. A rule changed on a tab is in the plugin's log and in no line
-  of the audit. `STORE.md` §629.
-- **The table of a KPG tab has a State column**, with a tooltip on each of its words:
-  **Inherited** for a rule from a group above, **Refused** for such a rule where the check box
-  stops it, **No profile** for a rule whose name is off the database's list, and **At most**,
-  **Unmerged**, **Removed**, **Missing** and **Unreadable**, below. A group or an entry holds a
-  rule for as many profiles as are chosen, where 0.2 held 31, and the table scrolls. On a
-  database that names no profile the tab states where profiles are named, in place of the line
-  at the top. `STORE.md` §657.
-- **The X removes a rule also while the check box is ticked**, and until the dialog closes the
-  row shows what the profile is left with: the rule from a group above, refused or in force, or
-  no letter. **A group or an entry whose rule was removed, or whose check box was cleared, is
-  given at most what reached it then.** A rule widened above it later in the same copy of the
-  database carries it along, in the same OK. A widening that arrives from another copy does
-  not: the tab then shows an **At most** row under the inherited rule, the gate grants what both
-  rows share, and the X on the **At most** row, with OK, lets the whole grant through. Clearing
-  the check box lets through every profile the table then shows as inherited, a profile whose
-  rule there was removed while the box was ticked among them; a rule given to such a profile
-  on the same tab before OK keeps it out. `STORE.md` §617, §639 and §657.
-- **Copies of a database that each changed rules keep every change once they are synchronized
-  in KeePass, and never grant more at a group or an entry than the rules standing there
-  allow.** 0.2 kept the rules of whichever copy touched the group or entry last, and lost a
-  narrowing made in the other. Different profiles changed at the same group or entry both
-  hold. The same profile's rule changed in both copies shows as rows bound together, a row
-  **Unmerged** for the rule of each copy, or **Removed** where a copy removed the rule: the gate
-  grants what all the rows share until the operator has removed rows with their X and a single
-  row is left. The check box set differently in two copies shows a third mark and refuses every
-  profile not named until it is pressed. What the plugin does not settle between copies, and
-  what to look at after a synchronize, is in `docs/access-control.md` under "Copies of a
-  database". `STORE.md` §617, §639 and §657.
-- **A rule that was lost refuses its profile where it stood, and a damaged record of a rule
-  stops the store.** A version of a rule that was deleted with its content left nowhere shows
-  as **Missing**, and a version that cannot be read as **Unreadable**: either way the profile is
-  granted nothing at that group or entry until a rule chosen on the row replaces it, and a lost
-  **Refuse any profile not named here** refuses every profile not named until the box is set
-  again. A record of a rule that
-  fails its check is damage to the store, and every request is answered `503 stopped`, below.
-  Under 0.2 a rule that would not read refused at its group or entry alone, and the tab had a
-  **Discard** button for it, which is gone. `STORE.md` §617, §621 and §624.
-- **The audit gives three further reasons for a refusal by the rules**: `a limit here does not
-  let it through`, `rules here made apart do not all grant it` and `a rule here was lost`; and
-  `a rule here could not be read` is given for a version whose text cannot be read. Each names
-  under `decidedAt` the group or entry whose **KPG** tab shows the cause in its State column.
-  The routes that answer what a client may do at a group or an entry answer what the gate
-  grants there, a limit and several versions taken into account, in the masks they always
-  answered with. `docs/audit.md` and `API.md` §401.
-- **Breaking: `GET /gate/whoami` answers no `profilesUnreadable`, and PyKeePassGate has no
-  `Identity.profiles_unreadable`.** A list of profiles that will not read is no state of a 0.3
-  database: a record of a name that will not read stops the store, as any record of the store
-  that will not read does, and every request is then answered `503 stopped`, below. So the
-  member is gone from the route and from the routing document, `whoami` prints no `profile list`
-  line and no `profilesUnreadable` under `-o json`, and `testing.identified` takes no
-  `profiles_unreadable`. A program that reads `Identity.profiles_unreadable`, or passes
-  `profiles_unreadable` to the stand-in gate, removes that. **A 0.2 client's `identity()` and
-  `whoami` fail against a 0.3 gate**, with a `ProtocolError`, since that client requires the
-  member; update the client with the plugin. What went with the state: a pairing and a renewal
-  are never answered `503 busy` for the list, the audit writes no `reason` of `profile list
-  unreadable`, so a refusal that a name off the list would have allowed is `profile removed`
-  whatever took the name off, and the Profiles page has neither its line for a list that will
-  not read nor **Replace it with a new list**. `STORE.md` §616 and §645, and `API.md` §411.
-- **The row of an expired certificate stays on the clients page**, reading `expired`, until the
-  certificate is taken away, its client is revoked or the authority is recreated or deleted. It
-  used to go with the plugin's next change to the database, on the clock of the computer that
-  made the change. A standing answer to a renewal of such a certificate stays with it. Nothing
-  the plugin keeps about clients is removed for its age, so the plugin's group grows with every
-  pairing and renewal. A record of a client that does not read is listed as `not counted`, and
-  a certificate that more than one record admits as `listed twice` on each of its rows; neither
-  admits anybody. `STORE.md` §615 and §643.
-- **A renewal made from a certificate that was already taken away is refused.** Where a
-  certificate is given up by its program, or taken away on the clients page, on a copy of the
-  database and renewed on another copy that had not learned of it, the renewed certificate stops
-  working once the copies are synchronized, and so does whatever was renewed onward from it.
-  The clients page lists such a certificate as `not counted`, with the reason in its tooltip,
-  and the program pairs again. A renewal made before the older certificate was taken away, on
-  the copy where it was taken away, keeps working, as `renew` followed by giving the old
-  certificate up does. `STORE.md` §648.
-- **Breaking: a field whose name begins `KPG.` is out of every program's reach, on whichever
-  entry it is.** A program that made fields of its own whose names begin with `KPG.` renames them
-  before the upgrade, in KeePass or through the API under 0.2, since 0.3 neither serves nor
-  changes them. Such a field was served, listed and written like any other custom field. It is
-  now in no read, no listing of fields and no `ETag`; reading, changing or stripping such a field
-  is answered `404`, as a field the entry does not hold is, and `createField` answers a name with
-  that prefix `404` whether or not the entry holds it. The prefix is the plugin's own: the store
-  this release keeps a database's records in writes them as entries whose fields carry it, an
-  authority's private key and the store's key among them, so a route that served such a field
-  could hand a client what makes a record pass for the plugin's. The plugin's own group with
-  everything in it, and every entry of that store wherever it sits, are left out of every route
-  as the recycle bin is, and a group holding such an entry cannot be removed. An entry of the
-  operator's is taken for such an entry only where its identifier begins with a tag the store's
-  key gives, which a random identifier meets about once in one and a half million entries.
-  Nothing else about fields changes for a program. `STORE.md` §633.
-- **A gate answers `503 lost`, `503 split`, `503 outdated` or `503 stopped` to every request for a
-  database whose store holds it back, and PyKeePassGate raises `StoreLost`, `StoreSplit`,
-  `StoreOutdated` and `StoreStopped` for them.** `lost` is a database whose file holds no store key
-  any more, as the entry that carried it deleted for good leaves it, answered only by a gate that
-  was serving the database when the key went, with the host certificate it served with, and only
-  until the database is locked or closed, after which nothing answers; `split` is a store under more
-  than one store key, as a copy that made a store of its own leaves after a synchronize, until the
-  operator keeps one; `outdated` is a store a later release raised, or that holds a record of a kind
-  this release does not know, until the plugin is updated; `stopped` is a store that is not whole,
-  as a record of the plugin's deleted or edited by hand leaves it, until the operator seals it
-  again. Each is answered before a route is
-  chosen, in the body and in `KPG-Unavailable`, as `locked` and `undecided` are, and ahead of
-  `undecided`. A pairing, a renewal and a certificate given up are answered the word as well where
-  the store came to hold the gate back by the time of their write, as while the operator read the
-  dialog: nothing is issued or written, an invitation is not spent, and the approval is used up.
-  Where a second authority arrived in the database by then, they are answered `503 undecided` the
-  same way, and a request already under way when it arrived is answered `503 undecided` as well,
-  each only while the request's own authority is among the authorities standing: a request whose
-  authority is gone is answered `409 no invitation` or `401 unpaired`. None is waited out, since
-  each ends by an act of the operator's. A 0.2 client takes each for the gate being unavailable,
-  `API.md` §411. `STORE.md` §656.
-- **A store with no room left for its next write is frozen: served, and where a compaction gives it
-  no room, answered `503 frozen` to a pairing, a renewal and a certificate given up, and
-  PyKeePassGate raises `StoreFrozen` for it.** Every read and every change to the database's own
-  entries is served as before. Where what the store lacks is room for the names of its summary
-  entry, the write of a pairing, a renewal or a certificate given up compacts it first (below) and
-  is written. Where it lacks room for an item, which a compaction does not give back, a pairing is
-  answered at its hello and at its request, before the operator is asked and before the invitation
-  is spent, a renewal before its dialog, and each of the three where its write finds the store full,
-  with nothing issued or written; a certificate given up stays admitted, and a client whose
-  certificate expires is not renewed, until the operator gives the store room with **Start store
-  again**. The plugin's log warns of a store past half its room, once that the store is full, that
-  the next write compacts it first where a compaction gives it room and that a write needing room is
-  answered `frozen` where none does, and once that it has room again. On the KPG tab the Certificate
-  Authority page and the Store page state that the store is full and what gives it room. Every write
-  of the plugin's own over a store full for want of names compacts it first (below), so a press
-  there is taken; over a store full for want of an item, a press whose write needs room, an item
-  more, is refused at the press, Delete authority before it asks, naming what makes room and the
-  page it is on, and a press whose write fits, as **Allow renewal**, is taken. **Invite** is off
-  over a store full for want of an item, with a line stating why. A rule changed on a node's KPG tab
-  and a standing answer given on the renewal dialog that the store has no room for are told in the
-  same words. Seal store again is no press over a full store, which is not stopped. A store with no
-  room was answered `503 stopped` to every request before the compaction existed. `STORE.md` §643
-  and §656.
-- **Fixed: a press on a heading of the clients list no longer puts its rows in another order.**
-  The list sorted itself at such a press, as a grid's text columns do unless told otherwise, while
-  each row was still acted on by its place before the press. The X beside a client then took
-  another client's admission away at OK and left the client it stood beside admitted, a row's
-  menu lifted the answer standing on another certificate, and the Profiles column showed another
-  row's profiles. The headings now do nothing when pressed. 0.2.0 and 0.1.0 have the fault: there
-  the page acts on the rows it shows only while no heading was pressed since the dialog opened.
-- **The stand-in gate waits a minute on a peer that sends nothing**, `FakeGate.quiet`, before the
-  thread answering it ends and closes the connection, where it waited ten seconds. A test process
-  kept off the processor for longer than that, as a loaded machine can keep it, made the stand-in
-  give up on a handshake the client was still waiting on, and the test failed with nothing wrong
-  in the program under test. A thread answering a peer that really went quiet ends after a minute,
-  and a test that relied on the ten seconds, to see what a program does when the gate goes quiet,
-  sets `quiet` itself.
-- **Create authority and Recreate authority are off where the change would leave the store full**,
-  and where the store would refuse it or be left held back for another reason. An authority made by
-  the change that takes the last of the store's room would have no client until the store had room
-  again, since a full store takes no pairing. The Certificate Authority page states why under the
-  buttons, and a press made all the same, as where the store changed since the page was drawn, is
-  refused with nothing held for OK. Where the store would be left full, which past the store's line
-  is only where it lacks an item, since the change's write compacts first otherwise, the line and
-  the refusal name what makes room: **Start store again** where the page offers it, beside
-  **Recreate authority** over a single authority, since a start leaves room; beside **Create
-  authority** and beside the chooser the page offers no start, and the line states that nothing on
-  the page makes room. A refusal names each press with its page. The question is asked at the press
-  and not at OK, so a pairing that lands while the dialog is open can still leave the store full
-  once OK writes the change. Delete authority and keeping an authority are not held back: either can
-  take the last of the room, which leaves the store full, and the page then names what gives it
-  room. Over a store that is full already, the line of a full store takes the place of the line
-  naming the button. `STORE.md` §614 and §643.
-- **Compact store gives the store its room back under the key it has.** On a fourth page of the KPG
-  tab, **Store**, which states how many more changes the store has room for, the summary entries it
-  names as replaced, the items of its summary entry, its entries and the database's deletion
-  records. The press opens a window stating the room before and after and how many summary entries
-  replaced have their names moved, and that nothing a client reaches changes; **Compact** there
-  holds the compaction for the settings dialog's **OK**, written first, with every other press of
-  the dialog in a single write, and the pages read the store as it leaves it from the press on. The
-  write adds a ledger of replaced entries, a record of its own naming every summary entry the store
-  named as replaced, and a summary entry that names nothing, so every later write names only what
-  came after; a later compaction folds the earlier ledger into its own. It is composed again at
-  **OK**, so a summary entry a pairing wrote while the dialog stood is named too. The press is off
-  where the store is not whole, has nothing to compact, would be left with no entry holding its
-  key, or would be left full, as a store with no item left is, each asked of the store as it
-  stands, which is what **OK** compacts. **Seal store again writes a ledger as well**, so a
-  stopped store whose summary entry has outgrown its room is sealed and served again, and a ledger
-  deleted for good stops the store until it is sealed, its
-  row on the seal's window counting every deletion record nothing else answers, which the seal takes
-  as the plugin's own. The audit holds a `compacted` line for a compaction. `STORE.md` §611, §625,
-  §636 and §643.
-- **Every write of the plugin's own compacts the store first once it is half full of names.** A
-  pairing, a renewal, a certificate given up, a standing answer to a renewal, the choice of an
-  authority, a rule set on a node's dialog and the KPG tab's changes at **OK** each compact the
-  store in the same write where the names of the summary entries replaced would fill half the room
-  for them or more, measured so that two copies of the database that each write that far apart still
-  meet with room. Nothing a client reaches changes. Never beside **Seal store again** or **Start
-  store again**, and never beside **Compact store** held, which is the compaction of that write; a
-  write that is refused or writes nothing compacts nothing. So a store full for want of names takes
-  the operator's changes again, compacting first, and only a store with no item left refuses them
-  for room. The log names the compaction, and the audit holds a `compacted` line for it, with the
-  member `automatic`, `true` for a compaction made so and `false` for a compaction pressed.
-  `STORE.md` §643.
-- **The KPG tab states how full the store is, and the share at which it compacts itself.** The Store
-  page is headed by the fuller of the room for names and the room for items, in whole percent, as
-  **The store is 34% full. It compacts itself at 50%; a full store takes no write that needs
-  room.**, or, once the names have reached 50%, **The store is 63% full; its next write compacts it
-  first.**, a store full for want of names among it, or, where the items are the fuller past 50%,
-  where a compaction would leave them past it, **The store is 63% full in items; compacting leaves
-  it past 50%. A full store takes no write that needs room.**, in the place of the headlines of a whole store and of a store
-  half full. The Certificate Authority page states the same line from 50% on, in the place of the
-  line of a store half full and how many changes still fit. A store a compaction gives no room is
-  headed full as before. The log states how full the store is once it reaches 50%, and that its next
-  write compacts it first or that compacting leaves its items past that share. `STORE.md` §636 and §643.
-- **A compaction moves the statements of certificates taken away into its ledger as well.** The
-  ledger of replaced entries carries every statement in force, each under the identifier of the
-  record it restates, and the summary entry after it holds no item for them, so a store that took
-  many certificates away keeps the items of its summary entry for what else it restates; a statement
-  written after a compaction is an item until the next. The record of each certificate taken away
-  stays where it is, an entry for good, so a ledger lost by hand loses none, and **Seal store
-  again** carries them again in its own ledger. No clock is read, and the admission of a certificate
-  that expired and was never taken away stays. A compaction has something to do while a statement is
-  carried by no ledger in force, gives room to a store full of such items, and is made first by a
-  write of the plugin's own once the items have reached 50% and the items it keeps are below that,
-  which brings the items back under it, or once no item is left beside such a statement. The window
-  of **Compact store** states how many statements move beside how many names, the log names both,
-  and the audit's `compacted` line gains `carried` and `moved`. The ledger's new strings
-  `KPG.W.nnnn` are part of the store's first format, before release 0.3.0. `STORE.md` §611, §625,
-  §627, §643 and §648.
-- **A compaction trims the versions' lists by its ledger.** The ledger of replaced entries names
-  every earlier version of a rule or of an answer to a renewal that a version names, and every
-  version written after it names only what no ledger names, so a change of a rule, a write above and
-  an answer write what was replaced since the last compaction and no more: an OK above 2,000 rules
-  that a write above renewed 200 times each takes about 0.56 seconds where it took 1.38, and no list
-  reaches the ceiling of a string. A version the ledger names is out of force, and a deletion record
-  of a version it names refuses nothing. A compaction has something to do while a version names
-  what no ledger names; the Store page counts those names as replaced versions, and the window of
-  **Compact store** the names of replaced versions it moves. **What a lost ledger costs**: a ledger
-  deleted by hand leaves the deletion records of those versions answered by nothing, and every rule
-  they tell of refuses; **Seal store again** takes none of them as the plugin's own, since a version
-  deleted by hand cannot be told from them, writes each such rule granting nothing, and counts them
-  in a row of its window, `N rules grant nothing until set again`: each grants nothing until set
-  again. `STORE.md` §617, §618, §625, §636 and §643.
-- **Fixed: an accept loop that ends for a reason nobody chose is named in the log however it
-  ends.** Only a socket error was written down. A socket closed or a listener stopped before the
-  loop's next accept had begun ends it with another exception, which the loop took for the
-  plugin's own stop: the gate stopped listening and the log held no reason. Which of the two the
-  same failure reaches is up to the scheduler, so the reason was missing at random. 0.2.0 and
-  0.1.0 have the fault.
-- **Fixed: the gate stopping as it takes a connection no longer ends KeePass.** The gate stopped its
-  listener with `TcpListener.Stop`, which on .NET Framework leaves the listener without a socket
-  for a moment, and an accept entering in that moment threw an exception nothing on its thread
-  caught, which ends the process. The gate now closes the listener's socket where it is, and an
-  accept there meets a closed socket. 0.2.0 and 0.1.0 have the fault.
+0.3 keeps everything the plugin knows about a database in entries of a group of its own, the
+**store**, in place of the custom data 0.2 wrote. Nothing 0.2 kept is read, so a database that
+0.2 paired starts over: the authority, the profile names, every client and every rule.
+
+### Upgrading from 0.2
+
+No code in 0.3 reads, converts or removes what 0.2 left in a database. The move is made by hand,
+in this order:
+
+1. **Under 0.2, delete the authority on the KPG tab, and synchronize every copy.** 0.2's own
+   Delete writes a retirement, which every merge carries, so afterwards no copy holds an
+   authority that a 0.2 plugin would serve. An authority removed by hand in a single copy comes
+   back from another copy.
+2. **Install 0.3 on every machine that serves the database**, before a store is made.
+3. **Start from scratch under 0.3.** Create the authority, add the profile names, pair every
+   client again, each on an invitation and an approval, and enter every rule again on each group
+   and entry that carried a rule. A rule that narrowed a wider rule above it is entered together
+   with that wider rule, or the node is served as the wider rule gives. Revocations need no
+   carrying over: every certificate 0.2 issued chains to an authority that 0.3 does not read.
+4. **Clear what 0.2 left, in each copy**: the plugin data whose keys begin `KPG`, the database's
+   own and that of each group and entry. A merge never removes plugin data, so a copy that still
+   holds it hands it back at the next synchronize. While it is there the file stays a KDBX 4.1
+   file; a database that holds the store and nothing of 0.2's is a KDBX 4.0 file.
+
+**Grant on groups, not at the root.** A machine left on 0.2 serves the plugin's group,
+`KeePassGate`, by the rule of the root: with `read` and the `protected` switch there, a 0.2
+client is handed the authority's private key and the store's key, and with `update` it can damage
+the store. With no rule at the root, a 0.2 gate serves nothing of that group.
+
+**The plugin and the client move together.** A 0.3 client refuses a 0.2 gate, `API.md` §411,
+and a 0.2 client fails against a 0.3 gate on the identity route, below.
+
+### Breaking for programs and client authors
+
+- **`GET /gate/whoami` answers no `profilesUnreadable`.** PyKeePassGate drops
+  `Identity.profiles_unreadable`, the `profile list` line of `whoami` and its member under
+  `-o json`, and the `profiles_unreadable` argument of `testing.identified`. A 0.2 client requires
+  the member, so its `identity()` and `whoami` raise `ProtocolError` against a 0.3 gate. A
+  damaged record of a name now stops the store instead.
+- **A field whose name begins `KPG.` is out of every route**, on whichever entry it is: in no
+  read, listing of fields or `ETag`, and answered `404` to a read, a change, a strip and
+  `createField`. A program that named fields of its own that way renames them before the upgrade.
+  The plugin's group and every entry of its store are left out of every route as the recycle bin
+  is, and a group holding such an entry cannot be removed. An operator's entry is taken for an
+  entry of the store only where its identifier begins with a tag the store's key gives, about once
+  in one and a half million entries.
+- **Five new words on a `503`, each with an exception of PyKeePassGate's, a subclass of
+  `GateUnavailable`:**
+  - `lost`, `StoreLost`: the file holds no store key any more; answered only by a gate that was
+    serving the database when the key went, until the database is locked or closed.
+  - `split`, `StoreSplit`: records under more than one store key, until the operator keeps a store.
+  - `outdated`, `StoreOutdated`: a store a later release raised, or holding a record of a kind this
+    release does not know, until the plugin is updated or the operator starts the store again.
+  - `stopped`, `StoreStopped`: a store that is not whole, until the operator seals it again.
+  - `frozen`, `StoreFrozen`: a store with no room, to a pairing, a renewal and a certificate given
+    up alone.
+
+  The first four answer every request before a route is chosen, in the body and in
+  `KPG-Unavailable`, ahead of `undecided`. A pairing, a renewal or a certificate given up whose
+  write meets any of the five is answered with it, nothing issued or written and the invitation
+  unspent. The client waits out none of them, since each ends by an act of the operator's. A 0.2
+  client takes each for the gate being unavailable.
+- **The stand-in gate waits 60 seconds on a peer that sends nothing**, `FakeGate.quiet`, where it
+  waited 10. A test that relied on the ten seconds sets `quiet` itself.
+- **The audit's vocabulary changes.** The `reason` `profile list unreadable` is gone. The rules
+  give three new reasons, `a limit here does not let it through`, `rules here made apart do not all
+  grant it` and `a rule here was lost`, and `a rule here could not be read` for a record of a rule
+  that cannot be read. New decisions, with `admissionKey`, `clientKey`, `operation`, `node` and
+  `decidedAt` as `null` and members of their own: `sealed` (`stopped`, `written`, `deleted`),
+  `started` and `kept` (`storeKey`, `setAside`, `clients`), `authority kept`, and `compacted`
+  (`named`, `carried`, `moved`, `automatic`). The operator's revocation writes a `revoked` line for
+  each certificate of the client, or a single line with `admissionKey` as `null` where the
+  database admitted none, and a certificate taken away a single `revoked` line.
+  [`docs/audit.md`](docs/audit.md) has every member.
+
+### Breaking for operators
+
+- **Nothing 0.2 kept is read**: no authority, admission, revocation, profile name, rule or
+  standing answer to a renewal. A database 0.2 paired shows no authority and is served nothing
+  until **Create authority** and OK. A renewal refused under 0.2, forever or until a date, is
+  refused no more; that program pairs again like every other and is asked at its next renewal.
+- **The plugin's group, `KeePassGate`, stands in KeePass's tree.** Its entries are the store's
+  records, their content protected in memory as a password is. An edit to what the plugin wrote
+  there is undone at the plugin's next write into the store, with the edit kept in the entry's
+  history; in a database that keeps no history such an edit stops the store. Deleting entries
+  there is no way to stop a program or the gate: some deletions change nothing, some stop the
+  store, and losing the entry that holds the store's key ends the serving of the database. A
+  client is stopped on the Clients page, the gate with **Delete authority**. KeePass's group tree
+  and entry list are rebuilt after every write into the store, which puts the selected group's
+  entries in place of search results being looked at.
+- **A copy of a group or an entry carries no rule.** A rule belongs to its node by identifier, so
+  **Duplicate Entry**, **Duplicate Group**, a copy into another group or database and an entry made
+  from a template grant what reaches them from above. Under 0.2 a copy carried the rules of the
+  original, so a copy of an entry that a rule of its own kept narrow is now as open as its new
+  group until a rule is set on it. A moved node keeps its rule, and restoring an earlier version
+  of an entry changes no rule.
+- **A rule and a profile name need the authority first.** Without an authority the KPG tab of a
+  group or an entry takes no change, reading "No certificate authority yet. The KPG tab of the
+  database settings creates the authority.", and the Profiles page refuses a name. A name added
+  after **Create authority** on the same visit to the dialog is written with the authority at OK.
+
+### New
+
+- **The store, and the Store page.** Every record is an entry written once, under a check keyed
+  by the store's key, a secret the database holds, and whatever takes access away is a further
+  entry. A fourth page of the KPG tab, **Store**, is headed by how full the store is, as "The store
+  is 34% full. It compacts itself at 50%; a full store takes no write that needs room.", a line
+  the Certificate Authority page shows as well from 50% on. Its table counts **Changes left**,
+  **Replaced entries**, **Replaced versions**, **Items**, **Entries**, **Passed over** where there
+  are any, **Deletion records**, and **Store keys** where more than one is found.
+- **Seal store again**, on the Certificate Authority page in the place of **Recreate authority**,
+  lifts a stopped store. Its window lists what the deletion records show as deleted and what
+  sealing makes of each, and **Seal again** holds the seal for the settings dialog's OK. The seal
+  writes a version granting nothing for each rule, switch or answer to a renewal whose version was
+  lost, deletes every entry that no longer passes, and restates what is in force, so a revocation,
+  a retirement or a removal of a name still refuses in a copy that brings its subject back.
+- **Start store again**, on the Certificate Authority page in the place of **Create authority**,
+  makes a new store under a new key and sets every earlier store aside, wherever an authority
+  stands or the store holds the gate back. It asks first, **No** the default, naming everything to
+  be entered again, and waits for OK. It deletes nothing: the earlier entries stay, passed over.
+  Every client of the earlier store pairs again.
+- **Compact store**, on the Store page, gives the store its room back under the key it has. It
+  writes a ledger naming every summary entry and version the store names as replaced, and carrying
+  the statement of every certificate taken away, so later writes name only what came after.
+  Nothing a client reaches changes. It waits for OK, and is off where the store is not whole, has
+  nothing to compact, or would be left with no entry holding its key or full. **Every write of the
+  plugin's own compacts first** once the names reach half the store's room, or the items do and
+  compacting brings them below half; the log names each compaction.
+- **A full store is frozen.** A store with no room for its next write, where a compaction gives
+  none back, serves every read and every change to the operator's entries, and answers a pairing,
+  a renewal and a certificate given up `503 frozen`, until **Start store again**: a certificate
+  given up stays admitted, and a client whose certificate expires is not renewed. **Invite** is
+  off, a press whose write needs room is refused at the press, naming what makes room, and
+  **Create authority** and **Recreate authority** are off where the change would leave the store
+  full. The log warns past half, once the store is full, and once it has room again.
+- **KeePass asks which store to keep where a database holds several**, as a synchronize with a copy
+  that made a store of its own leaves it, and serves nothing until then. A dialog over KeePass's
+  main window, at an open, an unlock or a save, lists each store with its authority, its clients,
+  its names and rules, and why it cannot be kept where it cannot. **Keep this store** writes the
+  answer, marks the database and saves nothing; the stores set aside count for nothing in every
+  copy the answer reaches. Cancel serves nothing, and the question comes back at the next open,
+  unlock or save. Where the store kept holds several authorities, the question of which authority
+  to keep follows. **Choose store**, on the Store page, keeps a store set aside again at OK.
+- **Two notices on the Store page.** A **Passed over** row counts the entries that carry the
+  plugin's strings and are not the store's, as an import, a copy of a record or a store set aside
+  leaves them; they grant nothing and take nothing away, and its tooltip names the first 20. A note
+  beside the table states a database that keeps fewer history items than KeePass's default of 10,
+  where a record edited by hand stops the store sooner, or at once with none. It follows the limits
+  typed on the Advanced tab before OK, reading "OK with these history limits stops the store." or
+  "OK with these history limits loses the store key." where they would, and names a history size
+  limit that keeps fewer than 10 versions of the store's largest entry.
+
+### Changed
+
+- **The X on the Clients page revokes the client, with every certificate it holds**, where 0.2
+  took away the certificate of the row alone. A client's certificates are a group of rows, the
+  earlier ones indented as `earlier certificate`. A revoked client is refused whatever a copy from
+  before the revocation holds, a certificate renewed on a machine that had not yet learned of it
+  included, and pairs again as a new client. **Take certificate away**, in a row's menu, ends that
+  certificate alone, such as a certificate a renewal issued that the program never received; a
+  certificate that may have been stolen and renewed from is ended by revoking the client. A
+  renewal made in a copy from a certificate taken away in another stops working once the copies
+  meet. An expired certificate's row stays, reading `expired`, until it is taken away, its client
+  revoked or the authority recreated or deleted, so the plugin's group grows with every pairing
+  and renewal.
+- **A standing answer to a renewal is about a program, every certificate it holds**, where 0.2
+  kept it under a certificate; the red name, the answer and **Allow renewal** are on the program's
+  own row. **Refuse until a date...** and **Refuse forever** save the database before the program
+  is told `403 refused`; an answer that cannot be written holds for this session, answered
+  `409 this session`, and a message names why at once. Of two answers given in two copies the
+  stricter holds once they meet, where 0.2 kept the later. An answer whose entry was deleted, or
+  that will not read, refuses forever until **Allow renewal**, which is written at the settings
+  dialog's OK. A second renewal of a program is `503 busy` while its first is being answered.
+- **Held approvals.** An approval KeePass was too busy to write belongs to its own request: another
+  renewal of the same program raises the dialog again. Any refusal of a program, **Refuse once**
+  included, or a standing answer refusing a renewal, lets go of every approval held for it; and
+  **Start store again**, **Recreate authority** and **Delete authority** let go, at OK, of every
+  approval held under the authorities they set aside. A retry is then put to the operator again,
+  or answered `409 no invitation` for a pairing and `401 unpaired` for a renewal, nothing written.
+- **The approval dialogs.** The profiles asked for are a table: **Grant**, **Profile**, **Approve
+  also** ("adds the profile" or "restores the profile") and **Regained by**, the clients a restored
+  name comes back to. The dialog reads the database as it comes up and every second; a change
+  enables **Refresh** and holds **Approve** off until it is shown. Where Approve finds a row
+  changed, a name's state or a client regaining a name the dialog did not show, nothing is written
+  or spent and the dialog comes back reading "Shown again: the table changed."; where every row
+  reads as before, the approval is written. The renewal dialog shows the client's profiles in the
+  same table, a profile the database no longer names marked with a red X.
+- **Profile names.** The list has no ceiling, where 0.2 held 32; a pairing still asks for 32 at
+  most. Copies that each changed their names keep every change once synchronized in KeePass, where
+  0.2 kept the list of the copy changed last, and a removal wins over an addition made without
+  knowing of it, on the settings dialog as between copies.
+- **Rules.** The changes on a group's or an entry's KPG tab are written at its OK, mark the
+  database changed, and give the node no new modification time or history version; a change OK
+  did not keep is reported once the dialog has closed. A **State** column reads **Inherited**,
+  **Refused**, **No profile**, **At most**, **Unmerged**, **Removed**, **Missing** or
+  **Unreadable**. A node takes rules for any number of profiles, where 0.2 held 31. The X removes
+  a rule also while **Refuse any profile not named here** is ticked, and a node whose rule was
+  removed, or whose check box was cleared, is given at most what reached it then. Copies that each
+  changed rules keep every change and never grant more at a node than the rules standing there
+  allow. A lost rule refuses its profile at its node; a damaged record of a rule stops the store,
+  and **Discard** is gone.
+- **A pairing, a renewal, a certificate given up and a renewal refused are written while Database
+  Maintenance is open**, where 0.2 held them until it closed.
+
+### Fixed
+
+- **A press on a heading of the Clients page no longer reorders its rows.** The X and a row's
+  menu acted on the row in that place before the press, so the X could take another client's
+  admission away at OK and leave the client beside it admitted. 0.2.0 and 0.1.0 have the fault.
+- **An accept loop that ends for a reason nobody chose is named in the log**, where only a socket
+  error was. 0.2.0 and 0.1.0 have the fault.
+- **The gate stopping as it takes a connection no longer ends KeePass.** `TcpListener.Stop` left
+  the listener without a socket for a moment, and an accept in that moment threw on a thread with
+  nothing to catch it; the gate now closes the socket in place. 0.2.0 and 0.1.0 have the fault.
+
+How each dialog behaves, the store's states and what to check after a synchronize are in
+[`docs/`](docs/README.md); the approval flow is [`PAIRING.md`](PAIRING.md) §303, §311 and §312,
+and the store's design [`STORE.md`](STORE.md).
 
 ## 0.2.0, 2026-11-17
 

@@ -457,7 +457,7 @@ is still served. By that comparison a `0.3` client does not work with a `0.2` ga
 client takes a `0.3` gate for a gate it works with. Release 0.3.0 breaks the `0.2` client on a
 single route all the same, as the paragraphs below allow: `GET /gate/whoami` answers no
 `profilesUnreadable`, which that client requires, so its `identity()` and `whoami` fail against a
-`0.3` gate, and the release notes mark it as breaking, `STORE.md` §645.
+`0.3` gate, and the release notes mark it as breaking.
 
 **And the client refuses any other gate, before it sends anything else.** A paired client asks
 the status route before its first request, and the pairing hello carries the version beside the
@@ -507,8 +507,8 @@ issued its certificate and, where a renewal wrote it, the certificate it was ren
 `STORE.md` §615 and §648. The record is the gate's own and no client reads it: the bundle a
 pairing and a renewal answer with is as it was, a certificate carries the claims it carried, and
 `DELETE /gate/certificate` gives up the certificate on the connection and no other, as it did.
-An admission that 0.2 wrote is not read, so every program pairs again, which is the operator's
-act and the client's ordinary command, `STORE.md` §645.
+An admission that 0.2 wrote is not read, `STORE.md` §645, so every program pairs again, which is
+the operator's act and the client's ordinary command.
 
 **0.3 adds words a client may rely on**, which is what moves the minor version. A `503` carries
 `lost`, `split`, `outdated` or `stopped` where the database's store holds the gate back, `lost`
