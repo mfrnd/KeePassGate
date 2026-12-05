@@ -117,6 +117,14 @@ def wait_adb():
 
 
 def appium_up():
+    # A server answering before this run has started its own is somebody else's: the run would be
+    # driven by it, and its own could not bind (RUN.md 18.5).
+    try:
+        urllib.request.urlopen(f'http://127.0.0.1:{PORT}/status', timeout=2).read()
+    except OSError:
+        pass
+    else:
+        raise RuntimeError(f'a server answers on port {PORT} before this run has started its own')
     env = dict(os.environ, APPIUM_HOME=T + '/appium')
     p = subprocess.Popen([NODE + '/node', T + '/appium/node_modules/appium/index.js', '--port', str(PORT),
                           '--log-level', 'warn', '--relaxed-security', '--session-override'],
