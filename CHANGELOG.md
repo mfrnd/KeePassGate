@@ -9,7 +9,7 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
-## 0.3.0, unreleased
+## 0.3.0, 2026-12-05
 
 0.3 keeps everything the plugin knows about a database in entries of a group of its own, the
 **store**, in place of the custom data 0.2 wrote. Nothing 0.2 kept is read, so a database that
