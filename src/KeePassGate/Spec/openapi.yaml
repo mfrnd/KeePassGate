@@ -893,13 +893,12 @@ paths:
         Refused while it still holds anything. A recursive delete would destroy entries that were
         never individually decided or recorded, on the strength of one grant on a parent, which is
         the opposite of what a rule per node is for. An empty group goes where `deleteEntry` sends
-        an entry: to the recycle bin, or written down as deleted where there is none. The root
-        group cannot be removed, and asking
-        answers the same `404` as any node the rules do not reach rather than a conflict: a removal
-        is asked of the group a node is leaving, and the root is leaving nothing. A group holding the
-        recycle bin cannot be removed either, although no listing shows the bin in it, since
-        removing the group would take the bin with it, and neither can a group holding anything of
-        the plugin's own store, for the same reason.
+        an entry: to the recycle bin, or written down as deleted where there is none. The root group
+        cannot be removed, and asking answers the same `404` as any node the rules do not reach
+        rather than a conflict: a removal is asked of the group a node is leaving, and the root is
+        leaving nothing. A group holding the recycle bin cannot be removed either, although no
+        listing shows the bin in it, since removing the group would take the bin with it, and
+        neither can a group holding anything of the plugin's own store, for the same reason.
       x-kpg-verb: delete
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -2858,11 +2857,11 @@ components:
 
         **And it says nothing about what it was made from.** It is keyed with a secret derived from
         the database's own host key, which no client holds, so nothing outside the gate can compute
-        a tag for a guess. One content gives one tag for as long as the database's authority
-        stands, across a lock, a restart and a reload, and recreating the authority changes every
-        tag. So can a new version of the plugin, once: what a tag is made of is no part of this
-        contract, and a tag kept across an upgrade may be refused `412` with nothing changed,
-        which a read mends. A listing of groups or entries carries none, since it answers about a collection,
+        a tag for a guess. One content gives one tag for as long as the database's authority stands,
+        across a lock, a restart and a reload, and recreating the authority changes every tag. So
+        can a new version of the plugin, once: what a tag is made of is no part of this contract,
+        and a tag kept across an upgrade may be refused `412` with nothing changed, which a read
+        mends. A listing of groups or entries carries none, since it answers about a collection,
         while a listing of an entry's fields or attachments carries the entry's.
       required: false
       schema:
