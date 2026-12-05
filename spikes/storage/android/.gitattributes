@@ -10,6 +10,9 @@ scripts/batches-ow/*.txt text eol=lf
 scripts/keepassdx/android.sha256 text eol=lf
 scripts/keepassdx/batches/*.txt text eol=lf
 scripts/k2a-background/batches-ow/*.txt text eol=lf
+# And for the measurement of 2026-12-05, whose session reads its batch files under Linux.
+k2a-store/scripts/android.sha256 text eol=lf
+k2a-store/batches/*.txt text eol=lf
 
 # The checksums rclone publishes, kept as they arrived: a signed text, whose bytes stay as signed.
 recorded/k2a-synchronize/server/SHA256SUMS -text

@@ -1,0 +1,18 @@
+# The k2a-store measurement, each configuration twice: Keepass2Android 1.15-r6 given the store as
+# the product at master writes it (big-A), and its newer copy with a revocation the product wrote
+# (big-B).
+#   add       open big-A, add an ordinary entry at the root, save
+#   edit      open big-A, append -phone to the ordinary entry P1's password, save
+#   rec       open big-A, type PHONE into the content of the store's record of a removed name, save
+#   merge-AB  open big-A, big-B pushed over the file, add an entry, save, "Yes, merge"
+#   merge-BA  open big-B, big-A pushed over the file, add an entry, save, "Yes, merge"
+k2a k2a-A.flow keepass2android.keepass2android big-A - add-r1
+k2a k2a-p1.flow keepass2android.keepass2android big-A - edit-r1
+k2a k2a-removed.flow keepass2android.keepass2android big-A - rec-r1
+k2a k2a-merge.flow keepass2android.keepass2android big-A big-B merge-AB-r1
+k2a k2a-merge.flow keepass2android.keepass2android big-B big-A merge-BA-r1
+k2a k2a-A.flow keepass2android.keepass2android big-A - add-r2
+k2a k2a-p1.flow keepass2android.keepass2android big-A - edit-r2
+k2a k2a-removed.flow keepass2android.keepass2android big-A - rec-r2
+k2a k2a-merge.flow keepass2android.keepass2android big-A big-B merge-AB-r2
+k2a k2a-merge.flow keepass2android.keepass2android big-B big-A merge-BA-r2
