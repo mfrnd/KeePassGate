@@ -42,10 +42,10 @@ takes access away is a further entry, never an entry deleted or changed.
 > renewal of §618, a version of `renew:` and the client key: read with the admission in the
 > hold a renewal is answered in, written by the renewal dialog's Refuse menu in a turn of the
 > writer and saved, and lifted by **Allow renewal** at the settings dialog's OK. And **Seal store
-> again** and **Start store again** on the Store page (§625, §632, §641). And the compaction of
-> §611 and §643: the ledger of replaced entries, which names the summary entries and the versions
-> a write replaced and carries the statement of every certificate taken away, written by
-> **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
+> again** and **Start store again** on the Certificate Authority page (§625, §632, §641). And the
+> compaction of §611 and §643: the ledger of replaced entries, which names the summary entries and
+> the versions a write replaced and carries the statement of every certificate taken away, written
+> by **Compact store**, by the plugin's own write once the store is half full, and by the seal; and
 > a store that a compaction gives no room answered `frozen` for the writes of a client (§656).
 > And keeping a store among several of §649: the question over KeePass's main window wherever the
 > store is split, its keep written with a stop under each key it sets aside. And the Store page's
@@ -72,10 +72,10 @@ takes access away is a further entry, never an entry deleted or changed.
   decision taken on 2026-11-17 after that table was written is not in it, and is cited as **a
   later decision** where it applies: on a second store key (§649), on a single certificate taken
   away (§648), on the guard's switch (§635), on the plugin's version and the store's format
-  (§647), on the move from 0.2 (§645, §654), and on what §646 had put to the project: the words
-  a client is answered with (§656), a record stripped of its strings (§621), a store started
-  again (§632), where a rule waits (§629), the grant editor (§657), what an expired certificate
-  left (§643), and the recycle bin (§619). Two further decisions followed: the words of §656
+  (§647), and on what §646 had put to the project: the words a client is answered with (§656), a
+  record stripped of its strings (§621), a store started again (§632), where a rule waits
+  (§629), the grant editor (§657), what an expired certificate left (§643), and the recycle bin
+  (§619). Two further decisions followed: the words of §656
   stand, and a rule is stored as a record for each node and profile (§617). Two more answered
   what §646 then put to the project: what removing a row writes under a switch that refuses
   (§617), and what the gate does with a store that has no room for its next write (§643).
@@ -573,11 +573,7 @@ put it into the entry in place of what the plugin wrote (reasoning). At a billio
 that is about three days of computing, so against that person the six bytes are a delay and no
 barrier (reasoning; no rate was measured). With the file in hand that person writes any record
 anyway (§639). The search matters for somebody who holds the key and can do no more than change
-fields. From 0.3.0 on no route gives a client either (§633). What is left is a client of a 0.2
-gate whose rule reaches the plugin's group with `read`, the `protected` switch and `update`
-(§654): that client holds the authority's private key as well, and the search would let it
-write an admission for a certificate of its own into an existing record. The order of the move
-leaves no 0.2 gate serving, and granting on groups and not at the root closes it (§645).
+fields. From 0.3.0 on no route gives a client either (§633).
 
 **Six, and not more.** More bytes of the check have to come from the subject hash or from bytes
 9 and 10. The subject hash is what lets a deletion record tell what it was about, among the
@@ -765,11 +761,10 @@ against 2 with it (evaluation 4.1).
   own code compiled for the desktop, write an AES-KDF file with nothing above 3.1 as KDBX 3.1
   with entries and protection kept, and KeePassLib writes it back as 4.0
   (`measured-source-harness` 5). That is a claim about the store and not about every file that
-  holds it: a database that 0.2 wrote keeps its custom data keys, each with a time, and stays a
-  4.1 file for as long as they are in it (§645), and so does a file for anything else in it that
-  is 4.1, `CA.md` §204. **Measured in the product**: a saved database that holds an authority, an
-  admission and a profile name in the store, and nothing of the plugin's in its custom data, is
-  a KDBX 4.0 file (§616). **And through the pairing's own write**, saved by KeePass, with the
+  holds it: a file stays a 4.1 file for anything else in it that is 4.1, custom data keys that
+  carry a time among them, `CA.md` §204. **Measured in the product**: a saved database that
+  holds an authority, an admission and a profile name in the store, and nothing of the plugin's
+  in its custom data, is a KDBX 4.0 file (§616). **And through the pairing's own write**, saved by KeePass, with the
   version read from the file's header: an authority and a client paired for no profile is a 4.0
   file; paired for a profile, which the write adds to the list, a 4.0 file; and paired for no
   profile with a standing answer to its renewal beside it, a 4.0 file. So neither an admission,
@@ -5317,40 +5312,6 @@ nothing, or writes nothing. So the worst a version record does is refuse (reason
   what it states is true of it. It is accepted as any older file written over a newer file is
   (§639).
 
-### What it cannot reach: a 0.2 plugin §654
-
-**No record reaches a plugin that was released before the store.** Release 0.2.0 knows nothing
-of the store or of the version record. It serves every group and entry of a database by its own
-rules for the place where each sits.
-
-**A 0.2 plugin on a database that holds the store is answered by a warning, and by no code** (a
-later decision). There is no release 0.2.1 for it, and nothing in 0.3.0 looks for a 0.2 plugin.
-The warning stands in the release notes of 0.3.0 as a breaking item and in `docs/`, as a short
-section "Moving from 0.2" on the getting-started page. Neither is written by this document:
-§645 states which pull request writes each. It names version 0.2 and the steps of the move,
-and describes nothing of how the store of 0.2 worked. §645 has the steps and their order.
-
-**What a 0.2 gate serves of the store** (read from the source of 0.2.0, not run). It takes a
-machine that still runs 0.2 on the same synchronized file, or a plugin put back to 0.2, and a
-client that 0.2 still admits, with a rule that reaches the plugin's group. That group is an
-ordinary group to 0.2 and inherits the rule of the root.
-
-- **With `read` there**, the client is served every record but the authority's content: who is
-  admitted, which names exist, what each rule grants.
-- **With `read` and the `protected` switch**, it is served the authority's content, which holds
-  the authority's private key, the host key, the gate key and the store key.
-- **With `update` there**, it can change or strip the plugin's fields. Eleven updates of the
-  authority's entry lose the store key, and the store is started again (§632).
-- **It cannot plant a record.** An entry that the 0.2 API creates gets an identifier of
-  KeePass's choosing, and a record counts only under the identifier its content gives (§609).
-  With the store key and `update` together it can search for a content that fits an existing
-  record's identifier and write it in place, which the six bytes of §609 put at about 2^48
-  tries (reasoning).
-
-That is fail-open (§639). **Granting on groups and not at the root closes it**: the plugin's
-group then inherits nothing, and a 0.2 gate serves nothing of it. The warning carries that
-advice beside the steps.
-
 ### Upgrades, as the operator meets them §655
 
 Each is what follows from the sections above, step by step, and none was run.
@@ -5581,8 +5542,8 @@ stopped as well read as stopped.
 **Where the words become part of the contract.** In the routing document, in the pull request
 that makes the gate answer them. `API.md` §411 counts a status and its word on the wire as the
 contract, and a word a client may rely on moves the minor version, which is 0.3.0. The reference
-client gets a class for each word in the same pull request, as it has for each word today. A
-0.2 client takes each for the gate being unavailable (§645). `frozen` was declared with the
+client gets a class for each word in the same pull request, as it has for each word today.
+`frozen` was declared with the
 words the core answers, its description stating that a gate of that release never sent it; it
 is sent for a full store since the pull request that freezes a full store, and the description
 states that.
@@ -6781,16 +6742,6 @@ by each method in each direction, end where the model's writes ended, with nothi
 copies, W6 at what that press gives in the copy that made it, and H9, the press in a single copy,
 likewise.
 
-**A 0.2 plugin serves a database that holds the store.** *Who:* a machine that still runs 0.2 on
-the same synchronized file, or a plugin put back to 0.2, with a client that 0.2 still admits
-and a rule that reaches the plugin's group, which inherits the rule of the root. *What happens:*
-that client is served the records as ordinary entries, with `read` and the `protected` switch
-the authority's private key and the store key, and with `update` it can change or strip the
-plugin's fields (§654). *What covers it:* a warning and no code: the order of the move in §645,
-which leaves a 0.2 plugin no authority to serve with, and granting on groups and not at the
-root. No record of the store reaches a 0.2 plugin. *Measured:* read from the source of 0.2.0,
-not run.
-
 **The store's format number is lost in every carrier, and an older plugin reads on.** *Who:*
 every version record that states the raised format and every summary entry that states it are
 removed with no trace, by a script. A deletion that leaves a deletion record does not do it:
@@ -7702,9 +7653,7 @@ that finds a measurement against a decision reports it and does not design aroun
     store writes the version record at a store's first write and at a write by a later plugin, and
     at no other (`StoreWriteTests`). The rest is owed by the pull request that builds the operator's
     raising of the format (§647).
-20. **The move from 0.2** (§645, §654), which was read from the source of 0.2.0 and not run. The
-    steps, and the path through KeePass's windows for clearing what 0.2 left, are run in a real
-    KeePass by the pull request that writes the warning.
+20. **No item.** The number is kept so that the items after it keep theirs.
 21. **The command that starts the store again** (§632). *Run before it was built*
     (`papers/ground/measured-started-again.md`), in the model and on real files: pressed on a
     whole, a stopped, a split, an outdated store and a store with no room, the earlier store
@@ -8035,83 +7984,18 @@ that finds a measurement against a decision reports it and does not design aroun
 
 ## 14. No migration §645
 
-**Any 0.x release may break an earlier 0.x release** (decision 17). **The move from 0.2 to 0.3
-is made by hand** (a later decision): no code in 0.3.0 reads, detects, converts or removes what
-0.2 left in a file. The operator starts from scratch under 0.3, and clears what 0.2 left
-afterwards.
+**Any 0.x release may break an earlier 0.x release** (decision 17). While the version begins with
+0, a release owes an earlier release nothing: no code migrates, detects, converts or removes what
+an earlier release left in a file, and none reads what it stored. Only a release from 1.0.0 on is
+owed any of that by a later release. §652 rests on this rule, and `API.md` §411 holds the same for
+the API's contract: a 0.x release may break a client of an earlier 0.x release.
 
-**The rule this rests on**, which §652 cites as well. While the version begins with 0, a release
-owes an earlier release nothing: no migration, no cleanup, no detection, and no reading of what
-the earlier release stored. Only a release from 1.0.0 on is owed any of that by a later release.
-`API.md` §411 holds the same for the API's contract: a 0.x release may break a client of an
-earlier 0.x release.
-
-**The steps, in this order.** The order is part of the decision. The exact path through
-KeePass's windows for the last step is verified in a real KeePass by the pull request that
-writes the warning.
-
-1. **Under 0.2, delete the authority on the KPG tab, and synchronize every copy.** It is first,
-   and it is 0.2's own Delete, because that Delete writes a retirement, and a retirement travels
-   with every merge and is removed by none. After the synchronize no copy holds an authority
-   that a 0.2 plugin would serve. Removing the authority by hand in a single copy does not do
-   that: a KeePass merge never removes plugin data, so what was deleted by hand in a copy comes
-   back from another.
-2. **Install 0.3 on every machine that serves the database**, before a store is made, so that
-   no 0.2 plugin is left to open a database that holds the store (§654).
-3. **Start from scratch under 0.3.** Create an authority on the KPG tab, add the profile names,
-   pair every client again, each on an invitation and an approval, and enter every rule again on
-   each group and each entry that carried a rule. A rule that narrowed a wider rule above it
-   has to be entered again with it, or the node is served as the wider rule gives. Nothing of a
-   revocation has to be carried over: every certificate that 0.2 issued chains to an authority
-   that 0.3 does not read, and is refused (reasoning).
-4. **Clear what 0.2 left, in each copy.** In each, because a merge never removes plugin data: a
-   copy that still holds it hands it back to the others at the next synchronize.
-
-**And grant on groups, not at the root.** A machine that was forgotten in step 2 serves the
-store's group by the rule of the root, and with no rule at the root it serves nothing of it
-(§654).
-
-**Where the operator reads this.** In the release notes of 0.3.0, as a breaking item, and in
-`docs/`, as a short section "Moving from 0.2" on the getting-started page (§654). The breaking
-item is written with the code (below). The section in `docs/`, with the steps in this order,
-is written by the pull request that writes the operator's documentation of the store, once
-every part of the store is built. Until then a build still reads the rules and the standing
-answers to a renewal where they were kept before, so the steps would not hold of that build, and
-the path of the last step can be verified only against a plugin that reads nothing of what is
-cleared (§644).
-
-**Two client programs have to change for 0.3.0**, which a 0.x minor release may ask (`API.md`
-§411). **A program that named fields of its own with the prefix `KPG.`**: such a field is out of
-every route from 0.3.0 on (§633), so such a program renames those fields before the upgrade. **And
-a program that reads the identity route through the 0.2 client**: with the names in the store,
-a list of profiles that will not read is no state, since a damaged record of a name stops the
-store (§621, §624), so `GET /gate/whoami` answers no `profilesUnreadable`. The 0.2 client
-refuses an identity without that member, so its `identity()` and `whoami` fail against a 0.3
-gate until the client is updated. The release notes mark both as breaking, as `API.md` §411
-records. `API.md` §411 has a change break a client when a program that worked before has to
-change. Pairing again is the operator's act and the client's ordinary command. A word that §656
-adds is answered under `503`, and a 0.2 client takes a word it does not know for the gate being
-unavailable (read from the client). So a 0.2 client works with a 0.3 gate on every route but the
-identity route. §411 also counts what a
-certificate or an admission record carries: the admission changes where it is stored and what
-it names (S4, S29), and that holds only while nothing of it changes what a client is sent. The
-admission is built that way (§615): the bundle that a pairing and a renewal answer with is as it
-was, a certificate carries the claims it carried, and `API.md` §411 records it.
-
-**`CHANGELOG.md` gains its entry with the code.** The pull request that makes a 0.2 database
-start over for somebody running the plugin writes that entry, marked **Breaking**, and this
-document changes nothing for a person running 0.2.0. That is the pull request that keeps the
-authority in the store, after which no authority that 0.2 made is served, and every client
-pairs again. Each pull request after it that moves a further part into the store adds to the
-same entry what has to be entered again.
-
-**What may refer to the store of 0.2.** Nothing merged for 0.3.0 refers to how the store of 0.2
-worked: not code, comments, tests, the routing document, the client, text an operator reads, the
+**What may refer to an earlier store.** Nothing merged refers to how an earlier release kept its
+data: not code, comments, tests, the routing document, the client, text an operator reads, the
 log, the audit or `docs/`. The design documents, `CHANGELOG.md` and `CLAUDE.md` are the
-exception, where a reversal is recorded with its argument. A warning that names version 0.2 and
-the steps of the move is no such reference: it tells an operator what to do, and nothing of how
-0.2 kept its data. The code that exists only for the store of 0.2 is removed, with its tests,
-by the pull request that replaces it.
+exception, where a reversal is recorded with its argument, and how an operator moves from an
+earlier release is in `CHANGELOG.md` alone. The code that exists only for an earlier store is
+removed, with its tests, by the pull request that replaces it.
 
 ---
 
@@ -8214,8 +8098,6 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   estimate of the cost, §620. The measurement through the product stays owed, §644.
 - **S21. A ceiling on profile names, and on the profiles ruled at a node.** No ceiling is kept
   for either: not on the list of names, §616, and not on the profiles ruled at a node, §617.
-- **S22. What the operator's documentation advises for what 0.2 left in the file.** The steps
-  of §645, in the release notes and in `docs/`.
 - **S23, in part. The form of the kinds that were in no run.** Fixed for the core: the kinds
   `withdrawn`, `kept` and `format`, with what the core reads of every kind, §658; the keep
   record, §649; the version record, for good, and the first format number, §650; what a
@@ -8235,7 +8117,6 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   §650; a reader passes over a member it does not know, §607. The caption of the button that
   raises a store and the words of its warning are left to the release that first moves the
   format number, since no state of 0.3.0 offers the button, §652.
-- **S27. A 0.2 plugin on a database that holds the store.** A warning and no code, §654.
 - **S28, in part. A command that starts the store again.** A command on the tab, §632. Fixed
   for the first writes: a store that Create starts gets a group of the plugin's own, also
   where the group of an earlier store is still in the tree, §606 and §632. What is left is

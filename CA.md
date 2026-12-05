@@ -163,8 +163,8 @@ keys of this dictionary**, `KPG.Client.<sha256>` for each certificate admitted,
 `KPG.Revoked.<sha256>` for each certificate revoked, `KPG.Profiles` for the set of names and
 `KPG.RenewalRefused.<sha256>` for each certificate whose renewals were refused forever or until
 a date, and the paragraphs below record what each reversal was and why. A database that holds
-such keys is not read for them: they admit, refuse and name nobody, nothing removes them, and
-they keep the file a KDBX 4.1 file for as long as they are in it, `STORE.md` §645.
+such keys is not read for them: they admit, refuse and name nobody, and nothing removes them,
+`STORE.md` §645. They keep the file a KDBX 4.1 file for as long as they are in it, `STORE.md` §612.
 
 **Not the root group, and the group dialog is why.** `GroupForm` copies a group's `CustomData` when
 it opens and writes the copy back on OK, so anything written to the root group while an Edit Group
@@ -332,9 +332,8 @@ a copy that lacked the authority took it away in every merge measured, and a mer
 copy puts back the authority that copy held with every retirement written since gone, while
 nothing in the file tells that it happened. An entry written once arrived in every merge that was
 run, and the store's summary entry names what is present, so a removal another program makes is
-read as a removal, `STORE.md` §603 and §604. Those keys are not read or migrated: a database that
-holds them reads as having no authority, and is given a new authority and paired again,
-`STORE.md` §645.
+read as a removal, `STORE.md` §603 and §604. Those keys are not read or migrated, `STORE.md`
+§645: a database that holds them reads as having no authority.
 
 **Which authority a database has is decided by the retirements, never by counting authorities.**
 The authorities are the records with no retirement beside them and no deletion record naming them,
