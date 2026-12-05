@@ -1,0 +1,150 @@
+kplib	merge of two: history changed (from every copy's)	h0026	m-AB	authority 41555473
+kplib	merge of two: history changed (from every copy's)	h0026	m-BA	authority 41555473
+kplib	merge of two: history changed (from every copy's)	h0048	m-AB	authority 415554c2
+kplib	merge of two: history changed (from every copy's)	h0048	m-BA	authority 415554c2
+kplib	merge of two: history changed (from every copy's)	h0095	m-AB	authority 4155540d
+kplib	merge of two: history changed (from every copy's)	h0095	m-BA	authority 4155540d
+kplib	merge of two: entry kept beside a deletion record	h0178	m-AB	rule 52554cf4
+kplib	merge of two: deletion record not kept	h0178	m-AB	52554cf4
+kplib	merge of two: entry kept beside a deletion record	h0178	m-BA	rule 52554cf4
+kplib	merge of two: deletion record not kept	h0178	m-BA	52554cf4
+kplib	merge of three: entry kept beside a deletion record	h0306	m-ABC	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-ABC	48454161
+kplib	merge of two: entry kept beside a deletion record	h0306	m-AC	head 48454161
+kplib	merge of two: deletion record not kept	h0306	m-AC	48454161
+kplib	merge of three: entry kept beside a deletion record	h0306	m-ACB	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-ACB	48454161
+kplib	merge of three: entry kept beside a deletion record	h0306	m-BAC	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-BAC	48454161
+kplib	merge of three: entry kept beside a deletion record	h0306	m-BCA	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-BCA	48454161
+kplib	merge of two: entry kept beside a deletion record	h0306	m-CA	head 48454161
+kplib	merge of two: deletion record not kept	h0306	m-CA	48454161
+kplib	merge of three: entry kept beside a deletion record	h0306	m-CAB	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-CAB	48454161
+kplib	merge of three: entry kept beside a deletion record	h0306	m-CBA	head 48454161
+kplib	merge of three: deletion record not kept	h0306	m-CBA	48454161
+kplib	merge of three: entry kept beside a deletion record	h0321	m-ABC	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-ABC	484541d3
+kplib	merge of two: entry kept beside a deletion record	h0321	m-AC	head 484541d3
+kplib	merge of two: deletion record not kept	h0321	m-AC	484541d3
+kplib	merge of three: entry kept beside a deletion record	h0321	m-ACB	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-ACB	484541d3
+kplib	merge of three: entry kept beside a deletion record	h0321	m-BAC	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-BAC	484541d3
+kplib	merge of three: entry kept beside a deletion record	h0321	m-BCA	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-BCA	484541d3
+kplib	merge of two: entry kept beside a deletion record	h0321	m-CA	head 484541d3
+kplib	merge of two: deletion record not kept	h0321	m-CA	484541d3
+kplib	merge of three: entry kept beside a deletion record	h0321	m-CAB	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-CAB	484541d3
+kplib	merge of three: entry kept beside a deletion record	h0321	m-CBA	head 484541d3
+kplib	merge of three: deletion record not kept	h0321	m-CBA	484541d3
+kplib	merge of two: entry kept beside a deletion record	h0333	m-AB	rule 52554c7d
+kplib	merge of two: deletion record not kept	h0333	m-AB	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-ABC	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-ABC	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-ACB	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-ACB	52554c7d
+kplib	merge of two: entry kept beside a deletion record	h0333	m-BA	rule 52554c7d
+kplib	merge of two: deletion record not kept	h0333	m-BA	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-BAC	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-BAC	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-BCA	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-BCA	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-CAB	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-CAB	52554c7d
+kplib	merge of three: entry kept beside a deletion record	h0333	m-CBA	rule 52554c7d
+kplib	merge of three: deletion record not kept	h0333	m-CBA	52554c7d
+kplib	merge of three: history changed (from every copy's)	h0362	m-ABC	format 464f523a
+kplib	merge of two: history changed (from every copy's)	h0362	m-AC	format 464f523a
+kplib	merge of three: history changed (from every copy's)	h0362	m-ACB	format 464f523a
+kplib	merge of three: history changed (from every copy's)	h0362	m-BAC	format 464f523a
+kplib	merge of three: history changed (from every copy's)	h0362	m-BCA	format 464f523a
+kplib	merge of two: history changed (from every copy's)	h0362	m-CA	format 464f523a
+kplib	merge of three: history changed (from every copy's)	h0362	m-CAB	format 464f523a
+kplib	merge of three: history changed (from every copy's)	h0362	m-CBA	format 464f523a
+kplib	merge of three: entry kept beside a deletion record	h0382	m-ABC	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-ABC	4845414c
+kplib	merge of two: entry kept beside a deletion record	h0382	m-AC	head 4845414c
+kplib	merge of two: deletion record not kept	h0382	m-AC	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0382	m-ACB	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-ACB	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0382	m-BAC	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-BAC	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0382	m-BCA	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-BCA	4845414c
+kplib	merge of two: entry kept beside a deletion record	h0382	m-CA	head 4845414c
+kplib	merge of two: deletion record not kept	h0382	m-CA	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0382	m-CAB	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-CAB	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0382	m-CBA	head 4845414c
+kplib	merge of three: deletion record not kept	h0382	m-CBA	4845414c
+kplib	merge of three: entry kept beside a deletion record	h0395	m-ABC	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-ABC	41444d4f
+kplib	merge of three: entry kept beside a deletion record	h0395	m-ACB	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-ACB	41444d4f
+kplib	merge of three: entry kept beside a deletion record	h0395	m-BAC	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-BAC	41444d4f
+kplib	merge of two: entry kept beside a deletion record	h0395	m-BC	admission 41444d4f
+kplib	merge of two: deletion record not kept	h0395	m-BC	41444d4f
+kplib	merge of three: entry kept beside a deletion record	h0395	m-BCA	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-BCA	41444d4f
+kplib	merge of three: entry kept beside a deletion record	h0395	m-CAB	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-CAB	41444d4f
+kplib	merge of two: entry kept beside a deletion record	h0395	m-CB	admission 41444d4f
+kplib	merge of two: deletion record not kept	h0395	m-CB	41444d4f
+kplib	merge of three: entry kept beside a deletion record	h0395	m-CBA	admission 41444d4f
+kplib	merge of three: deletion record not kept	h0395	m-CBA	41444d4f
+kplib	merge of two: entry kept beside a deletion record	h0416	m-AB	rule 52554c5f
+kplib	merge of two: deletion record not kept	h0416	m-AB	52554c5f
+kplib	merge of three: entry kept beside a deletion record	h0416	m-ABC	addition 41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-ABC	rule 52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-ABC	52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-ABC	41444490
+kplib	merge of two: entry kept beside a deletion record	h0416	m-AC	addition 41444490
+kplib	merge of two: deletion record not kept	h0416	m-AC	41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-ACB	addition 41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-ACB	rule 52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-ACB	52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-ACB	41444490
+kplib	merge of two: entry kept beside a deletion record	h0416	m-BA	rule 52554c5f
+kplib	merge of two: deletion record not kept	h0416	m-BA	52554c5f
+kplib	merge of three: entry kept beside a deletion record	h0416	m-BAC	addition 41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-BAC	rule 52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-BAC	52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-BAC	41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-BCA	addition 41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-BCA	rule 52554c5f
+kplib	merge of three: deletion record not kept	h0416	m-BCA	41444490
+kplib	merge of three: deletion record not kept	h0416	m-BCA	52554c5f
+kplib	merge of two: entry kept beside a deletion record	h0416	m-CA	addition 41444490
+kplib	merge of two: deletion record not kept	h0416	m-CA	41444490
+kplib	merge of three: entry kept beside a deletion record	h0416	m-CAB	rule 52554c5f
+kplib	merge of three: entry kept beside a deletion record	h0416	m-CAB	addition 41444490
+kplib	merge of three: deletion record not kept	h0416	m-CAB	41444490
+kplib	merge of three: deletion record not kept	h0416	m-CAB	52554c5f
+kplib	merge of three: entry kept beside a deletion record	h0416	m-CBA	rule 52554c5f
+kplib	merge of three: entry kept beside a deletion record	h0416	m-CBA	addition 41444490
+kplib	merge of three: deletion record not kept	h0416	m-CBA	41444490
+kplib	merge of three: deletion record not kept	h0416	m-CBA	52554c5f
+kplib	merge of two: entry kept beside a deletion record	h0432	m-AB	rule 52554cfb
+kplib	merge of two: deletion record not kept	h0432	m-AB	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-ABC	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-ABC	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-ACB	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-ACB	52554cfb
+kplib	merge of two: entry kept beside a deletion record	h0432	m-BA	rule 52554cfb
+kplib	merge of two: deletion record not kept	h0432	m-BA	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-BAC	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-BAC	52554cfb
+kplib	merge of two: entry kept beside a deletion record	h0432	m-BC	rule 52554cfb
+kplib	merge of two: deletion record not kept	h0432	m-BC	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-BCA	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-BCA	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-CAB	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-CAB	52554cfb
+kplib	merge of two: entry kept beside a deletion record	h0432	m-CB	rule 52554cfb
+kplib	merge of two: deletion record not kept	h0432	m-CB	52554cfb
+kplib	merge of three: entry kept beside a deletion record	h0432	m-CBA	rule 52554cfb
+kplib	merge of three: deletion record not kept	h0432	m-CBA	52554cfb

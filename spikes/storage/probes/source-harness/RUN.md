@@ -278,6 +278,41 @@ every 997 and 1,999 characters; B is A after an admission and with a ninth entry
 characters. The jobs, `ref` and `analyze` are gen's; the analysis compares every string by its
 SHA-256 and its protection flag. Writes `out\long-<program>-summary.txt` and `-findings.txt`.
 
+### 9.2 The record kinds built since (`StoreLab gen2`), 2026-12-05
+
+<!-- cspell:ignore recedit -->
+
+Added for `papers\ground\measured-k2a-store.md` 4. `StoreLab gen2 <dir> <seed> <n2> <n3>` is `gen`
+with the record kinds the product built after this family ran, in the shapes `STORE.md` on
+`master` `7a728d2d` gives them and with the same stand-in check: a version record (`format`) in the
+ancestor; a summary entry as §611 has it (`after` naming every summary entry replaced less what a
+ledger names, an item `KPG.S.nnnn` for each standing decision); and the steps `withdraw`, `row`,
+`keep`, `ledger` and `recedit` beside gen's (the comment at the top of `StoreLab.cs` says what each
+writes). `gen` itself is unchanged: its steps and its draws are the same as before. Only
+Keepass2Android and KeePassLib ran; KeePassDX was not built.
+
+**The Keepass2Android source, with nothing downloaded.** `fetch.ps1` was not run. An earlier clone
+of `v1.15-r6` on this machine had lost its working tree and its `HEAD`, and kept its pack, which
+holds the pinned commit `bbcf3787c75bd5b8a9769576191129b5dd9e8bc0`: a git directory made of that
+pack alone checked out `src\KeePassLib2Android\` and
+`src\Kp2aBusinessLogic\database\KdbxDatabaseFormat.cs` of that commit into `work\src\k2a\`, and a
+diff against the commit afterwards showed no file differing. `libargon2.dll` is not provided: the
+histories use AES-KDF, and the harness loads Argon2 only when a file asks for it. Then, from the
+branch root, unelevated:
+
+```powershell
+dotnet build spikes\storage\probes\source-harness\k2a\K2aHarness.csproj -c Release
+dotnet build spikes\storage\probes\source-harness\kplib\StoreLab.csproj -c Release
+spikes\storage\probes\source-harness\kplib\bin\Release\net48\StoreLab.exe gen2 spikes\storage\probes\source-harness\work\store2 20261205 300 150
+uv run --no-project python -I -X utf8 spikes\storage\probes\source-harness\batch.py k2a spikes\storage\probes\source-harness\work\store2\jobs-k2a.txt
+spikes\storage\probes\source-harness\kplib\bin\Release\net48\StoreLab.exe ref spikes\storage\probes\source-harness\work\store2
+spikes\storage\probes\source-harness\kplib\bin\Release\net48\StoreLab.exe analyze spikes\storage\probes\source-harness\work\store2 kplib k2a
+```
+
+`recorded\store2-<program>-summary.txt` and `-findings.txt` are the run's. A second run from the
+same seed into `work\store2b\` gave the same `steps.txt` in every history and the same findings,
+line for line. Here: gen2 9 s, the 3,600 Keepass2Android jobs 22 s, `ref` 17 s, `analyze` 25 s.
+
 ## 10. Measurement 3: format version and key derivation (`formats.py`)
 
 `StoreLab formats` writes the inputs (`kplib\Formats.cs` lists them); each goes through each

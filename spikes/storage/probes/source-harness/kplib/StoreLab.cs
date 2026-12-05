@@ -5,6 +5,7 @@
 //   gen <dir> <seed> <n2> <n3>   n2 histories of two copies and n3 of three, each in <dir>\hNNNN\
 //                                as A.kdbx, B.kdbx [, C.kdbx] and steps.txt; and the jobs files
 //                                jobs-k2a.txt and jobs-kpdx.txt, which write <dir>\hNNNN\<program>\
+//   gen2 <dir> <seed> <n2> <n3>  the same, with the kinds of record built since (below, "gen2")
 //   ref <dir>                    KeePassLib's Synchronize in the same orders, into hNNNN\kplib\
 //   analyze <dir> <program>...   every store entry of every file a program wrote, held to the
 //                                copies it came from and to KeePassLib's result; findings.txt and
@@ -34,6 +35,19 @@
 //                  record for each entry)
 // Two copies fork from the common ancestor; a third forks from the ancestor or from the first copy
 // after some of its steps.
+//
+// cspell:ignore recedit
+// gen2 (added for papers\ground\measured-k2a-store.md): the record kinds the product built after
+// this family ran, in the shapes STORE.md on master gives them, still with the stand-in MAC. The
+// ancestor holds a version record (`format`). The head is a summary entry as §611 has it: `after`
+// in KPG.Data naming every head ever replaced less what a ledger names, and an item KPG.S.nnnn for
+// every standing decision. The plugin's writes add: `withdraw` (a certificate taken away, with a
+// `renewed` list), `row` (a rule version for a node and a profile, the earlier version of the same
+// row deleted with a record), `keep` (a keep record), and `ledger` (a record of kind `replaced`
+// whose KPG.S.nnnn strings name the heads replaced so far and whose KPG.W.nnnn strings carry the
+// statements of the certificates taken away). A person's acts add `recedit`: a store record's
+// content changed by hand as KeePass's entry dialog changes it, the version before kept in its
+// history.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -56,6 +70,9 @@ static class Lab
     const string Notes = "KeePassGate data. Managed on the KPG tab in KeePass. Deleting an entry here revokes nothing.";
     static readonly byte[] GroupPrefix = Encoding.ASCII.GetBytes("KPG/STOR");
 
+    // gen2: the record kinds built since, set once at the start of a run.
+    static bool Recent;
+
     static int Main(string[] a)
     {
         if (a.Length == 0) { Console.Error.WriteLine("gen <dir> <seed> <n2> <n3> | ref <dir> | analyze <dir> <program>... | formats <dir>"); return 2; }
@@ -63,6 +80,7 @@ static class Lab
         switch (a[0])
         {
             case "gen": Gen(a[1], int.Parse(a[2], Inv), int.Parse(a[3], Inv), int.Parse(a[4], Inv)); break;
+            case "gen2": Recent = true; Gen(a[1], int.Parse(a[2], Inv), int.Parse(a[3], Inv), int.Parse(a[4], Inv)); break;
             case "ref": Ref(a[1]); break;
             case "analyze": Analyze(a[1], a.Skip(2).ToArray()); break;
             case "formats": Formats.Make(a[1]); break;
@@ -184,6 +202,7 @@ static class Lab
         public void Write(DateTime t, Action body)
         {
             body();
+            if (Recent) { WriteHead(t); return; }
             var heads = Elements("head").ToList();
             var standing = Db.RootGroup.GetEntries(true).Where(e => IsStoreEntry(e) && e.Strings.ReadSafe("KPG.Kind") != "head"
                 && e.Strings.ReadSafe("KPG.Kind") != "authority" && e.Strings.ReadSafe("KPG.Kind") != "admission")
@@ -232,6 +251,130 @@ static class Lab
         {
             Write(t, () => Element("removal", "profile-writer", ",\"name\":\"writer\"", t, false));
         }
+
+        // ---------------------------------------------------------------- gen2
+
+        static string Id(PwEntry e) { return e.Uuid.ToHexString().ToLowerInvariant(); }
+
+        string Hex64() { var b = new byte[32]; R.NextBytes(b); return Hex(b); }
+
+        static IEnumerable<string> Listed(string text)
+        {
+            return string.IsNullOrEmpty(text) ? Enumerable.Empty<string>() : text.Split(' ');
+        }
+
+        static string Member(PwEntry e, string name)
+        {
+            var data = e.Strings.ReadSafe("KPG.Data");
+            var at = data.IndexOf("\"" + name + "\":\"", StringComparison.Ordinal);
+            if (at < 0) return "";
+            at += name.Length + 4;
+            return data.Substring(at, data.IndexOf('"', at) - at);
+        }
+
+        // The strings KPG.<family>.nnnn of an entry, in order.
+        static IEnumerable<string> Family(PwEntry e, string family)
+        {
+            return e.Strings.Where(kv => kv.Key.StartsWith("KPG." + family + ".", StringComparison.Ordinal))
+                .OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value.ReadString());
+        }
+
+        // The summary entry of §611, its stand-in: `after` naming every head replaced and what
+        // those named, less what a ledger present names; an item for each standing decision.
+        void WriteHead(DateTime t)
+        {
+            var heads = Elements("head").ToList();
+            var inLedgers = new HashSet<string>(Elements("replaced").SelectMany(l => Family(l, "S")).SelectMany(Listed), StringComparer.Ordinal);
+            var after = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var h in heads)
+            {
+                after.Add(Id(h));
+                foreach (var named in Listed(Member(h, "after"))) after.Add(named);
+            }
+            after.ExceptWith(inLedgers);
+            int height = heads.Select(h => int.Parse("0" + Member(h, "height"), Inv)).DefaultIfEmpty(0).Max() + 1;
+            var carried = new HashSet<string>(Elements("replaced").SelectMany(l => Family(l, "W")).SelectMany(w => Listed(w.Replace("\"", " ").Replace(":", " ").Replace("{", " ").Replace("}", " ").Replace("[", " ").Replace("]", " ").Replace(",", " ").Trim()))
+                .Where(x => x.Length == 32), StringComparer.Ordinal);
+            var items = new List<string>();
+            foreach (var e in Db.RootGroup.GetEntries(true).Where(IsStoreEntry))
+            {
+                var kind = e.Strings.ReadSafe("KPG.Kind");
+                switch (kind)
+                {
+                    case "revocation": items.Add("{\"client\":\"" + Member(e, "key") + "\",\"kind\":\"revoked\"}"); break;
+                    case "removal": items.Add("{\"id\":\"" + Id(e) + "\",\"kind\":\"removed\",\"name\":\"" + Member(e, "name") + "\"}"); break;
+                    case "version": items.Add("{\"after\":\"" + Member(e, "after") + "\",\"doc\":\"" + Member(e, "doc") + "\",\"id\":\"" + Id(e) + "\",\"kind\":\"version\",\"object\":\"" + Member(e, "object") + "\"}"); break;
+                    case "withdrawn":
+                        if (!carried.Contains(Id(e)))
+                            items.Add("{\"certificate\":\"" + Member(e, "certificate") + "\",\"from\":\"" + Member(e, "from") + "\",\"id\":\"" + Id(e) + "\",\"kind\":\"withdrawn\",\"renewed\":\"" + Member(e, "renewed") + "\"}");
+                        break;
+                    case "kept": items.Add("{\"after\":\"\",\"id\":\"" + Id(e) + "\",\"key\":\"" + Member(e, "key") + "\",\"kind\":\"kept\"}"); break;
+                }
+            }
+            items.Add("{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}");
+            items.Sort(StringComparer.Ordinal);
+            var head = Element("head", "store", ",\"after\":\"" + string.Join(" ", after) + "\",\"height\":\"" + height.ToString(Inv) + "\",\"nonce\":\"" + Hex64().Substring(0, 32) + "\"", t, false);
+            for (int i = 0; i < items.Count; i++) head.Strings.Set("KPG.S." + (i + 1).ToString("0000", Inv), new ProtectedString(false, items[i]));
+            foreach (var h in heads) Delete(h, t);
+        }
+
+        public void Withdraw(DateTime t)
+        {
+            string cert = Hex64();
+            var renewed = Enumerable.Range(0, R.Next(1, 40)).Select(_ => Hex64()).OrderBy(x => x, StringComparer.Ordinal);
+            Write(t, () => Element("withdrawn", "certificate-" + cert.Substring(0, 8),
+                ",\"certificate\":\"" + cert + "\",\"from\":\"" + Hex64() + "\",\"renewed\":\"" + string.Join(" ", renewed) + "\"", t, false));
+        }
+
+        // A rule's version for a node and a profile: the earlier version of the same row named in
+        // `after` and deleted with a record.
+        public void Row(DateTime t, string node, string profile)
+        {
+            string obj = "rule:" + node + "/" + profile;
+            var before = Elements("version").Where(e => Member(e, "object") == obj).ToList();
+            Write(t, () =>
+            {
+                string mask = before.Count % 2 == 0 ? ".R...L.." : "CR...L.P";
+                Element("version", "row-" + node + "-" + profile, ",\"after\":\"" + string.Join(" ", before.Select(Id)) + "\",\"doc\":\"row:" + mask + "\",\"object\":\"" + obj + "\"", t, false);
+                foreach (var b in before) Delete(b, t);
+            });
+        }
+
+        public void Keep(DateTime t)
+        {
+            Write(t, () => Element("kept", "key-" + R.Next(1000, 9999).ToString(Inv), ",\"after\":\"\",\"key\":\"" + Hex64().Substring(0, 16) + "\"", t, false));
+        }
+
+        // The compaction's ledger: the heads replaced so far, named once in KPG.S.nnnn, and the
+        // statements of the certificates taken away carried in KPG.W.nnnn; then the head after it.
+        public void Ledger(DateTime t)
+        {
+            Write(t, () =>
+            {
+                var heads = Elements("head").ToList();
+                var named = new SortedSet<string>(StringComparer.Ordinal);
+                foreach (var h in heads) { named.Add(Id(h)); foreach (var x in Listed(Member(h, "after"))) named.Add(x); }
+                var ledger = Element("replaced", "store", ",\"nonce\":\"" + Hex64().Substring(0, 32) + "\"", t, false);
+                var names = named.ToList();
+                for (int i = 0, n = 1; i < names.Count; i += 7943, n++)
+                    ledger.Strings.Set("KPG.S." + n.ToString("0000", Inv), new ProtectedString(false, string.Join(" ", names.Skip(i).Take(7943))));
+                var statements = Elements("withdrawn").OrderBy(Id, StringComparer.Ordinal)
+                    .Select(e => "\"" + Id(e) + "\":[\"" + Member(e, "certificate") + "\",\"" + Member(e, "renewed") + "\",\"" + Member(e, "from") + "\"]").ToList();
+                if (statements.Count > 0) ledger.Strings.Set("KPG.W.0001", new ProtectedString(false, "{" + string.Join(",", statements) + "}"));
+            });
+        }
+
+        // A store record's content changed by hand, as KeePass's entry dialog changes it.
+        public bool EditRecord(DateTime t)
+        {
+            var records = Db.RootGroup.GetEntries(true).Where(e => IsStoreEntry(e) && e.Strings.ReadSafe("KPG.Kind") != "head").ToList();
+            if (records.Count == 0) return false;
+            var e = records[R.Next(records.Count)];
+            e.CreateBackup(Db);
+            e.Strings.Set("KPG.Data", new ProtectedString(e.Strings.Get("KPG.Data").IsProtected, e.Strings.ReadSafe("KPG.Data").Replace("{\"id\"", "{\"edited\":\"by hand\",\"id\"")));
+            e.LastModificationTime = e.LastAccessTime = t;
+            return true;
+        }
     }
 
     static void Ancestor(string path, Random r, out int clients)
@@ -278,6 +421,7 @@ static class Lab
             w.Element("authority", "authority-1", ",\"document\":\"" + new string('a', 2800) + "\"", t, true);
             w.Element("addition", "profile-reader", ",\"name\":\"reader\"", t, false);
             w.Element("addition", "profile-writer", ",\"name\":\"writer\"", t, false);
+            if (Recent) w.Element("format", "format-1", ",\"format\":\"1\",\"plugin\":\"0.3.0\"", t, false);
         });
         w.Admit(T0.AddMinutes(2));
         w.Rule(T0.AddMinutes(3), "General");
@@ -290,11 +434,15 @@ static class Lab
 
     static readonly string[] PluginSteps = { "admit", "revoke", "rule", "narrow", "unname" };
     static readonly string[] PersonSteps = { "edit", "add", "bin", "delrec", "delnorec", "empty" };
+    static readonly string[] PluginSteps2 = { "admit", "revoke", "rule", "narrow", "unname", "withdraw", "row", "row", "keep", "ledger" };
+    static readonly string[] PersonSteps2 = { "edit", "add", "bin", "delrec", "delnorec", "empty", "recedit" };
 
     static string Step(PwDatabase db, Random r, int clients, ref int clientCount, DateTime t)
     {
         var w = new Writer { R = r, Db = db, Clients = clientCount };
-        string kind = r.Next(2) == 0 ? PluginSteps[r.Next(PluginSteps.Length)] : PersonSteps[r.Next(PersonSteps.Length)];
+        var pluginSteps = Recent ? PluginSteps2 : PluginSteps;
+        var personSteps = Recent ? PersonSteps2 : PersonSteps;
+        string kind = r.Next(2) == 0 ? pluginSteps[r.Next(pluginSteps.Length)] : personSteps[r.Next(personSteps.Length)];
         var store = db.RootGroup.GetEntries(true).Where(IsStoreEntry).ToList();
         PwEntry pick = store.Count > 0 ? store[r.Next(store.Count)] : null;
         string what = kind;
@@ -305,6 +453,11 @@ static class Lab
             case "rule": w.Rule(t, "Other-" + r.Next(1, 3).ToString(Inv)); break;
             case "narrow": w.Rule(t, "General"); break;
             case "unname": w.Unname(t); break;
+            case "withdraw": w.Withdraw(t); break;
+            case "row": { var node = "Other-" + r.Next(1, 3).ToString(Inv); var profile = r.Next(2) == 0 ? "ops" : "read"; w.Row(t, node, profile); what += " " + node + "/" + profile; break; }
+            case "keep": w.Keep(t); break;
+            case "ledger": w.Ledger(t); break;
+            case "recedit": if (!w.EditRecord(t)) what = "recedit (none)"; break;
             case "edit":
                 {
                     var o = db.RootGroup.GetEntries(true).Where(e => !IsStoreEntry(e) && e.Strings.ReadSafe("Title").StartsWith("O")).ToList();
@@ -682,7 +835,7 @@ static class Lab
         return v;
     }
 
-    static readonly HashSet<string> StoreTags = new HashSet<string> { "AUT", "ADD", "ADM", "REV", "RUL", "REM", "HEA" };
+    static readonly HashSet<string> StoreTags = new HashSet<string> { "AUT", "ADD", "ADM", "REV", "RUL", "REM", "HEA", "FOR", "WIT", "VER", "KEP", "REP" };
 
     // ------------------------------------------------------------------ analysis
 

@@ -1,0 +1,61 @@
+program k2a
+cases	edit	1050
+cases	merge of three	900
+cases	merge of two	1500
+cases	save	1050
+finding	edit: format version 4.0 -> 3.1	1050
+  e.g.	h0001 edit-A 
+  e.g.	h0001 edit-B 
+  e.g.	h0002 edit-A 
+  e.g.	h0002 edit-B 
+  e.g.	h0003 edit-A 
+  e.g.	h0003 edit-B 
+finding	merge of three: deletion record not kept	48
+  e.g.	h0306 m-ABC 48454161
+  e.g.	h0306 m-ACB 48454161
+  e.g.	h0306 m-BAC 48454161
+  e.g.	h0306 m-BCA 48454161
+  e.g.	h0306 m-CAB 48454161
+  e.g.	h0306 m-CBA 48454161
+finding	merge of three: entry kept beside a deletion record	48
+  e.g.	h0306 m-ABC head 48454161
+  e.g.	h0306 m-ACB head 48454161
+  e.g.	h0306 m-BAC head 48454161
+  e.g.	h0306 m-BCA head 48454161
+  e.g.	h0306 m-CAB head 48454161
+  e.g.	h0306 m-CBA head 48454161
+finding	merge of three: history changed (from every copy's)	6
+  e.g.	h0362 m-ABC format 464f523a
+  e.g.	h0362 m-ACB format 464f523a
+  e.g.	h0362 m-BAC format 464f523a
+  e.g.	h0362 m-BCA format 464f523a
+  e.g.	h0362 m-CAB format 464f523a
+  e.g.	h0362 m-CBA format 464f523a
+finding	merge of two: deletion record not kept	20
+  e.g.	h0178 m-AB 52554cf4
+  e.g.	h0178 m-BA 52554cf4
+  e.g.	h0306 m-AC 48454161
+  e.g.	h0306 m-CA 48454161
+  e.g.	h0321 m-AC 484541d3
+  e.g.	h0321 m-CA 484541d3
+finding	merge of two: entry kept beside a deletion record	20
+  e.g.	h0178 m-AB rule 52554cf4
+  e.g.	h0178 m-BA rule 52554cf4
+  e.g.	h0306 m-AC head 48454161
+  e.g.	h0306 m-CA head 48454161
+  e.g.	h0321 m-AC head 484541d3
+  e.g.	h0321 m-CA head 484541d3
+finding	merge of two: history changed (from every copy's)	8
+  e.g.	h0026 m-AB authority 41555473
+  e.g.	h0026 m-BA authority 41555473
+  e.g.	h0048 m-AB authority 415554c2
+  e.g.	h0048 m-BA authority 415554c2
+  e.g.	h0095 m-AB authority 4155540d
+  e.g.	h0095 m-BA authority 4155540d
+finding	save: format version 4.0 -> 3.1	1050
+  e.g.	h0001 save-A 
+  e.g.	h0001 save-B 
+  e.g.	h0002 save-A 
+  e.g.	h0002 save-B 
+  e.g.	h0003 save-A 
+  e.g.	h0003 save-B 
