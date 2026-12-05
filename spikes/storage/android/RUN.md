@@ -23,6 +23,10 @@ nobody to answer. Sections 15 and 16 are theirs; there "keepassdx 2.1" and "back
 sections of those two. Neither ran again for this branch, and no check holds their tables against
 their records yet.
 
+One more followed on 2026-12-05: `papers\ground\measured-k2a-store.md`, Keepass2Android 1.15-r6
+over files the product at `master` `7a728d2d` wrote, for `STORE.md` §644 item 5. Section 17 is
+its; there "k2a-store 2" names a section of that paper.
+
 **What ran again from the branch on 2026-11-16, and what came out:**
 
 - **The probe builds against the pinned KeePass and makes the six bases again**, and every base's
@@ -928,3 +932,91 @@ directory, a session's identifier or either password.
 
 No check holds the paper's tables against this record; a check in the manner of
 `checks\k2a_synchronize.py` is still to be written.
+
+## 17. Keepass2Android with the store as master writes it
+
+<!-- cspell:ignore davserve drvfs -->
+
+### 17.1 What it measures
+
+On 2026-12-05, from 09:53 to 10:45 UTC by the session logs, the emulator `kpg30` ran
+Keepass2Android 1.15-r6 against two files the product at `master` `7a728d2d` wrote with its own
+acts: `big-A`, a store holding every kind of record the product writes but a keep record, a
+compaction's ledger, and a summary entry naming 725 summary entries in `after` and restating 855
+decisions; and `big-B`, the same store a second later with a revocation the product wrote. Each
+of seven configurations ran twice: a save after an entry added, an edit of an ordinary entry, a
+record's content edited by hand, a merge at the save in both directions, and the program's own
+synchronization over WebDAV in both directions (k2a-store 1.3). Every file left was read by the
+product's reader (k2a-store 1.4).
+
+### 17.2 Where its parts are
+
+| Path | What it is |
+| --- | --- |
+| `k2a-store\probe\K2aStoreFilesTests.cs` | the explicit host-tier fixture: `Write_the_bases` writes the two files and `made.txt`, `Read_the_runs` reads what the program left and writes `read.txt`. It is compiled in a product tree at `7a728d2d`, copied into `tests\KeePassGate.Host.Tests\`, and is not compiled here |
+| `k2a-store\probe\run-test.ps1` | one test of it by name, run from that tree's root with the files directory named |
+| `k2a-store\scripts\session.sh` | one emulator session, run as root inside WSL: KVM opened to the user, then as that user the emulator started headless without wiping, booted, the program's version and installed APK checked, each batch file run, everything stopped |
+| `k2a-store\scripts\` | what the session calls: the family's `env.sh`, `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `install.sh`, `teardown.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh` and `k.py` (the overwrite measurement's, with the commands the later runs added); `run-m.sh` and `batch-m.sh` for a run on the device's storage, `run-dav.sh`, `batch-dav.sh`, `dav.sh` and `davserve.py` for a run over WebDAV |
+| `k2a-store\scripts\flows\` | the 14 flows the runs used, `k2a-removed.flow` new, the rest the earlier runs' |
+| `k2a-store\batches\` | `main.txt`, the ten runs on the device's storage; `dav.txt`, the four over WebDAV |
+| `k2a-store\recorded\` | `made.txt`, `read-main.txt`, `read-dav.txt`; `logs\` with every step log (`k2a\`, `k2a-dav\`), the batch summaries, the server's log, the emulator's logs and the three session logs |
+
+The scripts, `davserve.py` and the WebDAV scripts and flows among them, are those of a run made on
+2026-11-18 over an earlier state of the product, from a working directory inside WSL that no paper
+reports; this run copied them into `~/k2a-store` and changed their work directory there.
+
+### 17.3 How it is run
+
+The files first, on Windows, in a product tree at `7a728d2d` with the fixture copied in and
+KeePass 2.62 under `.keepass\2.62`, unelevated:
+
+```powershell
+powershell.exe -NoProfile -File spikes\storage\android\k2a-store\probe\run-test.ps1 -Test Write_the_bases -Files <files>
+```
+
+Then, with `<files>\bases\` copied to `~/k2a-store/files/bases/` inside WSL and the scripts to
+`~/k2a-store/scripts/`, the batches to `~/k2a-store/batches/` and `session.sh` beside them, each
+session from Windows:
+
+```powershell
+wsl.exe -d Ubuntu-24.04 -u root -- bash <home>/k2a-store/session.sh <home>/k2a-store/batches/main.txt
+wsl.exe -d Ubuntu-24.04 -u root -- bash <home>/k2a-store/session.sh <home>/k2a-store/batches/dav.txt
+```
+
+A run that ends without a failure copies the file it left to `~/k2a-store/files/pulled/<program>/`
+with a line in `pulled/manifest.txt`; the WebDAV runs copy the server's file and the cache
+(`<tag>-cache.kdbx`), which take a manifest line each by hand. With `pulled\` copied back:
+
+```powershell
+powershell.exe -NoProfile -File spikes\storage\android\k2a-store\probe\run-test.ps1 -Test Read_the_runs -Files <files>
+```
+
+**Two things about this machine that cost time.** WSL's drive mounts do not work for a process
+under a basic user token here: `wsl.exe` answers "Failed to translate" for the working directory,
+and a `mount -t drvfs` as root fails to reach the Plan 9 server. So nothing under `/mnt/c` is read
+or written; the files, scripts and record crossed through `\\wsl.localhost\Ubuntu-24.04\`. And a
+session is one `wsl.exe` invocation from start to teardown, so that the instance stays up while
+the emulator runs.
+
+### 17.4 Changes to carry them
+
+`<home>` stands for the WSL user's home and `<invented>` for the WebDAV password, invented for the
+runs, in `env.sh`, `session.sh`, `dav.sh` and `k2a-dav-open.flow`, as section 14 has it; a run
+sets both first. `davserve.py` has one line added, a `cspell:ignore` of the WebDAV protocol's
+names it quotes. In the record the same two, the scratch directory written `<scratch>`, the
+crash directory named after the WSL user `/tmp/android-<user>`, and the user in `kvm`'s group line
+`<user>`. Searched afterwards, no carried file holds a path of this machine, a session's
+identifier or the password. No `.kdbx` is carried. The `pinned` field of the session's installed-APK
+line is empty: `env.sh`'s `pin` resolves the pin file from the script's own directory, which under
+`su -c` is not the scripts directory; the hash printed beside it is the root `android.sha256`'s.
+
+### 17.5 Every number, and whether it reproduced
+
+| Number | Quoted in | Recorded | Reproduced |
+| --- | --- | --- | --- |
+| the installed APK's SHA-256 `5c446a4f...891d` | k2a-store 1.1 | `logs\session-main.log`, `logs\session-dav.log` | in both sessions |
+| the two files: sizes, entries, strings, the summary entry's items and `after`, the ledger's names and statements, the longest strings, the deletion records, read as whole | k2a-store 1.2 | `made.txt`, `read-main.txt` | the fixture wrote the files twice, the second time with more revocations; the counts quoted are the second's, which the runs were given |
+| 14 runs, none repeated; 92 to 401 s; 53 and 54 swipes to the record | k2a-store 1.3, 1.5 | `logs\batch-main.txt`, `logs\batch-dav.txt`, the step logs | each configuration twice |
+| table 2, every cell | k2a-store 2 | `read-main.txt` | r1 and r2 alike in every line but the file's size, which a save's random IVs move |
+| the question's text and buttons | k2a-store 3 | `logs\k2a\merge-*.log`, `logs\k2a-dav\dav-*.log` | in all 8 merging runs |
+| table 3, every cell | k2a-store 3 | `read-main.txt`, `read-dav.txt` | r1 and r2 alike |

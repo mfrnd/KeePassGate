@@ -360,6 +360,29 @@ entries both copies held were in every file of every run.
 - **Over SFTP** (2 runs): the same as over WebDAV, case for case, the cache included.
 - Not run: any server but WebDAV over HTTP and SFTP; history at its limit.
 
+**Keepass2Android with the store as master writes it.** `spikes\storage\android` material recorded
+2026-12-05 (`RUN.md` section 17), reported in `papers\ground\measured-k2a-store.md` with its
+evidence under `k2a-store\recorded\`, for `STORE.md` §644 item 5. Two files written by the product's
+own acts at `master` `7a728d2d`: a store of 1,198 entries, every kind of record the product writes
+but a keep record, a ledger, a summary entry of 855 items naming 725 summary entries in `after`
+(23,995 characters), strings up to 25,032 characters; and the same a second later with a
+revocation the product wrote. Read back by the product's own reader. Seven configurations, each run
+twice alike, 14 runs and 18 files:
+
+- **A save, an edit of an ordinary entry**: every entry of the store string for string, with
+  protection, history and group, and every deletion record, kept; the same meaning, whole.
+- **A record's content edited by hand in its entry editor**: the version written kept as a history
+  item; the record counted by its history and nothing it decides changed, as `STORE.md` §622 has
+  it; the product's next write set it back.
+- **The file changed underneath, the save answered "Yes, merge"**, both directions, and **the
+  program's synchronization over WebDAV** ("Synchronize cache copy with source", the same question,
+  the same answer), both directions, the server's file and the cache: the question came before any
+  write, and every result read as KeePass's own Synchronize of the same two files, line for line in
+  meaning and entry for entry in the store, the revocation in force and nothing deleted brought
+  back. KDBX 4.0 under Argon2d throughout.
+- Not run: "No, overwrite", Cancel and "Always merge on conflict" on these files; a record deleted,
+  moved or copied; a third copy; history at its limit.
+
 **Read, not run** (`papers\ground\ground-android.md`): Keepass2Android trims history at every load
 and after every merge; KeePassDX trims every entry when its history setting is changed. That
 KeePassDX trims an entry when it is edited there, and treats two attachments of the same length as a
@@ -627,8 +650,16 @@ later, counts 3 runs of 7 that never ended (section 2.3).
   drops that item's time, a file whose only 4.1 feature is that time comes back as 3.1 as well. No
   program counts a previous parent group as a reason for 4.1, KeePassLib 2.62 included. KeePass 2.62
   opens a 3.1 file and writes it as 4.0.
+- **The record kinds built since** (`RUN.md` 9.2, 2026-12-05; `papers\ground\measured-k2a-store.md`
+  4): `StoreLab gen2`, 450 histories with certificates taken away, a rule's version for a node and
+  a profile, keep records, ledgers with both families of strings, summary entries with an item for
+  each decision, and records edited by hand. Keepass2Android only, its source checked out from a
+  pack holding the pinned commit: every store entry and deletion record kept by 1,050 saves and
+  1,050 edits, and no merge of 2,400 differing from KeePassLib's Synchronize. Run twice alike.
 - **Left for the emulator**: the composed store's records and long strings on a device, a move to
   the recycle bin undone by KeePassDX's merge on a device, and the version a phone writes.
+  Keepass2Android's part of the first two was run on 2026-12-05 over the store as built (section
+  2.3); KeePassDX's was not.
 
 ### 2.8 A plugin inside KeePass's window
 
@@ -3591,9 +3622,11 @@ the composed store, a window, the emulator, or something else.
   of the main pair ends in some runs and not in others; the files of section 2.6 on a device; any
   flavor but libre; 3.x, but for the saves and merges of 3.2.0 and 3.3.0 in the earlier spike's
   record.
-- **Every phone program**: the composed store's records; a string longer than 2,861 characters, and
-  the entry view of a long protected string; Keepass2Android's and KeePassDroid's copy command; a
-  group made in both copies; the version a phone writes for a file of the store.
+- **Every phone program**: the composed store's records, and a string longer than 2,861 characters,
+  but for Keepass2Android's save, edit, merge and WebDAV synchronization over the store as built,
+  run on 2026-12-05 (section 2.3); the entry view of a long protected string; Keepass2Android's
+  and KeePassDroid's copy command; a group made in both copies; the version a phone writes for a
+  file of the store, but for Keepass2Android's over Argon2d, which stayed KDBX 4.0.
 - **Any device but the emulator**, any Android but 11, any image but x86_64.
 
 ### 7.4 Other gaps
