@@ -1,0 +1,61 @@
+### 2026-12-05T18:37:07.273Z save k2a add-r2 opened=big-A arriving=- reset=app
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T18:37:17.926Z] tap rid:start_open_file
+[2026-12-05T18:37:18.171Z]   tapped rid:start_open_file
+[2026-12-05T18:37:18.171Z]   (0.24 s)
+[2026-12-05T18:37:18.171Z] tap text:System file picker
+[2026-12-05T18:37:20.814Z]   tapped text:System file picker
+[2026-12-05T18:37:20.815Z]   (2.64 s)
+[2026-12-05T18:37:20.815Z] waitfor desc:Show roots 30
+[2026-12-05T18:37:23.331Z]   (2.52 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+<home>/kpg-fast/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 61.4 MB/s (312133 bytes in 0.005s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T18:37:30.134Z] tap rid:start_open_file
+[2026-12-05T18:37:30.387Z]   tapped rid:start_open_file
+[2026-12-05T18:37:30.387Z]   (0.25 s)
+[2026-12-05T18:37:30.387Z] tap text:System file picker
+[2026-12-05T18:37:32.354Z]   tapped text:System file picker
+[2026-12-05T18:37:32.354Z]   (1.97 s)
+[2026-12-05T18:37:32.354Z] tap text:k2a-add-r2.kdbx 30
+[2026-12-05T18:37:34.990Z]   tapped text:k2a-add-r2.kdbx
+[2026-12-05T18:37:34.990Z]   (2.64 s)
+[2026-12-05T18:37:34.990Z] typepw rid:password_edit <the password>
+[2026-12-05T18:37:41.942Z]   typed 35 characters
+[2026-12-05T18:37:41.942Z]   (6.95 s)
+[2026-12-05T18:37:41.942Z] tap rid:pass_ok
+[2026-12-05T18:37:42.215Z]   tapped rid:pass_ok
+[2026-12-05T18:37:42.215Z]   (0.27 s)
+[2026-12-05T18:37:42.215Z] waitfor rid:fabAddNew 120
+[2026-12-05T18:37:48.829Z]   (6.61 s)
+[2026-12-05T18:37:48.829Z] tap rid:fabAddNew
+[2026-12-05T18:37:49.748Z]   tapped rid:fabAddNew
+[2026-12-05T18:37:49.748Z]   (0.92 s)
+[2026-12-05T18:37:49.748Z] tap text:Add entry
+[2026-12-05T18:37:50.414Z]   tapped text:Add entry
+[2026-12-05T18:37:50.415Z]   (0.67 s)
+[2026-12-05T18:37:50.415Z] maybe text:No 4
+[2026-12-05T18:37:51.660Z]   maybe tapped text:No
+[2026-12-05T18:37:51.660Z]   (1.25 s)
+[2026-12-05T18:37:51.660Z] type rid:entry_title phone-entry
+[2026-12-05T18:37:57.182Z]   typed 'phone-entry'
+[2026-12-05T18:37:57.182Z]   (5.52 s)
+[2026-12-05T18:37:57.182Z] tap rid:menu_save
+[2026-12-05T18:37:57.421Z]   tapped rid:menu_save
+[2026-12-05T18:37:57.421Z]   (0.24 s)
+[2026-12-05T18:37:57.421Z] waitfor rid:fabAddNew 60
+[2026-12-05T18:38:01.001Z]   (3.58 s)
+[2026-12-05T18:38:01.001Z] devsaved /sdcard/Download/k2a-add-r2.kdbx f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 60
+[2026-12-05T18:38:02.107Z]   /sdcard/Download/k2a-add-r2.kdbx written and steady after 1.1 s: 6a8c1811ca7f05ae5051dfe8f0db5e1f9925928c90919c937ce0c999bedbe7aa
+[2026-12-05T18:38:02.107Z]   (1.11 s)
+total 312
+-rw------- 1 u0_a159 u0_a159 313589 2026-12-05 19:37:58.432000000 +0100 k2a-add-r2.kdbx
+
+device k2a-add-r2.kdbx sha256 6a8c1811ca7f05ae5051dfe8f0db5e1f9925928c90919c937ce0c999bedbe7aa
+/sdcard/Download/k2a-add-r2.kdbx: 1 file pulled, 0 skipped. 24.4 MB/s (313589 bytes in 0.012s)
+### flow rc=0 2026-12-05T18:38:02.213Z

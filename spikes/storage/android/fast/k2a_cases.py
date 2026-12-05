@@ -85,7 +85,7 @@ DAV_MERGE = DAV_OPEN + [
     ('cachesaved', 60),
     # The old flow's pauses before the synchronization, kept: started within about a second of
     # the save to the cache, the synchronization ended with the program back at its unlock screen
-    # in 4 of 17 cases run without them, and its log showed a crash in PwGroupListAdapter.getView,
+    # in 4 of 15 cases run without them, and its log showed a crash in PwGroupListAdapter.getView,
     # in a layout pass, where it was read (RUN.md 18.5).
     ('sleep', 4),
     ('dialog',),

@@ -1,0 +1,45 @@
+run 20261205T180810Z: 10 cases, reset by snapshot
+PART emulator 7082.69 2026-12-05T18:08:10.915Z
+### 2026-12-05T18:08:10.930Z waiting for boot (up to 600 s)
+### 2026-12-05T18:08:51.287Z booted after 41 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sat Dec  5 18:08:57 UTC 2026
+Sat Dec  5 18:08:58 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d
+server started (16424) PROPFIND 207
+PART driver 7132.04 2026-12-05T18:09:00.258Z
+PART prep 7139.17 2026-12-05T18:09:07.390Z
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T18:09:17.028Z] tap rid:start_open_file
+[2026-12-05T18:09:17.171Z]   tapped rid:start_open_file
+[2026-12-05T18:09:17.171Z]   (0.14 s)
+[2026-12-05T18:09:17.172Z] tap text:System file picker
+[2026-12-05T18:09:18.938Z]   tapped text:System file picker
+[2026-12-05T18:09:18.939Z]   (1.77 s)
+[2026-12-05T18:09:18.939Z] waitfor desc:Show roots 30
+[2026-12-05T18:09:22.237Z]   (3.30 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+PART snapshot-save 7160.79 2026-12-05T18:09:29.009Z
+OK
+PART cases 7176.67 2026-12-05T18:09:44.896Z
+CASE 2026-12-05T18:11:16.684Z k2a add-r1: rc=0, 91.8 s: snapshot load 49.5 s, session 9.6 s, the file put in place 0.1 s, the steps 32.5 s, the pull 0.1 s
+CASE 2026-12-05T18:12:47.354Z k2a merge-AB-r1: rc=0, 90.7 s: snapshot load 47.9 s, session 7.8 s, the file put in place 0.1 s, the steps 34.7 s, the pull 0.2 s
+CASE 2026-12-05T18:14:17.510Z k2a merge-BA-r1: rc=0, 90.2 s: snapshot load 46.7 s, session 7.9 s, the file put in place 0.1 s, the steps 35.1 s, the pull 0.3 s
+CASE 2026-12-05T18:17:30.801Z k2a-dav dav-AB-r1: rc=1, 193.3 s: snapshot load 48.1 s, session 8.0 s, the file put in place 0.6 s, the steps 136.3 s, the pull 0.3 s
+CASE 2026-12-05T18:19:44.406Z k2a-dav dav-BA-r1: rc=0, 133.6 s: snapshot load 47.9 s, session 8.0 s, the file put in place 0.6 s, the steps 76.7 s, the pull 0.4 s
+CASE 2026-12-05T18:21:31.720Z k2a add-r2: rc=0, 107.3 s: snapshot load 64.0 s, session 8.1 s, the file put in place 0.1 s, the steps 34.9 s, the pull 0.3 s
+CASE 2026-12-05T18:23:00.488Z k2a merge-AB-r2: rc=0, 88.8 s: snapshot load 47.3 s, session 7.7 s, the file put in place 0.2 s, the steps 33.3 s, the pull 0.3 s
+CASE 2026-12-05T18:24:30.846Z k2a merge-BA-r2: rc=0, 90.4 s: snapshot load 47.8 s, session 8.0 s, the file put in place 0.1 s, the steps 34.2 s, the pull 0.3 s
+CASE 2026-12-05T18:26:38.735Z k2a-dav dav-AB-r2: rc=0, 127.9 s: snapshot load 47.7 s, session 7.9 s, the file put in place 0.6 s, the steps 71.5 s, the pull 0.3 s
+CASE 2026-12-05T18:28:18.569Z k2a-dav dav-BA-r2: rc=1, 99.8 s: snapshot load 47.3 s, session 7.8 s, the file put in place 0.6 s, the steps 43.9 s, the pull 0.2 s
+PART cases-done 8290.35 2026-12-05T18:28:18.569Z
+PART stopped 8295.61 2026-12-05T18:28:23.832Z
+10 cases, 2 failed

@@ -1,0 +1,9 @@
+same      == k2a add-r1: opened big-A  ~  == k2a add-r1: opened big-A (35 lines)
+same      == k2a merge-AB-r1: opened big-A, arriving big-B  ~  == k2a merge-AB-r1: opened big-A, arriving big-B (39 lines)
+same      == k2a merge-BA-r1: opened big-B, arriving big-A  ~  == k2a merge-BA-r1: opened big-B, arriving big-A (39 lines)
+same      == k2a-dav dav-AB-r1: opened big-A, arriving big-B  ~  == k2a-dav dav-AB-r1: opened big-A, arriving big-B (39 lines)
+same      == k2a-dav dav-AB-r1-cache: opened big-A, arriving big-B  ~  == k2a-dav dav-AB-r1-cache: opened big-A, arriving big-B (39 lines)
+same      == k2a add-r2: opened big-A  ~  == k2a add-r2: opened big-A (35 lines)
+same      == k2a merge-AB-r2: opened big-A, arriving big-B  ~  == k2a merge-AB-r2: opened big-A, arriving big-B (39 lines)
+same      == k2a merge-BA-r2: opened big-B, arriving big-A  ~  == k2a merge-BA-r2: opened big-B, arriving big-A (39 lines)
+8 blocks, 8 the same, 0 not

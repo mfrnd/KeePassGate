@@ -1,0 +1,238 @@
+### 2026-12-05T18:39:57.253Z dav k2a-dav dav-AB-r2 opened=big-A arriving=big-B reset=app
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T18:40:07.356Z] tap rid:start_open_file
+[2026-12-05T18:40:07.593Z]   tapped rid:start_open_file
+[2026-12-05T18:40:07.593Z]   (0.24 s)
+[2026-12-05T18:40:07.593Z] tap text:System file picker
+[2026-12-05T18:40:09.944Z]   tapped text:System file picker
+[2026-12-05T18:40:09.944Z]   (2.35 s)
+[2026-12-05T18:40:09.944Z] waitfor desc:Show roots 30
+[2026-12-05T18:40:11.921Z]   (1.98 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+server kpg-dav-AB-r2.kdbx after:  312133 bytes, mtime 2026-12-05 19:40:18.212535688 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 (from big-A.kdbx)
+the server reached from the device after 0.6 s: HTTP/1.1 401 Unauthorized
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-05T18:40:18.830Z] tap rid:start_open_file
+[2026-12-05T18:40:19.079Z]   tapped rid:start_open_file
+[2026-12-05T18:40:19.079Z]   (0.25 s)
+[2026-12-05T18:40:19.079Z] tap text:HTTP (WebDav)
+[2026-12-05T18:40:21.052Z]   tapped text:HTTP (WebDav)
+[2026-12-05T18:40:21.053Z]   (1.97 s)
+[2026-12-05T18:40:21.053Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-05T18:40:25.906Z]   typed '10.0.2.2:8080/'
+[2026-12-05T18:40:25.906Z]   (4.85 s)
+[2026-12-05T18:40:25.906Z] type rid:http_user kpg
+[2026-12-05T18:40:28.915Z]   typed 'kpg'
+[2026-12-05T18:40:28.915Z]   (3.01 s)
+[2026-12-05T18:40:28.915Z] typepw rid:http_password <the password>
+[2026-12-05T18:40:31.283Z]   typed 24 characters
+[2026-12-05T18:40:31.283Z]   (2.37 s)
+[2026-12-05T18:40:31.294Z] dialog
+[2026-12-05T18:40:31.410Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-05T18:40:31.512Z]   dialog button2: 'Cancel'
+[2026-12-05T18:40:31.543Z]   dialog button1: 'OK'
+[2026-12-05T18:40:31.543Z]   (0.25 s)
+[2026-12-05T18:40:31.543Z] tap text:OK
+[2026-12-05T18:40:31.813Z]   tapped text:OK
+[2026-12-05T18:40:31.813Z]   (0.27 s)
+[2026-12-05T18:40:31.813Z] tap text:kpg-dav-AB-r2.kdbx 30
+[2026-12-05T18:40:35.847Z]   tapped text:kpg-dav-AB-r2.kdbx
+[2026-12-05T18:40:35.847Z]   (4.03 s)
+[2026-12-05T18:40:35.847Z] typepw rid:password_edit <the password>
+[2026-12-05T18:40:41.237Z]   typed 35 characters
+[2026-12-05T18:40:41.237Z]   (5.39 s)
+[2026-12-05T18:40:41.237Z] tap rid:pass_ok
+[2026-12-05T18:40:41.591Z]   tapped rid:pass_ok
+[2026-12-05T18:40:41.591Z]   (0.35 s)
+[2026-12-05T18:40:41.591Z] waitfor rid:fabAddNew 120
+[2026-12-05T18:40:47.645Z]   (6.05 s)
+[2026-12-05T18:40:47.645Z] tap desc:More options
+[2026-12-05T18:40:47.871Z]   tapped desc:More options
+[2026-12-05T18:40:47.871Z]   (0.23 s)
+[2026-12-05T18:40:47.871Z] checkstate Work on internal cache only
+[2026-12-05T18:40:48.616Z]   'Work on internal cache only' checked=None
+[2026-12-05T18:40:48.616Z]   (0.75 s)
+[2026-12-05T18:40:48.616Z] tap text:Work on internal cache only
+[2026-12-05T18:40:50.150Z]   tapped text:Work on internal cache only
+[2026-12-05T18:40:50.150Z]   (1.53 s)
+[2026-12-05T18:40:50.150Z] dialog
+[2026-12-05T18:40:50.403Z]   (0.25 s)
+[2026-12-05T18:40:50.403Z] cachemark
+[2026-12-05T18:40:50.507Z]   cache now D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache f1d29d98dae73674 D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.baseversion 56c1e95333b065f6 D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.version 56c1e95333b065f6
+[2026-12-05T18:40:50.507Z]   (0.10 s)
+[2026-12-05T18:40:50.507Z] tap rid:fabAddNew
+[2026-12-05T18:40:51.411Z]   tapped rid:fabAddNew
+[2026-12-05T18:40:51.411Z]   (0.90 s)
+[2026-12-05T18:40:51.411Z] tap text:Add entry
+[2026-12-05T18:40:51.829Z]   tapped text:Add entry
+[2026-12-05T18:40:51.829Z]   (0.42 s)
+[2026-12-05T18:40:51.829Z] maybe text:No 4
+[2026-12-05T18:40:53.052Z]   maybe tapped text:No
+[2026-12-05T18:40:53.052Z]   (1.22 s)
+[2026-12-05T18:40:53.052Z] type rid:entry_title phone-entry
+[2026-12-05T18:40:58.543Z]   typed 'phone-entry'
+[2026-12-05T18:40:58.543Z]   (5.49 s)
+[2026-12-05T18:40:58.543Z] tap rid:menu_save
+[2026-12-05T18:40:58.776Z]   tapped rid:menu_save
+[2026-12-05T18:40:58.777Z]   (0.23 s)
+[2026-12-05T18:40:58.777Z] maybe text:OK 3
+[2026-12-05T18:41:02.203Z]   maybe: absent
+[2026-12-05T18:41:02.203Z]   (3.43 s)
+[2026-12-05T18:41:02.204Z] waitfor rid:fabAddNew 60
+[2026-12-05T18:41:02.233Z]   (0.03 s)
+[2026-12-05T18:41:02.233Z] cachesaved 60
+[2026-12-05T18:41:03.454Z]   the cache written and steady after 1.2 s: D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache 8362783d8
+[2026-12-05T18:41:03.454Z]   (1.22 s)
+[2026-12-05T18:41:03.454Z] dialog
+[2026-12-05T18:41:03.901Z]   (0.45 s)
+[2026-12-05T18:41:03.901Z] host sh <home>/kpg-fast/scripts/k2a/dav.sh put kpg-dav-AB-r2.kdbx <home>/kpg-fast/files/bases/big-B.kdbx
+[2026-12-05T18:41:03.926Z]   | server kpg-dav-AB-r2.kdbx before: 312133 bytes, mtime 2026-12-05 19:40:18.212535688 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T18:41:03.926Z]   | server kpg-dav-AB-r2.kdbx after:  311829 bytes, mtime 2026-12-05 19:41:03.916877252 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 (from big-B.kdbx)
+[2026-12-05T18:41:03.926Z]   (0.02 s)
+[2026-12-05T18:41:03.926Z] cachemark
+[2026-12-05T18:41:03.976Z]   cache now D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache 8362783d8b10286a D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.baseversion 56c1e95333b065f6 D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.version f8235f51019038f9
+[2026-12-05T18:41:03.977Z]   (0.05 s)
+[2026-12-05T18:41:03.977Z] tap desc:More options
+[2026-12-05T18:41:05.195Z]   tapped desc:More options
+[2026-12-05T18:41:05.195Z]   (1.22 s)
+[2026-12-05T18:41:05.195Z] tap text:Synchronize cache copy with source
+[2026-12-05T18:41:06.052Z]   tapped text:Synchronize cache copy with source
+[2026-12-05T18:41:06.052Z]   (0.86 s)
+[2026-12-05T18:41:06.052Z] ifthen text:Merge changes? 25
+[2026-12-05T18:41:07.195Z]   text:Merge changes? is there
+[2026-12-05T18:41:07.195Z] dialog
+[2026-12-05T18:41:07.320Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-05T18:41:07.358Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-05T18:41:07.839Z]   dialog button3: 'Cancel'
+[2026-12-05T18:41:08.304Z]   dialog button2: 'No, overwrite'
+[2026-12-05T18:41:08.431Z]   dialog button1: 'Yes, merge'
+[2026-12-05T18:41:08.431Z]   (1.24 s)
+[2026-12-05T18:41:08.431Z] tap text:Yes, merge
+[2026-12-05T18:41:08.609Z]   tapped text:Yes, merge
+[2026-12-05T18:41:08.609Z]   (0.18 s)
+[2026-12-05T18:41:08.609Z]   (2.56 s)
+[2026-12-05T18:41:08.609Z] serversaved kpg-dav-AB-r2.kdbx 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 60
+[2026-12-05T18:41:11.610Z]   the server's kpg-dav-AB-r2.kdbx written and steady after 3.0 s: 666b9451f0902e68c488a9b462fae1efbe5a6c47caef62b126fb298f52eb607c
+[2026-12-05T18:41:11.610Z]   (3.00 s)
+[2026-12-05T18:41:11.610Z] cachesaved 60
+[2026-12-05T18:41:12.709Z]   the cache written and steady after 1.1 s: D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache 666b9451f
+[2026-12-05T18:41:12.709Z]   (1.10 s)
+[2026-12-05T18:41:12.709Z] dialog
+[2026-12-05T18:41:13.061Z]   (0.35 s)
+[2026-12-05T18:41:13.062Z] davmark
+[2026-12-05T18:41:13.062Z]   (0.00 s)
+[2026-12-05T18:41:13.062Z] cachemark
+[2026-12-05T18:41:13.117Z]   cache now D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache 666b9451f0902e68 D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.baseversion 0852d04ab4206b6b D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.version 0852d04ab4206b6b
+[2026-12-05T18:41:13.117Z]   (0.06 s)
+[2026-12-05T18:41:13.118Z] tap desc:More options
+[2026-12-05T18:41:13.352Z]   tapped desc:More options
+[2026-12-05T18:41:13.353Z]   (0.23 s)
+[2026-12-05T18:41:13.353Z] tap textre:^Synchronize database.*
+[2026-12-05T18:41:15.832Z]   tapped textre:^Synchronize database.*
+[2026-12-05T18:41:15.832Z]   (2.48 s)
+[2026-12-05T18:41:15.832Z] davrequest 30
+[2026-12-05T18:41:17.836Z]   | server: 2026-12-05T18:41:14.488Z 127.0.0.1 GET /kpg-dav-AB-r2.kdbx -> 401 (0 bytes)
+[2026-12-05T18:41:17.836Z]   | server: 2026-12-05T18:41:14.516Z 127.0.0.1 GET /kpg-dav-AB-r2.kdbx -> 200 (313221 bytes)
+[2026-12-05T18:41:17.836Z]   (2.00 s)
+[2026-12-05T18:41:17.836Z] ifthen text:Merge changes? 5
+[2026-12-05T18:41:22.919Z]   text:Merge changes? is not there
+[2026-12-05T18:41:23.030Z]   FrameLayout        [0,2208][1080,2340] id=navigation_bar_frame text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout        [0,2208][1080,2340] id=navigation_inflater text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout        [50,2208][1030,2340] id=horizontal text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout        [72,2208][1008,2340] id=nav_buttons text='' desc=''
+[2026-12-05T18:41:23.030Z]   LinearLayout       [72,2208][1008,2340] id=ends_group text='' desc=''
+[2026-12-05T18:41:23.030Z]   ImageView      c   [165,2208][352,2340] id=back text='' desc='Back'
+[2026-12-05T18:41:23.030Z]   ImageView      c   [726,2208][914,2340] id=recent_apps text='' desc='Overview'
+[2026-12-05T18:41:23.030Z]   LinearLayout       [430,2208][650,2340] id=center_group text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout    c   [430,2208][650,2340] id=home text='' desc=''
+[2026-12-05T18:41:23.030Z]   ImageView      c   [430,2208][650,2340] id=home_button text='' desc='Home'
+[2026-12-05T18:41:23.030Z]   ImageView          [496,2230][584,2318] id=white_cutout text='' desc=''
+[2026-12-05T18:41:23.030Z]   ImageView          [496,2230][584,2318] id=white text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout        [0,0][1080,145] id=status_bar_container text='' desc=''
+[2026-12-05T18:41:23.030Z]   FrameLayout        [0,0][1080,145] id=status_bar text='' desc=''
+[2026-12-05T18:41:23.030Z]   LinearLayout       [136,0][1030,145] id=status_bar_contents text='' desc=''
+[2026-12-05T18:41:23.030Z]   LinearLayout       [158,6][583,145] id=status_bar_left_side text='' desc=''
+[2026-12-05T18:41:23.030Z]   TextView           [158,6][252,145] id=clock text='7:41' desc='7:41 PM'
+[2026-12-05T18:41:23.030Z]   FrameLayout        [252,6][583,145] id=notification_icon_area text='' desc=''
+[2026-12-05T18:41:23.031Z]   LinearLayout       [252,6][583,145] id=notification_icon_area_inner text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [252,6][583,145] id=notificationIcons text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [252,6][313,145] id= text='' desc='Appium Settings notification: '
+[2026-12-05T18:41:23.031Z]   ImageView          [313,6][374,145] id= text='' desc='Keepass2Android notification: kpg-dav-AB-r2: Unlocked.'
+[2026-12-05T18:41:23.031Z]   ImageView          [374,6][435,145] id= text='' desc='Android System notification: Serial console enabled'
+[2026-12-05T18:41:23.031Z]   LinearLayout       [583,6][1008,145] id=system_icon_area text='' desc=''
+[2026-12-05T18:41:23.031Z]   LinearLayout       [583,6][1008,145] id=system_icons text='' desc=''
+[2026-12-05T18:41:23.031Z]   LinearLayout       [583,6][987,145] id=statusIcons text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [881,45][929,106] id=wifi_combo text='' desc='Wifi signal full.'
+[2026-12-05T18:41:23.031Z]   LinearLayout       [888,45][929,106] id=wifi_group text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [888,55][929,96] id=wifi_combo text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [888,55][929,96] id=wifi_signal text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [929,45][970,106] id=mobile_combo text='' desc='Phone three bars.'
+[2026-12-05T18:41:23.031Z]   LinearLayout       [929,45][970,106] id=mobile_group text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [929,55][970,96] id=mobile_signal text='' desc=''
+[2026-12-05T18:41:23.031Z]   LinearLayout       [987,6][1008,145] id=battery text='' desc='Battery charging, 100 percent.'
+[2026-12-05T18:41:23.031Z]   ViewGroup          [0,0][1080,2208] id=decor_content_parent text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [0,0][1080,2208] id=content text='' desc=''
+[2026-12-05T18:41:23.031Z]   ViewGroup          [0,321][1080,1728] id=main_content text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [0,321][1080,1728] id=list_fragment text='' desc=''
+[2026-12-05T18:41:23.031Z]   FrameLayout        [0,321][1080,1728] id=listContainer text='' desc=''
+[2026-12-05T18:41:23.031Z]   ListView           [0,321][1080,1728] id=list text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,353][154,463] id=group_icon_bkg text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,353][154,463] id=icon text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,343][394,429] id=group_text text='Banking' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,429][453,473] id=group_label text='Group - One entry' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [959,375][1025,441] id=right_arrow text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,527][154,637] id=group_icon_bkg text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,527][154,637] id=icon text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,517][384,603] id=group_text text='General' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,603][453,647] id=group_label text='Group - One entry' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [959,549][1025,615] id=right_arrow text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,701][154,811] id=group_icon_bkg text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,701][154,811] id=icon text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,691][526,777] id=group_text text='KeePassGate' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,777][497,821] id=group_label text='Group - 1198 entries' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [959,723][1025,789] id=right_arrow text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,875][154,985] id=entry_icon_bkg text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,875][154,985] id=icon text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,865][264,939] id=entry_text text='P1' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,939][503,995] id=entry_text_detail text='user-p1-changed' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [959,897][1025,963] id=right_arrow text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,1039][154,1149] id=entry_icon_bkg text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [44,1039][154,1149] id=icon text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [198,1057][487,1131] id=entry_text text='phone-entry' desc=''
+[2026-12-05T18:41:23.031Z]   ImageView          [959,1061][1025,1127] id=right_arrow text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageButton    c   [882,1134][1036,1288] id=fabTotpOverview text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageButton    c   [882,1332][1036,1486] id=fabSearch text='' desc=''
+[2026-12-05T18:41:23.031Z]   ImageButton    c   [882,1530][1036,1684] id=fabAddNew text='' desc=''
+[2026-12-05T18:41:23.031Z]   View               [0,1728][1080,1731] id=divider2 text='' desc=''
+[2026-12-05T18:41:23.031Z]   RelativeLayout     [0,1731][1080,2208] id=bottom_bar text='' desc=''
+[2026-12-05T18:41:23.031Z]   LinearLayout       [0,1731][1080,2208] id=autofill_infotext text='' desc=''
+[2026-12-05T18:41:23.031Z]   TextView           [17,1748][1063,1859] id=myinfotext text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+[2026-12-05T18:41:23.031Z]   RelativeLayout     [0,1876][1080,2042] id=autofill_buttons text='' desc=''
+[2026-12-05T18:41:23.031Z]   Button         c   [17,1893][350,2025] id=enable_autofill text='Enable Autofill' desc=''
+[2026-12-05T18:41:23.031Z]   Button         c   [658,1893][1063,2025] id=show_autofill_info text='Show Autofill help' desc=''
+[2026-12-05T18:41:23.031Z]   Button         c   [17,2059][1063,2191] id=info_dont_show_autofill_again text='Do not show again' desc=''
+[2026-12-05T18:41:23.032Z]   FrameLayout        [0,145][1080,321] id=action_bar_container text='' desc=''
+[2026-12-05T18:41:23.032Z]   ViewGroup          [0,145][1080,321] id=action_bar text='' desc=''
+[2026-12-05T18:41:23.032Z]   TextView           [44,192][277,274] id= text='Invented' desc=''
+[2026-12-05T18:41:23.032Z]   LinearLayoutCompat     [705,156][837,310] id=menu_search text='' desc=''
+[2026-12-05T18:41:23.032Z]   LinearLayout       [705,156][837,310] id=search_bar text='' desc=''
+[2026-12-05T18:41:23.032Z]   ImageView      c   [705,156][837,310] id=search_button text='' desc='Search'
+[2026-12-05T18:41:23.032Z]   Button         c   [837,167][969,299] id=menu_lock text='' desc='Lock Database'
+[2026-12-05T18:41:23.032Z]   ImageView      c   [969,167][1080,299] id= text='' desc='More options'
+[2026-12-05T18:41:23.032Z]   (5.20 s)
+[2026-12-05T18:41:23.032Z] cachestable 30
+[2026-12-05T18:41:24.170Z]   the cache written and steady after 1.1 s: D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache 666b9451f
+[2026-12-05T18:41:24.170Z]   (1.14 s)
+[2026-12-05T18:41:24.171Z] dialog
+[2026-12-05T18:41:24.364Z]   (0.19 s)
+server kpg-dav-AB-r2.kdbx at end: 313221 bytes, mtime 2026-12-05 19:41:10.326282152 +0100 sha256 666b9451f0902e68c488a9b462fae1efbe5a6c47caef62b126fb298f52eb607c
+pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache -> cache.kdbx sha256 666b9451f0902e68c488a9b462fae1efbe5a6c47caef62b126fb298f52eb607c
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.baseversion: 666B9451F0902E68C488A9B462FAE1EFBE5A6C47CAEF62B126FB298F52EB607C
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D489E26ACFDEE5C4ED526FC7680F70A4E202744FF5D3A9909C2EB1AC7EE5DB1C.cache.version: 666B9451F0902E68C488A9B462FAE1EFBE5A6C47CAEF62B126FB298F52EB607C
+pulled local backup http10.0.2.28080kpg-dav-AB-r2.kdbx -> cache-localbackup.kdbx sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+### flow rc=0 2026-12-05T18:41:24.708Z

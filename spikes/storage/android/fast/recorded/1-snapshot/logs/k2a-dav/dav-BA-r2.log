@@ -1,0 +1,44 @@
+### 2026-12-05T18:05:19.010Z dav k2a-dav dav-BA-r2 opened=big-B arriving=big-A reset=snapshot
+OK
+new session after the load (8.0 s)
+server kpg-dav-BA-r2.kdbx after:  311829 bytes, mtime 2026-12-05 19:06:17.014505538 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 (from big-B.kdbx)
+arriving sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T18:06:17.019Z] tap rid:start_open_file
+[2026-12-05T18:06:17.393Z]   tapped rid:start_open_file
+[2026-12-05T18:06:17.393Z]   (0.37 s)
+[2026-12-05T18:06:17.393Z] tap text:HTTP (WebDav)
+[2026-12-05T18:06:19.583Z]   tapped text:HTTP (WebDav)
+[2026-12-05T18:06:19.583Z]   (2.19 s)
+[2026-12-05T18:06:19.583Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-05T18:06:24.259Z]   typed '10.0.2.2:8080/'
+[2026-12-05T18:06:24.259Z]   (4.68 s)
+[2026-12-05T18:06:24.260Z] type rid:http_user kpg
+[2026-12-05T18:06:27.686Z]   typed 'kpg'
+[2026-12-05T18:06:27.686Z]   (3.43 s)
+[2026-12-05T18:06:27.686Z] typepw rid:http_password <the password>
+[2026-12-05T18:06:30.032Z]   typed 24 characters
+[2026-12-05T18:06:30.032Z]   (2.35 s)
+[2026-12-05T18:06:30.032Z] dialog
+[2026-12-05T18:06:30.155Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-05T18:06:30.322Z]   dialog button2: 'Cancel'
+[2026-12-05T18:06:30.385Z]   dialog button1: 'OK'
+[2026-12-05T18:06:30.385Z]   (0.35 s)
+[2026-12-05T18:06:30.385Z] tap text:OK
+[2026-12-05T18:06:30.712Z]   tapped text:OK
+[2026-12-05T18:06:30.712Z]   (0.33 s)
+[2026-12-05T18:06:30.712Z] tap text:kpg-dav-BA-r2.kdbx 30
+[2026-12-05T18:07:00.794Z]   FrameLayout        [72,964][1008,1389] id=content text='' desc=''
+[2026-12-05T18:07:00.794Z]   LinearLayout       [72,964][1008,1389] id=parentPanel text='' desc=''
+[2026-12-05T18:07:00.794Z]   LinearLayout       [72,964][1008,1124] id=topPanel text='' desc=''
+[2026-12-05T18:07:00.794Z]   LinearLayout       [72,964][1008,1102] id=title_template text='' desc=''
+[2026-12-05T18:07:00.794Z]   ImageView          [138,1014][226,1102] id=icon text='' desc=''
+[2026-12-05T18:07:00.794Z]   TextView           [248,1021][942,1095] id=alertTitle text='Error' desc=''
+[2026-12-05T18:07:00.794Z]   View               [72,1102][1008,1124] id=titleDividerNoCustom text='' desc=''
+[2026-12-05T18:07:00.794Z]   FrameLayout        [72,1124][1008,1389] id=contentPanel text='' desc=''
+[2026-12-05T18:07:00.794Z]   ScrollView         [72,1124][1008,1389] id=scrollView text='' desc=''
+[2026-12-05T18:07:00.794Z]   TextView           [72,1124][1008,1339] id=message text='Cannot connect to file provider service  The server could not be reached. Please check your internet connection and the server address.' desc=''
+[2026-12-05T18:07:00.794Z]   View               [72,1339][1008,1389] id=textSpacerNoButtons text='' desc=''
+[2026-12-05T18:07:00.794Z] FAILED: tap: nothing matches text:kpg-dav-BA-r2.kdbx
+server kpg-dav-BA-r2.kdbx at end: 311829 bytes, mtime 2026-12-05 19:06:17.014505538 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+no cache file
+### flow rc=1 2026-12-05T18:07:00.956Z

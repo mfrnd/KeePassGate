@@ -1,0 +1,67 @@
+### 2026-12-05T17:59:53.573Z merge k2a merge-AB-r2 opened=big-A arriving=big-B reset=snapshot
+OK
+new session after the load (7.8 s)
+<home>/kpg-fast/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 385.3 MB/s (312133 bytes in 0.001s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-05T18:00:49.252Z] tap rid:start_open_file
+[2026-12-05T18:00:49.670Z]   tapped rid:start_open_file
+[2026-12-05T18:00:49.670Z]   (0.42 s)
+[2026-12-05T18:00:49.670Z] tap text:System file picker
+[2026-12-05T18:00:52.045Z]   tapped text:System file picker
+[2026-12-05T18:00:52.045Z]   (2.38 s)
+[2026-12-05T18:00:52.045Z] tap text:k2a-merge-AB-r2.kdbx 30
+[2026-12-05T18:00:55.064Z]   tapped text:k2a-merge-AB-r2.kdbx
+[2026-12-05T18:00:55.064Z]   (3.02 s)
+[2026-12-05T18:00:55.064Z] typepw rid:password_edit <the password>
+[2026-12-05T18:01:02.146Z]   typed 35 characters
+[2026-12-05T18:01:02.146Z]   (7.08 s)
+[2026-12-05T18:01:02.146Z] tap rid:pass_ok
+[2026-12-05T18:01:02.395Z]   tapped rid:pass_ok
+[2026-12-05T18:01:02.395Z]   (0.25 s)
+[2026-12-05T18:01:02.398Z] waitfor rid:fabAddNew 120
+[2026-12-05T18:01:07.771Z]   (5.37 s)
+[2026-12-05T18:01:07.772Z] adb push <home>/kpg-fast/files/bases/big-B.kdbx /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-05T18:01:07.816Z]   | <home>/kpg-fast/files/bases/big-B.kdbx: 1 file pushed, 0 skipped. 141.5 MB/s (311829 bytes in 0.002s)
+[2026-12-05T18:01:07.816Z]   (0.04 s)
+[2026-12-05T18:01:07.816Z] adb shell sha256sum /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-05T18:01:07.861Z]   | 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384  /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-05T18:01:07.861Z]   (0.05 s)
+[2026-12-05T18:01:07.861Z] tap rid:fabAddNew
+[2026-12-05T18:01:08.677Z]   tapped rid:fabAddNew
+[2026-12-05T18:01:08.677Z]   (0.82 s)
+[2026-12-05T18:01:08.677Z] tap text:Add entry
+[2026-12-05T18:01:08.839Z]   tapped text:Add entry
+[2026-12-05T18:01:08.839Z]   (0.16 s)
+[2026-12-05T18:01:08.839Z] maybe text:No 4
+[2026-12-05T18:01:10.147Z]   maybe tapped text:No
+[2026-12-05T18:01:10.147Z]   (1.31 s)
+[2026-12-05T18:01:10.147Z] type rid:entry_title phone-entry
+[2026-12-05T18:01:16.788Z]   typed 'phone-entry'
+[2026-12-05T18:01:16.788Z]   (6.64 s)
+[2026-12-05T18:01:16.788Z] tap rid:menu_save
+[2026-12-05T18:01:17.166Z]   tapped rid:menu_save
+[2026-12-05T18:01:17.166Z]   (0.38 s)
+[2026-12-05T18:01:17.166Z] waitfor text:Merge changes? 60
+[2026-12-05T18:01:18.980Z]   (1.81 s)
+[2026-12-05T18:01:18.980Z] dialog
+[2026-12-05T18:01:19.151Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-05T18:01:19.182Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-05T18:01:19.296Z]   dialog button3: 'Cancel'
+[2026-12-05T18:01:19.443Z]   dialog button2: 'No, overwrite'
+[2026-12-05T18:01:19.931Z]   dialog button1: 'Yes, merge'
+[2026-12-05T18:01:19.931Z]   (0.95 s)
+[2026-12-05T18:01:19.932Z] tap text:Yes, merge
+[2026-12-05T18:01:20.306Z]   tapped text:Yes, merge
+[2026-12-05T18:01:20.307Z]   (0.38 s)
+[2026-12-05T18:01:20.307Z] waitfor rid:fabAddNew 60
+[2026-12-05T18:01:23.585Z]   (3.28 s)
+[2026-12-05T18:01:23.585Z] devsaved /sdcard/Download/k2a-merge-AB-r2.kdbx 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 60
+[2026-12-05T18:01:24.765Z]   /sdcard/Download/k2a-merge-AB-r2.kdbx written and steady after 1.2 s: c06332d9e44ac5317f38af4707f7b72ac591978a762ca85e9667866f55db7d45
+[2026-12-05T18:01:24.765Z]   (1.18 s)
+total 312
+-rw------- 1 u0_a159 u0_a159 313237 2026-12-05 18:48:48.144000000 +0100 k2a-merge-AB-r2.kdbx
+
+device k2a-merge-AB-r2.kdbx sha256 c06332d9e44ac5317f38af4707f7b72ac591978a762ca85e9667866f55db7d45
+/sdcard/Download/k2a-merge-AB-r2.kdbx: 1 file pulled, 0 skipped. 56.6 MB/s (313237 bytes in 0.005s)
+### flow rc=0 2026-12-05T18:01:24.895Z

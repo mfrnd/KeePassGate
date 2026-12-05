@@ -1,0 +1,81 @@
+### 2026-12-05T19:01:59.263Z dav k2a-dav dav-BA-r1 opened=big-B arriving=big-A reset=snapshot
+OK
+device clock 2026-12-05T18:55:14, host 2026-12-05T19:02:46.049Z
+new session after the load (8.0 s)
+server kpg-dav-BA-r1.kdbx after:  311829 bytes, mtime 2026-12-05 20:02:54.101005963 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 (from big-B.kdbx)
+the server reached from the device after 0.2 s: HTTP/1.1 401 Unauthorized
+arriving sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T19:02:54.260Z] tap rid:start_open_file
+[2026-12-05T19:02:54.524Z]   tapped rid:start_open_file
+[2026-12-05T19:02:54.524Z]   (0.26 s)
+[2026-12-05T19:02:54.525Z] tap text:HTTP (WebDav)
+[2026-12-05T19:02:56.948Z]   tapped text:HTTP (WebDav)
+[2026-12-05T19:02:56.948Z]   (2.42 s)
+[2026-12-05T19:02:56.948Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-05T19:03:02.350Z]   typed '10.0.2.2:8080/'
+[2026-12-05T19:03:02.357Z]   (5.41 s)
+[2026-12-05T19:03:02.357Z] type rid:http_user kpg
+[2026-12-05T19:03:05.427Z]   typed 'kpg'
+[2026-12-05T19:03:05.428Z]   (3.07 s)
+[2026-12-05T19:03:05.428Z] typepw rid:http_password <the password>
+[2026-12-05T19:03:07.769Z]   typed 24 characters
+[2026-12-05T19:03:07.769Z]   (2.34 s)
+[2026-12-05T19:03:07.771Z] dialog
+[2026-12-05T19:03:07.848Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-05T19:03:07.917Z]   dialog button2: 'Cancel'
+[2026-12-05T19:03:08.006Z]   dialog button1: 'OK'
+[2026-12-05T19:03:08.006Z]   (0.24 s)
+[2026-12-05T19:03:08.006Z] tap text:OK
+[2026-12-05T19:03:08.305Z]   tapped text:OK
+[2026-12-05T19:03:08.305Z]   (0.30 s)
+[2026-12-05T19:03:08.305Z] tap text:kpg-dav-BA-r1.kdbx 30
+[2026-12-05T19:03:38.560Z]   FrameLayout        [0,2208][1080,2340] id=navigation_bar_frame text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [0,2208][1080,2340] id=navigation_inflater text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [50,2208][1030,2340] id=horizontal text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [72,2208][1008,2340] id=nav_buttons text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [72,2208][1008,2340] id=ends_group text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView      c   [165,2208][352,2340] id=back text='' desc='Back'
+[2026-12-05T19:03:38.560Z]   ImageView      c   [726,2208][914,2340] id=recent_apps text='' desc='Overview'
+[2026-12-05T19:03:38.560Z]   LinearLayout       [430,2208][650,2340] id=center_group text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout    c   [430,2208][650,2340] id=home text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView      c   [430,2208][650,2340] id=home_button text='' desc='Home'
+[2026-12-05T19:03:38.560Z]   ImageView          [496,2230][584,2318] id=white_cutout text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView          [496,2230][584,2318] id=white text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [0,0][1080,145] id=status_bar_container text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [0,0][1080,145] id=status_bar text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [136,0][1030,145] id=status_bar_contents text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [158,6][583,145] id=status_bar_left_side text='' desc=''
+[2026-12-05T19:03:38.560Z]   TextView           [158,6][252,145] id=clock text='7:56' desc='7:56 PM'
+[2026-12-05T19:03:38.560Z]   FrameLayout        [252,6][583,145] id=notification_icon_area text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [252,6][583,145] id=notification_icon_area_inner text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [252,6][583,145] id=notificationIcons text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView          [252,6][313,145] id= text='' desc='Appium Settings notification: '
+[2026-12-05T19:03:38.560Z]   ImageView          [313,6][374,145] id= text='' desc='Android System notification: Serial console enabled'
+[2026-12-05T19:03:38.560Z]   LinearLayout       [583,6][1008,145] id=system_icon_area text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [583,6][1008,145] id=system_icons text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [583,6][987,145] id=statusIcons text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [881,45][929,106] id=wifi_combo text='' desc='Wifi signal full.'
+[2026-12-05T19:03:38.560Z]   LinearLayout       [888,45][929,106] id=wifi_group text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [888,55][929,96] id=wifi_combo text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView          [888,55][929,96] id=wifi_signal text='' desc=''
+[2026-12-05T19:03:38.560Z]   FrameLayout        [929,45][970,106] id=mobile_combo text='' desc='Phone three bars.'
+[2026-12-05T19:03:38.560Z]   LinearLayout       [929,45][970,106] id=mobile_group text='' desc=''
+[2026-12-05T19:03:38.560Z]   ImageView          [929,55][970,96] id=mobile_signal text='' desc=''
+[2026-12-05T19:03:38.560Z]   LinearLayout       [987,6][1008,145] id=battery text='' desc='Battery charging, 100 percent.'
+[2026-12-05T19:03:38.561Z]   FrameLayout        [72,964][1008,1389] id=content text='' desc=''
+[2026-12-05T19:03:38.561Z]   LinearLayout       [72,964][1008,1389] id=parentPanel text='' desc=''
+[2026-12-05T19:03:38.561Z]   LinearLayout       [72,964][1008,1124] id=topPanel text='' desc=''
+[2026-12-05T19:03:38.561Z]   LinearLayout       [72,964][1008,1102] id=title_template text='' desc=''
+[2026-12-05T19:03:38.561Z]   ImageView          [138,1014][226,1102] id=icon text='' desc=''
+[2026-12-05T19:03:38.561Z]   TextView           [248,1021][942,1095] id=alertTitle text='Error' desc=''
+[2026-12-05T19:03:38.561Z]   View               [72,1102][1008,1124] id=titleDividerNoCustom text='' desc=''
+[2026-12-05T19:03:38.561Z]   FrameLayout        [72,1124][1008,1389] id=contentPanel text='' desc=''
+[2026-12-05T19:03:38.561Z]   ScrollView         [72,1124][1008,1389] id=scrollView text='' desc=''
+[2026-12-05T19:03:38.561Z]   TextView           [72,1124][1008,1339] id=message text='Cannot connect to file provider service  The server could not be reached. Please check your internet connection and the server address.' desc=''
+[2026-12-05T19:03:38.561Z]   View               [72,1339][1008,1389] id=textSpacerNoButtons text='' desc=''
+[2026-12-05T19:03:38.561Z] FAILED: tap: nothing matches text:kpg-dav-BA-r1.kdbx
+  logcat: 12-05 19:54:54.806 E/chromium( 3743): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/keepass2android.keepass2android/cache/WebView/Crashpad: No such file or directory (2)
+  memory: MemTotal: 3057296 kB MemFree: 292624 kB MemAvailable: 1753124 kB
+server kpg-dav-BA-r1.kdbx at end: 311829 bytes, mtime 2026-12-05 20:02:54.101005963 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+no cache file
+### flow rc=1 2026-12-05T19:03:39.171Z

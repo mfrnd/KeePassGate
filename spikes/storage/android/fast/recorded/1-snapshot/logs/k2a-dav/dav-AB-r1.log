@@ -1,0 +1,141 @@
+### 2026-12-05T17:53:09.289Z dav k2a-dav dav-AB-r1 opened=big-A arriving=big-B reset=snapshot
+OK
+new session after the load (7.9 s)
+server kpg-dav-AB-r1.kdbx after:  312133 bytes, mtime 2026-12-05 18:54:04.536139374 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 (from big-A.kdbx)
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-05T17:54:04.541Z] tap rid:start_open_file
+[2026-12-05T17:54:04.792Z]   tapped rid:start_open_file
+[2026-12-05T17:54:04.792Z]   (0.25 s)
+[2026-12-05T17:54:04.792Z] tap text:HTTP (WebDav)
+[2026-12-05T17:54:07.223Z]   tapped text:HTTP (WebDav)
+[2026-12-05T17:54:07.223Z]   (2.43 s)
+[2026-12-05T17:54:07.223Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-05T17:54:12.375Z]   typed '10.0.2.2:8080/'
+[2026-12-05T17:54:12.375Z]   (5.15 s)
+[2026-12-05T17:54:12.375Z] type rid:http_user kpg
+[2026-12-05T17:54:15.566Z]   typed 'kpg'
+[2026-12-05T17:54:15.566Z]   (3.19 s)
+[2026-12-05T17:54:15.566Z] typepw rid:http_password <the password>
+[2026-12-05T17:54:17.957Z]   typed 24 characters
+[2026-12-05T17:54:17.957Z]   (2.39 s)
+[2026-12-05T17:54:17.958Z] dialog
+[2026-12-05T17:54:18.131Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-05T17:54:18.283Z]   dialog button2: 'Cancel'
+[2026-12-05T17:54:18.471Z]   dialog button1: 'OK'
+[2026-12-05T17:54:18.471Z]   (0.51 s)
+[2026-12-05T17:54:18.471Z] tap text:OK
+[2026-12-05T17:54:18.807Z]   tapped text:OK
+[2026-12-05T17:54:18.807Z]   (0.34 s)
+[2026-12-05T17:54:18.807Z] tap text:kpg-dav-AB-r1.kdbx 30
+[2026-12-05T17:54:22.852Z]   tapped text:kpg-dav-AB-r1.kdbx
+[2026-12-05T17:54:22.852Z]   (4.04 s)
+[2026-12-05T17:54:22.852Z] typepw rid:password_edit <the password>
+[2026-12-05T17:54:29.199Z]   typed 35 characters
+[2026-12-05T17:54:29.199Z]   (6.35 s)
+[2026-12-05T17:54:29.199Z] tap rid:pass_ok
+[2026-12-05T17:54:29.441Z]   tapped rid:pass_ok
+[2026-12-05T17:54:29.441Z]   (0.24 s)
+[2026-12-05T17:54:29.441Z] waitfor rid:fabAddNew 120
+[2026-12-05T17:54:34.959Z]   (5.52 s)
+[2026-12-05T17:54:34.959Z] tap desc:More options
+[2026-12-05T17:54:35.230Z]   tapped desc:More options
+[2026-12-05T17:54:35.230Z]   (0.27 s)
+[2026-12-05T17:54:35.230Z] checkstate Work on internal cache only
+[2026-12-05T17:54:35.752Z]   'Work on internal cache only' checked=None
+[2026-12-05T17:54:35.752Z]   (0.52 s)
+[2026-12-05T17:54:35.752Z] tap text:Work on internal cache only
+[2026-12-05T17:54:37.412Z]   tapped text:Work on internal cache only
+[2026-12-05T17:54:37.412Z]   (1.66 s)
+[2026-12-05T17:54:37.413Z] dialog
+[2026-12-05T17:54:37.840Z]   (0.43 s)
+[2026-12-05T17:54:37.841Z] cachemark
+[2026-12-05T17:54:37.932Z]   cache now 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache f1d29d98dae73674 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.baseversion 56c1e95333b065f6 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.version 56c1e95333b065f6
+[2026-12-05T17:54:37.932Z]   (0.09 s)
+[2026-12-05T17:54:37.932Z] tap rid:fabAddNew
+[2026-12-05T17:54:38.818Z]   tapped rid:fabAddNew
+[2026-12-05T17:54:38.818Z]   (0.89 s)
+[2026-12-05T17:54:38.818Z] tap text:Add entry
+[2026-12-05T17:54:39.143Z]   tapped text:Add entry
+[2026-12-05T17:54:39.143Z]   (0.33 s)
+[2026-12-05T17:54:39.143Z] maybe text:No 4
+[2026-12-05T17:54:40.266Z]   maybe tapped text:No
+[2026-12-05T17:54:40.266Z]   (1.12 s)
+[2026-12-05T17:54:40.266Z] type rid:entry_title phone-entry
+[2026-12-05T17:54:45.897Z]   typed 'phone-entry'
+[2026-12-05T17:54:45.897Z]   (5.63 s)
+[2026-12-05T17:54:45.898Z] tap rid:menu_save
+[2026-12-05T17:54:46.179Z]   tapped rid:menu_save
+[2026-12-05T17:54:46.179Z]   (0.28 s)
+[2026-12-05T17:54:46.179Z] maybe text:OK 3
+[2026-12-05T17:54:49.457Z]   maybe: absent
+[2026-12-05T17:54:49.457Z]   (3.28 s)
+[2026-12-05T17:54:49.457Z] waitfor rid:fabAddNew 60
+[2026-12-05T17:54:49.582Z]   (0.12 s)
+[2026-12-05T17:54:49.582Z] cachesaved 60
+[2026-12-05T17:54:50.857Z]   the cache written and steady after 1.3 s: 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache 40b58918d
+[2026-12-05T17:54:50.857Z]   (1.28 s)
+[2026-12-05T17:54:50.858Z] dialog
+[2026-12-05T17:54:51.168Z]   (0.31 s)
+[2026-12-05T17:54:51.168Z] host sh <home>/kpg-fast/scripts/k2a/dav.sh put kpg-dav-AB-r1.kdbx <home>/kpg-fast/files/bases/big-B.kdbx
+[2026-12-05T17:54:51.190Z]   | server kpg-dav-AB-r1.kdbx before: 312133 bytes, mtime 2026-12-05 18:54:04.536139374 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-05T17:54:51.190Z]   | server kpg-dav-AB-r1.kdbx after:  311829 bytes, mtime 2026-12-05 18:54:51.181935665 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 (from big-B.kdbx)
+[2026-12-05T17:54:51.190Z]   (0.02 s)
+[2026-12-05T17:54:51.191Z] cachemark
+[2026-12-05T17:54:51.279Z]   cache now 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache 40b58918d73f57c0 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.baseversion 56c1e95333b065f6 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.version 9a8c38db8cd9de30
+[2026-12-05T17:54:51.279Z]   (0.09 s)
+[2026-12-05T17:54:51.279Z] tap desc:More options
+[2026-12-05T17:54:51.538Z]   tapped desc:More options
+[2026-12-05T17:54:51.538Z]   (0.26 s)
+[2026-12-05T17:54:51.538Z] tap text:Synchronize cache copy with source
+[2026-12-05T17:54:53.750Z]   tapped text:Synchronize cache copy with source
+[2026-12-05T17:54:53.750Z]   (2.21 s)
+[2026-12-05T17:54:53.750Z] ifthen text:Merge changes? 25
+[2026-12-05T17:54:55.539Z]   text:Merge changes? is there
+[2026-12-05T17:54:55.539Z] dialog
+[2026-12-05T17:54:56.019Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-05T17:54:56.078Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-05T17:54:56.169Z]   dialog button3: 'Cancel'
+[2026-12-05T17:54:56.246Z]   dialog button2: 'No, overwrite'
+[2026-12-05T17:54:56.321Z]   dialog button1: 'Yes, merge'
+[2026-12-05T17:54:56.321Z]   (0.78 s)
+[2026-12-05T17:54:56.322Z] tap text:Yes, merge
+[2026-12-05T17:54:56.543Z]   tapped text:Yes, merge
+[2026-12-05T17:54:56.543Z]   (0.22 s)
+[2026-12-05T17:54:56.543Z]   (2.79 s)
+[2026-12-05T17:54:56.543Z] serversaved kpg-dav-AB-r1.kdbx 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 60
+[2026-12-05T17:54:59.545Z]   the server's kpg-dav-AB-r1.kdbx written and steady after 3.0 s: f1e565a60eb0e9c1d99b7a52820a26be7d912678e8365f13602eb65f0cbb33f4
+[2026-12-05T17:54:59.545Z]   (3.00 s)
+[2026-12-05T17:54:59.545Z] cachesaved 60
+[2026-12-05T17:55:00.644Z]   the cache written and steady after 1.1 s: 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache f1e565a60
+[2026-12-05T17:55:00.644Z]   (1.10 s)
+[2026-12-05T17:55:00.644Z] dialog
+[2026-12-05T17:55:00.987Z]   (0.34 s)
+[2026-12-05T17:55:00.987Z] davmark
+[2026-12-05T17:55:00.987Z]   (0.00 s)
+[2026-12-05T17:55:00.987Z] cachemark
+[2026-12-05T17:55:01.041Z]   cache now 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache f1e565a60eb0e9c1 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.baseversion cb10c77de7f57527 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.version cb10c77de7f57527
+[2026-12-05T17:55:01.041Z]   (0.05 s)
+[2026-12-05T17:55:01.041Z] tap desc:More options
+[2026-12-05T17:55:01.935Z]   tapped desc:More options
+[2026-12-05T17:55:01.935Z]   (0.89 s)
+[2026-12-05T17:55:01.936Z] tap textre:^Synchronize database.*
+[2026-12-05T17:55:04.220Z]   tapped textre:^Synchronize database.*
+[2026-12-05T17:55:04.220Z]   (2.28 s)
+[2026-12-05T17:55:04.220Z] davrequest 30
+[2026-12-05T17:55:06.224Z]   | server: 2026-12-05T17:55:03.071Z 127.0.0.1 GET /kpg-dav-AB-r1.kdbx -> 401 (0 bytes)
+[2026-12-05T17:55:06.224Z]   | server: 2026-12-05T17:55:03.103Z 127.0.0.1 GET /kpg-dav-AB-r1.kdbx -> 200 (313253 bytes)
+[2026-12-05T17:55:06.224Z]   (2.00 s)
+[2026-12-05T17:55:06.224Z] ifthen text:Merge changes? 5
+[2026-12-05T17:55:11.474Z]   text:Merge changes? is not there
+[2026-12-05T17:55:11.474Z]   (5.25 s)
+[2026-12-05T17:55:11.474Z] cachestable 30
+[2026-12-05T17:55:12.562Z]   the cache written and steady after 1.1 s: 9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache f1e565a60
+[2026-12-05T17:55:12.562Z]   (1.09 s)
+[2026-12-05T17:55:12.562Z] dialog
+[2026-12-05T17:55:12.891Z]   (0.33 s)
+server kpg-dav-AB-r1.kdbx at end: 313253 bytes, mtime 2026-12-05 18:54:58.087158245 +0100 sha256 f1e565a60eb0e9c1d99b7a52820a26be7d912678e8365f13602eb65f0cbb33f4
+pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache -> cache.kdbx sha256 f1e565a60eb0e9c1d99b7a52820a26be7d912678e8365f13602eb65f0cbb33f4
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.baseversion: F1E565A60EB0E9C1D99B7A52820A26BE7D912678E8365F13602EB65F0CBB33F4
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/9A95BE715C7A508C076363939E1565603E43816C6C16B403F34DC5D6FC436394.cache.version: F1E565A60EB0E9C1D99B7A52820A26BE7D912678E8365F13602EB65F0CBB33F4
+pulled local backup http10.0.2.28080kpg-dav-AB-r1.kdbx -> cache-localbackup.kdbx sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+### flow rc=0 2026-12-05T17:55:13.142Z
