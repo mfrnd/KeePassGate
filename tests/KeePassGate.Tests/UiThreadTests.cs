@@ -303,54 +303,16 @@ namespace KeePassGate.Tests
             // What KeePass's inactivity lock and its clipboard clearing run on. Work posted one
             // after another held a timer off for as long as the stream lasted, because Windows
             // makes a timer's message only once nothing else is queued; started on Idle, it leaves
-            // every timer on time.
+            // every timer on time. `TimerUnderTurns` has the measure and the figures behind it.
             using (var loop = new UiLoop())
             using (var ui = loop.Own(() => new ControlUiThread(loop.Control, NoMerge)))
-            using (var ticker = loop.Own(() => new System.Windows.Forms.Timer { Interval = 100 }))
             {
-                var clock = Stopwatch.StartNew();
-                var gaps = new List<double>();
-                var last = 0.0;
+                var measured = TimerUnderTurns.Measure(
+                    loop, () => ui.Value.Run(() => Spin(TimeSpan.FromMilliseconds(10)), Patience));
 
-                loop.Invoke(() =>
-                {
-                    ticker.Value.Tick += delegate
-                    {
-                        var now = clock.Elapsed.TotalMilliseconds;
-                        if (last > 0)
-                        {
-                            gaps.Add(now - last);
-                        }
-
-                        last = now;
-                    };
-                    ticker.Value.Start();
-                });
-
-                var stop = 0;
-                var turns = 0;
-                var writers = Enumerable.Range(0, 8).Select(_ => Start(() =>
-                {
-                    while (Volatile.Read(ref stop) == 0)
-                    {
-                        ui.Value.Run(() => Spin(TimeSpan.FromMilliseconds(10)), Patience);
-                        Interlocked.Increment(ref turns);
-                    }
-                })).ToList();
-
-                Thread.Sleep(TimeSpan.FromSeconds(2));
-                Volatile.Write(ref stop, 1);
-                writers.ForEach(writer => writer.Join(Patience));
-
-                double longest = 0;
-                loop.Invoke(() =>
-                {
-                    ticker.Value.Stop();
-                    longest = gaps.Count == 0 ? double.MaxValue : gaps.Max();
-                });
-
-                Assume.That(Volatile.Read(ref turns), Is.GreaterThan(50), "the work really was holding the thread");
-                Assert.That(longest, Is.LessThan(400), "the longest gap between ticks, in milliseconds");
+                Assume.That(measured.Turns, Is.GreaterThan(50), "the work really was holding the thread");
+                Assert.That(measured.Longest, Is.LessThan(measured.Stream / 2),
+                    "the longest stretch with no tick, in milliseconds, against half the stream");
             }
         }
 
