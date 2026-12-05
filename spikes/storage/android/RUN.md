@@ -1028,9 +1028,10 @@ line is empty: `env.sh`'s `pin` resolves the pin file from the script's own dire
 
 ## 18. The fast way of running, 2026-12-05
 
-<!-- cspell:ignore Maestro maestro uiautomator UiAutomator Appium appium toybox sigsuspend vsock
-     MultiDisplay multidisplay snapload ktime devsaved cachesaved serversaved davrequest -->
-
+<!-- cspell:ignore Maestro maestro uiautomator UiAutomator Appium appium toybox sigsuspend vsock -->
+<!-- cspell:ignore MultiDisplay multidisplay snapload ktime devsaved cachesaved serversaved -->
+<!-- cspell:ignore davrequest pread pthread syscr rchar aemu googlesource nocompress userfaultfd -->
+<!-- cspell:ignore Popen Quickboot SHASUMS strace -->
 
 Section 17's runs took 92 to 401 s each, and the overwrite runs of section 11 88 to 264 s. On the
 maintainer's decisions of 2026-12-05, criteria 1 and 3 (what a save and a merge do to the file) go
@@ -1102,41 +1103,89 @@ is installed on the device at the start of a run, 6.6 to 13 s, and uninstalled a
 
 `run.py` starts the emulator as section 17 did but able to take snapshots (without
 `-no-snapshot`; `-no-snapshot-load -no-snapshot-save` keep the boot cold and the quick-boot state
-unwritten), brings the program to the state every case starts from, and saves it as `kpg-fast`. A
-save took 3.5 to 24 s. **A load took 38 to 65 s, and the time is a wait rather than work.**
-`fast\probe\snapload.sh` (output `fast\probe\recorded\snapload-*.txt`) saves the snapshot and
-loads it twice through the console (`console.py`), every line the emulator prints stamped as it
-arrives and the emulator's process read every 2 s:
+unwritten) and with `ANDROID_SNAPSHOT_COMPRESS=0` in its environment, brings the program to the
+state every case starts from, and saves it as `kpg-fast`. **A load takes 1.6 to 3.2 s that way**
+(run 7; once 22.4 s), **and took 38 to 65 s without the variable** (runs 1 to 6). A save took 3.5
+to 24 s with compression and 6 to 12 s without.
 
-- **What waits.** From the load's request to the guest's adb connection closing, which is when the
-  machine is stopped, the emulator printed nothing, at `-verbose -debug init,snapshot` and with
-  `-show-kernel`, for 38.2 s; then it restored in under 2 s (`snapload-verbose-lines.txt`). In
-  that time it read and wrote nothing, its main thread slept in `sigsuspend`, and its processor
-  time grew by about 1.35 processors, the guest running on (`snapload-io.txt`). So the emulator
-  waits before it stops the machine, on something it does not log. The one thing it did log near
-  a save or a load was `adb shell am broadcast ... multidisplay.START` timing out, five times: with
-  `-feature -MultiDisplay` those went and the load still took 39.4 and 39.0 s.
-- **Loaded at startup** (`-snapshot kpg-probe -no-snapshot-save`), the device answered adb, booted
-  and at its launcher, 42.9 s after the emulator started, where a cold boot took 36 to 89 s here.
-- **Another release.** Emulator 37.3.10, the stable channel's on 2026-12-05 (37.2.13 is the
-  SDK's), fetched unelevated and held to the SHA-1 Google's SDK repository publishes and a pinned
-  SHA-256 (`fast\tools.sha256`, `fetch-tools.sh emulator`): 39.6 and 38.8 s.
-- Earlier in the day, the same with guest rendering (`-gpu guest`), with Wi-Fi off, with the vsock
-  pipe off and on-demand loading on, and with the adb server stopped.
+**Where the 40 s went**, found on 2026-12-06 with the probes of `fast\probe\` (output
+`fast\probe\recorded\`), each run as root inside WSL, where gdb, strace and gcc come from Ubuntu's
+archive: `snapload-threads.sh` (the emulator's threads during a load, with gdb and strace),
+`snapload-variant.sh` (a load timed, with the emulator's own counters) and `handoff.sh` (the
+loader's loop outside the emulator, `handoff.c`).
 
-So the wait does not follow the release, the way of loading, the graphics or the network the logs
-name. Whether it is a defect of the emulator or of this environment (WSL 2 inside a virtual machine,
-so KVM nested twice, and software graphics) the logs do not tell: nothing is logged while it waits.
-That it is the same in two releases and at startup points to the environment rather than to one
-release; that is a reading, not a measurement. Nothing tried removed it, so the runner keeps the
-console load. The snapshot is 194 MB of memory state and a 987 MB `ram.bin`.
+1. **The emulator takes the disk for a hard disk and compresses the guest's memory.** With no
+   word from the environment, `Saver.cpp` compresses when there is little free memory or the
+   snapshot's disk is a hard disk, and `System.cpp` decides that on Linux from
+   `/sys/block/<device>/queue/rotational`. Every virtual disk of WSL 2 reports 1 there. The
+   emulator's log at `-debug snapshot`: "Enabling RAM compression: snapshot is on HDD".
+2. **A compressed snapshot is loaded a page at a time through a thread pool.**
+   `RamLoader::readAllPages` reads each page's compressed bytes with a `pread` of its own and hands
+   them to a pool of as many threads as the machine has processors, 12 here, in turn, each thread
+   with a queue and a condition variable of its own (`ThreadPool.h` over `WorkerThread`). A pool
+   thread with nothing queued sleeps, and decompressing a page is quick, so nearly every page wakes
+   a sleeping thread. gdb found the one busy thread in `readAllPages`, `readDataFromDisk`,
+   `WorkerThread::enqueueImpl`, `pthread_cond_signal`, both times it looked
+   (`snapload-threads.txt`).
+3. **The counts** (`snapload-plain.txt`): one load made 572,000 read calls for 1,300 MB, and the
+   reading thread spent 38.5 s in the kernel and 1.1 s outside it, 67 microseconds a page; no pool
+   thread used more than 2 s.
+4. **Waking a thread is what costs, on this machine** (`handoff.txt`). A `pread` of 2 KB from the
+   page cache took 0.30 microseconds and a system call that does nothing 0.07; a thread waking a
+   sleeping thread and sleeping until woken back took 46 microseconds with both on one processor
+   and 186 on two. The loader's loop over 300,000 pages took 21.4 s with 12 workers (71
+   microseconds a page), 18.3 s with 4, 0.5 s with 1, whose queue never runs empty, 0.09 s with
+   none, and 2.7 s with 12 workers and the whole program held to one processor.
+5. **Saved without compression, each page is read straight to its place by the one thread**, with
+   no pool (`snapload-nocompress.txt`): the same 572,000 read calls, for 2,444 MB, in 2.0 and 1.2 s
+   by the console where the compressed load took 40.0 and 39.0 s. The cost: `ram.bin` 2,240 MB
+   in place of 1,094 MB, and the save 6.2 s in place of 3.9 s.
+
+The source read is `platform/external/qemu` at `emu-master-dev` (`android/android-emu/android/
+snapshot/RamLoader.cpp`, `Saver.cpp` and `MemoryWatch_linux.cpp`, `android/android-emu-base/
+android/base/system/System.cpp`) and `platform/hardware/google/aemu` at `main` (`base/include/aemu/
+base/threads/ThreadPool.h`), as android.googlesource.com served them on 2026-12-05. The revision
+emulator 37.2.13 was built from was not established; the function names in its backtrace are the
+source's.
+
+**What is the emulator's and what is this machine's.** A wake-up a page, and trusting a virtual
+disk's word that it rotates, are the emulator's, on any machine. That a wake-up costs 46 to 186
+microseconds is this machine's: WSL 2 inside a virtual machine, so a sleeping processor is woken
+through two hypervisors. That the layering is the reason was not measured, since no machine
+without it was at hand; what was measured is the cost.
+
+**This reverses what stood here on 2026-12-05**, that the time "is a wait rather than work", the
+guest running on while the emulator waited on something it does not log. Three readings were
+wrong:
+
+- **The guest does not run on.** Asked for its uptime over adb, it answered before the load and
+  not once during it (`snapload-threads.txt`). The processor time that grew, about 1.35
+  processors, was the reading thread's and the pool's.
+- **The emulator does read.** `read_bytes` in `/proc/<pid>/io`, which stood still, counts what
+  reaches the disk, and `ram.bin`, just written, was in the page cache; `syscr` and `rchar` in the
+  same file count every read call.
+- **The main thread in `sigsuspend` tells nothing**: there the headless emulator's main thread
+  sleeps at all times, and the work is another thread's.
+
+What was tried then stays measured, each with the compressed snapshot: with `-feature
+-MultiDisplay` 39.4 and 39.0 s; loaded at startup (`-snapshot kpg-probe -no-snapshot-save`, the
+same loader) 42.9 s to adb answering at the launcher, where a cold boot took 36 to 89 s; emulator
+37.3.10, fetched unelevated and held to the SHA-1 Google's SDK repository publishes and a pinned
+SHA-256 (`fast\tools.sha256`, `fetch-tools.sh emulator`), 39.6 and 38.8 s (`snapload.sh`, the
+`snapload-*.txt` of 2026-12-05); and, not recorded, the same with guest rendering, with Wi-Fi
+off, with the vsock pipe off and with the adb server stopped. The loader's other way, loading a
+page when the guest touches it (`OnDemandSnapshotLoad`), was named among those;
+`MemoryAccessWatch::isSupported` refuses it while `QuickbootFileBacked` is on, as it is by default
+here, and it needs `userfaultfd`, which `vm.unprivileged_userfaultfd = 0` denies a user here.
+Whether it was in effect then was not checked, and it was not tried again.
 
 **Two more things a load does.** It ends the Appium driver's instrumentation (its host side sees the
-process gone), so each case makes a new session, 7.7 to 10.7 s. And it brings back the device's
-clock as it was when the snapshot was saved, and nothing sets it again: in run 5 every case's
-device clock read 18:55:14, up to 16 minutes behind the host. `run.py` sets the device's clock to
-the host's after every load (from run 6 on), and the WebDAV failures of 18.5 that came only after
-a load have not come since.
+process gone), so each case makes a new session, 7.7 to 10.7 s, the largest cost before a case's
+first step since the load is fast. And it brings back the device's clock as it was when the
+snapshot was saved, and nothing sets it again: in run 5 every case's device clock read 18:55:14, up
+to 16 minutes behind the host. `run.py` sets the device's clock to the host's after every load
+(from run 6 on). After run 6 the stale clock was taken for the cause of a WebDAV failure of 18.5;
+run 7 met that failure with the clock set, so it is not.
 
 ### 18.4 The way of running
 
@@ -1148,7 +1197,7 @@ entry added, the arriving copy merged as "Yes, merge" does), dav-AB and dav-BA (
 save to the cache, the result written as the server's file and the cache). `run-source.ps1` runs
 each twice into a files directory named as the emulator's, with its `pulled\manifest.txt`, so that
 the product's reader reads both alike. From the branch root, unelevated, the harness built as its
-`RUN.md` 9.2 says with `libargon2.dll` from its `fetch.ps1` (the bases use Argon2d), and `<files>`
+`RUN.md` 9.2 has it with `libargon2.dll` from its `fetch.ps1` (the bases use Argon2d), and `<files>`
 holding section 17's `bases\`:
 
 ```powershell
@@ -1221,7 +1270,7 @@ every line the same but each file's size (`fast\source\recorded\compare.txt`), w
 9 KB smaller than the device's and changes nothing the product reads. That `compare_read.py`
 discriminates: a reading with two blocks' headers exchanged finds no record for either.
 
-**Criterion 2 and the files, on the emulator.** Six runs of the batch, each kept whole under
+**Criterion 2 and the files, on the emulator.** Seven runs of the batch, each kept whole under
 `fast\recorded\<n>\` (`run.log`, every case's step log under `logs\`, the product's reading of the
 files left, and both comparisons), the WSL home written `<home>`; no database is carried, and no
 password: the steps log a typed password as `<the password>`.
@@ -1233,7 +1282,8 @@ password: the steps log a typed password as `<the password>`.
 | 3 | app | the same | 9 of 10 | 12 of 12 | 9 of 10 |
 | 4 | app | the same, WebDAV only, with the system log on failure | 2 of 3 (a fourth case lost to a second adb client of the session's, not counted) | not read | 2 of 3 |
 | 5 | snapshot | with the pauses, the clock not set | 7 of 10 | 8 of 8 | 7 of 10 |
-| 6 | snapshot | as committed | **10 of 10** | **14 of 14** | **10 of 10** |
+| 6 | snapshot | with the pauses and the clock set | **10 of 10** | **14 of 14** | **10 of 10** |
+| 7 | snapshot | as committed: the same, the snapshot saved without compression (18.3) | 9 of 10 | 12 of 12 | 9 of 10 |
 
 "Question as the record": the "Merge changes?" title, message and three buttons word for word in
 every merging case, and the waits for a question in order (asked at "Synchronize cache copy with
@@ -1251,35 +1301,53 @@ failure was the harness's or the device's, none a different answer of the progra
   cache; the old flows paused 7 s after that save and 2 s after opening the menu, and `k2a_cases.py`
   pauses so again (from run 5 on). Run 5 still had one crash, with the device's clock stale (next
   item); run 6, with both, none in 4. The runs do not separate what the pauses did from what the
-  clock did. A crash of the program while synchronizing is a finding about Keepass2Android, not
-  about the store, and was not pursued; the old harness's slower pace may be why its runs never
-  met it.
-- **"Cannot connect to file provider service"** when the WebDAV file was to be chosen (runs 1, 2
-  and 5, 4 cases, always after a snapshot load): the device's clock was then the snapshot's, up to
-  16 minutes behind the host's, while the device reached the server from its shell. With the clock
-  set after each load (run 6), none.
+  clock did; run 7 had none in 3. A crash of the program while synchronizing is a finding about
+  Keepass2Android, not about the store, and was not pursued; the old harness's slower pace may be
+  why its runs never met it.
+- **"Cannot connect to file provider service"** when the WebDAV file was to be chosen (runs 1, 2,
+  5 and 7, 5 cases): **the cause is not found.** The program showed the error after OK on the
+  WebDAV login, no request of its own having reached the server, though the device's shell had
+  reached it seconds before. It came only after a snapshot load (5 of 20 WebDAV cases; with the
+  program reset in place, 0 of 7) and never in a run's first WebDAV case (0 of 5): it was the
+  5th, 9th, 9th, 10th and 10th case of its run. After run 6 it was put down to the device's
+  clock, stale after a load (18.3) and set from run 6 on; run 7 met it with the clock set, so run
+  6's 4 of 4 was chance. Two things looked at after run 7 were in order: for 45 s after a load,
+  at once and after 8 minutes idle, root and the program's user each reached the server from the
+  device every second, over the same default network; and a connection held open across a load
+  did not break the next (6 of 6 answered), though the device takes the same source port after
+  every load. Those two ran from scratch scripts and are not recorded here.
+
+**Which server drove the runs.** An Appium server started by hand while 18.2 was probed was still
+listening on port 4723 through runs 1 to 7, and `appium_up` took whatever answered on the port for
+its own: each run was driven by that older server, the same version with the same flags, and its
+own could not bind. The runs' records do not show it. Found after run 7; `appium_up` refuses a
+port that answers before it has started its server, and two single cases driven by the run's own
+server, the second with that check in place, ended without a failure (47.6 and 49.5 s; not
+recorded).
 
 **Timings, per case and per run.** Section 17's recorded runs, its timed session of 18.1, and the
-committed way (run 6, and run 3 for the reset of the program in place of the snapshot):
+new way: run 7 as committed, run 6 with the snapshot still saved compressed, and run 3 for the
+reset of the program in place of the snapshot:
 
-| Case | Recorded (section 17) | New, snapshot (run 6) | New, app reset (run 3) | Source harness |
-| --- | --- | --- | --- | --- |
-| add | 92 and 122 s | 91 and 102 s: load 48 to 62 s, session 8 to 9 s, steps 32 to 34 s | 53 and 55 s: reset 21 to 23 s, steps 32 s | |
-| edit | 105 and 109 s | not on the emulator | not on the emulator | |
-| rec | 398 and 401 s | not on the emulator | not on the emulator | |
-| merge-AB, merge-BA | 104 to 124 s | 88 to 90 s: steps 32 to 34 s | 54 to 58 s: steps 31 to 36 s | |
-| dav-AB, dav-BA | 272 to 310 s | 129 to 144 s: steps 74 to 80 s | 88 to 95 s, without the pauses | |
-| all 14 configurations' files | | | | 2.0 s for 14 jobs, 35 s to read |
-| the run | 50 minutes in two sessions, 14 cases | 19.7 minutes, 10 cases, boot and preparation 1.5 minutes | 14.3 minutes, 10 cases | under a minute |
+| Case | Recorded (section 17) | New, snapshot (run 7) | New, snapshot saved compressed (run 6) | New, app reset (run 3) | Source harness |
+| --- | --- | --- | --- | --- | --- |
+| add | 92 and 122 s | 45 and 66 s: load 3.2 and 22.4 s, session 8 to 9 s, steps 33 to 35 s | 91 and 102 s: load 48 to 62 s, session 8 to 9 s, steps 32 to 34 s | 53 and 55 s: reset 21 to 23 s, steps 32 s | |
+| edit | 105 and 109 s | not on the emulator | not on the emulator | not on the emulator | |
+| rec | 398 and 401 s | not on the emulator | not on the emulator | not on the emulator | |
+| merge-AB, merge-BA | 104 to 124 s | 43 to 44 s: load 1.6 to 1.9 s, steps 33 to 34 s | 88 to 90 s: steps 32 to 34 s | 54 to 58 s: steps 31 to 36 s | |
+| dav-AB, dav-BA | 272 to 310 s | 82 to 85 s, the three that ended: steps 72 to 75 s | 129 to 144 s: steps 74 to 80 s | 88 to 95 s, without the pauses | |
+| all 14 configurations' files | | | | | 2.0 s for 14 jobs, 35 s to read |
+| the run | 50 minutes in two sessions, 14 cases | 11.5 minutes, 10 cases, boot and preparation 1.4 minutes | 19.7 minutes, 10 cases, boot and preparation 1.5 minutes | 14.3 minutes, 10 cases | under a minute |
 
 So for section 17's measurement: criteria 1 and 3 in under a minute instead of 14 emulator runs,
-and the 10 cases that need the screen in 20 minutes from one snapshot, or 14 minutes with the
-program reset in place. **The snapshot costs more than it saves here**: its load is the fixed
-wait of 18.3, 47 to 62 s, and a new session after it 8 s, where clearing and preparing the program
-again took 21 to 26 s; a case from the snapshot spends about 56 s before its first step. The
-runner keeps the snapshot as decided, and `--reset app` the other way, for the maintainer to
-choose between on these figures. Not measured: the WebDAV cases with the pauses under `--reset
-app` (run 3 predates them; they add about 6 s).
+and the 10 cases that need the screen in 11.5 minutes from one snapshot. A case from the snapshot
+spends about 10 s before its first step, the load 2 s and the new session 8 s, where clearing and
+preparing the program again took 21 to 26 s. **This reverses what stood here on 2026-12-05**, "The
+snapshot costs more than it saves here": that was the snapshot saved compressed, whose load took
+47 to 62 s (18.3). `--reset app` stays, and is the way that has not met the WebDAV failure above.
+One load of run 7 took 22.4 s, add-r2's; the same case's load was the longest of runs 2, 5 and 6
+too, by 15 to 20 s, and why was not looked into. Not measured: the WebDAV cases with the pauses
+under `--reset app` (run 3 predates them; they add about 6 s).
 
 ### 18.6 What is still on the old path
 
@@ -1290,9 +1358,9 @@ app` (run 3 predates them; they add about 6 s).
   showed in them (no question; 53 and 54 swipes to the record) is no finding of the paper. Not
   written for the new harness.
 - **Every earlier measurement of sections 5 and 11 to 16**, not re-run on either path: their records
-  are checked, not reproduced. What those runs say about the files is held by the source harness's
+  are checked, not reproduced. What those runs found about the files is held by the source harness's
   calibration (`measured-source-harness.md` 2: Keepass2Android 57 of 60 cells and 3 as the variant,
-  KeePassDX 33 of 34); what they say about the screen (the overwrite questions and their answers,
+  KeePassDX 33 of 34); what they found about the screen (the overwrite questions and their answers,
   the QuickUnlock screens, the settings, the background synchronization, KeePassDroid and KeePassDX
   altogether) has no case in `k2a_cases.py` yet, and KeePassDroid has no source harness at all. Each
   such case would be written the way 18.4 writes section 17's, and proved the way 18.5 proves them.
