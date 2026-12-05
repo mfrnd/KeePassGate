@@ -212,8 +212,8 @@ third of its certificate's life, which is thirty days at most, and anything unre
 **A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names,
 the rules and the standing answers to a renewal are entries of the plugin's group, which need
 nothing above 4.0. Other programs open the file all the same, and
-[Revoking](clients.md#revoking) states what saving or merging in them costs and what to check
-afterwards.
+[Other programs](other-programs.md) lists which of them can save and merge it, what saving or
+merging in the others costs, and what to check afterwards.
 
 ## OK, then save
 
