@@ -1,0 +1,62 @@
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+### 2026-12-05T19:23:05.386Z booted after 36 s
+save 1796498596.755
+console 'avd snapshot save kpg-probe': 'OK' after 3.54 s
+load 1 1796498600.383
+  io 1796498600.387 read_bytes:=1036288 write_bytes:=1415933952  cpu=12106 main=S:sigsuspend
+  io 1796498602.417 read_bytes:=1036288 write_bytes:=1415933952  cpu=12370 main=S:sigsuspend
+  io 1796498604.431 read_bytes:=1036288 write_bytes:=1415933952  cpu=12638 main=S:sigsuspend
+  io 1796498606.440 read_bytes:=1036288 write_bytes:=1415933952  cpu=12906 main=S:sigsuspend
+  io 1796498608.450 read_bytes:=1036288 write_bytes:=1415933952  cpu=13172 main=S:sigsuspend
+  io 1796498610.459 read_bytes:=1036288 write_bytes:=1415933952  cpu=13444 main=S:sigsuspend
+  io 1796498612.468 read_bytes:=1036288 write_bytes:=1415933952  cpu=13714 main=S:sigsuspend
+  io 1796498614.478 read_bytes:=1036288 write_bytes:=1415933952  cpu=13984 main=S:sigsuspend
+  io 1796498616.492 read_bytes:=1036288 write_bytes:=1415933952  cpu=14250 main=S:sigsuspend
+  io 1796498618.500 read_bytes:=1036288 write_bytes:=1415933952  cpu=14520 main=S:sigsuspend
+  io 1796498620.510 read_bytes:=1036288 write_bytes:=1415933952  cpu=14790 main=S:sigsuspend
+  io 1796498622.522 read_bytes:=1036288 write_bytes:=1415933952  cpu=15059 main=S:sigsuspend
+  io 1796498624.531 read_bytes:=1036288 write_bytes:=1415933952  cpu=15331 main=S:sigsuspend
+  io 1796498626.540 read_bytes:=1036288 write_bytes:=1415933952  cpu=15599 main=S:sigsuspend
+  io 1796498628.551 read_bytes:=1036288 write_bytes:=1415933952  cpu=15872 main=S:sigsuspend
+  io 1796498630.562 read_bytes:=1036288 write_bytes:=1415933952  cpu=16144 main=S:sigsuspend
+  io 1796498632.573 read_bytes:=1036288 write_bytes:=1415933952  cpu=16415 main=S:sigsuspend
+  io 1796498634.583 read_bytes:=1036288 write_bytes:=1415933952  cpu=16686 main=S:sigsuspend
+  io 1796498636.593 read_bytes:=1036288 write_bytes:=1415933952  cpu=16960 main=S:sigsuspend
+  io 1796498638.606 read_bytes:=1036288 write_bytes:=1415933952  cpu=17236 main=S:sigsuspend
+console 'avd snapshot load kpg-probe': 'OK' after 39.30 s
+adb answers 1796498641.841
+load 2 1796498644.851
+  io 1796498644.848 read_bytes:=1036288 write_bytes:=1422622720  cpu=19286 main=S:sigsuspend
+  io 1796498646.861 read_bytes:=1036288 write_bytes:=1422761984  cpu=19564 main=S:sigsuspend
+  io 1796498648.876 read_bytes:=1036288 write_bytes:=1422761984  cpu=19833 main=S:sigsuspend
+  io 1796498650.886 read_bytes:=1036288 write_bytes:=1422761984  cpu=20101 main=S:sigsuspend
+  io 1796498652.893 read_bytes:=1036288 write_bytes:=1422761984  cpu=20371 main=S:sigsuspend
+  io 1796498654.903 read_bytes:=1036288 write_bytes:=1422761984  cpu=20643 main=S:sigsuspend
+  io 1796498656.912 read_bytes:=1036288 write_bytes:=1422761984  cpu=20917 main=S:sigsuspend
+  io 1796498658.926 read_bytes:=1036288 write_bytes:=1422761984  cpu=21202 main=S:sigsuspend
+  io 1796498660.935 read_bytes:=1036288 write_bytes:=1422761984  cpu=21472 main=S:sigsuspend
+  io 1796498662.946 read_bytes:=1036288 write_bytes:=1422761984  cpu=21742 main=S:sigsuspend
+  io 1796498664.960 read_bytes:=1036288 write_bytes:=1422761984  cpu=22011 main=S:sigsuspend
+  io 1796498666.969 read_bytes:=1036288 write_bytes:=1422761984  cpu=22276 main=S:sigsuspend
+  io 1796498668.977 read_bytes:=1036288 write_bytes:=1422761984  cpu=22543 main=S:sigsuspend
+  io 1796498670.985 read_bytes:=1036288 write_bytes:=1422761984  cpu=22813 main=S:sigsuspend
+  io 1796498672.994 read_bytes:=1036288 write_bytes:=1422761984  cpu=23083 main=S:sigsuspend
+  io 1796498675.005 read_bytes:=1036288 write_bytes:=1422761984  cpu=23353 main=S:sigsuspend
+  io 1796498677.014 read_bytes:=1036288 write_bytes:=1422761984  cpu=23632 main=S:sigsuspend
+  io 1796498679.026 read_bytes:=1036288 write_bytes:=1422761984  cpu=23903 main=S:sigsuspend
+  io 1796498681.045 read_bytes:=1036288 write_bytes:=1422761984  cpu=24182 main=S:sigsuspend
+  io 1796498683.058 read_bytes:=1036288 write_bytes:=1422761984  cpu=24455 main=S:sigsuspend
+console 'avd snapshot load kpg-probe': 'OK' after 38.78 s
+adb answers 1796498685.884
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-console.log
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+start 1796498696.974
+adb answers 1796498722.246, boot_completed=
+Can't find service: activity
+console 'avd snapshot delete kpg-probe': 'OK' after 0.12 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-startup.log
+

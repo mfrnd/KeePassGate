@@ -1,0 +1,17 @@
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+### 2026-12-05T19:16:18.440Z booted after 89 s
+save 1796498190.235
+console 'avd snapshot save kpg-probe': 'OK' after 12.67 s
+load 1 1796498203.010
+console 'avd snapshot load kpg-probe': 'OK' after 44.34 s
+adb answers 1796498247.870
+load 2 1796498250.876
+console 'avd snapshot load kpg-probe': 'OK' after 39.26 s
+adb answers 1796498290.471
+console 'avd snapshot delete kpg-probe': 'OK' after 0.21 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-console.log
+

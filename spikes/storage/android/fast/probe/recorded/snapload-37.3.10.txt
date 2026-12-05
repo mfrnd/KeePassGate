@@ -1,0 +1,58 @@
+emulator-37.3.10/emulator-linux_x64-16970787.zip sha256 a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26: the pinned value
+emulator 37.3.10: the published SHA-1 too
+Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+emulator: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+### 2026-12-05T19:31:35.790Z booted after 37 s
+save 1796499107.299
+console 'avd snapshot save kpg-probe': 'OK' after 6.36 s
+load 1 1796499113.787
+  io 1796499113.789 read_bytes:=135168 write_bytes:=1405353984  cpu=13821 main=S:sigsuspend
+  io 1796499115.804 read_bytes:=135168 write_bytes:=1405353984  cpu=14105 main=S:sigsuspend
+  io 1796499117.815 read_bytes:=135168 write_bytes:=1405353984  cpu=14387 main=S:sigsuspend
+  io 1796499119.835 read_bytes:=135168 write_bytes:=1405353984  cpu=14670 main=S:sigsuspend
+  io 1796499121.847 read_bytes:=135168 write_bytes:=1405353984  cpu=14949 main=S:sigsuspend
+  io 1796499123.856 read_bytes:=135168 write_bytes:=1405353984  cpu=15220 main=S:sigsuspend
+  io 1796499125.866 read_bytes:=135168 write_bytes:=1405353984  cpu=15493 main=S:sigsuspend
+  io 1796499127.876 read_bytes:=135168 write_bytes:=1405353984  cpu=15763 main=S:sigsuspend
+  io 1796499129.886 read_bytes:=135168 write_bytes:=1405353984  cpu=16035 main=S:sigsuspend
+  io 1796499131.897 read_bytes:=135168 write_bytes:=1405353984  cpu=16304 main=S:sigsuspend
+  io 1796499133.907 read_bytes:=135168 write_bytes:=1405353984  cpu=16575 main=S:sigsuspend
+  io 1796499135.916 read_bytes:=135168 write_bytes:=1405353984  cpu=16840 main=S:sigsuspend
+  io 1796499137.924 read_bytes:=135168 write_bytes:=1405353984  cpu=17109 main=S:sigsuspend
+  io 1796499139.933 read_bytes:=135168 write_bytes:=1405353984  cpu=17378 main=S:sigsuspend
+  io 1796499141.947 read_bytes:=135168 write_bytes:=1405353984  cpu=17649 main=S:sigsuspend
+  io 1796499143.958 read_bytes:=135168 write_bytes:=1405353984  cpu=17917 main=S:sigsuspend
+  io 1796499145.967 read_bytes:=135168 write_bytes:=1405353984  cpu=18186 main=S:sigsuspend
+  io 1796499147.979 read_bytes:=135168 write_bytes:=1405353984  cpu=18453 main=S:sigsuspend
+  io 1796499149.995 read_bytes:=135168 write_bytes:=1405353984  cpu=18723 main=S:sigsuspend
+  io 1796499152.006 read_bytes:=135168 write_bytes:=1405353984  cpu=18987 main=S:sigsuspend
+console 'avd snapshot load kpg-probe': 'OK' after 39.63 s
+adb answers 1796499155.668
+load 2 1796499158.673
+  io 1796499158.674 read_bytes:=135168 write_bytes:=1412501504  cpu=21360 main=S:sigsuspend
+  io 1796499160.685 read_bytes:=135168 write_bytes:=1412706304  cpu=21641 main=S:sigsuspend
+  io 1796499162.695 read_bytes:=135168 write_bytes:=1412706304  cpu=21917 main=S:sigsuspend
+  io 1796499164.707 read_bytes:=135168 write_bytes:=1412706304  cpu=22202 main=S:sigsuspend
+  io 1796499166.722 read_bytes:=135168 write_bytes:=1412706304  cpu=22492 main=S:sigsuspend
+  io 1796499168.735 read_bytes:=135168 write_bytes:=1412706304  cpu=22766 main=S:sigsuspend
+  io 1796499170.748 read_bytes:=135168 write_bytes:=1412706304  cpu=23034 main=S:sigsuspend
+  io 1796499172.758 read_bytes:=135168 write_bytes:=1412706304  cpu=23301 main=S:sigsuspend
+  io 1796499174.769 read_bytes:=135168 write_bytes:=1412706304  cpu=23573 main=S:sigsuspend
+  io 1796499176.778 read_bytes:=135168 write_bytes:=1412706304  cpu=23845 main=S:sigsuspend
+  io 1796499178.787 read_bytes:=135168 write_bytes:=1412706304  cpu=24116 main=S:sigsuspend
+  io 1796499180.799 read_bytes:=135168 write_bytes:=1412706304  cpu=24387 main=S:sigsuspend
+  io 1796499182.808 read_bytes:=135168 write_bytes:=1412706304  cpu=24665 main=S:sigsuspend
+  io 1796499184.816 read_bytes:=135168 write_bytes:=1412706304  cpu=24962 main=S:sigsuspend
+  io 1796499186.834 read_bytes:=135168 write_bytes:=1412706304  cpu=25238 main=S:sigsuspend
+  io 1796499188.842 read_bytes:=135168 write_bytes:=1412706304  cpu=25506 main=S:sigsuspend
+  io 1796499190.854 read_bytes:=135168 write_bytes:=1412706304  cpu=25772 main=S:sigsuspend
+  io 1796499192.863 read_bytes:=135168 write_bytes:=1412706304  cpu=26039 main=S:sigsuspend
+  io 1796499194.876 read_bytes:=135168 write_bytes:=1412706304  cpu=26308 main=S:sigsuspend
+  io 1796499196.886 read_bytes:=135168 write_bytes:=1412706304  cpu=26586 main=S:sigsuspend
+console 'avd snapshot load kpg-probe': 'OK' after 38.80 s
+adb answers 1796499199.720
+console 'avd snapshot delete kpg-probe': 'OK' after 0.16 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-console.log
+

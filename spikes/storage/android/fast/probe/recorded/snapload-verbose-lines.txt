@@ -1,0 +1,18 @@
+1796498089.839 DEBUG   | Adding boot property: 'qemu.cmdline' = 'androidboot.logcat=*:V androidboot.consolepipe=qemu_pipe,pipe:logcat'
+1796498178.627 [   83.219582] libprocessgroup: Successfully killed process cgroup uid 0 pid 1DEBUG   | onGuestClose: [0x61210bc90750] Adb closed by guest
+1796498178.631 DEBUG   | onGuestClose: [0x612102bb5790] Adb closed by guest
+1796498188.363 DEBUG   | Timed out with running command |<home>/android-sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 |
+1796498194.383 DEBUG   | Timed out with running command |<home>/android-sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 |
+1796498197.636 DEBUG   | snapshot save: save framebuffer
+1796498200.846 DEBUG   | Timed out with running command |<home>/android-sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 |
+1796498205.180 INFO         | Saving with gfxstream=1
+1796498207.104 DEBUG   | Timed out with running command |<home>/android-sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 |
+1796498212.798 DEBUG   | Timed out with running command |<home>/android-sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 |
+1796498245.062 DEBUG   | Adding boot property: 'qemu.cmdline' = 'androidboot.logcat=*:V androidboot.consolepipe=qemu_pipe,pipe:logcat'
+1796498245.923 DEBUG   | onGuestClose: [0x612102bb5790] Adb closed by guest
+1796498245.927 DEBUG   | onGuestClose: [0x61210bc90750] Adb closed by guest
+1796498245.938 DEBUG   | snapshot load: load framebuffer
+1796498289.637 DEBUG   | Adding boot property: 'qemu.cmdline' = 'androidboot.logcat=*:V androidboot.consolepipe=qemu_pipe,pipe:logcat'
+1796498289.847 DEBUG   | onGuestClose: [0x61210ac852b0] Adb closed by guest
+1796498289.854 DEBUG   | onGuestClose: [0x61210ac85ee0] Adb closed by guest
+1796498289.871 DEBUG   | snapshot load: load framebuffer

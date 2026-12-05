@@ -1,0 +1,17 @@
+# Keepass2Android at its start screen (the snapshot's state): open /sdcard/Download/${NAME} through
+# the system file picker, which the snapshot left in Download, and unlock it.
+appId: keepass2android.keepass2android
+---
+- tapOn:
+    id: "start_open_file"
+- tapOn: "System file picker"
+- tapOn: ${NAME}
+- tapOn:
+    id: "password_edit"
+- inputText: ${PW}
+- tapOn:
+    id: "pass_ok"
+- extendedWaitUntil:
+    visible:
+      id: "fabAddNew"
+    timeout: 60000

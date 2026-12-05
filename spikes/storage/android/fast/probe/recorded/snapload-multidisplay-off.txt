@@ -1,0 +1,15 @@
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+### 2026-12-05T19:19:55.534Z booted after 40 s
+save 1796498407.419
+console 'avd snapshot save kpg-probe': 'OK' after 8.38 s
+load 1 1796498415.839
+console 'avd snapshot load kpg-probe': 'OK' after 39.36 s
+adb answers 1796498455.563
+load 2 1796498458.572
+console 'avd snapshot load kpg-probe': 'OK' after 38.98 s
+adb answers 1796498497.825
+console 'avd snapshot delete kpg-probe': 'OK' after 0.16 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-console.log
+

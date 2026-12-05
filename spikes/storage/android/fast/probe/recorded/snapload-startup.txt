@@ -1,0 +1,31 @@
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+### 2026-12-05T19:26:23.533Z booted after 36 s
+save 1796498795.128
+console 'avd snapshot save kpg-probe': 'OK' after 3.64 s
+load 1 1796498798.868
+console 'avd snapshot load kpg-probe': 'OK' after 40.11 s
+adb answers 1796498841.268
+load 2 1796498844.273
+console 'avd snapshot load kpg-probe': 'OK' after 39.53 s
+adb answers 1796498885.926
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-console.log
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+start 1796498897.023
+adb answers 1796498939.955, boot_completed=1
+    mResumedActivity: ActivityRecord{144ecb5 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t167}
+Failed to write while dumping service activity: Broken pipe
+console 'avd snapshot delete kpg-probe': 'OK' after 0.15 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-startup.log
+emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+start 1796498949.406
+adb answers 1796498977.384, boot_completed=
+Can't find service: activity
+console 'avd snapshot delete kpg-probe': 'OK' after 0.03 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+log: <home>/kpg-fast/out/emu-snapload-startup.log
+

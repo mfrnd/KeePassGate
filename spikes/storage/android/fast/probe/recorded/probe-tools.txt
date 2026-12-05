@@ -1,0 +1,150 @@
+PART emulator 12235.98
+### 2026-12-05T19:34:04.208Z waiting for boot (up to 600 s)
+### 2026-12-05T19:34:38.692Z booted after 34 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sat Dec  5 19:34:46 UTC 2026
+Sat Dec  5 19:34:46 UTC 2026
+TIME maestro: a one-command flow, first (brings its driver up) 43.98 s
+Running on kpg30
+ > Flow hello
+Wait for animation to end... COMPLETED
+TIME maestro: a one-command flow, --no-reinstall-driver 27.23 s
+Running on kpg30
+ > Flow hello
+Wait for animation to end... COMPLETED
+TIME appium: the server 0.07 s
+TIME appium: the first session (installs its server) 7.61 s
+PART maestro-1 12363.43
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T19:36:23.496Z] tap rid:start_open_file
+[2026-12-05T19:36:23.792Z]   tapped rid:start_open_file
+[2026-12-05T19:36:23.792Z]   (0.30 s)
+[2026-12-05T19:36:23.792Z] tap text:System file picker
+[2026-12-05T19:36:26.281Z]   tapped text:System file picker
+[2026-12-05T19:36:26.281Z]   (2.49 s)
+[2026-12-05T19:36:26.281Z] waitfor desc:Show roots 30
+[2026-12-05T19:36:28.810Z]   (2.53 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+TIME maestro 1: open and unlock, one maestro test --no-reinstall-driver 50.00 s
+Running on kpg30
+ > Flow open
+Tap on id: start_open_file... COMPLETED
+Tap on "System file picker"... COMPLETED
+Tap on "${NAME}"... COMPLETED
+Tap on id: password_edit... COMPLETED
+Input text ${PW}... COMPLETED
+Tap on id: pass_ok... COMPLETED
+Assert that id: fabAddNew is visible... COMPLETED
+PART appium-1 12439.88
+TIME appium 1: a new session after Maestro took the connection 2.96 s
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T19:37:41.237Z] tap rid:start_open_file
+[2026-12-05T19:37:41.418Z]   tapped rid:start_open_file
+[2026-12-05T19:37:41.419Z]   (0.18 s)
+[2026-12-05T19:37:41.419Z] tap text:System file picker
+[2026-12-05T19:37:43.551Z]   tapped text:System file picker
+[2026-12-05T19:37:43.551Z]   (2.13 s)
+[2026-12-05T19:37:43.551Z] waitfor desc:Show roots 30
+[2026-12-05T19:37:45.787Z]   (2.24 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+[2026-12-05T19:37:52.355Z] tap rid:start_open_file
+[2026-12-05T19:37:52.697Z]   tapped rid:start_open_file
+[2026-12-05T19:37:52.697Z]   (0.34 s)
+[2026-12-05T19:37:52.697Z] tap text:System file picker
+[2026-12-05T19:37:54.700Z]   tapped text:System file picker
+[2026-12-05T19:37:54.700Z]   (2.00 s)
+[2026-12-05T19:37:54.700Z] tap text:k2a-probe-appium-1.kdbx
+[2026-12-05T19:37:57.171Z]   tapped text:k2a-probe-appium-1.kdbx
+[2026-12-05T19:37:57.172Z]   (2.47 s)
+[2026-12-05T19:37:57.172Z] typepw rid:password_edit <the password>
+[2026-12-05T19:38:04.040Z]   typed 35 characters
+[2026-12-05T19:38:04.040Z]   (6.87 s)
+[2026-12-05T19:38:04.040Z] tap rid:pass_ok
+[2026-12-05T19:38:04.336Z]   tapped rid:pass_ok
+[2026-12-05T19:38:04.336Z]   (0.30 s)
+[2026-12-05T19:38:04.336Z] waitfor rid:fabAddNew 60
+[2026-12-05T19:38:10.502Z]   (6.17 s)
+TIME appium 1: open and unlock 18.15 s
+PART maestro-2 12482.28
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T19:38:21.347Z] tap rid:start_open_file
+[2026-12-05T19:38:21.563Z]   tapped rid:start_open_file
+[2026-12-05T19:38:21.563Z]   (0.22 s)
+[2026-12-05T19:38:21.563Z] tap text:System file picker
+[2026-12-05T19:38:23.756Z]   tapped text:System file picker
+[2026-12-05T19:38:23.757Z]   (2.19 s)
+[2026-12-05T19:38:23.757Z] waitfor desc:Show roots 30
+[2026-12-05T19:38:26.172Z]   (2.42 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+TIME maestro 2: open and unlock, one maestro test --no-reinstall-driver 48.71 s
+Running on kpg30
+ > Flow open
+Tap on id: start_open_file... COMPLETED
+Tap on "System file picker"... COMPLETED
+Tap on "${NAME}"... COMPLETED
+Tap on id: password_edit... COMPLETED
+Input text ${PW}... COMPLETED
+Tap on id: pass_ok... COMPLETED
+Assert that id: fabAddNew is visible... COMPLETED
+PART appium-2 12555.46
+TIME appium 2: a new session after Maestro took the connection 2.88 s
+Success
+prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-05T19:39:37.328Z] tap rid:start_open_file
+[2026-12-05T19:39:37.578Z]   tapped rid:start_open_file
+[2026-12-05T19:39:37.579Z]   (0.25 s)
+[2026-12-05T19:39:37.579Z] tap text:System file picker
+[2026-12-05T19:39:40.172Z]   tapped text:System file picker
+[2026-12-05T19:39:40.172Z]   (2.59 s)
+[2026-12-05T19:39:40.173Z] waitfor desc:Show roots 30
+[2026-12-05T19:39:42.488Z]   (2.31 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+[2026-12-05T19:39:49.119Z] tap rid:start_open_file
+[2026-12-05T19:39:49.358Z]   tapped rid:start_open_file
+[2026-12-05T19:39:49.358Z]   (0.24 s)
+[2026-12-05T19:39:49.359Z] tap text:System file picker
+[2026-12-05T19:39:51.550Z]   tapped text:System file picker
+[2026-12-05T19:39:51.550Z]   (2.19 s)
+[2026-12-05T19:39:51.550Z] tap text:k2a-probe-appium-2.kdbx
+[2026-12-05T19:39:54.030Z]   tapped text:k2a-probe-appium-2.kdbx
+[2026-12-05T19:39:54.031Z]   (2.48 s)
+[2026-12-05T19:39:54.031Z] typepw rid:password_edit <the password>
+[2026-12-05T19:39:59.839Z]   typed 35 characters
+[2026-12-05T19:39:59.839Z]   (5.81 s)
+[2026-12-05T19:39:59.839Z] tap rid:pass_ok
+[2026-12-05T19:40:00.102Z]   tapped rid:pass_ok
+[2026-12-05T19:40:00.102Z]   (0.26 s)
+[2026-12-05T19:40:00.103Z] waitfor rid:fabAddNew 60
+[2026-12-05T19:40:05.854Z]   (5.75 s)
+TIME appium 2: open and unlock 16.73 s
+PART done 12597.63
+SUMMARY
+    43.98 s  maestro: a one-command flow, first (brings its driver up)
+    27.23 s  maestro: a one-command flow, --no-reinstall-driver
+     0.07 s  appium: the server
+     7.61 s  appium: the first session (installs its server)
+    50.00 s  maestro 1: open and unlock, one maestro test --no-reinstall-driver
+     2.96 s  appium 1: a new session after Maestro took the connection
+    18.15 s  appium 1: open and unlock
+    48.71 s  maestro 2: open and unlock, one maestro test --no-reinstall-driver
+     2.88 s  appium 2: a new session after Maestro took the connection
+    16.73 s  appium 2: open and unlock

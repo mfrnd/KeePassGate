@@ -1,0 +1,4 @@
+# The smallest flow, whatever is on the screen: run first, it brings Maestro's driver up.
+appId: keepass2android.keepass2android
+---
+- waitForAnimationToEnd
