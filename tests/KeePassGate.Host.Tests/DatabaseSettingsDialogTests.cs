@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
+using KeePassGate.Audit;
 using KeePassGate.Authority;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
 using KeePassGate.Pairing;
+using KeePassGate.Pipeline;
 using KeePassGate.Store;
 using KeePassGate.Testing;
 using KeePassGate.Ui;
@@ -44,7 +46,12 @@ namespace KeePassGate.Host.Tests
                     new DialogDatabases(NullGateLog.Instance, null, writer),
                     new AlwaysConfirms(),
                     NullGateLog.Instance,
-                    _book),
+                    _book,
+                    null,
+                    null,
+                    new AdmissionAudit(NullGateAudit.Instance),
+                    new SessionRefusals(),
+                    new ApprovalBook()),
                 NullGateLog.Instance);
 
             _originalCaptions = Captions();

@@ -5,8 +5,11 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using KeePass.Forms;
+using KeePassGate.Audit;
 using KeePassGate.Bridge;
 using KeePassGate.Diagnostics;
+using KeePassGate.Pairing;
+using KeePassGate.Pipeline;
 using KeePassGate.Ui;
 using KeePassLib;
 using NUnit.Framework;
@@ -60,7 +63,15 @@ namespace KeePassGate.Host.Tests
                 },
                 () => new TabPageInjector(
                     new AuthorityPanelFactory(
-                        new DialogDatabases(NullGateLog.Instance), new NeverAsks(), NullGateLog.Instance, null),
+                        new DialogDatabases(NullGateLog.Instance),
+                        new NeverAsks(),
+                        NullGateLog.Instance,
+                        null,
+                        null,
+                        null,
+                        new AdmissionAudit(NullGateAudit.Instance),
+                        new SessionRefusals(),
+                        new ApprovalBook()),
                     NullGateLog.Instance),
                 KeePassContract.DatabaseSettingsTabControlName,
                 GateTab.PageControlName);
