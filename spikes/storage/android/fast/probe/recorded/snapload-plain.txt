@@ -1,0 +1,27 @@
+/sys/block/sda rotational=1
+/sys/block/sdb rotational=1
+/sys/block/sdc rotational=1
+/sys/block/sdd rotational=1
+variant plain: flags [] environment []
+### 2026-12-05T23:13:38.619Z booted after 37 s
+console 'avd snapshot save kpg-dig': 'OK' after 3.93 s
+ram.bin 1094 MB
+DEBUG   | Enabling RAM compression: snapshot is on HDD
+guest's uptime before: 49.58 91.79
+console 'avd snapshot load kpg-dig': 'OK' after 39.88 s
+load 1: console 40.0 s, adb answers after 40.9 s; guest's uptime 47.42 90.69
+  process: user 7.1 s, kernel 46.0 s, read calls 572306, bytes read 1300 MB
+  thread 19095: user 1.1 s, kernel 38.5 s, went to sleep 794 times
+  thread 19176: user 1.9 s, kernel 0.1 s, went to sleep 116 times
+  thread 19184: user 1.8 s, kernel 0.1 s, went to sleep 117 times
+  20 s later: guest's uptime 67.51 98.85
+console 'avd snapshot load kpg-dig': 'OK' after 38.92 s
+load 2: console 39.0 s, adb answers after 39.9 s; guest's uptime 47.39 90.78
+  process: user 7.1 s, kernel 45.1 s, read calls 572396, bytes read 1299 MB
+  thread 19095: user 1.2 s, kernel 37.5 s, went to sleep 689 times
+  thread 19183: user 0.8 s, kernel 0.0 s, went to sleep 253 times
+  thread 19184: user 0.7 s, kernel 0.0 s, went to sleep 291 times
+  20 s later: guest's uptime 67.44 129.21
+console 'avd snapshot delete kpg-dig': 'OK' after 0.18 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left

@@ -1,0 +1,11 @@
+12 processors, kernel 6.18.58.1-microsoft-standard-WSL2
+a pread of 2 KB from the page cache                           0.30 us
+a system call that does nothing (getppid)                     0.07 us
+wake a sleeping thread and sleep until woken back, one processor   45.71 us
+the same, the two threads on two processors                 186.46 us
+ 300000 pages, 12 workers:  21.43 s,  71.4 us a page, the reading thread's processor time 21.42 s
+ 300000 pages,  4 workers:  18.31 s,  61.0 us a page, the reading thread's processor time 18.28 s
+ 300000 pages,  1 workers:   0.52 s,   1.7 us a page, the reading thread's processor time 0.44 s
+ 300000 pages,  0 workers:   0.09 s,   0.3 us a page, the reading thread's processor time 0.09 s
+held to one processor:
+ 300000 pages, 12 workers:   2.70 s,   9.0 us a page, the reading thread's processor time 1.24 s

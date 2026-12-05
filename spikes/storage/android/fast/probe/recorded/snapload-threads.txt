@@ -1,0 +1,48 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+### 2026-12-05T23:08:21.775Z booted after 42 s
+save 1796512114.488
+console 'avd snapshot save kpg-dig': 'OK' after 4.18 s
+guest's uptime over adb at 1796512121.864: [54.49 99.65]
+load 1 1796512121.964
+guest's uptime over adb at 1796512126.967: []
+guest's uptime over adb at 1796512138.133: []
+guest's uptime over adb at 1796512149.567: []
+strace from 1796512153.577
+console 'avd snapshot load kpg-dig': 'OK' after 182.65 s
+adb answers 1796512309.119
+load 2 1796512312.123, nothing attached
+console 'avd snapshot load kpg-dig': 'OK' after 38.71 s
+adb answers 1796512351.178
+guest's uptime over adb at 1796512351.181: [51.67 99.55]
+console 'avd snapshot delete kpg-dig': 'OK' after 0.12 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
+DEBUG   | Enabling RAM compression: snapshot is on HDD
+DEBUG   | Enabling RAM compression: snapshot is on HDD
+== threads that used more than 0.2 s of processor between two moments 5 s apart, in ticks of 10 ms
+582 thread 1246 state R 0
+== the busiest thread, 1246, in gdb1.txt (frames with a name)
+Thread 203 (Thread 0x7c76b37f96c0 (LWP 1246) "qemu-system-x86"):
+#0  futex_wake (private=<optimized out>, processes_to_wake=1, futex_word=0x62a98e55b2e8) at ../sysdeps/nptl/futex-internal.h:209
+#1  ___pthread_cond_signal (cond=0x62a98e55b2c0) at ./nptl/pthread_cond_signal.c:93
+#2  android::base::WorkerThread<android::base::Optional<android::base::ThreadPool<android::snapshot::RamLoader::Page*>::Command> >::enqueueImpl(androi
+#3  android::snapshot::RamLoader::readDataFromDisk(android::snapshot::RamLoader::Page*, unsigned char*) ()
+#4  android::snapshot::RamLoader::readAllPages() ()
+== the busiest thread, 1246, in gdb2.txt (frames with a name)
+Thread 137 (Thread 0x7c76b37f96c0 (LWP 1246) "qemu-system-x86"):
+#0  futex_wake (private=<optimized out>, processes_to_wake=1, futex_word=0x62a98e55ad6c) at ../sysdeps/nptl/futex-internal.h:209
+#1  ___pthread_cond_signal (cond=0x62a98e55ad40) at ./nptl/pthread_cond_signal.c:93
+#2  android::base::WorkerThread<android::base::Optional<android::base::ThreadPool<android::snapshot::RamLoader::Page*>::Command> >::enqueueImpl(androi
+#3  android::snapshot::RamLoader::readDataFromDisk(android::snapshot::RamLoader::Page*, unsigned char*) ()
+#4  android::snapshot::RamLoader::readAllPages() ()
+== its system calls while strace was attached
+167335 futex
+99440 pread64
+== all threads' system calls while strace was attached
+535520 futex
+99440 pread64
+97297 clock_gettime
+9298 clock_nanosleep
+6673 gettimeofday
+4228 recvmsg

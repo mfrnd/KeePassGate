@@ -1,0 +1,27 @@
+/sys/block/sda rotational=1
+/sys/block/sdb rotational=1
+/sys/block/sdc rotational=1
+/sys/block/sdd rotational=1
+variant nocompress: flags [] environment [ANDROID_SNAPSHOT_COMPRESS=0]
+### 2026-12-05T23:16:51.865Z booted after 34 s
+console 'avd snapshot save kpg-dig': 'OK' after 6.17 s
+ram.bin 2240 MB
+DEBUG   | autoconfig: forced no snapshot RAM compression from environment [ANDROID_SNAPSHOT_COMPRESS=0]
+guest's uptime before: 47.25 87.31
+console 'avd snapshot load kpg-dig': 'OK' after 1.92 s
+load 1: console 2.0 s, adb answers after 3.0 s; guest's uptime 45.05 87.52
+  process: user 0.6 s, kernel 1.5 s, read calls 572124, bytes read 2444 MB
+  thread 37549: user 0.3 s, kernel 1.4 s, went to sleep 662 times
+  thread 37630: user 1.5 s, kernel 0.0 s, went to sleep 29 times
+  thread 37635: user 1.5 s, kernel 0.0 s, went to sleep 70 times
+  20 s later: guest's uptime 65.26 95.29
+console 'avd snapshot load kpg-dig': 'OK' after 1.17 s
+load 2: console 1.2 s, adb answers after 2.4 s; guest's uptime 45.13 87.66
+  process: user 0.7 s, kernel 0.7 s, read calls 572396, bytes read 2444 MB
+  thread 37630: user 1.4 s, kernel 0.0 s, went to sleep 61 times
+  thread 37633: user 1.4 s, kernel 0.1 s, went to sleep 74 times
+  thread 37638: user 1.4 s, kernel 0.1 s, went to sleep 78 times
+  20 s later: guest's uptime 65.18 132.55
+console 'avd snapshot delete kpg-dig': 'OK' after 0.16 s
+console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
+no emulator left
