@@ -1,3 +1,5 @@
+# cspell:ignore cachemark cachesaved cachestable davlog davmark davrequest davroot devsaved
+# cspell:ignore serversaved textre
 """The steps a case is written in, over one live WebDriver session, each logged with its UTC time.
 
 A case is a list of steps; `run(steps, ctx)` runs them in order and raises `Failed` at the first

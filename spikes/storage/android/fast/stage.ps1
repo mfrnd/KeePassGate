@@ -14,6 +14,7 @@
 
         powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <dir>
 #>
+# cspell:ignore davpw davserve
 param(
     [Parameter(Mandatory)] [string] $Bases,
     [string] $Distro = 'Ubuntu-24.04',

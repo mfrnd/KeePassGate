@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# cspell:ignore ktime
 """Runs k.py unchanged, timing it: every adb call (by kind), every sleep and every flow line.
 
   python3 ktime.py <dir of k.py> <events file> run <flow> [VAR=value ...]

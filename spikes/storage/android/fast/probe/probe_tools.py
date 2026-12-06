@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# cspell:ignore appium
 """Maestro against Appium, on one emulator and the same steps.
 
     python3 probe_tools.py <reps>

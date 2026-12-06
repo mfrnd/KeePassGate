@@ -1,3 +1,4 @@
+# cspell:ignore appium textre
 """A WebDriver client of the standard library alone, for the Appium server's UiAutomator2 driver.
 
 Enough for the flows here: a session, finding an element by id, text or a UiSelector, waiting for

@@ -1,3 +1,5 @@
+# cspell:ignore cachemark cachesaved cachestable davmark davpw davquick davrequest devsaved
+# cspell:ignore openedsha serversaved sname srcsha textre
 """The k2a-store measurement's emulator cases, in the steps of `steps.py`.
 
 Each is what the family's flow of the same name did on the screen, from the snapshot's state

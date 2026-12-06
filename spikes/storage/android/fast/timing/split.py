@@ -1,3 +1,4 @@
+# cspell:ignore ktime
 """The time split of one old-harness run, from what `ktime.py` and the timed run scripts recorded.
 
     uv run --no-project python -I -X utf8 split.py <run log> <events .jsonl>
