@@ -1,0 +1,34 @@
+1c1
+< # file NEW-diff.kdbx size=11621 sha256=12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+---
+> # file k2a-fg-later-diff-merge-r1.kdbx size=11765 sha256=10129048348f5f95daf401bc20bebb8c12cde8adbbf09548ac897e539befd5d7
+358a359,375
+> E ~84ed4256 S Notes p=0 ""
+> E ~84ed4256 S Password p=1 ""
+> E ~84ed4256 S Title p=0 "phone-fg-later-diff-merge-r1"
+> E ~84ed4256 S URL p=0 ""
+> E ~84ed4256 S UserName p=0 ""
+> E ~84ed4256 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~84ed4256 history.count 0
+> E ~84ed4256 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~84ed4256 parent Root (Storage probe)
+> E ~84ed4256 prev -
+> E ~84ed4256 t.accessed 2026-12-06T11:34:09Z
+> E ~84ed4256 t.created 2026-12-06T11:34:03Z
+> E ~84ed4256 t.expires 0 2026-12-06T11:33:50Z
+> E ~84ed4256 t.location 2026-12-06T11:34:03Z
+> E ~84ed4256 t.modified 2026-12-06T11:34:09Z
+> E ~84ed4256 tags []
+> E ~84ed4256 usage 1
+361c378
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+417c434
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+430c447
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

@@ -1648,3 +1648,198 @@ merge's outcome class on the external-change path is the arriving copy as pushed
 base (`extmPD-r3`), and the checks' claims about the screen and the step logs read the old
 harness's log, its flow lines and vocabulary, so on a fresh record they are held by
 `compare_dialogs.py --all` and `compare_screens.py` and only the file claims by `--root`.
+
+### 18.8 Phase 1 of the port: the groundwork, and Keepass2Android on device files
+
+<!-- cspell:ignore tmode devsha devstat snackbar -->
+
+On 2026-12-06 the first part of phase 1: what the harness needed for the cases of sections 5 and
+11 that show Keepass2Android's screen on a device file, each part measured where it rests on
+something no record shows, then those cases written, run and held to their records. Every case
+is the old flow's presses in the old flow's order, as the record's step logs have them (18.4 wrote
+section 17's the same way), and starts from Keepass2Android with nothing stored in its
+preferences, as those runs did.
+
+**What was built.**
+
+- **A case's parameters on its batch line.** A line is `<case> <opened base> <arriving base or ->
+  <tag>` and any number of `<VAR>=<value>`, put into the case's context as the old batch lines
+  handed them to a flow (`ENTRY`, `TMODE`, `ANSWER`). The context also holds `OUT`, the case's
+  work directory, for a file pulled in the middle of a case. A case's steps may be a function of
+  its context, which is how `ANSWER` picks the answer to the question.
+- **A starting state per case, and a snapshot per state** (`run.STATES`, `SNAPS`): `a`, section
+  17's, with preferences A written before the first start, and `none`, with nothing written. A run
+  prepares each state its cases name, in the order it first needs them, and saves each as a
+  snapshot of its own; a case loads its state's.
+- **The old run scripts' ways of putting the file in place and pulling it**, as the case's kind:
+  `op` as `run-op.sh` (a `pushed sha256` line), `ow` as `run-ow.sh` (the file's time set to the
+  device's clock less 600 s, and a `given` line with its size, time and hash), `explore` as
+  `explore.sh` (nothing pulled). Every file pulled from Download has a `device` line with its hash,
+  size and time to the nanosecond, as `run-ow.sh` wrote it.
+- **The steps the old flows take** (`steps.py`): `list`, the window in front listed in `k.py`'s
+  format, so that `checks\*.py` and `compare_screens.py` read either harness's listing alike;
+  `longpress`, held 2.5 s at the element's center through adb, where `k.py` held 1.2 s; `key`;
+  `gone`; `assert`, for "the editor still holds the entry" of the Cancel case; `fail`, for a
+  question where none is expected; and `devsaved` keeping the hash it settled on as `${DEVSHA}`,
+  for a second save in one case. A mid-case pull is the `adb` step into `${OUT}`.
+- **The overwrite measurement's `replace.sh` and `devstat.sh`**, staged unchanged beside the
+  k2a-store family's scripts, whose `env.sh` gives them adb, and run through `host`.
+- **An exploration laid out where the record keeps it**: `layout.py` writes the step log of an
+  overwrite case tagged `x-<name>` to `logs\explore\k2a-<name>.log`, with no run directory.
+  `checks\overwrite.py` reads a record without `logs\verdicts-not-counted.txt`, as a fresh record
+  is; it stopped at the missing file before.
+- **The cases** (`k2a_cases.py`): `rename-g`, `delete` and `merge-first` (the first measurement's
+  `k2a-rename-g.flow`, `k2a-delete.flow` and `k2a-merge.flow`), `x-storages` and `x-menu` (the
+  overwrite measurement's two explorations), and `ow-fg`, `ow-bg`, `ow-close`, `ow-openclose`,
+  `ow-look` and `ow-sync` (its `k2a-ow-*.flow` with `k2a-ans-<ANSWER>.flow`), and the batch
+  `fast\batches\k2a-device.txt`: every counted run of those rows and the two explorations, in the
+  record's order, 38 cases. Where the old flow listed the screen right after its `dialog` step,
+  the case pauses 2.5 s between them, as below.
+
+**What was measured** (`fast\probe\h1.py`; its output `fast\probe\recorded\h1.txt`, the listings
+under `h1-listings\` and their comparisons in `h1-screens.txt`), once, before the batch rested on
+it:
+
+1. **The two states.** With nothing written, the program stores one preference of its own when its
+   change log is answered, `LastInfoVersion`; with preferences A, that and
+   `permit_cleartext_traffic`.
+2. **The listing.** Three screens each read three ways: the storage list 55 nodes through the
+   session with every window searched, 22 with the window in front only, 24 by `uiautomator dump`;
+   the group view 74, 40 and 42; its menu 46, 12 and 12. Every window takes in the system's status
+   and navigation bars, so `list` reads the window in front, as `uiautomator dump` did; and of
+   what the dump lists there, the session's page source leaves out exactly two views, the window
+   decor's `statusBarBackground` and `navigationBarBackground`, Android's and not the program's.
+   `compare_screens.py` sets those two aside in every listing. Over the three records' 284 logs,
+   every log is the same as itself, and of the 2386 pairs of different logs with listings the same
+   243 have the same listings with the two set aside and without: runs of one case, whose screens
+   do not differ. With the two set aside, the probe's storage list and menu are the overwrite
+   measurement's explorations node for node.
+3. **The long press.** Touch and hold stays at 1.5 s in both states (18.5). Held 1.2 s, as `k.py`
+   held it, G opened as by a tap; held 2.5 s, G was selected and its Edit shown.
+4. **HOME and the launcher.** With the program in the background the session answered and found
+   nothing of the program's; started again from the launcher, the group view was found after 0.9
+   and 1.1 s.
+5. **The file's times.** The put in place gave the file the device's clock less 600 s to the whole
+   second, as `run-ow.sh` did; `replace.sh` through `host` set `later` 601 s on, `equal` to the
+   replaced file's time to the nanosecond and `earlier` 3600 s back, in the device's zone, +0100.
+
+**The gate after each change**: section 17's batch, read and compared as 18.4 has it. After the
+groundwork, `fast\recorded\12-snapshot\`: 10 of 10 cases ended, the files read as the record (14
+of 14 blocks) and the questions as the record (10 of 10), in 13.0 minutes; its add-r1 took 82 s,
+27 s of them in the wait for "Add templates?", a find the driver did not answer sooner, and one load
+took 27 s, the slow load of 18.3. After the pause of the cases below,
+`fast\recorded\13-snapshot\`: 10 of 10 ended, 14 of 14 blocks and 10 of 10 questions as the
+record, in 11.9 minutes.
+
+**K1, the run** (`fast\recorded\k2a-device-1\`, 2026-12-06 11:21 to 12:04 UTC, 42.4 minutes, boot
+and preparation 1.7 minutes): 37 of 38 cases ended. The comparisons below held every file of
+both measurements, every question and listing of the first measurement's cases, and of the
+overwrite measurement's every question but one case's and every listing but three cases'; two
+differences, both the harness's:
+
+- **fg-equal-same-overwrite-r3**: the system's "Keepass2Android isn't responding" came up 3 s
+  after "No, overwrite" and stood over the group view, and the case stopped at its wait for it.
+  Two steps before it had taken 11 and 8 s where they take 1 to 4 s, the emulator slow, and 18.1
+  met the same dialog in a run of the old harness; the file was written and reads as the record's,
+  and the question was the record's until the system's own came.
+- **The listing on the program's restart**, in close-later-diff-r2 and openclose-later-diff-r1:
+  "Updated internal cache copy of database file.", a message the program shows for a few seconds
+  at the restart, was on the screen, and the record's listing of the same moment has none in any of
+  its four runs. `k.py`'s `dialog` was a screen dump of its own, 2.3 to 2.6 s (18.1), and the old
+  flow's `list` straight after it was taken that much later: 7.2 to 8.0 s after the launcher in
+  the record, against 4.7 to 5.5 s here, where the two that showed the message were the two
+  earliest, 4.7 and 4.8 s. The cases pause 2.5 s between a `dialog` and a `list` that follows it,
+  in the four places the old flows have them (the restart, the return from the background, the
+  Cancel case's editor and the synchronization's screen), so that a listing is taken when the old
+  listing was.
+
+**Run again** (`fast\recorded\k2a-device-2\`, 12:06 to 12:24 UTC, 17.0 minutes): the 10 cases the
+pause changes and the case that stopped, 11 of 11 ended. The record of the 38 cases, run 1's with
+run 2's in place of those it ran again, is `k2a-device-2\record\` (the first measurement's part at
+its root, the overwrite measurement's below `overwrite\`), as `layout.py --dump` left it, every
+database left out; the comparisons and checks beside it.
+
+**The proof, per row** (the inventory's rows). Files: every dump, diff and verdict line held by
+`compare_dumps.py` to the recorded file of the same tag, 18 of 18 files of the first measurement and
+85 of 85 of the overwrite measurement's (28 runs, three files each, and the verdicts). Questions:
+`compare_dialogs.py --all`, every dialog's title, message and buttons and every wait for a
+question, in order, 8 of 8 and 30 of 30 logs. Screens: `compare_screens.py`, every listing node
+for node, 8 of 8 and 30 of 30 logs. The checks, pointed at the fresh record with `--root`:
+
+| Row | Case, runs | Files | Questions | Screens | The checks' claims | Legacy s | Fast s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A-K07 | `rename-g`, 1 | dump, diff | no dialog | 2 listings, the Edit Group dialog among them | `tables.py` 19 of 19 (`2.1-*-4`, `6-k2a-dialog`) | 101 | 46 |
+| A-K08 | `delete`, 1 | 4, the mid-run file's among them | 2 dialogs, "Press No to recycle." in the first | 3 listings | 20 of 20 (`2.1-*-5`, `2.1-step5`) | 114 | 56 |
+| A-K10 | `merge-first` C P, 3 | 6 | "Merge changes?" each | 2 listings each | with A-K11, 22 of 22 (`2.2-*`, `2.2-runs`, `1.4-merge-question`) | 106, 104, 107 | 69, 47, 45 |
+| A-K11 | `merge-first` P C, 3 | 6 | "Merge changes?" each | 2 listings each | as A-K10 | 104, 105, 108 | 47, 46, 46 |
+| A-K12 | `x-menu`, 1 | none pulled | none | the menu, 12 nodes, held to `explore\k2a-menu.log` | no claim | 65 | 34 |
+| B-1a | `ow-fg` overwrite, 3 | 9, 3 verdicts | the question, its wait | 1 listing each | `overwrite.py` 4 of 5 | 118, 118, 114 | 49, 79, 55 |
+| B-1b | `ow-fg` merge, 3 | 9, 3 | the same | 1 each | 4 of 5 | 110, 108, 112 | 51, 54, 52 |
+| B-1c | `ow-fg` cancel, 1 | 3, `=NEW-diff` | the same | 2, the editor with the entry | 4 of 5 | 134 | 71 |
+| B-2a | `ow-fg` equal same, 3 | 9, 3 | the same | 1 each | 4 of 5 | 123, 116, 112 | 52, 52, 62 |
+| B-2b | `ow-fg` earlier same, 1 | 3, 1 | the same | 1 | 4 of 5 | 119 | 58 |
+| B-2c | `ow-fg` earlier diff, 1 | 3, 1 | the same | 1 | 4 of 5 | 118 | 54 |
+| B-2d | `ow-fg` equal diff, 1 | 3, 1 | the same | 1 | 4 of 5 | 126 | 50 |
+| B-2e | `ow-fg` later same, 1 | 3, 1 | the same | 1 | 4 of 5 | 113 | 49 |
+| B-2f | `ow-fg` NEW-ident, 3 | 9, 3 | no dialog, the wait not there | 1 each | 5 of 5 | 133, 128, 149 | 96, 73, 74 |
+| B-2g | `ow-bg`, 3 | 9, 3 | the question, its wait | 2 each, OLD's counts on return | 3 of 5 | 133, 129, 131 | 84, 64, 63 |
+| B-2h | `ow-bg` equal same, 1 | 3, 1 | the same | 2 | 3 of 5 | 123 | 62 |
+| B-3b | `ow-openclose`, 1 | 3, 1 | no dialog, two waits not there | 3, KPG listing KPG revocation | 3 of 5 | 225 | 106 |
+| B-3c | `ow-close`, 3 | 9, 3 | the same | 3 each | 3 of 5 | 210, 220, 236 | 105, 107, 105 |
+| B-5 | `ow-look`, 2 | 6, 2, `=NEW-diff` | none | 1 each | 2 of 3 | 121, 128 | 61, 61 |
+| B-4 | `ow-sync`, 1 | 3, 1 | no dialog, the wait not there | 3, NEW's counts | 3 of 4 | 183 | 98 |
+| B-X1 | `x-storages`, 1 | none pulled | none | the storage list, 22 nodes, held to `explore\k2a-storages.log` | 1 of 1 (`2.1-storages`) | 26 | 14 |
+
+Every file claim of the rows holds on the fresh record: in `tables.py` all 61 of the first
+measurement's rows, the screen claims among them, which read the listing in `k.py`'s format as
+written; in `overwrite.py` each case's replacement, runs, file and NEW's changes, 55 claims. The 18
+that do not hold are the claims about what the screen showed and in what order the steps came
+(`-showed`, `-sequence`, and the HOME and launcher half of 2g's and 2h's `-replacement`), which
+find the old flow's steps by their `<flow>.flow:<line>` prefix and `k.py`'s commands: their facts
+are the dialogs, the waits and the listings, held to the record above, and the order is the
+case's, which is the record's (18.7). Of the 7 claims across the rows, `2.1-dialog-18`
+holds as written; `2.2-3a` finds Save by its step line, as the 18 do; and the other five read
+every run of the measurement, KeePassDroid's and K2's (6a, 6b, 3d) among them, which the K1 record
+does not hold. Read over K1's runs alone (the check's case lists cut to K1's rows, a scratch
+reading not carried): `5-k2a` holds; `2.1-only-entry` holds for each of the 15 "No, overwrite" and
+3 "Yes, merge" runs, where its count of 18 takes in K2's three; the HOME and launcher of 2g and 2h
+hold with the session's `key HOME` and launcher read for `k.py`'s; `1.1-timezone` holds for the
+times, each at +0100, and not for the `pm clear` answer it looks for on each log's second line,
+which the snapshot load takes the place of; `1.3-given`, which measures from the log's first line,
+written here before the snapshot load, holds against the first step after the put in place, 600 to
+601 s in all 28 runs; and `1.4-counts` counts the record's 32 and 4 runs, of which K1 ran 28 of
+Keepass2Android's.
+
+**Time.** The legacy runs of these 38 cases took 80.5 minutes (the 36 counted runs 79.0, the two
+explorations 1.5), the record's 38 fast cases 40.0 minutes; run 1, all 38 with the boot and the
+preparation of the state, 42.4 minutes. A case spends about 11 s before its first step (the load
+2.3 to 4.3 s, the session 7.8 to 8.7 s); the steps of an open, an edit and a save took 33 to 45 s
+in the first measurement's cases and 38 to 51 s in the overwrite measurement's on the screen (one
+69 s, a password typed in 35 s), where those legacy runs took 101 to 134 s whole. The cases that
+keep the old flows' fixed windows keep their length: 25 s for a question that does not come (2f,
+3b, 3c, 4), and the restart's 4 s, the 5 s after the launcher, the 8 s after "Synchronize
+database...". In the two runs four loads took 22 to 38 s, the slow load of 18.3.
+
+**What the inventory had otherwise.**
+
+- **A-K12 is a case of its own**, `x-k2a-menu.flow`'s presses, not a listing inside A-K07's case:
+  `compare_screens.py` holds a log's listings in order to the record's log of the same tag, and a
+  menu listed in the rename case is a listing the record's `rename-g.log` does not have.
+- **K1 is 38 cases**: the 36 counted runs, and the two explorations (A-K12's menu and B-X1's
+  storage list) as cases of their own.
+- **A-K10 and A-K11 are not section 17's `merge`**: the first measurement's flow lists the question
+  and the group view after it and pauses 3 s after the push, where section 17's logs the question
+  with `dialog` and lists nothing.
+- **"Nothing stored"** (Q1) is the program's own `LastInfoVersion` stored, as in the legacy runs,
+  which answered the same change log.
+- **The listing** is not `Runner.screen()` as it stood: that reads every window, the system's bars
+  among them, and the page source leaves out the window decor's two views.
+- **`tables.py`'s screen claims** (A.5 item 4) hold on the fresh record as written, the listing
+  printed in `k.py`'s format; `overwrite.py`'s do not, reading the old flow's step lines.
+- **A long press** needed more than a step: the starting state's touch and hold of 1.5 s makes
+  `k.py`'s 1.2 s a tap.
+- **The fast time**: estimated at 31 minutes, the run took 42.4: a case of the overwrite
+  measurement 49 to 107 s where the estimate had 45 to 75, the open taking about 20 s of each and
+  the fixed windows staying.
+- **`checks\overwrite.py --root`** did not read a fresh record until it read one without
+  `verdicts-not-counted.txt`.

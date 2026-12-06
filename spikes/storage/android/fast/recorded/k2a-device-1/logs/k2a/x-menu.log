@@ -1,0 +1,49 @@
+### 2026-12-06T11:29:49.551Z x-menu k2a x-menu opened=OLD arriving=- reset=snapshot state=none
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.2 s, adb 0.3 s
+device clock 2026-12-06T11:22:36, host 2026-12-06T11:29:51.933Z
+device clock set: Sun Dec  6 11:29:51 UTC 2026
+new session after the load (8.3 s)
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 194.9 MB/s (9317 bytes in 0.000s)
+pushed sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T11:30:00.317Z] tap rid:start_open_file
+[2026-12-06T11:30:00.434Z]   tapped rid:start_open_file
+[2026-12-06T11:30:00.434Z]   (0.12 s)
+[2026-12-06T11:30:00.434Z] tap text:System file picker
+[2026-12-06T11:30:02.681Z]   tapped text:System file picker
+[2026-12-06T11:30:02.681Z]   (2.25 s)
+[2026-12-06T11:30:02.681Z] tap text:k2a-x-menu.kdbx 30
+[2026-12-06T11:30:05.783Z]   tapped text:k2a-x-menu.kdbx
+[2026-12-06T11:30:05.784Z]   (3.10 s)
+[2026-12-06T11:30:05.784Z] typepw rid:password_edit <the password>
+[2026-12-06T11:30:12.052Z]   typed 35 characters
+[2026-12-06T11:30:12.052Z]   (6.27 s)
+[2026-12-06T11:30:12.052Z] tap rid:pass_ok
+[2026-12-06T11:30:12.424Z]   tapped rid:pass_ok
+[2026-12-06T11:30:12.424Z]   (0.37 s)
+[2026-12-06T11:30:12.424Z] waitfor rid:fabAddNew 120
+[2026-12-06T11:30:18.709Z]   (6.28 s)
+[2026-12-06T11:30:18.709Z] tap desc:More options
+[2026-12-06T11:30:19.024Z]   tapped desc:More options
+[2026-12-06T11:30:19.024Z]   (0.32 s)
+[2026-12-06T11:30:19.024Z] sleep 2
+[2026-12-06T11:30:21.025Z]   (2.00 s)
+[2026-12-06T11:30:21.025Z] list
+  LinearLayout        (737, 256)   id=content                      text='' desc=''
+  TextView            (737, 255)   id=title                        text='Advanced Search' desc=''
+  LinearLayout        (737, 388)   id=content                      text='' desc=''
+  TextView            (737, 387)   id=title                        text='Settings' desc=''
+  LinearLayout        (737, 520)   id=content                      text='' desc=''
+  TextView            (737, 519)   id=title                        text='Synchronize database…' desc=''
+  LinearLayout        (737, 652)   id=content                      text='' desc=''
+  TextView            (737, 651)   id=title                        text='Work on internal cache only' desc=''
+  LinearLayout        (737, 784)   id=content                      text='' desc=''
+  TextView            (737, 783)   id=title                        text='Sort by...' desc=''
+  LinearLayout        (737, 916)   id=content                      text='' desc=''
+  TextView            (737, 915)   id=title                        text='Open another database…' desc=''
+[2026-12-06T11:30:21.318Z]   (0.29 s)
+[2026-12-06T11:30:21.318Z] key BACK
+[2026-12-06T11:30:22.337Z]   (1.02 s)
+[2026-12-06T11:30:22.337Z] sleep 1
+[2026-12-06T11:30:23.337Z]   (1.00 s)
+### flow rc=0 2026-12-06T11:30:23.337Z

@@ -1,0 +1,47 @@
+run 20261206T120646Z: 11 cases, reset by snapshot, states none
+PART emulator 22.60 2026-12-06T12:06:46.294Z
+### 2026-12-06T12:06:46.322Z waiting for boot (up to 600 s)
+### 2026-12-06T12:07:25.537Z booted after 39 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 12:07:32 UTC 2026
+Sun Dec  6 12:07:32 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 681: qemu-system-x86
+installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d
+PART driver 69.78 2026-12-06T12:07:33.470Z
+PART prep none 80.39 2026-12-06T12:07:44.085Z
+long press after 1500 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-06T12:07:52.244Z] tap rid:start_open_file
+[2026-12-06T12:07:52.569Z]   tapped rid:start_open_file
+[2026-12-06T12:07:52.569Z]   (0.33 s)
+[2026-12-06T12:07:52.569Z] tap text:System file picker
+[2026-12-06T12:07:54.792Z]   tapped text:System file picker
+[2026-12-06T12:07:54.793Z]   (2.22 s)
+[2026-12-06T12:07:54.793Z] waitfor desc:Show roots 30
+[2026-12-06T12:07:58.215Z]   (3.42 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+PART snapshot-save none 102.18 2026-12-06T12:08:05.870Z
+OK
+PART cases 110.65 2026-12-06T12:08:14.345Z
+CASE 2026-12-06T12:09:25.398Z k2a fg-later-diff-cancel-r1: rc=0, 71.0 s: snapshot load 3.6 s, session 8.7 s, the file put in place 0.2 s, the steps 58.3 s, the pull 0.2 s
+CASE 2026-12-06T12:10:27.637Z k2a fg-equal-same-overwrite-r3: rc=0, 62.2 s: snapshot load 2.7 s, session 8.0 s, the file put in place 0.2 s, the steps 51.0 s, the pull 0.3 s
+CASE 2026-12-06T12:11:51.628Z k2a bg-later-diff-overwrite-r1: rc=0, 84.0 s: snapshot load 22.4 s, session 8.0 s, the file put in place 0.2 s, the steps 53.2 s, the pull 0.3 s
+CASE 2026-12-06T12:12:55.336Z k2a bg-later-diff-overwrite-r2: rc=0, 63.7 s: snapshot load 3.1 s, session 8.3 s, the file put in place 0.2 s, the steps 51.9 s, the pull 0.2 s
+CASE 2026-12-06T12:13:58.121Z k2a bg-later-diff-overwrite-r3: rc=0, 62.8 s: snapshot load 3.0 s, session 8.2 s, the file put in place 0.2 s, the steps 51.2 s, the pull 0.2 s
+CASE 2026-12-06T12:15:00.371Z k2a bg-equal-same-overwrite-r1: rc=0, 62.2 s: snapshot load 2.6 s, session 7.9 s, the file put in place 0.2 s, the steps 51.4 s, the pull 0.2 s
+CASE 2026-12-06T12:16:45.627Z k2a close-later-diff-r1: rc=0, 105.3 s: snapshot load 3.8 s, session 8.4 s, the file put in place 0.3 s, the steps 92.6 s, the pull 0.2 s
+CASE 2026-12-06T12:18:32.383Z k2a close-later-diff-r2: rc=0, 106.7 s: snapshot load 3.0 s, session 8.1 s, the file put in place 0.2 s, the steps 95.3 s, the pull 0.3 s
+CASE 2026-12-06T12:20:17.052Z k2a close-later-diff-r3: rc=0, 104.7 s: snapshot load 3.5 s, session 8.1 s, the file put in place 0.2 s, the steps 92.8 s, the pull 0.2 s
+CASE 2026-12-06T12:22:02.584Z k2a openclose-later-diff-r1: rc=0, 105.5 s: snapshot load 3.0 s, session 8.2 s, the file put in place 0.2 s, the steps 93.9 s, the pull 0.2 s
+CASE 2026-12-06T12:23:40.886Z k2a sync-later-diff-r1: rc=0, 98.3 s: snapshot load 2.8 s, session 7.8 s, the file put in place 0.2 s, the steps 87.3 s, the pull 0.2 s
+PART cases-done 1037.19 2026-12-06T12:23:40.886Z
+PART stopped 1042.58 2026-12-06T12:23:46.273Z
+11 cases, 0 failed

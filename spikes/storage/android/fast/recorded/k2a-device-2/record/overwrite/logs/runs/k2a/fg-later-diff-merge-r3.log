@@ -1,0 +1,126 @@
+### 2026-12-06T11:35:11.144Z ow-fg k2a fg-later-diff-merge-r3 opened=OLD arriving=NEW-diff reset=snapshot state=none TMODE=later ANSWER=merge ENTRY=phone-fg-later-diff-merge-r3
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.1 s, adb 0.3 s
+device clock 2026-12-06T11:22:36, host 2026-12-06T11:35:14.303Z
+device clock set: Sun Dec  6 11:35:14 UTC 2026
+new session after the load (8.3 s)
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 177.0 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 12:25:22.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-06T11:35:22.790Z] tap rid:start_open_file
+[2026-12-06T11:35:23.190Z]   tapped rid:start_open_file
+[2026-12-06T11:35:23.190Z]   (0.40 s)
+[2026-12-06T11:35:23.190Z] tap text:System file picker
+[2026-12-06T11:35:25.458Z]   tapped text:System file picker
+[2026-12-06T11:35:25.458Z]   (2.27 s)
+[2026-12-06T11:35:25.458Z] tap text:k2a-fg-later-diff-merge-r3.kdbx 30
+[2026-12-06T11:35:28.781Z]   tapped text:k2a-fg-later-diff-merge-r3.kdbx
+[2026-12-06T11:35:28.781Z]   (3.32 s)
+[2026-12-06T11:35:28.781Z] typepw rid:password_edit <the password>
+[2026-12-06T11:35:36.235Z]   typed 35 characters
+[2026-12-06T11:35:36.235Z]   (7.45 s)
+[2026-12-06T11:35:36.235Z] tap rid:pass_ok
+[2026-12-06T11:35:36.446Z]   tapped rid:pass_ok
+[2026-12-06T11:35:36.446Z]   (0.21 s)
+[2026-12-06T11:35:36.446Z] waitfor rid:fabAddNew 120
+[2026-12-06T11:35:42.530Z]   (6.08 s)
+[2026-12-06T11:35:42.530Z] sleep 2
+[2026-12-06T11:35:44.531Z]   (2.00 s)
+[2026-12-06T11:35:44.531Z] host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-fg-later-diff-merge-r3.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later
+[2026-12-06T11:35:44.850Z]   | replace: before 9317 bytes, mtime 2026-12-06 12:25:22.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T11:35:44.850Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 34.6 MB/s (11621 bytes in 0.000s)
+[2026-12-06T11:35:44.850Z]   | replace: after  11621 bytes, mtime 2026-12-06 12:35:44.456000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-06T11:35:44.850Z]   (0.32 s)
+[2026-12-06T11:35:44.850Z] sleep 3
+[2026-12-06T11:35:47.850Z]   (3.00 s)
+[2026-12-06T11:35:47.851Z] dialog
+[2026-12-06T11:35:48.227Z]   (0.38 s)
+[2026-12-06T11:35:48.227Z] tap rid:fabAddNew
+[2026-12-06T11:35:49.183Z]   tapped rid:fabAddNew
+[2026-12-06T11:35:49.183Z]   (0.96 s)
+[2026-12-06T11:35:49.183Z] tap text:Add entry
+[2026-12-06T11:35:49.457Z]   tapped text:Add entry
+[2026-12-06T11:35:49.457Z]   (0.27 s)
+[2026-12-06T11:35:49.457Z] maybe text:No 4
+[2026-12-06T11:35:50.919Z]   maybe tapped text:No
+[2026-12-06T11:35:50.919Z]   (1.46 s)
+[2026-12-06T11:35:50.919Z] type rid:entry_title phone-fg-later-diff-merge-r3
+[2026-12-06T11:35:56.141Z]   typed 'phone-fg-later-diff-merge-r3'
+[2026-12-06T11:35:56.141Z]   (5.22 s)
+[2026-12-06T11:35:56.141Z] tap rid:menu_save
+[2026-12-06T11:35:56.395Z]   tapped rid:menu_save
+[2026-12-06T11:35:56.396Z]   (0.25 s)
+[2026-12-06T11:35:56.396Z] ifthen text:Merge changes? 25
+[2026-12-06T11:35:58.155Z]   text:Merge changes? is there
+[2026-12-06T11:35:58.155Z] dialog
+[2026-12-06T11:35:58.243Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T11:35:58.324Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T11:35:58.391Z]   dialog button3: 'Cancel'
+[2026-12-06T11:35:58.463Z]   dialog button2: 'No, overwrite'
+[2026-12-06T11:35:58.488Z]   dialog button1: 'Yes, merge'
+[2026-12-06T11:35:58.488Z]   (0.33 s)
+[2026-12-06T11:35:58.488Z] tap text:Yes, merge
+[2026-12-06T11:35:58.662Z]   tapped text:Yes, merge
+[2026-12-06T11:35:58.662Z]   (0.17 s)
+[2026-12-06T11:35:58.662Z]   (2.27 s)
+[2026-12-06T11:35:58.662Z] sleep 3
+[2026-12-06T11:36:01.662Z]   (3.00 s)
+[2026-12-06T11:36:01.663Z] dialog
+[2026-12-06T11:36:01.935Z]   (0.27 s)
+[2026-12-06T11:36:01.935Z] waitfor rid:fabAddNew 60
+[2026-12-06T11:36:02.017Z]   (0.08 s)
+[2026-12-06T11:36:02.017Z] devsaved /sdcard/Download/k2a-fg-later-diff-merge-r3.kdbx 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f 60
+[2026-12-06T11:36:03.182Z]   /sdcard/Download/k2a-fg-later-diff-merge-r3.kdbx written and steady after 1.2 s: 47d61e9ed7f78ce3a095782062ad521e4e74877f60c63ff60996c6a5c6de43ba
+[2026-12-06T11:36:03.182Z]   (1.17 s)
+[2026-12-06T11:36:03.182Z] list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 8 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 5 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 920)    id=icon                         text='' desc=''
+  TextView            (534, 920)   id=entry_text                   text='phone-fg-later-diff-merge-r3' desc=''
+  ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-06T11:36:03.361Z]   (0.18 s)
+total 16
+-rw------- 1 u0_a159 u0_a159 11765 2026-12-06 12:35:59.124000000 +0100 k2a-fg-later-diff-merge-r3.kdbx
+
+device k2a-fg-later-diff-merge-r3.kdbx sha256 47d61e9ed7f78ce3a095782062ad521e4e74877f60c63ff60996c6a5c6de43ba 11765 bytes, mtime 2026-12-06 12:35:59.124000000 +0100
+/sdcard/Download/k2a-fg-later-diff-merge-r3.kdbx: 1 file pulled, 0 skipped. 2.1 MB/s (11765 bytes in 0.005s)
+### flow rc=0 2026-12-06T11:36:03.555Z

@@ -1,0 +1,124 @@
+### 2026-12-06T11:38:54.066Z ow-fg k2a fg-equal-same-overwrite-r3 opened=OLD arriving=NEW-same reset=snapshot state=none TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-same-overwrite-r3
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.3 s
+device clock 2026-12-06T11:22:36, host 2026-12-06T11:38:56.681Z
+device clock set: Sun Dec  6 11:38:56 UTC 2026
+new session after the load (7.9 s)
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 170.9 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 12:29:04.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 da13537c655ea6dfefa34bcce8e47a11f9907e0093bc0512e5daa7b6857085ce
+[2026-12-06T11:39:04.859Z] tap rid:start_open_file
+[2026-12-06T11:39:05.087Z]   tapped rid:start_open_file
+[2026-12-06T11:39:05.087Z]   (0.23 s)
+[2026-12-06T11:39:05.087Z] tap text:System file picker
+[2026-12-06T11:39:07.256Z]   tapped text:System file picker
+[2026-12-06T11:39:07.256Z]   (2.17 s)
+[2026-12-06T11:39:07.256Z] tap text:k2a-fg-equal-same-overwrite-r3.kdbx 30
+[2026-12-06T11:39:10.084Z]   tapped text:k2a-fg-equal-same-overwrite-r3.kdbx
+[2026-12-06T11:39:10.084Z]   (2.83 s)
+[2026-12-06T11:39:10.084Z] typepw rid:password_edit <the password>
+[2026-12-06T11:39:16.786Z]   typed 35 characters
+[2026-12-06T11:39:16.786Z]   (6.70 s)
+[2026-12-06T11:39:16.786Z] tap rid:pass_ok
+[2026-12-06T11:39:17.000Z]   tapped rid:pass_ok
+[2026-12-06T11:39:17.000Z]   (0.21 s)
+[2026-12-06T11:39:17.000Z] waitfor rid:fabAddNew 120
+[2026-12-06T11:39:22.951Z]   (5.95 s)
+[2026-12-06T11:39:22.951Z] sleep 2
+[2026-12-06T11:39:24.951Z]   (2.00 s)
+[2026-12-06T11:39:24.951Z] host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-fg-equal-same-overwrite-r3.kdbx <home>/kpg-fast/files/bases/NEW-same.kdbx equal
+[2026-12-06T11:39:25.290Z]   | replace: before 9317 bytes, mtime 2026-12-06 12:29:04.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T11:39:25.290Z]   | <home>/kpg-fast/files/bases/NEW-same.kdbx: 1 file pushed, 0 skipped. 201.5 MB/s (9317 bytes in 0.000s)
+[2026-12-06T11:39:25.290Z]   | replace: after  9317 bytes, mtime 2026-12-06 12:29:04.000000000 +0100 sha256 da13537c655ea6dfefa34bcce8e47a11f9907e0093bc0512e5daa7b6857085ce (mode equal, from NEW-same.kdbx)
+[2026-12-06T11:39:25.290Z]   (0.34 s)
+[2026-12-06T11:39:25.290Z] sleep 3
+[2026-12-06T11:39:28.291Z]   (3.00 s)
+[2026-12-06T11:39:28.291Z] dialog
+[2026-12-06T11:39:28.725Z]   (0.43 s)
+[2026-12-06T11:39:28.725Z] tap rid:fabAddNew
+[2026-12-06T11:39:30.103Z]   tapped rid:fabAddNew
+[2026-12-06T11:39:30.103Z]   (1.38 s)
+[2026-12-06T11:39:30.103Z] tap text:Add entry
+[2026-12-06T11:39:31.976Z]   tapped text:Add entry
+[2026-12-06T11:39:31.976Z]   (1.87 s)
+[2026-12-06T11:39:31.976Z] maybe text:No 4
+[2026-12-06T11:39:43.052Z]   maybe tapped text:No
+[2026-12-06T11:39:43.053Z]   (11.08 s)
+[2026-12-06T11:39:43.053Z] type rid:entry_title phone-fg-equal-same-overwrite-r3
+[2026-12-06T11:39:51.395Z]   typed 'phone-fg-equal-same-overwrite-r3'
+[2026-12-06T11:39:51.395Z]   (8.34 s)
+[2026-12-06T11:39:51.395Z] tap rid:menu_save
+[2026-12-06T11:39:52.225Z]   tapped rid:menu_save
+[2026-12-06T11:39:52.226Z]   (0.83 s)
+[2026-12-06T11:39:52.226Z] ifthen text:Merge changes? 25
+[2026-12-06T11:39:54.330Z]   text:Merge changes? is there
+[2026-12-06T11:39:54.330Z] dialog
+[2026-12-06T11:39:54.462Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T11:39:54.495Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T11:39:54.681Z]   dialog button3: 'Cancel'
+[2026-12-06T11:39:55.165Z]   dialog button2: 'No, overwrite'
+[2026-12-06T11:39:55.301Z]   dialog button1: 'Yes, merge'
+[2026-12-06T11:39:55.301Z]   (0.97 s)
+[2026-12-06T11:39:55.301Z] tap text:No, overwrite
+[2026-12-06T11:39:55.515Z]   tapped text:No, overwrite
+[2026-12-06T11:39:55.515Z]   (0.21 s)
+[2026-12-06T11:39:55.515Z]   (3.29 s)
+[2026-12-06T11:39:55.515Z] sleep 3
+[2026-12-06T11:39:58.515Z]   (3.00 s)
+[2026-12-06T11:39:58.515Z] dialog
+[2026-12-06T11:39:58.662Z]   dialog alertTitle: "Keepass2Android isn't responding"
+[2026-12-06T11:39:58.876Z]   (0.36 s)
+[2026-12-06T11:39:58.876Z] waitfor rid:fabAddNew 60
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-06T11:40:58.930Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-06T11:40:58.930Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-06T11:40:58.930Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-06T11:40:58.930Z]   FrameLayout    c    (961, 2274)  id=menu_container               text='' desc=''
+[2026-12-06T11:40:58.930Z]   ImageView      c    (961, 2274)  id=ime_switcher                 text='' desc='Switch input method'
+[2026-12-06T11:40:58.930Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-06T11:40:58.930Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-06T11:40:58.930Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-06T11:40:58.930Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-06T11:40:58.930Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-06T11:40:58.930Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-06T11:40:58.930Z]   TextView            (216, 75)    id=clock                        text='12:40' desc='12:40 PM'
+[2026-12-06T11:40:58.930Z]   FrameLayout         (428, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-06T11:40:58.930Z]   LinearLayout        (428, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-06T11:40:58.930Z]   FrameLayout         (428, 75)    id=notificationIcons            text='' desc=''
+[2026-12-06T11:40:58.930Z]   ImageView           (304, 75)    id=                             text='' desc='Appium Settings notification: '
+[2026-12-06T11:40:58.930Z]   ImageView           (365, 75)    id=                             text='' desc='Keepass2Android notification: Storage probe (invented): Unlocked.'
+[2026-12-06T11:40:58.930Z]   ImageView           (426, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-06T11:40:58.930Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-06T11:40:58.930Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-06T11:40:58.931Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-06T11:40:58.931Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-06T11:40:58.931Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-06T11:40:58.931Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-06T11:40:58.931Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-06T11:40:58.931Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-06T11:40:58.931Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-06T11:40:58.931Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-06T11:40:58.931Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-06T11:40:58.931Z]   FrameLayout         (540, 1176)  id=content                      text='' desc=''
+[2026-12-06T11:40:58.931Z]   LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
+[2026-12-06T11:40:58.931Z]   LinearLayout        (540, 1012)  id=topPanel                     text='' desc=''
+[2026-12-06T11:40:58.931Z]   LinearLayout        (540, 1012)  id=title_template               text='' desc=''
+[2026-12-06T11:40:58.931Z]   TextView            (540, 1037)  id=alertTitle                   text="Keepass2Android isn't responding" desc=''
+[2026-12-06T11:40:58.931Z]   FrameLayout         (540, 1234)  id=customPanel                  text='' desc=''
+[2026-12-06T11:40:58.931Z]   FrameLayout         (540, 1234)  id=custom                       text='' desc=''
+[2026-12-06T11:40:58.931Z]   Button         c    (540, 1178)  id=aerr_close                   text='Close app' desc=''
+[2026-12-06T11:40:58.931Z]   Button         c    (540, 1310)  id=aerr_wait                    text='Wait' desc=''
+[2026-12-06T11:40:58.931Z] FAILED: waitfor: nothing matches rid:fabAddNew
+  memory: MemTotal: 3057292 kB MemFree: 215100 kB MemAvailable: 1702780 kB
+total 16
+-rw------- 1 u0_a159 u0_a159 9445 2026-12-06 12:39:55.372000000 +0100 k2a-fg-equal-same-overwrite-r3.kdbx
+
+device k2a-fg-equal-same-overwrite-r3.kdbx sha256 3a6df9e354ef1b629e8e7b5f75294f8bb6512f8eca4e1d19be8cd454d83ec553 9445 bytes, mtime 2026-12-06 12:39:55.372000000 +0100
+/sdcard/Download/k2a-fg-equal-same-overwrite-r3.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9445 bytes in 0.045s)
+### flow rc=1 2026-12-06T11:41:00.995Z
