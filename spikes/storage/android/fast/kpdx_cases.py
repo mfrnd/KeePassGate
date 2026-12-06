@@ -42,6 +42,10 @@ MONKEY_LINE = f' sh monkey -p {DX} -c android.intent.category.LAUNCHER 1'
 MORE2 = 'ui:new UiSelector().description("More options").instance(1)'
 # KeePassDX's "modified outside the app" message runs over several lines.
 OUTSIDE = 'textre:(?s).*modified outside.*'
+# k.py's ^Delete$ matched a node's text or its description: the selection's Delete is an item of
+# its overflow menu for an entry and an icon of its toolbar, described Delete, for a group
+# (RUN.md 18.11).
+DELETE = 'text:Delete || desc:Delete'
 STAT = "stat -c '%s bytes, mtime %y' "
 
 
@@ -447,9 +451,9 @@ def ow_inplace(ctx):
         (i + '8 longpressuntil node_text@^E2$ menu_move 60 2000 600', 'longpressuntil', node('E2'), 'rid:menu_move', 60,
          2000, 600),
         dialog_if(i + '9', 4),
-        (i + '10 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, 'text:Delete', 30),
+        (i + '10 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, DELETE, 30),
         (i + '11 mark ' + FILE, 'mark', FILE),
-        (i + '12 tap ^Delete$', 'tap', 'text:Delete'),
+        (i + '12 tap ^Delete$', 'tap', DELETE),
         dialog_if(i + '13', 6),
         (i + '14 gone node_text@^E2$ 30', 'gone', node('E2'), 30),
         (i + '15 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
@@ -647,8 +651,8 @@ def ch_delete(ctx):
         return [(ln(0, f'log {what}'), 'log', what), (ln(1, 'mark ' + FILE), 'mark', FILE),
                 (ln(2, f'longpressuntil node_text@{pattern} menu_move 60 2000 600'), 'longpressuntil', spec,
                  'rid:menu_move', 60, 2000, 600),
-                (ln(3, 'tapuntil More.options#2 ^Delete$ 30'), 'tapuntil', MORE2, 'text:Delete', 30),
-                (ln(4, 'tap ^Delete$'), 'tap', 'text:Delete'),
+                (ln(3, 'tapuntil More.options#2 ^Delete$ 30'), 'tapuntil', MORE2, DELETE, 30),
+                (ln(4, 'tap ^Delete$'), 'tap', DELETE),
                 (ln(5, 'sleep 2'), 'sleep', 2), (ln(6, 'dialog'), 'dialog'),
                 (ln(7, f'maybe ^OK$ {ok}'), 'maybe', 'text:OK', ok),
                 (ln(8, f'gone node_text@{pattern} 30'), 'gone', spec, 30),
@@ -674,8 +678,8 @@ def ch_delete(ctx):
         (c + '49 sleep 3', 'sleep', 3),
         (c + '50 longpressuntil node_text@^E2$ menu_move 60 2000 600', 'longpressuntil', node('E2'), 'rid:menu_move',
          60, 2000, 600),
-        (c + '51 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, 'text:Delete', 30),
-        (c + '52 tap ^Delete$', 'tap', 'text:Delete'),
+        (c + '51 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, DELETE, 30),
+        (c + '52 tap ^Delete$', 'tap', DELETE),
         (c + '53 sleep 2', 'sleep', 2), (c + '54 dialog', 'dialog'),
         (c + '55 maybe ^OK$ 4', 'maybe', 'text:OK', 4),
         (c + '56 gone node_text@^E2$ 30', 'gone', node('E2'), 30),
