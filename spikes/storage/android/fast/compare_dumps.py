@@ -3,7 +3,7 @@
 dump.
 
     uv run --no-project python -I -X utf8 compare_dumps.py <fresh record> <recorded record>
-        [--tag <fresh suffix>=<recorded suffix>]... [--reads] [-v]
+        [--tag <fresh suffix>=<recorded suffix>]... [--reads] [--bases <fresh bases>] [-v]
 
 Both are records in a family's legacy layout (`RUN.md` 18.7; `layout.py` writes a fresh record):
 the dumps `*.dump.txt` the family's probe wrote beside every file a run left, the diffs
@@ -21,7 +21,13 @@ first run's record. What is set aside, and nothing else:
   earlier run and fixes none); the lines are sorted again after, since a masked time can move a
   line. These two are the source harness's `common.normalize`. KeePassDroid's
   `M settingsChanged`, which every read of its file answers with the moment of reading
-  (`RUN.md` 8.2), is such a time;
+  (`RUN.md` 8.2), is such a time, and so is a time a raw line of the KeePassDX measurement's probe
+  prints as KDBX 4 writes it, in base64 (`R meta SettingsChanged = "..."`);
+- where a fresh base's dump differs from the recorded base's in one line alone but the first,
+  that line as the fresh base has it, read as the recorded base's wherever a fresh file holds it:
+  NEW-same's padding, searched until the file is OLD's length, which the random IVs move
+  (`RUN.md` 11.5). The fresh bases are the fresh record's `base\\`, or `--bases` when the part
+  compared holds none;
 - with `--reads`, the value of every entry's and group's access time and usage count, written
   `<read>`: which file holds the touch of an entry shown again is a race in Keepass2Android (the
   usage-count variant of the synchronize measurement's runs s5B, s6 and s7), and a proof that
@@ -42,10 +48,12 @@ Prints a line for every fresh file that does not agree, with the lines that diff
 with `-v`), then the counts, and exits 0 when every fresh file has a recorded counterpart and all
 agree.
 """
+import base64
 import os
 import re
 import sys
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 
 NOW_CUTOFF = '2026-11-15T12:00:00Z'
 TIME = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ')
@@ -53,11 +61,42 @@ RANDOM_ID = re.compile(r'~[0-9a-f]{8}\b')
 READS = re.compile(r'^((?:E|G) \S+ (?:H\S+ )?(?:t\.accessed|usage) ).*$')
 SHA12 = re.compile(r'\b[0-9a-f]{12}(?=( =\S+)?$)')
 KEYED = re.compile(r'^([^\s:]+): (.*)$')
+RAW_TIME = re.compile(r'"([A-Za-z0-9+/]{11}=)"')
 
 
 def read(path):
     with open(path, encoding='utf-8', errors='replace') as fh:
         return [x.rstrip('\r\n') for x in fh]
+
+
+def raw_time(value):
+    """A KDBX 4 time as a raw line of the KeePassDX measurement's probe prints it (the seconds
+    since 0001-01-01, eight bytes little-endian in base64), as a time, or None."""
+    try:
+        seconds = int.from_bytes(base64.b64decode(value, validate=True), 'little')
+        t = datetime(1, 1, 1, tzinfo=UTC) + timedelta(seconds=seconds)
+    except (ValueError, OverflowError):
+        return None
+    return t.strftime('%Y-%m-%dT%H:%M:%SZ') if 2000 <= t.year <= 2200 else None
+
+
+def base_lines(fresh_base, rec_base):
+    """{a fresh base's line: the recorded base's line} where the two dumps of a base differ in one
+    line alone but the first: NEW-same's padding, searched until the file is OLD's length, which
+    the random IVs move (`RUN.md` 11.5). A file a run made of that base carries the line as is."""
+    out = {}
+    if not (os.path.isdir(fresh_base) and os.path.isdir(rec_base)):
+        return out
+    for name in os.listdir(rec_base):
+        f = os.path.join(fresh_base, name)
+        if not name.endswith('.dump.txt') or not os.path.exists(f):
+            continue
+        a = Counter(x for x in read(os.path.join(rec_base, name)) if not x.startswith('# file '))
+        b = Counter(x for x in read(f) if not x.startswith('# file '))
+        only_r, only_f = list((a - b).elements()), list((b - a).elements())
+        if len(only_r) == len(only_f) == 1:
+            out[only_f[0]] = only_r[0]
+    return out
 
 
 def times_of(directory):
@@ -74,6 +113,8 @@ def times_of(directory):
                 continue
             for line in lines:
                 out.update(TIME.findall(line))
+                if line.startswith('R '):
+                    out.update(t for t in (raw_time(v) for v in RAW_TIME.findall(line)) if t)
     return out
 
 
@@ -90,8 +131,16 @@ def quoted_before(line, pos):
 
 
 class Mask:
-    def __init__(self, fixed, reads):
-        self.fixed, self.reads = fixed, reads
+    def __init__(self, fixed, reads, bases=None):
+        self.fixed, self.reads, self.bases = fixed, reads, bases or {}
+
+    def from_fresh(self, lines):
+        """A fresh file's lines, a fresh base's line read as the recorded base's (`base_lines`)."""
+        out = []
+        for x in lines:
+            head = x[:2] if x[:2] in ('< ', '> ') else ''
+            out.append(head + self.bases.get(x[len(head):], x[len(head):]))
+        return out
 
     def times(self, line):
         out, pos = [], 0
@@ -102,7 +151,13 @@ class Mask:
             out.append('<now>' if late else t)
             pos = m.end()
         out.append(line[pos:])
-        return ''.join(out)
+        line = ''.join(out)
+        if line.startswith('R '):
+            def raw(m):
+                t = raw_time(m.group(1))
+                return '"<now>"' if t and t >= NOW_CUTOFF and t not in self.fixed else m.group(0)
+            line = RAW_TIME.sub(raw, line)
+        return line
 
     def line(self, line):
         line = RANDOM_ID.sub('~new', line)
@@ -182,7 +237,7 @@ def compare(fresh, rec, rel, tags, mask):
     r = os.path.join(rec, want)
     if not os.path.exists(r):
         return False, 'NO RECORD ' + label, []
-    f_lines = map_text(read(os.path.join(fresh, rel)), renames)
+    f_lines = mask.from_fresh(map_text(read(os.path.join(fresh, rel)), renames))
     r_lines = read(r)
     k = kind(parts[-1])
     detail = []
@@ -222,7 +277,7 @@ def mapped_key(key, tags):
 
 
 def main(argv):
-    tags, args, reads, verbose = [], [], '--reads' in argv, '-v' in argv
+    tags, args, reads, verbose, fresh_base = [], [], '--reads' in argv, '-v' in argv, None
     i = 0
     while i < len(argv):
         if argv[i] == '--tag':
@@ -230,15 +285,20 @@ def main(argv):
             tags.append((a, b))
             i += 2
             continue
+        if argv[i] == '--bases':
+            fresh_base = os.path.abspath(argv[i + 1])
+            i += 2
+            continue
         if not argv[i].startswith('-'):
             args.append(argv[i])
         i += 1
     fresh, rec = (os.path.abspath(a) for a in args[:2])
     fixed = times_of(os.path.join(rec, 'base'))
-    fresh_base = os.path.join(fresh, 'base')
-    if os.path.isdir(fresh_base) and fresh_base != os.path.join(rec, 'base'):
+    fresh_base = fresh_base or os.path.join(fresh, 'base')
+    same = os.path.normcase(fresh_base) == os.path.normcase(os.path.join(rec, 'base'))
+    if os.path.isdir(fresh_base) and not same:
         fixed &= times_of(fresh_base)
-    mask = Mask(fixed, reads)
+    mask = Mask(fixed, reads, {} if same else base_lines(fresh_base, os.path.join(rec, 'base')))
     n = bad = 0
     for top, dirs, files in os.walk(fresh):
         dirs.sort()
