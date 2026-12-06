@@ -1,0 +1,27 @@
+### 2026-12-06T00:05:05.765Z merge k2a merge-AB-r2 opened=big-A arriving=big-B reset=snapshot
+OK
+device clock 2026-12-05T23:59:21, host 2026-12-06T00:05:07.320Z
+device clock set: Sun Dec  6 00:05:07 UTC 2026
+new session after the load (8.1 s)
+<home>/kpg-fast/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 430.5 MB/s (312133 bytes in 0.001s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-06T00:05:15.594Z] tap rid:start_open_file
+[2026-12-06T00:05:15.913Z]   tapped rid:start_open_file
+[2026-12-06T00:05:15.913Z]   (0.32 s)
+[2026-12-06T00:05:15.913Z] tap text:System file picker
+[2026-12-06T00:05:17.886Z]   tapped text:System file picker
+[2026-12-06T00:05:17.886Z]   (1.97 s)
+[2026-12-06T00:05:17.886Z] tap text:k2a-merge-AB-r2.kdbx 30
+[2026-12-06T00:05:25.202Z]   tapped text:k2a-merge-AB-r2.kdbx
+[2026-12-06T00:05:25.202Z]   (7.32 s)
+[2026-12-06T00:05:25.202Z] typepw rid:password_edit <the password>
+[2026-12-06T00:05:41.472Z] FAILED: typepw: no field rid:password_edit
+  logcat: 12-06 00:59:01.606 E/chromium( 4059): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/keepass2android.keepass2android/cache/WebView/Crashpad: No such file or directory (2)
+  memory: MemTotal: 3057292 kB MemFree: 221040 kB MemAvailable: 1682284 kB
+total 312
+-rw------- 1 u0_a159 u0_a159 312133 2026-12-05 10:51:52.000000000 +0100 k2a-merge-AB-r2.kdbx
+
+device k2a-merge-AB-r2.kdbx sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+/sdcard/Download/k2a-merge-AB-r2.kdbx: 1 file pulled, 0 skipped. 29.0 MB/s (312133 bytes in 0.010s)
+### flow rc=1 2026-12-06T00:05:42.272Z

@@ -1,0 +1,11 @@
+# Run 8, dav-AB-r2: from the device's system log and its network state at the failure.
+## the program's log (device time, one hour ahead of UTC)
+12-06 01:07:50.902  4059  5367 D KP2A    : failed to connect to /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms (Thread ID: 3)
+12-06 01:07:50.930  4059  5367 D KP2A    : System.Exception: The server could not be reached. Please check your internet connection and the server address.
+12-06 01:07:50.930  4059  5367 D KP2A    :  ---> Java.Net.SocketTimeoutException: failed to connect to /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms
+12-06 01:07:50.930  4059  5367 D KP2A    : java.net.SocketTimeoutException: failed to connect to /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms
+12-06 01:07:50.930  4059  5367 D KP2A    : java.net.SocketTimeoutException: failed to connect to /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms
+## the device's way to the server, and what its connection tracking held for port 8080
+10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 
+ipv4     2 tcp      6 75 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56296 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56296 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+ipv4     2 tcp      6 89 SYN_SENT src=10.0.2.16 dst=10.0.2.2 sport=43868 dport=8080 [UNREPLIED] src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=43868 mark=0 secctx=u:object_r:unlabeled:s0 use=2

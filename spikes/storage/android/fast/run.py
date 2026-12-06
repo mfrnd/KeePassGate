@@ -256,6 +256,7 @@ def one_case(state, reset, case, opened, arriving, tag):
                 os.remove(os.path.join(ctx['DAVROOT'], f))
             out(sh(K + '/dav.sh', 'put', name + '.kdbx', f'{bases}/{opened}.kdbx'))
             wait_server(out)
+            out('the way to the server: ' + ' '.join(adb('shell', 'ip route get 10.0.2.2').split()))
         if arriving != '-':
             out(f"arriving sha256 {ctx['SRCSHA']}")
         times.append(('the file put in place', time.monotonic() - t1))
@@ -271,6 +272,18 @@ def one_case(state, reset, case, opened, arriving, tag):
                 if re.search(r'keepass2android.*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|Process keepass2android', ln, re.I):
                     out('  logcat: ' + ln[:220])
             out('  memory: ' + ' '.join(adb('shell', 'head -3 /proc/meminfo').split()))
+            # The whole system log beside the step log, for a failure the lines above do not
+            # explain. It names this device's paths and packages and is not for committing.
+            with open(f'{W}/out/runs/{prog}/{tag}.logcat', 'w', encoding='utf-8') as f:
+                f.write(adb('logcat', '-d', '-v', 'threadtime'))
+            # And the device's network as it stands: its addresses and namespaces, the way to the
+            # host, its TCP sockets and what its connection tracking holds for the server's port.
+            with open(f'{W}/out/runs/{prog}/{tag}.net', 'w', encoding='utf-8') as f:
+                for c in ('ip -4 -o addr show', 'ip route get 10.0.2.2', 'ip netns list', 'ss -tan',
+                          'grep 8080 /proc/net/nf_conntrack', 'ip netns exec router ip -4 -o addr show',
+                          'ip netns exec router ss -tan', 'ip netns exec router grep 8080 /proc/net/nf_conntrack',
+                          'ip netns exec router iptables-save', 'iptables-save'):
+                    f.write(f'## {c}\n' + adb('shell', f"su 0 sh -c '{c}' 2>&1") + '\n')
         times.append(('the steps', time.monotonic() - t2))
         t3 = time.monotonic()
         if kind == 'main':
@@ -322,7 +335,9 @@ def main(argv):
     # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 18.3).
-    emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
+    # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
+    more = os.environ.get('KPG_EMULATOR_FLAGS', '').split()
+    emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
                            stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
     appium = None
     state = {'session': None}
