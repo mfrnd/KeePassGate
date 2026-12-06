@@ -29,11 +29,14 @@ first run's record. What is set aside, and nothing else:
   "SOLD with ...".
 
 A diff is compared as the lines it removes and the lines it adds, each masked as a dump line is,
-its `# file` lines set aside. A verdict line, `<key>: <verdict>`, is compared by its key, the
+its `# file` lines set aside, and a line it removes and adds again alike once masked (a time moved
+from one run moment to another) taken as no change. A verdict line, `<key>: <verdict>`, is compared by its key, the
 hash of twelve hex digits written `<sha>` and the marker after it (`=SOLD`, `=NEW-diff`, ...)
 kept: the marker is what holds "the file is that base byte for byte". A block of a verdict file,
 headed `== <file>`, is compared line for line. Lines of a verdict file that are neither (batch
-summaries) are not read.
+summaries) are not read. A record's `base\\` is read for its times only: the bases themselves are
+`compare.py`'s, which holds each to the record but its first line (and NEW-same's searched
+padding, which the random IVs move).
 
 Prints a line for every fresh file that does not agree, with the lines that differ (every file
 with `-v`), then the counts, and exits 0 when every fresh file has a recorded counterpart and all
@@ -119,7 +122,10 @@ class Mask:
                 gone[self.line(x[2:])] += 1
             elif x.startswith('> '):
                 new[self.line(x[2:])] += 1
-        return gone, new
+        # A line removed and added again that only a mask told apart (an access time moved from
+        # one run moment to another) is no change.
+        both = gone & new
+        return gone - both, new - both
 
     def verdicts(self, lines):
         """{key: masked verdict} for keyed lines, {'== file': [masked lines]} for blocks."""
@@ -236,6 +242,8 @@ def main(argv):
     n = bad = 0
     for top, dirs, files in os.walk(fresh):
         dirs.sort()
+        if top == fresh and 'base' in dirs:
+            dirs.remove('base')
         for name in sorted(files):
             if kind(name) is None:
                 continue
