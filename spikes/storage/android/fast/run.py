@@ -524,10 +524,17 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                     # The emulator ended in the load twice in 25 loads of the runs of RUN.md
                     # 18.9, its crash handler writing "no stack mapping": started again, cold, it
                     # finds the snapshots where the run saved them, and the load is made again.
-                    if attempt == 2 or state['proc'].poll() is None:
+                    # A load that left adb unanswered for 240 s with the emulator still running
+                    # (the 49th load of a run, RUN.md 18.10) is the same, the emulator stopped
+                    # first.
+                    if attempt == 2:
                         raise
-                    out(f'the load failed: {e}; the emulator started again')
-                    say(f'the emulator ended in the load of {tag}: started again')
+                    hung = state['proc'].poll() is None
+                    if hung:
+                        state['proc'].kill()
+                        state['proc'].wait(60)
+                    out(f'the load failed: {e}; the emulator {"stopped and " if hung else ""}started again')
+                    say(f'the emulator {"hung" if hung else "ended"} in the load of {tag}: started again')
                     emulator(state)
                     out(sh(K + '/wait-boot.sh', '600'))
             out(f'load: ram.bin {cached}% in the page cache before, '
