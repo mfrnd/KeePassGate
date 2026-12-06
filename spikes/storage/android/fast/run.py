@@ -28,6 +28,7 @@ an attempt of the record ported under its own tag). The run:
    no file and holds no cache;
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
+   the emulator started again, cold, and the load made again where the emulator ended in it,
    makes a new session when the load ended the old one's instrumentation, puts the opened base in
    place as the case's kind has it (Download, or the WebDAV server's directory, the server the
    kind reaches started and the other stopped), runs the case's steps, and pulls every file left
@@ -167,11 +168,29 @@ def read_bytes(pid):
         return next(int(x.split()[1]) for x in f if x.startswith('read_bytes:'))
 
 
-def wait_adb():
-    # 240 s: a snapshot load once left adb unanswered for more than 60 s, the slow load of
-    # RUN.md 18.3 at its longest, and the run ended there (RUN.md 18.9).
+def emulator(state):
+    """The emulator started, as step 1 of the module's comment has it, into the run's log of it
+    (a second start after an end appends to that log)."""
+    # ANDROID_SNAPSHOT_COMPRESS=0: the snapshot's memory is saved uncompressed. The emulator
+    # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
+    # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
+    # (RUN.md 18.3).
+    # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
+    more = os.environ.get('KPG_EMULATOR_FLAGS', '').split()
+    with open(f"{W}/out/emu-{state['stamp']}.log", 'a') as log:
+        proc = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=log,
+                                stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
+    # The launcher replaces itself with the emulator's own process, so the pid is the emulator's.
+    state.update(proc=proc, emu=proc.pid, starts=state['starts'] + 1)
+
+
+def wait_adb(proc=None):
+    # 240 s: a snapshot load once left adb unanswered for more than 60 s, and the run ended there;
+    # the emulator had ended in that load (RUN.md 18.9), which `proc` tells at once.
     t0 = time.monotonic()
     while 'ok' not in adb('shell', 'echo', 'ok', timeout=10):
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError(f'the emulator ended (exit {proc.returncode})')
         if time.monotonic() - t0 > 240:
             raise RuntimeError('adb did not answer')
         time.sleep(0.2)
@@ -345,12 +364,25 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             # adb's. The file is read whole at every load (RUN.md 18.3).
             snap = SNAPS[start]
             ram = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd/snapshots/{snap}/ram.bin"
-            cached = cached_share(ram)
-            disk0 = read_bytes(state['emu'])
-            t1 = time.monotonic()
-            out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
-            t2 = time.monotonic()
-            wait_adb()
+            for attempt in (1, 2):
+                cached = cached_share(ram)
+                disk0 = read_bytes(state['emu'])
+                t1 = time.monotonic()
+                out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
+                t2 = time.monotonic()
+                try:
+                    wait_adb(state['proc'])
+                    break
+                except RuntimeError as e:
+                    # The emulator ended in the load twice in 25 loads of the runs of RUN.md
+                    # 18.9, its crash handler writing "no stack mapping": started again, cold, it
+                    # finds the snapshots where the run saved them, and the load is made again.
+                    if attempt == 2 or state['proc'].poll() is None:
+                        raise
+                    out(f'the load failed: {e}; the emulator started again')
+                    say(f'the emulator ended in the load of {tag}: started again')
+                    emulator(state)
+                    out(sh(K + '/wait-boot.sh', '600'))
             out(f'load: ram.bin {cached}% in the page cache before, '
                 f'{(read_bytes(state["emu"]) - disk0) // 2**20} MB read from the disk, '
                 f'console {t2 - t1:.1f} s, adb {time.monotonic() - t2:.1f} s')
@@ -510,18 +542,14 @@ def run_cases(argv, reset, stamp):
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 18.3).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
-    more = os.environ.get('KPG_EMULATOR_FLAGS', '').split()
-    with open(f'{W}/out/emu-{stamp}.log', 'w') as log:
-        emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=log,
-                               stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
+    state = {'session': None, 'stamp': stamp, 'starts': 0}
+    emulator(state)
     appium = None
-    # The launcher replaces itself with the emulator's own process, so the pid is the emulator's.
-    state = {'session': None, 'emu': emu.pid}
     failed = 0
     try:
         say(sh(K + '/wait-boot.sh', '600'))
-        with open(f'/proc/{emu.pid}/comm') as f:
-            say(f'emulator process {emu.pid}: {f.read().strip()}')
+        with open(f"/proc/{state['emu']}/comm") as f:
+            say(f"emulator process {state['emu']}: {f.read().strip()}")
         v = adb('shell', 'dumpsys', 'package', PKG)
         say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
         apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
@@ -565,9 +593,9 @@ def run_cases(argv, reset, stamp):
                 appium.terminate()
             adb('emu', 'kill')
             try:
-                emu.wait(60)
+                state['proc'].wait(60)
             except subprocess.TimeoutExpired:
-                emu.kill()
+                state['proc'].kill()
             adb('kill-server')
             part('stopped')
     say(f'{len(cases)} cases, {failed} failed')
