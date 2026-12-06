@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The KeePassDX emulator measurement's own probe (its Store.cs and DX.cs), compiled from the
-       frozen copy of that measurement's working directory in `work\kpdx-record2\probe\`: its dump
-       names the second record's nodes by the aliases its bases use, so the files the harness writes
-       for that record are dumped by it. Against KeePass 2.62's KeePassLib. -->
+  <!-- The KeePassDX emulator measurement's own probe (its Store.cs and DX.cs), compiled from its
+       place in `spikes\storage\android\probe\keepassdx\`, where the branch carries it, and not
+       copied: its dump names the second record's nodes by the aliases its bases use, so the files
+       the harness writes for that record are dumped by it, and its `makedx` makes those bases.
+       The two files are the ones the calibration of 2026-11-16 compiled from a frozen copy of that
+       measurement's working directory, byte for byte at LF (SHA-256 `3d5505fc...72f0` and
+       `c6bb1452...034d`). Against KeePass 2.62's KeePassLib. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
@@ -14,7 +17,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\work\kpdx-record2\probe\*.cs" />
+    <Compile Include="..\..\..\android\probe\keepassdx\Store.cs" Link="Store.cs" />
+    <Compile Include="..\..\..\android\probe\keepassdx\DX.cs" Link="DX.cs" />
     <Reference Include="KeePass">
       <HintPath>$(KeePassExe)</HintPath>
     </Reference>

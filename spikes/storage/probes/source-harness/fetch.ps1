@@ -74,9 +74,10 @@ if ($got -ne '3644BFD3F0CF7D509BBE7074397C75F1E55D69E5313B50CAD2AE8D86C803B647')
 & (Join-Path $here 'kpdx\build.ps1')
 if (-not $?) { throw 'kpdx\build.ps1 failed' }
 
-$projects = @('dumper\Dumper.csproj', 'k2a\K2aHarness.csproj', 'kplib\StoreLab.csproj')
-# The second KeePassDX record's probe, when a copy of that record is in work\kpdx-record2\ (RUN.md 7.2).
-if (Test-Path (Join-Path $work 'kpdx-record2\probe\Store.cs')) { $projects += 'dumper2\Dumper2.csproj' }
+# dumper2 is the second KeePassDX record's probe and dumper-bg the background record's, each
+# compiled from where the branch carries it.
+$projects = @('dumper\Dumper.csproj', 'dumper2\Dumper2.csproj', 'dumper-bg\DumperBg.csproj', 'k2a\K2aHarness.csproj',
+    'kplib\StoreLab.csproj')
 foreach ($p in $projects) {
     Invoke-Native { dotnet build (Join-Path $here $p) -c Release -v quiet -nologo } | Write-Host
     if ($LASTEXITCODE -ne 0) { throw "dotnet build $p exited with $LASTEXITCODE" }

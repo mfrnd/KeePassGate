@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The background synchronization measurement's own probe, compiled from its place in
+       `spikes\storage\android\probe\k2a-background\` and not copied: the overwrite measurement's
+       Store.cs with the command `deskstep` added, which applies one of the desktop's three turns of
+       that measurement's alternating sequence and which the cell of that sequence runs between the
+       harness's own steps. Its dump is the overwrite probe's, so `dumper\` dumps every file. Against
+       KeePass 2.62's KeePassLib. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>StoreProbeBg</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\android\probe\k2a-background\Store.cs" Link="Store.cs" />
+    <Reference Include="KeePass">
+      <HintPath>$(KeePassExe)</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
