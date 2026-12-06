@@ -1031,7 +1031,7 @@ line is empty: `env.sh`'s `pin` resolves the pin file from the script's own dire
 <!-- cspell:ignore Maestro maestro uiautomator UiAutomator Appium appium toybox sigsuspend vsock -->
 <!-- cspell:ignore MultiDisplay multidisplay snapload ktime devsaved cachesaved serversaved -->
 <!-- cspell:ignore davrequest pread pthread syscr rchar aemu googlesource nocompress userfaultfd -->
-<!-- cspell:ignore Popen Quickboot SHASUMS strace logcat davquick tcpdump -->
+<!-- cspell:ignore Popen Quickboot SHASUMS strace logcat davquick tcpdump ppoll -->
 
 Section 17's runs took 92 to 401 s each, and the overwrite runs of section 11 88 to 264 s. On the
 maintainer's decisions of 2026-12-05, criteria 1 and 3 (what a save and a merge do to the file) go
@@ -1104,9 +1104,9 @@ is installed on the device at the start of a run, 6.6 to 13 s, and uninstalled a
 `run.py` starts the emulator as section 17 did but able to take snapshots (without
 `-no-snapshot`; `-no-snapshot-load -no-snapshot-save` keep the boot cold and the quick-boot state
 unwritten) and with `ANDROID_SNAPSHOT_COMPRESS=0` in its environment, brings the program to the
-state every case starts from, and saves it as `kpg-fast`. **A load takes 1.6 to 3.2 s that way**
-(run 7; once 22.4 s), **and took 38 to 65 s without the variable** (runs 1 to 6). A save took 3.5
-to 24 s with compression and 6 to 12 s without.
+state every case starts from, and saves it as `kpg-fast`. **A load takes 1.2 to 3.5 s that way**
+(runs 7 to 11; about one load in ten took 16 to 33 s, below), **and took 38 to 65 s without the
+variable** (runs 1 to 6). A save took 3.5 to 24 s with compression and 6 to 12 s without.
 
 **Where the 40 s went**, found on 2026-12-06 with the probes of `fast\probe\` (output
 `fast\probe\recorded\`), each run as root inside WSL, where gdb, strace and gcc come from Ubuntu's
@@ -1189,6 +1189,30 @@ had open, of which the device, taken back, knows nothing: the cause of a WebDAV 
 in which the clock has a part as well. `run.py` stops the program before every load (from run 9
 on), which closes its connections.
 
+**A slow load, about one in ten, not explained.** Of the 50 loads of runs 7 to 11, six took 16 to
+33 s by the runner's count, which takes in the wait for adb and the clock; in one of them (run 11,
+dav-BA-r1) the console answered after 4.0 s and adb after 26.4 s more, and in the other five the
+time was the console's. From run 10 on, `run.py` writes a line for each load into the step log:
+the share of `ram.bin` in the page cache before it, what the emulator then read from the disk, and
+the console's and adb's waits (`recorded\10-snapshot\loads.txt`, and the step logs of run 11). The
+file was wholly in the page cache before every load, slow or not, and no load read more than 7 MB
+from the disk: **the time is not the disk.**
+
+`fast\probe\snapload-repeat.sh` loads the snapshot over and over with nothing running and dumps
+every thread of a load still going after 4 s and after 8 s: 1 slow load in 60, load 24 of the
+first run, 32.9 s (`snapload-repeat-1.txt`, `snapload-repeat-2.txt`). In it, the stretch of the
+emulator's own lines from the boot properties to the multi-display pipe, 0.2 s in a fast load, took
+20.5 s, and two threads used a whole processor each throughout it (`snapload-repeat-slow.txt`):
+one in `AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::load`, restoring a block of
+the memory the graphics share with the host, waiting in `ppoll` for the stream it reads the block
+from, and one feeding that stream with `pread` 1 MB at a time, at about 21 MB/s. **Nor is it the
+machine**: through the 19 s load of run 11's merge-BA-r1, a piece of arithmetic timed every second
+took its usual 11 to 13 ms, 11 of the 12 processors were idle and the kernel counted no time
+stolen (`recorded\11-snapshot\canary.txt`). So two of the emulator's threads spin while restoring
+that block; why in one load and not the next was not found. The probe's second version keeps the
+busy threads' kernel stacks and the kernel's memory counters for a slow load, and no load of its 36
+was slow. It is left open: it costs 15 to 30 s in a run of 11 minutes.
+
 ### 18.4 The way of running
 
 **Criteria 1 and 3, from source.** `fast\source\k2a-store.jobs` is section 17's seven
@@ -1213,30 +1237,30 @@ took 2.0 s and the reading 35 s.
 
 **Criterion 2 and the screen, on the emulator.** `fast\batches\k2a-store.txt` names the cases:
 merge-AB, merge-BA, dav-AB and dav-BA twice each, the configurations that meet a changed file, and
-add twice, as the measure of what the plainest case costs. Edit and rec ask nothing and show
-nothing the files do not, so they are not on the emulator any more. `run.py` is the run, its
-docstring step by step: the emulator once, the Appium server and one session, the program brought
-to its starting state (data cleared, preferences A, the first-start notices answered, the system
-file picker opened once and left in Download with nothing picked, so that the program knows no file
-and holds no cache), the snapshot saved, and for each case the snapshot loaded, a new session, the
-opened base put in place, the case's steps (`k2a_cases.py`, in the vocabulary of `steps.py`, each
-case the old flow's presses in the old flow's order), and the pull, into the same `work\`,
-`files\pulled\` and manifest as `run-m.sh` and `run-dav.sh`. `wd.py` is the WebDriver client, the
-standard library alone. Every step is logged with its time, as `k.py` logged them.
+add twice, as the measure of what the plainest case costs. Edit and rec ask nothing and show nothing
+the files do not, so they are not on the emulator any more. `run.py` is the run, its docstring step
+by step: the emulator once, the Appium server and one session, the program brought to its starting
+state (touch and hold at 1.5 s, 18.5; data cleared, preferences A, the first-start notices answered,
+the system file picker opened once and left in Download with nothing picked, so that the program
+knows no file and holds no cache), the snapshot saved, and for each case the snapshot loaded, a new
+session, the opened base put in place, the case's steps (`k2a_cases.py`, in the vocabulary of
+`steps.py`, each case the old flow's presses in the old flow's order), and the pull, into the same
+`work\`, `files\pulled\` and manifest as `run-m.sh` and `run-dav.sh`. `wd.py` is the WebDriver
+client, the standard library alone. Every step is logged with its time, as `k.py` logged them.
 
 Waits replace the fixed sleeps, each for the thing it stood for: the device's file written and
 steady (`devsaved`, after a save), the cache's files written and steady (`cachesaved`, after a save
-to the cache or a synchronization), the server's file written and steady (`serversaved`), and,
-after the last "Synchronize database...", the request reaching the server and 2 s of quiet
-(`davrequest`) before a question is looked for 5 s more. Two pauses of the old WebDAV flow are kept
-as they were, 4 s after the save to the cache and 2 s after opening the menu, for the crash of
-18.5. Before a WebDAV case the runner waits until the device reaches the server; before a
-snapshot load it stops the program, and after it sets the device's clock to the host's (18.3).
-On a failed case it keeps the device's whole system log and its network state beside the step
-log (`<tag>.logcat`, `<tag>.net`; they name the device's packages and paths and are not for
-committing), and `KPG_EMULATOR_FLAGS` adds emulator flags to one run. The accessibility events
-`events.sh` logged are not taken: `uiautomator events` would take the device's one UiAutomation
-connection from the session, and in section 17's record they hold window titles only.
+to the cache or a synchronization), the server's file written and steady (`serversaved`), and, after
+the last "Synchronize database...", the request reaching the server and 2 s of quiet (`davrequest`)
+before a question is looked for 5 s more. Two pauses of the old WebDAV flow are kept as they were, 4
+s after the save to the cache and 2 s after opening the menu, for the crash of 18.5. Before a WebDAV
+case the runner waits until the device reaches the server; before a snapshot load it stops the
+program, and after it sets the device's clock to the host's and writes what the load cost (18.3). On
+a failed case it keeps the device's whole system log and its network state beside the step log
+(`<tag>.logcat`, `<tag>.net`; they name the device's packages and paths and are not for committing),
+and `KPG_EMULATOR_FLAGS` adds emulator flags to one run. The accessibility events `events.sh` logged
+are not taken: `uiautomator events` would take the device's one UiAutomation connection from the
+session, and in section 17's record they hold window titles only.
 
 From Windows, once: the family's setup of section 5 (the SDK, `kpg30`, the APK), then
 
@@ -1275,7 +1299,7 @@ every line the same but each file's size (`fast\source\recorded\compare.txt`), w
 9 KB smaller than the device's and changes nothing the product reads. That `compare_read.py`
 discriminates: a reading with two blocks' headers exchanged finds no record for either.
 
-**Criterion 2 and the files, on the emulator.** Nine runs of the batch, each kept under
+**Criterion 2 and the files, on the emulator.** Eleven runs of the batch, each kept under
 `fast\recorded\<n>\` (`run.log`, every case's step log under `logs\`, the product's reading of the
 files left, and both comparisons), the WSL home written `<home>`; no database is carried, and no
 password: the steps log a typed password as `<the password>`.
@@ -1290,15 +1314,18 @@ password: the steps log a typed password as `<the password>`.
 | 6 | snapshot | with the pauses and the clock set | **10 of 10** | **14 of 14** | **10 of 10** |
 | 7 | snapshot | the same, the snapshot saved without compression (18.3) | 9 of 10 | 12 of 12 | 9 of 10 |
 | 8 | snapshot | the same, by the run's own Appium server, the host's side of port 8080 captured | 8 of 10 | not read | 8 of 10 |
-| 9 | snapshot | as committed: the same, the program stopped before each load | 9 of 10 | not read | 9 of 10 |
+| 9 | snapshot | the same, the program stopped before each load | 9 of 10 | not read | 9 of 10 |
+| 10 | snapshot | the same, each load measured (18.3), touch and hold at 1.5 s | 10 of 10 | not read | not kept |
+| 11 | snapshot | as committed: the same, a timed piece of arithmetic beside it every second | 9 of 10 | not read | 9 of 10 |
 
 "Question as the record": the "Merge changes?" title, message and three buttons word for word in
 every merging case, and the waits for a question in order (asked at "Synchronize cache copy with
 source", not asked at "Synchronize database...") as each recorded log has them; for the saves, no
 question. Every file a case left read as the recorded file of the same tag, in runs 1 to 7; runs 8
-and 9 keep the run log, the step logs, the host's packets on port 8080 and the comparison of the
-questions, and their files were not read. **Every failure was the harness's, the emulator's or
-a crash of the program, none a different answer of the program**, of three kinds:
+to 11 keep the run log, the step logs and the comparison of the questions, runs 8 and 9 the host's
+packets on port 8080 as well, and their files were not read. Run 10 keeps its run log and each
+load's line only: run 11 wrote over its step logs. **Every failure was the harness's, the emulator's
+or a crash of the program, none a different answer of the program**, of three kinds:
 
 - **The program's process dying at "Synchronize cache copy with source"**, after which the
   program stood at its unlock screen: **a race inside Keepass2Android, in 1.15-r6 and in 1.16-r2
@@ -1317,27 +1344,26 @@ a crash of the program, none a different answer of the program**, of three kinds
   any of 1 databases!" out of the layout pass, which ends the process
   (`recorded\9-snapshot\dav-BA-r2-crash.txt`).
 
-  On 1.15-r6 it came in 4 of the 13 WebDAV cases that reached the synchronization without the
-  old flows' pauses (runs 1 to 4) and in 3 of 24 with them (runs 5 to 9, and a run of eight
-  WebDAV cases that is not recorded): the pauses, 4 s after the save to the cache and 2 s after
-  opening the menu, which `k2a_cases.py` keeps from run 5 on, make it rarer and do not prevent
-  it. Section 17's recorded runs never met it. **On 1.16-r2**, the newest release on 2026-12-06,
-  whose `SynchronizeCachedDatabase.cs` is 1.15-r6's line for line and whose lookup in `App.cs`
-  is the same code: installed for this question alone by `fast\probe\k2a-release.sh`, with
-  1.15-r6 put back after (`fast\probe\recorded\k2a-release.txt`), twelve WebDAV cases without
-  the pauses (`batches\k2a-crash.txt`, the case `davquick`) had 11 reach the synchronization and
-  2 crash there, with the same exception from the same place (`recorded\crash-1.16-r2\`). The
-  program's issue 1936, "Synchronizing/reloading database causes a crash", opened 2022-02-21 with
-  this stack and closed 2026-11-18 as "should be fixed", is this crash. It is a finding about
-  Keepass2Android, not about the store: what the program wrote in the cases that did not crash
-  is what the record has.
-- **"Cannot connect to file provider service"** when the WebDAV file was to be chosen (runs 1, 2,
-  5, 7 and 8, 6 cases): **a connection the emulator kept across a snapshot load.** The words are
-  the program's file chooser's, around "The server could not be reached", which the program
-  shows for a connection that timed out, and its log has the timeout (run 8,
-  `recorded\8-snapshot\dav-AB-r2-failure.txt`): "failed to connect to /10.0.2.2 (port 8080) from
-  /10.0.2.16 (port 43868) after 25000ms", the device's connection tracking holding that
-  connection as sent and never answered. What happens, each step measured:
+  On 1.15-r6 it came in 4 of the 13 WebDAV cases that reached the synchronization without the old
+  flows' pauses (runs 1 to 4) and in 4 of 32 with them (runs 5 to 11, and a run of eight WebDAV
+  cases that is not recorded; run 11's in `recorded\11-snapshot\dav-AB-r2-crash.txt`): the pauses, 4
+  s after the save to the cache and 2 s after opening the menu, which `k2a_cases.py` keeps from run
+  5 on, make it rarer and do not prevent it. Section 17's recorded runs never met it. **On
+  1.16-r2**, the newest release on 2026-12-06, whose `SynchronizeCachedDatabase.cs` is 1.15-r6's
+  line for line and whose lookup in `App.cs` is the same code: installed for this question alone by
+  `fast\probe\k2a-release.sh`, with 1.15-r6 put back after (`fast\probe\recorded\k2a-release.txt`),
+  twelve WebDAV cases without the pauses (`batches\k2a-crash.txt`, the case `davquick`) had 11 reach
+  the synchronization and 2 crash there, with the same exception from the same place
+  (`recorded\crash-1.16-r2\`). The program's issue 1936, "Synchronizing/reloading database causes a
+  crash", opened 2022-02-21 with this stack and closed 2026-11-18 as "should be fixed", is this
+  crash. It is a finding about Keepass2Android, not about the store: what the program wrote in the
+  cases that did not crash is what the record has. - **"Cannot connect to file provider service"**
+  when the WebDAV file was to be chosen (runs 1, 2, 5, 7 and 8, 6 cases): **a connection the
+  emulator kept across a snapshot load.** The words are the program's file chooser's, around "The
+  server could not be reached", which the program shows for a connection that timed out, and its log
+  has the timeout (run 8, `recorded\8-snapshot\dav-AB-r2-failure.txt`): "failed to connect to
+  /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms", the device's connection
+  tracking holding that connection as sent and never answered. What happens, each step measured:
 
   1. A WebDAV case ends with the program holding its connection to the server open. The load
      that starts the next case takes the device back to a state that knows nothing of that
@@ -1385,7 +1411,10 @@ a crash of the program, none a different answer of the program**, of three kinds
   from 10.0.2.16, the address the device reaches the host from.
 - **A press on the file in the system picker taken as a long press** (run 8, merge-AB-r2, once
   in nine runs): the picker took 5 s to appear, the device vibrated at the press, the file was
-  marked and not opened, and no password field came. Not pursued.
+  marked and not opened, and no password field came. Android's touch and hold was 0.4 s, its
+  default; `run.py` sets it to its longest, 1.5 s, in the starting state the snapshot keeps (from
+  run 10 on), and no case holds a touch. None of the 20 cases of runs 10 and 11 met it, which is
+  too few to call it gone for a press that came once in nine runs.
 
 **Which server drove the runs.** An Appium server started by hand while 18.2 was probed was still
 listening on port 4723 through runs 1 to 7, and `appium_up` took whatever answered on the port for
@@ -1415,10 +1444,9 @@ spends about 10 s before its first step, the load 2 s and the new session 8 s, w
 preparing the program again took 21 to 26 s. **This reverses what stood here on 2026-12-05**, "The
 snapshot costs more than it saves here": that was the snapshot saved compressed, whose load took
 47 to 62 s (18.3). `--reset app` stays. Stopping the program before a load (run 9) adds half a
-second a case.
-One load of run 7 took 22.4 s, add-r2's; the same case's load was the longest of runs 2, 5 and 6
-too, by 15 to 20 s, and why was not looked into. Not measured: the WebDAV cases with the pauses
-under `--reset app` (run 3 predates them; they add about 6 s).
+second a case, and about one load in ten takes 16 to 33 s for a reason not found (18.3). Not
+measured: the WebDAV cases with the pauses under `--reset app` (run 3 predates them; they add
+about 6 s).
 
 ### 18.6 What is still on the old path
 
