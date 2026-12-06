@@ -1,0 +1,16 @@
+# K2 (RUN.md 18.9): Keepass2Android's File handling settings and QuickUnlock, the overwrite
+# measurement's (section 11) and the synchronize measurement's (section 12), in the record's order.
+# The four attempts the overwrite paper's 2.5 counts are ported as deliberate cases under their
+# attempt tags, each on the file name its attempt had: the screen shown and nothing pressed
+# (attempt1), the setting turned off and the question left (attempt2).
+ow-setting-shown OLD NEW-diff nocheck-later-diff-r1-attempt1 NAME=k2a-nocheck-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-nocheck-later-diff-r1
+ow-setting-shown OLD NEW-diff nocheck-later-diff-r2-attempt1 NAME=k2a-nocheck-later-diff-r2 TMODE=later ANSWER=none ENTRY=phone-nocheck-later-diff-r2
+ow-setting OLD NEW-diff nocheck-later-diff-r1-attempt2 NAME=k2a-nocheck-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-nocheck-later-diff-r1
+ow-setting OLD NEW-diff nocheck-later-diff-r2-attempt2 NAME=k2a-nocheck-later-diff-r2 TMODE=later ANSWER=none ENTRY=phone-nocheck-later-diff-r2
+ow-setting OLD NEW-diff nocheck-later-diff-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-nocheck-later-diff-overwrite-r1
+ow-setting-reopen OLD NEW-diff nocheck-reopen-later-diff-r1 TMODE=later ANSWER=overwrite ENTRY=phone-nocheck-reopen-later-diff-r1
+sy-s6 SOLD - s6-alwaysmerge-r1 ANSWER=none SANSWER=none SETTING=^Always.merge.on.conflict$ PREFS=A
+sy-s6 SOLD - s7-nocheck-r1 ANSWER=overwrite SANSWER=none SETTING=^Check.for.modifications$ PREFS=A
+ow-qu OLD NEW-diff qu-later-diff-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-qu-later-diff-overwrite-r1
+ow-qu OLD NEW-diff qu-later-diff-overwrite-r2 TMODE=later ANSWER=overwrite ENTRY=phone-qu-later-diff-overwrite-r2
+sy-s9 SOLD - s9-quickunlock-merge-r1 ANSWER=merge SANSWER=none PREFS=A

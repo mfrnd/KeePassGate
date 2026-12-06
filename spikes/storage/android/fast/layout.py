@@ -66,6 +66,9 @@ def places(family, prog, tag):
         return os.path.join('runs', tag), os.path.join('logs', 'sync', tag + '.log')
     if family == 'overwrite' and tag.startswith('x-'):
         return None, os.path.join('logs', 'explore', f'{prog}-{tag[2:]}.log')
+    if family == 'overwrite' and re.search(r'-attempt\d+$', tag):
+        return (os.path.join('runs', 'not-counted', f'{prog}-{tag}'),
+                os.path.join('logs', 'not-counted', f'{prog}-{tag}.log'))
     top = 'B' if family == 'keepassdx' and re.match(r'^(mf|ext)', tag) else 'runs'
     return os.path.join(top, prog, tag), os.path.join('logs', top, prog, tag + '.log')
 
@@ -120,8 +123,11 @@ def dump(family, part, runs):
         for run, base in runs:
             bash(os.path.join(SCRIPTS, 'collect.sh'), os.path.join(part, run), base)
     elif family == 'overwrite':
-        out = os.path.join(part, 'logs', 'verdicts.txt')
-        bash(os.path.join(SCRIPTS, 'verdict.sh'), *[os.path.join(part, r) for r, _ in runs], out=out)
+        for name, rs in (('verdicts.txt', [r for r, _ in runs if 'not-counted' not in r]),
+                         ('verdicts-not-counted.txt', [r for r, _ in runs if 'not-counted' in r])):
+            if rs:
+                bash(os.path.join(SCRIPTS, 'verdict.sh'), *[os.path.join(part, r) for r in rs],
+                     out=os.path.join(part, 'logs', name))
     elif family in ('synchronize', 'background'):
         script = os.path.join(SCRIPTS, 'k2a-background' if family == 'background' else '', 'sverdict.sh')
         out = os.path.join(part, 'logs', 'sverdicts.txt')
@@ -173,6 +179,13 @@ def main(argv):
         part = os.path.join(fresh, FAMILIES[family]['dir'])
         print(f'{family}: {len(runs)} cases laid out below {part}')
         copy_bases(family, part)
+        if family == 'synchronize':
+            # The server's log and the SHA256SUMS its archive was held to, where the record keeps
+            # its own (`server\\`), as run.py leaves them in `out\\`.
+            for src, dst in (('rclone.log', 'rclone.log'), ('rclone-SHA256SUMS', 'SHA256SUMS')):
+                if os.path.exists(os.path.join(work, 'out', src)):
+                    os.makedirs(os.path.join(part, 'server'), exist_ok=True)
+                    shutil.copy(os.path.join(work, 'out', src), os.path.join(part, 'server', dst))
         if do_dump:
             dump(family, part, runs)
     return 0 if laid else 1

@@ -1,0 +1,16 @@
+# K3 (RUN.md 18.9): Keepass2Android over WebDAV with no desktop writer, the synchronize
+# measurement's cases 1 to 3c, 5 and 8 (section 12), on rclone as recorded, in the record's order,
+# and the overwrite measurement's exploration that met the cleartext refusal, from nothing stored.
+x-webdav OLD - x-webdav
+sy-s1 SOLD - s1-nothing-r1 ANSWER=none PREFS=A
+sy-s2 SOLD - s2-server-r1 ANSWER=none PREFS=A
+sy-s2 SOLD - s2-server-r2 ANSWER=none PREFS=A
+sy-s3a SOLD - s3a-phone-reachable-r1 ANSWER=none PREFS=A
+sy-s3c SOLD - s3c-phone-cacheonly-r1 ANSWER=none PREFS=A
+sy-s3c SOLD - s3c-phone-cacheonly-r2 ANSWER=none PREFS=A
+sy-s3b SOLD - s3b-phone-serverstopped-r1 ANSWER=none PREFS=A
+sy-s5 SOLD - s5-save-merge-r1 ANSWER=merge PREFS=A
+sy-s5 SOLD - s5-save-merge-r2 ANSWER=merge PREFS=A
+sy-s5 SOLD - s5-save-overwrite-r1 ANSWER=overwrite PREFS=A
+sy-s8 SOLD - s8-reopen-r1 ANSWER=none SANSWER=none PREFS=A
+sy-s8 SOLD - s8-reopen-r2 ANSWER=none SANSWER=none PREFS=A
