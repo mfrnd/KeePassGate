@@ -181,11 +181,14 @@ def main(argv):
         copy_bases(family, part)
         if family == 'synchronize':
             # The server's log and the SHA256SUMS its archive was held to, where the record keeps
-            # its own (`server\\`), as run.py leaves them in `out\\`.
+            # its own (`server\\`), as run.py leaves them in `out\\`; the log of a second run laid
+            # out into the same record after the first's, as the record's log holds every start.
             for src, dst in (('rclone.log', 'rclone.log'), ('rclone-SHA256SUMS', 'SHA256SUMS')):
                 if os.path.exists(os.path.join(work, 'out', src)):
                     os.makedirs(os.path.join(part, 'server'), exist_ok=True)
-                    shutil.copy(os.path.join(work, 'out', src), os.path.join(part, 'server', dst))
+                    with open(os.path.join(work, 'out', src), 'rb') as fi, \
+                            open(os.path.join(part, 'server', dst), 'ab' if dst == 'rclone.log' else 'wb') as fo:
+                        fo.write(fi.read())
         if do_dump:
             dump(family, part, runs)
     return 0 if laid else 1

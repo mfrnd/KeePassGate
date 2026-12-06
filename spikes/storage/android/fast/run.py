@@ -168,9 +168,11 @@ def read_bytes(pid):
 
 
 def wait_adb():
+    # 240 s: a snapshot load once left adb unanswered for more than 60 s, the slow load of
+    # RUN.md 18.3 at its longest, and the run ended there (RUN.md 18.9).
     t0 = time.monotonic()
     while 'ok' not in adb('shell', 'echo', 'ok', timeout=10):
-        if time.monotonic() - t0 > 60:
+        if time.monotonic() - t0 > 240:
             raise RuntimeError('adb did not answer')
         time.sleep(0.2)
 
