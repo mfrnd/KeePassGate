@@ -21,7 +21,10 @@ them. Every fresh log is held to the recorded log at the same place with the sam
   actions.
 
 Set aside in every text, as in `compare_dialogs.py --all`: a local date and time, a size, a host
-key's fingerprint and the log's own tag, and here a clock time and a short date as well.
+key's fingerprint and the log's own tag, and here a clock time and a short date as well. Set aside
+in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
+Android's and not the program's, which `uiautomator dump` lists and the session's page source does
+not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8).
 Prints a line per log and, for a log that differs, the first fact of each kind that differs, and
 exits 0 when every fresh log has a recorded log and both agree in every kind.
 """
@@ -33,6 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare_dialogs import NODE, STEP, key, logs, masked, text
 
 KINDS = ('listings', 'checks', 'prefs', 'device', 'notif')
+DECOR = ('statusBarBackground', 'navigationBarBackground')
 CLOCK = [(re.compile(r'\b\d{1,2}:\d\d(?::\d\d)?(?:\s?[AP]M)?\b'), '<clock>'),
          (re.compile(r'\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b'), '<date>')]
 HOST = re.compile(r'^(?:\[[^]]+\])?\s+\| (prefs|device|notif) (\S+?)( #\d+)?: ?(.*)$')
@@ -63,6 +67,8 @@ def facts(path, tag):
             continue
         m = NODE.search(ln)
         if m and listing is not None:
+            if m.group(1) in DECOR:
+                continue
             desc = re.search(r"""desc=('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""", ln)
             listing.append((m.group(1), screen_text(text(m.group(2)), tag),
                             screen_text(text(desc.group(1)), tag) if desc else ''))
