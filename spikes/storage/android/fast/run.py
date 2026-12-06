@@ -40,7 +40,8 @@ outcome, as the KeePassDX measurement kept the refusal's. The run:
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
    the emulator started again, cold, where it ended or hung before the load or in it (`restart`,
-   up to three starts, and the load made up to three times), makes a new session when the load
+   up to three starts, and the load made up to three times), every state then prepared and saved
+   again by the emulator started again (`save_again`), makes a new session when the load
    ended the old one's instrumentation, puts the opened base in
    place as the case's kind has it (Download, or the WebDAV server's directory, the server the
    kind reaches started and the other stopped), runs the case's steps, and pulls every file left
@@ -280,6 +281,19 @@ def restart(state, out, why):
             out(f'the start failed: {e}')
         why = 'did not start'
     raise RuntimeError('the emulator did not start again in three starts')
+
+
+def save_again(state, out):
+    """Every state of the run prepared again and saved again, by the emulator started again. Loaded
+    by an emulator started again, a snapshot an earlier start saved ended it in the second or third
+    load after the start, again and again (RUN.md 18.11); a new session first, the old one's
+    instrumentation having gone with the emulator."""
+    t0 = time.monotonic()
+    state['session'] = new_session(AGAIN)
+    for s in state['states']:
+        prep(state['session'], out, s)
+        out(f'snapshot {SNAPS[s]} saved again: ' + adb('emu', 'avd', 'snapshot', 'save', SNAPS[s]).strip())
+    say(f'the states {" ".join(state["states"])} prepared and saved again in {time.monotonic() - t0:.1f} s')
 
 
 def appium_up():
@@ -643,6 +657,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             why = gone(state)
             if why:
                 restart(state, out, why + ' before the load of ' + tag)
+                save_again(state, out)
             for p in (PKG, DX, KPD):
                 adb('shell', 'am', 'force-stop', p)
             time.sleep(0.5)
@@ -672,6 +687,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                     hung = state['proc'].poll() is None
                     out(f'the load failed: {e}')
                     restart(state, out, f'{"hung" if hung else "ended"} in the load of {tag}')
+                    save_again(state, out)
             out(f'load: ram.bin {cached}% in the page cache before, '
                 f'{(read_bytes(state["emu"]) - disk0) // 2**20} MB read from the disk, '
                 f'console {t2 - t1:.1f} s, adb {time.monotonic() - t2:.1f} s')
@@ -855,7 +871,8 @@ def run_cases(argv, reset, stamp):
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 18.3).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
-    state = {'session': None, 'stamp': stamp, 'starts': 0, 'kept': {}}
+    state = {'session': None, 'stamp': stamp, 'starts': 0, 'kept': {},
+             'states': starts if reset == 'snapshot' else []}
     emulator(state)
     appium = None
     failed = 0
