@@ -114,6 +114,15 @@ class Session:
     def clear(self, el):
         self.s('POST', f'/element/{el}/clear', {})
 
+    def rect(self, el):
+        """{'x', 'y', 'width', 'height'} of an element on the screen."""
+        return self.s('GET', f'/element/{el}/rect')
+
+    def settings(self, **values):
+        """The driver's settings, as `enableMultiWindows` (every window searched, or the one in
+        front only)."""
+        self.s('POST', '/appium/settings', {'settings': values})
+
     def source(self):
         return self.s('GET', '/source')
 
