@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
 # cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre
-# cspell:ignore threadtime toybox udid
+# cspell:ignore threadtime toybox udid davserve locksettings
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
 
@@ -12,14 +12,16 @@ As the WSL user, KVM opened to that user first (the family's root-setup.sh, as r
     <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 
 with <case> one of `k2a_cases.CASES`, and each VAR=value put into the case's context as the old
-batch lines handed it to a flow (ENTRY, TMODE, ANSWER). The run:
+batch lines handed it to a flow (ENTRY, TMODE, ANSWER, SETTING, PREFS; NAME, the file's name, for
+an attempt of the record ported under its own tag). The run:
 
 1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
    family's wait-boot.sh: root, animations off, the screen kept on);
 2. starts the Appium server and a session, which installs its driver's server on the device;
 3. brings Keepass2Android to each state the batch's cases start from (`STATES`): its data cleared,
    for state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP" stored), for
-   state `none` nothing stored, as the runs of sections 5 and 11 had it; all-files access allowed,
+   state `none` nothing stored, as the runs of sections 5 and 11 had it, and each of the two with
+   the screen lock PIN of the QuickUnlock runs set or not (`a-pin`, `none-pin`); all-files access allowed,
    started, the first-start notices answered, back at its start screen; and the system file picker
    opened once from it and left showing the device's Download folder (by the device's root and
    Download, if it did not open there), then closed with nothing picked, so that the program knows
@@ -27,18 +29,21 @@ batch lines handed it to a flow (ENTRY, TMODE, ANSWER). The run:
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
    makes a new session when the load ended the old one's instrumentation, puts the opened base in
-   place as the case's kind has it (Download, or the WebDAV server's directory), runs the case's
-   steps, and pulls every file left in Download, or the server's file and the cache, into
-   work/runs/<program>/<tag>/, with the opened file copied to files/pulled/<program>/<tag>.kdbx and
-   a line in files/pulled/manifest.txt when the case ended without a failure, as the family's
-   run-m.sh and run-dav.sh do;
-6. deletes the snapshots, uninstalls the driver's server, stops the emulator, the server and adb.
+   place as the case's kind has it (Download, or the WebDAV server's directory, the server the
+   kind reaches started and the other stopped), runs the case's steps, and pulls every file left
+   in Download, or the server's file and the cache, into work/runs/<program>/<tag>/, with the
+   opened file copied to files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt
+   when the case ended without a failure, as the family's run-m.sh and run-dav.sh do;
+6. takes the PIN away if a state set it, deletes the snapshots, uninstalls the driver's server,
+   stops the emulator, the servers and adb.
 
 The kinds, each as the old run script of its family put the file in place and pulled it: `main`
 (run-m.sh), `op` (run-op.sh: a `pushed sha256` line), `ow` (run-ow.sh: the file's time set to the
 device's clock less 600 s and a `given` line with its size, time and hash), `explore` (explore.sh:
-nothing pulled) and `dav` (run-dav.sh). Every file pulled from Download gets a `device` line with
-its hash, size and time, as run-ow.sh wrote it.
+nothing pulled), `dav` (run-dav.sh, on davserve.py) and `sy` (run-sy.sh, on rclone v1.68.2, the
+server the synchronize measurement ran: the opened copy put by srv-put.sh, the server's file and
+the cache stated by srv-stat.sh and pulled after). Every file pulled from Download gets a `device`
+line with its hash, size and time, as run-ow.sh wrote it.
 
 Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
 marks each part of the run in out/run-<utc>.log, and a line per case gives its parts' times.
@@ -71,9 +76,17 @@ ADB = SDK + '/platform-tools/adb'
 NODE = T + '/node-24.22.3/bin'
 PKG = 'keepass2android.keepass2android'
 PW = 'dummy-password-for-a-throwaway-file'
-# The starting states: the preferences setprefs.sh writes before the first start, or None for none.
-STATES = {'a': 'A', 'none': None}
-SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none'}
+# The starting states: the preferences setprefs.sh writes before the first start (None for none),
+# and whether the device has the screen lock PIN the QuickUnlock runs had (pin.sh's 4826).
+STATES = {'a': ('A', False), 'none': (None, False), 'a-pin': ('A', True), 'none-pin': (None, True)}
+SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'a-pin': 'kpg-fast-a-pin', 'none-pin': 'kpg-fast-none-pin'}
+PIN = '4826'
+# What setprefs.sh printed when each state was prepared (`prefs set A: ...`), which every case
+# loading the state's snapshot logs, as run-sy.sh logged setprefs.sh's line in each case.
+PREPARED = {}
+# The server each kind of case reaches over WebDAV, and its log of requests: section 17's
+# davserve.py, or the synchronize measurement's rclone (RUN.md 12, 14), both on port 8080.
+SERVERS = {'dav': (K + '/dav.sh', 'dav.log'), 'sy': (FAST + '/rclone.sh', 'rclone.log')}
 PORT = 4723
 DAVPW = os.environ.get('KPG_DAV_PASSWORD', '')
 os.environ['PATH'] = NODE + ':' + SDK + '/platform-tools:' + os.environ['PATH']
@@ -218,16 +231,37 @@ def alive(session):
         return False
 
 
+def pin_set():
+    """Whether the device has a screen lock credential: `locksettings get-disabled` answers for a
+    device with no credential and refuses to answer, the credential not given, for a device with
+    a credential (fast\\probe\\h2.py)."""
+    return "Credential can't be null" in adb('shell', 'locksettings', 'get-disabled')
+
+
+def pin(out, wanted):
+    """The screen lock PIN set or taken away. It lives in the device's storage, which a snapshot
+    load takes back to the snapshot's (fast\\probe\\h2.py), and outlives the run unless taken away."""
+    if wanted and not pin_set():
+        out('screen lock: ' + ' '.join(adb('shell', 'locksettings', 'set-pin', PIN).split()))
+    elif not wanted and pin_set():
+        out('screen lock: ' + ' '.join(adb('shell', 'locksettings', 'clear', '--old', PIN).split()))
+    out(f'screen lock PIN set: {pin_set()}')
+
+
 def prep(session, out, state='a'):
     """A state the batch's cases start from (step 3 of the module's comment)."""
+    prefs, with_pin = STATES[state]
     adb('shell', 'am', 'force-stop', PKG)
+    # The PIN first: a state without the PIN may follow a state with it in the same run.
+    pin(out, with_pin)
     # Touch and hold at its longest, 1.5 s: a tap that reaches a slow screen late was once taken
     # as a long press, which marked a file in the picker rather than opening it (RUN.md 18.5).
     # A case's long press holds 2.5 s (steps.py).
     adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
     out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
     out(adb('shell', 'pm', 'clear', PKG).strip())
-    out(f'state {state}: ' + (sh(K + '/setprefs.sh', STATES[state]) if STATES[state] else 'no preferences set'))
+    PREPARED[state] = sh(K + '/setprefs.sh', prefs) if prefs else 'no preferences set'
+    out(f'state {state}: ' + PREPARED[state])
     out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
     adb('shell', 'rm -f /sdcard/Download/*')
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
@@ -265,9 +299,21 @@ def stat(path):
     return adb('shell', 'stat', '-c', "'%s bytes, mtime %y'", path).strip()
 
 
+def server_for(state, kind, out):
+    """The server a kind of case reaches, running and not frozen, the other server stopped: a case
+    may have stopped or frozen its server and failed before starting or thawing it again."""
+    if state.get('server') not in (None, kind):
+        out(sh(SERVERS[state['server']][0], 'stop'))
+    script = SERVERS[kind][0]
+    if state.get('server') == kind:
+        sh(script, 'thaw')
+    out(sh(script, 'start'))
+    state['server'] = kind
+
+
 def one_case(state, reset, case, opened, arriving, tag, given=None):
     kind, start, flow = k2a_cases.CASES[case]
-    prog = 'k2a-dav' if kind == 'dav' else 'k2a'
+    prog = {'dav': 'k2a-dav', 'sy': 'k2a-sy'}.get(kind, 'k2a')
     work = f'{W}/work/runs/{prog}/{tag}'
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
@@ -316,6 +362,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 state['session'] = new_session(AGAIN)
                 out(f'new session after the load ({time.monotonic() - t0:.1f} s)')
             times.append(('session', time.monotonic() - t0))
+            out(f'state {start} as its preparation left it: {PREPARED.get(start, "not prepared in this run")}')
         else:
             if not alive(state['session']):
                 state['session'] = new_session(AGAIN)
@@ -324,13 +371,16 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             times.append(('app reset', time.monotonic() - t0))
         session = state['session']
         t1 = time.monotonic()
-        name = f'kpg-{tag}' if kind == 'dav' else f'{prog}-{tag}'
-        ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K,
+        # NAME on the batch line: the file's name an attempt of the record had, its tag the
+        # attempt's (`<tag>-attempt<n>`) and the file's the run's.
+        name = given.get('NAME') or (f'kpg-{tag}' if kind in ('dav', 'sy') else f'{prog}-{tag}')
+        ctx = {'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K, 'F': FAST,
                'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
-               'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root', 'DAVLOG': W + '/out/dav.log',
-               'OUT': work, 'ARRIVING': arriving, **given}
+               'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root',
+               'DAVLOG': W + '/out/' + SERVERS.get(kind, SERVERS['dav'])[1], 'BASES': bases, 'TAG': tag,
+               'OUT': work, 'ARRIVING': arriving, **given, 'NAME': name}
         dev = f'/sdcard/Download/{name}.kdbx'
-        if kind != 'dav':
+        if kind not in ('dav', 'sy'):
             out(adb('push', f'{bases}/{opened}.kdbx', dev).strip())
             got = adb('shell', 'sha256sum', dev).split(' ')[0]
             if kind == 'ow':
@@ -345,10 +395,16 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             else:
                 out(f'pushed sha256 {got}')
         else:
+            server_for(state, kind, out)
             os.makedirs(ctx['DAVROOT'], exist_ok=True)
             for f in os.listdir(ctx['DAVROOT']):
                 os.remove(os.path.join(ctx['DAVROOT'], f))
-            out(sh(K + '/dav.sh', 'put', name + '.kdbx', f'{bases}/{opened}.kdbx'))
+            if kind == 'sy':
+                # run-sy.sh: the opened copy put on the server as the desktop's synchronizer puts
+                # it, written beside and renamed over (srv-put.sh), logged as it logged it.
+                out(sh(K + '/srv-put.sh', name + '.kdbx', f'{bases}/{opened}.kdbx'))
+            else:
+                out(sh(K + '/dav.sh', 'put', name + '.kdbx', f'{bases}/{opened}.kdbx'))
             wait_server(out)
             out('the way to the server: ' + ' '.join(adb('shell', 'ip route get 10.0.2.2').split()))
         if arriving != '-':
@@ -383,6 +439,15 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         got = None
         if kind == 'explore':
             pass
+        elif kind == 'sy':
+            # run-sy.sh after its flow: 2 s, the server's file and the cache stated, the server's
+            # file copied, the cache and the local backup pulled, the server's directory listed.
+            time.sleep(2)
+            server_for(state, kind, out)
+            out(sh(K + '/srv-stat.sh', name + '.kdbx', 'end'))
+            shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
+            out(sh(K + '/pull-cache.sh', work, 'cache'))
+            out(sh('-c', f"ls -la {ctx['DAVROOT']}/"))
         elif kind != 'dav':
             out(adb('shell', 'ls', '-l', '--full-time', '/sdcard/Download/'))
             for f in adb('shell', 'ls /sdcard/Download/').split():
@@ -459,10 +524,13 @@ def run_cases(argv, reset, stamp):
         say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
         apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
         say(f"installed apk sha256 {adb('shell', 'sha256sum', apk).split(' ')[0]}")
-        if any(k2a_cases.CASES[k[0]][0] == 'dav' for k in cases):
-            if not DAVPW:
-                raise RuntimeError('KPG_DAV_PASSWORD is not set')
-            say(sh(K + '/dav.sh', 'start'))
+        if any(k2a_cases.CASES[k[0]][0] in SERVERS for k in cases) and not DAVPW:
+            raise RuntimeError('KPG_DAV_PASSWORD is not set')
+        if any(k2a_cases.CASES[k[0]][0] == 'sy' for k in cases):
+            # rclone as fetch-rclone.sh held it, and the SHA256SUMS it was held to, beside the
+            # run's server log, where layout.py finds them for the record's `server\`.
+            say(sh(FAST + '/rclone.sh', 'version'))
+            shutil.copy(W + '/rclone/spikes/storage/android/server/rclone-dl/SHA256SUMS', W + '/out/rclone-SHA256SUMS')
         part('driver')
         appium = appium_up()
         state['session'] = new_session(CAPS)
@@ -478,6 +546,9 @@ def run_cases(argv, reset, stamp):
         part('cases-done')
     finally:
         try:
+            # The PIN lives in the device's storage, which outlives the run: taken away.
+            if any(STATES[s][1] for s in starts):
+                pin(say, False)
             if reset == 'snapshot':
                 for s in starts:
                     adb('emu', 'avd', 'snapshot', 'delete', SNAPS[s])
@@ -485,7 +556,8 @@ def run_cases(argv, reset, stamp):
                 state['session'].quit()
             for p in DRIVER_PACKAGES:
                 adb('uninstall', p)
-            sh(K + '/dav.sh', 'stop')
+            for script, _ in SERVERS.values():
+                sh(script, 'stop')
         finally:
             if appium is not None:
                 appium.terminate()

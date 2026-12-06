@@ -3,9 +3,12 @@
     Copies this directory, and what it uses of the k2a-store family, into WSL, where the emulator
     runs: `~/kpg-fast/scripts/` (this directory) and `~/kpg-fast/scripts/k2a/` (the family's
     `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `teardown.sh`, `setprefs.sh`, `dav.sh`,
-    `davserve.py`, `pull-cache.sh` and `android.sha256`, and the overwrite measurement's
-    `replace.sh` and `devstat.sh`, which find adb through the family's `env.sh` beside them), every
-    file with LF line ends, and the bases named by -Bases into `~/kpg-fast/files/bases/`.
+    `davserve.py`, `pull-cache.sh` and `android.sha256`, the overwrite measurement's `replace.sh`,
+    `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh` and `srv-stat.sh`, and
+    the background measurement's `notif.sh`, which find adb through the family's `env.sh` beside
+    them), every file with LF line ends, the bases named by -Bases into `~/kpg-fast/files/bases/`,
+    and `server\fetch-rclone.sh` with the root `android.sha256` into `~/kpg-fast/rclone/` at their
+    places relative to each other.
 
 .DESCRIPTION
     WSL's drive mounts do not work under a basic user token on this machine (`RUN.md` 17.3), so the
@@ -15,7 +18,7 @@
 
         powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <dir>
 #>
-# cspell:ignore davpw davserve
+# cspell:ignore davpw davserve notif
 param(
     [Parameter(Mandatory)] [string] $Bases,
     [string] $Distro = 'Ubuntu-24.04',
@@ -37,9 +40,14 @@ foreach ($f in Get-ChildItem -Recurse -File $here | Where-Object { $_.Extension 
 foreach ($n in 'root-setup.sh', 'emu-start.sh', 'wait-boot.sh', 'teardown.sh', 'setprefs.sh', 'dav.sh', 'davserve.py', 'pull-cache.sh', 'events.sh', 'env.sh', 'android.sha256') {
     Put (Join-Path $family $n) "$work\scripts\k2a\$n"
 }
-foreach ($n in 'replace.sh', 'devstat.sh') {
+foreach ($n in 'replace.sh', 'devstat.sh', 'prefs.sh', 'srv-put.sh', 'srv-stat.sh') {
     Put (Join-Path $here "..\scripts\$n") "$work\scripts\k2a\$n"
 }
+Put (Join-Path $here '..\scripts\k2a-background\notif.sh') "$work\scripts\k2a\notif.sh"
+# The synchronize measurement's fetch-rclone.sh where it finds the root android.sha256 by its own
+# relative path, so that it runs unchanged; it fetches into rclone-dl\ beside itself (rclone.sh).
+Put (Join-Path $here '..\server\fetch-rclone.sh') "$work\rclone\spikes\storage\android\server\fetch-rclone.sh"
+Put (Join-Path $here '..\..\..\..\android.sha256') "$work\rclone\android.sha256"
 New-Item -ItemType Directory -Force "$work\files\bases" | Out-Null
 Copy-Item (Join-Path $Bases '*.kdbx') "$work\files\bases\" -Force
 "staged into $work"
