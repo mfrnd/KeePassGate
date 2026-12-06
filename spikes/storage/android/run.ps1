@@ -23,7 +23,8 @@
          bases, from the MD5 pair in `md5pair\recorded\md5pair\`; their dumps; and for the
          background synchronization of section 16, its state of the probe,
          `probe\k2a-background\Probe.csproj`, which that measurement's `expect.sh` and
-         `sverdict.sh` read with;
+         `sverdict.sh` read with; and `checks\keepassdx.py` and `checks\k2a_background.py`
+         against `recorded\`, into `out\keepassdx.txt` and `out\k2a-background.txt`;
       7. `compare.py`, the fresh output against the record.
 
     Python through `uv run --no-project`, with no package. What a program prints is written byte
@@ -118,10 +119,13 @@ Write-Host ("== KeePassDX bases and the background probe: {0:0.0} s" -f $clock.E
 
 $overwrite = Invoke-Python (Join-Path $here 'checks\overwrite.py') @() (Join-Path $here 'out\overwrite.txt')
 $synchronize = Invoke-Python (Join-Path $here 'checks\k2a_synchronize.py') @() (Join-Path $here 'out\k2a-synchronize.txt')
+$keepassdx = Invoke-Python (Join-Path $here 'checks\keepassdx.py') @() (Join-Path $here 'out\keepassdx.txt')
+$background = Invoke-Python (Join-Path $here 'checks\k2a_background.py') @() (Join-Path $here 'out\k2a-background.txt')
 
 & uv run --no-project python -I -X utf8 (Join-Path $here 'compare.py')
 $compare = $LASTEXITCODE
-if ($tables -ne 0 -or $tablesBases -ne 0 -or $overwrite -ne 0 -or $synchronize -ne 0 -or $compare -ne 0) {
+if ($tables -ne 0 -or $tablesBases -ne 0 -or $overwrite -ne 0 -or $synchronize -ne 0 -or $keepassdx -ne 0 -or
+    $background -ne 0 -or $compare -ne 0) {
     throw "a check differs: tables $tables, tables against the fresh bases $tablesBases, overwrite $overwrite, " +
-        "synchronize $synchronize, compare $compare"
+        "synchronize $synchronize, keepassdx $keepassdx, background $background, compare $compare"
 }
