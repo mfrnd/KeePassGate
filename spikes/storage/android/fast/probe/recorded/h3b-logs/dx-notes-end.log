@@ -1,0 +1,139 @@
+[2026-12-06T21:33:06.735Z] raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=15ms (0ms mobile, 0ms wifi, 15ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T21:33:07.087Z]   (0.35 s)
+[2026-12-06T21:33:07.087Z] waitfor rid:open_database_button 30
+[2026-12-06T21:33:07.199Z]   (0.11 s)
+[2026-12-06T21:33:07.199Z] tapuntil rid:open_database_button desc:Show roots 40
+[2026-12-06T21:33:07.855Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-06T21:33:09.958Z]   desc:Show roots after 1 press(es)
+[2026-12-06T21:33:09.958Z]   (2.76 s)
+[2026-12-06T21:33:09.959Z] pick kpdx-h3b.kdbx
+[2026-12-06T21:33:10.351Z]   tapped (331, 1271) 'kpdx-h3b.kdbx'
+[2026-12-06T21:33:10.351Z]   (0.39 s)
+[2026-12-06T21:33:10.351Z] waitfor rid:password_text_view 40
+[2026-12-06T21:33:13.004Z]   (2.65 s)
+[2026-12-06T21:33:13.004Z] typepw rid:password_text_view <the password>
+[2026-12-06T21:33:17.326Z]   typed 35 characters
+[2026-12-06T21:33:17.326Z]   (4.32 s)
+[2026-12-06T21:33:17.326Z] tapuntil rid:activity_password_open_button rid:add_button 60
+[2026-12-06T21:33:17.758Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T21:33:23.339Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T21:33:28.914Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T21:33:34.202Z]   rid:add_button after 3 press(es)
+[2026-12-06T21:33:34.202Z]   (16.88 s)
+[2026-12-06T21:33:34.202Z] waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") 20
+[2026-12-06T21:33:34.240Z]   (0.04 s)
+[2026-12-06T21:33:34.240Z] sleep 2
+[2026-12-06T21:33:36.240Z]   (2.00 s)
+[2026-12-06T21:33:36.240Z] longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") rid:menu_move 60 2000 600
+[2026-12-06T21:33:39.537Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
+[2026-12-06T21:33:47.716Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
+[2026-12-06T21:33:47.825Z]   rid:menu_move after 2 press(es)
+[2026-12-06T21:33:47.825Z]   (11.59 s)
+[2026-12-06T21:33:47.825Z] tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30
+[2026-12-06T21:33:48.241Z]   tapped (1024, 2120) 'More options'
+[2026-12-06T21:33:53.870Z]   tapped (1024, 2120) 'More options'
+[2026-12-06T21:33:54.925Z]   text:Edit after 2 press(es)
+[2026-12-06T21:33:54.925Z]   (7.10 s)
+[2026-12-06T21:33:54.925Z] tap text:Edit
+[2026-12-06T21:33:56.662Z]   tapped (799, 1966) 'Edit'
+[2026-12-06T21:33:56.662Z]   (1.74 s)
+[2026-12-06T21:33:56.662Z] waitfor rid:group_edit_name 20
+[2026-12-06T21:33:58.067Z]   (1.41 s)
+[2026-12-06T21:33:58.067Z] list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=custom                       text='' desc=''
+  ImageButton    c    (540, 612)   id=group_edit_icon_button       text='' desc=''
+  LinearLayout        (540, 823)   id=group_edit_name_container    text='' desc=''
+  EditText       c    (540, 830)   id=group_edit_name              text='G' desc=''
+  LinearLayout        (540, 1043)  id=group_edit_note_container    text='' desc=''
+  EditText       c    (540, 1050)  id=group_edit_note              text='{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}' desc=''
+  FrameLayout         (540, 1268)  id=group_edit_expiration        text='' desc=''
+  LinearLayout        (457, 1268)  id=expiration_label             text='' desc=''
+  EditText       c    (457, 1270)  id=expiration_text              text='Never' desc=''
+  Switch         cx   (886, 1269)  id=expiration_checkbox          text='' desc=''
+  LinearLayout        (540, 1442)  id=group_edit_searchable_container text='' desc=''
+  Spinner        c    (540, 1449)  id=group_edit_searchable        text='Inherit' desc=''
+  ImageButton    cx   (892, 1449)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  LinearLayout        (540, 1619)  id=group_tags_label             text='' desc=''
+  EditText       c    (540, 1627)  id=group_tags_completion_view   text='kpg.reader, team, ' desc=''
+  ImageButton    cx   (892, 1627)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  ScrollView          (540, 1840)  id=buttonPanel                  text='' desc=''
+  Button         c    (683, 1840)  id=button2                      text='Cancel' desc=''
+  Button         c    (887, 1840)  id=button1                      text='OK' desc=''
+[2026-12-06T21:33:58.217Z]   (0.15 s)
+[2026-12-06T21:33:58.217Z] append rid:group_edit_note -n {"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n end
+[2026-12-06T21:34:04.465Z]   appended '-n': '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n'
+[2026-12-06T21:34:04.465Z]   (6.25 s)
+[2026-12-06T21:34:04.465Z] mark /sdcard/Download/kpdx-h3b.kdbx
+[2026-12-06T21:34:04.497Z]   marked /sdcard/Download/kpdx-h3b.kdbx sha256 abd18e3a8b64aab7
+[2026-12-06T21:34:04.497Z]   (0.03 s)
+[2026-12-06T21:34:04.497Z] tap text:OK
+[2026-12-06T21:34:04.951Z]   tapped (887, 1402) 'OK'
+[2026-12-06T21:34:04.952Z]   (0.45 s)
+[2026-12-06T21:34:04.952Z] waitchange /sdcard/Download/kpdx-h3b.kdbx 45
+[2026-12-06T21:34:09.258Z]   waitchange: /sdcard/Download/kpdx-h3b.kdbx changed after 1.2 s, stable, sha256 1412c99a8f05a371
+[2026-12-06T21:34:09.258Z]   (4.31 s)
+[2026-12-06T21:34:09.258Z] longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") rid:menu_move 60 2000 600
+[2026-12-06T21:34:12.252Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
+[2026-12-06T21:34:20.476Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
+[2026-12-06T21:34:28.661Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
+[2026-12-06T21:34:28.743Z]   rid:menu_move after 3 press(es)
+[2026-12-06T21:34:28.743Z]   (19.48 s)
+[2026-12-06T21:34:28.743Z] tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30
+[2026-12-06T21:34:29.138Z]   tapped (1024, 2120) 'More options'
+[2026-12-06T21:34:30.274Z]   text:Edit after 1 press(es)
+[2026-12-06T21:34:30.274Z]   (1.53 s)
+[2026-12-06T21:34:30.274Z] tap text:Edit
+[2026-12-06T21:34:31.696Z]   tapped (799, 1966) 'Edit'
+[2026-12-06T21:34:31.696Z]   (1.42 s)
+[2026-12-06T21:34:31.696Z] waitfor rid:group_edit_name 20
+[2026-12-06T21:34:32.938Z]   (1.24 s)
+[2026-12-06T21:34:32.939Z] list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=custom                       text='' desc=''
+  ImageButton    c    (540, 612)   id=group_edit_icon_button       text='' desc=''
+  LinearLayout        (540, 823)   id=group_edit_name_container    text='' desc=''
+  EditText       c    (540, 830)   id=group_edit_name              text='G' desc=''
+  LinearLayout        (540, 1043)  id=group_edit_note_container    text='' desc=''
+  EditText       c    (540, 1050)  id=group_edit_note              text='{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n' desc=''
+  FrameLayout         (540, 1268)  id=group_edit_expiration        text='' desc=''
+  LinearLayout        (457, 1268)  id=expiration_label             text='' desc=''
+  EditText       c    (457, 1270)  id=expiration_text              text='Never' desc=''
+  Switch         cx   (886, 1269)  id=expiration_checkbox          text='' desc=''
+  LinearLayout        (540, 1442)  id=group_edit_searchable_container text='' desc=''
+  Spinner        c    (540, 1449)  id=group_edit_searchable        text='Inherit' desc=''
+  ImageButton    cx   (892, 1449)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  LinearLayout        (540, 1619)  id=group_tags_label             text='' desc=''
+  EditText       c    (540, 1627)  id=group_tags_completion_view   text='kpg.reader, team, ' desc=''
+  ImageButton    cx   (892, 1627)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  ScrollView          (540, 1840)  id=buttonPanel                  text='' desc=''
+  Button         c    (683, 1840)  id=button2                      text='Cancel' desc=''
+  Button         c    (887, 1840)  id=button1                      text='OK' desc=''
+[2026-12-06T21:34:33.054Z]   (0.12 s)
+[2026-12-06T21:34:33.054Z] key BACK
+[2026-12-06T21:34:33.928Z]   (0.87 s)
+[2026-12-06T21:34:33.929Z] sleep 2
+[2026-12-06T21:34:35.929Z]   (2.00 s)
+[2026-12-06T21:34:35.929Z] key BACK
+[2026-12-06T21:34:36.632Z]   (0.70 s)

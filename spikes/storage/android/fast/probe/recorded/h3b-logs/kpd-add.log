@@ -1,0 +1,73 @@
+[2026-12-06T22:03:43.798Z] list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (753, 222)   id=menu_toggle_pass             text='SHOW PASS' desc=''
+  Button         c    (982, 222)   id=menu_donate                  text='DONATE' desc=''
+  ScrollView          (540, 1186)  id=entry_scroll                 text='' desc=''
+  TextView            (534, 325)   id=entry_title_label            text='Name:' desc=''
+  EditText       c    (534, 414)   id=entry_title                  text='name' desc=''
+  View                (534, 494)   id=divider_title                text='' desc=''
+  TextView            (101, 522)   id=entry_user_name_label        text='User Name:' desc=''
+  EditText       c    (534, 611)   id=entry_user_name              text='username' desc=''
+  View                (534, 691)   id=divider_username             text='' desc=''
+  TextView            (39, 719)    id=entry_url_label              text='URL:' desc=''
+  EditText       c    (534, 808)   id=entry_url                    text='url' desc=''
+  View                (534, 888)   id=divider_url                  text='' desc=''
+  TextView            (90, 916)    id=entry_password_label         text='Password:' desc=''
+  EditText       c    (413, 1007)  id=entry_password               text='password' desc=''
+  Button         c    (948, 1009)  id=generate_button              text='…' desc=''
+  View                (534, 1093)  id=divider_password             text='' desc=''
+  TextView            (163, 1121)  id=entry_confpassword_label     text='Confirm password:' desc=''
+  EditText       c    (534, 1212)  id=entry_confpassword           text='confirm password' desc=''
+  View                (534, 1295)  id=divider_confpassword         text='' desc=''
+  TextView            (100, 1323)  id=entry_comment_label          text='Comments:' desc=''
+  EditText       c    (534, 1412)  id=entry_comment                text='comment' desc=''
+  View                (534, 1475)  id=divider_comment              text='' desc=''
+  ImageButton    c    (41, 1518)   id=add_advanced                 text='' desc='Add string'
+  View                (540, 2074)  id=entry_divider                text='' desc=''
+  Button         c    (121, 2142)  id=entry_save                   text='SAVE' desc=''
+  Button         c    (363, 2142)  id=entry_cancel                 text='CANCEL' desc=''
+[2026-12-06T22:03:43.920Z]   (0.12 s)
+[2026-12-06T22:03:43.920Z] type rid:entry_title droid-added
+[2026-12-06T22:03:47.220Z]   typed 'droid-added'
+[2026-12-06T22:03:47.220Z]   (3.30 s)
+[2026-12-06T22:03:47.220Z] mark /sdcard/Download/kpd-h3b.kdbx
+[2026-12-06T22:03:47.257Z]   marked /sdcard/Download/kpd-h3b.kdbx sha256 ecf23a986020b969
+[2026-12-06T22:03:47.257Z]   (0.04 s)
+[2026-12-06T22:03:47.258Z] tapor rid:entry_save 140 2141
+[2026-12-06T22:03:47.790Z]   tapped (121, 1457) 'SAVE'
+[2026-12-06T22:03:47.790Z]   (0.53 s)
+[2026-12-06T22:03:47.790Z] waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("droid-added") 40
+[2026-12-06T22:03:49.822Z]   (2.03 s)
+[2026-12-06T22:03:49.823Z] waitchange /sdcard/Download/kpd-h3b.kdbx 30
+[2026-12-06T22:03:53.144Z]   waitchange: /sdcard/Download/kpd-h3b.kdbx changed after 0.1 s, stable, sha256 8ef8bf35428627a8
+[2026-12-06T22:03:53.144Z]   (3.32 s)
+[2026-12-06T22:03:53.144Z] list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 814)    id=entry_icon                   text='' desc=''
+  TextView            (598, 813)   id=entry_text                   text='droid-added' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T22:03:53.287Z]   (0.14 s)

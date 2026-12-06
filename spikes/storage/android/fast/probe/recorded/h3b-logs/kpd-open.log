@@ -1,0 +1,60 @@
+[2026-12-06T22:03:27.258Z] raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=149ms (0ms mobile, 0ms wifi, 149ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T22:03:28.250Z]   (0.99 s)
+[2026-12-06T22:03:28.250Z] clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40
+[2026-12-06T22:03:28.390Z]   (0.14 s)
+[2026-12-06T22:03:28.391Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-06T22:03:28.807Z]   tapped (137, 453) 'OPEN'
+[2026-12-06T22:03:30.980Z]   desc:Show roots after 1 press(es)
+[2026-12-06T22:03:30.980Z]   (2.59 s)
+[2026-12-06T22:03:30.981Z] pick kpd-h3b.kdbx
+[2026-12-06T22:03:31.591Z]   tapped (321, 1271) 'kpd-h3b.kdbx'
+[2026-12-06T22:03:31.591Z]   (0.61 s)
+[2026-12-06T22:03:31.591Z] waitfor rid:pass_ok 40
+[2026-12-06T22:03:33.303Z]   (1.71 s)
+[2026-12-06T22:03:33.303Z] typepw rid:password <the password>
+[2026-12-06T22:03:36.812Z]   typed 35 characters
+[2026-12-06T22:03:36.812Z]   (3.51 s)
+[2026-12-06T22:03:36.812Z] tapuntil rid:pass_ok rid:add_entry 60
+[2026-12-06T22:03:37.188Z]   tapped (137, 1045) 'OK'
+[2026-12-06T22:03:39.763Z]   rid:add_entry after 1 press(es)
+[2026-12-06T22:03:39.763Z]   (2.95 s)
+[2026-12-06T22:03:39.763Z] list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T22:03:39.995Z]   (0.23 s)
