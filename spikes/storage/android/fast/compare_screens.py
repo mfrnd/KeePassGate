@@ -24,9 +24,11 @@ Set aside in every text, as in `compare_dialogs.py --all`: a local date and time
 key's fingerprint and the log's own tag, and here a clock time and a short date as well. Set aside
 in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
 Android's and not the program's, which `uiautomator dump` lists and the session's page source does
-not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8). `--aside` sets aside the nodes of the
-ids named as well, and with `desc:<text>` the nodes whose description begins so, for a reading that
-shows what is left once a fact the record itself varies is set aside (KeePassDX's "modified" image,
+not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8), and a toast, which the session's page
+source keeps for 3.5 s after it shows and `uiautomator dump` never lists (RUN.md 18.11). `--aside`
+sets aside the nodes of the ids named as well, and with `desc:<text>` the nodes whose description
+begins so, for a reading that shows what is left once a fact the record itself varies is set aside
+(KeePassDX's "modified" image,
 `database_modified`, and its drawer's button, "Navigation drawer open" or "close", RUN.md 18.10).
 Prints a line per log and, for a log that differs, the first fact of each kind that differs, and
 exits 0 when every fresh log has a recorded log and both agree in every kind.
@@ -40,6 +42,9 @@ from compare_dialogs import NODE, STEP, key, logs, masked, text
 
 KINDS = ('listings', 'checks', 'prefs', 'device', 'notif')
 DECOR = ('statusBarBackground', 'navigationBarBackground')
+# A toast, which the session's page source keeps for 3.5 s after it shows and `uiautomator dump`
+# never listed: KeePassDroid's "Select to copy username to clipboard" (RUN.md 18.11).
+TOAST = re.compile(r'^\s+Toast\s')
 CLOCK = [(re.compile(r'\b\d{1,2}:\d\d(?::\d\d)?(?:\s?[AP]M)?\b'), '<clock>'),
          (re.compile(r'\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b'), '<date>')]
 HOST = re.compile(r'^(?:\[[^]]+\])?\s+\| (prefs|device|notif) (\S+?)( #\d+)?: ?(.*)$')
@@ -70,7 +75,7 @@ def facts(path, tag):
             continue
         m = NODE.search(ln)
         if m and listing is not None:
-            if m.group(1) in DECOR:
+            if m.group(1) in DECOR or TOAST.match(ln):
                 continue
             desc = re.search(r"""desc=('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""", ln)
             d = screen_text(text(desc.group(1)), tag) if desc else ''
