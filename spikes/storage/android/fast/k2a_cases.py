@@ -347,8 +347,8 @@ def ow_sync(ctx):
     ] + LOOK_KPG + ow_edit(ctx)
 
 
-# <case>: (kind, starting state, steps or a function of the context giving them). The kind says how
-# the opened file is put in place and what is pulled after (run.py): `main` as section 17's
+# <case>: (kind, starting state, steps or a function of the context giving them). The kind decides
+# how the opened file is put in place and what is pulled after (run.py): `main` as section 17's
 # run-m.sh, `op` as the first measurement's run-op.sh, `ow` as the overwrite measurement's run-ow.sh
 # (the file's time set to the device's clock less 600 s), `explore` as its explore.sh (nothing
 # pulled), `dav` as section 17's run-dav.sh. The state is run.STATES'.
