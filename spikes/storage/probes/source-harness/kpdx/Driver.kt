@@ -28,9 +28,16 @@
 //   rename-group <group> <suffix>   GroupEditDialogFragment.retrieveGroupInfoFromViews with the name
 //                                   changed, then UpdateGroupRunnable
 //   group-notes <group> append|set <text>   the same dialog with the notes changed (KeePassDX only)
+//   group-tags <group> append|set <text>    the same dialog with the tags field's text changed, read
+//                                   back as the tags view gives them (KeePassDX only)
+//   add-group <group> <title>       GroupActivity's creation dialog (a GroupInfo with empty notes),
+//                                   its views read back with the name typed, then AddGroupRunnable
+//                                   (KeePassDX only)
+//   copy-entry <entry> <group>      CopyNodesRunnable for the entry (KeePassDX only)
 //   recycle <entry> | purge <entry> DeleteNodesRunnable for the entry: to the bin when it can be
 //                                   recycled, deleted with a deletion record when it cannot (inside
 //                                   the bin); the two names are the same step
+//   recycle-group <group>           DeleteNodesRunnable for the group, as for an entry (KeePassDX only)
 //   empty-bin                       GroupViewModel.emptyRecycleBin: DeleteNodesRunnable for every
 //                                   group and entry in the bin
 //   move-entry <entry> <group> | move-group <group> <group>   MoveNodesRunnable
@@ -49,6 +56,7 @@ import com.kunzisoft.keepass.database.element.Entry
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.Group
 import com.kunzisoft.keepass.database.element.MasterCredential
+import com.kunzisoft.keepass.database.element.Tags
 import com.kunzisoft.keepass.database.element.security.ProtectedString
 import com.kunzisoft.keepass.database.element.icon.IconImage
 import com.kunzisoft.keepass.database.element.icon.IconImageStandard
@@ -170,7 +178,11 @@ fun run(lines: List<String>) {
                 "add" -> split(l, 3).let { p -> add(s, group(s, p[1]), p[2]) }
                 "rename-group" -> split(l, 3).let { p -> editGroup(s, group(s, p[1]), "title", "append", p[2]) }
                 "group-notes" -> split(l, 4).let { p -> editGroup(s, group(s, p[1]), "notes", p[2], p.getOrElse(3) { "" }) }
+                "group-tags" -> split(l, 4).let { p -> editGroup(s, group(s, p[1]), "tags", p[2], p.getOrElse(3) { "" }) }
+                "add-group" -> split(l, 3).let { p -> addGroup(s, group(s, p[1]), p[2]) }
+                "copy-entry" -> split(l, 3).let { p -> copyEntry(s, entry(s, p[1]), group(s, p[2])) }
                 "recycle", "purge" -> split(l, 2).let { p -> delete(s, listOf(), listOf(entry(s, p[1]))) }
+                "recycle-group" -> split(l, 2).let { p -> delete(s, listOf(group(s, p[1])), listOf()) }
                 "empty-bin" -> db(s).recycleBin?.let { bin -> delete(s, bin.getChildGroups(), bin.getChildEntries()) }
                 "move-entry" -> split(l, 3).let { p -> move(s, group(s, p[2]), listOf(), listOf(entry(s, p[1]))) }
                 "move-group" -> split(l, 3).let { p -> move(s, group(s, p[2]), listOf(group(s, p[1])), listOf()) }
@@ -358,6 +370,8 @@ fun editGroup(s: Session, oldGroup: Group, field: String, how: String, text: Str
     when (field) {
         "title" -> info.title = changed(info.title, how, text)
         "notes" -> info.notes = changed(info.notes ?: "", how, text)
+        // The tags view gives back the tags its text holds, split as Tags reads a string.
+        "tags" -> info.tags = Tags(changed(info.tags.toString(), how, text))
     }
     val newGroup = database.updateGroup(Group(oldGroup), info)
     if (oldGroup.nodeId == newGroup.nodeId) {
@@ -367,6 +381,30 @@ fun editGroup(s: Session, oldGroup: Group, field: String, how: String, text: Str
         if (database.rootGroup == oldGroup) database.rootGroup = newGroup
         database.updateGroup(newGroup)
     }
+}
+
+// GroupActivity.launchDialogForGroupCreation (a GroupInfo with empty notes, since a KDBX database
+// allows notes in every group), GroupEditDialogFragment.retrieveGroupInfoFromViews with the name
+// typed and every other view giving back what it was given (the expiry as for an edit), then
+// AddGroupRunnable: init and nodeAction.
+fun addGroup(s: Session, parent: Group, title: String) {
+    val database = db(s)
+    val info = GroupInfo().apply { if (database.allowAddNoteInEachGroup) notes = "" }
+    info.title = title
+    if (!info.expires) info.expiryTime = DateInstant.NEVER_EXPIRES
+    val newGroup = database.createGroup(info) ?: throw IllegalStateException("createGroup(info) failed")
+    newGroup.touch(modified = true, touchParents = true)
+    parent.touch(modified = true, touchParents = true)
+    database.addGroupTo(newGroup, parent)
+}
+
+// CopyNodesRunnable.nodeAction, for one entry.
+fun copyEntry(s: Session, entryToCopy: Entry, newParent: Group) {
+    val database = db(s)
+    if (newParent == database.rootGroup && !database.rootCanContainsEntry()) throw IllegalStateException("CopyEntryDatabaseException")
+    newParent.touch(modified = false, touchParents = true)
+    val entryCopied = database.copyEntryTo(entryToCopy = entryToCopy, newParent = newParent)
+    entryCopied.touch(modified = true, touchParents = true)
 }
 
 // DeleteNodesRunnable.nodeAction. The bin's title is used only when the bin has to be made.
