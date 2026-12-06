@@ -1,0 +1,18 @@
+[2026-12-06T16:31:04.136Z] list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ScrollView          (540, 1077)  id=activity_file_selection_coordinator_layout text='' desc=''
+  LinearLayout        (540, 341)   id=app_bar                      text='' desc=''
+  FrameLayout         (540, 341)   id=toolbar_layout               text='' desc=''
+  LinearLayout        (540, 341)   id=file_selection_title_container text='' desc=''
+  TextView            (480, 291)   id=file_selection_title_part_1  text='KeePass' desc=''
+  TextView            (715, 291)   id=file_selection_title_part_2  text='DX' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='About'
+  Button         c    (882, 233)   id=menu_app_settings            text='' desc='Settings'
+  Button         c    (1014, 233)  id=menu_about                   text='' desc='About'
+  RecyclerView   f    (540, 1273)  id=file_list                    text='' desc=''
+  ViewGroup           (540, 2108)  id=file_selection_buttons_container text='' desc=''
+  Button         c    (270, 2109)  id=create_database_button       text='Create new vault' desc=''
+  Button         c    (799, 2108)  id=open_database_button         text='Open existing vault' desc=''
+[2026-12-06T16:31:04.383Z]   (0.25 s)
