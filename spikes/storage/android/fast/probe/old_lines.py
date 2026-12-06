@@ -1,4 +1,4 @@
-# cspell:ignore textre
+# cspell:ignore textre sname
 """Holds the old flows' lines the cases' steps carry (steps.py) to the record's step lines, before
 any run: each batch line's case unrolled to the lines its steps would log, the steps inside an
 `ifthen` taken where the record's log has the wait answered, and held line by line, in order, to
