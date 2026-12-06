@@ -1,8 +1,0 @@
-# The program the fast harness runs and the Android SDK command-line tools, lines of the earlier
-# measurements' pins character for character. Four columns: the file's SHA-256; a name and the
-# file, which is where the APK is put under the download directory `dl` inside WSL; the SHA-256
-# of the certificate that signed it; and where it is downloaded from. `sdk-setup.sh` reads the
-# SDK line, and `../probe/k2a-release.sh` refuses an APK whose hash or signer is not its line's.
-# Keepass2Android 1.15-r6 is the earlier measurements' file.
-5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d  k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk  0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939  https://github.com/PhilippC/keepass2android/releases/download/v1.15-r6/keepass2android.keepass2android-Signed-x64.apk
-4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  sdk/commandlinetools-linux-15859902_latest.zip  -  https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip

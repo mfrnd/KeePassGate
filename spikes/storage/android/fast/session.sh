@@ -1,5 +1,5 @@
 #!/bin/sh
-# One run, from Windows, as root inside WSL: KVM opened to the user (k2a/root-setup.sh),
+# One run, from Windows, as root inside WSL: KVM opened to the user (the family's root-setup.sh),
 # then as that user run.py over the batch files named, in one wsl.exe invocation so that the
 # instance stays up while the emulator runs. The WebDAV password is the environment's
 # KPG_DAV_PASSWORD, or one invented here for this run.

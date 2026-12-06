@@ -1,0 +1,12 @@
+# Keepass2Android: open; open the ordinary entry P1 at the root; edit; append -phone to its password;
+# save (the editor's Save writes the file).
+include k2a-open.flow
+tap ^P1$
+waitfor entry_edit 20
+tap entry_edit
+waitfor entry_password 20
+appendpw entry_password -phone
+tap menu_save
+waitfor entry_edit 120
+sleep 5
+list

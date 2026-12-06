@@ -4,7 +4,7 @@
 
     python3 probe_tools.py <reps>
 
-As the WSL user, the emulator not yet running (KVM opened by k2a/root-setup.sh first).
+As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first).
 Starts kpg30 as run.py does, runs a one-command Maestro flow twice (the first brings its driver up,
 the second with --no-reinstall-driver), makes an Appium session, and then <reps> times for each
 driver: brings Keepass2Android to run.py's starting state (`run.prep`, over the Appium session),

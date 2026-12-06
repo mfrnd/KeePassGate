@@ -12,7 +12,7 @@ connection would end the session's (they logged window titles only in the record
 program was asked and answered, and the order of every press, are the old flows'.
 
 ${NAME} is the file's name on the device, ${SRC} the arriving base, ${PW} the database password,
-${DAVPW} the WebDAV password, ${K} the scripts in k2a/, ${SNAME} the file's name on the server.
+${DAVPW} the WebDAV password, ${K} the family's scripts, ${SNAME} the file's name on the server.
 """
 
 # k2a-open.flow and picker.flow: Open file..., System file picker, the file (the picker is in

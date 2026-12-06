@@ -31,7 +31,6 @@ The same day the way of running was made faster, on the maintainer's decisions: 
 merge do to the file from the program's source, the emulator for what only the screen shows, one
 snapshot per run, and the screen driven over a live connection. Section 18 is that way, with the
 time split before it and the timings after, and the proof that each case it replaced matches.
-On 2026-12-06 the old path was retired; 18.6 lists what went, what stayed and what moved.
 
 **What ran again from the branch on 2026-11-16, and what came out:**
 
@@ -74,8 +73,8 @@ its claims no output here shows, and sections 11.5 and 12.5 the same for the lat
 | `android-evidence\sync\<label>\` | `recorded\sync\<label>\` |
 | `android-evidence\logs\`, with `logs\runs\<program>\` and `not-counted\` | `recorded\logs\` |
 | `android-evidence\keepasslib-memprot-reset.txt`, and `logs\keepasslib-memprot-reset.txt` in a comment of `Store.cs` | `recorded\keepasslib-memprot-reset.txt` |
-| `android-evidence\flows\` | `scripts\flows\` at `414ee8f7`, retired (18.6) |
-| `android-evidence\scripts\`, and `scripts\` in measured 1.4 | `scripts\` at `414ee8f7`; the Windows side is still in `scripts\` (18.6) |
+| `android-evidence\flows\` | `scripts\flows\` |
+| `android-evidence\scripts\`, and `scripts\` in measured 1.4 | `scripts\` |
 | `android-evidence\probe\` | `probe\` |
 | `spikes\storage\android\work\runs\` and `work\base\` in the draft evaluation and in `papers\options\rules-linked\critique-survival.md` | `recorded\runs\` and `recorded\base\`; a fresh run writes `work\` |
 | `spikes\storage\probes\ground-android\src\` in ground 0 | not carried: the clones, listed in section 10 |
@@ -101,9 +100,9 @@ in `scripts\flows\`, and `collect.sh` and `sync.sh` find the probe in `probe\` a
 | R2, step 8 again, Git Bash | `sh spikes/storage/android/scripts/sync-all.sh [<runs> <bases>]` | `work\sync\` | `recorded\sync\` | 39 s | none |
 | R3, the comparison | `uv run --no-project python -I -X utf8 spikes\storage\android\compare.py` | prints | | under 1 s | |
 | R4, the record against the tables | `uv run --no-project python -I -X utf8 spikes\storage\android\checks\tables.py` | prints | | under 1 s | |
-| R5, the emulator flows | under Linux, section 5, retired (18.6) | `work\runs\`, `out\runs\`, `out\batch-*.txt` | `recorded\runs\`, `recorded\logs\` | not run | 17:01 to 19:48 UTC |
-| R6, the overwrite flows | under Linux, section 11.2, retired (18.6) | `work\runs\`, `work\not-counted\`, `out\runs\`, `out\batch-*.txt` | `recorded\overwrite\` | not run | 21:07 to 01:05 UTC |
-| R7, the synchronize flows | under Linux, section 12.2, retired (18.6) | `work\sync\`, `out\sync\`, `server\root\` | `recorded\k2a-synchronize\` | not run | 22:59 to 01:09 UTC |
+| R5, the emulator flows | under Linux, section 5 | `work\runs\`, `out\runs\`, `out\batch-*.txt` | `recorded\runs\`, `recorded\logs\` | not run | 17:01 to 19:48 UTC |
+| R6, the overwrite flows | under Linux, section 11.2 | `work\runs\`, `work\not-counted\`, `out\runs\`, `out\batch-*.txt` | `recorded\overwrite\` | not run | 21:07 to 01:05 UTC |
+| R7, the synchronize flows | under Linux, section 12.2 | `work\sync\`, `out\sync\`, `server\root\` | `recorded\k2a-synchronize\` | not run | 22:59 to 01:09 UTC |
 | R8, KeePass's own Synchronize again, Git Bash | `sh spikes/storage/android/scripts/sverdict.sh <dir>` and `sh spikes/storage/android/scripts/expect.sh <dir>`, for each of the five runs of section 12.2 | `<dir>\keepass-sync\` | `recorded\k2a-synchronize\runs\<run>\keepass-sync\` | 50 s | none |
 | R9, the later records against their tables | `uv run --no-project python -I -X utf8 spikes\storage\android\checks\overwrite.py`, and the same with `checks\k2a_synchronize.py` | prints | | under 1 s each | |
 
@@ -202,9 +201,6 @@ the project's sources, so that the later state of the probe in `probe\overwrite\
 which is a project of its own, is not compiled into this project.
 
 ## 5. The emulator flows: recorded on 2026-11-15, not re-run
-
-**Retired on 2026-12-06**: the scripts, flows and batches named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
 
 The Linux side drives the programs; the Windows side makes and reads the databases. Each run
 starts from cleared data, puts one base alone in `/sdcard/Download`, runs a flow with `k.py`,
@@ -452,9 +448,6 @@ read back by `verdict.sh` on the Windows side.
 
 ### 11.2 Its commands
 
-**Retired on 2026-12-06**: the scripts, flows and batches named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
-
 The bases come from R1, which writes them into `work\base\` beside the first measurement's. The
 emulator runs, recorded on 2026-11-15 and 16 and **not run again here**, the emulator being in use,
 go under Linux from this directory, after the setup of section 5 (the device was started without
@@ -575,9 +568,6 @@ cached copy as it is then.
 
 ### 12.2 Its commands
 
-**Retired on 2026-12-06**: the scripts, flows and batches named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
-
 The bases come from R1, which writes them into `sync\base\`. The server needs rclone, fetched once
 with `sh server/fetch-rclone.sh` (section 14), and the WebDAV password of `server.sh` and
 `k2a-sy-open.flow`. The emulator runs, recorded on 2026-11-15 and 16 and **not run again here**,
@@ -685,9 +675,6 @@ makes.
 
 ## 13. The later scripts and probe, and which record came from which
 
-**Retired on 2026-12-06**: the scripts and flows named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
-
 The two later measurements ran in one working directory, which started at 20:57 UTC as a copy of
 the first measurement's scripts and flows, so they share every script, flow and the probe. Both
 reports name `flows\`, `scripts\` and `probe\` "as they stood at the end"; what is carried is the
@@ -793,9 +780,6 @@ password or a device serial but the emulator's own, `EMULATOR37X2X13X0`.
 
 ## 14. Setup, the server, and the pins
 
-**Retired on 2026-12-06**: `server\fetch-rclone.sh` and the scripts that ran the server are at
-`414ee8f7`; `sdk-setup.sh` and `avd-create.sh` moved to `fast\k2a\` (18.6).
-
 **What the family borrowed and now carries.** The first measurement left the emulator's setup to
 `spikes/revocation-merge`. Its `sdk-setup.sh` and `avd-create.sh` are carried byte for byte, and
 its `fetch.sh` with the download directory moved from `$D/dl/<name>` to `$DL/<name>`, where
@@ -855,9 +839,6 @@ The paper names its evidence's parts relative to it:
 | `<work>`, `<dl>`, `<home>` in the record and the scripts | the measurement's work directory, its APK directory inside WSL, the WSL user's home |
 
 ### 15.3 The scripts, the flows and the probe
-
-**Retired on 2026-12-06**: the scripts, flows and batches named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
 
 The measurement's `env.sh` is a copy of the overwrite measurement's, and twelve of its scripts,
 two flows and the probe differ from the family's, so its scripts, flows and probe are carried
@@ -929,9 +910,6 @@ rclone (background 5).
 
 ### 16.3 The scripts, the flows and the probe
 
-**Retired on 2026-12-06**: the scripts, flows and batches named here that drive the emulator are at
-`414ee8f7`, and 18.6 lists what went, what stayed and what moved.
-
 Carried whole, as in section 15.3: 17 scripts and 31 flows are the family's byte for byte but for
 line endings; 11 scripts, the four batch files in `batches-ow\` and 29
 flows are new; `env.sh`, `expect.sh`, `k.py`, `mksnew.sh`, `run-sy.sh`, `server.sh`,
@@ -977,9 +955,6 @@ synchronization over WebDAV in both directions (k2a-store 1.3). Every file left 
 product's reader (k2a-store 1.4).
 
 ### 17.2 Where its parts are
-
-**Retired on 2026-12-06**: `k2a-store\scripts\` and `k2a-store\batches\` are at `414ee8f7`; what
-the fast harness used of them is in `fast\k2a\` (18.6).
 
 | Path | What it is |
 | --- | --- |
@@ -1072,7 +1047,6 @@ calls, its sleeps and its flow lines timed; `run-m-timed.sh` and `run-dav-timed.
 `run-m.sh` and `run-dav.sh` command for command, with a mark before each part; `session-timed.sh`
 ran add-r1, merge-AB-r1 and dav-AB-r1 in one session. `split.py` splits a run, and
 `recorded_split.py` splits section 17's recorded step logs. Their output is `fast\timing\recorded\`.
-The first four drove the old harness and were retired with it (18.6).
 
 | Part | add-r1 | merge-AB-r1 | dav-AB-r1 |
 | --- | --- | --- | --- |
@@ -1288,16 +1262,10 @@ and `KPG_EMULATOR_FLAGS` adds emulator flags to one run. The accessibility event
 are not taken: `uiautomator events` would take the device's one UiAutomation connection from the
 session, and in section 17's record they hold window titles only.
 
-From Windows, once: the JDK and the libraries, the SDK, the device `kpg30`, Keepass2Android
-1.15-r6 on it (`k2a-release.sh` fetches it, holds it to `k2a\android.sha256`'s hash and signer,
-and installs it) and Appium:
+From Windows, once: the family's setup of section 5 (the SDK, `kpg30`, the APK), then
 
 ```powershell
 powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <files>\bases
-wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-fast/scripts/k2a/root-setup.sh <user> install
-wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-fast/scripts/k2a/sdk-setup.sh
-wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-fast/scripts/k2a/avd-create.sh
-wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-fast/scripts/probe/k2a-release.sh <user> k2a-1.15-r6
 wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-fast/scripts/fetch-tools.sh appium
 ```
 
@@ -1308,7 +1276,7 @@ powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <fi
 wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-fast/scripts/session.sh <user> <home>/kpg-fast/scripts/batches/k2a-store.txt
 ```
 
-`stage.ps1` copies `fast\`, `k2a\` with it, into `~/kpg-fast/scripts/` through
+`stage.ps1` copies `fast\` and the family scripts it uses into `~/kpg-fast/scripts/` through
 `\\wsl.localhost\`, as section 17.3 had to. `session.sh` opens KVM to the user and runs `run.py` as
 that user with a WebDAV password it invents for the run, which `dav.sh` and the flow take from the
 environment, so that none is written anywhere. Then, with `~/kpg-fast/files/pulled/` copied into
@@ -1480,52 +1448,18 @@ second a case, and about one load in ten takes 16 to 33 s for a reason not found
 measured: the WebDAV cases with the pauses under `--reset app` (run 3 predates them; they add
 about 6 s).
 
-### 18.6 What was retired
+### 18.6 What is still on the old path
 
-On the maintainer's word of 2026-12-06, the old path that drove the emulator was taken off the
-branch. **The last commit holding it is `414ee8f7`**: `git show 414ee8f7:spikes/storage/android/<path>`
-reads any of it, and `git checkout 414ee8f7 -- spikes/storage/android/<path>` brings it back.
-Sections 5 and 11 to 17 describe it as it was there; their records stay, and so do the checks that
-hold the papers to them.
-
-**Retired**, everything that drives the emulator or the device:
-
-- `scripts\`: the flows, the batch files (`batches\`, `batches-ow\`), every run, batch and session
-  script, `k.py` and the scripts around it (`k.sh`, `kk.sh`, `explore.sh`, `prep.sh`), the device's
-  helpers (`devstat.sh`, `prefs.sh`, `replace.sh`, `pin.sh`, `events.sh`, `ls-k2a.sh`,
-  `pull-cache.sh`, `setprefs.sh`), the emulator's own (`emu-start.sh`, `wait-boot.sh`,
-  `teardown.sh`, `root-setup.sh`, `env.sh`), the APK scripts (`fetch.sh`, `stage-apks.sh`,
-  `verify-apks.sh`, `install.sh`, `check.sh`), the server's (`server.sh`, `srv-put.sh`,
-  `srv-stat.sh`, `mksnew.sh`, `kill-batch.sh`), the evidence copiers (`evidence.sh`,
-  `evidence-ow.sh`, `evidence-sy.sh`), what tried WSL out (`wsl-tools.sh`, `wsl-tidy.sh`,
-  `interop-test.sh`), `overwrite\k.py`, and the whole of `keepassdx\` and `k2a-background\`,
-  sections 15 and 16's scripts, flows and batches;
-- `server\fetch-rclone.sh`, the WebDAV and SFTP server's fetch;
-- `k2a-store\scripts\` and `k2a-store\batches\`, section 17's harness, whose every case has an
-  equivalent that matched (18.5);
-- `fast\timing\ktime.py`, `run-m-timed.sh`, `run-dav-timed.sh` and `session-timed.sh`, which timed
-  that harness for 18.1.
-
-**Kept**: every record; the probes (`probe\` and its `overwrite\`, `keepassdx\` and
-`k2a-background\` states, `md5pair\`); the checks (`checks\`, `compare.py`, `run.ps1`); in
-`scripts\` the Windows side that reads files and runs KeePass's own Synchronize (`collect.sh`,
-`verdict.sh`, `runs-alike.sh`, `sync.sh`, `sync-all.sh`, `sverdict.sh`, `expect.sh`, R2 and R8 of
-section 2 among them) and `android.sha256`, which `checks\overwrite.py` holds the overwrite paper's
-pins to; `k2a-store\probe\`, the product's reader the fast runs use; and `fast\timing\split.py`
-and `recorded_split.py`, which read what was recorded.
-
-**Moved** into `fast\k2a\`, where the fast harness had staged them from: `root-setup.sh`,
-`wait-boot.sh`, `setprefs.sh`, `pull-cache.sh`, `dav.sh`, `davserve.py`, `env.sh` and
-`android.sha256` from `k2a-store\scripts\`, and `sdk-setup.sh` and `avd-create.sh` from
-`scripts\`. Three changes: `env.sh` names the fast harness's work directory and `dav.sh` takes the
-WebDAV password from the environment, where `stage.ps1` used to write both in while copying, and
-`android.sha256` keeps the two lines the fast harness reads, Keepass2Android 1.15-r6 and the SDK.
-`sdk-setup.sh` and `avd-create.sh` were not run again after the move.
-
-**What has no way to run any more**: the screen cases of sections 5 and 11 to 16 (the overwrite
-questions and their answers, the QuickUnlock screens, the settings, the background
-synchronization, KeePassDroid and KeePassDX), which `k2a_cases.py` has no case for, and edit and
-rec of section 17 on the screen. What those runs found about the files is held by the source
-harness's calibration (`measured-source-harness.md` 2: Keepass2Android 57 of 60 cells and 3 as the
-variant, KeePassDX 33 of 34); KeePassDroid has no source harness. A case of any of them would be
-written the way 18.4 writes section 17's, and proved the way 18.5 proves them.
+- **Section 17's own scripts stay**, though every case they ran now has an equivalent that matched
+  (18.5): they are how the record of `measured-k2a-store.md` was made, and section 17 names them as
+  that record's provenance. Whether to retire them is the maintainer's.
+- **Edit and rec on the screen.** Their files are the source harness's now, and what the screen
+  showed in them (no question; 53 and 54 swipes to the record) is no finding of the paper. Not
+  written for the new harness.
+- **Every earlier measurement of sections 5 and 11 to 16**, not re-run on either path: their records
+  are checked, not reproduced. What those runs found about the files is held by the source harness's
+  calibration (`measured-source-harness.md` 2: Keepass2Android 57 of 60 cells and 3 as the variant,
+  KeePassDX 33 of 34); what they found about the screen (the overwrite questions and their answers,
+  the QuickUnlock screens, the settings, the background synchronization, KeePassDroid and KeePassDX
+  altogether) has no case in `k2a_cases.py` yet, and KeePassDroid has no source harness at all. Each
+  such case would be written the way 18.4 writes section 17's, and proved the way 18.5 proves them.

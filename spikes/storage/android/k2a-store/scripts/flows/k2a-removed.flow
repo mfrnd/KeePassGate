@@ -1,0 +1,23 @@
+# Keepass2Android: open; the KeePassGate group; the record of the profile name removed (KPG removed
+# ...), scrolled to; its editor; PHONE typed into its content string (KPG.Data, the extra string
+# whose text begins with {"), wherever the cursor lands, which changes what the check covers; save
+# (the editor's Save writes the file). k2a-rec.flow of the earlier run, with the record it edits
+# changed to the store's single record of its kind.
+include k2a-open.flow
+tap ^KeePassGate$
+sleep 3
+scrollto ^KPG.removed 200
+tap ^KPG.removed
+waitfor entry_edit 60
+tap entry_edit
+waitfor entry_title 60
+sh input swipe 540 1700 540 700 500
+sleep 2
+sh input swipe 540 1700 540 700 500
+sleep 2
+list
+appendto ^\{" PHONE
+tap menu_save
+waitfor entry_edit 120
+sleep 5
+list

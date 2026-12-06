@@ -6,7 +6,7 @@
 # device's version and the installed file's hash printed, the emulator stopped. The device keeps
 # what was installed: the measurement's release is put back the same way.
 #   sh k2a-release.sh <user> k2a-1.16-r2    pinned in ../tools.sha256, fetched into the tools' dl
-#   sh k2a-release.sh <user> k2a-1.15-r6    pinned in ../k2a/android.sha256, in its DL
+#   sh k2a-release.sh <user> k2a-1.15-r6    pinned in ../k2a/android.sha256, in the family's dl
 U=$1; N=$2
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
