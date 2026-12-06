@@ -14,7 +14,8 @@ These readings are this checker's, not the paper's, and are applied everywhere:
   `X`), a parent line without the parent's name, which a rename of the parent changes; "every
   line as given" and "nothing else changed" compare item lines, and the raw file is compared on its
   own where a cell names it;
-- a time "moved" is a time of the run's own day, 2026-11-16, where the base holds 2026-11-01;
+- a time "moved" is a time of the run's own day, where the base holds 2026-11-01: a day the
+  record's step logs begin on, 2026-11-16 for the record and a fresh record's own for a fresh one;
 - in the chains, what showing a node changes (a group's access time, an entry's access time and
   usage count) is set aside where a cell names no such change, since a step's flow opens groups on
   its way to the node it changes; where a cell names the change, it is checked;
@@ -44,7 +45,7 @@ import os
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDED = os.path.join(HERE, '..', 'recorded', 'keepassdx')
@@ -85,7 +86,9 @@ KNOWN = {
     '10-not-counted-dir',
 }
 
-RUN_DAY = '2026-11-16'
+# The days the record's runs ran on, read off its step logs' first lines when the record is read
+# (`run_days`): 2026-11-16 for the record, a fresh record's own days for a fresh record.
+RUN_DAY = ('2026-11-16',)
 DIALOG_HEAD = 'The information contained in your database has been modified outside the app.'
 DIALOG_TAIL = ('Merge the data, overwrite the external modifications by saving the database or reload '
                'it with the latest changes.')
@@ -155,7 +158,7 @@ def delta(a, b, which='items'):
 
 def stamp(text, fmt):
     """A time read as UTC (or, for the dialog's local times, as a time of no zone held in UTC)."""
-    return datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+    return datetime.strptime(text, fmt).replace(tzinfo=UTC)
 
 
 def utc(text):
@@ -438,10 +441,26 @@ def phone_titles(d):
 
 # ------------------------------------------------------------------ the record
 
+def run_days(root):
+    """The days of the runs of the record at root: each step log's first line, `### <time> ...`,
+    under logs\\ at any depth, as both harnesses write it."""
+    days = set()
+    for d, _, files in os.walk(os.path.join(root, 'logs')):
+        for f in files:
+            if f.endswith('.log'):
+                with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
+                    m = re.match(r'^### (\d{4}-\d\d-\d\d)T', fh.readline())
+                if m:
+                    days.add(m.group(1))
+    return tuple(sorted(days))
+
+
 class Ctx:
     def __init__(self, root):
+        global RUN_DAY
         self.root = root
         self.cache = {}
+        RUN_DAY = run_days(root) or RUN_DAY
         self.keys = Keys(self.base('B41'), self.base('DESK'))
         self.summaries = self.read_summaries()
 
@@ -662,7 +681,7 @@ def _(x):
                 else:
                     push = [j for j in lg.all(r'flow:\d+ (adb push|sh touch) ') if j < i]
                     t = at(lg.lines[push[-1]]) if push else None
-                    off = (datetime(t.year, t.month, t.day, hour, int(m.group(2)), int(m.group(3)), tzinfo=timezone.utc) -
+                    off = (datetime(t.year, t.month, t.day, hour, int(m.group(2)), int(m.group(3)), tzinfo=UTC) -
                            t).total_seconds() \
                         if t and m else 0
                     out.append(check(3300 <= off <= 3900, '', f'{f}: dialog {shown}, pushed at {t}'))
@@ -932,7 +951,8 @@ def save_row(base, kdf, version):
         gone, new = delta(b, r)
         return all_of(only(b, r, r'^G Root t\.accessed '),
                       check(gone == ['G Root t.accessed 2026-11-01T10:00:00Z'] and len(new) == 1 and
-                            new[0].startswith('G Root t.accessed ' + RUN_DAY), 'only the root\'s access time moved',
+                            new[0].startswith(tuple('G Root t.accessed ' + d for d in RUN_DAY)),
+                            'only the root\'s access time moved',
                             f'{gone} / {new}'))
 
     @claim(f'2.1-{base}-raw', f'2.1, {base}, raw file', 'generator KeePassDX; a Meta/HeaderHash element added; empty '
