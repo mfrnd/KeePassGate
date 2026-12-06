@@ -1,5 +1,5 @@
 # cspell:ignore textre typepwdx typepwck kunzisoft tapuntil longpressuntil appendto mfPD mfDP DXMFPD
-# cspell:ignore DXEDIT DXSAVE DXAES dumm SRCNAME logcat nochange devsaved OPENEDSHA SRCSHA
+# cspell:ignore DXEDIT DXSAVE DXAES dumm SRCNAME logcat nochange devsaved OPENEDSHA SRCSHA noauto
 """KeePassDX's emulator cases, and Keepass2Android's on KeePassDX's files, in the steps of
 `steps.py`: the first measurement's KeePassDX cases (RUN.md 5) and the KeePassDX measurement's
 (RUN.md 15).
@@ -343,6 +343,489 @@ def ch_entry(ctx):
     return out
 
 
+# ---- the KeePassDX measurement's overwrite (RUN.md 15, item 3; inventory X3): run-ow.sh's cases,
+# OLD given at the device's clock less 600 s, replace.sh putting ${ARRIVING} over it at ${MODE}
+
+def replace(at):
+    """replace.sh, the KeePassDX measurement's: the arriving copy over the open file, its time the
+    replaced file's plus N s (`plusN`), the same (`equal`) or 3600 s earlier (`earlier`)."""
+    return (at + ' host sh <work>/scripts/replace.sh ' + FILE + ' <work>/work/base/${ARRIVING}.kdbx ${MODE}',
+            'host', 'sh', '${F}/kpdx/replace.sh', FILE, '${SRC}', '${MODE}')
+
+
+def devstat(at, label):
+    return (f'{at} host sh <work>/scripts/devstat.sh {FILE} {label}', 'host', 'sh', '${F}/kpdx/devstat.sh', FILE,
+            label)
+
+
+def dialog_if(at, secs):
+    """`ifthen modified.outside <secs> kpdx-ow-dialog.flow`: the dialog logged and answered OK."""
+    return (f'{at} ifthen modified.outside {secs} kpdx-ow-dialog.flow', 'ifthen', OUTSIDE, secs,
+            outside_dialog('kpdx-ow-dialog.flow:1')[1:])
+
+
+def ow_add(at, ctx):
+    """kpdx-ow-add.flow, included at `at`: an entry ${TITLE} added through the editor and saved, the
+    dialog answered wherever it shows. ADD=1 on the batch line is the flow as the measurement's
+    first overwrite runs ran it, its title `phone-<tag>`; else the flow as it stands, which waits
+    for the dialog as well as for the editor (the record's later runs, `phone-ow` but where TITLE
+    names another)."""
+    a = 'kpdx-ow-add.flow:'
+    title = ctx.get('TITLE', 'phone-ow')
+    head = [(at + ' include kpdx-ow-add.flow',),
+            (a + '3 mark ' + FILE, 'mark', FILE),
+            (a + '4 tapuntil add_button fab_add_entry 20', 'tapuntil', 'rid:add_button', 'rid:fab_add_entry', 20)]
+    if ctx.get('ADD') == '1':
+        return head + [
+            (a + '5 tapuntil fab_add_entry entry_edit_validate 30', 'tapuntil', 'rid:fab_add_entry',
+             'rid:entry_edit_validate', 30),
+            dialog_if(a + '6', 6),
+            (a + f'7 type ^Title$ {title}', 'append', field('Title'), title, title),
+            (a + '8 tapuntil entry_edit_validate add_button 30', 'tapuntil', 'rid:entry_edit_validate', 'rid:add_button',
+             30),
+            dialog_if(a + '9', 6),
+            (a + '10 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45)]
+    return head + [
+        (a + '5 tapuntil fab_add_entry (entry_edit_validate|modified.outside) 30', 'tapuntil', 'rid:fab_add_entry',
+         'rid:entry_edit_validate || ' + OUTSIDE, 30),
+        dialog_if(a + '6', 6),
+        (a + '7 waitfor entry_edit_validate 20', 'waitfor', 'rid:entry_edit_validate', 20),
+        (a + f'8 type ^Title$ {title}', 'append', field('Title'), title, title),
+        (a + '9 tapuntil entry_edit_validate (add_button|modified.outside) 30', 'tapuntil', 'rid:entry_edit_validate',
+         'rid:add_button || ' + OUTSIDE, 30),
+        dialog_if(a + '10', 6),
+        (a + '11 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45)]
+
+
+def unlock_again(at):
+    """The lines a flow unlocks the file again with after a stop or a lock, from `at`: the file
+    chosen again if the start screen shows (kpdx-ow-reopen.flow), the password, Unlock until the
+    group view, 2 s, the dialog if it shows."""
+    r = 'kpdx-ow-reopen.flow:'
+
+    def ln(i, t):
+        return f'{at[0]}{at[1] + i} {t}'
+    return [(ln(0, f'ifthen open_database_button {at[2]} kpdx-ow-reopen.flow'), 'ifthen', 'rid:open_database_button',
+             at[2], [(r + '2 list', 'list'),
+                     (r + '3 tapuntil open_database_button Show.roots 40', 'tapuntil', 'rid:open_database_button',
+                      'desc:Show roots', 40),
+                     (r + '4 include picker.flow',),
+                     ('picker.flow:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx')]),
+            (ln(1, 'waitfor password_text_view 40'), 'waitfor', 'rid:password_text_view', 40),
+            (ln(2, 'typepwdx <the password>'), 'typepw', 'rid:password_text_view', '${PW}'),
+            (ln(3, 'tapuntil activity_password_open_button add_button 60'), 'tapuntil',
+             'rid:activity_password_open_button', 'rid:add_button', 60),
+            (ln(4, 'sleep 2'), 'sleep', 2),
+            dialog_if(f'{at[0]}{at[1] + 5}', 6)]
+
+
+def ow_fg(ctx):
+    """kpdx-ow-fg.flow: open OLD; with KeePassDX in front, ${ARRIVING} put over the file; an entry
+    added and saved by autosave."""
+    f = 'kpdx-ow-fg.flow:'
+    return dx_open(f + '3', typed(ctx)) + [(f + '4 sleep 3', 'sleep', 3), replace(f + '5'), (f + '6 sleep 2', 'sleep', 2)] + \
+        ow_add(f + '7', ctx) + [devstat(f + '8', 'after-save'), (f + '9 list', 'list')]
+
+
+def ow_bg(ctx):
+    """kpdx-ow-bg.flow: open OLD; HOME; the replacement; KeePassDX brought back by its launcher, the
+    dialog if any; an entry added and saved."""
+    b = 'kpdx-ow-bg.flow:'
+    return dx_open(b + '3', typed(ctx)) + [
+        (b + '4 sleep 3', 'sleep', 3), (b + '5 key HOME', 'key', 'HOME'), (b + '6 sleep 2', 'sleep', 2),
+        replace(b + '7'), (b + '8 sleep 1', 'sleep', 1), (b + '9' + MONKEY_LINE, *MONKEY), (b + '10 sleep 4', 'sleep', 4),
+        dialog_if(b + '11', 8)] + ow_add(b + '12', ctx) + [devstat(b + '13', 'after-save'), (b + '14 list', 'list')]
+
+
+def ow_inplace(ctx):
+    """kpdx-ow-inplace.flow: open OLD, into G; the replacement; E2 selected and deleted to the bin
+    from the same screen."""
+    i = 'kpdx-ow-inplace.flow:'
+    return dx_open(i + '3', typed(ctx)) + [
+        (i + '4 tapuntil node_text@^G$ node_text@^E2$ 40', 'tapuntil', node('G'), node('E2'), 40),
+        (i + '5 sleep 3', 'sleep', 3), replace(i + '6'), (i + '7 sleep 2', 'sleep', 2),
+        (i + '8 longpressuntil node_text@^E2$ menu_move 60 2000 600', 'longpressuntil', node('E2'), 'rid:menu_move', 60,
+         2000, 600),
+        dialog_if(i + '9', 4),
+        (i + '10 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, 'text:Delete', 30),
+        (i + '11 mark ' + FILE, 'mark', FILE),
+        (i + '12 tap ^Delete$', 'tap', 'text:Delete'),
+        dialog_if(i + '13', 6),
+        (i + '14 gone node_text@^E2$ 30', 'gone', node('E2'), 30),
+        (i + '15 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        devstat(i + '16', 'after-save'), (i + '17 list', 'list')]
+
+
+def ow_kill(ctx):
+    """kpdx-ow-kill.flow: open OLD; KeePassDX force-stopped; the replacement; started again, the file
+    opened and unlocked as at first; an entry added and saved."""
+    k = 'kpdx-ow-kill.flow:'
+    return dx_open(k + '3', typed(ctx)) + [
+        (k + '4 sleep 3', 'sleep', 3), (k + '5 sh am force-stop ' + DX, 'raw', 'shell', 'am force-stop ' + DX),
+        (k + '6 sleep 2', 'sleep', 2), replace(k + '7'), (k + '8 sleep 1', 'sleep', 1),
+        (k + '9' + MONKEY_LINE, *MONKEY), (k + '10 sleep 4', 'sleep', 4), (k + '11 list', 'list')] + \
+        unlock_again((k, 12, 8)) + ow_add(k + '18', ctx) + [devstat(k + '19', 'after-save'), (k + '20 list', 'list')]
+
+
+def ow_lock(ctx):
+    """kpdx-ow-lock.flow: open OLD; the drawer's lock; the replacement while locked; unlocked again
+    with the password; an entry added and saved."""
+    lk = 'kpdx-ow-lock.flow:'
+    return dx_open(lk + '3', typed(ctx)) + [
+        (lk + '4 sleep 3', 'sleep', 3),
+        (lk + '5 drawer menu_lock_all', 'drawer', 'rid:menu_lock_all'),
+        (lk + '6 tap menu_lock_all', 'tap', 'rid:menu_lock_all'),
+        (lk + '7 waitfor (password_text_view|open_database_button) 30', 'waitfor',
+         'rid:password_text_view || rid:open_database_button', 30),
+        (lk + '8 sleep 4', 'sleep', 4), (lk + '9 list', 'list'), replace(lk + '10'), (lk + '11 sleep 2', 'sleep', 2)] + \
+        unlock_again((lk, 12, 5)) + ow_add(lk + '18', ctx) + [devstat(lk + '19', 'after-save'), (lk + '20 list', 'list')]
+
+
+def ow_noauto(ctx):
+    """kpdx-ow-noauto.flow: autosave off, the stored preference written before KeePassDX starts; open
+    OLD; the replacement; an entry added through the editor (nothing written); then the overflow
+    menu's ${ANSWER} (Save data or Merge data), opened by the menu key. KeePassDX is stopped first,
+    which the snapshot's state left running at its start screen, so that the preference is written
+    before its start, as run-ow.sh's `pm clear` had it stopped (the maintainer's ruling, RUN.md
+    18.11)."""
+    n = 'kpdx-ow-noauto.flow:'
+    answer = ctx['ANSWER']
+    w = f'kpdx-ow-answer-{answer}.flow:'
+    data = answer.replace('.', ' ')
+    return [('raw', 'shell', 'am force-stop ' + DX),
+            (n + '4 host sh <work>/scripts/kpdx-prefs.sh autosave-off', 'host', 'sh', '${F}/kpdx/kpdx-prefs.sh',
+             'autosave-off')] + dx_open(n + '5', typed(ctx)) + [
+        (n + '6 host sh <work>/scripts/kpdx-prefs.sh show after-open', 'host', 'sh', '${F}/kpdx/kpdx-prefs.sh', 'show',
+         'after-open'),
+        (n + '7 sleep 3', 'sleep', 3), replace(n + '8'), (n + '9 sleep 2', 'sleep', 2)] + ow_add(n + '10', ctx) + [
+        devstat(n + '11', 'after-add-before-answer'), (n + '12 sleep 5', 'sleep', 5), (n + '13 list', 'list'),
+        (n + f'14 include kpdx-ow-answer-{answer}.flow',),
+        (w + '3 maybe ^Cancel$ 2', 'maybe', 'text:Cancel', 2),
+        (w + '4 key MENU', 'key', 'MENU'),
+        (w + '5 sleep 2', 'sleep', 2),
+        (w + '6 list', 'list'),
+        (w + f'7 tapuntil ^{answer}$ (modified.outside|add_button|Reloading) 20', 'tapuntil', 'text:' + data,
+         'rid:add_button || ' + OUTSIDE + ' || textre:(?s).*Reloading.*', 20),
+        (n + '15 sleep 3', 'sleep', 3), (n + '16 dialog', 'dialog'), (n + '17 maybe ^OK$ 4', 'maybe', 'text:OK', 4),
+        (n + '18 sleep 8', 'sleep', 8), devstat(n + '19', 'after-answer'), (n + '20 list', 'list')]
+
+
+# ---- the KeePassDX measurement's chains (RUN.md 15, item 1; inventory X4): the counted steps, the
+# file pulled after each
+
+def pull(at, name):
+    return (f'{at} pull <work>/work/runs/kpdx/${{TAG}}/{name}.kdbx {FILE}', 'pull', '${OUT}/' + name + '.kdbx', FILE)
+
+
+def sel(at, flow, pattern, spec, then):
+    """kpdx-sel-edit.flow or kpdx-sel-group.flow, included at `at`: the node `spec` (the old flow's
+    SEL `pattern`) selected by a 2 s hold at x=600 on its row, the selection's second "More
+    options", Edit, then `then` (the user verification and the editor, or the group dialog)."""
+    s = f'{flow}:'
+    return [(f'{at} include {flow}',),
+            (s + f'3 longpressuntil node_text@{pattern} menu_move 60 2000 600', 'longpressuntil', spec, 'rid:menu_move',
+             60, 2000, 600),
+            (s + '4 tapuntil More.options#2 ^Edit$ 30', 'tapuntil', MORE2, 'text:Edit', 30),
+            (s + '5 tap ^Edit$', 'tap', 'text:Edit')] + then(s)
+
+
+def sel_entry(at, pattern, spec):
+    return sel(at, 'kpdx-sel-edit.flow', pattern, spec,
+               lambda s: [verify(s + '6', None), (s + '7 waitfor entry_edit_validate 20', 'waitfor',
+                                                    'rid:entry_edit_validate', 20)])
+
+
+def sel_group(at, pattern, spec):
+    return sel(at, 'kpdx-sel-group.flow', pattern, spec,
+               lambda s: [(s + '6 waitfor group_edit_name 20', 'waitfor', 'rid:group_edit_name', 20)])
+
+
+def validate(at, alt):
+    """kpdx-edit-validate.flow, included at `at`; with `alt`, as it stands, Validate pressed until
+    the group view or the dialog shows."""
+    e = 'kpdx-edit-validate.flow:'
+    until = ('(add_button|modified.outside)', 'rid:add_button || ' + OUTSIDE) if alt else ('add_button', 'rid:add_button')
+    return [(at + ' include kpdx-edit-validate.flow',),
+            (e + f'2 tapuntil entry_edit_validate {until[0]} 30', 'tapuntil', 'rid:entry_edit_validate', until[1], 30),
+            (e + '3 ifthen modified.outside 4 kpdx-ow-dialog.flow', 'ifthen', OUTSIDE, 4,
+             outside_dialog('kpdx-ow-dialog.flow:1')[1:]),
+            (e + '4 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45)]
+
+
+def ch_records(ctx):
+    """kpdx-ch-records.flow (2.3), s01 to s04: the titles of AD1, GR1, E3 and MR, each with -phone
+    appended."""
+    c = 'kpdx-ch-records.flow:'
+    out = dx_open(c + '3', typed(ctx)) + [
+        (c + '4 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40', 'tapuntil', node('KeePassGate'),
+         node('KPG client build-agent'), 40),
+        (c + '5 sleep 3', 'sleep', 3)]
+    steps_ = (
+        (6, '^KPG.client.build-agent$', node('KPG client build-agent'), 's01 title of the admission record AD1',
+         'KPG client build-agent', 's01-ad1-title', []),
+        (14, '^KPG.grant.reader', node_from('KPG grant reader'), 's02 title of the grant GR1',
+         'KPG grant reader .R...L.P Passwords', 's02-gr1-title', []),
+        (25, '^E3$', node('E3'), 's03 title of the marked entry E3', 'E3', 's03-e3-title', [
+            (21, 'key BACK', ('key', 'BACK')), (22, 'waitfor node_text@^G$ 20', ('waitfor', node('G'), 20)),
+            (23, 'tapuntil node_text@^G$ node_text@^E3$ 40', ('tapuntil', node('G'), node('E3'), 40)),
+            (24, 'sleep 3', ('sleep', 3))]),
+        (38, '^KPG.mark$', node('KPG mark'), 's04 title of the mark\'s reference entry MR in Personal/Health', 'KPG mark',
+         's04-mr-title', [
+             (32, 'key BACK', ('key', 'BACK')), (33, 'waitfor node_text@^Personal$ 20', ('waitfor', node('Personal'), 20)),
+             (34, 'tapuntil node_text@^Personal$ node_text@^Health$ 40', ('tapuntil', node('Personal'), node('Health'), 40)),
+             (35, 'sleep 2', ('sleep', 2)),
+             (36, 'tapuntil node_text@^Health$ node_text@^HE1$ 40', ('tapuntil', node('Health'), node('HE1'), 40)),
+             (37, 'sleep 3', ('sleep', 3))]))
+    for at, pattern, spec, what, title, name, before in steps_:
+        out += [(f'{c}{i} {t}',) + st for i, t, st in before]
+        out += [(f'{c}{at} set SEL {pattern}',), (f'{c}{at + 1} log {what}', 'log', what),
+                (f'{c}{at + 2} mark {FILE}', 'mark', FILE)] + sel_entry(f'{c}{at + 3}', pattern, spec)
+        n = at + 4
+        if at == 6:
+            out.append((f'{c}{n} list', 'list'))
+            n += 1
+        out += [(f'{c}{n} appendto ^{title.replace(" ", ".")}$ -phone', 'append', field(title), '-phone', title + '-phone')]
+        out += validate(f'{c}{n + 1}', True) + [pull(f'{c}{n + 2}', name)]
+    return out + [(c + '45 list', 'list')]
+
+
+def ch_group(ctx):
+    """kpdx-ch-group.flow (2.4), s01 and s02 (the record's run stopped at s03): G renamed G-r, then
+    G's notes with -n appended. s02 makes the edit the flow meant, -n at the end of the notes, where
+    the old driver's MOVE_END went to the end of the visible line of the wrapping field and put -n
+    before the last two characters (the module's comment; RUN.md 18.11)."""
+    c = 'kpdx-ch-group.flow:'
+    notes = '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}'
+    return dx_open(c + '2', typed(ctx)) + [
+        (c + '3 waitfor node_text@^G$ 20', 'waitfor', node('G'), 20), (c + '4 sleep 2', 'sleep', 2),
+        (c + '5 set SEL ^G$',), (c + '6 log s01 rename G', 'log', 's01 rename G'), (c + '7 mark ' + FILE, 'mark', FILE),
+    ] + sel_group(c + '8', '^G$', node('G')) + [
+        (c + '9 list', 'list'),
+        (c + '10 appendto group_edit_name@.* -r', 'append', 'rid:group_edit_name', '-r', 'G-r'),
+        (c + '11 tap ^OK$', 'tap', 'text:OK'),
+        (c + '12 waitfor node_text@^G-r$ 30', 'waitfor', node('G-r'), 30),
+        (c + '13 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '14', 's01-rename'),
+        (c + '15 set SEL ^G-r$',), (c + '16 log s02 notes of G', 'log', 's02 notes of G'),
+        (c + '17 mark ' + FILE, 'mark', FILE),
+    ] + sel_group(c + '18', '^G-r$', node('G-r')) + [
+        (c + '19 appendto group_edit_note@.* -n', 'append', 'rid:group_edit_note', '-n', notes + '-n', 'end'),
+        (c + '20 tap ^OK$', 'tap', 'text:OK'),
+        (c + '21 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '22', 's02-notes'),
+    ]
+
+
+def ch_group2(ctx):
+    """kpdx-ch-group2.flow (2.4), s04 (the record's run stopped at s05): G's tags with `added,`
+    appended by keys at the end of the field, the edit the flow meant: the old driver's keys left
+    `team` out, which the paper put down to the driver (RUN.md 18.11). The field turns what is typed
+    into tags, so what it then holds is taken as it is and logged, and the file shows what came of
+    it."""
+    c = 'kpdx-ch-group2.flow:'
+    return dx_open(c + '3', typed(ctx)) + [
+        (c + '4 waitfor node_text@^G$ 20', 'waitfor', node('G'), 20), (c + '5 sleep 2', 'sleep', 2),
+        (c + '6 set SEL ^G$',), (c + '7 log s04 tags of G', 'log', 's04 tags of G'), (c + '8 mark ' + FILE, 'mark', FILE),
+    ] + sel_group(c + '9', '^G$', node('G')) + [
+        (c + '11 sleep 2', 'sleep', 2), (c + '12 list', 'list'),
+        (c + '13 appendto group_tags_completion_view added,', 'append', 'rid:group_tags_completion_view', 'added,', '*',
+         'end'),
+        (c + '14 tap ^OK$', 'tap', 'text:OK'),
+        (c + '15 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '16', 's04-tags'),
+    ]
+
+
+def ch_delete(ctx):
+    """kpdx-ch-delete.flow (2.5), s01 to s05: E2, AD1 and GD to the recycle bin, E2 deleted for good,
+    the bin emptied; the confirmations logged."""
+    c = 'kpdx-ch-delete.flow:'
+
+    def one(at, what, pattern, spec, name, ok):
+        def ln(i, t):
+            return f'{c}{at + i} {t}'
+        return [(ln(0, f'log {what}'), 'log', what), (ln(1, 'mark ' + FILE), 'mark', FILE),
+                (ln(2, f'longpressuntil node_text@{pattern} menu_move 60 2000 600'), 'longpressuntil', spec,
+                 'rid:menu_move', 60, 2000, 600),
+                (ln(3, 'tapuntil More.options#2 ^Delete$ 30'), 'tapuntil', MORE2, 'text:Delete', 30),
+                (ln(4, 'tap ^Delete$'), 'tap', 'text:Delete'),
+                (ln(5, 'sleep 2'), 'sleep', 2), (ln(6, 'dialog'), 'dialog'),
+                (ln(7, f'maybe ^OK$ {ok}'), 'maybe', 'text:OK', ok),
+                (ln(8, f'gone node_text@{pattern} 30'), 'gone', spec, 30),
+                (ln(9, 'waitchange ' + FILE + ' 45'), 'waitchange', FILE, 45), pull(ln(10, '').strip(), name)]
+    return dx_open(c + '3', typed(ctx)) + [
+        (c + '4 tapuntil node_text@^G$ node_text@^E2$ 40', 'tapuntil', node('G'), node('E2'), 40),
+        (c + '5 sleep 3', 'sleep', 3)] + \
+        one(6, 's01 E2 to the recycle bin', '^E2$', node('E2'), 's01-e2-recycled', 3) + [
+        (c + '17 key BACK', 'key', 'BACK'),
+        (c + '18 waitfor node_text@^KeePassGate$ 20', 'waitfor', node('KeePassGate'), 20),
+        (c + '19 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40', 'tapuntil',
+         node('KeePassGate'), node('KPG client build-agent'), 40),
+        (c + '20 sleep 3', 'sleep', 3)] + \
+        one(21, 's02 the admission record AD1 to the recycle bin', '^KPG.client.build-agent$',
+            node('KPG client build-agent'), 's02-ad1-recycled', 3) + [
+        (c + '32 key BACK', 'key', 'BACK'),
+        (c + '33 waitfor node_text@^GD$ 20', 'waitfor', node('GD'), 20),
+        (c + '34 sleep 2', 'sleep', 2)] + \
+        one(35, 's03 the group GD to the recycle bin', '^GD$', node('GD'), 's03-gd-recycled', 3) + [
+        (c + '46 log s04 E2 deleted for good from the bin', 'log', 's04 E2 deleted for good from the bin'),
+        (c + '47 mark ' + FILE, 'mark', FILE),
+        (c + '48 tapuntil node_text@^Recycle.Bin$ node_text@^E2$ 40', 'tapuntil', node('Recycle Bin'), node('E2'), 40),
+        (c + '49 sleep 3', 'sleep', 3),
+        (c + '50 longpressuntil node_text@^E2$ menu_move 60 2000 600', 'longpressuntil', node('E2'), 'rid:menu_move',
+         60, 2000, 600),
+        (c + '51 tapuntil More.options#2 ^Delete$ 30', 'tapuntil', MORE2, 'text:Delete', 30),
+        (c + '52 tap ^Delete$', 'tap', 'text:Delete'),
+        (c + '53 sleep 2', 'sleep', 2), (c + '54 dialog', 'dialog'),
+        (c + '55 maybe ^OK$ 4', 'maybe', 'text:OK', 4),
+        (c + '56 gone node_text@^E2$ 30', 'gone', node('E2'), 30),
+        (c + '57 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '58', 's04-e2-deleted'),
+        (c + '59 log s05 the recycle bin emptied', 'log', 's05 the recycle bin emptied'),
+        (c + '60 mark ' + FILE, 'mark', FILE),
+        (c + '61 tapuntil More.options ^Empty.the.recycle.bin$ 30', 'tapuntil', 'desc:More options',
+         'text:Empty the recycle bin', 30),
+        (c + '62 tap ^Empty.the.recycle.bin$', 'tap', 'text:Empty the recycle bin'),
+        (c + '63 sleep 2', 'sleep', 2), (c + '64 dialog', 'dialog'),
+        (c + '65 tap ^OK$', 'tap', 'text:OK'),
+        (c + '66 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '67', 's05-bin-emptied'),
+        (c + '68 list', 'list'),
+    ]
+
+
+def ch_move(ctx):
+    """kpdx-ch-move.flow (2.6), s01 (the record's run stopped at s02): E1 moved from G into N."""
+    c = 'kpdx-ch-move.flow:'
+    m = 'kpdx-move-to.flow:'
+    return dx_open(c + '4', typed(ctx)) + [
+        (c + '5 tapuntil node_text@^G$ node_text@^E1$ 40', 'tapuntil', node('G'), node('E1'), 40),
+        (c + '6 sleep 3', 'sleep', 3),
+        (c + '7 log s01 E1 from G into N', 'log', 's01 E1 from G into N'),
+        (c + '8 mark ' + FILE, 'mark', FILE),
+        (c + '9 longpressuntil node_text@^E1$ menu_move 60 2000 600', 'longpressuntil', node('E1'), 'rid:menu_move', 60,
+         2000, 600),
+        (c + '10 set TARGET ^N$',), (c + '11 set INSIDE ^N1$',), (c + '12 set MOVED ^E1$',),
+        (c + '13 include kpdx-move-to.flow',),
+        (m + '3 tap menu_move', 'tap', 'rid:menu_move'),
+        (m + '4 sleep 2', 'sleep', 2),
+        (m + '5 tapuntil node_text@^N$ node_text@^N1$ 40', 'tapuntil', node('N'), node('N1'), 40),
+        (m + '6 waitfor menu_paste 20', 'waitfor', 'rid:menu_paste', 20),
+        (m + '7 tapuntil menu_paste node_text@^E1$ 30', 'tapuntil', 'rid:menu_paste', node('E1'), 30),
+        (m + '8 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '14', 's01-e1-into-n'),
+    ]
+
+
+STORAGE = 'ui:new UiSelector().resourceIdMatches(".*:id/group_name").text("Storage probe")'
+
+
+def new_entry(c, at, title):
+    """An entry added through the editor, `type ^Title$ <title>` typed by keys."""
+    def ln(i, t):
+        return f'{c}{at + i} {t}'
+    return [(ln(0, 'tapuntil add_button fab_add_entry 20'), 'tapuntil', 'rid:add_button', 'rid:fab_add_entry', 20),
+            (ln(1, 'tapuntil fab_add_entry entry_edit_validate 30'), 'tapuntil', 'rid:fab_add_entry',
+             'rid:entry_edit_validate', 30)]
+
+
+def ch_copy(ctx):
+    """kpdx-ch-copy.flow (2.7), s01 and s02 (the record's run stopped at s03): E1 copied into N, then
+    a new entry in KeePassGate."""
+    c = 'kpdx-ch-copy.flow:'
+    return dx_open(c + '3', typed(ctx)) + [
+        (c + '4 tapuntil node_text@^G$ node_text@^E1$ 40', 'tapuntil', node('G'), node('E1'), 40),
+        (c + '5 sleep 3', 'sleep', 3),
+        (c + '6 log s01 E1 copied into N', 'log', 's01 E1 copied into N'),
+        (c + '7 mark ' + FILE, 'mark', FILE),
+        (c + '8 longpressuntil node_text@^E1$ menu_move 60 2000 600', 'longpressuntil', node('E1'), 'rid:menu_move', 60,
+         2000, 600),
+        (c + '9 tap menu_copy', 'tap', 'rid:menu_copy'),
+        (c + '10 sleep 2', 'sleep', 2),
+        (c + '11 tapuntil node_text@^N$ menu_paste 40', 'tapuntil', node('N'), 'rid:menu_paste', 40),
+        (c + '12 waitfor menu_paste 20', 'waitfor', 'rid:menu_paste', 20),
+        (c + '13 tap menu_paste', 'tap', 'rid:menu_paste'),
+        (c + '14 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '15', 's01-e1-copied'),
+        (c + '16 tapuntil group_name@^Storage.probe$ node_text@^KeePassGate$ 40', 'tapuntil', STORAGE,
+         node('KeePassGate'), 40),
+        (c + '17 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40', 'tapuntil',
+         node('KeePassGate'), node('KPG client build-agent'), 40),
+        (c + '18 sleep 3', 'sleep', 3),
+        (c + '19 log s02 a new entry in KeePassGate', 'log', 's02 a new entry in KeePassGate'),
+        (c + '20 mark ' + FILE, 'mark', FILE)] + new_entry(c, 21, 'phone-entry-in-kg') + [
+        (c + '23 list', 'list'),
+        (c + '24 type ^Title$ phone-entry-in-kg', 'append', field('Title'), 'phone-entry-in-kg', 'phone-entry-in-kg'),
+        (c + '25 tapuntil entry_edit_validate add_button 30', 'tapuntil', 'rid:entry_edit_validate', 'rid:add_button',
+         30),
+        (c + '26 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '27', 's02-new-entry-kg'),
+    ]
+
+
+def ch_copy2(ctx):
+    """kpdx-ch-copy2.flow (2.7), s03 to s05: a new group in KeePassGate, a new group at the root, a
+    new entry at the root."""
+    c = 'kpdx-ch-copy2.flow:'
+
+    def group(at, what, title, name):
+        def ln(i, t):
+            return f'{c}{at + i} {t}'
+        return [(ln(0, f'log {what}'), 'log', what), (ln(1, 'mark ' + FILE), 'mark', FILE),
+                (ln(2, 'tapuntil add_button fab_add_group 20'), 'tapuntil', 'rid:add_button', 'rid:fab_add_group', 20),
+                (ln(3, 'tapuntil fab_add_group group_edit_name 30'), 'tapuntil', 'rid:fab_add_group',
+                 'rid:group_edit_name', 30)]
+    return dx_open(c + '3', typed(ctx)) + [
+        (c + '4 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40', 'tapuntil',
+         node('KeePassGate'), node('KPG client build-agent'), 40),
+        (c + '5 sleep 3', 'sleep', 3)] + group(6, 's03 a new group in KeePassGate', 'phone-group-in-kg', '') + [
+        (c + '10 list', 'list'),
+        (c + '11 appendto group_edit_name@.* phone-group-in-kg', 'append', 'rid:group_edit_name', 'phone-group-in-kg',
+         'phone-group-in-kg'),
+        (c + '12 tap ^OK$', 'tap', 'text:OK'),
+        (c + '13 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '14', 's03-new-group-kg'),
+        (c + '15 tapuntil group_name@^Storage.probe$ node_text@^Recycle.Bin$ 40', 'tapuntil', STORAGE,
+         node('Recycle Bin'), 40),
+        (c + '16 sleep 2', 'sleep', 2)] + group(17, 's04 a new group at the root', 'phone-group-root', '') + [
+        (c + '21 appendto group_edit_name@.* phone-group-root', 'append', 'rid:group_edit_name', 'phone-group-root',
+         'phone-group-root'),
+        (c + '22 tap ^OK$', 'tap', 'text:OK'),
+        (c + '23 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '24', 's04-new-group-root'),
+        (c + '25 log s05 a new entry at the root', 'log', 's05 a new entry at the root'),
+        (c + '26 mark ' + FILE, 'mark', FILE)] + new_entry(c, 27, 'phone-entry-root') + [
+        (c + '29 type ^Title$ phone-entry-root', 'append', field('Title'), 'phone-entry-root', 'phone-entry-root'),
+        (c + '30 tapuntil entry_edit_validate add_button 30', 'tapuntil', 'rid:entry_edit_validate', 'rid:add_button',
+         30),
+        (c + '31 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
+        pull(c + '32', 's05-new-entry-root'),
+        (c + '33 list', 'list'),
+    ]
+
+
+def ch_history(ctx):
+    """kpdx-ch-history.flow (7), on HL, s01 to s03: HL1's password twice, HL2's once."""
+    c = 'kpdx-ch-history.flow:'
+    out = dx_open(c + '4', typed(ctx)) + [
+        (c + '5 tapuntil node_text@^History$ node_text@^HL1$ 40', 'tapuntil', node('History'), node('HL1'), 40),
+        (c + '6 sleep 3', 'sleep', 3)]
+    for at, sel_, what, old, new, name in (
+            (7, 'HL1', "s01 HL1's password, one item past the item limit", 'hl1-v3', '-a', 's01-hl1-a'),
+            (14, None, "s02 HL1's password again", 'hl1-v3-a', '-b', 's02-hl1-b'),
+            (20, 'HL2', "s03 HL2's password, past the size limit", 'hl2-v0', '-a', 's03-hl2-a')):
+        n = at
+        if sel_:
+            out.append((f'{c}{n} set SEL ^{sel_}$',))
+            n += 1
+            current = sel_
+        out += [(f'{c}{n} log {what}', 'log', what), (f'{c}{n + 1} mark {FILE}', 'mark', FILE)] + \
+            sel_entry(f'{c}{n + 2}', f'^{current}$', node(current)) + [
+            (f'{c}{n + 3} appendto ^{old}$ {new}', 'append', field(old), new, old + new)] + \
+            validate(f'{c}{n + 4}', False) + [pull(f'{c}{n + 5}', name)]
+    return out + [(c + '27 list', 'list')]
+
+
 # ---- the first measurement's KeePassDX edits (RUN.md 5): steps 2 to 4
 
 def edit_entry(c, at, group, until, sel, old, value, first):
@@ -475,5 +958,10 @@ CASES = {
     'dx-ext-merge': ('B', 'dx', lambda ctx: ext(ctx, 'Merge')), 'dx-ext-save': ('B', 'dx', lambda ctx: ext(ctx, 'Save')),
     'dx-ext-reload': ('B', 'dx', lambda ctx: ext(ctx, 'Reload')),
     'dx-save': ('ow', 'dx', save), 'dx-ch-entry': ('ow', 'dx', ch_entry),
+    'dx-ow-fg': ('ow', 'dx', ow_fg), 'dx-ow-bg': ('ow', 'dx', ow_bg), 'dx-ow-inplace': ('ow', 'dx', ow_inplace),
+    'dx-ow-kill': ('ow', 'dx', ow_kill), 'dx-ow-lock': ('ow', 'dx', ow_lock), 'dx-ow-noauto': ('ow', 'dx', ow_noauto),
+    'dx-ch-records': ('ow', 'dx', ch_records), 'dx-ch-group': ('ow', 'dx', ch_group),
+    'dx-ch-group2': ('ow', 'dx', ch_group2), 'dx-ch-delete': ('ow', 'dx', ch_delete), 'dx-ch-move': ('ow', 'dx', ch_move),
+    'dx-ch-copy': ('ow', 'dx', ch_copy), 'dx-ch-copy2': ('ow', 'dx', ch_copy2), 'dx-ch-history': ('ow', 'dx', ch_history),
     'k2a-on-dx': ('ow', 'none', k2a_a), 'k2a-merge-on-dx': ('ow', 'none', k2a_merge),
 }

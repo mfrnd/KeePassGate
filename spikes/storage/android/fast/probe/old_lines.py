@@ -5,8 +5,9 @@ any run: each batch line's case unrolled to the lines its steps would log, the s
 the step lines of the recorded log of the same tag (`<flow>.flow:<n> <command>`), the record's
 password written `<the password>` as the cases write it and Keepass2Android's old open flows'
 start of the program (`sh monkey`, `clear ^OK$`) set aside, since a case starts from the
-snapshot's start screen (RUN.md 18.9). The KeePassDX cases (`kpdx_cases.py`, RUN.md 18.10) keep
-their open flow's start, and a chain ported to its last counted step is held up to that step.
+snapshot's start screen (RUN.md 18.9). The KeePassDX cases (`kpdx_cases.py`, RUN.md 18.10) and
+KeePassDroid's (`kpd_cases.py`, 18.11) keep their open flow's start, and a chain ported to its last
+counted step is held up to that step.
 
     uv run --no-project python -I -X utf8 old_lines.py <batch file>...
 
@@ -21,15 +22,23 @@ import sys
 FAST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, FAST)
 import k2a_cases
+import kpd_cases
 import kpdx_cases
 import steps
 
 REC = os.path.join(os.path.dirname(FAST), 'recorded')
 SKIP = re.compile(r'^k2a-(sy-)?open\.flow:(4|5) ')
-CASES = {**k2a_cases.CASES, **kpdx_cases.CASES}
+CASES = {**k2a_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
 
 
 def record_of(case, tag):
+    if case in kpd_cases.CASES:
+        # KeePassDroid's (RUN.md 18.11): the first measurement's runs (op), its attempt not counted
+        # that a case makes as meant, and the overwrite measurement's (ow).
+        if kpd_cases.CASES[case][0] == 'ow':
+            return os.path.join(REC, 'overwrite', 'logs', 'runs', 'kpd', tag + '.log')
+        counted = os.path.join(REC, 'logs', 'runs', 'kpd', tag + '.log')
+        return counted if os.path.exists(counted) else os.path.join(REC, 'logs', 'runs', 'kpd', 'not-counted', tag + '.log')
     if case in kpdx_cases.CASES:
         # The first measurement's KeePassDX runs (op), the KeePassDX measurement's merge paths (B),
         # its other runs (ow), and Keepass2Android's on its files (state none).
@@ -73,10 +82,11 @@ def main(argv):
             w = ln.split()
             case, _, arriving, tag = w[:4]
             kind, state, flow = CASES[case]
-            if kind not in ('ow', 'sy') and case != 'x-webdav' and case not in kpdx_cases.CASES:
+            if kind not in ('ow', 'sy') and case != 'x-webdav' and case not in kpdx_cases.CASES and \
+                    case not in kpd_cases.CASES:
                 continue
             given = dict(x.split('=', 1) for x in w[4:])
-            prog = 'kpdx' if case in kpdx_cases.CASES and state != 'none' else 'k2a'
+            prog = 'kpd' if case in kpd_cases.CASES else 'kpdx' if case in kpdx_cases.CASES and state != 'none' else 'k2a'
             name = given.get('NAME') or (f'kpg-{tag}' if kind == 'sy' else f'{prog}-{tag}')
             ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'TAG': tag, 'ARRIVING': arriving, 'ENTRY': 'phone-entry',
                    **given}

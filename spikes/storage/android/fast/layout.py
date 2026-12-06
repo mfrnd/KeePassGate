@@ -1,4 +1,4 @@
-# cspell:ignore cygpath sverdict
+# cspell:ignore cygpath sverdict logcat
 """Lays a fast run's files and step logs out as a family's record, and has the family's own
 scripts read them back, so that the checks and the comparisons read a fresh record as they read
 `recorded\\`.
@@ -13,7 +13,8 @@ writes below it where the recorded family is below `recorded\\`, so that a fresh
 family is one directory, and each family's check is pointed at its part with `--root`:
 
 - first, the record itself: a case's files in `runs\\<program>\\<tag>\\`, its step log in
-  `logs\\runs\\<program>\\<tag>.log`;
+  `logs\\runs\\<program>\\<tag>.log`, and an attempt the record did not count (`FIRST_NOT_COUNTED`)
+  below `not-counted\\` in both;
 - overwrite, below `overwrite\\`: the same, and an exploration's step log (a tag `x-<name>`, a
   case that pulls no file) in `logs\\explore\\<program>-<name>.log`, as `explore.sh` named it;
 - synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`;
@@ -28,7 +29,7 @@ four `DX*` of the KeePassDX measurement) is taken from the run when a case of it
 (`work\\bases\\`, run.py's KEEP), and read back into `base\\` by that family's probe; else it is
 named as missing. For the KeePassDX measurement, whose check reads the run scripts' summary lines,
 each case's line is written to `logs\\batch-fast.txt` as run-B.sh and run-ow.sh printed it, from
-the case's step log.
+the case's step log, and a device log a case kept (`out\\logcat-*.txt`) goes into `logs\\`.
 
 With `--dump`, the family's own Windows-side scripts read every file back in Git Bash, as each
 measurement did: `collect.sh <run> <opened base>` (first); `verdict.sh` over the runs into
@@ -62,6 +63,9 @@ FAMILIES = {
                    'names': ('SOLD', 'SNEW-fixed')},
 }
 RECORDED = os.path.join(ANDROID, 'recorded')
+# The first measurement's attempts the record keeps under not-counted\ and a case makes (RUN.md 18.11):
+# KeePassDroid's step 2 whose keys the old driver lost.
+FIRST_NOT_COUNTED = ('edit-e1-password-not-typed',)
 
 
 def places(family, prog, tag):
@@ -73,6 +77,9 @@ def places(family, prog, tag):
     if family == 'overwrite' and re.search(r'-attempt\d+$', tag):
         return (os.path.join('runs', 'not-counted', f'{prog}-{tag}'),
                 os.path.join('logs', 'not-counted', f'{prog}-{tag}.log'))
+    if family == 'first' and tag in FIRST_NOT_COUNTED:
+        return (os.path.join('runs', prog, 'not-counted', tag),
+                os.path.join('logs', 'runs', prog, 'not-counted', tag + '.log'))
     top = 'B' if family == 'keepassdx' and re.match(r'^(mf|ext)', tag) else 'runs'
     return os.path.join(top, prog, tag), os.path.join('logs', top, prog, tag + '.log')
 
@@ -226,6 +233,12 @@ def main(argv):
         copy_bases(family, part, work)
         if family == 'keepassdx':
             summaries(part, each[family])
+            # A device log a case kept (LOGCAT on its batch line, run.py), where the record keeps
+            # the refusal's (logs\logcat-B41unk.txt).
+            for f in sorted(os.listdir(os.path.join(work, 'out'))):
+                if re.match(r'^logcat-.*\.txt$', f):
+                    shutil.copy(os.path.join(work, 'out', f), os.path.join(part, 'logs', f))
+                    print(f'{family}: {f} laid out in logs\\')
         if family == 'synchronize':
             # The server's log and the SHA256SUMS its archive was held to, where the record keeps
             # its own (`server\\`), as run.py leaves them in `out\\`; the log of a second run laid

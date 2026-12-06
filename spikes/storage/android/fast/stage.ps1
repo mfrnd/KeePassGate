@@ -7,7 +7,9 @@
     `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh` and `srv-stat.sh`, and
     the background measurement's `notif.sh`, which find adb through the family's `env.sh` beside
     them), the KeePassDX measurement's `android.sha256`, `verify-apks.sh`, `install.sh`,
-    `devstat.sh` and `env.sh` into `~/kpg-fast/scripts/kpdx/` (its work directory the run's), every
+    `devstat.sh`, `replace.sh`, `kpdx-prefs.sh` and `env.sh` into `~/kpg-fast/scripts/kpdx/` (its
+    work directory the run's), the first measurement's `android.sha256`, `verify-apks.sh`,
+    `install.sh` and `env.sh` into `~/kpg-fast/scripts/kpd/` (the same), every
     file with LF line ends, the bases named by -Bases into `~/kpg-fast/files/bases/` (only those
     named by -Only, when it is given), and `server\fetch-rclone.sh` with the root `android.sha256`
     into `~/kpg-fast/rclone/` at their places relative to each other.
@@ -48,9 +50,17 @@ foreach ($n in 'replace.sh', 'devstat.sh', 'prefs.sh', 'srv-put.sh', 'srv-stat.s
     Put (Join-Path $here "..\scripts\$n") "$work\scripts\k2a\$n"
 }
 Put (Join-Path $here '..\scripts\k2a-background\notif.sh') "$work\scripts\k2a\notif.sh"
-foreach ($n in 'android.sha256', 'verify-apks.sh', 'install.sh', 'devstat.sh', 'env.sh') {
+foreach ($n in 'android.sha256', 'verify-apks.sh', 'install.sh', 'devstat.sh', 'replace.sh', 'kpdx-prefs.sh', 'env.sh') {
     Put (Join-Path $here "..\scripts\keepassdx\$n") "$work\scripts\kpdx\$n"
 }
+# The first measurement's own pins of the three programs, KeePassDroid's among them, with the
+# verify-apks.sh and install.sh that read them, for a run that drives KeePassDroid; its env.sh's work
+# directory, the scripts' parent there, is the run's.
+foreach ($n in 'android.sha256', 'verify-apks.sh', 'install.sh', 'env.sh') {
+    Put (Join-Path $here "..\scripts\$n") "$work\scripts\kpd\$n"
+}
+$kpdEnv = "$work\scripts\kpd\env.sh"
+[IO.File]::WriteAllText($kpdEnv, [IO.File]::ReadAllText($kpdEnv).Replace('D=$(cd "$P/.." && pwd)', "D=/home/$User/kpg-fast"), $utf8)
 # The synchronize measurement's fetch-rclone.sh where it finds the root android.sha256 by its own
 # relative path, so that it runs unchanged; it fetches into rclone-dl\ beside itself (rclone.sh).
 Put (Join-Path $here '..\server\fetch-rclone.sh') "$work\rclone\spikes\storage\android\server\fetch-rclone.sh"

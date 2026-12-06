@@ -1,4 +1,4 @@
-# cspell:ignore appium textre
+# cspell:ignore appium textre metastate
 """A WebDriver client of the standard library alone, for the Appium server's UiAutomator2 driver.
 
 Enough for the flows here: a session, finding an element by id, text or a UiSelector, waiting for
@@ -126,5 +126,8 @@ class Session:
     def source(self):
         return self.s('GET', '/source')
 
-    def key(self, code):
-        self.s('POST', '/appium/device/press_keycode', {'keycode': code})
+    def key(self, code, meta=0):
+        """A key pressed through the driver, with the meta state given (as ctrl), which adb's
+        input keyevent cannot send."""
+        self.s('POST', '/appium/device/press_keycode', {'keycode': code, 'metastate': meta} if meta else
+               {'keycode': code})

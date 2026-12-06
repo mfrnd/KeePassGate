@@ -44,6 +44,20 @@ and the steps the KeePassDX measurements' flows take, each as their k.py did it:
   ('raw', ARGV...)               adb ARGV, its output logged as k.py's `sh` and `adb` printed it,
                                  with no prefix
 
+and the KeePassDroid flows' (RUN.md 18.11):
+
+  ('clear', SPEC, TARGET, secs)  press what SPEC matches (a first-start notice's button) until
+                                 TARGET shows
+  ('tapxy', X, Y)                adb's input tap at X, Y
+  ('tapor', SPEC, X, Y)          press the element where it has bounds, else tap at X, Y, as k.py did
+                                 for a node its dump gave no bounds
+  ('appendpw', SPEC, TEXT)       append for a password field, its text read as its length
+
+A TARGET of `tapuntil`, `waitfor` and `clear` may be several specs joined by ` || `, any of which
+shows (k.py's `(a|b)`). `append` with a fifth element `end` moves to the end of the whole text
+(ctrl and MOVE_END) where k.py's MOVE_END went to the end of the line, for a field whose text wraps
+(RUN.md 18.11).
+
 The bounded watch of a merge that may never end (inventory G11): where the file has not changed when
 the old flow's secs are over, k.py's line for that is logged (`UNCHANGED after <secs> s`) and the
 watch goes on to the bound, polling the file every second, the screen in front and the program's
@@ -232,15 +246,40 @@ class Runner:
         self.screen()
         raise Failed(f'{what}: not written and steady within {secs} s (last {str(last)[:80]})')
 
+    def find_any(self, spec):
+        """The first element any of the specs joined by ` || ` matches, or None."""
+        for one in spec.split(' || '):
+            el = self.wd.find(*self.wd.by(one))
+            if el is not None:
+                return el
+        return None
+
+    def wait_any(self, spec, secs):
+        if ' || ' not in spec:
+            return self.wd.wait(spec, secs)
+        end = time.monotonic() + secs
+        while True:
+            el = self.find_any(spec)
+            if el is not None or time.monotonic() > end:
+                return el
+            time.sleep(0.2)
+
     def focused(self):
         return self.wd.find('-android uiautomator', 'new UiSelector().focused(true).className("android.widget.EditText")')
 
-    def append(self, spec, text, value):
+    def append(self, spec, text, value, where='line'):
         """k.py's append and appendto, its keys and its checks: KeePassDX's editor was seen to keep
         the focus on the title after a press on another field, and the keys then wrote the title
         (the first measurement's step 2), so the keys are typed only once the field pressed holds the
         focus, and the field must then hold `value`. The session's typing of a whole value (`type`)
-        lost the field it typed into on KeePassDX's password field (fast\\probe\\h3.py)."""
+        lost the field it typed into on KeePassDX's password field (fast\\probe\\h3.py).
+
+        `value` `*` takes whatever the field then holds, logged, for a field that reformats what is
+        typed. `value` None is k.py's appendpw: a password field, whose text the session reads as one
+        character for each of the password's, held to its length grown by the text's. `where`
+        `end`: the cursor put at the end of the whole text by ctrl and MOVE_END, which a field whose
+        text wraps needs (fast\\probe\\h3b.py); MOVE_END alone goes to the end of the line. A text
+        typed into a field that then holds something other than `value` is not typed again."""
         for attempt in range(4):
             el = self.wd.wait(spec, 15)
             if el is None:
@@ -259,19 +298,32 @@ class Runner:
             if f is None:
                 self.log(f'  append: {spec} never took the focus (attempt {attempt + 1})')
                 continue
-            self.adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
+            if where == 'end':
+                # KEYCODE_MOVE_END (123) with META_CTRL_ON and META_CTRL_LEFT_ON: the end of the text.
+                self.wd.key(123, 0x3000)
+            else:
+                self.adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
             time.sleep(0.3)
             self.adb('shell', 'input', 'text', text.replace(' ', '%s'))
             time.sleep(0.8)
             f = self.focused()
             got = self.wd.text_of(f) if f is not None else None
-            if got == value:
+            if value == '*':
+                # What the program made of the keys, taken as it is: a field that reformats what
+                # is typed into it (KeePassDX's tags, RUN.md 18.11).
+                self.log(f'  appended {text!r}: {got!r}')
+                return
+            if value is None:
+                if got is not None and len(got) == len(before) + len(text):
+                    self.log(f'  appended to the focused field (was {len(before)} characters)')
+                    return
+            elif got == value:
                 self.log(f'  appended {text!r}: {got!r}')
                 return
             self.log(f'  append: the focused field holds {got!r} (attempt {attempt + 1})')
-            if got is not None and got.endswith(text):
+            if got is not None and got != before:
                 self.screen()
-                raise Failed(f'append: {text!r} landed, the field holding {got!r}, not {value!r}')
+                raise Failed(f'append: {text!r} typed, the field holding {got!r}, not {value!r}')
         self.screen()
         raise Failed('append: gave up on ' + spec)
 
@@ -343,7 +395,7 @@ class Runner:
         cmd, a = st[0], st[1:]
         wd = self.wd
         if cmd in ('tap', 'waitfor'):
-            el = wd.wait(a[0], float(a[1]) if len(a) > 1 else (15 if cmd == 'tap' else 30))
+            el = self.wait_any(a[0], float(a[1]) if len(a) > 1 else (15 if cmd == 'tap' else 30))
             if el is None:
                 self.screen()
                 raise Failed(f'{cmd}: nothing matches {a[0]}')
@@ -361,7 +413,7 @@ class Runner:
             end = time.monotonic() + float(a[2])
             n = 0
             while True:
-                if wd.find(*wd.by(a[1])) is not None:
+                if self.find_any(a[1]) is not None:
                     self.log(f'  {a[1]} after {n} press(es)')
                     return
                 el = wd.wait(a[0], 10)
@@ -378,7 +430,7 @@ class Runner:
                         self.log(f'  tapped ({x}, {y}) on the line of {label!r}')
                     else:
                         self.pressed(el, a[0])
-                if wd.wait(a[1], 5) is not None:
+                if self.wait_any(a[1], 5) is not None:
                     self.log(f'  {a[1]} after {n} press(es)')
                     return
                 if time.monotonic() > end:
@@ -417,6 +469,34 @@ class Runner:
             self.waitchange(a[0], None, float(a[1]), ctx)
         elif cmd == 'append':
             self.append(*a)
+        elif cmd == 'appendpw':
+            self.append(a[0], a[1], None)
+        elif cmd == 'clear':
+            # k.py's clear: a first-start notice's button pressed until the target shows.
+            end = time.monotonic() + float(a[2])
+            while self.find_any(a[1]) is None:
+                el = wd.find(*wd.by(a[0]))
+                if el is not None:
+                    self.pressed(el, a[0])
+                elif time.monotonic() > end:
+                    self.screen()
+                    raise Failed(f'clear: never reached {a[1]}')
+                time.sleep(0.5)
+        elif cmd == 'tapxy':
+            self.adb('shell', 'input', 'tap', str(a[0]), str(a[1]))
+            self.log(f'  tapped ({a[0]}, {a[1]})')
+        elif cmd == 'tapor':
+            # k.py's tapor: the element's center where its dump gave it bounds, else the place given
+            # (KeePassDroid's bottom buttons, whose bounds the dump gave as [0,0][0,0]).
+            el = wd.wait(a[0], 15)
+            r = wd.rect(el) if el is not None else None
+            if r and r['width'] and r['height']:
+                (x, y), label = self.where(el)
+                wd.click(el)
+                self.log(f'  tapped ({x}, {y}) {label!r}')
+            else:
+                self.adb('shell', 'input', 'tap', str(a[1]), str(a[2]))
+                self.log(f'  tapped ({a[1]}, {a[2]}) for {a[0]!r} (no bounds)')
         elif cmd == 'pull':
             self.raw(self.adb('shell', 'stat', '-c', "'%s bytes, mtime %y'", a[1]))
             self.raw(self.adb('shell', 'sha256sum', a[1]))

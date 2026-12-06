@@ -13,6 +13,8 @@
 #   The scripts read the bases' files from their work directory, which a fresh record does not
 #   hold: <work> is made with the probe's bases (`work\keepassdx\base\`), the DX bases the run made
 #   and the runs' files, and only the labels' text files are put into the fresh record.
+# - the KeePassDX measurement's `final-verdicts.sh`, its part about the two overwrite runs it read
+#   back (`ow-lock-diff-plus60-r1`, `ow-noauto-save-plus60-r2`), into `keepassdx\logs\`.
 #
 #   sh console.sh <fresh record> <work>
 A=$(cd "$(dirname "$0")/.." && pwd)
@@ -69,4 +71,19 @@ if [ -d "$K" ]; then
   fi
   echo "sync.sh: $(el "$t0")"
   labels "$W/sync" "$K/sync"
+  # final-verdicts.sh's overwrite part, for the two overwrite runs it read back (the KeePassDX
+  # measurement's check reads its verdict and devstat lines and its count of dialogs): written as it
+  # wrote them, from the fresh step log and the probe's owverdict of the fresh file.
+  fv=$K/logs/final-verdicts.txt
+  : > "$fv.new"
+  for r in ow-lock-diff-plus60-r1 ow-noauto-save-plus60-r2; do
+    f="$W/runs/kpdx/$r/kpdx-$r.kdbx"; l="$K/logs/runs/kpdx/$r.log"
+    [ -f "$f" ] && [ -f "$l" ] || continue
+    { echo "### $r dialogs $(grep -c 'dialog message' "$l")"
+      grep -o 'devstat [a-z-]*: [0-9]* bytes, mtime [^s]*sha256 [0-9a-f]\{16\}' "$l"
+      "$A/probe/keepassdx/bin/Release/net48/StoreProbe.exe" owverdict "$(cygpath -w "$f")" 2>/dev/null | tr -d '\r'
+    } >> "$fv.new"
+  done
+  if [ -s "$fv.new" ]; then mv "$fv.new" "$fv"; echo "final-verdicts.txt: $(grep -c '^### ' "$fv") runs"
+  else rm -f "$fv.new"; fi
 fi

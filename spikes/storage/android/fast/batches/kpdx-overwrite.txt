@@ -1,0 +1,36 @@
+# cspell:ignore typepwdx noauto inplace
+# X3: the KeePassDX measurement's overwrite (RUN.md 15, item 3; inventory D26 to D47), every counted
+# run in the record's order (batch-all1.sh's item3.txt, batch-all2.sh's item3-redo.txt,
+# batch-after.sh and batch-final.sh). OLD is opened, given at the device's clock less 600 s, and the
+# arriving copy put over it at MODE; ADD=1 is kpdx-ow-add.flow as the first runs ran it, TITLE the
+# entry's title as each log typed it. The bases are the KeePassDX measurement's OLD and NEW-*, staged
+# from work\keepassdx\base\, which share their names with the overwrite measurement's: a run of this
+# batch stages them alone.
+#   <case> <opened base> <arriving base> <tag> [<VAR>=<value> ...]
+dx-ow-fg OLD NEW-diff ow-fg-diff-equal-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=equal ADD=1 TITLE=phone-ow-fg-diff-equal-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus1-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus1 ADD=1 TITLE=phone-ow-fg-diff-plus1-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus5-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus5 ADD=1 TITLE=phone-ow-fg-diff-plus5-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus5-r2 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus5 ADD=1 TITLE=phone-ow-fg-diff-plus5-r2
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus9-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus9 ADD=1 TITLE=phone-ow-fg-diff-plus9-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus10-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus10 ADD=1 TITLE=phone-ow-fg-diff-plus10-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus10-r2 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus10 ADD=1 TITLE=phone-ow-fg-diff-plus10-r2
+dx-ow-fg OLD NEW-diff ow-fg-diff-earlier-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=earlier ADD=1 TITLE=phone-ow-fg-diff-earlier-r1
+dx-ow-fg OLD NEW-same ow-fg-same-equal-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=equal ADD=1 TITLE=phone-ow-fg-same-equal-r1
+dx-ow-fg OLD NEW-same ow-fg-same-plus5-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus5 ADD=1 TITLE=phone-ow-fg-same-plus5-r1
+dx-ow-bg OLD NEW-diff ow-bg-diff-plus60-r1 FLOW=kpdx-ow-bg.flow TYPED=typepwdx MODE=plus60 ADD=1 TITLE=phone-ow-bg-diff-plus60-r1
+dx-ow-bg OLD NEW-diff ow-bg-diff-plus60-r2 FLOW=kpdx-ow-bg.flow TYPED=typepwdx MODE=plus60 ADD=1 TITLE=phone-ow-bg-diff-plus60-r2
+dx-ow-bg OLD NEW-diff ow-bg-diff-plus5-r1 FLOW=kpdx-ow-bg.flow TYPED=typepwdx MODE=plus5 ADD=1 TITLE=phone-ow-bg-diff-plus5-r1
+dx-ow-inplace OLD NEW-diff ow-inplace-diff-plus60-r1 FLOW=kpdx-ow-inplace.flow TYPED=typepwdx MODE=plus60
+dx-ow-inplace OLD NEW-diff ow-inplace-diff-plus5-r1 FLOW=kpdx-ow-inplace.flow TYPED=typepwdx MODE=plus5
+dx-ow-kill OLD NEW-diff ow-kill-diff-plus5-r1 FLOW=kpdx-ow-kill.flow TYPED=typepwdx MODE=plus5 ADD=1 TITLE=phone-ow-kill-diff-plus5-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus11-r2 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus11 TITLE=phone-ow-fg-diff-plus11-r2
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus60-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus60 TITLE=phone-ow-fg-diff-plus60-r1
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus60-r2 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus60
+dx-ow-fg OLD NEW-same ow-fg-same-plus60-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus60
+dx-ow-fg OLD NEW-ident ow-fg-ident-plus60-r1 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus60
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus11-r3 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus11
+dx-ow-fg OLD NEW-diff ow-fg-diff-plus15-r2 FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus15
+dx-ow-noauto OLD NEW-diff ow-noauto-merge-plus60-r1 FLOW=kpdx-ow-noauto.flow TYPED=typepwdx MODE=plus60 ANSWER=Merge.data
+dx-ow-lock OLD NEW-diff ow-lock-diff-plus5-r1 FLOW=kpdx-ow-lock.flow TYPED=typepwdx MODE=plus5
+dx-ow-lock OLD NEW-diff ow-lock-diff-plus60-r1 FLOW=kpdx-ow-lock.flow TYPED=typepwdx MODE=plus60
+dx-ow-noauto OLD NEW-diff ow-noauto-save-plus60-r2 FLOW=kpdx-ow-noauto.flow TYPED=typepwdx MODE=plus60 ANSWER=Save.data
