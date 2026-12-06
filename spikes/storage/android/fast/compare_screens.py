@@ -25,8 +25,9 @@ key's fingerprint and the log's own tag, and here a clock time and a short date 
 in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
 Android's and not the program's, which `uiautomator dump` lists and the session's page source does
 not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8). `--aside` sets aside the nodes of the
-ids named as well, for a reading that shows what is left once a fact the record itself varies is
-set aside (KeePassDX's "modified" image, `database_modified`, RUN.md 18.10).
+ids named as well, and with `desc:<text>` the nodes whose description begins so, for a reading that
+shows what is left once a fact the record itself varies is set aside (KeePassDX's "modified" image,
+`database_modified`, and its drawer's button, "Navigation drawer open" or "close", RUN.md 18.10).
 Prints a line per log and, for a log that differs, the first fact of each kind that differs, and
 exits 0 when every fresh log has a recorded log and both agree in every kind.
 """
@@ -72,8 +73,10 @@ def facts(path, tag):
             if m.group(1) in DECOR:
                 continue
             desc = re.search(r"""desc=('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""", ln)
-            listing.append((m.group(1), screen_text(text(m.group(2)), tag),
-                            screen_text(text(desc.group(1)), tag) if desc else ''))
+            d = screen_text(text(desc.group(1)), tag) if desc else ''
+            if any(d.startswith(a[len('desc:'):]) for a in DECOR if a.startswith('desc:')):
+                continue
+            listing.append((m.group(1), screen_text(text(m.group(2)), tag), d))
             continue
         m = CHECK.match(ln)
         if m:
