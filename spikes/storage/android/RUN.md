@@ -1463,3 +1463,188 @@ about 6 s).
   the QuickUnlock screens, the settings, the background synchronization, KeePassDroid and KeePassDX
   altogether) has no case in `k2a_cases.py` yet, and KeePassDroid has no source harness at all. Each
   such case would be written the way 18.4 writes section 17's, and proved the way 18.5 proves them.
+
+### 18.7 Phase 0 of the port: what a fresh record is held by, without the emulator
+
+<!-- cspell:ignore notif sverdict sverdicts textre makedx mexpect deskstep StoreProbeBg DXMFPD -->
+<!-- cspell:ignore DXSAVE DXAES DXEDIT HNESTe HNESTg HNESTrev mfPDhang mfHL mfStale extsDP -->
+<!-- cspell:ignore extrPD -->
+<!-- cspell:ignore amcon amcoff HATTo HATTa extmPD -->
+
+On 2026-12-06 the console half of porting the measurements of sections 5, 11, 12, 15 and 16 to
+this way: where a fresh run of those families is laid out, what holds it to the record, the
+checks of the two records no check held, the KeePassDX bases, the console steps run from the
+branch, and the source harness's cells for sections 15 and 16. Nothing here ran on the emulator;
+each piece was proven on the record before any fresh run, as section 7 proved the checks: on the
+record against itself, and on copies with files swapped between cases, where every swapped cell
+has to fail. The proofs' own scripts were run from a scratch directory and are not carried.
+
+**The fresh record, `fast\layout.py`.** A fast run leaves each case's files in
+`work\runs\<program>\<tag>\` and its step log in `out\runs\<program>\<tag>.log`; `layout.py`
+writes them below a fresh record where each family's record keeps them (`runs\<program>\<tag>\`
+and `logs\runs\` for sections 5 and 11, `runs\<tag>\` and `logs\sync\` for 12 and 16,
+`B\<program>\` for the KeePassDX merge paths), copies the dumps of the bases `run.ps1` makes into
+each family's `base\`, and with `--dump` has the family's own scripts read every file back as
+each measurement did (`collect.sh`, `verdict.sh`, `sverdict.sh`, and section 15's `chain.sh` and
+`collect.sh`), against the opened base its step log names. Each family's check is then pointed at
+its part of the fresh record with `--root`. Proven three ways: the counted runs of all five
+records written as a fast run's work directory and laid out again, 1384 of 1384 files at the
+record's place byte for byte; with `--dump`, fresh bases standing in for the six runs of four
+families whose recorded file is a base unchanged, 27 of 27 dumps, diffs and verdict lines the
+record's; and with `--dump`, the source harness's files of 61 calibration cells (30 of section 5,
+31 of section 15), 162 of 162 the record's.
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\layout.py <fast work> <fresh record> --family <family>[:<tag regex>]... --dump
+```
+
+**The files, `fast\compare_dumps.py`.** Every dump, diff and verdict file of a fresh record against
+the recorded file at the same path, `--tag` holding a later run to the first run's record. Set
+aside, and nothing else: a dump's first line; an identifier a program made at random; a time of
+the moment of a run (any time from 2026-11-15T12:00Z outside a quoted value that the probe-made
+bases of both records do not hold, a base a program wrote, such as DXMFPD, fixing none, and such a
+time printed in base64 in a raw line of the KeePassDX probe); a line in which a fresh base differs
+from the recorded base in one line alone, read as the recorded base's (NEW-same's searched
+padding; `--bases` names the fresh bases when the part compared holds none); with `--reads` the
+access times and usage counts of Keepass2Android's race (the synchronize record's s5B, s6 and s7);
+a verdict's hash, its `=SOLD` or `=NEW-diff` marker kept; and in a diff, a line removed and added
+again alike once masked. The bases themselves stay `compare.py`'s. Proven: each record
+against itself, 2946 of 2946 files the same; the later runs of a case against the first run's
+record, 264 files, all the same but the 18 of the five runs whose outcome the record holds as
+different (`mfPD-r4` and `mfPDhang-r1` never ended, `extrPD-r3` added an entry, `bg-d-amcon-r1`
+crashed before its second save); and with files swapped between cases, of 357 pairs of dumps,
+580 of diffs and 145 of verdict lines, every swapped file differs but those of 92 pairs whose
+lines differ only in run moments, new identifiers or a diff's line numbers.
+
+**The questions, `fast\compare_dialogs.py --all`.** Without `--all` it holds section 17's "Merge
+changes?" and its waits as it did, and reads step logs at any depth, so a family's record layout
+as well. With `--all`: every dialog a run met (title, message, buttons, in order; a dialog both
+listed and logged counted once) and every wait for something to come or not, the old harness's
+pattern and the new harness's selector read alike; a local date and time, a size, a host key's
+fingerprint and the log's own tag set aside. Proven: its output over the eleven fast runs that
+kept their logs is byte for byte the old script's, as recorded and with a tag mapped (run 4's
+kept comparison was made with `--tag -r3=-r1`); each record against itself, 275 logs; the logs of
+two cases swapped, 164 of 164 swapped logs differ; and each record's logs written in the new
+harness's form, all the same.
+
+**The screens, `fast\compare_screens.py`.** The facts the checks read off the screen and the
+device, in order, from either harness's log: every listing (each node's id, text and description;
+menus, a dialog's fields, a group's count, what a group lists and the launcher are read off
+these), every `checkstate`, and the `prefs`, `device` and `notif` lines of the host scripts, with
+clock times, dates, sizes, host keys and the tag set aside. The new harness's listing is
+`Runner.screen()` under a `list` step, which phase 1 adds. Proven: each record against itself, 287
+logs, 516 listings and 20120 nodes read; the logs of two cases swapped, 228 of 228 differ; each
+record's logs written in the new harness's form, all the same.
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dumps.py <fresh record part> <recorded part> [--tag -r2=-r1] [--reads] [--bases <dir>]
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dialogs.py <fresh logs> <recorded logs> --all
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_screens.py <fresh logs> <recorded logs>
+```
+
+**The KeePassDX record, `checks\keepassdx.py`.** `measured-keepassdx.md` held to
+`recorded\keepassdx\` as section 7 holds the earlier papers to theirs: every cell of every table
+and every number of the prose the record can decide, 278 claims, each over the dumps, step logs,
+verdict lines and synchronizations that decide it. A merge's items are read off the dumps by the
+rules of the probe's `mverdict`, and the recorded verdict lines are held to that reading; `--reads`
+names the record's files each claim read. 266 hold. The 12 that do not are in its `KNOWN`, each
+with why: no `logs\check.txt` (15.6); no read-back and no verdict line of `ow-lock-diff-plus5-r1`,
+on which "4 of 4 kept" also rests; no wait for the write in the three Merge from runs with the
+phone's copy open that merged, so "written 1.1 to 1.2 s after the answer" has no measure; the
+write-protected switch reading so in 3 of 6 attempts, not 1 of 5; no KeePass Synchronize of HATTo
+with HATTa; of the three merges of the main pair that never ended, `extmPD-r3` leaving the
+desktop's copy as pushed, not the phone's; 17 and 24 synchronize labels where keepassdx 8.1 counts
+12 and 17 files; KeePass's result keeping the phone's own first version of HL1 among its history
+items in 3 of the 6 history-limit labels; and 33 logs under `not-counted\`, the 32 attempts and a
+byte copy of the counted refusal. Run on 16 copies of the record, each with two files of different
+cases exchanged (two saves, a merge that ended and a merge that never did, overwrites with no dialog
+and with two, two chain steps, two sets' verdict lines, KeePass's two results of the pair, a lost
+and a kept overwrite, two final verdict lines, the two refusals, two nested merges, two hazard
+bases, two Keepass2Android saves, two item 8 synchronizations, two results into KeePass, two logs
+of the external-change path, two history merges), every claim of the swapped cases failed and no
+claim that reads neither file changed; the three that read a swapped file and held read every log
+alike (the versions, the time zone) or other lines of the swapped file. The counts are the paper's:
+83 counted runs (6, 2, 8, 19, 27, 13, 3 and 5), 22 counted chain steps, 32 attempts not counted.
+
+**The background record, `checks\k2a_background.py`.** `measured-k2a-background.md` held to
+`recorded\k2a-background\` in the manner of `checks\k2a_synchronize.py`: 154 claims, every cell of
+its tables and every number of its prose, over the step logs' watch, notification, device,
+preference and dialog lines, the dumps and their diffs, the verdict lines (each made again from
+its dump), KeePass's own Synchronize and the servers' logs. 149 hold. The 5 that do not are in its
+`KNOWN`: the installed APK's hash and the emulator's wiping, which no carried file holds; the
+crash's device log of `bg-d-amcon-r1`, which was not carried (the process gone, the launcher and
+the merged file are held); and two times of the prose, the kill of `bg-c-amcoff-r1` 2 s after the
+save (10.9 s in the log) and the merge of `bg-c-amcon-r1` within 4 s of the unlock (the first watch
+line showing it 4.7 s after the press, the table's own 5 s holding). A time is read from the
+event's own line to the first watch line showing the change, rounded to the whole second;
+`watch.sh` polls every 2 s. Proven on copies of the record with one swap each (the step logs of an
+off and an on run, the server dumps of two states, the verdict lines of two runs, the caches of the
+two Cancel cases, the turn dumps of `adv-r1`, the two SFTP runs' logs, KeePass's two results, the
+crashed and the repeated run): every claim about a swapped cell failed, and the claims that read a
+swapped file and held read only what both cases share. The counts are the paper's: 16 counted
+(11, 2, 1 and 2) and 2 not counted.
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\android\checks\keepassdx.py [-v] [--reads] [--root <dir>]
+uv run --no-project python -I -X utf8 spikes\storage\android\checks\k2a_background.py [-v] [--root <dir>]
+```
+
+**The KeePassDX bases, from the branch.** `run.ps1` builds `probe\keepassdx\` and runs `makedx
+work\keepassdx\base` from the recorded MD5 pair, and builds `probe\k2a-background\`. Before this,
+`run.ps1` stopped at its first build: since the two later probes were carried into `probe\`, the
+first probe's project compiled their `Store.cs` beside its own, 100 errors CS0111, so R1 and the
+claims it runs had not run from the branch since `cf3556b1`; the project leaves them out as it
+left out `overwrite\`, and `run.ps1` runs to the end with nothing differing, in about a
+minute. `compare.py` items 8 to 10 hold the result: all 22 bases are the record line for line
+but the first, NEW-same but its searched padding (1212 and 1207 characters in two runs, 1221
+recorded), and `attach-added.txt` byte for byte; the four `DX*` bases are KeePassDX's own
+output and are not made by the probe (the source harness makes them, below).
+
+**The source harness's cells for sections 15 and 16.** `spikes\storage\probes\source-harness\`'s
+`calibrate.py` runs three more sets, `kpdx-dx`, `k2a-dx` and `k2a-bg`, recorded in
+`calibrate-kpdx-dx.txt`, `calibrate-k2a-dx.txt` and `calibrate-k2a-bg.txt`; its driver for
+KeePassDX gained the four steps the chains take (`copy-entry`, `add-group`, `recycle-group`,
+`group-tags`), and `dumper2` compiles `probe\keepassdx\` where the branch carries it, since the
+frozen copy it compiled from was gone and the second record's calibration could not run. KeePassDX's
+saves, chains, the overwrites that were read back, the refusal of `B41unk` at the open and the
+merges the earlier calibration lacked: 52 of 53 cells agree in 283 s, the cell that differs being
+`mfPDhang-r2`, a merge of the phone's copy with the desktop's arriving that ended on the device and
+not in the harness, as `mfPD-r2` varies. The `DX*` bases are the harness's own KeePassDX files of
+the same set, each held to its recorded dump, and Keepass2Android's five runs on them agree. The
+background record: 14 of 15 cells agree, and the alternating turns as the variant whose turn-2 file
+holds the touch of the entry shown again. The earlier sets run again give their records again.
+Not held by a cell, being the storage layer's or having no read-back: the overwrites under the lock
+and with autosave off, the refusal's device log, and every fact of when a program wrote.
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\probes\source-harness\calibrate.py kpdx-dx k2a-dx k2a-bg
+```
+
+**The console steps, from the branch and on fresh files.** The family's Windows-side scripts of
+sections 15 and 16 kept the measurements' `<work>`: `mexpect.sh`, `sync.sh`, `item7.sh`,
+`item8.sh`, `chain.sh` and `collect.sh` of section 15 and `expect.sh` and `sverdict.sh` of
+section 16 find this directory and their own state of the probe from where they stand, call their
+own `sync.sh` or `sverdict.sh`, and write below `work\keepassdx\` (`KPDX_WORK` overrides it);
+`item8.sh` takes the first measurement's runs and bases as arguments, and `sync-all.sh` passes
+over a label whose phone file is absent. Run headless, Git Bash's `sha256sum` needs a standard
+input, so these run with `< NUL`. Over the fresh bases alone, `mexpect.sh` made 5 of the 6 sets
+again (10 of 10 dumps, 5 of 5 verdicts) and `item7.sh` and `sync.sh` the 4 labels whose phone file
+is a base or KeePassLib's merge of two (60 of 60 files), held by `compare.py` items 9 and 10. Fed
+the source harness's files of the cells above, the same steps made 16 of step 8's 20 labels
+(KeePassDroid's 4 have no harness), 99 of the 102 way-back labels, all 6 of KeePass's own merges
+of the pairs with `verdicts-dx.txt`, and the background's two runs where both sides changed, in
+about 11 minutes, `item7.sh` 466 s of it; `fast\compare_dumps.py` holds 2898 of their 2914 files
+to the record, and 2913 with `--reads`. The rest is not an answer of a program: Keepass2Android's
+usage counts in `adv-r1` (15 files), which `--reads` sets aside, and the order in which
+KeePassDX's merge writes its deletion records (1 line of `verdicts-dx.txt`), which differs between
+the harness's own runs too. `back-mfPD-r2` and `back-mfPDhang-r2` are not made, the harness's
+merge not ending where the device's did, and `back-ow-fg-diff-plus11-r1` was a run not counted.
+Over the fresh step 8, `checks\tables.py --root` holds 5.1's 14 claims and 16 of 5.3's 18, the
+two that do not being section 8.1's, as on the record.
+
+**What phase 1 inherits.** `run.ps1` runs `checks\keepassdx.py` and `checks\k2a_background.py`
+beside the three earlier checks. Two readings the inventory had to be corrected on: a never-ended
+merge's outcome class on the external-change path is the arriving copy as pushed, not the given
+base (`extmPD-r3`), and the checks' claims about the screen and the step logs read the old
+harness's log, its flow lines and vocabulary, so on a fresh record they are held by
+`compare_dialogs.py --all` and `compare_screens.py` and only the file claims by `--root`.
