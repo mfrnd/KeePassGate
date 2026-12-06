@@ -19,10 +19,11 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- Added on the branch: the later state of this probe is a project of its own in `overwrite\`,
-       and none of its sources or build output belong to this project. -->
+  <!-- Added on the branch: the later states of this probe are projects of their own, in
+       `overwrite\`, `keepassdx\` and `k2a-background\`, and none of their sources or build output
+       belong to this project. -->
   <ItemGroup>
-    <Compile Remove="overwrite\**" />
+    <Compile Remove="overwrite\**;keepassdx\**;k2a-background\**" />
   </ItemGroup>
 
 </Project>
