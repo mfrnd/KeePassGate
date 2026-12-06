@@ -223,6 +223,13 @@ def one_case(state, reset, case, opened, arriving, tag):
         out(f'### {utc()} {case} {prog} {tag} opened={opened} arriving={arriving} reset={reset}')
         t0 = time.monotonic()
         if reset == 'snapshot':
+            # The program is stopped first, which closes its connections. The emulator's network
+            # side keeps a connection across a load while the device, taken back, knows nothing
+            # of it; the program's next connection leaves from the same port, and where its
+            # sequence numbers start below the kept connection's it is never answered
+            # (RUN.md 18.5).
+            adb('shell', 'am', 'force-stop', PKG)
+            time.sleep(0.5)
             out(adb('emu', 'avd', 'snapshot', 'load', SNAP).strip())
             wait_adb()
             # A load brings back the clock of the moment the snapshot was saved, and the device

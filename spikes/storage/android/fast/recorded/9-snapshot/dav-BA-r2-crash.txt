@@ -1,0 +1,18 @@
+# The crash at "Synchronize cache copy with source", from the device's system log (device
+# time, one hour ahead of UTC). Keepass2Android 1.15-r6, run 9, dav-BA-r2.
+12-06 01:29:04.755  4382  5554 D KP2A    : Conflict. True True True (Thread ID: 12)
+12-06 01:29:04.766  4382  4382 D KP2A    : System.InvalidOperationException: InvalidOperation_EnumFailedVersion
+12-06 01:29:04.766  4382  4382 D KP2A    :    at System.Collections.Generic.HashSet`1.Enumerator[[KeePassLib.Interfaces.IStructureItem, KeePassLib2Android, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]
+12-06 01:29:04.766  4382  4382 D KP2A    :    at System.Linq.Enumerable.Any[IStructureItem](IEnumerable`1 , Func`2 )
+12-06 01:29:04.766  4382  4382 D KP2A    :    at keepass2android.Kp2aApp.TryFindDatabaseForElement(IStructureItem element) (Thread ID: 1) (Main Looper)
+12-06 01:29:04.802  4382  4382 D KP2A    : System.Exception: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-06 01:29:04.802  4382  4382 D KP2A    :    at keepass2android.Kp2aApp.FindDatabaseForElement(IStructureItem element)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: FATAL EXCEPTION: main
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: Process: keepass2android.keepass2android, PID: 4382
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at keepass2android.view.PwGroupView.ConvertView + 0x0(Unknown Source)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-06 01:29:04.852  4382  4382 E AndroidRuntime: 	at Android.Widget.BaseAdapter.n_GetView_ILandroid_view_View_Landroid_view_ViewGroup_ + 0x18(Unknown Source)

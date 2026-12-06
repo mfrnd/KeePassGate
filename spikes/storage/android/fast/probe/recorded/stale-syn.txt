@@ -1,0 +1,10 @@
+### 2026-12-06T01:00:00.289Z booted after 39 s
+kernel of the device: 5.4.249-android11-2-00004-g212a7aaded26-ab10688362
+D=30 s (port 40101): held by the host 1, after the load 1, after the second connection 0; answer [HTTP/1.0 200 OK] after 3.2 s
+D=100 s (port 40102): held by the host 1, after the load 1, after the second connection 0; answer [HTTP/1.0 200 OK] after 3.4 s
+D=130 s (port 40103): held by the host 1, after the load 1, after the second connection 0; answer [HTTP/1.0 200 OK] after 1.7 s
+D=145 s (port 40104): held by the host 1, after the load 1, after the second connection 1; answer [nc: Timeout] after 12.2 s
+D=200 s (port 40105): held by the host 1, after the load 1, after the second connection 1; answer [nc: Timeout] after 12.1 s
+D=260 s (port 40106): held by the host 1, after the load 1, after the second connection 1; answer [nc: Timeout] after 12.2 s
+D=290 s (port 40107): held by the host 1, after the load 1, after the second connection 0; answer [HTTP/1.0 200 OK] after 3.2 s
+no emulator left
