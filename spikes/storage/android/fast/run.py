@@ -177,6 +177,11 @@ def alive(session):
 def prep(session, out):
     """The state every case starts from (step 3 of the module's comment)."""
     adb('shell', 'am', 'force-stop', PKG)
+    # Touch and hold at its longest, 1.5 s: a tap that reaches a slow screen late was once taken
+    # as a long press, which marked a file in the picker rather than opening it (RUN.md 18.5).
+    # No case holds a touch.
+    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
+    out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
     out(adb('shell', 'pm', 'clear', PKG).strip())
     out(sh(K + '/setprefs.sh', 'A'))
     out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
