@@ -186,9 +186,13 @@ def cached_share(path):
 
 
 def read_bytes(pid):
-    """What a process has read from the disk itself, not from the page cache."""
-    with open(f'/proc/{pid}/io') as f:
-        return next(int(x.split()[1]) for x in f if x.startswith('read_bytes:'))
+    """What a process has read from the disk itself, not from the page cache; 0 for an emulator
+    that has ended, whose process number may already be another's (RUN.md 18.10)."""
+    try:
+        with open(f'/proc/{pid}/io') as f:
+            return next(int(x.split()[1]) for x in f if x.startswith('read_bytes:'))
+    except OSError:
+        return 0
 
 
 def emulator(state):
