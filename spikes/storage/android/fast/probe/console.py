@@ -2,12 +2,12 @@
 
     python3 console.py "<command>"
 """
-import os
 import socket
 import sys
 import time
+from pathlib import Path
 
-token = open(os.path.expanduser('~/.emulator_console_auth_token')).read().strip()
+token = Path('~/.emulator_console_auth_token').expanduser().read_text().strip()
 s = socket.create_connection(('127.0.0.1', 5554))
 
 

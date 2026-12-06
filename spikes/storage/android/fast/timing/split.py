@@ -14,6 +14,8 @@ import json
 import re
 import sys
 from collections import defaultdict
+from itertools import pairwise
+from pathlib import Path
 
 
 def parts(log):
@@ -23,7 +25,7 @@ def parts(log):
             m = re.match(r'PART (\S+) ([\d.]+)', line)
             if m:
                 marks.append((m.group(1), float(m.group(2))))
-    return [(a[0], b[1] - a[1]) for a, b in zip(marks, marks[1:])]
+    return [(a[0], b[1] - a[1]) for a, b in pairwise(marks)]
 
 
 def main(log, events):
@@ -34,7 +36,7 @@ def main(log, events):
         print(f'  {name:<16} {d:7.1f} s')
     print(f'  {"all":<16} {total:7.1f} s')
 
-    ev = [json.loads(x) for x in open(events, encoding='utf-8')]
+    ev = [json.loads(x) for x in Path(events).read_text(encoding='utf-8').splitlines()]
     lines = []  # (label, t0)
     end = None
     for e in ev:

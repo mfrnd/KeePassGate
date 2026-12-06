@@ -20,13 +20,14 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAST = os.path.dirname(HERE)
 sys.path.insert(0, FAST)
-import run as R  # noqa: E402
-import steps  # noqa: E402
-import wd  # noqa: E402
+import run as R
+import steps
+import wd
 
 HOME = os.environ['HOME']
 MAESTRO = R.T + '/maestro-2.12.1/maestro/bin/maestro'
@@ -43,7 +44,7 @@ def say(m):
 
 
 def run(argv, timeout=None):
-    return subprocess.run(argv, capture_output=True, text=True, errors='replace', timeout=timeout)
+    return subprocess.run(argv, capture_output=True, text=True, errors='replace', timeout=timeout, check=False)
 
 
 def timed(label, fn):
@@ -74,8 +75,8 @@ def stop_maestro_driver():
 def main(reps):
     os.makedirs(R.W + '/out', exist_ok=True)
     say(f'PART emulator {R.up():.2f}')
-    emu = subprocess.Popen([R.SDK + '/emulator/emulator'] + R.EMULATOR, stdout=open(R.W + '/out/emu-probe.log', 'w'),
-                           stderr=subprocess.STDOUT)
+    with open(R.W + '/out/emu-probe.log', 'w') as log:
+        emu = subprocess.Popen([R.SDK + '/emulator/emulator'] + R.EMULATOR, stdout=log, stderr=subprocess.STDOUT)
     appium = None
     session = None
     try:
@@ -98,16 +99,16 @@ def main(reps):
                 R.prep(session, say)
                 R.adb('push', R.W + '/files/bases/big-A.kdbx', '/sdcard/Download/' + name)
                 if tool == 'appium':
-                    timed(f'appium {rep}: open and unlock', lambda: steps.Runner(session, R.adb, say).run(OPEN, {'NAME': name}))
+                    timed(f'appium {rep}: open and unlock', lambda session=session, name=name: steps.Runner(session, R.adb, say).run(OPEN, {'NAME': name}))
                 else:
                     stop_appium_instrumentation()
                     before = set(glob.glob(HOME + '/.maestro/tests/*'))
-                    res = timed(f'maestro {rep}: open and unlock, one maestro test --no-reinstall-driver', lambda: maestro(
+                    res = timed(f'maestro {rep}: open and unlock, one maestro test --no-reinstall-driver', lambda name=name: maestro(
                         '--no-reinstall-driver', '-e', 'NAME=' + name, '-e', 'PW=' + R.PW, HERE + '/open.yaml'))
                     say((res.stdout + res.stderr)[-800:])
                     for d in sorted(set(glob.glob(HOME + '/.maestro/tests/*')) - before):
                         for c in glob.glob(d + '/commands-*.json'):
-                            for cmd in json.load(open(c)):
+                            for cmd in json.loads(Path(c).read_text()):
                                 md = cmd.get('metadata', {})
                                 say(f"  maestro command {list(cmd.get('command', {}).keys())} {md.get('status')} {md.get('duration')} ms")
                     stop_maestro_driver()

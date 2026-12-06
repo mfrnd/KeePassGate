@@ -34,23 +34,24 @@ with <case> one of `k2a_cases.CASES`. The run:
 Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
 marks each part of the run in out/run-<utc>.log, and a line per case gives its parts' times.
 """
-import hashlib
-import os
 import ctypes
+import hashlib
 import mmap
+import os
 import re
 import shutil
 import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 FAST = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, FAST)
-import k2a_cases  # noqa: E402
-import steps  # noqa: E402
-import wd  # noqa: E402
+import k2a_cases
+import steps
+import wd
 
 HOME = os.environ['HOME']
 W = os.environ.get('KPG_FAST_WORK', HOME + '/kpg-fast')
@@ -84,7 +85,7 @@ def up():
 
 
 def utc():
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+    return datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
 
 def say(m):
@@ -99,12 +100,13 @@ def part(name):
 
 
 def adb(*a, timeout=180):
-    r = subprocess.run([ADB, *a], capture_output=True, text=True, errors='replace', timeout=timeout)
+    r = subprocess.run([ADB, *a], capture_output=True, text=True, errors='replace', timeout=timeout,
+                       check=False)
     return (r.stdout or '') + (r.stderr or '')
 
 
 def sh(*a):
-    r = subprocess.run(['sh', *a], capture_output=True, text=True, errors='replace')
+    r = subprocess.run(['sh', *a], capture_output=True, text=True, errors='replace', check=False)
     return (r.stdout + r.stderr).strip()
 
 
@@ -159,9 +161,10 @@ def appium_up():
     else:
         raise RuntimeError(f'a server answers on port {PORT} before this run has started its own')
     env = dict(os.environ, APPIUM_HOME=T + '/appium')
-    p = subprocess.Popen([NODE + '/node', T + '/appium/node_modules/appium/index.js', '--port', str(PORT),
-                          '--log-level', 'warn', '--relaxed-security', '--session-override'],
-                         stdout=open(W + '/out/appium.log', 'a'), stderr=subprocess.STDOUT, env=env)
+    with open(W + '/out/appium.log', 'a') as log:
+        p = subprocess.Popen([NODE + '/node', T + '/appium/node_modules/appium/index.js', '--port', str(PORT),
+                              '--log-level', 'warn', '--relaxed-security', '--session-override'],
+                             stdout=log, stderr=subprocess.STDOUT, env=env)
     t0 = time.monotonic()
     while True:
         try:
@@ -284,7 +287,7 @@ def one_case(state, reset, case, opened, arriving, tag):
             # A load brings back the clock of the moment the snapshot was saved, and the device
             # does not set it again: set to the host's, as a device that had stayed on would be.
             out(f"device clock {adb('shell', 'date -u +%Y-%m-%dT%H:%M:%S').strip()}, host {utc()}")
-            out('device clock set: ' + adb('shell', 'date -u ' + datetime.now(timezone.utc).strftime('%m%d%H%M%Y.%S')).strip())
+            out('device clock set: ' + adb('shell', 'date -u ' + datetime.now(UTC).strftime('%m%d%H%M%Y.%S')).strip())
             times.append(('snapshot load', time.monotonic() - t0))
             t0 = time.monotonic()
             if not alive(state['session']):
@@ -325,7 +328,7 @@ def one_case(state, reset, case, opened, arriving, tag):
             # What the system said about the program meanwhile: a process that died, a kill for
             # memory, a crash.
             for ln in adb('logcat', '-d', '-v', 'time', '-t', '4000').splitlines():
-                if re.search(r'keepass2android.*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|Process keepass2android', ln, re.I):
+                if re.search(r'keepass2android.*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|Process keepass2android', ln, re.IGNORECASE):
                     out('  logcat: ' + ln[:220])
             out('  memory: ' + ' '.join(adb('shell', 'head -3 /proc/meminfo').split()))
             # The whole system log beside the step log, for a failure the lines above do not
@@ -335,11 +338,11 @@ def one_case(state, reset, case, opened, arriving, tag):
             # And the device's network as it stands: its addresses and namespaces, the way to the
             # host, its TCP sockets and what its connection tracking holds for the server's port.
             with open(f'{W}/out/runs/{prog}/{tag}.net', 'w', encoding='utf-8') as f:
-                for c in ('ip -4 -o addr show', 'ip route get 10.0.2.2', 'ip netns list', 'ss -tan',
-                          'grep 8080 /proc/net/nf_conntrack', 'ip netns exec router ip -4 -o addr show',
-                          'ip netns exec router ss -tan', 'ip netns exec router grep 8080 /proc/net/nf_conntrack',
-                          'ip netns exec router iptables-save', 'iptables-save'):
-                    f.write(f'## {c}\n' + adb('shell', f"su 0 sh -c '{c}' 2>&1") + '\n')
+                asked = ('ip -4 -o addr show', 'ip route get 10.0.2.2', 'ip netns list', 'ss -tan',
+                         'grep 8080 /proc/net/nf_conntrack', 'ip netns exec router ip -4 -o addr show',
+                         'ip netns exec router ss -tan', 'ip netns exec router grep 8080 /proc/net/nf_conntrack',
+                         'ip netns exec router iptables-save', 'iptables-save')
+                f.writelines(f'## {c}\n' + adb('shell', f"su 0 sh -c '{c}' 2>&1") + '\n' for c in asked)
         times.append(('the steps', time.monotonic() - t2))
         t3 = time.monotonic()
         if kind == 'main':
@@ -364,7 +367,7 @@ def one_case(state, reset, case, opened, arriving, tag):
         man = f'{W}/files/pulled/manifest.txt'
         keep = []
         if os.path.exists(man):
-            keep = [x for x in open(man).read().splitlines() if x and not any(x.startswith(f'{prog} {t} ') for t in (tag, tag + '-cache'))]
+            keep = [x for x in Path(man).read_text().splitlines() if x and not any(x.startswith(f'{prog} {t} ') for t in (tag, tag + '-cache'))]
         with open(man, 'w') as f:
             f.write('\n'.join(keep + lines) + '\n')
     total = sum(d for _, d in times)
@@ -378,11 +381,16 @@ def main(argv):
     if argv[:1] == ['--reset']:
         reset, argv = argv[1], argv[2:]
     os.makedirs(W + '/out', exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    LOG = open(f'{W}/out/run-{stamp}.log', 'w', encoding='utf-8')
+    stamp = datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')
+    with open(f'{W}/out/run-{stamp}.log', 'w', encoding='utf-8') as LOG:
+        return run_cases(argv, reset, stamp)
+
+
+def run_cases(argv, reset, stamp):
+    """The run itself, `say` writing to the run's log."""
     cases = []
     for b in argv:
-        for ln in open(b, encoding='utf-8').read().splitlines():
+        for ln in Path(b).read_text(encoding='utf-8').splitlines():
             if ln.strip() and not ln.startswith('#'):
                 cases.append(ln.split())
     say(f'run {stamp}: {len(cases)} cases, reset by {reset}')
@@ -393,8 +401,9 @@ def main(argv):
     # (RUN.md 18.3).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
     more = os.environ.get('KPG_EMULATOR_FLAGS', '').split()
-    emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
-                           stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
+    with open(f'{W}/out/emu-{stamp}.log', 'w') as log:
+        emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=log,
+                               stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
     appium = None
     # The launcher replaces itself with the emulator's own process, so the pid is the emulator's.
     state = {'session': None, 'emu': emu.pid}

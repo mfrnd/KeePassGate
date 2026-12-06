@@ -53,7 +53,7 @@ def main(argv):
         prog, tag, rest = m.group(1), m.group(2), m.group(3)
         prog = renames.get(prog, prog)
         for a, b in tags:
-            tag = re.sub(re.escape(a) + r'(-cache)?$', lambda x: b + (x.group(1) or ''), tag)
+            tag = re.sub(re.escape(a) + r'(-cache)?$', lambda x, b=b: b + (x.group(1) or ''), tag)
         want = f'== {prog} {tag}:{rest}'
         if want not in recorded:
             print(f'NO RECORD {head} (looked for {want})')

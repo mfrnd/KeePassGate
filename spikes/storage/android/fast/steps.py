@@ -24,7 +24,8 @@ SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `
 import re
 import subprocess
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 
 class Failed(RuntimeError):
@@ -32,7 +33,7 @@ class Failed(RuntimeError):
 
 
 def now():
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+    return datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
 
 CACHE_DIR = '/data/data/keepass2android.keepass2android/no_backup/OfflineCache'
@@ -141,7 +142,7 @@ class Runner:
                 if el is not None:
                     self.log(f'  dialog {rid}: {wd.text_of(el)!r}')
         elif cmd == 'host':
-            r = subprocess.run(list(a), capture_output=True, text=True, errors='replace')
+            r = subprocess.run(list(a), capture_output=True, text=True, errors='replace', check=False)
             for ln in (r.stdout + r.stderr).splitlines():
                 self.log('  | ' + ln)
             if r.returncode:
@@ -189,13 +190,13 @@ class Runner:
         elif cmd in ('cachesaved', 'cachestable'):
             self.stable(self.cache, ctx.get('CACHE') if cmd == 'cachesaved' else None, float(a[0]), 'the cache')
         elif cmd == 'davmark':
-            ctx['DAVMARK'] = len(open(ctx['DAVLOG'], encoding='utf-8', errors='replace').read().splitlines())
+            ctx['DAVMARK'] = len(Path(ctx['DAVLOG']).read_text(encoding='utf-8', errors='replace').splitlines())
         elif cmd == 'davrequest':
             # A request reaching the server after the mark, and then no other for 2 s.
             end = time.monotonic() + float(a[0])
             seen, quiet = None, None
             while time.monotonic() < end:
-                lines = open(ctx['DAVLOG'], encoding='utf-8', errors='replace').read().splitlines()[ctx['DAVMARK']:]
+                lines = Path(ctx['DAVLOG']).read_text(encoding='utf-8', errors='replace').splitlines()[ctx['DAVMARK']:]
                 if lines and len(lines) != seen:
                     seen, quiet = len(lines), time.monotonic()
                 if seen and time.monotonic() - quiet >= 2:
