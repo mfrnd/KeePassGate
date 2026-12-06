@@ -14,7 +14,8 @@ family is one directory, and each family's check is pointed at its part with `--
 
 - first, the record itself: a case's files in `runs\\<program>\\<tag>\\`, its step log in
   `logs\\runs\\<program>\\<tag>.log`;
-- overwrite, below `overwrite\\`: the same;
+- overwrite, below `overwrite\\`: the same, and an exploration's step log (a tag `x-<name>`, a
+  case that pulls no file) in `logs\\explore\\<program>-<name>.log`, as `explore.sh` named it;
 - synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`;
 - keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
   and `logs\\B\\<program>\\<tag>.log`, any other as the first;
@@ -63,6 +64,8 @@ def places(family, prog, tag):
     """Where a case's files and its step log go, below the family's part of the record."""
     if family in ('synchronize', 'background'):
         return os.path.join('runs', tag), os.path.join('logs', 'sync', tag + '.log')
+    if family == 'overwrite' and tag.startswith('x-'):
+        return None, os.path.join('logs', 'explore', f'{prog}-{tag[2:]}.log')
     top = 'B' if family == 'keepassdx' and re.match(r'^(mf|ext)', tag) else 'runs'
     return os.path.join(top, prog, tag), os.path.join('logs', top, prog, tag + '.log')
 
@@ -159,11 +162,13 @@ def main(argv):
             part = os.path.join(fresh, FAMILIES[family]['dir'])
             run, log = places(family, prog, tag)
             src = os.path.join(work, 'work', 'runs', prog, tag)
-            if os.path.isdir(src):
+            if run and os.path.isdir(src):
                 shutil.copytree(src, os.path.join(part, run), dirs_exist_ok=True)
             os.makedirs(os.path.dirname(os.path.join(part, log)), exist_ok=True)
             shutil.copy(os.path.join(logs, prog, name), os.path.join(part, log))
-            laid.setdefault(family, []).append((run, opened(os.path.join(logs, prog, name))))
+            runs = laid.setdefault(family, [])
+            if run:
+                runs.append((run, opened(os.path.join(logs, prog, name))))
     for family, runs in laid.items():
         part = os.path.join(fresh, FAMILIES[family]['dir'])
         print(f'{family}: {len(runs)} cases laid out below {part}')

@@ -250,7 +250,12 @@ class Ctx:
 
     def read_verdicts(self, name):
         out = {}
-        for x in read(os.path.join(self.root, 'logs', name)):
+        path = os.path.join(self.root, 'logs', name)
+        # A fresh record laid out from a fast run holds no attempts not counted (RUN.md 18.8): no
+        # verdicts of them, and the claims about them do not hold there.
+        if not os.path.exists(path):
+            return out
+        for x in read(path):
             m = re.match(r"^(\S+)/(\S+)\.kdbx: NEW's changes (\w+) \| (.*) \| phone: (\S+) \| v(\S+) (\w+)( =(\S+))?$", x)
             if m:
                 out[m.group(1)] = {'name': m.group(2), 'new': m.group(3), 'items': m.group(4), 'phone': m.group(5),
