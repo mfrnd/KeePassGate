@@ -50,6 +50,12 @@ def node(text):
     return f'ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("{text}")'
 
 
+def node_from(text):
+    """k.py's node_text@^<text>, open at its end: a row whose title begins so, as a chain finds its
+    entry again once an earlier step appended to its title (E1 becoming E1-t)."""
+    return f'ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("{text}")'
+
+
 def field(text):
     """An editor's field by the text it holds (its fields have no ids)."""
     return f'ui:new UiSelector().className("android.widget.EditText").text("{text}")'
@@ -289,8 +295,8 @@ def sel_edit(at, sel):
     selection's overflow, Edit, the user verification if asked."""
     s = 'kpdx-sel-edit.flow:'
     return [(at + ' include kpdx-sel-edit.flow',),
-            (s + f'3 longpressuntil node_text@^{sel} menu_move 60 2000 600', 'longpressuntil', node(sel), 'rid:menu_move',
-             60, 2000, 600),
+            (s + f'3 longpressuntil node_text@^{sel} menu_move 60 2000 600', 'longpressuntil', node_from(sel),
+             'rid:menu_move', 60, 2000, 600),
             (s + '4 tapuntil More.options#2 ^Edit$ 30', 'tapuntil', MORE2, 'text:Edit', 30),
             (s + '5 tap ^Edit$', 'tap', 'text:Edit'),
             verify(s + '6', None),
