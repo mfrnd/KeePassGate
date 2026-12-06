@@ -1,0 +1,177 @@
+# cspell:ignore cygpath sverdict
+"""Lays a fast run's files and step logs out as a family's record, and has the family's own
+scripts read them back, so that the checks and the comparisons read a fresh record as they read
+`recorded\\`.
+
+    uv run --no-project python -I -X utf8 layout.py <fast work> <fresh record>
+        --family <family>[:<tag regex>]... [--dump]
+
+<fast work> is a run's work directory as `run.py` leaves it (`KPG_FAST_WORK`, copied to Windows):
+the files each case left in `work\\runs\\<program>\\<tag>\\` and its step log in
+`out\\runs\\<program>\\<tag>.log`. <fresh record> takes the place of `recorded\\`: each family
+writes below it where the recorded family is below `recorded\\`, so that a fresh record of every
+family is one directory, and each family's check is pointed at its part with `--root`:
+
+- first, the record itself: a case's files in `runs\\<program>\\<tag>\\`, its step log in
+  `logs\\runs\\<program>\\<tag>.log`;
+- overwrite, below `overwrite\\`: the same;
+- synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`;
+- keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
+  and `logs\\B\\<program>\\<tag>.log`, any other as the first;
+- background, below `k2a-background\\`: as synchronize.
+
+A case goes to the first family whose regex matches its tag (`.*` when none is given). The bases'
+dumps of the family's record are copied from where `run.ps1` makes them (`work\\base\\`,
+`sync\\base\\`, `work\\keepassdx\\base\\`) into the family's `base\\`; a base no probe makes (the
+four `DX*` of the KeePassDX measurement) is named as missing.
+
+With `--dump`, the family's own Windows-side scripts read every file back in Git Bash, as each
+measurement did: `collect.sh <run> <opened base>` (first); `verdict.sh` over the runs into
+`logs\\verdicts.txt` (overwrite); `sverdict.sh` into `logs\\sverdicts.txt` (synchronize, and the
+background measurement's own `sverdict.sh`); the KeePassDX measurement's `chain.sh <base> <run>`
+for a run that pulled a file after each step (`sNN-*.kdbx`) and its `collect.sh <base> <run>` for
+any other. The opened base is read off the step log's first line (`opened=`, or the old harness's
+`base=` and `target=`).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ANDROID = os.path.dirname(HERE)
+SCRIPTS = os.path.join(ANDROID, 'scripts')
+BASH = os.environ.get('KPG_BASH', r'C:\Program Files\Git\bin\bash.exe')
+
+FAMILIES = {
+    'first': {'dir': '', 'bases': os.path.join(ANDROID, 'work', 'base'),
+              'names': ('S-argon', 'S-aes', 'S-aes-nocd', 'S-aes-plain', 'C', 'P')},
+    'overwrite': {'dir': 'overwrite', 'bases': os.path.join(ANDROID, 'work', 'base'),
+                  'names': ('OLD', 'NEW-same', 'NEW-diff', 'NEW-ident')},
+    'synchronize': {'dir': 'k2a-synchronize', 'bases': os.path.join(ANDROID, 'sync', 'base'),
+                    'names': ('SOLD', 'SNEW-fixed')},
+    'keepassdx': {'dir': 'keepassdx', 'bases': os.path.join(ANDROID, 'work', 'keepassdx', 'base'),
+                  'names': None},
+    'background': {'dir': 'k2a-background', 'bases': os.path.join(ANDROID, 'sync', 'base'),
+                   'names': ('SOLD', 'SNEW-fixed')},
+}
+RECORDED = os.path.join(ANDROID, 'recorded')
+
+
+def places(family, prog, tag):
+    """Where a case's files and its step log go, below the family's part of the record."""
+    if family in ('synchronize', 'background'):
+        return os.path.join('runs', tag), os.path.join('logs', 'sync', tag + '.log')
+    top = 'B' if family == 'keepassdx' and re.match(r'^(mf|ext)', tag) else 'runs'
+    return os.path.join(top, prog, tag), os.path.join('logs', top, prog, tag + '.log')
+
+
+def opened(log):
+    with open(log, encoding='utf-8', errors='replace') as fh:
+        first = fh.readline()
+    m = re.search(r'\b(?:opened|base|target)=(\S+)', first)
+    return m.group(1) if m else None
+
+
+def posix(path):
+    path = os.path.abspath(path)
+    return '/' + path[0].lower() + path[2:].replace('\\', '/')
+
+
+def bash(script, *args, out=None):
+    cmd = [BASH, posix(script), *[posix(a) if os.path.isabs(a) else a for a in args]]
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, encoding='utf-8', errors='replace',
+                       check=False)
+    if out:
+        with open(out, 'a', encoding='utf-8', newline='\n') as fh:
+            fh.write(r.stdout)
+    print(f'  {os.path.basename(script)} {" ".join(os.path.basename(a) for a in args)}: exit {r.returncode}'
+          + (f', {len(r.stdout.splitlines())} lines' if out else ''))
+    if r.returncode:
+        print('    ' + (r.stderr or r.stdout).strip()[:400])
+    return r.returncode
+
+
+def copy_bases(family, part):
+    f = FAMILIES[family]
+    names = f['names']
+    if names is None:
+        rec = os.path.join(RECORDED, f['dir'], 'base')
+        names = sorted(n[:-len('.kdbx.dump.txt')] for n in os.listdir(rec) if n.endswith('.kdbx.dump.txt'))
+    os.makedirs(os.path.join(part, 'base'), exist_ok=True)
+    missing = []
+    for n in names:
+        src = os.path.join(f['bases'], n + '.kdbx.dump.txt')
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(part, 'base'))
+        else:
+            missing.append(n)
+    print(f'{family}: {len(names) - len(missing)} base dumps copied from {f["bases"]}'
+          + (f'; not made there: {", ".join(missing)}' if missing else ''))
+
+
+def dump(family, part, runs):
+    print(f'{family}: reading back {len(runs)} runs')
+    if family == 'first':
+        for run, base in runs:
+            bash(os.path.join(SCRIPTS, 'collect.sh'), os.path.join(part, run), base)
+    elif family == 'overwrite':
+        out = os.path.join(part, 'logs', 'verdicts.txt')
+        bash(os.path.join(SCRIPTS, 'verdict.sh'), *[os.path.join(part, r) for r, _ in runs], out=out)
+    elif family in ('synchronize', 'background'):
+        script = os.path.join(SCRIPTS, 'k2a-background' if family == 'background' else '', 'sverdict.sh')
+        out = os.path.join(part, 'logs', 'sverdicts.txt')
+        bash(script, *[os.path.join(part, r) for r, _ in runs], out=out)
+    else:
+        for run, base in runs:
+            d = os.path.join(part, run)
+            chain = any(re.match(r'^s\d\d-.*\.kdbx$', n) for n in os.listdir(d))
+            bash(os.path.join(SCRIPTS, 'keepassdx', 'chain.sh' if chain else 'collect.sh'), base, d)
+
+
+def main(argv):
+    fams, args, do_dump = [], [], '--dump' in argv
+    i = 0
+    while i < len(argv):
+        if argv[i] == '--family':
+            name, _, rx = argv[i + 1].partition(':')
+            if name not in FAMILIES:
+                raise SystemExit(f'no family {name}: the families are {", ".join(FAMILIES)}')
+            fams.append((name, rx or '.*'))
+            i += 2
+            continue
+        if not argv[i].startswith('--'):
+            args.append(argv[i])
+        i += 1
+    work, fresh = (os.path.abspath(a) for a in args[:2])
+    logs = os.path.join(work, 'out', 'runs')
+    laid = {}
+    for prog in sorted(os.listdir(logs)):
+        for name in sorted(os.listdir(os.path.join(logs, prog))):
+            if not name.endswith('.log'):
+                continue
+            tag = name[:-4]
+            family = next((f for f, rx in fams if re.search(rx, tag)), None)
+            if family is None:
+                print(f'no family for {prog} {tag}: left out')
+                continue
+            part = os.path.join(fresh, FAMILIES[family]['dir'])
+            run, log = places(family, prog, tag)
+            src = os.path.join(work, 'work', 'runs', prog, tag)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(part, run), dirs_exist_ok=True)
+            os.makedirs(os.path.dirname(os.path.join(part, log)), exist_ok=True)
+            shutil.copy(os.path.join(logs, prog, name), os.path.join(part, log))
+            laid.setdefault(family, []).append((run, opened(os.path.join(logs, prog, name))))
+    for family, runs in laid.items():
+        part = os.path.join(fresh, FAMILIES[family]['dir'])
+        print(f'{family}: {len(runs)} cases laid out below {part}')
+        copy_bases(family, part)
+        if do_dump:
+            dump(family, part, runs)
+    return 0 if laid else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
