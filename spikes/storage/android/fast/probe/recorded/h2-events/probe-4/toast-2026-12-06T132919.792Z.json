@@ -1,0 +1,132 @@
+{
+ "label": "toast",
+ "secs": 6,
+ "notes0": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563621838",
+   "ticker": "null"
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "notes1": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563621838",
+   "ticker": "null"
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "polls": [
+  {
+   "t": 0.95,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 1.84,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 2.86,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 3.86,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 4.83,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 5.87,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  },
+  {
+   "t": 6.99,
+   "front": [
+    "28",
+    "About emulated device",
+    "com.android.settings"
+   ],
+   "texts": [
+    [
+     "You are now 3 steps away from being a developer.",
+     "com.android.settings"
+    ]
+   ]
+  }
+ ]
+}

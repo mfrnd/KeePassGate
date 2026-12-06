@@ -1,0 +1,372 @@
+{
+ "label": "synchronize",
+ "secs": 20,
+ "notes0": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563129180",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796563283340",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "notes1": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563129180",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796563283340",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "polls": [
+  {
+   "t": 0.54,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 1.42,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 2.01,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 2.97,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 3.56,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 4.04,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 4.51,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 5.0,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 5.52,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 6.08,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 6.51,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 7.01,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 7.66,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 8.22,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 8.7,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 9.15,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 9.65,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 10.23,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 10.79,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 11.36,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 11.88,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 12.49,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 13.06,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 13.63,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 14.21,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 14.8,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 15.36,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 15.93,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 16.42,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 16.96,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 17.52,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 18.15,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 18.72,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 19.23,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 19.74,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  },
+  {
+   "t": 20.66,
+   "front": [
+    "47",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": []
+  }
+ ]
+}

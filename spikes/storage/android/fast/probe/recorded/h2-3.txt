@@ -1,0 +1,185 @@
+### 2026-12-06T13:17:52.729Z waiting for boot (up to 600 s)
+### 2026-12-06T13:18:34.811Z booted after 42 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 13:18:40 UTC 2026
+Sun Dec  6 13:18:41 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+  server started (2024) PROPFIND 207
+== pin: the PIN across a snapshot load
+  a prepared; saved: OK
+  none prepared; saved: OK
+  now: a credential set: False; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  load a: OK
+screen lock: Pin set to '4826'
+screen lock PIN set: True
+  after setting the PIN: a credential set: True; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  a-pin saved: OK
+== events: the events step against events.sh (state a with the PIN, over WebDAV through rclone)
+  load a-pin: OK
+  -- by step; after loading a-pin: a credential set: True; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  the program's start screen found: True
+  the server reached from the device after 0.6 s: HTTP/1.0 401 Unauthorized
+[2026-12-06T13:20:47.101Z] tap rid:start_open_file
+[2026-12-06T13:20:47.395Z]   tapped rid:start_open_file
+[2026-12-06T13:20:47.395Z]   (0.29 s)
+[2026-12-06T13:20:47.395Z] tap text:HTTP (WebDav)
+[2026-12-06T13:20:49.539Z]   tapped text:HTTP (WebDav)
+[2026-12-06T13:20:49.539Z]   (2.14 s)
+[2026-12-06T13:20:49.539Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-06T13:20:55.119Z]   typed '10.0.2.2:8080/'
+[2026-12-06T13:20:55.119Z]   (5.58 s)
+[2026-12-06T13:20:55.119Z] type rid:http_user kpg
+[2026-12-06T13:21:06.651Z]   typed 'kpg'
+[2026-12-06T13:21:06.651Z]   (11.53 s)
+[2026-12-06T13:21:06.651Z] typepw rid:http_password <the password>
+[2026-12-06T13:21:09.725Z]   typed 24 characters
+[2026-12-06T13:21:09.725Z]   (3.07 s)
+[2026-12-06T13:21:09.726Z] tap text:OK
+[2026-12-06T13:21:10.105Z]   tapped text:OK
+[2026-12-06T13:21:10.105Z]   (0.38 s)
+[2026-12-06T13:21:10.105Z] tap text:kpg-h2.kdbx 30
+[2026-12-06T13:21:15.470Z]   tapped text:kpg-h2.kdbx
+[2026-12-06T13:21:15.470Z]   (5.36 s)
+[2026-12-06T13:21:15.470Z] typepw rid:password_edit <the password>
+[2026-12-06T13:21:21.621Z]   typed 35 characters
+[2026-12-06T13:21:21.621Z]   (6.15 s)
+[2026-12-06T13:21:21.621Z] tap rid:pass_ok
+[2026-12-06T13:21:21.881Z]   tapped rid:pass_ok
+[2026-12-06T13:21:21.881Z]   (0.26 s)
+[2026-12-06T13:21:21.881Z] waitfor rid:fabAddNew 120
+[2026-12-06T13:21:28.342Z]   (6.46 s)
+  uiautomator events beside the session: exit 137, out '', err ''; the session answers True
+  the events step static after nothing pressed:
+    events static: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:21:37.758Z] tap desc:More options
+[2026-12-06T13:21:38.204Z]   tapped desc:More options
+[2026-12-06T13:21:38.204Z]   (0.45 s)
+  the events step synchronize after the press textre:^Synchronize database.*:
+    events synchronize: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+  notif before-entry #1: NotificationRecord(0x0e8ade3f: pkg=keepass2android.keepass2android user=UserHandle{0} id=200 tag=null importance=2 key=0|keepass2android.keepass2android|200|null|10191: Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC))
+  notif before-entry #1:   flags=0x62
+  notif before-entry #1:   actions={
+  notif before-entry #1:   [0] "Lock Database" -> PendingIntent{7981691: PendingIntentRecord{9a33744 keepass2android.keepass2android broadcastIntent (whitelist: 417f9ae:+30s0ms)}}
+  notif before-entry #1:   android.title=String (Keepass2Android)
+  notif before-entry #1:   android.subText=null
+  notif before-entry #1:   android.text=String (Synchronize probe (invented): Unlocked.)
+  notif before-entry #1:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+[2026-12-06T13:22:01.369Z] waitfor rid:fabAddNew 30
+[2026-12-06T13:22:01.473Z]   (0.10 s)
+[2026-12-06T13:22:01.473Z] tap text:Passwords
+[2026-12-06T13:22:02.992Z]   tapped text:Passwords
+[2026-12-06T13:22:02.992Z]   (1.52 s)
+  the events step entry after the press text:P2:
+    events entry: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard]
+    events entry: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+  notif after-entry #1: NotificationRecord(0x0e7411cd: pkg=keepass2android.keepass2android user=UserHandle{0} id=5 tag=null importance=3 key=0|keepass2android.keepass2android|5|null|10191: Notification(channel=channel_db_entry_5 shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x110 color=0x00000000 actions=2 vis=SECRET))
+  notif after-entry #1:   flags=0x110
+  notif after-entry #1:   actions={
+  notif after-entry #1:   [0] "Copy User" -> PendingIntent{37dafe1: PendingIntentRecord{191c396 keepass2android.keepass2android broadcastIntent (whitelist: 417f9ae:+30s0ms)}}
+  notif after-entry #1:   [1] "Copy Password" -> PendingIntent{120a106: PendingIntentRecord{ac2b17 keepass2android.keepass2android broadcastIntent (whitelist: 417f9ae:+30s0ms)}}
+  notif after-entry #1:   android.title=String (P2)
+  notif after-entry #1:   android.subText=null
+  notif after-entry #1:   android.text=String (Entry is available through KP2A Keyboard)
+  notif after-entry #1:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  notif after-entry #2: NotificationRecord(0x0e8ade3f: pkg=keepass2android.keepass2android user=UserHandle{0} id=200 tag=null importance=2 key=0|keepass2android.keepass2android|200|null|10191: Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC))
+  notif after-entry #2:   flags=0x62
+  notif after-entry #2:   actions={
+  notif after-entry #2:   [0] "Lock Database" -> PendingIntent{7981691: PendingIntentRecord{9a33744 keepass2android.keepass2android broadcastIntent (whitelist: 417f9ae:+30s0ms)}}
+  notif after-entry #2:   android.title=String (Keepass2Android)
+  notif after-entry #2:   android.subText=null
+  notif after-entry #2:   android.text=String (Synchronize probe (invented): Unlocked.)
+  notif after-entry #2:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+[2026-12-06T13:22:12.929Z] waitfor rid:entry_edit 20
+[2026-12-06T13:22:13.070Z]   (0.14 s)
+[2026-12-06T13:22:13.070Z] tap rid:entry_edit
+[2026-12-06T13:22:13.380Z]   tapped rid:entry_edit
+[2026-12-06T13:22:13.380Z]   (0.31 s)
+[2026-12-06T13:22:13.380Z] typepw rid:entry_password <the password>
+[2026-12-06T13:22:18.127Z]   typed 12 characters
+[2026-12-06T13:22:18.127Z]   (4.75 s)
+  the events step after-save after the press rid:menu_save:
+    events after-save: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard]
+    events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+    events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Working…]
+[2026-12-06T13:22:24.915Z] waitfor rid:entry_edit 30
+[2026-12-06T13:22:25.025Z]   (0.11 s)
+[2026-12-06T13:22:25.026Z] adb shell am start -a android.settings.DEVICE_INFO_SETTINGS
+[2026-12-06T13:22:25.093Z]   | Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+[2026-12-06T13:22:25.093Z]   (0.07 s)
+[2026-12-06T13:22:25.093Z] scrollto text:Build number
+[2026-12-06T13:22:34.831Z]   text:Build number on screen after 3 swipe(s)
+[2026-12-06T13:22:34.831Z]   (9.74 s)
+  the events step toast after the press text:Build number:
+    events toast: TYPE_WINDOW_STATE_CHANGED PackageName: com.android.settings Text: [About emulated device]
+  load a-pin: OK
+  -- by events.sh; after loading a-pin: a credential set: True; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  the program's start screen found: True
+  the server reached from the device after 0.5 s: HTTP/1.0 401 Unauthorized
+[2026-12-06T13:22:55.185Z] tap rid:start_open_file
+[2026-12-06T13:22:55.571Z]   tapped rid:start_open_file
+[2026-12-06T13:22:55.571Z]   (0.39 s)
+[2026-12-06T13:22:55.571Z] tap text:HTTP (WebDav)
+[2026-12-06T13:22:57.924Z]   tapped text:HTTP (WebDav)
+[2026-12-06T13:22:57.924Z]   (2.35 s)
+[2026-12-06T13:22:57.924Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-06T13:23:03.745Z]   typed '10.0.2.2:8080/'
+[2026-12-06T13:23:03.745Z]   (5.82 s)
+[2026-12-06T13:23:03.745Z] type rid:http_user kpg
+[2026-12-06T13:23:07.029Z]   typed 'kpg'
+[2026-12-06T13:23:07.029Z]   (3.28 s)
+[2026-12-06T13:23:07.029Z] typepw rid:http_password <the password>
+[2026-12-06T13:23:09.399Z]   typed 24 characters
+[2026-12-06T13:23:09.399Z]   (2.37 s)
+[2026-12-06T13:23:09.400Z] tap text:OK
+[2026-12-06T13:23:09.606Z]   tapped text:OK
+[2026-12-06T13:23:09.606Z]   (0.21 s)
+[2026-12-06T13:23:09.606Z] tap text:kpg-h2.kdbx 30
+[2026-12-06T13:23:14.026Z]   tapped text:kpg-h2.kdbx
+[2026-12-06T13:23:14.026Z]   (4.42 s)
+[2026-12-06T13:23:14.026Z] typepw rid:password_edit <the password>
+[2026-12-06T13:23:19.579Z]   typed 35 characters
+[2026-12-06T13:23:19.580Z]   (5.55 s)
+[2026-12-06T13:23:19.580Z] tap rid:pass_ok
+[2026-12-06T13:23:19.977Z]   tapped rid:pass_ok
+[2026-12-06T13:23:19.977Z]   (0.40 s)
+[2026-12-06T13:23:19.977Z] waitfor rid:fabAddNew 120
+[2026-12-06T13:23:25.166Z]   (5.19 s)
+  events.sh static after nothing pressed:
+    events static: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:23:38.143Z] tap desc:More options
+[2026-12-06T13:23:38.478Z]   tapped desc:More options
+[2026-12-06T13:23:38.478Z]   (0.33 s)
+  events.sh synchronize after a press at (737, 519):
+    events synchronize: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:24:04.757Z] waitfor rid:fabAddNew 30
+[2026-12-06T13:24:04.853Z]   (0.10 s)
+[2026-12-06T13:24:04.853Z] tap text:Passwords
+[2026-12-06T13:24:06.214Z]   tapped text:Passwords
+[2026-12-06T13:24:06.215Z]   (1.36 s)
+  events.sh entry after a press at (231, 728):
+    events entry: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:24:20.549Z] waitfor rid:entry_edit 20
+[2026-12-06T13:24:20.627Z]   (0.08 s)
+[2026-12-06T13:24:20.627Z] tap rid:entry_edit
+[2026-12-06T13:24:20.948Z]   tapped rid:entry_edit
+[2026-12-06T13:24:20.948Z]   (0.32 s)
+[2026-12-06T13:24:20.948Z] typepw rid:entry_password <the password>
+[2026-12-06T13:24:25.963Z]   typed 12 characters
+[2026-12-06T13:24:25.963Z]   (5.01 s)
+  events.sh after-save after a press at (882, 233):
+    events after-save: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard]
+[2026-12-06T13:24:37.513Z] waitfor rid:entry_edit 30
+[2026-12-06T13:24:37.635Z]   (0.12 s)
+[2026-12-06T13:24:37.635Z] adb shell am start -a android.settings.DEVICE_INFO_SETTINGS
+[2026-12-06T13:24:37.789Z]   | Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+[2026-12-06T13:24:37.789Z]   (0.15 s)
+[2026-12-06T13:24:37.789Z] scrollto text:Build number
+[2026-12-06T13:24:47.340Z]   text:Build number on screen after 3 swipe(s)
+[2026-12-06T13:24:47.340Z]   (9.55 s)
+  events.sh toast after a press at (327, 2035):
+    events toast: TYPE_WINDOW_STATE_CHANGED PackageName: com.android.settings Text: [About emulated device]
+screen lock: Lock credential cleared
+screen lock PIN set: False
+stopped

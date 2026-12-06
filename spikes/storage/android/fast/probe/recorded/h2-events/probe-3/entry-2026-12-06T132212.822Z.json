@@ -1,0 +1,251 @@
+{
+ "label": "entry",
+ "secs": 8,
+ "notes0": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563129180",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796563283340",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "notes1": {
+  "keepass2android.keepass2android|5|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796563324259",
+   "ticker": "P2: Entry is available through KP2A Keyboard",
+   "title": "P2",
+   "text": "Entry is available through KP2A Keyboard"
+  },
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796563129180",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796563283340",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "polls": [
+  {
+   "t": 1.27,
+   "front": [
+    "49",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 1.97,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 2.53,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 3.16,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 3.7,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 4.16,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 4.64,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 5.15,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 5.69,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 6.2,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 6.73,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 7.2,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 7.67,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  },
+  {
+   "t": 8.2,
+   "front": [
+    "50",
+    "Keepass2Android",
+    "keepass2android.keepass2android"
+   ],
+   "texts": [
+    [
+     "P2: Entry is available through KP2A Keyboard",
+     "keepass2android.keepass2android"
+    ]
+   ]
+  }
+ ]
+}

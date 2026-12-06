@@ -1,0 +1,496 @@
+{
+ "label": "static",
+ "secs": 8,
+ "notes0": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796562514190",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796562754386",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "notes1": {
+  "io.appium.settings|1|null": {
+   "pkg": "io.appium.settings",
+   "posted": "1796562514190",
+   "ticker": "null"
+  },
+  "keepass2android.keepass2android|200|null": {
+   "pkg": "keepass2android.keepass2android",
+   "posted": "1796562754386",
+   "ticker": "null",
+   "title": "Keepass2Android",
+   "text": "Synchronize probe (invented): Unlocked."
+  },
+  "android|55|null": {
+   "pkg": "android",
+   "posted": "0",
+   "ticker": "Serial console enabled",
+   "title": "Serial console enabled",
+   "text": "Performance is impacted. To disable, check bootloader."
+  }
+ },
+ "polls": [
+  {
+   "t": 0.34,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 0.85,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 1.32,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 1.81,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 2.32,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 3.0,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 3.56,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 4.05,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 4.55,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 5.02,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 5.56,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 6.12,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 6.59,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 7.16,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 7.71,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  },
+  {
+   "t": 8.24,
+   "windows": [
+    [
+     "33",
+     "Navigation bar",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "34",
+     "null",
+     "TYPE_SYSTEM",
+     "false",
+     "false"
+    ],
+    [
+     "47",
+     "Keepass2Android",
+     "TYPE_APPLICATION",
+     "true",
+     "true"
+    ]
+   ],
+   "focus": "mCurrentFocus=Window{d44005e u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity} mFocusedApp=ActivityRecord{794be57 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t134}",
+   "toasts": []
+  }
+ ]
+}

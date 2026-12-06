@@ -1,0 +1,365 @@
+### 2026-12-06T13:07:25.153Z waiting for boot (up to 600 s)
+### 2026-12-06T13:08:03.602Z booted after 38 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 13:08:11 UTC 2026
+Sun Dec  6 13:08:11 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+== servers: davserve.py
+  server started (447) PROPFIND 207
+  server kpg-h2.kdbx before: 2165 bytes, mtime 2026-12-06 14:04:14.018857671 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867
+  server kpg-h2.kdbx after:  2165 bytes, mtime 2026-12-06 14:08:12.347675815 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867 (from SOLD.kdbx)
+  server kpg-h2.kdbx at probe: 2165 bytes, mtime 2026-12-06 14:08:12.347675815 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867
+  server frozen (447) 2026-12-06T13:08:12.392Z
+    PROPFIND: 000 3.002875 (exit 28)
+  server thawed (447) 2026-12-06T13:08:15.414Z
+    PROPFIND: 207 0.002356 (exit 0)
+  server stopped 000
+    PROPFIND: 000 0.000256 (exit 7)
+  server started (563) PROPFIND 207
+    PROPFIND: 207 0.004007 (exit 0)
+  the server reached from the device after 2.3 s: HTTP/1.1 401 Unauthorized
+  server stopped 000
+== servers: rclone
+  server started (596) PROPFIND 207
+  rclone v1.68.2
+  3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+  0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+  server kpg-h2.kdbx before: 2165 bytes, mtime 2026-12-06 14:08:12.347675815 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867
+  server kpg-h2.kdbx after:  2165 bytes, mtime 2026-12-06 14:08:23.068457669 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867 (from SOLD.kdbx)
+  server kpg-h2.kdbx at probe: 2165 bytes, mtime 2026-12-06 14:08:23.068457669 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867
+  server frozen (596) 2026-12-06T13:08:23.244Z
+    PROPFIND: 000 3.002726 (exit 28)
+  server thawed (596) 2026-12-06T13:08:26.267Z
+    PROPFIND: 207 0.002647 (exit 0)
+  server stopped 000
+    PROPFIND: 000 0.000131 (exit 7)
+  server started (752) PROPFIND 207
+    PROPFIND: 207 0.001620 (exit 0)
+  the server reached from the device after 0.1 s: HTTP/1.0 401 Unauthorized
+== pin: the PIN across a snapshot load
+  a prepared; saved: OK
+  none prepared; saved: OK
+  now: a credential set: False; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  load a: OK
+screen lock: Pin set to '4826'
+screen lock PIN set: True
+  after setting the PIN: a credential set: True; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  a-pin saved: OK
+  load none: OK
+  after loading none: a credential set: False; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  the program's start screen found: True
+== scroll: to a setting (state none)
+  load none: OK
+[2026-12-06T13:10:33.800Z] tap rid:start_open_file
+[2026-12-06T13:10:34.122Z]   tapped rid:start_open_file
+[2026-12-06T13:10:34.122Z]   (0.32 s)
+[2026-12-06T13:10:34.122Z] tap text:System file picker
+[2026-12-06T13:10:40.819Z]   tapped text:System file picker
+[2026-12-06T13:10:40.819Z]   (6.70 s)
+[2026-12-06T13:10:40.819Z] tap text:k2a-h2.kdbx 30
+[2026-12-06T13:10:47.299Z]   tapped text:k2a-h2.kdbx
+[2026-12-06T13:10:47.299Z]   (6.48 s)
+[2026-12-06T13:10:47.301Z] typepw rid:password_edit <the password>
+[2026-12-06T13:10:55.053Z]   typed 35 characters
+[2026-12-06T13:10:55.054Z]   (7.75 s)
+[2026-12-06T13:10:55.054Z] tap rid:pass_ok
+[2026-12-06T13:10:55.257Z]   tapped rid:pass_ok
+[2026-12-06T13:10:55.257Z]   (0.20 s)
+[2026-12-06T13:10:55.269Z] waitfor rid:fabAddNew 120
+[2026-12-06T13:11:02.237Z]   (6.97 s)
+[2026-12-06T13:11:02.237Z] host sh <home>/kpg-fast/scripts/k2a/prefs.sh before-settings
+[2026-12-06T13:11:02.362Z]   | prefs before-settings: 
+[2026-12-06T13:11:02.362Z]   (0.13 s)
+[2026-12-06T13:11:02.362Z] tap desc:More options
+[2026-12-06T13:11:02.735Z]   tapped desc:More options
+[2026-12-06T13:11:02.735Z]   (0.37 s)
+[2026-12-06T13:11:02.735Z] tap text:Settings
+[2026-12-06T13:11:05.127Z]   tapped text:Settings
+[2026-12-06T13:11:05.127Z]   (2.39 s)
+[2026-12-06T13:11:05.127Z] sleep 2
+[2026-12-06T13:11:07.127Z]   (2.00 s)
+[2026-12-06T13:11:07.127Z] tap text:App
+[2026-12-06T13:11:07.444Z]   tapped text:App
+[2026-12-06T13:11:07.444Z]   (0.32 s)
+[2026-12-06T13:11:07.444Z] sleep 2
+[2026-12-06T13:11:09.444Z]   (2.00 s)
+[2026-12-06T13:11:09.444Z] tap text:File handling
+[2026-12-06T13:11:09.664Z]   tapped text:File handling
+[2026-12-06T13:11:09.664Z]   (0.22 s)
+[2026-12-06T13:11:09.665Z] sleep 3
+[2026-12-06T13:11:12.665Z]   (3.00 s)
+[2026-12-06T13:11:12.665Z] host sh <home>/kpg-fast/scripts/k2a/prefs.sh on-file-handling-screen
+[2026-12-06T13:11:12.745Z]   | prefs on-file-handling-screen:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-06T13:11:12.745Z]   (0.08 s)
+[2026-12-06T13:11:12.745Z] scrollto text:Check for modifications
+[2026-12-06T13:11:19.060Z]   text:Check for modifications on screen after 2 swipe(s)
+[2026-12-06T13:11:19.060Z]   (6.32 s)
+[2026-12-06T13:11:19.060Z] adb shell input swipe 540 1500 540 1000 400
+[2026-12-06T13:11:20.517Z]   (1.46 s)
+[2026-12-06T13:11:20.517Z] sleep 2
+[2026-12-06T13:11:22.518Z]   (2.00 s)
+[2026-12-06T13:11:22.518Z] checkstate Check for modifications
+[2026-12-06T13:11:22.667Z]   'Check for modifications' checked=true
+[2026-12-06T13:11:22.667Z]   (0.15 s)
+  scroll-kpy: 29 nodes listed
+[2026-12-06T13:11:22.814Z] tap text:Check for modifications
+[2026-12-06T13:11:23.011Z]   tapped text:Check for modifications
+[2026-12-06T13:11:23.011Z]   (0.20 s)
+[2026-12-06T13:11:23.011Z] sleep 2
+[2026-12-06T13:11:25.011Z]   (2.00 s)
+[2026-12-06T13:11:25.011Z] checkstate Check for modifications
+[2026-12-06T13:11:25.183Z]   'Check for modifications' checked=false
+[2026-12-06T13:11:25.183Z]   (0.17 s)
+[2026-12-06T13:11:25.183Z] host sh <home>/kpg-fast/scripts/k2a/prefs.sh after-tap
+[2026-12-06T13:11:25.284Z]   | prefs after-tap:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="false" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-06T13:11:25.284Z]   (0.10 s)
+[2026-12-06T13:11:25.284Z] key BACK
+[2026-12-06T13:11:26.086Z]   (0.80 s)
+[2026-12-06T13:11:26.087Z] sleep 2
+[2026-12-06T13:11:28.087Z]   (2.00 s)
+[2026-12-06T13:11:28.087Z] tap text:File handling
+[2026-12-06T13:11:28.308Z]   tapped text:File handling
+[2026-12-06T13:11:28.308Z]   (0.22 s)
+[2026-12-06T13:11:28.308Z] sleep 3
+[2026-12-06T13:11:31.308Z]   (3.00 s)
+  UiScrollable: found True after 10.4 s
+  scroll-uiscrollable: 28 nodes listed
+== events: the events step against events.sh (state a with the PIN, over WebDAV through rclone)
+  load a-pin: OK
+  after loading a-pin: a credential set: True; mDisplayHomeButtonHandlers=    mKeyguardOccluded=false mKeyguardOccludedChanged=false mPendingKeyguardOccluded=false mShowingDream=false mDreamingLockscreen=fal
+  the program's start screen found: True
+  the server reached from the device after 0.6 s: HTTP/1.0 401 Unauthorized
+[2026-12-06T13:12:09.397Z] tap rid:start_open_file
+[2026-12-06T13:12:09.689Z]   tapped rid:start_open_file
+[2026-12-06T13:12:09.689Z]   (0.29 s)
+[2026-12-06T13:12:09.689Z] tap text:HTTP (WebDav)
+[2026-12-06T13:12:12.221Z]   tapped text:HTTP (WebDav)
+[2026-12-06T13:12:12.221Z]   (2.53 s)
+[2026-12-06T13:12:12.229Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-06T13:12:17.191Z]   typed '10.0.2.2:8080/'
+[2026-12-06T13:12:17.191Z]   (4.96 s)
+[2026-12-06T13:12:17.191Z] type rid:http_user kpg
+[2026-12-06T13:12:20.746Z]   typed 'kpg'
+[2026-12-06T13:12:20.746Z]   (3.55 s)
+[2026-12-06T13:12:20.746Z] typepw rid:http_password <the password>
+[2026-12-06T13:12:23.046Z]   typed 24 characters
+[2026-12-06T13:12:23.046Z]   (2.30 s)
+[2026-12-06T13:12:23.046Z] tap text:OK
+[2026-12-06T13:12:23.422Z]   tapped text:OK
+[2026-12-06T13:12:23.422Z]   (0.38 s)
+[2026-12-06T13:12:23.422Z] tap text:kpg-h2.kdbx 30
+[2026-12-06T13:12:27.571Z]   tapped text:kpg-h2.kdbx
+[2026-12-06T13:12:27.571Z]   (4.15 s)
+[2026-12-06T13:12:27.571Z] typepw rid:password_edit <the password>
+[2026-12-06T13:12:33.264Z]   typed 35 characters
+[2026-12-06T13:12:33.264Z]   (5.69 s)
+[2026-12-06T13:12:33.264Z] tap rid:pass_ok
+[2026-12-06T13:12:33.616Z]   tapped rid:pass_ok
+[2026-12-06T13:12:33.616Z]   (0.35 s)
+[2026-12-06T13:12:33.616Z] waitfor rid:fabAddNew 120
+[2026-12-06T13:12:39.521Z]   (5.91 s)
+  uiautomator events beside the session: exit 137, out '', err ''; the session answers True
+  the events step static after nothing pressed:
+    (nothing)
+  events.sh static after nothing pressed:
+    events static: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:13:01.070Z] tap desc:More options
+[2026-12-06T13:13:01.633Z]   tapped desc:More options
+[2026-12-06T13:13:01.633Z]   (0.56 s)
+  the events step synchronize after the press textre:^Synchronize database.*:
+    (nothing)
+[2026-12-06T13:13:24.642Z] waitfor rid:fabAddNew 30
+[2026-12-06T13:13:24.739Z]   (0.10 s)
+[2026-12-06T13:13:24.739Z] tap desc:More options
+[2026-12-06T13:13:24.978Z]   tapped desc:More options
+[2026-12-06T13:13:24.978Z]   (0.24 s)
+  events.sh synchronize after a press at (737, 519):
+    events synchronize: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:13:51.136Z] waitfor rid:fabAddNew 30
+[2026-12-06T13:13:51.305Z]   (0.17 s)
+[2026-12-06T13:13:51.305Z] tap text:Passwords
+[2026-12-06T13:13:52.275Z]   tapped text:Passwords
+[2026-12-06T13:13:52.275Z]   (0.97 s)
+  notif before-entry #1: NotificationRecord(0x023cc6b9: pkg=keepass2android.keepass2android user=UserHandle{0} id=200 tag=null importance=2 key=0|keepass2android.keepass2android|200|null|10191: Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC))
+  notif before-entry #1:   flags=0x62
+  notif before-entry #1:   actions={
+  notif before-entry #1:   [0] "Lock Database" -> PendingIntent{e34458: PendingIntentRecord{bf83911 keepass2android.keepass2android broadcastIntent (whitelist: f8f6513:+30s0ms)}}
+  notif before-entry #1:   android.title=String (Keepass2Android)
+  notif before-entry #1:   android.subText=null
+  notif before-entry #1:   android.text=String (Synchronize probe (invented): Unlocked.)
+  notif before-entry #1:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  the events step entry after the press text:P2:
+    events entry: TYPE_NOTIFICATION_STATE_CHANGED PackageName: com.android.settings Text: [P2: Entry is available through KP2A Keyboard]
+    events entry: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard]
+  notif after-entry #1: NotificationRecord(0x038368c5: pkg=keepass2android.keepass2android user=UserHandle{0} id=5 tag=null importance=3 key=0|keepass2android.keepass2android|5|null|10191: Notification(channel=channel_db_entry_5 shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x110 color=0x00000000 actions=2 vis=SECRET))
+  notif after-entry #1:   flags=0x110
+  notif after-entry #1:   actions={
+  notif after-entry #1:   [0] "Copy User" -> PendingIntent{140010b: PendingIntentRecord{4dad65e keepass2android.keepass2android broadcastIntent (whitelist: f8f6513:+30s0ms)}}
+  notif after-entry #1:   [1] "Copy Password" -> PendingIntent{213fbe8: PendingIntentRecord{7848399 keepass2android.keepass2android broadcastIntent (whitelist: f8f6513:+30s0ms)}}
+  notif after-entry #1:   android.title=String (P2)
+  notif after-entry #1:   android.subText=null
+  notif after-entry #1:   android.text=String (Entry is available through KP2A Keyboard)
+  notif after-entry #1:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  notif after-entry #2: NotificationRecord(0x023cc6b9: pkg=keepass2android.keepass2android user=UserHandle{0} id=200 tag=null importance=2 key=0|keepass2android.keepass2android|200|null|10191: Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC))
+  notif after-entry #2:   flags=0x62
+  notif after-entry #2:   actions={
+  notif after-entry #2:   [0] "Lock Database" -> PendingIntent{e34458: PendingIntentRecord{bf83911 keepass2android.keepass2android broadcastIntent (whitelist: f8f6513:+30s0ms)}}
+  notif after-entry #2:   android.title=String (Keepass2Android)
+  notif after-entry #2:   android.subText=null
+  notif after-entry #2:   android.text=String (Synchronize probe (invented): Unlocked.)
+  notif after-entry #2:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+[2026-12-06T13:14:03.734Z] key BACK
+[2026-12-06T13:14:04.685Z]   (0.95 s)
+[2026-12-06T13:14:04.686Z] waitfor text:P2 20
+[2026-12-06T13:14:05.323Z]   (0.64 s)
+  events.sh entry after a press at (231, 728):
+    events entry: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:14:19.752Z] waitfor rid:entry_edit 20
+[2026-12-06T13:14:19.963Z]   (0.21 s)
+[2026-12-06T13:14:19.963Z] tap rid:entry_edit
+[2026-12-06T13:14:20.250Z]   tapped rid:entry_edit
+[2026-12-06T13:14:20.250Z]   (0.29 s)
+[2026-12-06T13:14:20.250Z] typepw rid:entry_password <the password>
+[2026-12-06T13:14:24.681Z]   typed 12 characters
+[2026-12-06T13:14:24.681Z]   (4.43 s)
+  the events step after-save after the press rid:menu_save:
+    events after-save: TYPE_NOTIFICATION_STATE_CHANGED PackageName: com.android.settings Text: [P2: Entry is available through KP2A Keyboard]
+    events after-save: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard]
+    events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: ? Text: [Keepass2Android]
+[2026-12-06T13:14:31.188Z] waitfor rid:entry_edit 30
+[2026-12-06T13:14:31.249Z]   (0.06 s)
+[2026-12-06T13:14:31.249Z] waitfor rid:entry_edit 20
+[2026-12-06T13:14:31.269Z]   (0.02 s)
+[2026-12-06T13:14:31.269Z] tap rid:entry_edit
+[2026-12-06T13:14:31.548Z]   tapped rid:entry_edit
+[2026-12-06T13:14:31.548Z]   (0.28 s)
+[2026-12-06T13:14:31.548Z] typepw rid:entry_password <the password>
+[2026-12-06T13:14:35.827Z]   typed 12 characters
+[2026-12-06T13:14:35.827Z]   (4.28 s)
+  events.sh after-save after a press at (882, 233):
+    events after-save: TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [P2: Entry is available through KP2A Keyboard] 
+    events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-06T13:14:47.785Z] waitfor rid:entry_edit 30
+[2026-12-06T13:14:47.831Z]   (0.05 s)
+[2026-12-06T13:14:47.831Z] key BACK
+[2026-12-06T13:14:48.523Z]   (0.69 s)
+[2026-12-06T13:14:48.523Z] sleep 2
+[2026-12-06T13:14:50.523Z]   (2.00 s)
+[2026-12-06T13:14:50.524Z] key BACK
+[2026-12-06T13:14:51.591Z]   (1.07 s)
+[2026-12-06T13:14:51.592Z] waitfor rid:fabAddNew 20
+[2026-12-06T13:14:52.384Z]   (0.79 s)
+[2026-12-06T13:14:52.384Z] tap rid:menu_lock
+[2026-12-06T13:14:52.816Z]   tapped rid:menu_lock
+[2026-12-06T13:14:52.816Z]   (0.43 s)
+[2026-12-06T13:14:52.816Z] waitfor rid:QuickUnlock_password 20
+[2026-12-06T13:14:56.136Z]   (3.32 s)
+[2026-12-06T13:14:56.136Z] sleep 2
+[2026-12-06T13:14:58.137Z]   (2.00 s)
+[2026-12-06T13:14:58.137Z] list
+  LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 834)   id=content                      text='' desc=''
+  LinearLayout        (540, 834)   id=relative_layout              text='' desc=''
+  ScrollView          (540, 747)   id=main_content                 text='' desc=''
+  LinearLayout        (540, 489)   id=appbar                       text='' desc=''
+  FrameLayout         (540, 489)   id=collapsing_toolbar           text='' desc='QuickUnlock'
+  ImageView           (540, 489)   id=backdrop                     text='' desc=''
+  TextView            (225, 814)   id=filename_label               text='Synchronize probe (invented)' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ScrollView          (540, 1091)  id=scrollview                   text='' desc=''
+  LinearLayout        (540, 969)   id=QuickUnlockForm              text='' desc=''
+  TextView            (540, 903)   id=QuickUnlock_label            text='Enter last 3 characters of your password:' desc=''
+  EditText       cf   (140, 995)   id=QuickUnlock_password         text='' desc=''
+  View                (540, 1205)  id=spacing                      text='' desc=''
+  View                (540, 1350)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1437)  id=bottom_bar                   text='' desc=''
+  Button         c    (195, 1437)  id=QuickUnlock_buttonLock       text='Close database' desc=''
+  Button         c    (910, 1437)  id=QuickUnlock_button           text='QuickUnlock!' desc=''
+[2026-12-06T13:14:58.390Z]   (0.25 s)
+[2026-12-06T13:14:58.392Z] typepw rid:QuickUnlock_password <the password>
+[2026-12-06T13:15:00.348Z]   typed 3 characters
+[2026-12-06T13:15:00.348Z]   (1.96 s)
+  the events step quickunlock-wrong after the press text:QuickUnlock!:
+    (nothing)
+[2026-12-06T13:15:09.291Z] list
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  FrameLayout         (540, 1170)  id=launcher                     text='' desc=''
+  FrameLayout         (540, 1170)  id=drag_layer                   text='' desc=''
+  View                (540, 1170)  id=scrim_view                   text='' desc=''
+  View           c    (540, 1748)  id=                             text='' desc='Apps list'
+  ScrollView          (540, 1170)  id=workspace                    text='' desc=''
+  FrameLayout         (540, 322)   id=search_container_workspace   text='' desc=''
+  FrameLayout    c    (540, 322)   id=universal_smartspace_container text='' desc=''
+  LinearLayout        (540, 322)   id=smartspace_content           text='' desc=''
+  TextView       c    (428, 322)   id=clock                        text='Sunday, Dec 6' desc='Sunday, Dec 6'
+  TextView       c    (777, 322)   id=title_weather_text           text='0°C' desc='Mostly cloudy, 0°C'
+  View                (540, 1724)  id=page_indicator               text='' desc=''
+  ViewGroup           (540, 2048)  id=hotseat                      text='' desc=''
+  TextView       c    (339, 1864)  id=                             text='Messages' desc='Messages'
+  TextView       c    (741, 1864)  id=                             text='Chrome' desc='Chrome'
+  RelativeLayout      (540, 2086)  id=apps_view                    text='' desc=''
+  LinearLayout        (540, 2126)  id=all_apps_header              text='' desc=''
+  FrameLayout    c    (540, 2083)  id=search_container_all_apps    text='' desc='Search'
+  ImageView           (137, 2083)  id=g_icon                       text='' desc=''
+  View           c    (942, 2083)  id=mic_icon                     text='' desc='Voice search'
+[2026-12-06T13:15:09.558Z]   (0.27 s)
+[2026-12-06T13:15:09.558Z] waitfor rid:password_edit 30
+[2026-12-06T13:15:39.729Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-06T13:15:39.729Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-06T13:15:39.729Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-06T13:15:39.730Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-06T13:15:39.730Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-06T13:15:39.730Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-06T13:15:39.730Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-06T13:15:39.730Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-06T13:15:39.730Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-06T13:15:39.730Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-06T13:15:39.730Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-06T13:15:39.730Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-06T13:15:39.730Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-06T13:15:39.730Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-06T13:15:39.731Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-06T13:15:39.731Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-06T13:15:39.731Z]   TextView            (205, 75)    id=clock                        text='2:15' desc='2:15 PM'
+[2026-12-06T13:15:39.731Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-06T13:15:39.731Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-06T13:15:39.731Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-06T13:15:39.731Z]   ImageView           (282, 75)    id=                             text='' desc='Appium Settings notification: '
+[2026-12-06T13:15:39.731Z]   ImageView           (343, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-06T13:15:39.731Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-06T13:15:39.731Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-06T13:15:39.732Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-06T13:15:39.732Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-06T13:15:39.732Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-06T13:15:39.732Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-06T13:15:39.732Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-06T13:15:39.732Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-06T13:15:39.732Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-06T13:15:39.732Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-06T13:15:39.732Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-06T13:15:39.733Z]   FrameLayout         (540, 1170)  id=content                      text='' desc=''
+[2026-12-06T13:15:39.733Z]   FrameLayout         (540, 1170)  id=launcher                     text='' desc=''
+[2026-12-06T13:15:39.733Z]   FrameLayout         (540, 1170)  id=drag_layer                   text='' desc=''
+[2026-12-06T13:15:39.733Z]   View                (540, 1170)  id=scrim_view                   text='' desc=''
+[2026-12-06T13:15:39.733Z]   View           c    (540, 1748)  id=                             text='' desc='Apps list'
+[2026-12-06T13:15:39.733Z]   ScrollView          (540, 1170)  id=workspace                    text='' desc=''
+[2026-12-06T13:15:39.733Z]   FrameLayout         (540, 322)   id=search_container_workspace   text='' desc=''
+[2026-12-06T13:15:39.733Z]   FrameLayout    c    (540, 322)   id=universal_smartspace_container text='' desc=''
+[2026-12-06T13:15:39.733Z]   LinearLayout        (540, 322)   id=smartspace_content           text='' desc=''
+[2026-12-06T13:15:39.733Z]   TextView       c    (428, 322)   id=clock                        text='Sunday, Dec 6' desc='Sunday, Dec 6'
+[2026-12-06T13:15:39.733Z]   TextView       c    (777, 322)   id=title_weather_text           text='0°C' desc='Mostly cloudy, 0°C'
+[2026-12-06T13:15:39.733Z]   View                (540, 1724)  id=page_indicator               text='' desc=''
+[2026-12-06T13:15:39.733Z]   ViewGroup           (540, 2048)  id=hotseat                      text='' desc=''
+[2026-12-06T13:15:39.734Z]   TextView       c    (339, 1864)  id=                             text='Messages' desc='Messages'
+[2026-12-06T13:15:39.734Z]   TextView       c    (741, 1864)  id=                             text='Chrome' desc='Chrome'
+[2026-12-06T13:15:39.734Z]   RelativeLayout      (540, 2086)  id=apps_view                    text='' desc=''
+[2026-12-06T13:15:39.734Z]   LinearLayout        (540, 2126)  id=all_apps_header              text='' desc=''
+[2026-12-06T13:15:39.734Z]   FrameLayout    c    (540, 2083)  id=search_container_all_apps    text='' desc='Search'
+[2026-12-06T13:15:39.734Z]   ImageView           (137, 2083)  id=g_icon                       text='' desc=''
+[2026-12-06T13:15:39.734Z]   View           c    (942, 2083)  id=mic_icon                     text='' desc='Voice search'
+FAILED waitfor: nothing matches rid:password_edit
+screen lock: Lock credential cleared
+screen lock PIN set: False
+stopped
