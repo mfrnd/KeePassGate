@@ -53,8 +53,10 @@ def thin(fresh, rec):
     if os.path.exists(os.path.join(fresh, MANIFEST)):
         with open(os.path.join(fresh, MANIFEST), encoding='utf-8') as f:
             old = [tuple(x.split('  ', 1)) for x in f.read().splitlines() if x]
-    with open(os.path.join(fresh, MANIFEST), 'w', encoding='utf-8', newline='\n') as f:
-        f.writelines(f'{h}  {rel}\n' for h, rel in sorted(set(old + same), key=lambda x: x[1]))
+    named = sorted(set(old + same), key=lambda x: x[1])
+    if named:
+        with open(os.path.join(fresh, MANIFEST), 'w', encoding='utf-8', newline='\n') as f:
+            f.writelines(f'{h}  {rel}\n' for h, rel in named)
     print(f'{len(same)} files the record\'s byte for byte, {lines} lines, taken away and named in {MANIFEST}; '
           f'{kept} kept whole')
     return 0
