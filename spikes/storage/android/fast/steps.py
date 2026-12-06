@@ -1,5 +1,5 @@
 # cspell:ignore cachemark cachesaved cachestable davlog davmark davrequest davroot devsaved
-# cspell:ignore serversaved textre devsha
+# cspell:ignore serversaved textre devsha dumpsys noredact
 """The steps a case is written in, over one live WebDriver session, each logged with its UTC time.
 
 A case is a list of steps; `run(steps, ctx)` runs them in order and raises `Failed` at the first
@@ -21,11 +21,22 @@ screen read through the session rather than a dump per step:
   ('host', ARGV...)              run a command on this side, log its output, fail on non-zero
   ('adb', ARGV...)               adb ARGV, logged
   ('ifthen', SPEC, secs, STEPS)  run STEPS if SPEC appears within secs
+  ('scrollto', SPEC[, n])        swipe up as k.py's scrollto did until SPEC is on screen (n swipes)
+  ('events', secs, LABEL)        watch secs for toasts, window titles and notifications (below)
   ('sleep', secs)                wait
   ('log', TEXT)
 
 SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `desc:<exact>`,
 `ui:<UiSelector>`. `${VAR}` in any string is replaced from ctx.
+
+A step may begin with the line of the old flow it stands for, `<flow>.flow:<n> <k.py command>`, as
+the record's step log has it: the step is then logged under that line, in k.py's form, and its own
+form closes it with its time (`  (0.42 s: tap rid:menu_save)`), so that the checks, which find a
+step by its old flow's line and read what a step printed up to the next timed line, read a fresh
+step log as they read the record's. A step that is that line alone is the old flow's `include`,
+which marks where a sub-flow began, or a press the next step makes as well (k.py's `tap` on a
+field before `text`, a press the session's `type` makes itself). A password in an old line is written
+`<the password>`, as every typed password is here.
 
 `list` and a failure's listing print k.py's format, so that the checks and `compare_screens.py`
 read either harness's listing alike: each node with a text, a description or an id, its class, its
@@ -36,7 +47,19 @@ and back after it (`fast\\probe\\h1.py` measured both).
 
 A long press is held for 2.5 s, where k.py held 1.2 s: the starting state sets touch and hold to
 1.5 s (`run.prep`), so that 1.2 s would be a tap there (measured by `fast\\probe\\h1.py`).
+
+`events` stands for the old harness's `events.sh`, which read the device's accessibility events for
+a number of seconds through a UiAutomation connection of its own, the connection the session's
+driver holds (RUN.md 18.4). It reads what those events carried from what the session and adb see
+while the driver holds it, polling until the seconds are over: a toast from the page source, where
+the driver keeps a toast's text for 3.5 s; a window's title from the accessibility windows
+(`dumpsys accessibility`); a notification from `dumpsys notification`, by the time it was posted.
+Each is logged as a line in events.sh's form, `events <label>: <event type> PackageName: <package>
+Text: [<text>]`, sorted and once each, as events.sh printed them (`fast\\probe\\h2.py` measured it
+against events.sh, RUN.md 18.9).
 """
+import json
+import os
 import re
 import subprocess
 import time
@@ -53,6 +76,8 @@ def now():
 
 
 CACHE_DIR = '/data/data/keepass2android.keepass2android/no_backup/OfflineCache'
+# The line of an old flow a step stands for, as k.py logged it: `<flow>.flow:<n>`, then its command.
+OLD_LINE = re.compile(r'^\S+\.flow:\d+(?: |$)')
 
 
 def sha256(path):
@@ -143,12 +168,19 @@ class Runner:
 
     def run(self, steps, ctx):
         for st in steps:
+            old = None
+            if st and isinstance(st[0], str) and OLD_LINE.match(st[0]):
+                old, st = self.sub(st[0], ctx), st[1:]
+            if not st:
+                self.log(old)
+                continue
             st = self.sub(st, ctx) if st[0] != 'ifthen' else (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
             t0 = time.monotonic()
             shown = st[:2] + ('<the password>',) if st[0] == 'typepw' else st
-            self.log(' '.join(str(x) for x in shown if not isinstance(x, (list, tuple))))
+            text = ' '.join(str(x) for x in shown if not isinstance(x, (list, tuple)))
+            self.log(old or text)
             self.step(st, ctx)
-            self.log(f'  ({time.monotonic() - t0:.2f} s)')
+            self.log(f'  ({time.monotonic() - t0:.2f} s' + (f': {text})' if old else ')'))
 
     def step(self, st, ctx):
         cmd, a = st[0], st[1:]
@@ -246,7 +278,8 @@ class Runner:
                             break
                         m = parent.get(m)
                     break
-            self.log(f'  {a[0]!r} checked={state}')
+            # k.py's words where it found nothing to check, so that no state is read off them.
+            self.log(f'  {a[0]!r} checked={state}' if state else f'  checkstate: no checkable node found for {a[0]!r}')
         elif cmd == 'devsaved':
             # The device's file written: its hash no longer the one given, and the same twice, 1 s
             # apart. The hash it settled on is ${DEVSHA}, for a later save of the same case.
@@ -276,9 +309,114 @@ class Runner:
                     return
                 time.sleep(0.25)
             raise Failed('davrequest: no request reached the server' if not seen else 'davrequest: still busy')
+        elif cmd == 'scrollto':
+            # k.py's scrollto: the screen swiped up from (540, 1700) to (540, 900) in 0.5 s, 1.2 s
+            # after each swipe, until something matches, at most n swipes.
+            for i in range(int(a[1]) if len(a) > 1 else 8):
+                if wd.find(*wd.by(a[0])) is not None:
+                    self.log(f'  {a[0]} on screen after {i} swipe(s)')
+                    return
+                self.adb('shell', 'input', 'swipe', '540', '1700', '540', '900', '500')
+                time.sleep(1.2)
+            if wd.find(*wd.by(a[0])) is None:
+                self.screen()
+                raise Failed('scrollto: never showed ' + a[0])
+        elif cmd == 'events':
+            for ln in self.events(float(a[0]), a[1]):
+                self.log('  | ' + ln)
         elif cmd == 'sleep':
             time.sleep(float(a[0]))
         elif cmd == 'log':
             self.log('  ' + ' '.join(a))
         else:
             raise Failed('unknown step ' + cmd)
+
+    # ---- the events step (the module's comment)
+
+    def notifications(self):
+        """Every notification the device holds, as {key: (package, ticker text, title, text,
+        posted)}, from `dumpsys notification --noredact`."""
+        out, cur = {}, None
+        for ln in self.adb('shell', 'dumpsys notification --noredact').splitlines():
+            m = re.search(r'NotificationRecord\(\S+: pkg=(\S+) user=\S+ id=(\S+) tag=(\S+)', ln)
+            if m:
+                cur = f'{m.group(1)}|{m.group(2)}|{m.group(3)}'
+                out[cur] = {'pkg': m.group(1)}
+                continue
+            if cur is None:
+                continue
+            for k, rx in (('ticker', r'^\s*tickerText=(.*)$'), ('title', r'android\.title=\S+ \((.*)\)$'),
+                          ('text', r'android\.text=\S+ \((.*)\)$'), ('posted', r'^\s*(?:mUpdateTimeMs|postTime|when)=(\S+)')):
+                v = re.search(rx, ln)
+                if v and k not in out[cur]:
+                    out[cur][k] = v.group(1).strip()
+        return out
+
+    def windows(self):
+        """The accessibility windows as `dumpsys accessibility` prints them: (id, title, type,
+        active, focused)."""
+        got = []
+        for ln in self.adb('shell', 'dumpsys accessibility').splitlines():
+            if 'AccessibilityWindowInfo' not in ln and 'Window[' not in ln:
+                continue
+            t = re.search(r'title=(.*?), (?:displayId|id)=', ln)
+            i = re.search(r'\bid=(\d+)', ln)
+            ty = re.search(r'type=(\w+)', ln)
+            act = re.search(r'active=(\w+)', ln)
+            foc = re.search(r'focused=(\w+)', ln)
+            got.append((i.group(1) if i else '', t.group(1) if t else '', ty.group(1) if ty else '',
+                        act.group(1) if act else '', foc.group(1) if foc else ''))
+        return got
+
+    def front(self):
+        """The window in front: its accessibility id and title, and the package of the window the
+        window manager has focused."""
+        app = [w for w in self.windows() if w[2] == 'TYPE_APPLICATION' and 'true' in (w[3], w[4])]
+        focus = ' '.join(self.adb('shell', 'dumpsys window | grep mCurrentFocus').split())
+        pkg = re.search(r'Window\{\S+ u\d+ ([\w.]+)/', focus)
+        return (app[0][0], app[0][1]) if app else ('', ''), pkg.group(1) if pkg else ''
+
+    def events(self, secs, label):
+        """What events.sh would have printed over the next secs seconds: the module's comment.
+
+        A window's state: the window in front when the watch begins, as events.sh's own connection
+        made the device report it (measured: with nothing pressed, events.sh logged the window in
+        front), and each window that comes to the front after, by its title, with the package the
+        window manager has focused. A toast or a notification: every text the driver kept from a
+        notification event, polled at least every 1.5 s of the 3.5 s it keeps such a text; its package
+        the package of a notification of that text posted or updated meanwhile, else (a toast)
+        the package in front."""
+        t0 = time.monotonic()
+        notes0 = self.notifications()
+        raw, texts, lines = [], set(), set()
+        last = None
+        while True:
+            (wid, title), pkg = self.front()
+            if (last is None or (wid, title) != last) and title and title != 'null':
+                lines.add(('TYPE_WINDOW_STATE_CHANGED', pkg, title))
+            last = (wid, title)
+            try:
+                src = self.wd.source()
+            except Exception as e:  # noqa: BLE001 - a poll that failed is logged and the watch goes on
+                src = ''
+                raw.append({'t': round(time.monotonic() - t0, 2), 'source error': str(e)[:200]})
+            for m in re.finditer(r'<android\.widget\.Toast\b([^>]*)>', src):
+                text = dict(re.findall(r'(\w[\w-]*)="([^"]*)"', m.group(1))).get('text', '')
+                if text and text not in {t for t, _ in texts}:
+                    texts.add((text, pkg))
+            raw.append({'t': round(time.monotonic() - t0, 2), 'front': [wid, title, pkg], 'texts': sorted(texts)})
+            if time.monotonic() - t0 >= secs:
+                break
+            time.sleep(0.3)
+        notes1 = self.notifications()
+        posted = {n.get('ticker'): n['pkg'] for k, n in notes1.items() if notes0.get(k) != n}
+        for text, pkg in texts:
+            lines.add(('TYPE_NOTIFICATION_STATE_CHANGED', posted.get(text, pkg), text))
+        lines = {f'{t} PackageName: {p} Text: [{x}]' for t, p, x in lines}
+        where = os.environ.get('KPG_EVENTS_RAW')
+        if where:
+            os.makedirs(where, exist_ok=True)
+            with open(os.path.join(where, f'{label}-{now().replace(":", "")}.json'), 'w', encoding='utf-8') as f:
+                json.dump({'label': label, 'secs': secs, 'notes0': notes0, 'notes1': notes1, 'polls': raw},
+                          f, indent=1)
+        return [f'events {label}: {x}' for x in sorted(lines)]
