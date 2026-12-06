@@ -1,0 +1,180 @@
+### 2026-12-06T17:30:29.261Z ow-fg k2a fg-later-diff-cancel-r1 opened=OLD arriving=NEW-diff reset=snapshot state=none TMODE=later ANSWER=cancel ENTRY=phone-fg-later-diff-cancel-r1
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.3 s
+device clock 2026-12-06T17:05:07, host 2026-12-06T17:30:32.036Z
+device clock set: Sun Dec  6 17:30:32 UTC 2026
+new session after the load (7.9 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 150.6 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 18:20:40.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-06T17:30:40.114Z] k2a-ow-fg.flow:4 include k2a-open.flow
+[2026-12-06T17:30:40.114Z] k2a-open.flow:6 tap start_open_file
+[2026-12-06T17:30:40.305Z]   tapped rid:start_open_file
+[2026-12-06T17:30:40.305Z]   (0.19 s: tap rid:start_open_file)
+[2026-12-06T17:30:40.305Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-06T17:30:42.507Z]   tapped text:System file picker
+[2026-12-06T17:30:42.507Z]   (2.20 s: tap text:System file picker)
+[2026-12-06T17:30:42.507Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-06T17:30:44.977Z]   (2.47 s: waitfor desc:Show roots 20)
+[2026-12-06T17:30:44.977Z] k2a-open.flow:9 include picker.flow
+[2026-12-06T17:30:44.977Z] picker.flow:4 pick k2a-fg-later-diff-cancel-r1.kdbx
+[2026-12-06T17:30:45.556Z]   tapped text:k2a-fg-later-diff-cancel-r1.kdbx
+[2026-12-06T17:30:45.556Z]   (0.58 s: tap text:k2a-fg-later-diff-cancel-r1.kdbx 30)
+[2026-12-06T17:30:45.556Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-06T17:30:48.985Z]   (3.43 s: waitfor rid:password_edit 30)
+[2026-12-06T17:30:48.985Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-06T17:30:52.708Z]   typed 35 characters
+[2026-12-06T17:30:52.709Z]   (3.72 s: typepw rid:password_edit <the password>)
+[2026-12-06T17:30:52.709Z] k2a-open.flow:12 tap pass_ok
+[2026-12-06T17:30:52.849Z]   tapped rid:pass_ok
+[2026-12-06T17:30:52.849Z]   (0.14 s: tap rid:pass_ok)
+[2026-12-06T17:30:52.849Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-06T17:30:59.495Z]   (6.65 s: waitfor rid:fabAddNew 120)
+[2026-12-06T17:30:59.496Z] k2a-ow-fg.flow:5 sleep 2
+[2026-12-06T17:31:01.496Z]   (2.00 s: sleep 2)
+[2026-12-06T17:31:01.496Z] k2a-ow-fg.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-fg-later-diff-cancel-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-06T17:31:01.718Z]   | replace: before 9317 bytes, mtime 2026-12-06 18:20:40.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T17:31:01.718Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 238.3 MB/s (11621 bytes in 0.000s)
+[2026-12-06T17:31:01.718Z]   | replace: after  11621 bytes, mtime 2026-12-06 18:31:01.612000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-06T17:31:01.718Z]   (0.22 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-fg-later-diff-cancel-r1.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later)
+[2026-12-06T17:31:01.718Z] k2a-ow-fg.flow:7 sleep 3
+[2026-12-06T17:31:04.719Z]   (3.00 s: sleep 3)
+[2026-12-06T17:31:04.719Z] k2a-ow-fg.flow:8 dialog
+[2026-12-06T17:31:04.942Z]   (0.22 s: dialog)
+[2026-12-06T17:31:04.942Z] k2a-ow-fg.flow:9 include k2a-ow-edit.flow
+[2026-12-06T17:31:04.942Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-06T17:31:05.803Z]   tapped rid:fabAddNew
+[2026-12-06T17:31:05.803Z]   (0.86 s: tap rid:fabAddNew)
+[2026-12-06T17:31:05.804Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-06T17:31:06.088Z]   tapped text:Add entry
+[2026-12-06T17:31:06.088Z]   (0.28 s: tap text:Add entry)
+[2026-12-06T17:31:06.088Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-06T17:31:07.163Z]   maybe tapped text:No
+[2026-12-06T17:31:07.163Z]   (1.08 s: maybe text:No 4)
+[2026-12-06T17:31:07.163Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-06T17:31:09.094Z]   (1.93 s: waitfor rid:entry_title 20)
+[2026-12-06T17:31:09.094Z] k2a-ow-edit.flow:7 tap entry_title
+[2026-12-06T17:31:09.094Z] k2a-ow-edit.flow:8 text phone-fg-later-diff-cancel-r1
+[2026-12-06T17:31:13.078Z]   typed 'phone-fg-later-diff-cancel-r1'
+[2026-12-06T17:31:13.078Z]   (3.98 s: type rid:entry_title phone-fg-later-diff-cancel-r1)
+[2026-12-06T17:31:13.078Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-06T17:31:13.286Z]   tapped rid:menu_save
+[2026-12-06T17:31:13.286Z]   (0.21 s: tap rid:menu_save)
+[2026-12-06T17:31:13.286Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-cancel.flow
+[2026-12-06T17:31:14.641Z]   text:Merge changes? is there
+[2026-12-06T17:31:14.641Z] k2a-ans-cancel.flow:3 dialog
+[2026-12-06T17:31:14.825Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T17:31:15.024Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T17:31:15.100Z]   dialog button3: 'Cancel'
+[2026-12-06T17:31:15.216Z]   dialog button2: 'No, overwrite'
+[2026-12-06T17:31:15.250Z]   dialog button1: 'Yes, merge'
+[2026-12-06T17:31:15.250Z]   (0.61 s: dialog)
+[2026-12-06T17:31:15.250Z] k2a-ans-cancel.flow:4 tap ^Cancel$
+[2026-12-06T17:31:15.924Z]   tapped text:Cancel
+[2026-12-06T17:31:15.924Z]   (0.67 s: tap text:Cancel)
+[2026-12-06T17:31:15.924Z] k2a-ans-cancel.flow:5 sleep 4
+[2026-12-06T17:31:19.925Z]   (4.00 s: sleep 4)
+[2026-12-06T17:31:19.925Z] k2a-ans-cancel.flow:6 dialog
+[2026-12-06T17:31:20.152Z]   (0.23 s: dialog)
+[2026-12-06T17:31:20.152Z] sleep 2.5
+[2026-12-06T17:31:22.652Z]   (2.50 s)
+[2026-12-06T17:31:22.652Z] k2a-ans-cancel.flow:7 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1104)  id=main_content                 text='' desc=''
+  ScrollView          (540, 922)   id=entry_scroll                 text='' desc=''
+  RelativeLayout      (534, 438)   id=title_section                text='' desc=''
+  EditText       cf   (473, 445)   id=entry_title                  text='phone-fg-later-diff-cancel-r1' desc=''
+  ImageButton    c    (964, 426)   id=icon_button                  text='' desc=''
+  LinearLayout        (534, 617)   id=user_section                 text='' desc=''
+  EditText       c    (534, 624)   id=entry_user_name              text='username' desc=''
+  ImageButton    x    (110, 624)   id=text_input_start_icon        text='' desc=''
+  LinearLayout        (534, 891)   id=password_section             text='' desc=''
+  EditText       c    (534, 816)   id=entry_password               text='password' desc=''
+  ImageButton    x    (110, 816)   id=text_input_start_icon        text='' desc=''
+  ImageButton    cx   (959, 816)   id=text_input_end_icon          text='' desc='Show password'
+  Button         c    (110, 960)   id=generate_button              text='' desc=''
+  LinearLayout        (534, 1166)  id=url_section                  text='' desc=''
+  EditText       c    (534, 1173)  id=entry_url                    text='URL' desc=''
+  ImageButton    x    (110, 1173)  id=text_input_start_icon        text='' desc=''
+  LinearLayout        (534, 1356)  id=comments_section             text='' desc=''
+  EditText       c    (534, 1363)  id=entry_comment                text='notes' desc=''
+  ImageButton    x    (110, 1363)  id=text_input_start_icon        text='' desc=''
+  LinearLayout        (534, 1492)  id=entry_extras_container       text='' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (295, 233)   id=                             text='Add entry' desc=''
+  Button         c    (882, 233)   id=menu_save                    text='' desc='Save'
+  Button         c    (1014, 233)  id=menu_cancel                  text='' desc='Cancel'
+[2026-12-06T17:31:22.854Z]   (0.20 s: list)
+[2026-12-06T17:31:22.854Z] k2a-ans-cancel.flow:8 assert entry_title@^phone-fg-later-diff-cancel-r1$
+[2026-12-06T17:31:22.945Z]   (0.09 s: assert ui:new UiSelector().resourceIdMatches(".*:id/entry_title").text("phone-fg-later-diff-cancel-r1"))
+[2026-12-06T17:31:22.945Z] k2a-ans-cancel.flow:9 tap menu_cancel
+[2026-12-06T17:31:23.185Z]   tapped rid:menu_cancel
+[2026-12-06T17:31:23.185Z]   (0.24 s: tap rid:menu_cancel)
+[2026-12-06T17:31:23.185Z] k2a-ans-cancel.flow:10 sleep 2
+[2026-12-06T17:31:25.185Z]   (2.00 s: sleep 2)
+[2026-12-06T17:31:25.185Z] k2a-ans-cancel.flow:11 dialog
+[2026-12-06T17:31:25.537Z]   (0.35 s: dialog)
+[2026-12-06T17:31:25.537Z] k2a-ans-cancel.flow:12 maybe ^(Yes|Discard|OK)$ 4
+[2026-12-06T17:31:29.596Z]   maybe: absent
+[2026-12-06T17:31:29.596Z]   (4.06 s: maybe textre:^(Yes|Discard|OK)$ 4)
+[2026-12-06T17:31:29.596Z]   (16.31 s: ifthen text:Merge changes? 25)
+[2026-12-06T17:31:29.596Z] k2a-ow-edit.flow:11 sleep 3
+[2026-12-06T17:31:32.596Z]   (3.00 s: sleep 3)
+[2026-12-06T17:31:32.596Z] k2a-ow-edit.flow:12 dialog
+[2026-12-06T17:31:32.885Z]   (0.29 s: dialog)
+[2026-12-06T17:31:32.885Z] k2a-ow-edit.flow:13 waitfor fabAddNew 60
+[2026-12-06T17:31:32.977Z]   (0.09 s: waitfor rid:fabAddNew 60)
+[2026-12-06T17:31:32.977Z] k2a-ow-edit.flow:14 sleep 4
+[2026-12-06T17:31:36.977Z]   (4.00 s: sleep 4)
+[2026-12-06T17:31:36.977Z] k2a-ow-edit.flow:15 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 9 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 4 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-06T17:31:37.083Z]   (0.11 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 11621 2026-12-06 18:31:01.612000000 +0100 k2a-fg-later-diff-cancel-r1.kdbx
+
+device k2a-fg-later-diff-cancel-r1.kdbx sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f 11621 bytes, mtime 2026-12-06 18:31:01.612000000 +0100
+/sdcard/Download/k2a-fg-later-diff-cancel-r1.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (11621 bytes in 0.046s)
+### flow rc=0 2026-12-06T17:31:37.271Z

@@ -1,0 +1,552 @@
+== k2a-dav dav-BA-r1: opened big-B, arriving big-A
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-BA-r1-cache: opened big-B, arriving big-A
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a add-r1: opened big-A
+  file 313605 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 771, d0614d0a9e32
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 262, unreadable 0, complete True, e33df2b04e68
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    renewal answer 588c9d7276a4: none
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 855, after 725; lost heads 0, told 1196
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: admitted ops,read
+  meaning against the base opened: the same
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1199 now, 1199 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 23995:920c97455f9a, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a merge-AB-r1: opened big-A, arriving big-B
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a merge-BA-r1: opened big-B, arriving big-A
+  file 313237 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-AB-r1: opened big-A, arriving big-B
+  file 313237 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-AB-r1-cache: opened big-A, arriving big-B
+  file 313237 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a add-r2: opened big-A
+  file 313589 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 771, d0614d0a9e32
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 262, unreadable 0, complete True, e33df2b04e68
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    renewal answer 588c9d7276a4: none
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 855, after 725; lost heads 0, told 1196
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: admitted ops,read
+  meaning against the base opened: the same
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1199 now, 1199 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 23995:920c97455f9a, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a merge-AB-r2: opened big-A, arriving big-B
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a merge-BA-r2: opened big-B, arriving big-A
+  file 313237 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-AB-r2: opened big-A, arriving big-B
+  file 313253 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-AB-r2-cache: opened big-A, arriving big-B
+  file 313253 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: DIFFERS: - taken revoked: 771, d0614d0a9e32 | - admissions 262, unreadable 0, complete True, e33df2b04e68 | - renewal answer 588c9d7276a4: none | - summary entries in force 1, items 855, after 725; lost heads 0, told 1196 | - answer third: admitted ops,read | + taken revoked: 772, 5753643151a0 | + admissions 261, unreadable 0, complete True, 43d2f42960ea | + summary entries in force 1, items 856, after 726; lost heads 0, told 1197 | + answer third: refused
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-BA-r2: opened big-B, arriving big-A
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0
+== k2a-dav dav-BA-r2-cache: opened big-B, arriving big-A
+  file 313221 bytes, KDBX 4.0, KDF Argon2d
+  read:
+    state Whole
+    damage 0, passed over 0, by history 0
+    authorities answering 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    served 506b162e2130ea6c761a5ae4d4790cc6220c61afc808e764c5920c465852b222
+    format 1, plugin 0.2.0
+    names ops read
+    taken revoked: 772, 5753643151a0
+    taken retired: 0, e3b0c44298fc
+    taken withdrawn: 151, b402140201b9
+    taken removed: 1, b81f37a043a6
+    admissions 261, unreadable 0, complete True, 43d2f42960ea
+    renewal answer 3b2591cad013: none
+    renewal answer 437e594e90e7: forever
+    rule at group General: ops=CRUSDL.. limit CRUSDL.., read=.R...L.. limit .R...L..
+    rule at group Banking: ops=.R...L.. limit ........; sealed, refusing
+    rule at entry P1: read=.R...L.P limit .R...L.P
+    rule at entry B1: ops=.R...LAP limit .R...LAP
+    summary entries in force 1, items 856, after 726; lost heads 0, told 1197
+    ledgers present 1, in force 1, naming 471, carrying 76, lost 0
+    answer paired: refused
+    answer renewal-1: admitted ops
+    answer renewal-2: admitted ops
+    answer revoked: refused
+    answer second: admitted read
+    answer third: refused
+  meaning against the base opened: the same
+  meaning against KeePass's Synchronize of the same two: the same
+  the store against KeePass's Synchronize of the same two:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199 given; history items 2 now, 2 given
+  the store against the bases given:
+    entries of the store: 1198 now, 1198 as given; deletion records: 1201 now, 1201 in what was given, 0 of those gone, 0 new
+    longest strings: C6328DF13BEA replaced KPG.W.0001 25032:dc4cf52afa4d, D3CB28F13BEA head KPG.Data 24028:8f397c7e5186, C8B247D92D9D withdrawn KPG.Data 17037:867b1a295d94, C6328DF13BEA replaced KPG.S.0001 15542:f537356bef70
+    protected strings 1199 now, 1199/1199 given; history items 2 now, 2/2 given
+  ordinary entries: B1[user-b1/b1-secret, history 0], G1[user-g1/g1-secret, history 0], P1[user-p1-changed/p1-third, history 3], phone-entry[/, history 0]
+  after the next write of the plugin's own, saved and opened again: Whole, damage 0, passed over 0, by history 0

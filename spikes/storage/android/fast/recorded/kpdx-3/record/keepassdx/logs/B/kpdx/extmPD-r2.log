@@ -1,0 +1,188 @@
+### 2026-12-06T18:52:24.266Z dx-ext-merge kpdx extmPD-r2 flow=kpdx-ext-merge.flow opened=PHONE arriving=DESK reset=snapshot state=dx NAME=kpdx-extmPD FLOW=kpdx-ext-merge.flow WATCH=150 (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.2 s
+device clock 2026-12-06T18:05:24, host 2026-12-06T18:52:26.912Z
+device clock set: Sun Dec  6 18:52:26 UTC 2026
+new session after the load (7.8 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default
+<home>/kpg-fast/files/bases/PHONE.kdbx: 1 file pushed, 0 skipped. 273.5 MB/s (16517 bytes in 0.000s)
+target sha256 8dccf2e5ef6893200f3c5e49781fb1acfc5e46a3973a7a985e3e9ff5be738cd9
+arriving sha256 71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283
+[2026-12-06T18:52:34.788Z] kpdx-ext-merge.flow:4 include kpdx-open.flow
+[2026-12-06T18:52:34.788Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=39ms (0ms mobile, 0ms wifi, 39ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T18:52:35.153Z]   (0.36 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-06T18:52:35.153Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-06T18:52:35.269Z]   (0.12 s: waitfor rid:open_database_button 30)
+[2026-12-06T18:52:35.269Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-06T18:52:35.733Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-06T18:52:37.408Z]   desc:Show roots after 1 press(es)
+[2026-12-06T18:52:37.408Z]   (2.14 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-06T18:52:37.408Z] kpdx-open.flow:7 include picker.flow
+[2026-12-06T18:52:37.408Z] picker.flow:4 pick kpdx-extmPD.kdbx
+[2026-12-06T18:52:38.256Z]   tapped (350, 1271) 'kpdx-extmPD.kdbx'
+[2026-12-06T18:52:38.256Z]   (0.85 s: pick kpdx-extmPD.kdbx)
+[2026-12-06T18:52:38.256Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-06T18:52:42.448Z]   (4.19 s: waitfor rid:password_text_view 40)
+[2026-12-06T18:52:42.449Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-06T18:52:45.056Z]   typed 35 characters
+[2026-12-06T18:52:45.056Z]   (2.61 s: typepw rid:password_text_view <the password>)
+[2026-12-06T18:52:45.056Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-06T18:52:45.603Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T18:52:51.140Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T18:52:56.658Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T18:53:02.187Z]   rid:add_button after 3 press(es)
+[2026-12-06T18:53:02.187Z]   (17.13 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-06T18:53:02.187Z] kpdx-ext-merge.flow:5 sleep 11
+[2026-12-06T18:53:13.187Z]   (11.00 s: sleep 11)
+[2026-12-06T18:53:13.187Z] kpdx-ext-merge.flow:6 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx
+16517 bytes, mtime 2026-12-06 11:40:26.000000000 +0100
+[2026-12-06T18:53:13.252Z]   (0.06 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.252Z] kpdx-ext-merge.flow:7 adb push <work>/work/base/DESK.kdbx /sdcard/Download/kpdx-extmPD.kdbx
+<home>/kpg-fast/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 303.3 MB/s (16917 bytes in 0.000s)
+[2026-12-06T18:53:13.287Z]   (0.03 s: raw push <home>/kpg-fast/files/bases/DESK.kdbx /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.287Z] kpdx-ext-merge.flow:8 sh touch /sdcard/Download/kpdx-extmPD.kdbx
+[2026-12-06T18:53:13.334Z]   (0.05 s: raw shell touch /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.334Z] kpdx-ext-merge.flow:9 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx
+16917 bytes, mtime 2026-12-06 19:53:12.388000000 +0100
+[2026-12-06T18:53:13.381Z]   (0.05 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.381Z] kpdx-ext-merge.flow:10 sh sha256sum /sdcard/Download/kpdx-extmPD.kdbx
+71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283  /sdcard/Download/kpdx-extmPD.kdbx
+[2026-12-06T18:53:13.421Z]   (0.04 s: raw shell sha256sum /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.421Z] kpdx-ext-merge.flow:11 mark /sdcard/Download/kpdx-extmPD.kdbx
+[2026-12-06T18:53:13.450Z]   marked /sdcard/Download/kpdx-extmPD.kdbx sha256 71c88d588c558905
+[2026-12-06T18:53:13.450Z]   (0.03 s: mark /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:53:13.450Z] kpdx-ext-merge.flow:12 key HOME
+[2026-12-06T18:53:14.166Z]   (0.72 s: key HOME)
+[2026-12-06T18:53:14.166Z] kpdx-ext-merge.flow:13 sleep 2
+[2026-12-06T18:53:16.166Z]   (2.00 s: sleep 2)
+[2026-12-06T18:53:16.166Z] kpdx-ext-merge.flow:14 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=85ms (0ms mobile, 0ms wifi, 85ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T18:53:16.666Z]   (0.50 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-06T18:53:16.666Z] kpdx-ext-merge.flow:15 waitfor modified.outside 40
+[2026-12-06T18:53:18.453Z]   (1.79 s: waitfor textre:(?s).*modified outside.* 40)
+[2026-12-06T18:53:18.453Z] kpdx-ext-merge.flow:16 dialog
+[2026-12-06T18:53:19.253Z]   dialog message: 'The information contained in your database has been modified outside the app.\n\nDec 6, 2026 11:40:26 AM, 16.52 kB\n→\nDec 6, 2026 7:53:12 PM, 16.92 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.'
+[2026-12-06T18:53:19.370Z]   dialog button1: 'OK'
+[2026-12-06T18:53:19.370Z]   (0.92 s: dialog)
+[2026-12-06T18:53:19.370Z] kpdx-ext-merge.flow:17 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1099)  id=scrollView                   text='' desc=''
+  View                (540, 806)   id=textSpacerNoTitle            text='' desc=''
+  TextView            (540, 1124)  id=message                      text='The information contained in your database has been modified outside the app.\n\nDec 6, 2026 11:40:26 AM, 16.52 kB\n→\nDec 6, 2026 7:53:12 PM, 16.92 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.' desc=''
+  ScrollView     f    (540, 1495)  id=buttonPanel                  text='' desc=''
+  Button         c    (887, 1495)  id=button1                      text='OK' desc=''
+[2026-12-06T18:53:19.407Z]   (0.04 s: list)
+[2026-12-06T18:53:19.407Z] kpdx-ext-merge.flow:18 tap ^OK$
+[2026-12-06T18:53:20.568Z]   tapped (887, 1495) 'OK'
+[2026-12-06T18:53:20.568Z]   (1.16 s: tap text:OK)
+[2026-12-06T18:53:20.568Z] kpdx-ext-merge.flow:19 sleep 3
+[2026-12-06T18:53:23.568Z]   (3.00 s: sleep 3)
+[2026-12-06T18:53:23.568Z] kpdx-ext-merge.flow:20 tapuntil More.options ^Merge.data$ 30
+[2026-12-06T18:53:23.847Z]   tapped (1024, 233) 'More options'
+[2026-12-06T18:53:29.641Z]   tapped (1024, 233) 'More options'
+[2026-12-06T18:53:30.581Z]   text:Merge data after 2 press(es)
+[2026-12-06T18:53:30.581Z]   (7.01 s: tapuntil desc:More options text:Merge data 30)
+[2026-12-06T18:53:30.581Z] kpdx-ext-merge.flow:21 tap ^Merge.data$
+[2026-12-06T18:53:31.993Z]   tapped (799, 387) 'Merge data'
+[2026-12-06T18:53:31.993Z]   (1.41 s: tap text:Merge data)
+[2026-12-06T18:53:31.993Z] kpdx-ext-merge.flow:22 waitchange /sdcard/Download/kpdx-extmPD.kdbx 90
+[2026-12-06T18:53:47.572Z]   watch 15 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-06T18:53:48.051Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-06T18:53:48.051Z]   | 4273 u0_a168       133 S   0:36.21 com.kunzisoft.keepass.libre
+[2026-12-06T18:54:32.569Z]   watch 60 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-06T18:54:32.983Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-06T18:54:32.983Z]   | 4273 u0_a168       148 S   1:34.23 com.kunzisoft.keepass.libre
+[2026-12-06T18:55:02.228Z]   waitchange: /sdcard/Download/kpdx-extmPD.kdbx UNCHANGED after 90 s
+[2026-12-06T18:56:02.322Z]   watch 150 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-06T18:56:02.737Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-06T18:56:02.737Z]   | 4273 u0_a168       137 S   3:28.85 com.kunzisoft.keepass.libre
+[2026-12-06T18:56:02.737Z]   watch: /sdcard/Download/kpdx-extmPD.kdbx UNCHANGED after 150 s, the bound
+[2026-12-06T18:56:02.759Z]   | logcat: --------- beginning of main
+[2026-12-06T18:56:02.759Z]   | logcat: --------- beginning of kernel
+[2026-12-06T18:56:02.759Z]   | logcat: --------- beginning of system
+[2026-12-06T18:56:02.759Z]   | logcat: 12-06 19:53:52.464   521  2045 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.an
+[2026-12-06T18:56:02.759Z]   | logcat: 12-06 19:53:52.489   521  2045 W ActivityManager: Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.an
+[2026-12-06T18:56:02.759Z]   (150.77 s: waitchange /sdcard/Download/kpdx-extmPD.kdbx 90 150.0)
+[2026-12-06T18:56:02.759Z] kpdx-ext-merge.flow:23 sleep 10
+[2026-12-06T18:56:12.760Z]   (10.00 s: sleep 10)
+[2026-12-06T18:56:12.760Z] kpdx-ext-merge.flow:24 dialog
+[2026-12-06T18:56:12.899Z]   (0.14 s: dialog)
+[2026-12-06T18:56:12.899Z] kpdx-ext-merge.flow:25 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx
+16917 bytes, mtime 2026-12-06 19:53:12.388000000 +0100
+[2026-12-06T18:56:12.954Z]   (0.05 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmPD.kdbx)
+[2026-12-06T18:56:12.954Z] kpdx-ext-merge.flow:26 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-06T18:56:13.024Z]   (0.07 s: list)
+total 24
+-rw------- 1 u0_a159 u0_a159 16917 2026-12-06 19:53:12.388000000 +0100 kpdx-extmPD.kdbx
+
+device kpdx-extmPD.kdbx sha256 71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283 16917 bytes, mtime 2026-12-06 19:53:12.388000000 +0100
+/sdcard/Download/kpdx-extmPD.kdbx: 1 file pulled, 0 skipped. 3.3 MB/s (16917 bytes in 0.005s)
+### flow rc=0 2026-12-06T18:56:13.105Z

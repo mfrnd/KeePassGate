@@ -1,0 +1,1859 @@
+same      B\kpdx\extmDP-r1\kpdx-extmDP.kdbx.diff.txt (127 removed, 359 added)
+same      B\kpdx\extmDP-r1\kpdx-extmDP.kdbx.dump.txt (1539 lines)
+same      B\kpdx\extmDP-r2\kpdx-extmDP.kdbx.diff.txt (127 removed, 359 added)
+same      B\kpdx\extmDP-r2\kpdx-extmDP.kdbx.dump.txt (1539 lines)
+DIFFERS   B\kpdx\extmPD-r2\kpdx-extmPD.kdbx.diff.txt (322 removed, 376 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   recorded only, removed: R meta Generator = (empty)
+   recorded only, removed: X KeePassFile/Root/Group/Group/Group/Entry/PreviousParentGroup 3
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+DIFFERS   B\kpdx\extmPD-r2\kpdx-extmPD.kdbx.dump.txt (1427 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   B\kpdx\extmPD-r3\kpdx-extmPD.kdbx.diff.txt (407 removed, 341 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+DIFFERS   B\kpdx\extmPD-r3\kpdx-extmPD.kdbx.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+same      B\kpdx\extrDP-r1\kpdx-extrDP.kdbx.diff.txt (344 removed, 448 added)
+same      B\kpdx\extrDP-r1\kpdx-extrDP.kdbx.dump.txt (1411 lines)
+same      B\kpdx\extrPD-r1\kpdx-extrPD.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\extrPD-r1\kpdx-extrPD.kdbx.dump.txt (1307 lines)
+same      B\kpdx\extrPD-r2\kpdx-extrPD.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\extrPD-r2\kpdx-extrPD.kdbx.dump.txt (1307 lines)
+same      B\kpdx\extrPD-r3\kpdx-extrPD.kdbx.diff.txt (8 removed, 47 added)
+same      B\kpdx\extrPD-r3\kpdx-extrPD.kdbx.dump.txt (1346 lines)
+same      B\kpdx\extsDP-r2\kpdx-extsDP.kdbx.diff.txt (5 removed, 5 added)
+same      B\kpdx\extsDP-r2\kpdx-extsDP.kdbx.dump.txt (1307 lines)
+same      B\kpdx\extsPD-r1\kpdx-extsPD.kdbx.diff.txt (6 removed, 5 added)
+same      B\kpdx\extsPD-r1\kpdx-extsPD.kdbx.dump.txt (1372 lines)
+same      B\kpdx\extsPD-r2\kpdx-extsPD.kdbx.diff.txt (6 removed, 5 added)
+same      B\kpdx\extsPD-r2\kpdx-extsPD.kdbx.dump.txt (1372 lines)
+same      B\kpdx\mfDP-r1\kpdx-mfDP-src.kdbx.diff.txt (341 removed, 407 added)
+same      B\kpdx\mfDP-r1\kpdx-mfDP-src.kdbx.dump.txt (1373 lines)
+same      B\kpdx\mfDP-r1\kpdx-mfDP.kdbx.diff.txt (127 removed, 359 added)
+same      B\kpdx\mfDP-r1\kpdx-mfDP.kdbx.dump.txt (1539 lines)
+same      B\kpdx\mfDP-r2\kpdx-mfDP-src.kdbx.diff.txt (341 removed, 407 added)
+same      B\kpdx\mfDP-r2\kpdx-mfDP-src.kdbx.dump.txt (1373 lines)
+same      B\kpdx\mfDP-r2\kpdx-mfDP.kdbx.diff.txt (127 removed, 359 added)
+same      B\kpdx\mfDP-r2\kpdx-mfDP.kdbx.dump.txt (1539 lines)
+same      B\kpdx\mfDP-r3\kpdx-mfDP-src.kdbx.diff.txt (341 removed, 407 added)
+same      B\kpdx\mfDP-r3\kpdx-mfDP-src.kdbx.dump.txt (1373 lines)
+same      B\kpdx\mfDP-r3\kpdx-mfDP.kdbx.diff.txt (127 removed, 359 added)
+same      B\kpdx\mfDP-r3\kpdx-mfDP.kdbx.dump.txt (1539 lines)
+same      B\kpdx\mfHATT-r1\kpdx-mfHATT-src.kdbx.diff.txt (30 removed, 48 added)
+same      B\kpdx\mfHATT-r1\kpdx-mfHATT-src.kdbx.dump.txt (1346 lines)
+same      B\kpdx\mfHATT-r1\kpdx-mfHATT.kdbx.diff.txt (34 removed, 51 added)
+same      B\kpdx\mfHATT-r1\kpdx-mfHATT.kdbx.dump.txt (1345 lines)
+same      B\kpdx\mfHATT-r2\kpdx-mfHATT-src.kdbx.diff.txt (30 removed, 48 added)
+same      B\kpdx\mfHATT-r2\kpdx-mfHATT-src.kdbx.dump.txt (1346 lines)
+same      B\kpdx\mfHATT-r2\kpdx-mfHATT.kdbx.diff.txt (34 removed, 51 added)
+same      B\kpdx\mfHATT-r2\kpdx-mfHATT.kdbx.dump.txt (1345 lines)
+same      B\kpdx\mfHATTrev-r1\kpdx-mfHATTrev-src.kdbx.diff.txt (48 removed, 30 added)
+same      B\kpdx\mfHATTrev-r1\kpdx-mfHATTrev-src.kdbx.dump.txt (1328 lines)
+same      B\kpdx\mfHATTrev-r1\kpdx-mfHATTrev.kdbx.diff.txt (8 removed, 7 added)
+same      B\kpdx\mfHATTrev-r1\kpdx-mfHATTrev.kdbx.dump.txt (1345 lines)
+same      B\kpdx\mfHHIST-r1\kpdx-mfHHIST-src.kdbx.diff.txt (59 removed, 156 added)
+same      B\kpdx\mfHHIST-r1\kpdx-mfHHIST-src.kdbx.dump.txt (1394 lines)
+same      B\kpdx\mfHHIST-r1\kpdx-mfHHIST.kdbx.diff.txt (63 removed, 159 added)
+same      B\kpdx\mfHHIST-r1\kpdx-mfHHIST.kdbx.dump.txt (1393 lines)
+same      B\kpdx\mfHHIST-r2\kpdx-mfHHIST-src.kdbx.diff.txt (59 removed, 156 added)
+same      B\kpdx\mfHHIST-r2\kpdx-mfHHIST-src.kdbx.dump.txt (1394 lines)
+same      B\kpdx\mfHHIST-r2\kpdx-mfHHIST.kdbx.diff.txt (63 removed, 159 added)
+same      B\kpdx\mfHHIST-r2\kpdx-mfHHIST.kdbx.dump.txt (1393 lines)
+same      B\kpdx\mfHL-r1\kpdx-mfHL-src.kdbx.diff.txt (66 removed, 66 added)
+same      B\kpdx\mfHL-r1\kpdx-mfHL-src.kdbx.dump.txt (1347 lines)
+same      B\kpdx\mfHL-r1\kpdx-mfHL.kdbx.diff.txt (93 removed, 91 added)
+same      B\kpdx\mfHL-r1\kpdx-mfHL.kdbx.dump.txt (1345 lines)
+same      B\kpdx\mfHL-r2\kpdx-mfHL-src.kdbx.diff.txt (66 removed, 66 added)
+same      B\kpdx\mfHL-r2\kpdx-mfHL-src.kdbx.dump.txt (1347 lines)
+same      B\kpdx\mfHL-r2\kpdx-mfHL.kdbx.diff.txt (93 removed, 91 added)
+same      B\kpdx\mfHL-r2\kpdx-mfHL.kdbx.dump.txt (1345 lines)
+same      B\kpdx\mfHNESTe-r1\kpdx-mfHNESTe-src.kdbx.diff.txt (256 removed, 94 added)
+same      B\kpdx\mfHNESTe-r1\kpdx-mfHNESTe-src.kdbx.dump.txt (1172 lines)
+same      B\kpdx\mfHNESTe-r1\kpdx-mfHNESTe.kdbx.diff.txt (255 removed, 87 added)
+same      B\kpdx\mfHNESTe-r1\kpdx-mfHNESTe.kdbx.dump.txt (1166 lines)
+same      B\kpdx\mfHNESTe-r2\kpdx-mfHNESTe-src.kdbx.diff.txt (256 removed, 94 added)
+same      B\kpdx\mfHNESTe-r2\kpdx-mfHNESTe-src.kdbx.dump.txt (1172 lines)
+same      B\kpdx\mfHNESTe-r2\kpdx-mfHNESTe.kdbx.diff.txt (255 removed, 87 added)
+same      B\kpdx\mfHNESTe-r2\kpdx-mfHNESTe.kdbx.dump.txt (1166 lines)
+same      B\kpdx\mfHNESTg-r1\kpdx-mfHNESTg-src.kdbx.diff.txt (219 removed, 94 added)
+same      B\kpdx\mfHNESTg-r1\kpdx-mfHNESTg-src.kdbx.dump.txt (1172 lines)
+same      B\kpdx\mfHNESTg-r1\kpdx-mfHNESTg.kdbx.diff.txt (0 removed, 0 added)
+same      B\kpdx\mfHNESTg-r1\kpdx-mfHNESTg.kdbx.dump.txt (1297 lines)
+same      B\kpdx\mfHNESTg-r2\kpdx-mfHNESTg-src.kdbx.diff.txt (219 removed, 94 added)
+same      B\kpdx\mfHNESTg-r2\kpdx-mfHNESTg-src.kdbx.dump.txt (1172 lines)
+same      B\kpdx\mfHNESTg-r2\kpdx-mfHNESTg.kdbx.diff.txt (0 removed, 0 added)
+same      B\kpdx\mfHNESTg-r2\kpdx-mfHNESTg.kdbx.dump.txt (1297 lines)
+same      B\kpdx\mfHNESTrev-r1\kpdx-mfHNESTrev-src.kdbx.diff.txt (94 removed, 219 added)
+same      B\kpdx\mfHNESTrev-r1\kpdx-mfHNESTrev-src.kdbx.dump.txt (1297 lines)
+same      B\kpdx\mfHNESTrev-r1\kpdx-mfHNESTrev.kdbx.diff.txt (43 removed, 100 added)
+same      B\kpdx\mfHNESTrev-r1\kpdx-mfHNESTrev.kdbx.dump.txt (1229 lines)
+same      B\kpdx\mfPD-r1\kpdx-mfPD-src.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\mfPD-r1\kpdx-mfPD-src.kdbx.dump.txt (1307 lines)
+same      B\kpdx\mfPD-r1\kpdx-mfPD.kdbx.diff.txt (322 removed, 376 added)
+same      B\kpdx\mfPD-r1\kpdx-mfPD.kdbx.dump.txt (1427 lines)
+same      B\kpdx\mfPD-r2\kpdx-mfPD-src.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\mfPD-r2\kpdx-mfPD-src.kdbx.dump.txt (1307 lines)
+same      B\kpdx\mfPD-r2\kpdx-mfPD.kdbx.diff.txt (322 removed, 376 added)
+same      B\kpdx\mfPD-r2\kpdx-mfPD.kdbx.dump.txt (1427 lines)
+same      B\kpdx\mfPD-r4\kpdx-mfPD-src.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\mfPD-r4\kpdx-mfPD-src.kdbx.dump.txt (1307 lines)
+DIFFERS   B\kpdx\mfPD-r4\kpdx-mfPD.kdbx.diff.txt (0 removed, 0 added)
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Password p=1 "gd1-old"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Title p=0 "GD1"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S UserName p=0 "user-gd1"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E GD1 S Notes p=0 ""
+   fresh only, removed:    E GD1 S Password p=1 "gd1-phone"
+   fresh only, removed:    E GD1 S Title p=0 "GD1"
+   fresh only, removed:    E GD1 S URL p=0 ""
+   fresh only, removed:    E GD1 S UserName p=0 "user-gd1"
+   fresh only, removed:    E GD1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E GD1 history.count 1
+   fresh only, removed:    E GD1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E GD1 parent GD (GD)
+   fresh only, removed:    E GD1 prev -
+   fresh only, removed:    E GD1 t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E GD1 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E GD1 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E GD1 tags []
+   fresh only, removed:    E GD1 usage 0
+   fresh only, removed:    E NA1 S Notes p=0 ""
+   fresh only, removed:    E NA1 S Password p=1 "na1-old"
+   fresh only, removed:    E NA1 S Title p=0 "NA1"
+   fresh only, removed:    E NA1 S URL p=0 ""
+   fresh only, removed:    E NA1 S UserName p=0 "user-na1"
+   fresh only, removed:    E NA1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NA1 history.count 0
+   fresh only, removed:    E NA1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+DIFFERS   B\kpdx\mfPD-r4\kpdx-mfPD.kdbx.dump.txt (1373 lines)
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Password p=1 "gd1-old"
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Title p=0 "GD1"
+   recorded only: E GD1 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E GD1 H2026-11-01T10:20:00Z S UserName p=0 "user-gd1"
+   recorded only: E GD1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E GD1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E GD1 H2026-11-01T10:20:00Z prev -
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z tags []
+   recorded only: E GD1 H2026-11-01T10:20:00Z usage 0
+   recorded only: E GD1 S Notes p=0 ""
+   recorded only: E GD1 S Password p=1 "gd1-phone"
+   recorded only: E GD1 S Title p=0 "GD1"
+   recorded only: E GD1 S URL p=0 ""
+   recorded only: E GD1 S UserName p=0 "user-gd1"
+   recorded only: E GD1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E GD1 history.count 1
+   recorded only: E GD1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E GD1 parent GD (GD)
+   recorded only: E GD1 prev -
+   recorded only: E GD1 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E GD1 t.created 2026-11-01T10:20:00Z
+   recorded only: E GD1 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E GD1 t.location 2026-11-01T10:20:00Z
+   recorded only: E GD1 t.modified 2026-11-01T16:00:00Z
+   recorded only: E GD1 tags []
+   recorded only: E GD1 usage 0
+   recorded only: E NA1 S Notes p=0 ""
+   recorded only: E NA1 S Password p=1 "na1-old"
+   recorded only: E NA1 S Title p=0 "NA1"
+   recorded only: E NA1 S URL p=0 ""
+   recorded only: E NA1 S UserName p=0 "user-na1"
+   recorded only: E NA1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NA1 history.count 0
+   recorded only: E NA1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+same      B\kpdx\mfPDhang-r1\kpdx-mfPDhang-src.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\mfPDhang-r1\kpdx-mfPDhang-src.kdbx.dump.txt (1307 lines)
+same      B\kpdx\mfPDhang-r1\kpdx-mfPDhang.kdbx.diff.txt (0 removed, 0 added)
+same      B\kpdx\mfPDhang-r1\kpdx-mfPDhang.kdbx.dump.txt (1373 lines)
+same      B\kpdx\mfPDhang-r2\kpdx-mfPDhang-src.kdbx.diff.txt (407 removed, 341 added)
+same      B\kpdx\mfPDhang-r2\kpdx-mfPDhang-src.kdbx.dump.txt (1307 lines)
+same      B\kpdx\mfPDhang-r2\kpdx-mfPDhang.kdbx.diff.txt (322 removed, 376 added)
+same      B\kpdx\mfPDhang-r2\kpdx-mfPDhang.kdbx.dump.txt (1427 lines)
+same      B\kpdx\mfStale-r1\kpdx-mfStale-src.kdbx.diff.txt (489 removed, 359 added)
+same      B\kpdx\mfStale-r1\kpdx-mfStale-src.kdbx.dump.txt (1297 lines)
+same      B\kpdx\mfStale-r1\kpdx-mfStale.kdbx.diff.txt (63 removed, 240 added)
+same      B\kpdx\mfStale-r1\kpdx-mfStale.kdbx.dump.txt (1604 lines)
+same      expect\HHIST\kp-B41-open-HHISTa-arriving.kdbx.dump.txt (1394 lines)
+same      expect\HHIST\kp-HHISTa-open-B41-arriving.kdbx.dump.txt (1394 lines)
+same      expect\HHIST\verdict.txt (2 verdicts)
+same      expect\HL\kp-HL-open-HLa-arriving.kdbx.dump.txt (1347 lines)
+same      expect\HL\kp-HLa-open-HL-arriving.kdbx.dump.txt (1347 lines)
+same      expect\HL\verdict.txt (2 verdicts)
+same      expect\HNESTe\kp-HNESTa-open-HNESTe-arriving.kdbx.dump.txt (1249 lines)
+same      expect\HNESTe\kp-HNESTe-open-HNESTa-arriving.kdbx.dump.txt (1249 lines)
+same      expect\HNESTe\verdict.txt (2 verdicts)
+same      expect\HNESTg\kp-HNESTa-open-HNESTg-arriving.kdbx.dump.txt (1226 lines)
+same      expect\HNESTg\kp-HNESTg-open-HNESTa-arriving.kdbx.dump.txt (1226 lines)
+same      expect\HNESTg\verdict.txt (2 verdicts)
+same      expect\K2AM\kp-DESK-open-DXEDIT-arriving.kdbx.dump.txt (1387 lines)
+same      expect\K2AM\kp-DXEDIT-open-DESK-arriving.kdbx.dump.txt (1387 lines)
+same      expect\K2AM\verdict.txt (2 verdicts)
+same      expect\PD\kp-DESK-open-PHONE-arriving.kdbx.dump.txt (1481 lines)
+same      expect\PD\kp-PHONE-open-DESK-arriving.kdbx.dump.txt (1481 lines)
+same      expect\PD\verdict.txt (2 verdicts)
+DIFFERS   expect\PD\verdicts-dx.txt (4 verdicts)
+   == kpdx-mfDP.kdbx: recorded ['  RV2 revocation entry        in KG', '  RV2 key KPG.Revoked.c3      present', '  RV2 record DRV2             present', '  AD3 admission entry         in KG', '  GR3 grant entry             in KG', '  PR2 removal entry           in KG', '  PR2 key                     present', '  WD2 withdrawal entry        in KG', '  WD2 key                     present', '  NewKey custom data          present', '  DZ record (no entry)        present', '  X1 desk-deleted             absent (record)', '  X2 desk-del, phone-later    x2-old in PW (record too) user=x2-changed-on-phone', '  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop', '  X4 phone-deleted            absent (no record)', '  P1 desk only                p1-desktop in PW [history: p1-old]', '  P2 phone only               p2-phone in PW [history: p2-old]', '  Q1 desk older               q1-phone in PW [history: q1-old,q1-desktop]', '  Q2 desk newer               q2-desktop in PW [history: q2-old,q2-phone]', '  Q3 equal times              q3-desktop in PW [history: q3-old]', '  ND desk new                 in PW', '  NPh phone new               in PW', '  Y3 desk move PW->N          in PW prev=PW', '  Y4 desk->N, phone->G        in G', '  Y5 phone ->N, mod time      in N', '  Y6 phone ->N, no mod        in N', '  GD group desk-deleted       under Root, record', '  GD1 phone-later             gd1-phone in GD [history: gd1-old] (record too)', '  NA tree desk-deleted        under Root, record; NB under NA, record; NC under NB, record', '  NA1 NB1 NC1                 absent (record); absent (record); absent (record)', '  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y', '  base keys                   16 KPG. keys', '  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2', '  deletion order              X1 D1 D2 NB NB1 NC NC1 DRT1 DRV1 DRV2 DZ X2 GD1 NA GD NA1']
+   == kpdx-mfDP.kdbx: fresh    ['  RV2 revocation entry        in KG', '  RV2 key KPG.Revoked.c3      present', '  RV2 record DRV2             present', '  AD3 admission entry         in KG', '  GR3 grant entry             in KG', '  PR2 removal entry           in KG', '  PR2 key                     present', '  WD2 withdrawal entry        in KG', '  WD2 key                     present', '  NewKey custom data          present', '  DZ record (no entry)        present', '  X1 desk-deleted             absent (record)', '  X2 desk-del, phone-later    x2-old in PW (record too) user=x2-changed-on-phone', '  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop', '  X4 phone-deleted            absent (no record)', '  P1 desk only                p1-desktop in PW [history: p1-old]', '  P2 phone only               p2-phone in PW [history: p2-old]', '  Q1 desk older               q1-phone in PW [history: q1-old,q1-desktop]', '  Q2 desk newer               q2-desktop in PW [history: q2-old,q2-phone]', '  Q3 equal times              q3-desktop in PW [history: q3-old]', '  ND desk new                 in PW', '  NPh phone new               in PW', '  Y3 desk move PW->N          in PW prev=PW', '  Y4 desk->N, phone->G        in G', '  Y5 phone ->N, mod time      in N', '  Y6 phone ->N, no mod        in N', '  GD group desk-deleted       under Root, record', '  GD1 phone-later             gd1-phone in GD [history: gd1-old] (record too)', '  NA tree desk-deleted        under Root, record; NB under NA, record; NC under NB, record', '  NA1 NB1 NC1                 absent (record); absent (record); absent (record)', '  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y', '  base keys                   16 KPG. keys', '  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2', '  deletion order              D2 D1 DRT1 DRV1 NB1 DRV2 DZ X1 X2 NB GD1 NC GD NC1 NA1 NA']
+same      runs\k2a\k2a-DXAES\k2a-k2a-DXAES.kdbx.diff.txt (18 removed, 58 added)
+same      runs\k2a\k2a-DXAES\k2a-k2a-DXAES.kdbx.dump.txt (1336 lines)
+same      runs\k2a\k2a-DXEDIT\k2a-k2a-DXEDIT.kdbx.diff.txt (18 removed, 58 added)
+same      runs\k2a\k2a-DXEDIT\k2a-k2a-DXEDIT.kdbx.dump.txt (1416 lines)
+same      runs\k2a\k2a-DXMFPD\k2a-k2a-DXMFPD.kdbx.diff.txt (22 removed, 62 added)
+same      runs\k2a\k2a-DXMFPD\k2a-k2a-DXMFPD.kdbx.dump.txt (1467 lines)
+same      runs\k2a\k2a-DXSAVE\k2a-k2a-DXSAVE.kdbx.diff.txt (18 removed, 58 added)
+same      runs\k2a\k2a-DXSAVE\k2a-k2a-DXSAVE.kdbx.dump.txt (1336 lines)
+same      runs\k2a\k2a-merge-DXEDIT-DESK\k2a-k2a-merge-DXEDIT-DESK.kdbx.diff.txt (331 removed, 381 added)
+same      runs\k2a\k2a-merge-DXEDIT-DESK\k2a-k2a-merge-DXEDIT-DESK.kdbx.dump.txt (1426 lines)
+same      runs\kpdx\ch-entry\kpdx-ch-entry.kdbx.dump.txt (1376 lines)
+same      runs\kpdx\ch-entry\s01-nochange.kdbx.dump.txt (1319 lines)
+same      runs\kpdx\ch-entry\s01-nochange.step.diff.txt (39 removed, 61 added)
+same      runs\kpdx\ch-entry\s02-title.kdbx.dump.txt (1338 lines)
+same      runs\kpdx\ch-entry\s02-title.step.diff.txt (33 removed, 52 added)
+same      runs\kpdx\ch-entry\s03-password.kdbx.dump.txt (1357 lines)
+same      runs\kpdx\ch-entry\s03-password.step.diff.txt (33 removed, 52 added)
+same      runs\kpdx\ch-entry\s04-notes.kdbx.dump.txt (1376 lines)
+same      runs\kpdx\ch-entry\s04-notes.step.diff.txt (33 removed, 52 added)
+same      runs\kpdx\save-B41\kpdx-save-B41.kdbx.diff.txt (6 removed, 5 added)
+same      runs\kpdx\save-B41\kpdx-save-B41.kdbx.dump.txt (1296 lines)
+same      runs\kpdx\save-B41aes\kpdx-save-B41aes.kdbx.diff.txt (6 removed, 5 added)
+same      runs\kpdx\save-B41aes\kpdx-save-B41aes.kdbx.dump.txt (1296 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\into-kp.dump.txt (1377 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\into-kp.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\into-kp.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-kpdx-ch-entry\into-phone.dump.txt (1377 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\into-phone.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\into-phone.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-kpdx-ch-entry\keepass.dump.txt (1297 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\phone.dump.txt (1376 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\roundtrip.dump.txt (1377 lines)
+same      sync\back-ch-entry-kpdx-ch-entry\roundtrip.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\roundtrip.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-kpdx-ch-entry\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s01-nochange\into-kp.dump.txt (1320 lines)
+same      sync\back-ch-entry-s01-nochange\into-kp.vs-base.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\into-kp.vs-keepass.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s01-nochange\into-phone.dump.txt (1320 lines)
+same      sync\back-ch-entry-s01-nochange\into-phone.vs-base.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\into-phone.vs-keepass.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s01-nochange\keepass.dump.txt (1297 lines)
+same      sync\back-ch-entry-s01-nochange\phone.dump.txt (1319 lines)
+same      sync\back-ch-entry-s01-nochange\roundtrip.dump.txt (1320 lines)
+same      sync\back-ch-entry-s01-nochange\roundtrip.vs-base.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\roundtrip.vs-keepass.diff.txt (9 removed, 28 added)
+same      sync\back-ch-entry-s01-nochange\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s02-title\into-kp.dump.txt (1339 lines)
+same      sync\back-ch-entry-s02-title\into-kp.vs-base.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\into-kp.vs-keepass.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s02-title\into-phone.dump.txt (1339 lines)
+same      sync\back-ch-entry-s02-title\into-phone.vs-base.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\into-phone.vs-keepass.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s02-title\keepass.dump.txt (1297 lines)
+same      sync\back-ch-entry-s02-title\phone.dump.txt (1338 lines)
+same      sync\back-ch-entry-s02-title\roundtrip.dump.txt (1339 lines)
+same      sync\back-ch-entry-s02-title\roundtrip.vs-base.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\roundtrip.vs-keepass.diff.txt (10 removed, 48 added)
+same      sync\back-ch-entry-s02-title\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s03-password\into-kp.dump.txt (1358 lines)
+same      sync\back-ch-entry-s03-password\into-kp.vs-base.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\into-kp.vs-keepass.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s03-password\into-phone.dump.txt (1358 lines)
+same      sync\back-ch-entry-s03-password\into-phone.vs-base.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\into-phone.vs-keepass.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s03-password\keepass.dump.txt (1297 lines)
+same      sync\back-ch-entry-s03-password\phone.dump.txt (1357 lines)
+same      sync\back-ch-entry-s03-password\roundtrip.dump.txt (1358 lines)
+same      sync\back-ch-entry-s03-password\roundtrip.vs-base.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\roundtrip.vs-keepass.diff.txt (11 removed, 68 added)
+same      sync\back-ch-entry-s03-password\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s04-notes\into-kp.dump.txt (1377 lines)
+same      sync\back-ch-entry-s04-notes\into-kp.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\into-kp.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s04-notes\into-phone.dump.txt (1377 lines)
+same      sync\back-ch-entry-s04-notes\into-phone.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\into-phone.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-ch-entry-s04-notes\keepass.dump.txt (1297 lines)
+same      sync\back-ch-entry-s04-notes\phone.dump.txt (1376 lines)
+same      sync\back-ch-entry-s04-notes\roundtrip.dump.txt (1377 lines)
+same      sync\back-ch-entry-s04-notes\roundtrip.vs-base.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\roundtrip.vs-keepass.diff.txt (12 removed, 88 added)
+same      sync\back-ch-entry-s04-notes\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-kp.dump.txt (1497 lines)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-kp.vs-base.diff.txt (29 removed, 195 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-kp.vs-keepass.diff.txt (29 removed, 195 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-kp.vs-phone.diff.txt (48 removed, 23 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-phone.dump.txt (1497 lines)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-phone.vs-base.diff.txt (30 removed, 196 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-phone.vs-keepass.diff.txt (30 removed, 196 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\into-phone.vs-phone.diff.txt (47 removed, 22 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\keepass.dump.txt (1307 lines)
+same      sync\back-extmDP-r1-kpdx-extmDP\phone.dump.txt (1539 lines)
+same      sync\back-extmDP-r1-kpdx-extmDP\roundtrip.dump.txt (1540 lines)
+same      sync\back-extmDP-r1-kpdx-extmDP\roundtrip.vs-base.diff.txt (43 removed, 234 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\roundtrip.vs-keepass.diff.txt (43 removed, 234 added)
+same      sync\back-extmDP-r1-kpdx-extmDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-kp.dump.txt (1497 lines)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-kp.vs-base.diff.txt (29 removed, 195 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-kp.vs-keepass.diff.txt (29 removed, 195 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-kp.vs-phone.diff.txt (48 removed, 23 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-phone.dump.txt (1497 lines)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-phone.vs-base.diff.txt (30 removed, 196 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-phone.vs-keepass.diff.txt (30 removed, 196 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\into-phone.vs-phone.diff.txt (47 removed, 22 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\keepass.dump.txt (1307 lines)
+same      sync\back-extmDP-r2-kpdx-extmDP\phone.dump.txt (1539 lines)
+same      sync\back-extmDP-r2-kpdx-extmDP\roundtrip.dump.txt (1540 lines)
+same      sync\back-extmDP-r2-kpdx-extmDP\roundtrip.vs-base.diff.txt (43 removed, 234 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\roundtrip.vs-keepass.diff.txt (43 removed, 234 added)
+same      sync\back-extmDP-r2-kpdx-extmDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.dump.txt (1438 lines)
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Password p=1 "q1-desktop"
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Title p=0 "Q1"
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-base.diff.txt (174 removed, 257 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E P2 S Password p=1 "p2-phone"
+   fresh only, removed:    E P2 history.count 1
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-keepass.diff.txt (44 removed, 151 added)
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Q3 S Password p=1 "q3-desktop"
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y4 parent N (N)
+   recorded only, removed: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: E Y5 parent PW (Passwords)
+   recorded only, removed: E Y5 prev -
+   recorded only, removed: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y6 prev -
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-phone.diff.txt (4 removed, 14 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E Y3 prev -
+   recorded only, removed: E Y3 t.location 2026-11-01T10:20:00Z
+   recorded only, added: D DRV2 2026-11-01T18:00:00Z
+   recorded only, added: D DZ 2026-11-01T18:00:00Z
+   recorded only, added: D GD 2026-11-01T15:00:00Z
+   recorded only, added: D GD1 2026-11-01T15:00:00Z
+   recorded only, added: D NA 2026-11-01T18:00:00Z
+   recorded only, added: D NA1 2026-11-01T18:00:00Z
+   recorded only, added: D NB 2026-11-01T18:00:00Z
+   recorded only, added: D NB1 2026-11-01T18:00:00Z
+   recorded only, added: D NC 2026-11-01T18:00:00Z
+   recorded only, added: D NC1 2026-11-01T18:00:00Z
+   recorded only, added: D X1 2026-11-01T18:00:00Z
+   recorded only, added: D count 16
+   recorded only, added: E Y3 prev PW
+   recorded only, added: E Y3 t.location 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.dump.txt (1438 lines)
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Password p=1 "q1-desktop"
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Title p=0 "Q1"
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-base.diff.txt (174 removed, 257 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E P2 S Password p=1 "p2-phone"
+   fresh only, removed:    E P2 history.count 1
+   fresh only, removed:    E P2 t.accessed 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-keepass.diff.txt (42 removed, 149 added)
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y4 parent N (N)
+   recorded only, removed: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: E Y5 parent PW (Passwords)
+   recorded only, removed: E Y5 prev -
+   recorded only, removed: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y6 prev -
+   recorded only, removed: E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-phone.diff.txt (6 removed, 16 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E Q3 S Password p=1 "q3-phone"
+   recorded only, removed: E Y3 prev -
+   recorded only, removed: E Y3 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: G Root t.accessed <now>
+   recorded only, added: D DRV2 2026-11-01T18:00:00Z
+   recorded only, added: D DZ 2026-11-01T18:00:00Z
+   recorded only, added: D GD 2026-11-01T15:00:00Z
+   recorded only, added: D GD1 2026-11-01T15:00:00Z
+   recorded only, added: D NA 2026-11-01T18:00:00Z
+   recorded only, added: D NA1 2026-11-01T18:00:00Z
+   recorded only, added: D NB 2026-11-01T18:00:00Z
+   recorded only, added: D NB1 2026-11-01T18:00:00Z
+   recorded only, added: D NC 2026-11-01T18:00:00Z
+   recorded only, added: D NC1 2026-11-01T18:00:00Z
+   recorded only, added: D X1 2026-11-01T18:00:00Z
+   recorded only, added: D count 16
+   recorded only, added: E Q3 S Password p=1 "q3-desktop"
+   recorded only, added: E Y3 prev PW
+   recorded only, added: E Y3 t.location 2026-11-01T16:00:00Z
+   recorded only, added: G Root t.accessed 2026-11-01T10:00:00Z
+same      sync\back-extmPD-r2-kpdx-extmPD\keepass.dump.txt (1307 lines)
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\phone.dump.txt (1427 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.dump.txt (1428 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.vs-keepass.diff.txt (58 removed, 155 added)
+   recorded only, removed: D DRV2 2026-11-01T18:00:00Z
+   recorded only, removed: D DZ 2026-11-01T18:00:00Z
+   recorded only, removed: D GD 2026-11-01T15:00:00Z
+   recorded only, removed: D GD1 2026-11-01T15:00:00Z
+   recorded only, removed: D NA 2026-11-01T18:00:00Z
+   recorded only, removed: D NA1 2026-11-01T18:00:00Z
+   recorded only, removed: D NB 2026-11-01T18:00:00Z
+   recorded only, removed: D NB1 2026-11-01T18:00:00Z
+   recorded only, removed: D NC 2026-11-01T18:00:00Z
+   recorded only, removed: D NC1 2026-11-01T18:00:00Z
+   recorded only, removed: D X1 2026-11-01T18:00:00Z
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: D count 16
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Q3 S Password p=1 "q3-desktop"
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+same      sync\back-extmPD-r2-kpdx-extmPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.dump.txt (1307 lines)
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+   recorded only: E Y4 history.count 0
+   recorded only: E Y4 parent N (N)
+   recorded only: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y5 history.count 0
+   recorded only: E Y5 parent PW (Passwords)
+   recorded only: E Y5 prev -
+   recorded only: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y6 prev -
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+   recorded only, removed: E Q1 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+   fresh only, removed:    E Y4 history.count 0
+   fresh only, removed:    E Y4 parent N (N)
+   fresh only, removed:    E Y4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y4 t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E Y4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 history.count 0
+   fresh only, removed:    E Y5 parent PW (Passwords)
+   fresh only, removed:    E Y5 prev -
+   fresh only, removed:    E Y5 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y6 prev -
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E Y3 prev -
+   fresh only, removed:    E Y3 t.location 2026-11-01T10:20:00Z
+   fresh only, added:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D GD 2026-11-01T15:00:00Z
+   fresh only, added:    D GD1 2026-11-01T15:00:00Z
+   fresh only, added:    D NA 2026-11-01T18:00:00Z
+   fresh only, added:    D NA1 2026-11-01T18:00:00Z
+   fresh only, added:    D NB 2026-11-01T18:00:00Z
+   fresh only, added:    D NB1 2026-11-01T18:00:00Z
+   fresh only, added:    D NC 2026-11-01T18:00:00Z
+   fresh only, added:    D NC1 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 16
+   fresh only, added:    E Y3 prev PW
+   fresh only, added:    E Y3 t.location 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.dump.txt (1307 lines)
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+   recorded only: E Y4 history.count 0
+   recorded only: E Y4 parent N (N)
+   recorded only: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y5 history.count 0
+   recorded only: E Y5 parent PW (Passwords)
+   recorded only: E Y5 prev -
+   recorded only: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y6 prev -
+   recorded only: E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+   recorded only, removed: E Q1 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+   fresh only, removed:    E Y4 history.count 0
+   fresh only, removed:    E Y4 parent N (N)
+   fresh only, removed:    E Y4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y4 t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E Y4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 history.count 0
+   fresh only, removed:    E Y5 parent PW (Passwords)
+   fresh only, removed:    E Y5 prev -
+   fresh only, removed:    E Y5 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y6 prev -
+   fresh only, removed:    E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E Q3 S Password p=1 "q3-phone"
+   fresh only, removed:    E Y3 prev -
+   fresh only, removed:    E Y3 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    G Root t.accessed <now>
+   fresh only, added:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D GD 2026-11-01T15:00:00Z
+   fresh only, added:    D GD1 2026-11-01T15:00:00Z
+   fresh only, added:    D NA 2026-11-01T18:00:00Z
+   fresh only, added:    D NA1 2026-11-01T18:00:00Z
+   fresh only, added:    D NB 2026-11-01T18:00:00Z
+   fresh only, added:    D NB1 2026-11-01T18:00:00Z
+   fresh only, added:    D NC 2026-11-01T18:00:00Z
+   fresh only, added:    D NC1 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 16
+   fresh only, added:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, added:    E Y3 prev PW
+   fresh only, added:    E Y3 t.location 2026-11-01T16:00:00Z
+   fresh only, added:    G Root t.accessed 2026-11-01T10:00:00Z
+same      sync\back-extmPD-r3-kpdx-extmPD\keepass.dump.txt (1307 lines)
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\phone.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, removed:    D DZ 2026-11-01T18:00:00Z
+   fresh only, removed:    D GD 2026-11-01T15:00:00Z
+   fresh only, removed:    D GD1 2026-11-01T15:00:00Z
+   fresh only, removed:    D NA 2026-11-01T18:00:00Z
+   fresh only, removed:    D NA1 2026-11-01T18:00:00Z
+   fresh only, removed:    D NB 2026-11-01T18:00:00Z
+   fresh only, removed:    D NB1 2026-11-01T18:00:00Z
+   fresh only, removed:    D NC 2026-11-01T18:00:00Z
+   fresh only, removed:    D NC1 2026-11-01T18:00:00Z
+   fresh only, removed:    D X1 2026-11-01T18:00:00Z
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    D count 16
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+same      sync\back-extmPD-r3-kpdx-extmPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-kp.dump.txt (1521 lines)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-kp.vs-base.diff.txt (52 removed, 219 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-kp.vs-keepass.diff.txt (52 removed, 219 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-kp.vs-phone.diff.txt (127 removed, 253 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-phone.dump.txt (1521 lines)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-phone.vs-base.diff.txt (51 removed, 218 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-phone.vs-keepass.diff.txt (51 removed, 218 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\into-phone.vs-phone.diff.txt (128 removed, 254 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\keepass.dump.txt (1307 lines)
+same      sync\back-extrDP-r1-kpdx-extrDP\phone.dump.txt (1411 lines)
+same      sync\back-extrDP-r1-kpdx-extrDP\roundtrip.dump.txt (1413 lines)
+same      sync\back-extrDP-r1-kpdx-extrDP\roundtrip.vs-base.diff.txt (232 removed, 273 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\roundtrip.vs-keepass.diff.txt (232 removed, 273 added)
+same      sync\back-extrDP-r1-kpdx-extrDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-kp.dump.txt (1307 lines)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-kp.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-kp.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-phone.dump.txt (1307 lines)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-phone.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\keepass.dump.txt (1307 lines)
+same      sync\back-extrPD-r1-kpdx-extrPD\phone.dump.txt (1307 lines)
+same      sync\back-extrPD-r1-kpdx-extrPD\roundtrip.dump.txt (1307 lines)
+same      sync\back-extrPD-r1-kpdx-extrPD\roundtrip.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\roundtrip.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r1-kpdx-extrPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-kp.dump.txt (1307 lines)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-kp.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-kp.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-phone.dump.txt (1307 lines)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-phone.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\keepass.dump.txt (1307 lines)
+same      sync\back-extrPD-r2-kpdx-extrPD\phone.dump.txt (1307 lines)
+same      sync\back-extrPD-r2-kpdx-extrPD\roundtrip.dump.txt (1307 lines)
+same      sync\back-extrPD-r2-kpdx-extrPD\roundtrip.vs-base.diff.txt (254 removed, 230 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\roundtrip.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r2-kpdx-extrPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-kp.dump.txt (1347 lines)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-kp.vs-base.diff.txt (256 removed, 249 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-kp.vs-keepass.diff.txt (4 removed, 21 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-phone.dump.txt (1347 lines)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-phone.vs-base.diff.txt (256 removed, 249 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-phone.vs-keepass.diff.txt (4 removed, 21 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\keepass.dump.txt (1307 lines)
+same      sync\back-extrPD-r3-kpdx-extrPD\phone.dump.txt (1346 lines)
+same      sync\back-extrPD-r3-kpdx-extrPD\roundtrip.dump.txt (1347 lines)
+same      sync\back-extrPD-r3-kpdx-extrPD\roundtrip.vs-base.diff.txt (256 removed, 249 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\roundtrip.vs-keepass.diff.txt (4 removed, 21 added)
+same      sync\back-extrPD-r3-kpdx-extrPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-kp.dump.txt (1307 lines)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-kp.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-phone.dump.txt (1307 lines)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-phone.vs-base.diff.txt (0 removed, 0 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\keepass.dump.txt (1307 lines)
+same      sync\back-extsDP-r2-kpdx-extsDP\phone.dump.txt (1307 lines)
+same      sync\back-extsDP-r2-kpdx-extsDP\roundtrip.dump.txt (1307 lines)
+same      sync\back-extsDP-r2-kpdx-extsDP\roundtrip.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\roundtrip.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-extsDP-r2-kpdx-extsDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-kp.dump.txt (1481 lines)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-kp.vs-base.diff.txt (128 removed, 254 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-kp.vs-keepass.diff.txt (51 removed, 201 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-kp.vs-phone.diff.txt (127 removed, 253 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-phone.dump.txt (1481 lines)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-phone.vs-base.diff.txt (128 removed, 254 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-phone.vs-keepass.diff.txt (49 removed, 199 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\into-phone.vs-phone.diff.txt (129 removed, 255 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\keepass.dump.txt (1307 lines)
+same      sync\back-extsPD-r1-kpdx-extsPD\phone.dump.txt (1372 lines)
+same      sync\back-extsPD-r1-kpdx-extsPD\roundtrip.dump.txt (1373 lines)
+same      sync\back-extsPD-r1-kpdx-extsPD\roundtrip.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\roundtrip.vs-keepass.diff.txt (231 removed, 255 added)
+same      sync\back-extsPD-r1-kpdx-extsPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-kp.dump.txt (1481 lines)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-kp.vs-base.diff.txt (128 removed, 254 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-kp.vs-keepass.diff.txt (51 removed, 201 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-kp.vs-phone.diff.txt (127 removed, 253 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-phone.dump.txt (1481 lines)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-phone.vs-base.diff.txt (128 removed, 254 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-phone.vs-keepass.diff.txt (49 removed, 199 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\into-phone.vs-phone.diff.txt (129 removed, 255 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\keepass.dump.txt (1307 lines)
+same      sync\back-extsPD-r2-kpdx-extsPD\phone.dump.txt (1372 lines)
+same      sync\back-extsPD-r2-kpdx-extsPD\roundtrip.dump.txt (1373 lines)
+same      sync\back-extsPD-r2-kpdx-extsPD\roundtrip.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\roundtrip.vs-keepass.diff.txt (231 removed, 255 added)
+same      sync\back-extsPD-r2-kpdx-extsPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-k2a-DXAES\into-kp.dump.txt (1337 lines)
+same      sync\back-k2a-DXAES\into-kp.vs-base.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXAES\into-kp.vs-keepass.diff.txt (3 removed, 20 added)
+same      sync\back-k2a-DXAES\into-kp.vs-phone.diff.txt (11 removed, 11 added)
+same      sync\back-k2a-DXAES\into-phone.dump.txt (1337 lines)
+same      sync\back-k2a-DXAES\into-phone.vs-base.diff.txt (3 removed, 20 added)
+same      sync\back-k2a-DXAES\into-phone.vs-keepass.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXAES\into-phone.vs-phone.diff.txt (12 removed, 12 added)
+same      sync\back-k2a-DXAES\keepass.dump.txt (1297 lines)
+same      sync\back-k2a-DXAES\phone.dump.txt (1336 lines)
+same      sync\back-k2a-DXAES\roundtrip.dump.txt (1336 lines)
+same      sync\back-k2a-DXAES\roundtrip.vs-base.diff.txt (13 removed, 30 added)
+same      sync\back-k2a-DXAES\roundtrip.vs-keepass.diff.txt (14 removed, 31 added)
+same      sync\back-k2a-DXAES\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-k2a-DXEDIT\into-kp.dump.txt (1417 lines)
+same      sync\back-k2a-DXEDIT\into-kp.vs-base.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXEDIT\into-kp.vs-keepass.diff.txt (14 removed, 107 added)
+same      sync\back-k2a-DXEDIT\into-kp.vs-phone.diff.txt (11 removed, 11 added)
+same      sync\back-k2a-DXEDIT\into-phone.dump.txt (1417 lines)
+same      sync\back-k2a-DXEDIT\into-phone.vs-base.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXEDIT\into-phone.vs-keepass.diff.txt (14 removed, 107 added)
+same      sync\back-k2a-DXEDIT\into-phone.vs-phone.diff.txt (11 removed, 11 added)
+same      sync\back-k2a-DXEDIT\keepass.dump.txt (1297 lines)
+same      sync\back-k2a-DXEDIT\phone.dump.txt (1416 lines)
+same      sync\back-k2a-DXEDIT\roundtrip.dump.txt (1416 lines)
+same      sync\back-k2a-DXEDIT\roundtrip.vs-base.diff.txt (13 removed, 30 added)
+same      sync\back-k2a-DXEDIT\roundtrip.vs-keepass.diff.txt (25 removed, 118 added)
+same      sync\back-k2a-DXEDIT\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-k2a-DXMFPD\into-kp.dump.txt (1478 lines)
+same      sync\back-k2a-DXMFPD\into-kp.vs-base.diff.txt (6 removed, 33 added)
+same      sync\back-k2a-DXMFPD\into-kp.vs-keepass.diff.txt (45 removed, 169 added)
+same      sync\back-k2a-DXMFPD\into-kp.vs-phone.diff.txt (19 removed, 29 added)
+same      sync\back-k2a-DXMFPD\into-phone.dump.txt (1478 lines)
+same      sync\back-k2a-DXMFPD\into-phone.vs-base.diff.txt (8 removed, 35 added)
+same      sync\back-k2a-DXMFPD\into-phone.vs-keepass.diff.txt (43 removed, 167 added)
+same      sync\back-k2a-DXMFPD\into-phone.vs-phone.diff.txt (21 removed, 31 added)
+same      sync\back-k2a-DXMFPD\keepass.dump.txt (1307 lines)
+same      sync\back-k2a-DXMFPD\phone.dump.txt (1467 lines)
+same      sync\back-k2a-DXMFPD\roundtrip.dump.txt (1467 lines)
+same      sync\back-k2a-DXMFPD\roundtrip.vs-base.diff.txt (17 removed, 34 added)
+same      sync\back-k2a-DXMFPD\roundtrip.vs-keepass.diff.txt (74 removed, 188 added)
+same      sync\back-k2a-DXMFPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-k2a-DXSAVE\into-kp.dump.txt (1337 lines)
+same      sync\back-k2a-DXSAVE\into-kp.vs-base.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXSAVE\into-kp.vs-keepass.diff.txt (3 removed, 20 added)
+same      sync\back-k2a-DXSAVE\into-kp.vs-phone.diff.txt (11 removed, 11 added)
+same      sync\back-k2a-DXSAVE\into-phone.dump.txt (1337 lines)
+same      sync\back-k2a-DXSAVE\into-phone.vs-base.diff.txt (3 removed, 20 added)
+same      sync\back-k2a-DXSAVE\into-phone.vs-keepass.diff.txt (2 removed, 19 added)
+same      sync\back-k2a-DXSAVE\into-phone.vs-phone.diff.txt (12 removed, 12 added)
+same      sync\back-k2a-DXSAVE\keepass.dump.txt (1297 lines)
+same      sync\back-k2a-DXSAVE\phone.dump.txt (1336 lines)
+same      sync\back-k2a-DXSAVE\roundtrip.dump.txt (1336 lines)
+same      sync\back-k2a-DXSAVE\roundtrip.vs-base.diff.txt (13 removed, 30 added)
+same      sync\back-k2a-DXSAVE\roundtrip.vs-keepass.diff.txt (14 removed, 31 added)
+same      sync\back-k2a-DXSAVE\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-kp.dump.txt (1427 lines)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-kp.vs-base.diff.txt (186 removed, 254 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-kp.vs-keepass.diff.txt (14 removed, 107 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-kp.vs-phone.diff.txt (15 removed, 15 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-phone.dump.txt (1427 lines)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-phone.vs-base.diff.txt (186 removed, 254 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-phone.vs-keepass.diff.txt (14 removed, 107 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\into-phone.vs-phone.diff.txt (15 removed, 15 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\keepass.dump.txt (1307 lines)
+same      sync\back-k2a-merge-DXEDIT-DESK\phone.dump.txt (1426 lines)
+same      sync\back-k2a-merge-DXEDIT-DESK\roundtrip.dump.txt (1426 lines)
+same      sync\back-k2a-merge-DXEDIT-DESK\roundtrip.vs-base.diff.txt (197 removed, 265 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\roundtrip.vs-keepass.diff.txt (29 removed, 122 added)
+same      sync\back-k2a-merge-DXEDIT-DESK\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-kp.dump.txt (1497 lines)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-kp.vs-base.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-kp.vs-keepass.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-kp.vs-phone.diff.txt (48 removed, 23 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-phone.dump.txt (1497 lines)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-phone.vs-base.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-phone.vs-keepass.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\into-phone.vs-phone.diff.txt (47 removed, 22 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\keepass.dump.txt (1307 lines)
+same      sync\back-mfDP-r1-kpdx-mfDP\phone.dump.txt (1539 lines)
+same      sync\back-mfDP-r1-kpdx-mfDP\roundtrip.dump.txt (1540 lines)
+same      sync\back-mfDP-r1-kpdx-mfDP\roundtrip.vs-base.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\roundtrip.vs-keepass.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r1-kpdx-mfDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-kp.dump.txt (1497 lines)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-kp.vs-base.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-kp.vs-keepass.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-kp.vs-phone.diff.txt (48 removed, 23 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-phone.dump.txt (1497 lines)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-phone.vs-base.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-phone.vs-keepass.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\into-phone.vs-phone.diff.txt (47 removed, 22 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\keepass.dump.txt (1307 lines)
+same      sync\back-mfDP-r2-kpdx-mfDP\phone.dump.txt (1539 lines)
+same      sync\back-mfDP-r2-kpdx-mfDP\roundtrip.dump.txt (1540 lines)
+same      sync\back-mfDP-r2-kpdx-mfDP\roundtrip.vs-base.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\roundtrip.vs-keepass.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r2-kpdx-mfDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-kp.dump.txt (1497 lines)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-kp.vs-base.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-kp.vs-keepass.diff.txt (29 removed, 195 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-kp.vs-phone.diff.txt (48 removed, 23 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-phone.dump.txt (1497 lines)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-phone.vs-base.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-phone.vs-keepass.diff.txt (30 removed, 196 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\into-phone.vs-phone.diff.txt (47 removed, 22 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\keepass.dump.txt (1307 lines)
+same      sync\back-mfDP-r3-kpdx-mfDP\phone.dump.txt (1539 lines)
+same      sync\back-mfDP-r3-kpdx-mfDP\roundtrip.dump.txt (1540 lines)
+same      sync\back-mfDP-r3-kpdx-mfDP\roundtrip.vs-base.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\roundtrip.vs-keepass.diff.txt (43 removed, 234 added)
+same      sync\back-mfDP-r3-kpdx-mfDP\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-kp.dump.txt (1346 lines)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-kp.vs-base.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-kp.vs-keepass.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-phone.dump.txt (1346 lines)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-phone.vs-base.diff.txt (2 removed, 20 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\into-phone.vs-phone.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\keepass.dump.txt (1346 lines)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\phone.dump.txt (1345 lines)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\roundtrip.dump.txt (1346 lines)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\roundtrip.vs-base.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\roundtrip.vs-keepass.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r1-kpdx-mfHATT\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-kp.dump.txt (1346 lines)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-kp.vs-base.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-kp.vs-keepass.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-phone.dump.txt (1346 lines)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-phone.vs-base.diff.txt (2 removed, 20 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\into-phone.vs-phone.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\keepass.dump.txt (1346 lines)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\phone.dump.txt (1345 lines)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\roundtrip.dump.txt (1346 lines)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\roundtrip.vs-base.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\roundtrip.vs-keepass.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATT-r2-kpdx-mfHATT\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-kp.dump.txt (1346 lines)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-kp.vs-base.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-kp.vs-keepass.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-phone.dump.txt (1346 lines)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-phone.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-phone.vs-keepass.diff.txt (2 removed, 20 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\keepass.dump.txt (1328 lines)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\phone.dump.txt (1345 lines)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\roundtrip.dump.txt (1346 lines)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\roundtrip.vs-base.diff.txt (2 removed, 2 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\roundtrip.vs-keepass.diff.txt (3 removed, 21 added)
+same      sync\back-mfHATTrev-r1-kpdx-mfHATTrev\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-kp.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-kp.vs-base.diff.txt (6 removed, 99 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-kp.vs-phone.diff.txt (3 removed, 3 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-phone.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-phone.vs-base.diff.txt (5 removed, 98 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-phone.vs-keepass.diff.txt (3 removed, 3 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\keepass.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\phone.dump.txt (1393 lines)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\roundtrip.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\roundtrip.vs-base.diff.txt (6 removed, 99 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\roundtrip.vs-keepass.diff.txt (4 removed, 4 added)
+same      sync\back-mfHHIST-r1-kpdx-mfHHIST\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-kp.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-kp.vs-base.diff.txt (6 removed, 99 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-kp.vs-phone.diff.txt (3 removed, 3 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-phone.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-phone.vs-base.diff.txt (5 removed, 98 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-phone.vs-keepass.diff.txt (3 removed, 3 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\keepass.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\phone.dump.txt (1393 lines)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\roundtrip.dump.txt (1394 lines)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\roundtrip.vs-base.diff.txt (6 removed, 99 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\roundtrip.vs-keepass.diff.txt (4 removed, 4 added)
+same      sync\back-mfHHIST-r2-kpdx-mfHHIST\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-kp.dump.txt (1347 lines)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-kp.vs-base.diff.txt (67 removed, 67 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-phone.dump.txt (1347 lines)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-phone.vs-base.diff.txt (66 removed, 66 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\keepass.dump.txt (1347 lines)
+same      sync\back-mfHL-r1-kpdx-mfHL\phone.dump.txt (1345 lines)
+same      sync\back-mfHL-r1-kpdx-mfHL\roundtrip.dump.txt (1347 lines)
+same      sync\back-mfHL-r1-kpdx-mfHL\roundtrip.vs-base.diff.txt (67 removed, 67 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\roundtrip.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r1-kpdx-mfHL\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-kp.dump.txt (1347 lines)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-kp.vs-base.diff.txt (67 removed, 67 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-phone.dump.txt (1347 lines)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-phone.vs-base.diff.txt (66 removed, 66 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\keepass.dump.txt (1347 lines)
+same      sync\back-mfHL-r2-kpdx-mfHL\phone.dump.txt (1345 lines)
+same      sync\back-mfHL-r2-kpdx-mfHL\roundtrip.dump.txt (1347 lines)
+same      sync\back-mfHL-r2-kpdx-mfHL\roundtrip.vs-base.diff.txt (67 removed, 67 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\roundtrip.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHL-r2-kpdx-mfHL\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-kp.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-kp.vs-base.diff.txt (109 removed, 10 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-kp.vs-phone.diff.txt (1 removed, 7 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-phone.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-phone.vs-base.diff.txt (108 removed, 9 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\into-phone.vs-phone.diff.txt (2 removed, 8 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\keepass.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\phone.dump.txt (1166 lines)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\roundtrip.dump.txt (1166 lines)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\roundtrip.vs-base.diff.txt (108 removed, 3 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\roundtrip.vs-keepass.diff.txt (8 removed, 2 added)
+same      sync\back-mfHNESTe-r1-kpdx-mfHNESTe\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-kp.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-kp.vs-base.diff.txt (109 removed, 10 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-kp.vs-phone.diff.txt (1 removed, 7 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-phone.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-phone.vs-base.diff.txt (108 removed, 9 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\into-phone.vs-phone.diff.txt (2 removed, 8 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\keepass.dump.txt (1172 lines)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\phone.dump.txt (1166 lines)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\roundtrip.dump.txt (1166 lines)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\roundtrip.vs-base.diff.txt (108 removed, 3 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\roundtrip.vs-keepass.diff.txt (8 removed, 2 added)
+same      sync\back-mfHNESTe-r2-kpdx-mfHNESTe\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-kp.dump.txt (1226 lines)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-kp.vs-base.diff.txt (7 removed, 43 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-kp.vs-keepass.diff.txt (57 removed, 9 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-kp.vs-phone.diff.txt (4 removed, 1 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-phone.dump.txt (1226 lines)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-phone.vs-base.diff.txt (6 removed, 42 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-phone.vs-keepass.diff.txt (56 removed, 8 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\into-phone.vs-phone.diff.txt (5 removed, 2 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\keepass.dump.txt (1297 lines)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\phone.dump.txt (1229 lines)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\roundtrip.dump.txt (1229 lines)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\roundtrip.vs-base.diff.txt (3 removed, 42 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\roundtrip.vs-keepass.diff.txt (57 removed, 12 added)
+same      sync\back-mfHNESTrev-r1-kpdx-mfHNESTrev\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-kp.dump.txt (1438 lines)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-kp.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-kp.vs-keepass.diff.txt (44 removed, 151 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-kp.vs-phone.diff.txt (4 removed, 14 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-phone.dump.txt (1438 lines)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-phone.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-phone.vs-keepass.diff.txt (42 removed, 149 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\into-phone.vs-phone.diff.txt (6 removed, 16 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\keepass.dump.txt (1307 lines)
+same      sync\back-mfPD-r1-kpdx-mfPD\phone.dump.txt (1427 lines)
+same      sync\back-mfPD-r1-kpdx-mfPD\roundtrip.dump.txt (1428 lines)
+same      sync\back-mfPD-r1-kpdx-mfPD\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\roundtrip.vs-keepass.diff.txt (58 removed, 155 added)
+same      sync\back-mfPD-r1-kpdx-mfPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-kp.dump.txt (1438 lines)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-kp.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-kp.vs-keepass.diff.txt (44 removed, 151 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-kp.vs-phone.diff.txt (4 removed, 14 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-phone.dump.txt (1438 lines)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-phone.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-phone.vs-keepass.diff.txt (42 removed, 149 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\into-phone.vs-phone.diff.txt (6 removed, 16 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\keepass.dump.txt (1307 lines)
+same      sync\back-mfPD-r2-kpdx-mfPD\phone.dump.txt (1427 lines)
+same      sync\back-mfPD-r2-kpdx-mfPD\roundtrip.dump.txt (1428 lines)
+same      sync\back-mfPD-r2-kpdx-mfPD\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\roundtrip.vs-keepass.diff.txt (58 removed, 155 added)
+same      sync\back-mfPD-r2-kpdx-mfPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-phone.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-phone.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\keepass.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\phone.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-phone.diff.txt
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-kp.dump.txt (1438 lines)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-kp.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-kp.vs-keepass.diff.txt (44 removed, 151 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-kp.vs-phone.diff.txt (4 removed, 14 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-phone.dump.txt (1438 lines)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-phone.vs-base.diff.txt (174 removed, 257 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-phone.vs-keepass.diff.txt (42 removed, 149 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\into-phone.vs-phone.diff.txt (6 removed, 16 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\keepass.dump.txt (1307 lines)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\phone.dump.txt (1427 lines)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\roundtrip.dump.txt (1428 lines)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\roundtrip.vs-keepass.diff.txt (58 removed, 155 added)
+same      sync\back-mfPDhang-r2-kpdx-mfPDhang\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41-kpdx-save-B41\into-kp.dump.txt (1297 lines)
+same      sync\back-save-B41-kpdx-save-B41\into-kp.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41-kpdx-save-B41\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41-kpdx-save-B41\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41-kpdx-save-B41\into-phone.dump.txt (1297 lines)
+same      sync\back-save-B41-kpdx-save-B41\into-phone.vs-base.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41-kpdx-save-B41\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41-kpdx-save-B41\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41-kpdx-save-B41\keepass.dump.txt (1297 lines)
+same      sync\back-save-B41-kpdx-save-B41\phone.dump.txt (1296 lines)
+same      sync\back-save-B41-kpdx-save-B41\roundtrip.dump.txt (1297 lines)
+same      sync\back-save-B41-kpdx-save-B41\roundtrip.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41-kpdx-save-B41\roundtrip.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41-kpdx-save-B41\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-kp.dump.txt (1297 lines)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-kp.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-kp.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-phone.dump.txt (1297 lines)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-phone.vs-base.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\into-phone.vs-phone.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\keepass.dump.txt (1297 lines)
+same      sync\back-save-B41aes-kpdx-save-B41aes\phone.dump.txt (1296 lines)
+same      sync\back-save-B41aes-kpdx-save-B41aes\roundtrip.dump.txt (1297 lines)
+same      sync\back-save-B41aes-kpdx-save-B41aes\roundtrip.vs-base.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\roundtrip.vs-keepass.diff.txt (1 removed, 1 added)
+same      sync\back-save-B41aes-kpdx-save-B41aes\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\stale-kpPD\into-kp.dump.txt (1481 lines)
+same      sync\stale-kpPD\into-kp.vs-base.diff.txt (128 removed, 254 added)
+same      sync\stale-kpPD\into-kp.vs-keepass.diff.txt (181 removed, 382 added)
+same      sync\stale-kpPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\stale-kpPD\into-phone.dump.txt (1481 lines)
+same      sync\stale-kpPD\into-phone.vs-base.diff.txt (128 removed, 254 added)
+same      sync\stale-kpPD\into-phone.vs-keepass.diff.txt (181 removed, 382 added)
+same      sync\stale-kpPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\stale-kpPD\keepass.dump.txt (1297 lines)
+same      sync\stale-kpPD\phone.dump.txt (1481 lines)
+same      sync\stale-kpPD\roundtrip.dump.txt (1481 lines)
+same      sync\stale-kpPD\roundtrip.vs-base.diff.txt (128 removed, 254 added)
+same      sync\stale-kpPD\roundtrip.vs-keepass.diff.txt (181 removed, 382 added)
+same      sync\stale-kpPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+same      sync\stale-mfPD\into-kp.dump.txt (1605 lines)
+same      sync\stale-mfPD\into-kp.vs-base.diff.txt (38 removed, 247 added)
+same      sync\stale-mfPD\into-kp.vs-keepass.diff.txt (66 removed, 350 added)
+same      sync\stale-mfPD\into-kp.vs-phone.diff.txt (7 removed, 143 added)
+same      sync\stale-mfPD\into-phone.dump.txt (1605 lines)
+same      sync\stale-mfPD\into-phone.vs-base.diff.txt (37 removed, 246 added)
+same      sync\stale-mfPD\into-phone.vs-keepass.diff.txt (66 removed, 350 added)
+same      sync\stale-mfPD\into-phone.vs-phone.diff.txt (6 removed, 142 added)
+same      sync\stale-mfPD\keepass.dump.txt (1297 lines)
+same      sync\stale-mfPD\phone.dump.txt (1427 lines)
+same      sync\stale-mfPD\roundtrip.dump.txt (1428 lines)
+same      sync\stale-mfPD\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+same      sync\stale-mfPD\roundtrip.vs-keepass.diff.txt (205 removed, 353 added)
+same      sync\stale-mfPD\roundtrip.vs-phone.diff.txt (0 removed, 0 added)
+736 files, 691 the same, 45 not

@@ -1,0 +1,123 @@
+run 20261206T195100Z: 13 cases, reset by snapshot, states dx none a
+PART emulator 12564.47 2026-12-06T19:51:00.276Z
+### 2026-12-06T19:51:00.302Z waiting for boot (up to 600 s)
+### 2026-12-06T19:51:42.819Z booted after 42 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 19:51:50 UTC 2026
+Sun Dec  6 19:51:50 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 3206: qemu-system-x86
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+com.kunzisoft.keepass.libre installed: versionCode=45800 minSdk=19 targetSdk=36 versionName=4.5.8
+com.kunzisoft.keepass.libre installed apk sha256 8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74 (the pinned file)
+PART driver 12619.94 2026-12-06T19:51:55.748Z
+PART prep dx 12628.24 2026-12-06T19:52:04.044Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+appops set
+state dx: all-files access No operations. Default mode: default
+[2026-12-06T19:52:10.032Z] tapuntil rid:open_database_button desc:Show roots 40
+[2026-12-06T19:52:10.890Z]   tapped rid:open_database_button
+[2026-12-06T19:52:16.269Z]   tapped rid:open_database_button
+[2026-12-06T19:52:18.580Z]   desc:Show roots after 2 press(es)
+[2026-12-06T19:52:18.580Z]   (8.55 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs: kdbxeducation.xml
+  preferences stored: 
+PART snapshot-save dx 12649.12 2026-12-06T19:52:24.920Z
+OK
+PART prep none 12661.76 2026-12-06T19:52:37.562Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-06T19:52:52.320Z] tap rid:start_open_file
+[2026-12-06T19:52:52.588Z]   tapped rid:start_open_file
+[2026-12-06T19:52:52.588Z]   (0.27 s)
+[2026-12-06T19:52:52.588Z] tap text:System file picker
+[2026-12-06T19:52:55.216Z]   tapped text:System file picker
+[2026-12-06T19:52:55.216Z]   (2.63 s)
+[2026-12-06T19:52:55.216Z] waitfor desc:Show roots 30
+[2026-12-06T19:52:58.254Z]   (3.04 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+PART snapshot-save none 12689.05 2026-12-06T19:53:04.850Z
+OK
+PART prep a 12693.67 2026-12-06T19:53:09.473Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state a: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-06T19:53:23.947Z] tap rid:start_open_file
+[2026-12-06T19:53:24.286Z]   tapped rid:start_open_file
+[2026-12-06T19:53:24.286Z]   (0.34 s)
+[2026-12-06T19:53:24.286Z] tap text:System file picker
+[2026-12-06T19:53:26.967Z]   tapped text:System file picker
+[2026-12-06T19:53:26.967Z]   (2.68 s)
+[2026-12-06T19:53:26.967Z] waitfor desc:Show roots 30
+[2026-12-06T19:53:29.855Z]   (2.89 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a 12720.34 2026-12-06T19:53:36.147Z
+OK
+PART cases 12725.36 2026-12-06T19:53:41.165Z
+the base DXEDIT made by ch-entry
+CASE 2026-12-06T19:57:28.984Z kpdx ch-entry: rc=0, 227.8 s: snapshot load 5.3 s, session 9.1 s, the file put in place 0.2 s, the steps 213.0 s, the pull 0.2 s
+CASE 2026-12-06T19:58:16.902Z k2a k2a-DXEDIT: rc=0, 47.9 s: snapshot load 5.9 s, session 8.2 s, the file put in place 0.2 s, the steps 33.5 s, the pull 0.1 s
+the emulator ended in the load of k2a-merge-DXEDIT-DESK: started again
+CASE 2026-12-06T20:02:36.412Z k2a k2a-merge-DXEDIT-DESK: rc=0, 259.5 s: snapshot load 210.2 s, session 8.1 s, the file put in place 0.1 s, the steps 40.9 s, the pull 0.1 s
+CASE 2026-12-06T20:03:23.458Z k2a add-r1: rc=0, 47.0 s: snapshot load 6.5 s, session 8.9 s, the file put in place 0.1 s, the steps 31.2 s, the pull 0.3 s
+CASE 2026-12-06T20:04:15.289Z k2a merge-AB-r1: rc=0, 51.8 s: snapshot load 8.1 s, session 7.1 s, the file put in place 0.1 s, the steps 36.3 s, the pull 0.3 s
+CASE 2026-12-06T20:05:07.208Z k2a merge-BA-r1: rc=0, 51.9 s: snapshot load 3.0 s, session 8.1 s, the file put in place 0.1 s, the steps 40.2 s, the pull 0.5 s
+CASE 2026-12-06T20:06:37.917Z k2a-dav dav-AB-r1: rc=0, 90.7 s: snapshot load 3.9 s, session 7.0 s, the file put in place 1.8 s, the steps 77.8 s, the pull 0.2 s
+CASE 2026-12-06T20:08:04.420Z k2a-dav dav-BA-r1: rc=0, 86.5 s: snapshot load 2.9 s, session 8.0 s, the file put in place 0.2 s, the steps 75.2 s, the pull 0.2 s
+the emulator ended in the load of add-r2: started again
+CASE 2026-12-06T20:11:32.165Z k2a add-r2: rc=0, 207.7 s: snapshot load 166.6 s, session 8.3 s, the file put in place 0.1 s, the steps 32.4 s, the pull 0.4 s
+CASE 2026-12-06T20:12:19.033Z k2a merge-AB-r2: rc=0, 46.9 s: snapshot load 2.9 s, session 8.2 s, the file put in place 0.1 s, the steps 35.2 s, the pull 0.4 s
+the emulator ended in the load of merge-BA-r2: started again
+CASE 2026-12-06T20:15:31.859Z k2a merge-BA-r2: rc=0, 192.8 s: snapshot load 135.7 s, session 16.0 s, the file put in place 0.1 s, the steps 40.9 s, the pull 0.2 s
+CASE 2026-12-06T20:17:24.467Z k2a-dav dav-AB-r2: rc=0, 112.6 s: snapshot load 30.8 s, session 8.1 s, the file put in place 0.7 s, the steps 72.7 s, the pull 0.3 s
+the emulator ended in the load of dav-BA-r2: started again
+CASE 2026-12-06T20:22:20.572Z k2a-dav dav-BA-r2: rc=0, 296.1 s: snapshot load 211.8 s, session 8.0 s, the file put in place 0.7 s, the steps 75.4 s, the pull 0.2 s
+PART cases-done 14444.77 2026-12-06T20:22:20.576Z
+PART stopped 14452.41 2026-12-06T20:22:28.214Z
+13 cases, 0 failed

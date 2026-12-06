@@ -1,0 +1,122 @@
+files first-intended-v edit-carriers              2 of 2
+files first-intended-v edit-e1                    2 of 2
+files first-intended-v merge-fromCP-r1            4 of 4
+files first-intended-v merge-fromCP-r2            4 of 4
+files first-intended-v merge-fromCP-r3            4 of 4
+files first-intended-v merge-fromPC-r1            4 of 4
+files first-intended-v merge-fromPC-r2            4 of 4
+files first-intended-v merge-fromPC-r3            4 of 4
+files first-intended-v rename-g                   2 of 2
+files first-v          edit-carriers              2 of 2
+files first-v          edit-e1                    0 of 2
+files first-v          merge-fromCP-r1            4 of 4
+files first-v          merge-fromCP-r2            4 of 4
+files first-v          merge-fromCP-r3            4 of 4
+files first-v          merge-fromPC-r1            4 of 4
+files first-v          merge-fromPC-r2            4 of 4
+files first-v          merge-fromPC-r3            4 of 4
+files first-v          rename-g                   2 of 2
+files kpdx-v           HHIST                      3 of 3
+files kpdx-v           HL                         3 of 3
+files kpdx-v           HNESTe                     3 of 3
+files kpdx-v           HNESTg                     3 of 3
+files kpdx-v           K2AM                       3 of 3
+files kpdx-v           PD                         3 of 4
+files kpdx-v           ch-entry                   9 of 9
+files kpdx-v           extmDP-r1                  2 of 2
+files kpdx-v           extmDP-r2                  2 of 2
+files kpdx-v           extmPD-r2                  0 of 2
+files kpdx-v           extmPD-r3                  0 of 2
+files kpdx-v           extrDP-r1                  2 of 2
+files kpdx-v           extrPD-r1                  2 of 2
+files kpdx-v           extrPD-r2                  2 of 2
+files kpdx-v           extrPD-r3                  2 of 2
+files kpdx-v           extsDP-r2                  2 of 2
+files kpdx-v           extsPD-r1                  2 of 2
+files kpdx-v           extsPD-r2                  2 of 2
+files kpdx-v           k2a-DXAES                  2 of 2
+files kpdx-v           k2a-DXEDIT                 2 of 2
+files kpdx-v           k2a-DXMFPD                 2 of 2
+files kpdx-v           k2a-DXSAVE                 2 of 2
+files kpdx-v           k2a-merge-DXEDIT-DESK      2 of 2
+files kpdx-v           mfDP-r1                    4 of 4
+files kpdx-v           mfDP-r2                    4 of 4
+files kpdx-v           mfDP-r3                    4 of 4
+files kpdx-v           mfHATT-r1                  4 of 4
+files kpdx-v           mfHATT-r2                  4 of 4
+files kpdx-v           mfHATTrev-r1               4 of 4
+files kpdx-v           mfHHIST-r1                 4 of 4
+files kpdx-v           mfHHIST-r2                 4 of 4
+files kpdx-v           mfHL-r1                    4 of 4
+files kpdx-v           mfHL-r2                    4 of 4
+files kpdx-v           mfHNESTe-r1                4 of 4
+files kpdx-v           mfHNESTe-r2                4 of 4
+files kpdx-v           mfHNESTg-r1                4 of 4
+files kpdx-v           mfHNESTg-r2                4 of 4
+files kpdx-v           mfHNESTrev-r1              4 of 4
+files kpdx-v           mfPD-r1                    4 of 4
+files kpdx-v           mfPD-r2                    4 of 4
+files kpdx-v           mfPD-r4                    2 of 4
+files kpdx-v           mfPDhang-r1                4 of 4
+files kpdx-v           mfPDhang-r2                4 of 4
+files kpdx-v           mfStale-r1                 4 of 4
+files kpdx-v           save-B41                   2 of 2
+files kpdx-v           save-B41aes                2 of 2
+dialogs        first           edit-carriers              same     0 dialogs no dialog; waits setup_check_password_edit_text there, setup_check_password_edit_text there
+dialogs        first           edit-e1                    same     0 dialogs no dialog; waits setup_check_password_edit_text there
+dialogs        first           merge-fromCP-r1            same     0 dialogs no dialog; waits none
+dialogs        first           merge-fromCP-r2            same     0 dialogs no dialog; waits none
+dialogs        first           merge-fromCP-r3            same     0 dialogs no dialog; waits none
+dialogs        first           merge-fromPC-r1            same     0 dialogs no dialog; waits none
+dialogs        first           merge-fromPC-r2            same     0 dialogs no dialog; waits none
+dialogs        first           merge-fromPC-r3            same     0 dialogs no dialog; waits none
+dialogs        first           rename-g                   same     0 dialogs no dialog; waits none
+screens-aside  kpdx            extmDP-r1                  same     2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extmDP-r2                  same     2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extmPD-r2                  DIFFERS  2 listings (18 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extmPD-r3                  DIFFERS  2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extrDP-r1                  same     3 listings (152 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extrPD-r1                  same     2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extrPD-r2                  same     2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extrPD-r3                  DIFFERS  3 listings (142 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extsDP-r2                  same     2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extsPD-r1                  same     2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            extsPD-r2                  same     2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfDP-r1                    same     1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfDP-r2                    same     1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfDP-r3                    DIFFERS  1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHATT-r1                  same     1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHATT-r2                  same     1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHATTrev-r1               same     1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHHIST-r1                 DIFFERS  1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHHIST-r2                 DIFFERS  1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHL-r1                    same     1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHL-r2                    same     1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHNESTe-r1                same     3 listings (252 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHNESTe-r2                DIFFERS  3 listings (252 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHNESTg-r1                same     3 listings (27 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHNESTg-r2                same     3 listings (27 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfHNESTrev-r1              same     1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfPD-r1                    same     1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfPD-r2                    same     1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfPD-r4                    DIFFERS  1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfPDhang-r1                same     3 listings (27 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfPDhang-r2                same     3 listings (237 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            mfStale-r1                 same     1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            k2a-DXAES                  same     0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            k2a-DXEDIT                 same     0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            k2a-DXMFPD                 same     0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            k2a-DXSAVE                 same     0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            k2a-merge-DXEDIT-DESK      same     2 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            ch-entry                   same     0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            save-B41                   same     1 listings (69 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+screens-aside  kpdx            save-B41aes                same     1 listings (69 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+dialogs        first-intended  edit-carriers              same     0 dialogs no dialog; waits setup_check_password_edit_text there, setup_check_password_edit_text there
+dialogs        first-intended  edit-e1                    same     0 dialogs no dialog; waits setup_check_password_edit_text there
+dialogs        first-intended  merge-fromCP-r1            same     0 dialogs no dialog; waits none
+dialogs        first-intended  merge-fromCP-r2            same     0 dialogs no dialog; waits none
+dialogs        first-intended  merge-fromCP-r3            same     0 dialogs no dialog; waits none
+dialogs        first-intended  merge-fromPC-r1            same     0 dialogs no dialog; waits none
+dialogs        first-intended  merge-fromPC-r2            same     0 dialogs no dialog; waits none
+dialogs        first-intended  merge-fromPC-r3            same     0 dialogs no dialog; waits none
+dialogs        first-intended  rename-g                   same     0 dialogs no dialog; waits none

@@ -1,0 +1,79 @@
+### 2026-12-06T20:12:19.033Z merge k2a merge-BA-r2 opened=big-B arriving=big-A reset=snapshot state=a
+error: could not connect to TCP port 5554: Connection refused
+the load failed: the emulator ended (exit -11); the emulator started again
+### 2026-12-06T20:13:43.905Z waiting for boot (up to 600 s)
+### 2026-12-06T20:14:24.063Z booted after 41 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 20:14:30 UTC 2026
+Sun Dec  6 20:14:31 UTC 2026
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 3.2 s, adb 0.2 s
+device clock 2026-12-06T19:53:18, host 2026-12-06T20:14:34.641Z
+device clock set: Sun Dec  6 20:14:34 UTC 2026
+new session after the load (16.0 s)
+state a as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+<home>/kpg-fast/files/bases/big-B.kdbx: 1 file pushed, 0 skipped. 172.6 MB/s (311829 bytes in 0.002s)
+opened sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384, given 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+arriving sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-06T20:14:50.740Z] tap rid:start_open_file
+[2026-12-06T20:14:51.005Z]   tapped rid:start_open_file
+[2026-12-06T20:14:51.005Z]   (0.26 s)
+[2026-12-06T20:14:51.005Z] tap text:System file picker
+[2026-12-06T20:14:55.669Z]   tapped text:System file picker
+[2026-12-06T20:14:55.669Z]   (4.66 s)
+[2026-12-06T20:14:55.669Z] tap text:k2a-merge-BA-r2.kdbx 30
+[2026-12-06T20:14:59.771Z]   tapped text:k2a-merge-BA-r2.kdbx
+[2026-12-06T20:14:59.771Z]   (4.10 s)
+[2026-12-06T20:14:59.771Z] typepw rid:password_edit <the password>
+[2026-12-06T20:15:07.583Z]   typed 35 characters
+[2026-12-06T20:15:07.583Z]   (7.81 s)
+[2026-12-06T20:15:07.583Z] tap rid:pass_ok
+[2026-12-06T20:15:07.843Z]   tapped rid:pass_ok
+[2026-12-06T20:15:07.843Z]   (0.26 s)
+[2026-12-06T20:15:07.843Z] waitfor rid:fabAddNew 120
+[2026-12-06T20:15:14.488Z]   (6.64 s)
+[2026-12-06T20:15:14.488Z] adb push <home>/kpg-fast/files/bases/big-A.kdbx /sdcard/Download/k2a-merge-BA-r2.kdbx
+[2026-12-06T20:15:14.588Z]   | <home>/kpg-fast/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 68.2 MB/s (312133 bytes in 0.004s)
+[2026-12-06T20:15:14.588Z]   (0.10 s)
+[2026-12-06T20:15:14.588Z] adb shell sha256sum /sdcard/Download/k2a-merge-BA-r2.kdbx
+[2026-12-06T20:15:14.632Z]   | f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7  /sdcard/Download/k2a-merge-BA-r2.kdbx
+[2026-12-06T20:15:14.632Z]   (0.04 s)
+[2026-12-06T20:15:14.633Z] tap rid:fabAddNew
+[2026-12-06T20:15:15.570Z]   tapped rid:fabAddNew
+[2026-12-06T20:15:15.570Z]   (0.94 s)
+[2026-12-06T20:15:15.570Z] tap text:Add entry
+[2026-12-06T20:15:16.006Z]   tapped text:Add entry
+[2026-12-06T20:15:16.006Z]   (0.44 s)
+[2026-12-06T20:15:16.006Z] maybe text:No 4
+[2026-12-06T20:15:17.405Z]   maybe tapped text:No
+[2026-12-06T20:15:17.405Z]   (1.40 s)
+[2026-12-06T20:15:17.406Z] type rid:entry_title phone-entry
+[2026-12-06T20:15:23.034Z]   typed 'phone-entry'
+[2026-12-06T20:15:23.034Z]   (5.63 s)
+[2026-12-06T20:15:23.034Z] tap rid:menu_save
+[2026-12-06T20:15:23.402Z]   tapped rid:menu_save
+[2026-12-06T20:15:23.402Z]   (0.37 s)
+[2026-12-06T20:15:23.402Z] waitfor text:Merge changes? 60
+[2026-12-06T20:15:24.926Z]   (1.52 s)
+[2026-12-06T20:15:24.926Z] dialog
+[2026-12-06T20:15:25.096Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T20:15:25.230Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T20:15:25.794Z]   dialog button3: 'Cancel'
+[2026-12-06T20:15:25.903Z]   dialog button2: 'No, overwrite'
+[2026-12-06T20:15:25.995Z]   dialog button1: 'Yes, merge'
+[2026-12-06T20:15:25.996Z]   (1.07 s)
+[2026-12-06T20:15:25.996Z] tap text:Yes, merge
+[2026-12-06T20:15:26.285Z]   tapped text:Yes, merge
+[2026-12-06T20:15:26.286Z]   (0.29 s)
+[2026-12-06T20:15:26.286Z] waitfor rid:fabAddNew 60
+[2026-12-06T20:15:30.549Z]   (4.26 s)
+[2026-12-06T20:15:30.549Z] devsaved /sdcard/Download/k2a-merge-BA-r2.kdbx f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 60
+[2026-12-06T20:15:31.671Z]   /sdcard/Download/k2a-merge-BA-r2.kdbx written and steady after 1.1 s: 2dd632e74a10908f3dea19a19601877aa081c52a4d143389e4d04bd0dad00bd5
+[2026-12-06T20:15:31.671Z]   (1.12 s)
+total 312
+-rw------- 1 u0_a159 u0_a159 313237 2026-12-06 21:15:27.132000000 +0100 k2a-merge-BA-r2.kdbx
+
+device k2a-merge-BA-r2.kdbx sha256 2dd632e74a10908f3dea19a19601877aa081c52a4d143389e4d04bd0dad00bd5 313237 bytes, mtime 2026-12-06 21:15:27.132000000 +0100
+/sdcard/Download/k2a-merge-BA-r2.kdbx: 1 file pulled, 0 skipped. 28.8 MB/s (313237 bytes in 0.010s)
+### flow rc=0 2026-12-06T20:15:31.854Z

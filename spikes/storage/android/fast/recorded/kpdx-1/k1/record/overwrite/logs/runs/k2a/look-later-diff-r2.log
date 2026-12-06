@@ -1,0 +1,139 @@
+### 2026-12-06T17:53:40.755Z ow-look k2a look-later-diff-r2 opened=OLD arriving=NEW-diff reset=snapshot state=none TMODE=later
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.5 s, adb 0.2 s
+device clock 2026-12-06T17:05:07, host 2026-12-06T17:53:43.255Z
+device clock set: Sun Dec  6 17:53:43 UTC 2026
+new session after the load (8.0 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 134.2 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 18:43:51.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-06T17:53:51.413Z] k2a-ow-look.flow:4 include k2a-open.flow
+[2026-12-06T17:53:51.413Z] k2a-open.flow:6 tap start_open_file
+[2026-12-06T17:53:51.666Z]   tapped rid:start_open_file
+[2026-12-06T17:53:51.667Z]   (0.25 s: tap rid:start_open_file)
+[2026-12-06T17:53:51.667Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-06T17:53:53.924Z]   tapped text:System file picker
+[2026-12-06T17:53:53.924Z]   (2.26 s: tap text:System file picker)
+[2026-12-06T17:53:53.924Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-06T17:53:56.742Z]   (2.82 s: waitfor desc:Show roots 20)
+[2026-12-06T17:53:56.742Z] k2a-open.flow:9 include picker.flow
+[2026-12-06T17:53:56.743Z] picker.flow:4 pick k2a-look-later-diff-r2.kdbx
+[2026-12-06T17:53:56.990Z]   tapped text:k2a-look-later-diff-r2.kdbx
+[2026-12-06T17:53:56.990Z]   (0.25 s: tap text:k2a-look-later-diff-r2.kdbx 30)
+[2026-12-06T17:53:56.990Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-06T17:54:01.128Z]   (4.14 s: waitfor rid:password_edit 30)
+[2026-12-06T17:54:01.128Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-06T17:54:03.743Z]   typed 35 characters
+[2026-12-06T17:54:03.743Z]   (2.61 s: typepw rid:password_edit <the password>)
+[2026-12-06T17:54:03.743Z] k2a-open.flow:12 tap pass_ok
+[2026-12-06T17:54:04.076Z]   tapped rid:pass_ok
+[2026-12-06T17:54:04.076Z]   (0.33 s: tap rid:pass_ok)
+[2026-12-06T17:54:04.076Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-06T17:54:10.324Z]   (6.25 s: waitfor rid:fabAddNew 120)
+[2026-12-06T17:54:10.324Z] k2a-ow-look.flow:5 sleep 2
+[2026-12-06T17:54:12.325Z]   (2.00 s: sleep 2)
+[2026-12-06T17:54:12.325Z] k2a-ow-look.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-look-later-diff-r2.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-06T17:54:12.582Z]   | replace: before 9317 bytes, mtime 2026-12-06 18:43:51.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T17:54:12.582Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 23.6 MB/s (11621 bytes in 0.000s)
+[2026-12-06T17:54:12.582Z]   | replace: after  11621 bytes, mtime 2026-12-06 18:54:12.216000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-06T17:54:12.582Z]   (0.26 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-look-later-diff-r2.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later)
+[2026-12-06T17:54:12.582Z] k2a-ow-look.flow:7 sleep 3
+[2026-12-06T17:54:15.582Z]   (3.00 s: sleep 3)
+[2026-12-06T17:54:15.582Z] k2a-ow-look.flow:8 tap ^G$
+[2026-12-06T17:54:15.723Z]   tapped text:G
+[2026-12-06T17:54:15.723Z]   (0.14 s: tap text:G)
+[2026-12-06T17:54:15.723Z] k2a-ow-look.flow:9 sleep 2
+[2026-12-06T17:54:17.723Z]   (2.00 s: sleep 2)
+[2026-12-06T17:54:17.723Z] k2a-ow-look.flow:10 tap ^E1$
+[2026-12-06T17:54:19.083Z]   tapped text:E1
+[2026-12-06T17:54:19.083Z]   (1.36 s: tap text:E1)
+[2026-12-06T17:54:19.083Z] k2a-ow-look.flow:11 sleep 3
+[2026-12-06T17:54:22.083Z]   (3.00 s: sleep 3)
+[2026-12-06T17:54:22.083Z] k2a-ow-look.flow:12 dialog
+[2026-12-06T17:54:22.474Z]   (0.39 s: dialog)
+[2026-12-06T17:54:22.474Z] k2a-ow-look.flow:13 key BACK
+[2026-12-06T17:54:23.516Z]   (1.04 s: key BACK)
+[2026-12-06T17:54:23.516Z] k2a-ow-look.flow:14 sleep 2
+[2026-12-06T17:54:25.516Z]   (2.00 s: sleep 2)
+[2026-12-06T17:54:25.516Z] k2a-ow-look.flow:15 key BACK
+[2026-12-06T17:54:26.432Z]   (0.92 s: key BACK)
+[2026-12-06T17:54:26.433Z] k2a-ow-look.flow:16 sleep 2
+[2026-12-06T17:54:28.433Z]   (2.00 s: sleep 2)
+[2026-12-06T17:54:28.433Z] k2a-ow-look.flow:17 include k2a-look-kpg.flow
+[2026-12-06T17:54:28.433Z] k2a-look-kpg.flow:2 tap ^KPG$
+[2026-12-06T17:54:29.767Z]   tapped text:KPG
+[2026-12-06T17:54:29.767Z]   (1.33 s: tap text:KPG)
+[2026-12-06T17:54:29.767Z] k2a-look-kpg.flow:3 sleep 3
+[2026-12-06T17:54:32.767Z]   (3.00 s: sleep 3)
+[2026-12-06T17:54:32.767Z] k2a-look-kpg.flow:4 log entries listed in KPG follow
+[2026-12-06T17:54:32.767Z]   entries listed in KPG follow
+[2026-12-06T17:54:32.767Z]   (0.00 s: log entries listed in KPG follow)
+[2026-12-06T17:54:32.767Z] k2a-look-kpg.flow:5 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView       f    (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 398)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 398)    id=icon                         text='' desc=''
+  TextView            (359, 398)   id=entry_text                   text='KPG merge 1' desc=''
+  ImageView           (992, 398)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 552)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 552)    id=icon                         text='' desc=''
+  TextView            (359, 552)   id=entry_text                   text='KPG merge 2' desc=''
+  ImageView           (992, 552)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 716)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 716)    id=icon                         text='' desc=''
+  TextView            (359, 688)   id=entry_text                   text='KPG record 1' desc=''
+  TextView            (255, 753)   id=entry_text_detail            text='kpg-r1' desc=''
+  ImageView           (992, 716)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 880)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 880)    id=icon                         text='' desc=''
+  TextView            (359, 880)   id=entry_text                   text='KPG record 2' desc=''
+  ImageView           (992, 880)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (224, 233)   id=                             text='KPG' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-06T17:54:32.852Z]   (0.08 s: list)
+[2026-12-06T17:54:32.852Z] k2a-look-kpg.flow:6 key BACK
+[2026-12-06T17:54:33.800Z]   (0.95 s: key BACK)
+[2026-12-06T17:54:33.801Z] k2a-look-kpg.flow:7 sleep 2
+[2026-12-06T17:54:35.801Z]   (2.00 s: sleep 2)
+[2026-12-06T17:54:35.801Z] k2a-look-kpg.flow:8 waitfor fabAddNew 20
+[2026-12-06T17:54:35.876Z]   (0.08 s: waitfor rid:fabAddNew 20)
+[2026-12-06T17:54:35.877Z] k2a-ow-look.flow:18 tap menu_lock
+[2026-12-06T17:54:36.186Z]   tapped rid:menu_lock
+[2026-12-06T17:54:36.186Z]   (0.31 s: tap rid:menu_lock)
+[2026-12-06T17:54:36.186Z] k2a-ow-look.flow:19 waitfor QuickUnlock_buttonLock 20
+[2026-12-06T17:54:39.417Z]   (3.23 s: waitfor rid:QuickUnlock_buttonLock 20)
+[2026-12-06T17:54:39.417Z] k2a-ow-look.flow:20 tap QuickUnlock_buttonLock
+[2026-12-06T17:54:39.725Z]   tapped rid:QuickUnlock_buttonLock
+[2026-12-06T17:54:39.725Z]   (0.31 s: tap rid:QuickUnlock_buttonLock)
+[2026-12-06T17:54:39.725Z] k2a-ow-look.flow:21 sleep 3
+[2026-12-06T17:54:42.725Z]   (3.00 s: sleep 3)
+[2026-12-06T17:54:42.725Z] k2a-ow-look.flow:22 dialog
+[2026-12-06T17:54:42.952Z]   (0.23 s: dialog)
+total 16
+-rw------- 1 u0_a159 u0_a159 11621 2026-12-06 18:54:12.216000000 +0100 k2a-look-later-diff-r2.kdbx
+
+device k2a-look-later-diff-r2.kdbx sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f 11621 bytes, mtime 2026-12-06 18:54:12.216000000 +0100
+/sdcard/Download/k2a-look-later-diff-r2.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (11621 bytes in 0.052s)
+### flow rc=0 2026-12-06T17:54:43.185Z

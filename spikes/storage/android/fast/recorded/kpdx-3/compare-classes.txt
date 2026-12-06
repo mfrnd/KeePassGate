@@ -1,0 +1,17 @@
+D16 mfPD-r1: ended, held to mfPD-r1 (ended): 4 of 4 files the same; progress dialog not listed; CPU not sampled %; watch: /sdcard/Download/kpdx-mfPD.kdbx changed after 0.1 s, stable,
+D16 mfPD-r2: ended, held to mfPD-r2 (ended): 4 of 4 files the same; progress dialog not listed; CPU not sampled %; watch: /sdcard/Download/kpdx-mfPD.kdbx changed after 0.0 s, stable,
+D16 mfPD-r4: ended, held to mfPD-r1 (ended): 4 of 4 files the same; progress dialog not listed; CPU not sampled %; waitchange: /sdcard/Download/kpdx-mfPD.kdbx changed after 2.4 s, stable,
+D17 mfPDhang-r1: never ended, held to mfPDhang-r1 (never ended): 4 of 4 files the same; progress dialog listed; CPU 162/100/144 %; no wait
+D17 mfPDhang-r2: ended, held to mfPDhang-r2 (ended): 4 of 4 files the same; progress dialog not listed; CPU 0.0/0.0/0.0 %; no wait
+D19 extmPD-r2: never ended, held to extmPD-r3 (never ended): 2 of 2 files the same; progress dialog listed; CPU 133/148/137 %; waitchange: /sdcard/Download/kpdx-extmPD.kdbx UNCHANGED after 90 s; watch: /sdcard/Download/kpdx-extmPD.kdbx UNCHANGED after 150 s, the bound
+D19 extmPD-r3: ended, held to extmPD-r2 (ended): 2 of 2 files the same; progress dialog not listed; CPU not sampled %; waitchange: /sdcard/Download/kpdx-extmPD.kdbx changed after 0.0 s, stable,
+D52 mfHNESTg-r1: never ended, held to mfHNESTg-r1 (never ended): 4 of 4 files the same; progress dialog listed; CPU 114/144/117 %; no wait
+D52 mfHNESTg-r2: never ended, held to mfHNESTg-r2 (never ended): 4 of 4 files the same; progress dialog listed; CPU 114/122/142 %; no wait
+D53 mfHNESTe-r1: ended, held to mfHNESTe-r1 (ended): 4 of 4 files the same; progress dialog not listed; CPU 0.0/0.0/0.0 %; no wait
+D53 mfHNESTe-r2: ended, held to mfHNESTe-r2 (ended): 4 of 4 files the same; progress dialog not listed; CPU 0.0/0.0/0.0 %; no wait
+D16: fresh 3 ended; recorded 2 ended, 1 never ended
+D17: fresh 1 ended, 1 never ended; recorded 1 ended, 1 never ended
+D19: fresh 1 ended, 1 never ended; recorded 1 ended, 1 never ended
+D52: fresh 2 never ended; recorded 2 never ended
+D53: fresh 2 ended; recorded 2 ended
+11 runs, 11 held to a recorded run of their class, 0 not

@@ -1,0 +1,4 @@
+NO RECORD B\kpdx extrPD-r5 (looked for extrPD-r5)
+DIFFERS   B\kpdx extrPD-r6 ~ extrPD-r3: 3 listings (134 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #3: #15: fresh ('group_coordinator', '', ''); recorded ('database_modified', '', 'Save')
+2 logs, 0 the same, 2 not

@@ -1,0 +1,115 @@
+no family for k2a k2a-DXAES: left out
+no family for k2a k2a-DXEDIT: left out
+no family for k2a k2a-DXMFPD: left out
+no family for k2a k2a-DXSAVE: left out
+no family for k2a k2a-merge-DXEDIT-DESK: left out
+no family for kpdx ch-entry: left out
+no family for kpdx extmDP-r1: left out
+no family for kpdx extmDP-r2: left out
+no family for kpdx extmPD-r2: left out
+no family for kpdx extmPD-r3: left out
+no family for kpdx extrDP-r1: left out
+no family for kpdx extrPD-r1: left out
+no family for kpdx extrPD-r2: left out
+no family for kpdx extrPD-r3: left out
+no family for kpdx extsDP-r2: left out
+no family for kpdx extsPD-r1: left out
+no family for kpdx extsPD-r2: left out
+no family for kpdx mfDP-r1: left out
+no family for kpdx mfDP-r2: left out
+no family for kpdx mfDP-r3: left out
+no family for kpdx mfHATT-r1: left out
+no family for kpdx mfHATT-r2: left out
+no family for kpdx mfHATTrev-r1: left out
+no family for kpdx mfHHIST-r1: left out
+no family for kpdx mfHHIST-r2: left out
+no family for kpdx mfHL-r1: left out
+no family for kpdx mfHL-r2: left out
+no family for kpdx mfHNESTe-r1: left out
+no family for kpdx mfHNESTe-r2: left out
+no family for kpdx mfHNESTg-r1: left out
+no family for kpdx mfHNESTg-r2: left out
+no family for kpdx mfHNESTrev-r1: left out
+no family for kpdx mfPD-r1: left out
+no family for kpdx mfPD-r2: left out
+no family for kpdx mfPD-r4: left out
+no family for kpdx mfPDhang-r1: left out
+no family for kpdx mfPDhang-r2: left out
+no family for kpdx mfStale-r1: left out
+no family for kpdx save-B41: left out
+no family for kpdx save-B41aes: left out
+first: 9 cases laid out below <scratch>\final-x\first\
+first: 6 base dumps copied from <worktree>\spikes\storage\android\work\base
+first: reading back 9 runs
+  collect.sh edit-carriers S-argon: exit 0
+  collect.sh edit-e1 S-argon: exit 0
+  collect.sh merge-fromCP-r1 C: exit 0
+  collect.sh merge-fromCP-r2 C: exit 0
+  collect.sh merge-fromCP-r3 C: exit 0
+  collect.sh merge-fromPC-r1 P: exit 0
+  collect.sh merge-fromPC-r2 P: exit 0
+  collect.sh merge-fromPC-r3 P: exit 0
+  collect.sh rename-g S-argon: exit 0
+no family for kpdx edit-carriers: left out
+no family for kpdx edit-e1: left out
+no family for kpdx merge-fromCP-r1: left out
+no family for kpdx merge-fromCP-r2: left out
+no family for kpdx merge-fromCP-r3: left out
+no family for kpdx merge-fromPC-r1: left out
+no family for kpdx merge-fromPC-r2: left out
+no family for kpdx merge-fromPC-r3: left out
+no family for kpdx rename-g: left out
+keepassdx: 40 cases laid out below <scratch>\final-x\kpdx\keepassdx
+  StoreProbe dumpdir base: exit 0
+keepassdx: 22 base dumps copied from <worktree>\spikes\storage\android\work\keepassdx\base; made by the run and read back: DXAES, DXMFPD, DXSAVE; not made there: DXEDIT
+keepassdx: reading back 40 runs
+  collect.sh DXAES k2a-DXAES: exit 0
+  collect.sh DXEDIT k2a-DXEDIT: exit 0
+  collect.sh DXMFPD k2a-DXMFPD: exit 0
+  collect.sh DXSAVE k2a-DXSAVE: exit 0
+  collect.sh DXEDIT k2a-merge-DXEDIT-DESK: exit 0
+  chain.sh B41 ch-entry: exit 0
+  collect.sh DESK extmDP-r1: exit 0
+  collect.sh DESK extmDP-r2: exit 0
+  collect.sh PHONE extmPD-r2: exit 0
+  collect.sh PHONE extmPD-r3: exit 0
+  collect.sh DESK extrDP-r1: exit 0
+  collect.sh PHONE extrPD-r1: exit 0
+  collect.sh PHONE extrPD-r2: exit 0
+  collect.sh PHONE extrPD-r3: exit 0
+  collect.sh DESK extsDP-r2: exit 0
+  collect.sh PHONE extsPD-r1: exit 0
+  collect.sh PHONE extsPD-r2: exit 0
+  collect.sh DESK mfDP-r1: exit 0
+  collect.sh DESK mfDP-r2: exit 0
+  collect.sh DESK mfDP-r3: exit 0
+  collect.sh HATTo mfHATT-r1: exit 0
+  collect.sh HATTo mfHATT-r2: exit 0
+  collect.sh HATTa mfHATTrev-r1: exit 0
+  collect.sh B41 mfHHIST-r1: exit 0
+  collect.sh B41 mfHHIST-r2: exit 0
+  collect.sh HL mfHL-r1: exit 0
+  collect.sh HL mfHL-r2: exit 0
+  collect.sh HNESTe mfHNESTe-r1: exit 0
+  collect.sh HNESTe mfHNESTe-r2: exit 0
+  collect.sh HNESTg mfHNESTg-r1: exit 0
+  collect.sh HNESTg mfHNESTg-r2: exit 0
+  collect.sh HNESTa mfHNESTrev-r1: exit 0
+  collect.sh PHONE mfPD-r1: exit 0
+  collect.sh PHONE mfPD-r2: exit 0
+  collect.sh PHONE mfPD-r4: exit 0
+  collect.sh PHONE mfPDhang-r1: exit 0
+  collect.sh PHONE mfPDhang-r2: exit 0
+  collect.sh DXMFPD mfStale-r1: exit 0
+  collect.sh B41 save-B41: exit 0
+  collect.sh B41aes save-B41aes: exit 0
+no family for k2a k2a-DXEDIT: left out
+no family for k2a k2a-merge-DXEDIT-DESK: left out
+no family for kpdx ch-entry: left out
+keepassdx: 3 cases laid out below <scratch>\final-x\kpdx\keepassdx
+  StoreProbe dumpdir base: exit 0
+keepassdx: 22 base dumps copied from <worktree>\spikes\storage\android\work\keepassdx\base; made by the run and read back: DXEDIT; not made there: DXAES, DXMFPD, DXSAVE
+keepassdx: reading back 3 runs
+  collect.sh DXEDIT k2a-DXEDIT: exit 0
+  collect.sh DXEDIT k2a-merge-DXEDIT-DESK: exit 0
+  chain.sh B41 ch-entry: exit 0

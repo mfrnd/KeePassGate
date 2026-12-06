@@ -1,0 +1,101 @@
+same      runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.diff.txt (18 removed, 55 added)
+same      runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt (459 lines)
+same      runs\kpdx\edit-e1\kpdx-edit-e1.kdbx.diff.txt (10 removed, 28 added)
+same      runs\kpdx\edit-e1\kpdx-edit-e1.kdbx.dump.txt (440 lines)
+same      runs\kpdx\merge-fromCP-r1\kpdx-merge-fromCP-r1-src.kdbx.diff.txt (70 removed, 84 added)
+same      runs\kpdx\merge-fromCP-r1\kpdx-merge-fromCP-r1-src.kdbx.dump.txt (488 lines)
+same      runs\kpdx\merge-fromCP-r1\kpdx-merge-fromCP-r1.kdbx.diff.txt (31 removed, 96 added)
+same      runs\kpdx\merge-fromCP-r1\kpdx-merge-fromCP-r1.kdbx.dump.txt (539 lines)
+same      runs\kpdx\merge-fromCP-r2\kpdx-merge-fromCP-r2-src.kdbx.diff.txt (70 removed, 84 added)
+same      runs\kpdx\merge-fromCP-r2\kpdx-merge-fromCP-r2-src.kdbx.dump.txt (488 lines)
+same      runs\kpdx\merge-fromCP-r2\kpdx-merge-fromCP-r2.kdbx.diff.txt (31 removed, 96 added)
+same      runs\kpdx\merge-fromCP-r2\kpdx-merge-fromCP-r2.kdbx.dump.txt (539 lines)
+same      runs\kpdx\merge-fromCP-r3\kpdx-merge-fromCP-r3-src.kdbx.diff.txt (70 removed, 84 added)
+same      runs\kpdx\merge-fromCP-r3\kpdx-merge-fromCP-r3-src.kdbx.dump.txt (488 lines)
+same      runs\kpdx\merge-fromCP-r3\kpdx-merge-fromCP-r3.kdbx.diff.txt (31 removed, 96 added)
+same      runs\kpdx\merge-fromCP-r3\kpdx-merge-fromCP-r3.kdbx.dump.txt (539 lines)
+same      runs\kpdx\merge-fromPC-r1\kpdx-merge-fromPC-r1-src.kdbx.diff.txt (84 removed, 70 added)
+same      runs\kpdx\merge-fromPC-r1\kpdx-merge-fromPC-r1-src.kdbx.dump.txt (474 lines)
+same      runs\kpdx\merge-fromPC-r1\kpdx-merge-fromPC-r1.kdbx.diff.txt (12 removed, 63 added)
+same      runs\kpdx\merge-fromPC-r1\kpdx-merge-fromPC-r1.kdbx.dump.txt (539 lines)
+same      runs\kpdx\merge-fromPC-r2\kpdx-merge-fromPC-r2-src.kdbx.diff.txt (84 removed, 70 added)
+same      runs\kpdx\merge-fromPC-r2\kpdx-merge-fromPC-r2-src.kdbx.dump.txt (474 lines)
+same      runs\kpdx\merge-fromPC-r2\kpdx-merge-fromPC-r2.kdbx.diff.txt (12 removed, 63 added)
+same      runs\kpdx\merge-fromPC-r2\kpdx-merge-fromPC-r2.kdbx.dump.txt (539 lines)
+same      runs\kpdx\merge-fromPC-r3\kpdx-merge-fromPC-r3-src.kdbx.diff.txt (84 removed, 70 added)
+same      runs\kpdx\merge-fromPC-r3\kpdx-merge-fromPC-r3-src.kdbx.dump.txt (474 lines)
+same      runs\kpdx\merge-fromPC-r3\kpdx-merge-fromPC-r3.kdbx.diff.txt (12 removed, 63 added)
+same      runs\kpdx\merge-fromPC-r3\kpdx-merge-fromPC-r3.kdbx.dump.txt (539 lines)
+same      runs\kpdx\rename-g\kpdx-rename-g.kdbx.diff.txt (15 removed, 15 added)
+same      runs\kpdx\rename-g\kpdx-rename-g.kdbx.dump.txt (422 lines)
+NO RECORD sync\kpdx-edit-carriers\into-kp.dump.txt
+NO RECORD sync\kpdx-edit-carriers\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-edit-carriers\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-edit-carriers\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-edit-carriers\into-phone.dump.txt
+NO RECORD sync\kpdx-edit-carriers\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-edit-carriers\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-edit-carriers\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-edit-carriers\keepass.dump.txt
+NO RECORD sync\kpdx-edit-carriers\phone.dump.txt
+NO RECORD sync\kpdx-edit-e1\into-kp.dump.txt
+NO RECORD sync\kpdx-edit-e1\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-edit-e1\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-edit-e1\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-edit-e1\into-phone.dump.txt
+NO RECORD sync\kpdx-edit-e1\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-edit-e1\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-edit-e1\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-edit-e1\keepass.dump.txt
+NO RECORD sync\kpdx-edit-e1\phone.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-kp.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-phone.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\keepass.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-C\phone.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-kp.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-phone.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\keepass.dump.txt
+NO RECORD sync\kpdx-merge-fromCP-with-P\phone.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-kp.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-phone.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\keepass.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-C\phone.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-kp.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-phone.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\keepass.dump.txt
+NO RECORD sync\kpdx-merge-fromPC-with-P\phone.dump.txt
+NO RECORD sync\kpdx-rename-g\into-kp.dump.txt
+NO RECORD sync\kpdx-rename-g\into-kp.vs-base.diff.txt
+NO RECORD sync\kpdx-rename-g\into-kp.vs-keepass.diff.txt
+NO RECORD sync\kpdx-rename-g\into-kp.vs-phone.diff.txt
+NO RECORD sync\kpdx-rename-g\into-phone.dump.txt
+NO RECORD sync\kpdx-rename-g\into-phone.vs-base.diff.txt
+NO RECORD sync\kpdx-rename-g\into-phone.vs-keepass.diff.txt
+NO RECORD sync\kpdx-rename-g\into-phone.vs-phone.diff.txt
+NO RECORD sync\kpdx-rename-g\keepass.dump.txt
+NO RECORD sync\kpdx-rename-g\phone.dump.txt
+100 files, 30 the same, 70 not

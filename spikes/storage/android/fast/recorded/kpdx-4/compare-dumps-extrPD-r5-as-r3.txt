@@ -1,0 +1,3 @@
+NO RECORD B\kpdx\extrPD-r6\kpdx-extrPD.kdbx.diff.txt
+NO RECORD B\kpdx\extrPD-r6\kpdx-extrPD.kdbx.dump.txt
+4 files, 2 the same, 2 not
