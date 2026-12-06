@@ -4,9 +4,11 @@
 # desktop copy in both directions (sync.sh). The desktop copy is the file the desktop holds: the
 # base for an operation, the desktop's copy for a merge (DESK, or the arriving hazard copy), the
 # desktop's later save for an overwrite. Prints one summary line per synchronize.
-#   sh item7.sh [<run dir glob> ...]     default: every run under work/runs/kpdx and work/B/kpdx
-M=<work>
-B="$M/work/base"
+#   sh item7.sh [<run dir glob> ...]     default: every run under <W>/runs/kpdx and <W>/B/kpdx
+# W is $KPDX_WORK or work/keepassdx/ of this family, whose base/ holds the bases run.ps1 makes.
+M=$(cd "$(dirname "$0")/../.." && pwd)
+W=${KPDX_WORK:-$M/work/keepassdx}
+B="$W/base"
 desk_of() {   # <run name> -> desktop copy name
   case "$1" in
     mfPD*|mfDP*|extmPD*|extmDP*|extrPD*|extrDP*|extsPD*|extsDP*) echo DESK ;;
@@ -40,7 +42,7 @@ given_of() {  # <run name> -> the file KeePassDX was given (for the diff against
     *) echo B41 ;;
   esac
 }
-dirs="$*"; [ -n "$dirs" ] || dirs="$(ls -d "$M"/work/runs/kpdx/* "$M"/work/B/kpdx/* 2>/dev/null)"
+dirs="$*"; [ -n "$dirs" ] || dirs="$(ls -d "$W"/runs/kpdx/* "$W"/B/kpdx/* 2>/dev/null)"
 for R in $dirs; do
   run=$(basename "$R"); run=${run%-r[0-9]}
   for f in "$R"/*.kdbx; do
@@ -48,7 +50,7 @@ for R in $dirs; do
     case "$f" in *-src.kdbx) continue ;; esac
     g=$(given_of "$run"); d=$(desk_of "$run")
     [ "$(sha256sum < "$f" | cut -d' ' -f1)" = "$(sha256sum < "$B/$g.kdbx" | cut -d' ' -f1)" ] && continue
-    sh "$M/scripts/sync.sh" "back-$(basename "$R")-$(basename "$f" .kdbx)" "$f" "$B/$d.kdbx" "$B/$g.kdbx.dump.txt" | tr '\n' ' '
+    sh "$M/scripts/keepassdx/sync.sh" "back-$(basename "$R")-$(basename "$f" .kdbx)" "$f" "$B/$d.kdbx" "$B/$g.kdbx.dump.txt" | tr '\n' ' '
     echo
   done
 done

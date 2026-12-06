@@ -6,12 +6,13 @@
 #   into-phone  the phone's file open, KeePass's copy arriving
 # and KeePassLib's own open and save of the phone's file (roundtrip). Each result is saved, read
 # back by the probe and diffed against the base, the phone's file and KeePass's copy. Results go to
-# work/sync/<label>/.
+# <W>/sync/<label>/, where W is $KPDX_WORK or work/keepassdx/ of this family.
 #   sh sync.sh <label> <phone file> <KeePass-side copy> <base dump>
-M=<work>
-X="$M/probe/bin/Release/net48/StoreProbe.exe"
+M=$(cd "$(dirname "$0")/../.." && pwd)
+X="$M/probe/keepassdx/bin/Release/net48/StoreProbe.exe"
+W=${KPDX_WORK:-$M/work/keepassdx}
 LABEL=$1; PHONE=$2; KP=$3; BASE=$4
-O="$M/work/sync/$LABEL"; rm -rf "$O"; mkdir -p "$O"
+O="$W/sync/$LABEL"; rm -rf "$O"; mkdir -p "$O"
 w() { cygpath -w "$1"; }
 "$X" sync "$(w "$KP")" "$(w "$PHONE")" "$(w "$O/into-kp.kdbx")" 2>/dev/null >/dev/null
 "$X" sync "$(w "$PHONE")" "$(w "$KP")" "$(w "$O/into-phone.kdbx")" 2>/dev/null >/dev/null

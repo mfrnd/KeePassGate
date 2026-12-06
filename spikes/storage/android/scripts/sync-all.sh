@@ -3,11 +3,15 @@
 # The labels, the phone file each used (run 1 of a merge cell) and the KeePass copy are read off
 # the first line of each recorded dump under recorded/sync/<label>/; the measurement ran them one
 # by one. Windows side, Git Bash. The phone files are where run-op.sh pulls them and the KeePass
-# copies are the bases, unless two directories laid out the same way are given.
+# copies are the bases, unless two directories laid out the same way are given. A label whose
+# phone file the runs directory lacks is named and passed over, so that a directory holding some
+# programs' files only (the source harness writes no KeePassDroid file) leaves the others' labels
+# unmade rather than made from nothing.
 #   sh sync-all.sh [<runs dir, as work/runs> [<base dir, as work/base>]]
 M=$(cd "$(dirname "$0")/.." && pwd)
 RUNS=${1:-$M/work/runs}; BASES=${2:-$M/work/base}
 while read -r label phone kp base; do
+  [ -f "$RUNS/$phone.kdbx" ] || { echo "== $label: no $phone.kdbx under $RUNS, not made"; continue; }
   sh "$M/scripts/sync.sh" "$label" "$RUNS/$phone.kdbx" "$BASES/$kp.kdbx" "$base"
 done <<'EOF'
 k2a-save-argon k2a/save-argon/k2a-save-argon S-argon S-argon

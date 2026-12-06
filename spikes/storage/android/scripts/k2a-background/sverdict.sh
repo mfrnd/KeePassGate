@@ -8,8 +8,8 @@
 #   P1 P2 Q1 Q2 Q3     the current password, and the other sides' values found in history
 #   NP                 the phone's new entry
 #   sh sverdict.sh <dir> [<dir> ...]
-M=<work>
-X="$M/probe/bin/Release/net48/StoreProbe.exe"
+M=$(cd "$(dirname "$0")/../.." && pwd)
+X="$M/probe/k2a-background/bin/Release/net48/StoreProbe.exe"
 B="$M/sync/base"
 for R in "$@"; do
   "$X" dumpdir "$(cygpath -w "$R")" >/dev/null 2>&1
