@@ -355,7 +355,7 @@ def main(argv):
         say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
         apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
         say(f"installed apk sha256 {adb('shell', 'sha256sum', apk).split(' ')[0]}")
-        if any(k[0] == 'dav' for k in cases):
+        if any(k2a_cases.CASES[k[0]][0] == 'dav' for k in cases):
             if not DAVPW:
                 raise RuntimeError('KPG_DAV_PASSWORD is not set')
             say(sh(K + '/dav.sh', 'start'))

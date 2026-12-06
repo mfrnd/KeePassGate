@@ -1,0 +1,16 @@
+# Twelve WebDAV cases without the old flows' two pauses before "Synchronize cache copy with
+# source", the way that met the program's crash there most often (RUN.md 18.5): for asking
+# whether a release still has it. Not part of the measurement.
+#   <case> <opened base> <arriving base or -> <tag>
+davquick big-A big-B crash-AB-01
+davquick big-B big-A crash-BA-02
+davquick big-A big-B crash-AB-03
+davquick big-B big-A crash-BA-04
+davquick big-A big-B crash-AB-05
+davquick big-B big-A crash-BA-06
+davquick big-A big-B crash-AB-07
+davquick big-B big-A crash-BA-08
+davquick big-A big-B crash-AB-09
+davquick big-B big-A crash-BA-10
+davquick big-A big-B crash-AB-11
+davquick big-B big-A crash-BA-12

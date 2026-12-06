@@ -108,4 +108,10 @@ DAV_MERGE = DAV_OPEN + [
     ('dialog',),
 ]
 
-CASES = {'save': ('main', SAVE), 'merge': ('main', MERGE), 'dav': ('dav', DAV_MERGE)}
+# DAV_MERGE without those two pauses: the synchronization pressed as soon as the save to the
+# cache is steady, the way that met the program's crash most often. For asking whether a
+# release still has that crash (batches/k2a-crash.txt), not for the measurement.
+DAV_QUICK = [s for s in DAV_MERGE if s[0] != 'sleep']
+
+CASES = {'save': ('main', SAVE), 'merge': ('main', MERGE), 'dav': ('dav', DAV_MERGE),
+         'davquick': ('dav', DAV_QUICK)}

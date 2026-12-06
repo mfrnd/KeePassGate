@@ -1,0 +1,14 @@
+k2a-1.16-r2: keepass2android.keepass2android-Signed-x64.apk, 37240144 bytes, sha256 e04052118bf2303503f49f7e39fb9167390cc8e00eead288f03117264ab7f7ef, signed by 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939: both as pinned
+### 2026-12-06T00:32:18.453Z booted after 42 s
+before: versionName=1.15-r6
+Success Performing Streamed Install Success 
+after:  versionCode=257 minSdk=21 targetSdk=36 versionName=1.16-r2 
+installed file sha256 e04052118bf2303503f49f7e39fb9167390cc8e00eead288f03117264ab7f7ef
+no emulator left
+k2a-1.15-r6: keepass2android.keepass2android-Signed-x64.apk, 32193744 bytes, sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d, signed by 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939: both as pinned
+### 2026-12-06T00:54:06.772Z booted after 42 s
+before: versionName=1.16-r2
+Success Performing Streamed Install Success 
+after:  versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6 
+installed file sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d
+no emulator left

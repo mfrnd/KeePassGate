@@ -23,3 +23,9 @@ sha512-OMGqOnxH1Gk0oCwThprn39PtG+prKOx5b6K9rUjichv5TAhZzeIMiPcJ2ZvJvwdJAEBXF2Yar
 # (repository2-3.xml) publishes its SHA-1, 5f7314368fc6c05c937f6991bb4106214dc389e7, which
 # fetch-tools.sh checks as well; the SHA-256 is the file's that arrived with that SHA-1.
 a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26  emulator-37.3.10/emulator-linux_x64-16970787.zip  -  https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip
+#
+# Keepass2Android 1.16-r2 (2026-11-30), the newest release on 2026-12-06, for one question only:
+# whether the crash at "Synchronize cache copy with source" of RUN.md 18.5 is still in it. The
+# measurement's release stays 1.15-r6, pinned in the family's android.sha256. The hash is the
+# digest GitHub reports for the asset; the signer is the certificate that signed 1.15-r6.
+e04052118bf2303503f49f7e39fb9167390cc8e00eead288f03117264ab7f7ef  k2a-1.16-r2/keepass2android.keepass2android-Signed-x64.apk  0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939  https://github.com/PhilippC/keepass2android/releases/download/v1.16-r2/keepass2android.keepass2android-Signed-x64.apk

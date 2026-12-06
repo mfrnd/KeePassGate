@@ -1,0 +1,25 @@
+### 2026-12-06T00:34:43.505Z davquick k2a-dav crash-AB-01 opened=big-A arriving=big-B reset=snapshot
+OK
+device clock 2026-12-06T00:34:29, host 2026-12-06T00:34:47.180Z
+device clock set: Sun Dec  6 00:34:47 UTC 2026
+new session after the load (9.0 s)
+server kpg-crash-AB-01.kdbx after:  312133 bytes, mtime 2026-12-06 01:34:56.254762919 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 (from big-A.kdbx)
+the server reached from the device after 0.6 s: HTTP/1.1 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-06T00:34:56.907Z] tap rid:start_open_file
+[2026-12-06T00:34:57.455Z]   tapped rid:start_open_file
+[2026-12-06T00:34:57.455Z]   (0.55 s)
+[2026-12-06T00:34:57.455Z] tap text:HTTP (WebDav)
+[2026-12-06T00:34:59.852Z]   tapped text:HTTP (WebDav)
+[2026-12-06T00:34:59.852Z]   (2.40 s)
+[2026-12-06T00:34:59.852Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-06T00:35:04.145Z]   typed '10.0.2.2:8080/'
+[2026-12-06T00:35:04.145Z]   (4.29 s)
+[2026-12-06T00:35:04.145Z] type rid:http_user kpg
+[2026-12-06T00:35:17.050Z] FAILED: POST /session/d96181ab-78af-40da-8c75-abc4922c4331/element/00000000-0000-001e-ffff-ffff000000a5/value: stale element reference: Cached elements 'By.AndroidUiAutomator: new UiSelector().resourceIdMatches(".*:id/http_user")' do not exist in DOM anymore
+  logcat: 12-06 01:34:11.266 E/chromium( 3928): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/keepass2android.keepass2android/cache/WebView/Crashpad: No such file or directory (2)
+  memory: MemTotal: 3057292 kB MemFree: 238924 kB MemAvailable: 1717876 kB
+server kpg-crash-AB-01.kdbx at end: 312133 bytes, mtime 2026-12-06 01:34:56.254762919 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+no cache file
+### flow rc=1 2026-12-06T00:35:18.228Z
