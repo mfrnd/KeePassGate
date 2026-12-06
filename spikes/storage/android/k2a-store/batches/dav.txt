@@ -1,8 +1,0 @@
-# Keepass2Android's own synchronization over this run's WebDAV server, each direction twice: the
-# opened copy from the server; Work on internal cache only; an entry added and saved to the cache;
-# the arriving copy put on the server; "Synchronize cache copy with source", "Merge changes?"
-# answered "Yes, merge"; then "Synchronize database..." once more.
-k2a-dav-merge.flow big-A big-B dav-AB-r1
-k2a-dav-merge.flow big-B big-A dav-BA-r1
-k2a-dav-merge.flow big-A big-B dav-AB-r2
-k2a-dav-merge.flow big-B big-A dav-BA-r2

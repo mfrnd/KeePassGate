@@ -1,7 +1,7 @@
 # Sourced by every script here. F is this directory; W the work directory, $KPG_FAST_WORK or
 # ~/kpg-fast, with files\ (bases in, pulled out), out\ (logs) and tools\ (what fetch-tools.sh
-# fetched); the SDK and the APKs where the family's root-setup.sh, sdk-setup.sh and fetch.sh put
-# them, as the k2a-store measurement's env.sh has it.
+# fetched); the SDK and the APKs where k2a/root-setup.sh, k2a/sdk-setup.sh and
+# probe/k2a-release.sh put them, as k2a/env.sh has it.
 F=$(cd "$(dirname "$0")" && pwd)
 W=${KPG_FAST_WORK:-$HOME/kpg-fast}
 T=$W/tools

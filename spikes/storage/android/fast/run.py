@@ -7,17 +7,17 @@ live Appium session.
 
     python3 run.py [--reset snapshot|app] <batch file> [<batch file> ...]
 
-As the WSL user, KVM opened to that user first (the family's root-setup.sh, as root). A batch line:
+As the WSL user, KVM opened to that user first (k2a/root-setup.sh, as root). A batch line:
 
     <case> <opened base> <arriving base or -> <tag>
 
 with <case> one of `k2a_cases.CASES`. The run:
 
-1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
-   family's wait-boot.sh: root, animations off, the screen kept on);
+1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot
+   (k2a/wait-boot.sh: root, animations off, the screen kept on);
 2. starts the Appium server and a session, which installs its driver's server on the device;
 3. brings Keepass2Android to the state every case starts from: its data cleared, preferences A
-   (the family's setprefs.sh: only "Allow cleartext HTTP" stored), all-files access allowed,
+   (k2a/setprefs.sh: only "Allow cleartext HTTP" stored), all-files access allowed,
    started, the first-start notices answered, back at its start screen; and the system file picker
    opened once from it and left showing the device's Download folder (by the device's root and
    Download, if it did not open there), then closed with nothing picked, so that the program knows
@@ -28,7 +28,7 @@ with <case> one of `k2a_cases.CASES`. The run:
    the WebDAV server's directory), runs the case's steps, and pulls every file left in Download, or
    the server's file and the cache, into work/runs/<program>/<tag>/, with the opened file copied to
    files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt when the case ended
-   without a failure, as the family's run-m.sh and run-dav.sh do;
+   without a failure, as the retired run-m.sh and run-dav.sh did;
 6. deletes the snapshot, uninstalls the driver's server, stops the emulator, the server and adb.
 
 Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
