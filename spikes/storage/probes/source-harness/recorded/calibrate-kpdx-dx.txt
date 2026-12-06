@@ -1,0 +1,75 @@
+kpdx-dx r2-save-B41                              r2-save            agrees
+kpdx-dx r2-save-B41id                            r2-save            agrees
+kpdx-dx r2-save-B41aes                           r2-save            agrees
+kpdx-dx r2-save-B40                              r2-save            agrees
+kpdx-dx r2-save-B40id                            r2-save            agrees
+kpdx-dx r2-save-B40aes                           r2-save            agrees
+kpdx-dx r2-save-HATT-r1                          r2-save            agrees
+kpdx-dx r2-save-HATT-r2                          r2-save            agrees
+kpdx-dx r2-dx-mfPD                               r2-dx-base         agrees
+kpdx-dx r2-mfStale-r1                            r2-merge           agrees
+kpdx-dx r2-ch-entry                              r2-chain           agrees
+kpdx-dx r2-ch-records                            r2-chain           agrees
+kpdx-dx r2-ch-group                              r2-chain           agrees
+kpdx-dx r2-ch-group2                             r2-chain           agrees
+kpdx-dx r2-ch-delete                             r2-chain           agrees
+kpdx-dx r2-ch-move                               r2-chain           agrees
+kpdx-dx r2-ch-copy                               r2-chain           agrees
+kpdx-dx r2-ch-copy2                              r2-chain           agrees
+kpdx-dx r2-ch-history-r1                         r2-chain           agrees
+kpdx-dx r2-ow-bg-diff-plus5-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-bg-diff-plus60-r1                  r2-overwrite       agrees
+kpdx-dx r2-ow-bg-diff-plus60-r2                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-earlier-r1                 r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-equal-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus1-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus10-r1                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus10-r2                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus11-r2                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus11-r3                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus15-r2                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus5-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus5-r2                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus60-r1                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus60-r2                  r2-overwrite       agrees
+kpdx-dx r2-ow-fg-diff-plus9-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-ident-plus60-r1                 r2-overwrite       agrees
+kpdx-dx r2-ow-fg-same-equal-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-same-plus5-r1                   r2-overwrite       agrees
+kpdx-dx r2-ow-fg-same-plus60-r1                  r2-overwrite       agrees
+kpdx-dx r2-ow-inplace-diff-plus5-r1              r2-overwrite       agrees
+kpdx-dx r2-ow-inplace-diff-plus60-r1             r2-overwrite       agrees
+kpdx-dx r2-ow-kill-diff-plus5-r1                 r2-overwrite       agrees
+kpdx-dx r2-save-B41unk                           r2-refused         agrees
+kpdx-dx r2-extsDP-r2                             r2-save-data       agrees
+kpdx-dx r2-mfHL-r1                               r2-merge           agrees
+kpdx-dx r2-mfHL-r2                               r2-merge           agrees
+kpdx-dx r2-mfHNESTe-r1                           r2-merge           agrees
+kpdx-dx r2-mfHNESTe-r2                           r2-merge           agrees
+kpdx-dx r2-mfHNESTrev-r1                         r2-merge           agrees
+kpdx-dx r2-mfPDhang-r2                           r2-merge           DIFFERS
+    kpdx-mfPDhang.kdbx: missing, 0 lines only in the harness, 0 only in the record
+kpdx-dx r2-mfHNESTg-r1                           r2-merge-did-not-end agrees
+kpdx-dx r2-mfHNESTg-r2                           r2-merge-did-not-end agrees
+kpdx-dx r2-mfPDhang-r1                           r2-merge-did-not-end agrees
+
+harness: FAILED r2-save-B41unk: XMLMalformedDatabaseException: Invalid end element: Context MetaEnd element: KPGUnknownMeta
+harness: FAILED r2-mfPDhang-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: FAILED r2-mfHNESTg-r1: TIMEOUT: did not end in 60 s of processor time, at HashMap$HashIterator.nextNode:1601 < HashMap$KeyIterator.next:1620 < DatabaseKDBXMerger.containsNode:598
+harness: FAILED r2-mfHNESTg-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: FAILED r2-mfPDhang-r1: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: kpdx: stopped after job 50 of 53, 86360 ms
+harness: kpdx: stopped after job 51 of 53, 61956 ms
+harness: kpdx: stopped after job 52 of 53, 61932 ms
+harness: kpdx: stopped after job 53 of 53, 61959 ms
+harness: kpdx: 53 jobs, 0 failed, 14 ms
+
+kpdx-dx r2-chain             9 of   9 agree
+kpdx-dx r2-dx-base           1 of   1 agree
+kpdx-dx r2-merge             6 of   7 agree
+kpdx-dx r2-merge-did-not-end   3 of   3 agree
+kpdx-dx r2-overwrite        23 of  23 agree
+kpdx-dx r2-refused           1 of   1 agree
+kpdx-dx r2-save              8 of   8 agree
+kpdx-dx r2-save-data         1 of   1 agree
+kpdx-dx all                 52 of  53 agree

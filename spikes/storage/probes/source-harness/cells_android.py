@@ -178,6 +178,12 @@ def _k2a_synchronize():
 def cells(program):
     if program == "k2a":
         return _k2a_first() + _k2a_overwrite() + _k2a_synchronize()
+    if program in ("kpdx-dx", "k2a-dx"):
+        import cells_keepassdx
+        return cells_keepassdx.kpdx_cells() if program == "kpdx-dx" else cells_keepassdx.k2a_cells()
+    if program == "k2a-bg":
+        import cells_background
+        return cells_background.cells()
     import cells_kpdx
     import cells_kpdx2
     return cells_kpdx.cells() + cells_kpdx2.cells()

@@ -1,0 +1,11 @@
+k2a-dx r2-k2a-DXMFPD                            r2-k2a-save        agrees
+k2a-dx r2-k2a-DXSAVE                            r2-k2a-save        agrees
+k2a-dx r2-k2a-DXAES                             r2-k2a-save        agrees
+k2a-dx r2-k2a-DXEDIT                            r2-k2a-save        agrees
+k2a-dx r2-k2a-merge-DXEDIT-DESK                 r2-k2a-merge       agrees
+
+harness: k2a: 5 jobs, 0 failed, 189 ms
+
+k2a-dx r2-k2a-merge         1 of   1 agree
+k2a-dx r2-k2a-save          4 of   4 agree
+k2a-dx all                  5 of   5 agree

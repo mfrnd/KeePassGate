@@ -1,6 +1,11 @@
 """Calibration: the emulator's recorded cells, made again by the harnesses and held to the record.
 
     uv run --no-project python -I -X utf8 spikes\\storage\\probes\\source-harness\\calibrate.py [k2a] [kpdx] [-v]
+    uv run --no-project python -I -X utf8 spikes\\storage\\probes\\source-harness\\calibrate.py kpdx-dx k2a-dx k2a-bg
+
+The second form runs the later sets of cells_android.cells, each into its own directory and output
+(`calibrate-<set>.txt`): `kpdx-dx` and `k2a-dx` are cells_keepassdx.py's, `k2a-bg`
+cells_background.py's; `k2a-dx` opens files the `kpdx-dx` set writes, so it runs after it.
 
 Each cell is a script for a harness (the steps the emulator flow took, as far as a step changes
 the object model or writes the file), the record's dumps of the files the program left, and the
@@ -39,6 +44,9 @@ def _compare(d, files):
 
 
 def run_program(program, cell_list):
+    # A set of cells is named for its harness, `k2a` or `kpdx`, and may carry a suffix of its own
+    # (`kpdx-dx`), which names its directory and its output.
+    harness = program.split("-")[0]
     outdir = c.WORK / "calibrate" / program
     if outdir.exists():
         shutil.rmtree(outdir)
@@ -54,7 +62,7 @@ def run_program(program, cell_list):
             jobs.append("end")
     jobs_file = outdir / "jobs.txt"
     jobs_file.write_text("\n".join(jobs) + "\n", encoding="utf-8")
-    if program == "k2a":
+    if harness == "k2a":
         r = c.run([c.K2A, "batch", jobs_file])
     else:
         # A job of the calibration is given a minute of its own processor time, where a finished
@@ -73,7 +81,15 @@ def run_program(program, cell_list):
     for cell in cell_list:
         verdicts = _compare(outdir / cell.name, cell.files)
         ok = all(v[1] == "agrees" for v in verdicts)
-        if not cell.files:
+        if not cell.files and cell.kind.endswith("-refused"):
+            # A cell of a file the program refused to open: it agrees when the harness's job
+            # failed at the open, not by its timeout, and wrote nothing.
+            failed = [x for x in log if x.startswith(f"FAILED {cell.name}: ") and "TIMEOUT" not in x]
+            wrote = any((outdir / cell.name).glob("*.kdbx"))
+            ok = bool(failed) and not wrote
+            if not ok:
+                verdicts = [("(no file expected)", "the harness's job did not fail" if not failed else "a file was written", [], [])]
+        elif not cell.files:
             # A cell with no file is a run whose program never ended: it agrees when the
             # harness's job did not end either and wrote nothing.
             timed_out = any(x.startswith("FAILED %s: TIMEOUT" % cell.name) for x in log)
@@ -101,7 +117,7 @@ def run_program(program, cell_list):
                         lines += ["      harness  " + x for x in oh]
                         lines += ["      record   " + x for x in orr]
     lines.append("")
-    lines += ["harness: " + x for x in log if x.startswith("FAILED") or x.startswith(program + ":")]
+    lines += ["harness: " + x for x in log if x.startswith(("FAILED", harness + ":"))]
     lines.append("")
     total = [0, 0, 0]
     for kind, (n, ok, var) in sorted(kinds.items()):
