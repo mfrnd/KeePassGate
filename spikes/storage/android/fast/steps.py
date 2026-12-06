@@ -1,5 +1,5 @@
 # cspell:ignore cachemark cachesaved cachestable davlog davmark davrequest davroot devsaved
-# cspell:ignore serversaved textre devsha dumpsys noredact
+# cspell:ignore serversaved textre devsha dumpsys noredact logcat tapuntil longpressuntil appendto
 """The steps a case is written in, over one live WebDriver session, each logged with its UTC time.
 
 A case is a list of steps; `run(steps, ctx)` runs them in order and raises `Failed` at the first
@@ -25,6 +25,36 @@ screen read through the session rather than a dump per step:
   ('events', secs, LABEL)        watch secs for toasts, window titles and notifications (below)
   ('sleep', secs)                wait
   ('log', TEXT)
+
+and the steps the KeePassDX measurements' flows take, each as their k.py did it:
+
+  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows
+  ('longpressuntil', SPEC, TARGET, secs, ms, x)   hold SPEC's line at x for ms until TARGET shows
+  ('drawer', TARGET)             the navigation drawer opened (an edge swipe or its button) until
+                                 TARGET shows
+  ('pick', NAME)                 the file NAME pressed in the system file picker
+  ('mark', PATH)                 the device file's hash at this point, for waitchange
+  ('waitchange', PATH, secs[, bound])   the file written (its hash other than the marked one's) and the same
+                                 for 3 s; with a bound past secs, watched on to the bound (below)
+  ('watch', PATH, bound)         the bounded watch alone, for an old flow that waited a fixed time
+  ('append', SPEC, TEXT, VALUE)  k.py's append: the field pressed, the focus checked to be on it,
+                                 the cursor at its end, TEXT typed by keys, and the field then
+                                 holding VALUE; up to four attempts
+  ('pull', OUT, PATH)            the device file's size, time and hash, and the file pulled to OUT
+  ('raw', ARGV...)               adb ARGV, its output logged as k.py's `sh` and `adb` printed it,
+                                 with no prefix
+
+The bounded watch of a merge that may never end (inventory G11): where the file has not changed when
+the old flow's secs are over, k.py's line for that is logged (`UNCHANGED after <secs> s`) and the
+watch goes on to the bound, polling the file every second, the screen in front and the program's
+process (`top`) logged at 15, 60 and 150 s while nothing is written, and the program's own lines of
+the device log at the end, as the KeePassDX measurement's watched flow logged them. The samples are
+the watch's own lines, not `list` steps, so that a comparison of a case's listings reads the old
+flow's listings alone.
+
+With `kpy`, a press is logged as k.py logged it as well, `tapped (x, y) 'label'`, its center and the
+first of its text, description and id: the KeePassDX measurement's check finds an answer by that
+line.
 
 SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `desc:<exact>`,
 `ui:<UiSelector>`. `${VAR}` in any string is replaced from ctx.
@@ -99,8 +129,49 @@ def center(bounds):
 
 
 class Runner:
-    def __init__(self, wd, adb, out):
-        self.wd, self.adb, self.out = wd, adb, out
+    def __init__(self, wd, adb, out, kpy=False):
+        self.wd, self.adb, self.out, self.kpy = wd, adb, out, kpy
+
+    def where(self, el):
+        """An element's center and its label as k.py named a node it pressed: its text, else its
+        description, else its resource id."""
+        r = self.wd.rect(el)
+        label = ''
+        for name in ('text', 'content-desc', 'resource-id'):
+            try:
+                label = self.wd.s('GET', f'/element/{el}/attribute/{name}') or ''
+            except Exception:  # noqa: BLE001 - an attribute the element lacks
+                label = ''
+            if label:
+                break
+        return (r['x'] + r['width'] // 2, r['y'] + r['height'] // 2), label
+
+    def pressed(self, el, spec, maybe=False):
+        """A press on el: clicked through the session, logged in k.py's form with kpy."""
+        if self.kpy:
+            (x, y), label = self.where(el)
+            self.wd.click(el)
+            self.log(f'  {"maybe " if maybe else ""}tapped ({x}, {y}) {label!r}')
+        else:
+            self.wd.click(el)
+            self.log(f'  {"maybe " if maybe else ""}tapped {spec}')
+
+    def sha(self, path):
+        return self.adb('shell', 'sha256sum', path).split(' ')[0].strip()
+
+    def raw(self, text):
+        """Output as k.py printed a command's, with no time and no prefix."""
+        for ln in text.rstrip('\n').splitlines():
+            self.out(ln.rstrip('\r'))
+
+    def sample(self, secs):
+        """The watch's sample at secs: the window in front, listed, and the program's process."""
+        self.log(f'  watch {secs} s: the screen in front, then the process')
+        self.screen(front=True)
+        top = self.adb('shell', 'top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS')
+        for ln in top.splitlines():
+            if 'kunzisoft' in ln or 'keepass2android' in ln or re.match(r'^\s*PID ', ln):
+                self.log('  | ' + ln.strip())
 
     def cache(self):
         """Keepass2Android's cache as one line: each cached file's hash and its two version files."""
@@ -128,6 +199,11 @@ class Runner:
             return
         for n in root.iter():
             t, d, r = n.get('text', ''), n.get('content-desc', ''), n.get('resource-id', '')
+            # The session's page source gives a progress bar its value as its text, which
+            # `uiautomator dump` does not: KeePassDX's editor lists its password's strength bar
+            # here and in no listing of the record (RUN.md 18.10).
+            if (n.get('class') or n.tag).endswith('.ProgressBar') and re.fullmatch(r'[\d.]+', t):
+                t = ''
             if not (t or d or r):
                 continue
             flags = ''.join(c for c, k in (('c', 'clickable'), ('k', 'checked'), ('f', 'focused'), ('x', 'checkable'))
@@ -155,6 +231,87 @@ class Runner:
             time.sleep(1)
         self.screen()
         raise Failed(f'{what}: not written and steady within {secs} s (last {str(last)[:80]})')
+
+    def focused(self):
+        return self.wd.find('-android uiautomator', 'new UiSelector().focused(true).className("android.widget.EditText")')
+
+    def append(self, spec, text, value):
+        """k.py's append and appendto, its keys and its checks: KeePassDX's editor was seen to keep
+        the focus on the title after a press on another field, and the keys then wrote the title
+        (the first measurement's step 2), so the keys are typed only once the field pressed holds the
+        focus, and the field must then hold `value`. The session's typing of a whole value (`type`)
+        lost the field it typed into on KeePassDX's password field (fast\\probe\\h3.py)."""
+        for attempt in range(4):
+            el = self.wd.wait(spec, 15)
+            if el is None:
+                self.screen()
+                raise Failed(f'append: no field {spec}')
+            # The field pressed, known by its place or, the keyboard having moved it, its text.
+            r, before = self.wd.rect(el), self.wd.text_of(el)
+            self.wd.click(el)
+            f = None
+            for _ in range(5):
+                time.sleep(0.5)
+                f = self.focused()
+                if f is not None and (self.wd.rect(f) == r or self.wd.text_of(f) == before):
+                    break
+                f = None
+            if f is None:
+                self.log(f'  append: {spec} never took the focus (attempt {attempt + 1})')
+                continue
+            self.adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
+            time.sleep(0.3)
+            self.adb('shell', 'input', 'text', text.replace(' ', '%s'))
+            time.sleep(0.8)
+            f = self.focused()
+            got = self.wd.text_of(f) if f is not None else None
+            if got == value:
+                self.log(f'  appended {text!r}: {got!r}')
+                return
+            self.log(f'  append: the focused field holds {got!r} (attempt {attempt + 1})')
+            if got is not None and got.endswith(text):
+                self.screen()
+                raise Failed(f'append: {text!r} landed, the field holding {got!r}, not {value!r}')
+        self.screen()
+        raise Failed('append: gave up on ' + spec)
+
+    def waitchange(self, path, secs, bound, ctx):
+        """k.py's waitchange, and past it the bounded watch of the module's comment."""
+        mark = ctx.get('MARKS', {}).get(path)
+        start = time.monotonic()
+        last, since, said, sampled = None, None, False, set()
+        while True:
+            t = time.monotonic() - start
+            h = self.sha(path)
+            if h != mark:
+                if h == last and since is not None and time.monotonic() - since >= 3:
+                    self.log(f'  {"watch" if secs is None else "waitchange"}: {path} changed after '
+                             f'{since - start:.1f} s, stable, sha256 {h[:16]}')
+                    return
+                if h != last:
+                    last, since = h, time.monotonic()
+            elif secs is None or bound > secs:
+                for s in (15, 60, 150):
+                    if s <= bound and t >= s and s not in sampled:
+                        sampled.add(s)
+                        self.sample(s)
+            if secs is not None and t >= secs and not said:
+                said = True
+                self.log(f'  waitchange: {path} UNCHANGED after {secs:g} s' if last is None else
+                         f'  waitchange: {path} still changing at {secs:g} s')
+                if bound <= secs:
+                    return
+            if t >= bound:
+                if 150 <= bound and 150 not in sampled and last is None:
+                    sampled.add(150)
+                    self.sample(150)
+                self.log(f'  watch: {path} UNCHANGED after {bound:g} s, the bound' if last is None else
+                         f'  watch: {path} still changing at {bound:g} s, the bound')
+                for ln in self.adb('logcat', '-d', '-t', '300', '-s', 'DatabaseTaskNotificationService:*',
+                                   'AndroidRuntime:*', 'ActivityManager:W').splitlines():
+                    self.log('  | logcat: ' + ln.strip()[:220])
+                return
+            time.sleep(1)
 
     def log(self, msg):
         self.out(f'[{now()}] {msg}')
@@ -191,15 +348,82 @@ class Runner:
                 self.screen()
                 raise Failed(f'{cmd}: nothing matches {a[0]}')
             if cmd == 'tap':
-                wd.click(el)
-                self.log(f'  tapped {a[0]}')
+                self.pressed(el, a[0])
         elif cmd == 'maybe':
             el = wd.wait(a[0], float(a[1]))
             if el is None:
                 self.log('  maybe: absent')
             else:
-                wd.click(el)
-                self.log(f'  maybe tapped {a[0]}')
+                self.pressed(el, a[0], maybe=True)
+        elif cmd in ('tapuntil', 'longpressuntil'):
+            # k.py's: press, and again every few seconds, until the target is on the screen.
+            # KeePassDX was seen to take no notice of a press while a screen opens.
+            end = time.monotonic() + float(a[2])
+            n = 0
+            while True:
+                if wd.find(*wd.by(a[1])) is not None:
+                    self.log(f'  {a[1]} after {n} press(es)')
+                    return
+                el = wd.wait(a[0], 10)
+                if el is not None:
+                    n += 1
+                    if cmd == 'longpressuntil' or len(a) > 3:
+                        (cx, y), label = self.where(el)
+                        x = int(a[-1]) if len(a) > 3 else cx
+                    if cmd == 'longpressuntil':
+                        self.adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(y), str(a[3]))
+                        self.log(f'  long-pressed ({x}, {y}) for {a[3]} ms on the line of {label!r}')
+                    elif len(a) > 3:
+                        self.adb('shell', 'input', 'tap', str(x), str(y))
+                        self.log(f'  tapped ({x}, {y}) on the line of {label!r}')
+                    else:
+                        self.pressed(el, a[0])
+                if wd.wait(a[1], 5) is not None:
+                    self.log(f'  {a[1]} after {n} press(es)')
+                    return
+                if time.monotonic() > end:
+                    self.screen()
+                    raise Failed(f'{cmd}: never reached {a[1]}')
+        elif cmd == 'drawer':
+            # k.py's: an edge swipe and the toolbar's drawer button in turn, either having been seen
+            # to be ignored at times, until the target shows.
+            for attempt in range(8):
+                if attempt % 2 == 0:
+                    self.adb('shell', 'input', 'swipe', '1', '1100', '750', '1100', '400')
+                else:
+                    el = wd.wait('desc:Navigation drawer open', 3)
+                    if el is not None:
+                        wd.click(el)
+                if wd.wait(a[0], 4) is not None:
+                    self.log(f'  drawer open after {attempt + 1} attempt(s)')
+                    return
+            self.screen()
+            raise Failed('drawer: never showed ' + a[0])
+        elif cmd == 'pick':
+            # The file pressed in the system file picker, which the starting state left in
+            # Download; k.py walked its list by keys, where the session's press reaches the row
+            # (fast\\probe\\h3.py).
+            el = wd.wait('text:' + a[0], 30)
+            if el is None:
+                self.screen()
+                raise Failed('pick: no ' + a[0])
+            self.pressed(el, 'text:' + a[0])
+        elif cmd == 'mark':
+            ctx.setdefault('MARKS', {})[a[0]] = self.sha(a[0])
+            self.log(f'  marked {a[0]} sha256 {ctx["MARKS"][a[0]][:16]}')
+        elif cmd == 'waitchange':
+            self.waitchange(a[0], float(a[1]), float(a[2]) if len(a) > 2 else float(a[1]), ctx)
+        elif cmd == 'watch':
+            self.waitchange(a[0], None, float(a[1]), ctx)
+        elif cmd == 'append':
+            self.append(*a)
+        elif cmd == 'pull':
+            self.raw(self.adb('shell', 'stat', '-c', "'%s bytes, mtime %y'", a[1]))
+            self.raw(self.adb('shell', 'sha256sum', a[1]))
+            self.raw(self.adb('pull', a[1], a[0]))
+            self.log(f'  pulled {a[1]} to {a[0]}')
+        elif cmd == 'raw':
+            self.raw(self.adb(*a))
         elif cmd in ('type', 'typepw'):
             for attempt in range(4):
                 el = wd.wait(a[0], 15)
