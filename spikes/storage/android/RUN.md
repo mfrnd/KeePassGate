@@ -1793,12 +1793,15 @@ for node, 8 of 8 and 30 of 30 logs. The checks, pointed at the fresh record with
 Every file claim of the rows holds on the fresh record: in `tables.py` all 61 of the first
 measurement's rows, the screen claims among them, which read the listing in `k.py`'s format as
 written; in `overwrite.py` each case's replacement, runs, file and NEW's changes, 55 claims. The 18
-that do not hold are the claims about what the screen showed and in what order the steps came
-(`-showed`, `-sequence`, and the HOME and launcher half of 2g's and 2h's `-replacement`), which
-find the old flow's steps by their `<flow>.flow:<line>` prefix and `k.py`'s commands: their facts
-are the dialogs, the waits and the listings, held to the record above, and the order is the
-case's, which is the record's (18.7). Of the 7 claims across the rows, `2.1-dialog-18`
-holds as written; `2.2-3a` finds Save by its step line, as the 18 do; and the other five read
+that do not hold on this record are the claims about what the screen showed and in what order the
+steps came (`-showed`, `-sequence`, and the HOME and launcher half of 2g's and 2h's
+`-replacement`), which find the old flow's steps by their `<flow>.flow:<line>` prefix and `k.py`'s
+commands, which this record's step logs do not write: their facts are the dialogs, the waits and
+the listings, held to the record above, and the order is the case's, which is the record's (18.7).
+From 18.9 on every step of these cases writes its old flow's line, and on K1's batch run again 17
+of the 18 hold, the 18th, `2.2-3b-sequence`, not holding on the record either (18.9). Of the 7
+claims across the rows, `2.1-dialog-18` holds as written; `2.2-3a`
+finds Save by its step line, as the 18 do, and holds with them in 18.9; and the other five read
 every run of the measurement, KeePassDroid's and K2's (6a, 6b, 3d) among them, which the K1 record
 does not hold. Read over K1's runs alone (the check's case lists cut to K1's rows, a scratch
 reading not carried): `5-k2a` holds; `2.1-only-entry` holds for each of the 15 "No, overwrite" and
@@ -1835,7 +1838,8 @@ database...". In the two runs four loads took 22 to 38 s, the slow load of 18.3.
 - **The listing** is not `Runner.screen()` as it stood: that reads every window, the system's bars
   among them, and the page source leaves out the window decor's two views.
 - **`tables.py`'s screen claims** (A.5 item 4) hold on the fresh record as written, the listing
-  printed in `k.py`'s format; `overwrite.py`'s do not, reading the old flow's step lines.
+  printed in `k.py`'s format; `overwrite.py`'s do not on this record, reading the old flow's step
+  lines, which the step logs write from 18.9 on.
 - **A long press** needed more than a step: the starting state's touch and hold of 1.5 s makes
   `k.py`'s 1.2 s a tap.
 - **The fast time**: estimated at 31 minutes, the run took 42.4: a case of the overwrite
@@ -1843,3 +1847,261 @@ database...". In the two runs four loads took 22 to 38 s, the slow load of 18.3.
   the fixed windows staying.
 - **`checks\overwrite.py --root`** did not read a fresh record until it read one without
   `verdicts-not-counted.txt`.
+
+### 18.9 Phase 1 of the port: settings, QuickUnlock and WebDAV, and the old flows' lines
+
+<!-- cspell:ignore rclone typepwck appendpw tapb scrollto srv sverdicts UiScrollable keyguard -->
+<!-- cspell:ignore noredact alwaysmerge nocheck quickunlock cacheonly serverstopped dumpsys -->
+<!-- cspell:ignore cachemark -->
+
+On 2026-12-06 the second part of phase 1: what the harness needed for the cases of sections 11 and
+12 that change Keepass2Android's File handling settings, unlock it by QuickUnlock, or open a file
+over WebDAV with no desktop writing beside it, each part measured where it rests on something no
+record shows; those cases written, run and held to their records; and the step logs written so
+that the checks find a step by its old flow's line, which 18.8 left them unable to.
+
+**What was built.**
+
+- **The old flow's line of every step.** A step of the overwrite and synchronize measurements'
+  cases carries the line of the old flow it stands for, `<flow>.flow:<n>` and `k.py`'s command, as
+  the record's step log has it; the step is logged under that line, and its own form closes it
+  with its time (`steps.py`). The checks are unchanged and find a step as they find it in the
+  record. The other way, a reader of the fast form in the checks, would have changed the checks,
+  whose results on the record would then have needed showing unchanged; this way leaves them as
+  they were. A password in an old line is written `<the password>`, as every typed password is
+  here. Before any run, `fast\probe\old_lines.py` held the lines to the record (`old-lines.txt`):
+  every case of K1, K2 and K3 unrolled with the record's answers to its waits, 50 of 52 cases'
+  lines are the record's step lines in order, a failed case's up to its failing step; the two
+  others are B-6d's, short of the press that landed on no line.
+- **The screen lock PIN as a starting state** (`a-pin`, `none-pin`), each with a snapshot of its
+  own, set or taken away at each preparation and taken away at the run's end, since it lives in
+  the device's storage and outlives the run. Each case logs, after its load, the line
+  `setprefs.sh` printed when its state was prepared, as `run-sy.sh` logged that line in each run.
+- **rclone, as recorded, for the synchronize measurement's cases** (the kind `sy`, as `run-sy.sh`
+  ran them): `server\fetch-rclone.sh` staged where it finds the root `android.sha256`, so that it
+  runs unchanged and holds the archive to the published `SHA256SUMS` and to the pin;
+  `fast\rclone.sh` runs it with `server.sh`'s flags and starts, stops, freezes and thaws it; the
+  opened copy put with `srv-put.sh`, the server's file and the cache stated with `srv-stat.sh`
+  and pulled after; the run's `rclone.log` and that `SHA256SUMS` laid out as the record's
+  `server\`. Section 17's cases stay on `davserve.py`; a run starts the server a case needs and
+  stops the other.
+- **The steps the settings flows take**: `scrollto`, `k.py`'s swipes; the row pressed by its title,
+  where `k.py`'s `tapb` pressed; `checkstate` in `k.py`'s words where it finds nothing to check; and
+  `prefs.sh` staged.
+- **The events step**, `events`, in place of `events.sh` (below), and `notif.sh` staged.
+- **The cases** (`k2a_cases.py`): `ow-setting`, `ow-setting-reopen` and `ow-qu`; the two kinds of
+  attempt section 2.5 counts, as deliberate cases under their attempts' tags and file names:
+  `ow-setting` with no answer (the setting turned off, the question left) and `ow-setting-shown`
+  (the screen shown, nothing pressed); `sy-s1` to `sy-s9` for the cases of section 12 with no
+  desktop writer, each following its own log's flows; and `x-webdav`, the exploration that met
+  the cleartext refusal, from nothing stored. The batches `fast\batches\k2a-settings.txt` (K2) and
+  `k2a-webdav.txt` (K3), in the record's order and with its repeats.
+- **The fresh record**: `layout.py` lays an attempt out where the record keeps its attempts
+  (`logs\not-counted\`, `runs\not-counted\`, its verdict line in `verdicts-not-counted.txt`), and
+  the synchronize measurement's cases with the run's `rclone.log` and `SHA256SUMS`.
+- **An emulator that ends in a load** (the runs, below): `run.py` waits for adb with the emulator's
+  process in view, starts an emulator that has ended again, cold, which finds the snapshots where
+  the run saved them, and makes the load again, once; a running emulator is waited for 240 s,
+  where the wait was 60 s.
+
+**What was measured** (`fast\probe\h2.py`; its output `fast\probe\recorded\h2-2.txt` to
+`h2-4.txt`, the File handling screens it listed under `h2-listings\` and the events step's raw
+polls under `h2-events\`), once, before a batch rested on it:
+
+1. **The servers inside a case.** `davserve.py` through `dav.sh` and rclone through `rclone.sh`
+   alike: a file put beside and renamed over, its state read; frozen, a request had no answer in
+   3 s; thawed, the same request was answered at once; stopped, refused; started again, answered;
+   the device reached either within 0.1 to 2.3 s. rclone v1.68.2, its archive `0e6fa180...a13c`
+   held by `fetch-rclone.sh` to the published `SHA256SUMS` and to the pin, its binary
+   `3f08f965...5425`, section 14's.
+2. **The PIN across a load.** Set on state `a` and that saved as a snapshot of its own: with `none`
+   loaded, the device had no credential; with the PIN's snapshot loaded, it had, no keyguard came
+   up and the program's start screen was in front. A load takes the PIN back to the snapshot's, so
+   each state with it has its own snapshot, and the run takes it away at its end.
+3. **The scroll to a setting.** `k.py`'s way, its swipes and then the old flow's extra swipe, found
+   "Check for modifications" after 2 swipes, as every run of the record did, in 6 s; a
+   `UiScrollable` found it in 10.4 s and stopped with the row at the screen's foot. Neither
+   listing is node for node the record's, and the record's own four listings of the screen are
+   three different ones (30, 30, 29 and 26 nodes: 6a's and 6b's alike, each attempt's its own):
+   where the swipes end varies with how far each flings. `k.py`'s way is taken. Pressing the row's
+   title turned the box off and stored `CheckForFileChangesOnSave` false, as `tapb` did.
+4. **The events step against `events.sh`.** `events.sh` cannot run beside the session: its
+   `uiautomator events` printed nothing until killed at its timeout, and the session went on. So
+   each window was watched twice, each time from the PIN's state loaded afresh and opened over
+   WebDAV: first by the step, then by `events.sh` with the session's server stopped and the same
+   press made by adb where the session had found it.
+
+   | Window | The events step | `events.sh` |
+   | --- | --- | --- |
+   | nothing pressed, 8 s | the window in front, "Keepass2Android" | the same |
+   | "Synchronize database...", 20 s | "Keepass2Android" | the same |
+   | P2 opened, 8 s | the notification "P2: Entry is available through KP2A Keyboard"; "Keepass2Android" | "Keepass2Android" |
+   | P2's password saved, 6 s | the notification; "Keepass2Android"; "Working…", the save's progress window | the notification |
+   | a toast of Android's Settings, `events.sh` started 3 s before the press | "You are now 3 steps away from being a developer."; "About emulated device" | the same |
+
+   With nothing pressed, `events.sh` logged the window in front: its own connection made the
+   device report that window, which is why the record's events lines name "Keepass2Android"
+   whatever was pressed. Started after a press, as the old flows started it, `events.sh` was
+   connected some time after: a notification posted at the press, and a window open in the first
+   seconds, came before it and are not in its lines. The step reads them all, the driver keeping
+   the text of a notification event for 3.5 s and every poll reading the windows. So the step logs
+   what `events.sh` logged, and what came in its first moments too: a "no toast" or "the window's
+   own only" that holds by the step holds by `events.sh`. The step's first form (`h2-2.txt`)
+   logged a notification twice, once under the driver's placeholder package, and no window where
+   nothing changed; read off its raw polls, the window in front at the start and the package of a
+   notification of the same text were added, and `h2-3.txt` and `h2-4.txt` are that form,
+   `steps.py`'s.
+5. **Notifications** (`notif.sh`, `dumpsys notification --noredact`): while the database is open,
+   the program's "Unlocked" notification; on opening P2 a second, "P2", "Entry is available through
+   KP2A Keyboard", with Copy User and Copy Password.
+
+**The gate after each change**: section 17's batch at the start of the second run, after this
+stage's harness, and of the third, after the restart: 10 of 10 cases ended each time, the files
+read as the record (14 of 14 blocks) and the questions as the record (10 of 10), the cases in 10.7
+and 10.5 minutes (`k2a-device-3\gate\` and `k2a-device-4\gate\`, the logs among the run's).
+
+**The runs.** Three, the emulator ending in a snapshot load twice on the way:
+
+1. `fast\recorded\k2a-settings-1\`, 13:30 to 14:00 UTC: K2 and K3 as a single run, its four
+   states prepared and saved in 3.5 minutes; 14 of its 24 cases, K2's 11 and K3's first three, and
+   then it stopped: at the 15th case's load adb did not answer within the 60 s `run.py` waited.
+2. `fast\recorded\k2a-device-3\`, 14:05 to 14:29 UTC: the gate, then K1 and the rest of K3. K1's
+   first 5 cases ended, and at the 6th case's load the run stopped as the first had. Its emulator
+   log has the emulator's crash handler writing "no stack mapping" at that moment, and the
+   process had ended, as the first run's had at its 15th load: an emulator that ended in the load,
+   twice in 31 loads, where the runs of 18.5 and 18.8 had loaded over a hundred times without it.
+   Why was not found.
+3. `fast\recorded\k2a-device-4\`, 14:31 to 15:40 UTC, with the restart in place: the gate again,
+   K1's 33 cases left and K3's 10 left, 53 of 53 ended in 66.5 minutes, the boot and two states
+   2.3 minutes. No emulator ended in its 53 loads, and the restart was not needed.
+
+Of K2's and K3's 24 cases, the five whose records failed failed the same way at the same step:
+the four attempts at the assert of a text no screen holds, after listing the question, and the
+exploration at the press on a file the refusal left unlisted. The other 19 ended, and so did
+K1's 38, fg-equal-same-overwrite-r3 among them, which 18.8's first run lost to the system's own
+dialog.
+
+**The proof, per row** (the inventory's rows). The three runs' cases were laid out as a single
+fresh record, `fast\recorded\k2a-device-4\record\` (the first measurement's part at its root, the
+overwrite measurement's below `overwrite\` with K1's and K2's runs, the synchronize measurement's
+below `k2a-synchronize\` with K2's and K3's), every database left out, and held to the record, the
+comparisons and checks beside it. Files: every dump, diff and verdict line by `compare_dumps.py`,
+18 of 18 files of the first measurement, 110 of 110 of the overwrite measurement's (K1's 85 among
+them) and 160 of 160 of the synchronize measurement's, with `--reads` and without it alike.
+Questions: `compare_dialogs.py --all`, every dialog and every wait in order, 8 of 8, 39 of 39 and
+15 of 15 logs. Screens: `compare_screens.py`, 8 of 8, 34 of 39 and 13 of 15 logs, K1's 38 logs
+all the same: the 7 that differ are K2's and K3's and differ in a listing only, each of two kinds
+the record shows varying itself, and in nothing else once those are set aside (a scratch reading):
+
+- **the File handling screen's scroll**: where `k.py`'s swipes end varies, and the record's own
+  four listings of the screen are three different ones (measured above);
+- **the moment's**: the launcher's date and weather after QuickUnlock ("Sunday, Dec 6", where the
+  record's runs read "Monday, Nov 16", its two 3d runs differing in their weather), and the age the
+  program's WebDAV browser gives a file ("Yesterday, " in the record's case 1, which ran across
+  midnight, and in none of its others).
+
+| Row | Case, runs | Files | Questions | Screens | The checks' claims | Legacy s | Fast s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B-6a | `ow-setting` overwrite, 1 | dump, 2 diffs, verdict | "Merge changes?" at Save | 2 listings, the settings screen and the group view | `overwrite.py` 2.5's 6a: 6 of 6 | 187 | 95 |
+| B-6b | `ow-setting-reopen`, 1 | the same | the same | 3, the settings screen scrolled otherwise (the record varies) | 6b: 6 of 6 | 265 | 134 |
+| B-6c | `ow-setting` no answer, 2 attempts | the same, `=NEW-diff`, as not counted | the question, then the fail | 2 each, the settings screen scrolled otherwise | with 6a, 6b and B-6d: `2.5-four-false`, `2.5-side-effect` | 172, 168 | 87, 82 |
+| B-6d | `ow-setting-shown`, 2 attempts | the same | the same | 1 each | as B-6c | 164, 169 | 97, 85 |
+| B-3d | `ow-qu`, 2 | dump, diffs, verdicts | the question at Save | 5 each, the launcher's date and weather the moment's | 2.6: 5 of 5 | 207, 189 | 87, 87 |
+| C13 | `sy-s6` Always merge on conflict, 1 | server, cache, local backup, their diffs, verdicts | none, the 15 s wait not there | 2 listings, 2 checks, 3 prefs | `k2a_synchronize.py` 3-6: 5 of 5; 5's always-merge column 10 of 10 | 248 | 145 |
+| C14 | `sy-s6` Check for modifications, 1 | the same | the question, "No, overwrite" | the same | 3-7: 5 of 5; 5's check-off column 10 of 10 | 237 | 123 |
+| C16 | `sy-s9`, 1 | the same | the question, "Yes, merge" | 6 listings, the launcher's date the moment's | 4-9: 4 of 5, `4-9-sequence` known not to hold, as on the record; 5's quickunlock column 10 of 10 | 250 | 118 |
+| C1 | `sy-s1`, 1 | the same | none; the WebDAV login dialog | 7 listings, the browser's file age the moment's | 2-1: 5 of 5 | 186 | 107 |
+| C2 | `sy-s2`, 2 | the same | the same | 5 each | 2-2: 5 of 5 | 177, 198 | 96, 109 |
+| C3 | `sy-s3a`, 1 | the same | none, the 15 s wait not there | 3 | 2-3a: 5 of 5 | 238 | 121 |
+| C4 | `sy-s3b`, 1 | the same | none, the 3 s wait not there | 3 | 2-3b: 5 of 5, the notification at the save among them | 211 | 138 |
+| C5 | `sy-s3c`, 2 | the same and the cache after "Synchronize cache copy with source" | none, the 15 s wait not there | 6 each, the menu in cache-only mode among them | 2-3c: 5 of 5 | 262, 285 | 162, 160 |
+| C10 | `sy-s5` merge, 2 | the same | the question at Save, "Yes, merge" | 2 each | 3-5-merge: 5 of 5; 5's save-merge column, below | 173, 173 | 81, 82 |
+| C11 | `sy-s5` overwrite, 1 | the same | the question, "No, overwrite" | 2 | 3-5-overwrite: 5 of 5; 5's save-overwrite column 10 of 10 | 168 | 80 |
+| C15 | `sy-s8`, 2 | the same and the cache after the reopen | none, the 3 s wait for the file list and the 25 s wait not there | 8 each | 4-8: 5 of 5; 5's reopened column 10 of 10 | 277, 289 | 154, 155 |
+| 1.1 | `x-webdav`, 1 | none pulled | "Error", the cleartext refusal word for word | 1 listing, 11 nodes | no claim | 96 | 51 |
+
+**The checks**, pointed at the fresh record with `--root`, unchanged:
+
+- **K1**: of the 18 claims of `overwrite.py` that 18.8 left not holding, 17 hold, every step found
+  by its old flow's line in the record's order: the `-showed` of 1a to 2e, 2g and 2h, the HOME and
+  launcher half of 2g's and 2h's `-replacement`, 3b's `-showed`, 3c's `-sequence` and `-showed`,
+  5's `-sequence` and 4's `-showed`. The 18th, `2.2-3b-sequence`, does not hold on the record
+  either and is the check's own known exception. So in `overwrite.py` every row of K1 holds whole,
+  1a to 2h, 3a, 3c, 5, 4 and X1, and 3b but its known sequence; and `tables.py` holds the same 65
+  claims as on 18.8's record, all 61 of K1's rows among them.
+- **K2**: `overwrite.py` 6a 6 of 6, 6b 6 of 6, `2.5-four-false`, `2.5-side-effect` and 3d 5 of 5;
+  `k2a_synchronize.py` 3-6 5 of 5, 3-7 5 of 5, 4-9 4 of 5 (`4-9-sequence`, the check's own known
+  exception), and table 5's always-merge, check-off and quickunlock columns, 10 of 10 each.
+- **K3**: `k2a_synchronize.py` 2-1, 2-2, 2-3a, 2-3b, 2-3c, 3-5-merge, 3-5-overwrite and 4-8, 5 of
+  5 each; table 5's save-overwrite and reopened columns, 10 of 10 each; and `1.1-rclone`, the
+  server being rclone as recorded and the run keeping its log and the `SHA256SUMS` its archive was
+  held to.
+
+Of the whole, `tables.py` holds 65 of 388 claims, as on 18.8's record, `overwrite.py` 96 of 117
+and `k2a_synchronize.py` 129 of 204. Every claim that does not hold is of three kinds, none a
+ported row's own:
+
+- **claims about how the record was made**, which a fresh record cannot hold: the installed APKs'
+  hashes and `verify.txt` (`1.1-apks`, `1.1-installed`), `pm clear`'s answer on each log's second
+  line, where a case's log has its snapshot load (`1.1-timezone`), the given file's time measured
+  from a log's first line, which a case writes before its load (`1.3-given`), the record's counts
+  of runs and of attempts not counted (`1.4-counts`, `1.4-not-counted`, `1.3-counts`,
+  `1.3-not-counted`), and the fresh record's bases, OLD 9317 bytes where the record's is 9301
+  (`1.2-OLD`, `1.2-NEW-same`, `1.2-NEW-ident`);
+- **claims of rows no batch here ported**: KeePassDroid's (`3-*`, `5-kpd`), and the synchronize
+  measurement's cases 4, 4b, 4 B and 5 B, where the desktop writes between two presses or
+  preferences B are stored (K5, K4): their rows' claims, table 5's two columns of case 4, and the
+  claims across rows that read their runs;
+- **claims across rows**, which read every run of the measurement. Read over the ported runs alone
+  (a scratch reading, the checks' run lists cut to those runs), `overwrite.py` holds as over the
+  whole, its `2.1-only-entry` and `5-k2a` as written, the record holding K2's runs beside K1's;
+  and `k2a_synchronize.py` holds 194 of 204: `1.1-open`, `1.1-prefs`, the phone's column of 1.2,
+  `1.2-SNEW-fixed`, `7-loss` (the two of its three losing runs that are ported, 5's overwrite and
+  7's), `7-kdbx-4.0` and table 5's save-merge column over C10's two runs (it reads 5 B's as well,
+  K4's) hold, and case 4's claims read no run there. The 10 that do not are the record's counts
+  (`1.3-counts`, `1.3-not-counted`, `5-columns` and the runs of 4, 4b, 4 B and 5 B),
+  `3-5-B-showed`, which reads an attempt at 5 B, and `4-9-sequence`.
+
+**Repeats as recorded.** Of the usage-count race of C12 to C14, K2 ports C13 and C14 (C12 is 5 B,
+K4's), a run each, and both came out as the record's own outcome, their files the record's
+without `--reads` as with it: 2 of 2. Keepass2Android's crash at "Synchronize cache copy with
+source" (18.5) came in none of the runs here: neither in C5's two runs, which press it, nor in the
+eight WebDAV cases of section 17's batch in the two gates, where 18.5 met it; the synchronize
+measurement's cases that press it on a conflict, case 4's, are K5's. No case crashed, and none
+was repeated for it; the two cases at whose load the emulator ended, s2-server-r2 and
+merge-PC-r2, ran in the third run and ended.
+
+**Time.** The legacy runs of K2's 11 cases took 37.6 minutes, the fast cases 19.0; K3's 13 cases
+45.5 and 24.9; K1's 38, run again with their old lines, 80.5 and 39.7, where 18.8's took 40.0.
+In the third run a load took 2.4 to 25.8 s, five of its 53 over 15 s, the slow load of 18.3, and
+a session 6.9 to 19.2 s. The synchronize measurement's cases took 80 to 162 s against the legacy
+168 to 289 s, the most of it in the old flows' fixed windows, which the cases keep: the 15 to 25 s
+waits for a question that does not come, and the 15 or 20 s of events after "Synchronize
+database...".
+
+**What the inventory had otherwise.**
+
+- **The no-cleartext state** of H2 is H1's state `none`: the exploration that met the refusal
+  stored nothing, and neither does `none`. No state of its own was needed.
+- **Preferences B** are no row's of K2 or K3: of the synchronize measurement's runs only 4 B and
+  5 B ran with them (C9, C12), which are K5's and K4's.
+- **The PIN** (B.8 item 4, C.8 item 4) is a snapshot per state: a load takes the PIN back to the
+  snapshot's, measured, so a case loads the PIN with its state.
+- **The press on a setting's row**, "not measured", reaches the row: pressing its title turned the
+  box off, as `tapb` did.
+- **The "no toast" windows** (C.5 item 3, G7 c) are kept with an observer that shares the session
+  and logs what `events.sh` logged and more: `events.sh`, started after a press, missed what came
+  in its first moments, and the record's windows hold "Keepass2Android" because its own connection
+  made the device report the window in front.
+- **The server's state lines** come from the record's own `srv-put.sh` and `srv-stat.sh`, staged
+  unchanged, where the inventory had `dav.sh stat` and `cachemark`; and the checks find every
+  step of these cases by its old flow's line, where the inventory weighed a fast-shape reader in
+  the checks.
+- **The 18 claims** of 18.8 are 17 that hold with the old lines and `2.2-3b-sequence`, which the
+  record does not bear out either; the inventory had all 18 holding once the lines were written.
+- **`1.1-rclone`** holds on the fresh record; the inventory had it unable to.
+- **B-6d** is ported as the screen shown with nothing pressed, not a press landing on no line.
+- **The fast time**: K2 estimated at 17 minutes took 19.0, and K3 estimated at 15 to 19 took 24.9:
+  the synchronize measurement's cases keep the old flows' fixed windows, and each opens its file
+  over WebDAV through the login dialog and the program's browser, 38 s in 5's first run, the
+  old flow's two sleeps 8 s of it.
