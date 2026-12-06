@@ -1031,7 +1031,7 @@ line is empty: `env.sh`'s `pin` resolves the pin file from the script's own dire
 <!-- cspell:ignore Maestro maestro uiautomator UiAutomator Appium appium toybox sigsuspend vsock -->
 <!-- cspell:ignore MultiDisplay multidisplay snapload ktime devsaved cachesaved serversaved -->
 <!-- cspell:ignore davrequest pread pthread syscr rchar aemu googlesource nocompress userfaultfd -->
-<!-- cspell:ignore Popen Quickboot SHASUMS strace -->
+<!-- cspell:ignore Popen Quickboot SHASUMS strace logcat davquick tcpdump -->
 
 Section 17's runs took 92 to 401 s each, and the overwrite runs of section 11 88 to 264 s. On the
 maintainer's decisions of 2026-12-05, criteria 1 and 3 (what a save and a merge do to the file) go
@@ -1179,13 +1179,15 @@ page when the guest touches it (`OnDemandSnapshotLoad`), was named among those;
 here, and it needs `userfaultfd`, which `vm.unprivileged_userfaultfd = 0` denies a user here.
 Whether it was in effect then was not checked, and it was not tried again.
 
-**Two more things a load does.** It ends the Appium driver's instrumentation (its host side sees the
-process gone), so each case makes a new session, 7.7 to 10.7 s, the largest cost before a case's
-first step since the load is fast. And it brings back the device's clock as it was when the
+**Three more things a load does.** It ends the Appium driver's instrumentation (its host side sees
+the process gone), so each case makes a new session, 7.7 to 10.7 s, the largest cost before a
+case's first step since the load is fast. And it brings back the device's clock as it was when the
 snapshot was saved, and nothing sets it again: in run 5 every case's device clock read 18:55:14, up
 to 16 minutes behind the host. `run.py` sets the device's clock to the host's after every load
-(from run 6 on). After run 6 the stale clock was taken for the cause of a WebDAV failure of 18.5;
-run 7 met that failure with the clock set, so it is not.
+(from run 6 on). And it leaves the emulator's network side holding every connection the device
+had open, of which the device, taken back, knows nothing: the cause of a WebDAV failure of 18.5,
+in which the clock has a part as well. `run.py` stops the program before every load (from run 9
+on), which closes its connections.
 
 ### 18.4 The way of running
 
@@ -1228,10 +1230,13 @@ to the cache or a synchronization), the server's file written and steady (`serve
 after the last "Synchronize database...", the request reaching the server and 2 s of quiet
 (`davrequest`) before a question is looked for 5 s more. Two pauses of the old WebDAV flow are kept
 as they were, 4 s after the save to the cache and 2 s after opening the menu, for the crash of
-18.5. Before a WebDAV case the runner waits until the device reaches the server, and after a
-snapshot load it sets the device's clock to the host's (18.3). The accessibility events `events.sh`
-logged are not taken: `uiautomator events` would take the device's one UiAutomation connection from
-the session, and in section 17's record they hold window titles only.
+18.5. Before a WebDAV case the runner waits until the device reaches the server; before a
+snapshot load it stops the program, and after it sets the device's clock to the host's (18.3).
+On a failed case it keeps the device's whole system log and its network state beside the step
+log (`<tag>.logcat`, `<tag>.net`; they name the device's packages and paths and are not for
+committing), and `KPG_EMULATOR_FLAGS` adds emulator flags to one run. The accessibility events
+`events.sh` logged are not taken: `uiautomator events` would take the device's one UiAutomation
+connection from the session, and in section 17's record they hold window titles only.
 
 From Windows, once: the family's setup of section 5 (the SDK, `kpg30`, the APK), then
 
@@ -1270,7 +1275,7 @@ every line the same but each file's size (`fast\source\recorded\compare.txt`), w
 9 KB smaller than the device's and changes nothing the product reads. That `compare_read.py`
 discriminates: a reading with two blocks' headers exchanged finds no record for either.
 
-**Criterion 2 and the files, on the emulator.** Seven runs of the batch, each kept whole under
+**Criterion 2 and the files, on the emulator.** Nine runs of the batch, each kept under
 `fast\recorded\<n>\` (`run.log`, every case's step log under `logs\`, the product's reading of the
 files left, and both comparisons), the WSL home written `<home>`; no database is carried, and no
 password: the steps log a typed password as `<the password>`.
@@ -1283,39 +1288,104 @@ password: the steps log a typed password as `<the password>`.
 | 4 | app | the same, WebDAV only, with the system log on failure | 2 of 3 (a fourth case lost to a second adb client of the session's, not counted) | not read | 2 of 3 |
 | 5 | snapshot | with the pauses, the clock not set | 7 of 10 | 8 of 8 | 7 of 10 |
 | 6 | snapshot | with the pauses and the clock set | **10 of 10** | **14 of 14** | **10 of 10** |
-| 7 | snapshot | as committed: the same, the snapshot saved without compression (18.3) | 9 of 10 | 12 of 12 | 9 of 10 |
+| 7 | snapshot | the same, the snapshot saved without compression (18.3) | 9 of 10 | 12 of 12 | 9 of 10 |
+| 8 | snapshot | the same, by the run's own Appium server, the host's side of port 8080 captured | 8 of 10 | not read | 8 of 10 |
+| 9 | snapshot | as committed: the same, the program stopped before each load | 9 of 10 | not read | 9 of 10 |
 
 "Question as the record": the "Merge changes?" title, message and three buttons word for word in
 every merging case, and the waits for a question in order (asked at "Synchronize cache copy with
 source", not asked at "Synchronize database...") as each recorded log has them; for the saves, no
-question. Every file a case left read as the recorded file of the same tag, in every run. **Every
-failure was the harness's or the device's, none a different answer of the program**, of two kinds:
+question. Every file a case left read as the recorded file of the same tag, in runs 1 to 7; runs 8
+and 9 keep the run log, the step logs, the host's packets on port 8080 and the comparison of the
+questions, and their files were not read. **Every failure was the harness's, the emulator's or
+a crash of the program, none a different answer of the program**, of three kinds:
 
 - **The program's process dying at "Synchronize cache copy with source"**, after which the
-  program stood at its unlock screen (5 of 23 WebDAV cases: one each in runs 1, 2, 3, 4 and 5; in
-  run 1 the screen was not yet logged on a failure, and the server's log shows the same two reads
-  and no upload):
-  the system log of runs 4 and 5 holds the crash, an exception on the main thread in
-  `PwGroupListAdapter.getView`, in a layout pass, about a second after the synchronization was
-  pressed. Without the old flows' pauses the press came within about a second of the save to the
-  cache; the old flows paused 7 s after that save and 2 s after opening the menu, and `k2a_cases.py`
-  pauses so again (from run 5 on). Run 5 still had one crash, with the device's clock stale (next
-  item); run 6, with both, none in 4. The runs do not separate what the pauses did from what the
-  clock did; run 7 had none in 3. A crash of the program while synchronizing is a finding about
-  Keepass2Android, not about the store, and was not pursued; the old harness's slower pace may be
-  why its runs never met it.
+  program stood at its unlock screen: **a race inside Keepass2Android, in 1.15-r6 and in 1.16-r2
+  alike.** Read from the device's system log, which `run.py` keeps whole on a failure from run 8
+  on, and from the program's source at both tags. `SynchronizeCachedDatabase.cs` runs on a thread
+  of its own. Finding the file changed on both sides, it starts the save, which logs "Conflict.
+  True True True", puts the "Merge changes?" question on the screen and returns; and then, still
+  on its own thread, it calls `Database.UpdateGlobals`, which empties and refills the set of the
+  database's elements (`Database.Elements`, a `HashSet` under no lock). Its other branch, for a
+  file changed on the server only, posts the same call to the main thread. The main thread is
+  laying out the group list at that moment, the menu having just closed, and looks each group up
+  in that set (`Kp2aApp.TryFindDatabaseForElement`, from `PwGroupView.PopulateView` under
+  `PwGroupListAdapter.GetView`). 10 to 20 ms after the "Conflict" line the lookup finds nothing,
+  on 1.15-r6 after an `InvalidOperationException` of the set's enumerator that it logs and
+  swallows, and `FindDatabaseForElement` throws "Database element KeePassLib.PwUuid not found in
+  any of 1 databases!" out of the layout pass, which ends the process
+  (`recorded\9-snapshot\dav-BA-r2-crash.txt`).
+
+  On 1.15-r6 it came in 4 of the 13 WebDAV cases that reached the synchronization without the
+  old flows' pauses (runs 1 to 4) and in 3 of 24 with them (runs 5 to 9, and a run of eight
+  WebDAV cases that is not recorded): the pauses, 4 s after the save to the cache and 2 s after
+  opening the menu, which `k2a_cases.py` keeps from run 5 on, make it rarer and do not prevent
+  it. Section 17's recorded runs never met it. **On 1.16-r2**, the newest release on 2026-12-06,
+  whose `SynchronizeCachedDatabase.cs` is 1.15-r6's line for line and whose lookup in `App.cs`
+  is the same code: installed for this question alone by `fast\probe\k2a-release.sh`, with
+  1.15-r6 put back after (`fast\probe\recorded\k2a-release.txt`), twelve WebDAV cases without
+  the pauses (`batches\k2a-crash.txt`, the case `davquick`) had 11 reach the synchronization and
+  2 crash there, with the same exception from the same place (`recorded\crash-1.16-r2\`). The
+  program's issue 1936, "Synchronizing/reloading database causes a crash", opened 2022-02-21 with
+  this stack and closed 2026-11-18 as "should be fixed", is this crash. It is a finding about
+  Keepass2Android, not about the store: what the program wrote in the cases that did not crash
+  is what the record has.
 - **"Cannot connect to file provider service"** when the WebDAV file was to be chosen (runs 1, 2,
-  5 and 7, 5 cases): **the cause is not found.** The program showed the error after OK on the
-  WebDAV login, no request of its own having reached the server, though the device's shell had
-  reached it seconds before. It came only after a snapshot load (5 of 20 WebDAV cases; with the
-  program reset in place, 0 of 7) and never in a run's first WebDAV case (0 of 5): it was the
-  5th, 9th, 9th, 10th and 10th case of its run. After run 6 it was put down to the device's
-  clock, stale after a load (18.3) and set from run 6 on; run 7 met it with the clock set, so run
-  6's 4 of 4 was chance. Two things looked at after run 7 were in order: for 45 s after a load,
-  at once and after 8 minutes idle, root and the program's user each reached the server from the
-  device every second, over the same default network; and a connection held open across a load
-  did not break the next (6 of 6 answered), though the device takes the same source port after
-  every load. Those two ran from scratch scripts and are not recorded here.
+  5, 7 and 8, 6 cases): **a connection the emulator kept across a snapshot load.** The words are
+  the program's file chooser's, around "The server could not be reached", which the program
+  shows for a connection that timed out, and its log has the timeout (run 8,
+  `recorded\8-snapshot\dav-AB-r2-failure.txt`): "failed to connect to /10.0.2.2 (port 8080) from
+  /10.0.2.16 (port 43868) after 25000ms", the device's connection tracking holding that
+  connection as sent and never answered. What happens, each step measured:
+
+  1. A WebDAV case ends with the program holding its connection to the server open. The load
+     that starts the next case takes the device back to a state that knows nothing of that
+     connection, and the emulator's network side keeps it: on the host's side of port 8080
+     (`recorded\8-snapshot\host-8080.txt`, by `tcpdump` inside WSL, local time) the program's
+     connection of the fifth case, opened at 01:03:28, is closed only at 01:08:22, by the
+     tenth case's connection, the ninth's having gone unanswered from 01:07:26 to 01:07:51.
+  2. After a load the device gives the program's connection the source port it gave it the
+     time before, so the new connection's first packet reaches the emulator as a packet of the
+     kept one.
+  3. The device's kernel (5.4) starts a connection's sequence numbers from its clock, a full
+     turn every 274.9 s (2^32 steps of 64 ns). Where the new connection's numbers start above
+     the kept one's, the emulator drops the kept connection and the device's second try, a
+     second later, is answered: every WebDAV case that worked after another has the old
+     connection closed one second before the new one opens. Where they start below, the
+     emulator discards the packet and every repeat of it, and the program gives up after its
+     25 s.
+  4. `fast\probe\stale-syn.sh` does this on purpose (`fast\probe\recorded\stale-syn.txt`): a
+     connection held, the snapshot loaded, the device's clock set D seconds on, a connection
+     from the same port. With D of 30, 100 and 130 s it was answered after 1.7 to 3.4 s and the
+     kept connection was gone; with D of 145, 200 and 260 s there was no answer in 12 s and the
+     kept connection stood; with D of 290 s it was answered after 3.2 s. The turn is at half of
+     274.9 s. An earlier run of it gave the same seven answers.
+
+  So a case fails when the program's connection comes, by the device's clock, in the second
+  half of a turn after the connection of the WebDAV case before it: 137 to 275 s after, or that
+  and whole turns. With the load fast, that is the ninth case of the batch, about 237 s after
+  the fifth's, in run 7 and in run 8 alike; run 6's ninth came about 141 s after its fifth by
+  the step logs, too near the half to call, and was answered. With the clock left as the load
+  brings it back (runs 1, 2 and 5), every case's connections start at nearly the same reading
+  of the clock while the kept connection's numbers have moved on by what it carried, which puts
+  the new start below more often than not; that was not measured on its own. It never came in a
+  run's first WebDAV case, which has no connection before it, nor with the program reset in
+  place, where no load takes the device back. The emulator's network side answers as a TCP of
+  the BSD kind answers an old duplicate; its source was not read for this. Neither the program
+  nor the store is at fault.
+
+  **`run.py` stops the program before every load**, which closes its connections while the
+  device still knows them. Run 9, the batch at the same pace, had its ninth case answered, and
+  the host's side has every connection of the program's closed at the end of its own case
+  (`recorded\9-snapshot\host-8080.txt`). **This reverses "the cause is not found"**, which
+  stood here after run 7, and before it, after run 6, that the stale clock was the cause: the
+  clock decides which half a connection falls in, and setting it right does not help. The
+  emulator's own `-tcpdump` was no help in finding it: its file held 123 s of packets and none
+  from 10.0.2.16, the address the device reaches the host from.
+- **A press on the file in the system picker taken as a long press** (run 8, merge-AB-r2, once
+  in nine runs): the picker took 5 s to appear, the device vibrated at the press, the file was
+  marked and not opened, and no password field came. Not pursued.
 
 **Which server drove the runs.** An Appium server started by hand while 18.2 was probed was still
 listening on port 4723 through runs 1 to 7, and `appium_up` took whatever answered on the port for
@@ -1326,7 +1396,7 @@ server, the second with that check in place, ended without a failure (47.6 and 4
 recorded).
 
 **Timings, per case and per run.** Section 17's recorded runs, its timed session of 18.1, and the
-new way: run 7 as committed, run 6 with the snapshot still saved compressed, and run 3 for the
+new way: run 7, run 6 with the snapshot still saved compressed, and run 3 for the
 reset of the program in place of the snapshot:
 
 | Case | Recorded (section 17) | New, snapshot (run 7) | New, snapshot saved compressed (run 6) | New, app reset (run 3) | Source harness |
@@ -1344,7 +1414,8 @@ and the 10 cases that need the screen in 11.5 minutes from one snapshot. A case 
 spends about 10 s before its first step, the load 2 s and the new session 8 s, where clearing and
 preparing the program again took 21 to 26 s. **This reverses what stood here on 2026-12-05**, "The
 snapshot costs more than it saves here": that was the snapshot saved compressed, whose load took
-47 to 62 s (18.3). `--reset app` stays, and is the way that has not met the WebDAV failure above.
+47 to 62 s (18.3). `--reset app` stays. Stopping the program before a load (run 9) adds half a
+second a case.
 One load of run 7 took 22.4 s, add-r2's; the same case's load was the longest of runs 2, 5 and 6
 too, by 15 to 20 s, and why was not looked into. Not measured: the WebDAV cases with the pauses
 under `--reset app` (run 3 predates them; they add about 6 s).
