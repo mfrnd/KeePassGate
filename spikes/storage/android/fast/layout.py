@@ -23,8 +23,12 @@ family is one directory, and each family's check is pointed at its part with `--
 
 A case goes to the first family whose regex matches its tag (`.*` when none is given). The bases'
 dumps of the family's record are copied from where `run.ps1` makes them (`work\\base\\`,
-`sync\\base\\`, `work\\keepassdx\\base\\`) into the family's `base\\`; a base no probe makes (the
-four `DX*` of the KeePassDX measurement) is named as missing.
+`sync\\base\\`, `work\\keepassdx\\base\\`) into the family's `base\\`. A base no probe makes (the
+four `DX*` of the KeePassDX measurement) is taken from the run when a case of it made the base
+(`work\\bases\\`, run.py's KEEP), and read back into `base\\` by that family's probe; else it is
+named as missing. For the KeePassDX measurement, whose check reads the run scripts' summary lines,
+each case's line is written to `logs\\batch-fast.txt` as run-B.sh and run-ow.sh printed it, from
+the case's step log.
 
 With `--dump`, the family's own Windows-side scripts read every file back in Git Bash, as each
 measurement did: `collect.sh <run> <opened base>` (first); `verdict.sh` over the runs into
@@ -99,21 +103,32 @@ def bash(script, *args, out=None):
     return r.returncode
 
 
-def copy_bases(family, part):
+def copy_bases(family, part, work):
     f = FAMILIES[family]
     names = f['names']
     if names is None:
         rec = os.path.join(RECORDED, f['dir'], 'base')
         names = sorted(n[:-len('.kdbx.dump.txt')] for n in os.listdir(rec) if n.endswith('.kdbx.dump.txt'))
-    os.makedirs(os.path.join(part, 'base'), exist_ok=True)
-    missing = []
+    base = os.path.join(part, 'base')
+    os.makedirs(base, exist_ok=True)
+    missing, made = [], []
     for n in names:
         src = os.path.join(f['bases'], n + '.kdbx.dump.txt')
+        kept = os.path.join(work, 'work', 'bases', n + '.kdbx')
         if os.path.exists(src):
-            shutil.copy(src, os.path.join(part, 'base'))
+            shutil.copy(src, base)
+        elif os.path.exists(kept):
+            shutil.copy(kept, base)
+            made.append(n)
         else:
             missing.append(n)
-    print(f'{family}: {len(names) - len(missing)} base dumps copied from {f["bases"]}'
+    if made:
+        # The family's own probe, as its collect.sh reads a file back.
+        probe = os.path.join(ANDROID, 'probe', 'keepassdx', 'bin', 'Release', 'net48', 'StoreProbe.exe')
+        r = subprocess.run([probe, 'dumpdir', base], capture_output=True, encoding='utf-8', errors='replace', check=False)
+        print(f'  StoreProbe dumpdir base: exit {r.returncode}')
+    print(f'{family}: {len(names) - len(missing) - len(made)} base dumps copied from {f["bases"]}'
+          + (f'; made by the run and read back: {", ".join(made)}' if made else '')
           + (f'; not made there: {", ".join(missing)}' if missing else ''))
 
 
@@ -133,10 +148,33 @@ def dump(family, part, runs):
         out = os.path.join(part, 'logs', 'sverdicts.txt')
         bash(script, *[os.path.join(part, r) for r, _ in runs], out=out)
     else:
+        # The family's scripts read the bases from KPDX_WORK's base\, here the fresh record's own,
+        # which holds the bases a case of the run made beside the probe's.
+        os.environ['KPDX_WORK'] = posix(part)
         for run, base in runs:
             d = os.path.join(part, run)
             chain = any(re.match(r'^s\d\d-.*\.kdbx$', n) for n in os.listdir(d))
             bash(os.path.join(SCRIPTS, 'keepassdx', 'chain.sh' if chain else 'collect.sh'), base, d)
+
+
+def summaries(part, logs):
+    """The KeePassDX measurement's run scripts' summary line of each case, from its step log:
+    `<program> <op> r<n>: <rc line>, <failures> failures, <files>` (run-B.sh) or `<program> <tag>:
+    ...` (run-ow.sh, run-op.sh), the files those the case left."""
+    out = []
+    for prog, tag, log, run in logs:
+        with open(log, encoding='utf-8', errors='replace') as fh:
+            lines = fh.read().splitlines()
+        rc = [x for x in lines if x.startswith('### flow rc=')]
+        failures = sum('FAILED' in x for x in lines)
+        d = os.path.join(part, run) if run else ''
+        files = ' '.join(sorted(n for n in os.listdir(d) if n.endswith('.kdbx'))) if d and os.path.isdir(d) else ''
+        m = re.match(r'^(.*)-(r\d+)$', tag)
+        name = f'{m.group(1)} {m.group(2)}' if m and run and run.startswith('B') else tag
+        out.append(f'{prog} {name}: {rc[-1] if rc else "### flow rc=?"}, {failures} failures, {files}')
+    os.makedirs(os.path.join(part, 'logs'), exist_ok=True)
+    with open(os.path.join(part, 'logs', 'batch-fast.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(out) + '\n')
 
 
 def main(argv):
@@ -155,7 +193,7 @@ def main(argv):
         i += 1
     work, fresh = (os.path.abspath(a) for a in args[:2])
     logs = os.path.join(work, 'out', 'runs')
-    laid = {}
+    laid, each = {}, {}
     for prog in sorted(os.listdir(logs)):
         for name in sorted(os.listdir(os.path.join(logs, prog))):
             if not name.endswith('.log'):
@@ -175,10 +213,13 @@ def main(argv):
             runs = laid.setdefault(family, [])
             if run:
                 runs.append((run, opened(os.path.join(logs, prog, name))))
+            each.setdefault(family, []).append((prog, tag, os.path.join(logs, prog, name), run))
     for family, runs in laid.items():
         part = os.path.join(fresh, FAMILIES[family]['dir'])
         print(f'{family}: {len(runs)} cases laid out below {part}')
-        copy_bases(family, part)
+        copy_bases(family, part, work)
+        if family == 'keepassdx':
+            summaries(part, each[family])
         if family == 'synchronize':
             # The server's log and the SHA256SUMS its archive was held to, where the record keeps
             # its own (`server\\`), as run.py leaves them in `out\\`; the log of a second run laid

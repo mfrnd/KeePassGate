@@ -3,7 +3,7 @@
 shows, fact by fact, apart from the questions, which `compare_dialogs.py --all` holds.
 
     uv run --no-project python -I -X utf8 compare_screens.py <fresh logs> <recorded logs>
-        [--tag a=b]... [--only listings,checks,prefs,device,notif]
+        [--tag a=b]... [--only listings,checks,prefs,device,notif] [--aside id,id...]
 
 Both are directories of step logs, `<dir>\\<tag>.log` at any depth, as `compare_dialogs.py` reads
 them. Every fresh log is held to the recorded log at the same place with the same tag, or the tag
@@ -24,7 +24,9 @@ Set aside in every text, as in `compare_dialogs.py --all`: a local date and time
 key's fingerprint and the log's own tag, and here a clock time and a short date as well. Set aside
 in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
 Android's and not the program's, which `uiautomator dump` lists and the session's page source does
-not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8).
+not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8). `--aside` sets aside the nodes of the
+ids named as well, for a reading that shows what is left once a fact the record itself varies is
+set aside (KeePassDX's "modified" image, `database_modified`, RUN.md 18.10).
 Prints a line per log and, for a log that differs, the first fact of each kind that differs, and
 exits 0 when every fresh log has a recorded log and both agree in every kind.
 """
@@ -123,6 +125,7 @@ def summary(f):
 
 
 def main(argv):
+    global DECOR
     tags, args, only = {}, [], KINDS
     i = 0
     while i < len(argv):
@@ -132,6 +135,9 @@ def main(argv):
             i += 2
         elif argv[i] == '--only':
             only = tuple(argv[i + 1].split(','))
+            i += 2
+        elif argv[i] == '--aside':
+            DECOR = (*DECOR, *argv[i + 1].split(','))
             i += 2
         else:
             if not argv[i].startswith('--'):

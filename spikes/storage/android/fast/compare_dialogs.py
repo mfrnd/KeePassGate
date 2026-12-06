@@ -23,8 +23,8 @@ With `--all`, the same for every question a run met (`RUN.md` 18.7):
   no message on the screen is no dialog;
 - every wait for something to come or not (`ifthen`, `ifnot`), in order: what was waited for,
   read as its letters and digits (the old harness wrote a pattern, `Merge.changes`, the new
-  harness a selector, `text:Merge changes?`), and whether it was there; `--waits <regex>` keeps
-  only the waits for what matches;
+  harness a selector, `text:Merge changes?`, a pattern's inline flags such as `(?s)` set aside),
+  and whether it was there; `--waits <regex>` keeps only the waits for what matches;
 - set aside in every text: a local date and time (`Nov 16, 2026 8:16:22 AM`, KeePassDX's
   external-change dialog), a size (`16.52 kB`), a host key's fingerprint (`SHA256:...`, a new
   server's key), and the log's own tag, written `<time>`, `<size>`, `<key>` and `<tag>`.
@@ -81,6 +81,7 @@ def masked(value, tag):
 def key(spec):
     spec = text(spec) if spec[:1] in '\'"' else spec
     spec = re.sub(r'^(?:id|rid|text|textre|desc|ui):', '', spec)
+    spec = re.sub(r'\(\?[a-z]+\)', '', spec)
     return re.sub(r'[^0-9a-z_]', '', spec.lower())
 
 
