@@ -1,0 +1,46 @@
+# The first measurement's and the overwrite measurement's Keepass2Android cases on device files
+# that need the screen (RUN.md 5 and 11, ported in 18.8), each run as often as the record ran it
+# and in the record's order: the first measurement's rename, delete and six merges (scripts\batches\
+# k2a-ops.txt and k2a-redo.txt), the overwrite measurement's two explorations, then its counted
+# runs (scripts\batches-ow\k2a-first.txt, k2a-main.txt and k2a-window.txt). Every case starts from
+# the state `none`, as those runs did. The bases are run.ps1's, staged from work\base\.
+#   <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
+# cspell:ignore tmode
+rename-g S-argon - rename-g
+delete S-argon - delete
+merge-first C P merge-CP-r1 ENTRY=droid-merge
+merge-first P C merge-PC-r1 ENTRY=droid-merge
+merge-first C P merge-CP-r2 ENTRY=droid-merge
+merge-first P C merge-PC-r2 ENTRY=droid-merge
+merge-first C P merge-CP-r3 ENTRY=droid-merge
+merge-first P C merge-PC-r3 ENTRY=droid-merge
+x-storages OLD - x-storages
+x-menu OLD - x-menu
+ow-fg OLD NEW-diff fg-later-diff-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r1
+ow-fg OLD NEW-diff fg-later-diff-overwrite-r2 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r2
+ow-fg OLD NEW-diff fg-later-diff-overwrite-r3 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r3
+ow-fg OLD NEW-diff fg-later-diff-merge-r1 TMODE=later ANSWER=merge ENTRY=phone-fg-later-diff-merge-r1
+ow-fg OLD NEW-diff fg-later-diff-merge-r2 TMODE=later ANSWER=merge ENTRY=phone-fg-later-diff-merge-r2
+ow-fg OLD NEW-diff fg-later-diff-merge-r3 TMODE=later ANSWER=merge ENTRY=phone-fg-later-diff-merge-r3
+ow-fg OLD NEW-diff fg-later-diff-cancel-r1 TMODE=later ANSWER=cancel ENTRY=phone-fg-later-diff-cancel-r1
+ow-fg OLD NEW-same fg-equal-same-overwrite-r1 TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-same-overwrite-r1
+ow-fg OLD NEW-same fg-equal-same-overwrite-r2 TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-same-overwrite-r2
+ow-fg OLD NEW-same fg-equal-same-overwrite-r3 TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-same-overwrite-r3
+ow-fg OLD NEW-ident fg-later-ident-r1 TMODE=later ANSWER=none ENTRY=phone-fg-later-ident-r1
+ow-fg OLD NEW-ident fg-later-ident-r2 TMODE=later ANSWER=none ENTRY=phone-fg-later-ident-r2
+ow-fg OLD NEW-ident fg-later-ident-r3 TMODE=later ANSWER=none ENTRY=phone-fg-later-ident-r3
+ow-fg OLD NEW-same fg-earlier-same-overwrite-r1 TMODE=earlier ANSWER=overwrite ENTRY=phone-fg-earlier-same-overwrite-r1
+ow-fg OLD NEW-diff fg-earlier-diff-overwrite-r1 TMODE=earlier ANSWER=overwrite ENTRY=phone-fg-earlier-diff-overwrite-r1
+ow-fg OLD NEW-diff fg-equal-diff-overwrite-r1 TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-diff-overwrite-r1
+ow-fg OLD NEW-same fg-later-same-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-same-overwrite-r1
+ow-bg OLD NEW-diff bg-later-diff-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-bg-later-diff-overwrite-r1
+ow-bg OLD NEW-diff bg-later-diff-overwrite-r2 TMODE=later ANSWER=overwrite ENTRY=phone-bg-later-diff-overwrite-r2
+ow-bg OLD NEW-diff bg-later-diff-overwrite-r3 TMODE=later ANSWER=overwrite ENTRY=phone-bg-later-diff-overwrite-r3
+ow-bg OLD NEW-same bg-equal-same-overwrite-r1 TMODE=equal ANSWER=overwrite ENTRY=phone-bg-equal-same-overwrite-r1
+ow-close OLD NEW-diff close-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-close-later-diff-r1
+ow-close OLD NEW-diff close-later-diff-r2 TMODE=later ANSWER=none ENTRY=phone-close-later-diff-r2
+ow-close OLD NEW-diff close-later-diff-r3 TMODE=later ANSWER=none ENTRY=phone-close-later-diff-r3
+ow-openclose OLD NEW-diff openclose-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-openclose-later-diff-r1
+ow-look OLD NEW-diff look-later-diff-r1 TMODE=later
+ow-look OLD NEW-diff look-later-diff-r2 TMODE=later
+ow-sync OLD NEW-diff sync-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-sync-later-diff-r1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller
+# cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
 # cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre
 # cspell:ignore threadtime toybox udid
 """One run of emulator cases, every case from the same starting state, the program driven over a
@@ -9,27 +9,36 @@ live Appium session.
 
 As the WSL user, KVM opened to that user first (the family's root-setup.sh, as root). A batch line:
 
-    <case> <opened base> <arriving base or -> <tag>
+    <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 
-with <case> one of `k2a_cases.CASES`. The run:
+with <case> one of `k2a_cases.CASES`, and each VAR=value put into the case's context as the old
+batch lines handed it to a flow (ENTRY, TMODE, ANSWER). The run:
 
 1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
    family's wait-boot.sh: root, animations off, the screen kept on);
 2. starts the Appium server and a session, which installs its driver's server on the device;
-3. brings Keepass2Android to the state every case starts from: its data cleared, preferences A
-   (the family's setprefs.sh: only "Allow cleartext HTTP" stored), all-files access allowed,
+3. brings Keepass2Android to each state the batch's cases start from (`STATES`): its data cleared,
+   for state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP" stored), for
+   state `none` nothing stored, as the runs of sections 5 and 11 had it; all-files access allowed,
    started, the first-start notices answered, back at its start screen; and the system file picker
    opened once from it and left showing the device's Download folder (by the device's root and
    Download, if it did not open there), then closed with nothing picked, so that the program knows
    no file and holds no cache;
-4. with --reset snapshot (the default): saves that state as the snapshot `kpg-fast`;
-5. for each case: loads the snapshot (or, with --reset app, does step 3 again), makes a new session
-   when the load ended the old one's instrumentation, puts the opened base in place (Download, or
-   the WebDAV server's directory), runs the case's steps, and pulls every file left in Download, or
-   the server's file and the cache, into work/runs/<program>/<tag>/, with the opened file copied to
-   files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt when the case ended
-   without a failure, as the family's run-m.sh and run-dav.sh do;
-6. deletes the snapshot, uninstalls the driver's server, stops the emulator, the server and adb.
+4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
+5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
+   makes a new session when the load ended the old one's instrumentation, puts the opened base in
+   place as the case's kind has it (Download, or the WebDAV server's directory), runs the case's
+   steps, and pulls every file left in Download, or the server's file and the cache, into
+   work/runs/<program>/<tag>/, with the opened file copied to files/pulled/<program>/<tag>.kdbx and
+   a line in files/pulled/manifest.txt when the case ended without a failure, as the family's
+   run-m.sh and run-dav.sh do;
+6. deletes the snapshots, uninstalls the driver's server, stops the emulator, the server and adb.
+
+The kinds, each as the old run script of its family put the file in place and pulled it: `main`
+(run-m.sh), `op` (run-op.sh: a `pushed sha256` line), `ow` (run-ow.sh: the file's time set to the
+device's clock less 600 s and a `given` line with its size, time and hash), `explore` (explore.sh:
+nothing pulled) and `dav` (run-dav.sh). Every file pulled from Download gets a `device` line with
+its hash, size and time, as run-ow.sh wrote it.
 
 Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
 marks each part of the run in out/run-<utc>.log, and a line per case gives its parts' times.
@@ -62,7 +71,9 @@ ADB = SDK + '/platform-tools/adb'
 NODE = T + '/node-24.22.3/bin'
 PKG = 'keepass2android.keepass2android'
 PW = 'dummy-password-for-a-throwaway-file'
-SNAP = 'kpg-fast'
+# The starting states: the preferences setprefs.sh writes before the first start, or None for none.
+STATES = {'a': 'A', 'none': None}
+SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none'}
 PORT = 4723
 DAVPW = os.environ.get('KPG_DAV_PASSWORD', '')
 os.environ['PATH'] = NODE + ':' + SDK + '/platform-tools:' + os.environ['PATH']
@@ -207,16 +218,16 @@ def alive(session):
         return False
 
 
-def prep(session, out):
-    """The state every case starts from (step 3 of the module's comment)."""
+def prep(session, out, state='a'):
+    """A state the batch's cases start from (step 3 of the module's comment)."""
     adb('shell', 'am', 'force-stop', PKG)
     # Touch and hold at its longest, 1.5 s: a tap that reaches a slow screen late was once taken
     # as a long press, which marked a file in the picker rather than opening it (RUN.md 18.5).
-    # No case holds a touch.
+    # A case's long press holds 2.5 s (steps.py).
     adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
     out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
     out(adb('shell', 'pm', 'clear', PKG).strip())
-    out(sh(K + '/setprefs.sh', 'A'))
+    out(f'state {state}: ' + (sh(K + '/setprefs.sh', STATES[state]) if STATES[state] else 'no preferences set'))
     out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
     adb('shell', 'rm -f /sdcard/Download/*')
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
@@ -244,24 +255,34 @@ def prep(session, out):
     if session.wait('rid:start_open_file', 5) is None:
         raise RuntimeError('not back at the start screen')
     out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{PKG} && ls -R no_backup files shared_prefs 2>&1').split()))
+    stored = adb('shell', f'cat /data/data/{PKG}/shared_prefs/{PKG}_preferences.xml')
+    out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
+        r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
 
 
-def one_case(state, reset, case, opened, arriving, tag):
-    kind, flow = k2a_cases.CASES[case]
-    prog = 'k2a' if kind == 'main' else 'k2a-dav'
+def stat(path):
+    """A device file's size and time, as run-ow.sh and replace.sh printed them."""
+    return adb('shell', 'stat', '-c', "'%s bytes, mtime %y'", path).strip()
+
+
+def one_case(state, reset, case, opened, arriving, tag, given=None):
+    kind, start, flow = k2a_cases.CASES[case]
+    prog = 'k2a-dav' if kind == 'dav' else 'k2a'
     work = f'{W}/work/runs/{prog}/{tag}'
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
     os.makedirs(f'{W}/out/runs/{prog}', exist_ok=True)
     os.makedirs(f'{W}/files/pulled/{prog}', exist_ok=True)
     bases = W + '/files/bases'
+    given = given or {}
     times = []
     rc = 0
     with open(f'{W}/out/runs/{prog}/{tag}.log', 'w', encoding='utf-8') as lg:
         def out(m):
             lg.write(m + '\n')
             lg.flush()
-        out(f'### {utc()} {case} {prog} {tag} opened={opened} arriving={arriving} reset={reset}')
+        out(f'### {utc()} {case} {prog} {tag} opened={opened} arriving={arriving} reset={reset} state={start}'
+            + ''.join(f' {k}={v}' for k, v in given.items()))
         t0 = time.monotonic()
         if reset == 'snapshot':
             # The program is stopped first, which closes its connections. The emulator's network
@@ -274,11 +295,12 @@ def one_case(state, reset, case, opened, arriving, tag):
             # What a load costs and why: the share of the snapshot's memory file in the page
             # cache before it, what the emulator then read from the disk, the console's wait and
             # adb's. The file is read whole at every load (RUN.md 18.3).
-            ram = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd/snapshots/{SNAP}/ram.bin"
+            snap = SNAPS[start]
+            ram = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd/snapshots/{snap}/ram.bin"
             cached = cached_share(ram)
             disk0 = read_bytes(state['emu'])
             t1 = time.monotonic()
-            out(adb('emu', 'avd', 'snapshot', 'load', SNAP).strip())
+            out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
             t2 = time.monotonic()
             wait_adb()
             out(f'load: ram.bin {cached}% in the page cache before, '
@@ -298,17 +320,30 @@ def one_case(state, reset, case, opened, arriving, tag):
             if not alive(state['session']):
                 state['session'] = new_session(AGAIN)
                 out(f'new session ({time.monotonic() - t0:.1f} s)')
-            prep(state['session'], out)
+            prep(state['session'], out, start)
             times.append(('app reset', time.monotonic() - t0))
         session = state['session']
         t1 = time.monotonic()
-        name = f'{prog}-{tag}' if kind == 'main' else f'kpg-{tag}'
+        name = f'kpg-{tag}' if kind == 'dav' else f'{prog}-{tag}'
         ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K,
                'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
-               'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root', 'DAVLOG': W + '/out/dav.log'}
-        if kind == 'main':
-            out(adb('push', f'{bases}/{opened}.kdbx', f'/sdcard/Download/{name}.kdbx').strip())
-            out(f"opened sha256 {adb('shell', 'sha256sum', f'/sdcard/Download/{name}.kdbx').split(' ')[0]}, given {ctx['OPENEDSHA']}")
+               'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root', 'DAVLOG': W + '/out/dav.log',
+               'OUT': work, 'ARRIVING': arriving, **given}
+        dev = f'/sdcard/Download/{name}.kdbx'
+        if kind != 'dav':
+            out(adb('push', f'{bases}/{opened}.kdbx', dev).strip())
+            got = adb('shell', 'sha256sum', dev).split(' ')[0]
+            if kind == 'ow':
+                # run-ow.sh: the opened file's time set to the device's clock less 600 s, so that a
+                # replacement "later" can take the clock itself.
+                adb('shell', 'rm -f /data/local/tmp/ow-ref')
+                ago = int(adb('shell', 'date', '+%s').strip()) - 600
+                adb('shell', 'touch', '-d', datetime.fromtimestamp(ago, UTC).strftime('%Y-%m-%dT%H:%M:%SZ'), dev)
+                out(f'given {stat(dev)} sha256 {got}')
+            elif kind == 'main':
+                out(f"opened sha256 {got}, given {ctx['OPENEDSHA']}")
+            else:
+                out(f'pushed sha256 {got}')
         else:
             os.makedirs(ctx['DAVROOT'], exist_ok=True)
             for f in os.listdir(ctx['DAVROOT']):
@@ -321,7 +356,7 @@ def one_case(state, reset, case, opened, arriving, tag):
         times.append(('the file put in place', time.monotonic() - t1))
         t2 = time.monotonic()
         try:
-            steps.Runner(session, adb, out).run(flow, ctx)
+            steps.Runner(session, adb, out).run(flow(ctx) if callable(flow) else flow, ctx)
         except (steps.Failed, wd.WebDriverError, OSError) as e:
             out(f'[{utc()}] FAILED: {e}')
             rc = 1
@@ -345,10 +380,14 @@ def one_case(state, reset, case, opened, arriving, tag):
                 f.writelines(f'## {c}\n' + adb('shell', f"su 0 sh -c '{c}' 2>&1") + '\n' for c in asked)
         times.append(('the steps', time.monotonic() - t2))
         t3 = time.monotonic()
-        if kind == 'main':
+        got = None
+        if kind == 'explore':
+            pass
+        elif kind != 'dav':
             out(adb('shell', 'ls', '-l', '--full-time', '/sdcard/Download/'))
             for f in adb('shell', 'ls /sdcard/Download/').split():
-                out(f"device {f} sha256 {adb('shell', 'sha256sum', '/sdcard/Download/' + f).split(' ')[0]}")
+                out(f"device {f} sha256 {adb('shell', 'sha256sum', '/sdcard/Download/' + f).split(' ')[0]} "
+                    f"{stat('/sdcard/Download/' + f)}")
                 out(adb('pull', '/sdcard/Download/' + f, f'{work}/{f}').strip())
             got = f'{work}/{name}.kdbx'
         else:
@@ -358,7 +397,7 @@ def one_case(state, reset, case, opened, arriving, tag):
             got = f'{work}/server.kdbx'
         out(f'### flow rc={rc} {utc()}')
         times.append(('the pull', time.monotonic() - t3))
-    if rc == 0 and os.path.exists(got):
+    if rc == 0 and got and os.path.exists(got):
         shutil.copy(got, f'{W}/files/pulled/{prog}/{tag}.kdbx')
         lines = [f'{prog} {tag} {opened}' + (f' {arriving}' if arriving != '-' else '')]
         if kind == 'dav' and os.path.exists(f'{work}/cache.kdbx'):
@@ -392,8 +431,12 @@ def run_cases(argv, reset, stamp):
     for b in argv:
         for ln in Path(b).read_text(encoding='utf-8').splitlines():
             if ln.strip() and not ln.startswith('#'):
-                cases.append(ln.split())
-    say(f'run {stamp}: {len(cases)} cases, reset by {reset}')
+                words = ln.split()
+                given = dict(w.split('=', 1) for w in words[4:])
+                cases.append((*words[:4], given))
+    # The starting states the cases name, each prepared once, in the order the batch first needs it.
+    starts = list(dict.fromkeys(k2a_cases.CASES[c[0]][1] for c in cases))
+    say(f'run {stamp}: {len(cases)} cases, reset by {reset}, states {" ".join(starts)}')
     part('emulator')
     # ANDROID_SNAPSHOT_COMPRESS=0: the snapshot's memory is saved uncompressed. The emulator
     # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
@@ -423,11 +466,12 @@ def run_cases(argv, reset, stamp):
         part('driver')
         appium = appium_up()
         state['session'] = new_session(CAPS)
-        part('prep')
-        prep(state['session'], say)
-        if reset == 'snapshot':
-            part('snapshot-save')
-            say(adb('emu', 'avd', 'snapshot', 'save', SNAP).strip())
+        for s in starts if reset == 'snapshot' else starts[:1]:
+            part('prep ' + s)
+            prep(state['session'], say, s)
+            if reset == 'snapshot':
+                part('snapshot-save ' + s)
+                say(adb('emu', 'avd', 'snapshot', 'save', SNAPS[s]).strip())
         part('cases')
         for c in cases:
             failed += one_case(state, reset, *c)
@@ -435,7 +479,8 @@ def run_cases(argv, reset, stamp):
     finally:
         try:
             if reset == 'snapshot':
-                adb('emu', 'avd', 'snapshot', 'delete', SNAP)
+                for s in starts:
+                    adb('emu', 'avd', 'snapshot', 'delete', SNAPS[s])
             if state['session'] is not None:
                 state['session'].quit()
             for p in DRIVER_PACKAGES:
