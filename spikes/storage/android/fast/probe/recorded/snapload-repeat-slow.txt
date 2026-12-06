@@ -1,0 +1,68 @@
+# Load 24 of snapload-repeat-1.txt, 32.9 s: the threads busy between its 4th and 8th second, and their
+# user-space stacks at both; then the emulator's own lines around the stretch that took 20 s, the
+# same stretch of load 23 after them. From the probe's first version, which kept no kernel stacks.
+== threads busy between 4 s and 8 s (ticks of 10 ms)
+421 93212 qemu-system-x86 R 0
+409 1350 qemu-system-x86 S poll_schedule_timeout.constprop.0
+22 3372 event_engine S futex_do_wait
+9 3363 event_engine S futex_do_wait
+8 3374 event_engine S futex_do_wait
+5 1106 qemu-system-x86 S hrtimer_nanosleep
+4 3373 event_engine S futex_do_wait
+4 3370 event_engine S futex_do_wait
+== LWP 93212 in bt20
+Thread 2 (Thread 0x722760a016c0 (LWP 93212) "qemu-system-x86"):
+#0  __libc_pread64 (offset=<optimized out>, count=1048576, buf=0x63e7946b8040, fd=24) at ../sysdeps/unix/sysv/linux/pread64.c:25
+#1  __libc_pread64 (fd=24, buf=0x63e7946b8040, count=1048576, offset=485900716) at ../sysdeps/unix/sysv/linux/pread64.c:23
+#6  start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+== LWP 93212 in bt40
+Thread 2 (Thread 0x722760a016c0 (LWP 93212) "qemu-system-x86"):
+#0  __libc_pread64 (offset=<optimized out>, count=1048576, buf=0x63e7946b8040, fd=24) at ../sysdeps/unix/sysv/linux/pread64.c:25
+#1  __libc_pread64 (fd=24, buf=0x63e7946b8040, count=1048576, offset=570835412) at ../sysdeps/unix/sysv/linux/pread64.c:23
+#6  start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#7  clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+== LWP 1350 in bt20
+Thread 100 (Thread 0x7228603f96c0 (LWP 1350) "qemu-system-x86"):
+#0  __GI_ppoll (fds=0x63e746721140, nfds=1, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#7  android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::load(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*, android::emulatio
+#8  android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::globalStateLoad(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*) ()
+#9  android::emulation::goldfish_address_space_memory_state_load(android::base::Stream*) ()
+== LWP 1350 in bt40
+Thread 90 (Thread 0x7228603f96c0 (LWP 1350) "qemu-system-x86"):
+#0  __GI_ppoll (fds=0x63e746721140, nfds=1, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#7  android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::load(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*, android::emulatio
+#8  android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::globalStateLoad(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*) ()
+#9  android::emulation::goldfish_address_space_memory_state_load(android::base::Stream*) ()
+== emulator lines after the render threads exited, to the end of the load
+1796521005.963 DEBUG   | Adding boot property: 'qemu.cmdline' = 'androidboot.logcat=*:V androidboot.consolepipe=qemu_pipe,pipe:logcat'
+1796521005.968 DEBUG   | Adding boot property: 'qemu.logcat' = 'start'
+1796521005.970 DEBUG   | Adding boot property: 'ro.opengles.version' = '196608'
+1796521005.973 DEBUG   | Adding boot property: 'qemu.sf.fake_camera' = 'back'
+1796521005.977 DEBUG   | Adding boot property: 'qemu.adb.secure' = '1'
+1796521005.984 DEBUG   | Adding boot property: 'dalvik.vm.heapsize' = '576m'
+1796521005.986 DEBUG   | Adding boot property: 'qemu.hw.mainkeys' = '0'
+1796521005.987 DEBUG   | Adding boot property: 'qemu.sf.lcd_density' = '440'
+1796521005.989 DEBUG   | Adding boot property: 'qemu.timezone' = 'Europe/Berlin'
+1796521026.465 DEBUG   | MultiDisplayPipe deleted self 0x63e749f6e1c0
+1796521026.486 DEBUG   | onGuestClose: [0x63e76e4271e0] Adb closed by guest
+1796521026.496 DEBUG   | onGuestClose: [0x63e77766eb60] Adb closed by guest
+1796521026.498 DEBUG   | snapshot load: load framebuffer
+1796521026.499 DEBUG   | snapshot load: loaded 1 display configs
+1796521026.501 DEBUG   | snapshot load: loaded 1 displays
+== the same part of a fast load (23)
+1796520985.529 DEBUG   | Adding boot property: 'qemu.cmdline' = 'androidboot.logcat=*:V androidboot.consolepipe=qemu_pipe,pipe:logcat'
+1796520985.530 DEBUG   | Adding boot property: 'qemu.logcat' = 'start'
+1796520985.532 DEBUG   | Adding boot property: 'ro.opengles.version' = '196608'
+1796520985.534 DEBUG   | Adding boot property: 'qemu.sf.fake_camera' = 'back'
+1796520985.535 DEBUG   | Adding boot property: 'qemu.adb.secure' = '1'
+1796520985.537 DEBUG   | Adding boot property: 'dalvik.vm.heapsize' = '576m'
+1796520985.539 DEBUG   | Adding boot property: 'qemu.hw.mainkeys' = '0'
+1796520985.540 DEBUG   | Adding boot property: 'qemu.sf.lcd_density' = '440'
+1796520985.542 DEBUG   | Adding boot property: 'qemu.timezone' = 'Europe/Berlin'
+1796520985.740 DEBUG   | MultiDisplayPipe deleted self 0x63e74a971b20
+1796520985.758 DEBUG   | onGuestClose: [0x63e798169ad0] Adb closed by guest
+1796520985.767 DEBUG   | onGuestClose: [0x63e7776332b0] Adb closed by guest
+1796520985.768 DEBUG   | snapshot load: load framebuffer
+1796520985.770 DEBUG   | snapshot load: loaded 1 display configs
+1796520985.772 DEBUG   | snapshot load: loaded 1 displays

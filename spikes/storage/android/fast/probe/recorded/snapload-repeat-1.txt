@@ -1,0 +1,27 @@
+### 2026-12-06T01:30:07.137Z booted after 42 s
+console 'avd snapshot save kpg-dig': 'OK' after 6.12 s
+load 1: 2.0 s from 1796520625.097
+load 2: 1.2 s from 1796520642.327
+load 3: 1.2 s from 1796520658.807
+load 4: 1.2 s from 1796520675.076
+load 5: 1.2 s from 1796520691.352
+load 6: 1.2 s from 1796520707.890
+load 7: 1.2 s from 1796520724.165
+load 8: 1.2 s from 1796520740.441
+load 9: 1.2 s from 1796520756.710
+load 10: 1.2 s from 1796520772.997
+load 11: 1.2 s from 1796520789.264
+load 12: 1.2 s from 1796520805.547
+load 13: 1.2 s from 1796520821.841
+load 14: 1.2 s from 1796520838.102
+load 15: 1.2 s from 1796520854.373
+load 16: 1.2 s from 1796520870.639
+load 17: 1.2 s from 1796520886.917
+load 18: 1.2 s from 1796520903.410
+load 19: 1.2 s from 1796520919.686
+load 20: 1.2 s from 1796520936.190
+load 21: 1.2 s from 1796520952.470
+load 22: 1.2 s from 1796520968.755
+load 23: 1.2 s from 1796520985.025
+load 24: 32.9 s from 1796521001.300, SLOW
+no emulator left

@@ -1,0 +1,42 @@
+always [madvise] never
+always defer defer+madvise [madvise] never
+20
+### 2026-12-06T01:40:16.019Z booted after 44 s
+console 'avd snapshot save kpg-dig': 'OK' after 8.83 s
+load 1: 2.0 s from 1796521239.690; pgfault +651359 pgmajfault +11 
+load 2: 1.4 s from 1796521253.349; pgfault +370068 
+load 3: 1.7 s from 1796521267.252; pgfault +202626 
+load 4: 1.4 s from 1796521280.728; pgfault +190336 
+load 5: 1.2 s from 1796521294.098; pgfault +247846 thp_fault_alloc +5 
+load 6: 1.2 s from 1796521306.938; pgfault +197175 
+load 7: 1.2 s from 1796521319.385; pgfault +219842 
+load 8: 1.2 s from 1796521331.766; pgfault +216503 
+load 9: 1.2 s from 1796521344.162; pgfault +216210 
+load 10: 1.2 s from 1796521356.558; pgfault +217010 
+load 11: 1.2 s from 1796521369.024; pgfault +217577 
+load 12: 1.2 s from 1796521381.657; pgfault +259258 
+load 13: 1.2 s from 1796521394.100; pgfault +231021 
+load 14: 1.2 s from 1796521406.937; pgfault +229658 
+load 15: 1.2 s from 1796521419.709; pgfault +225189 
+load 16: 1.2 s from 1796521432.367; pgfault +231874 
+load 17: 1.2 s from 1796521445.092; pgfault +232835 
+load 18: 1.2 s from 1796521457.846; pgfault +221098 
+load 19: 1.2 s from 1796521470.293; pgfault +214851 
+load 20: 1.2 s from 1796521482.724; pgfault +219518 
+load 21: 1.2 s from 1796521495.519; pgfault +227651 
+load 22: 1.2 s from 1796521508.273; pgfault +235110 
+load 23: 1.2 s from 1796521521.026; pgfault +214611 
+load 24: 1.2 s from 1796521533.681; pgfault +213805 
+load 25: 1.2 s from 1796521546.069; pgfault +220828 
+load 26: 1.2 s from 1796521558.844; pgfault +228326 
+load 27: 1.2 s from 1796521571.324; pgfault +218852 
+load 28: 1.2 s from 1796521583.771; pgfault +222550 thp_collapse_alloc +1 
+load 29: 1.2 s from 1796521596.209; pgfault +225617 
+load 30: 1.2 s from 1796521608.724; pgfault +222213 
+load 31: 1.2 s from 1796521621.236; pgfault +223579 
+load 32: 1.2 s from 1796521633.649; pgfault +211763 
+load 33: 1.2 s from 1796521646.258; pgfault +221937 thp_collapse_alloc +6 
+load 34: 1.2 s from 1796521658.600; pgfault +217530 
+load 35: 1.2 s from 1796521670.995; pgfault +217111 
+load 36: 1.2 s from 1796521683.428; pgfault +219184 
+no emulator left

@@ -1,0 +1,70 @@
+### 2026-12-06T01:57:46.080Z merge k2a merge-AB-r2 opened=big-A arriving=big-B reset=snapshot
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 3.2 s, adb 0.3 s
+device clock 2026-12-06T01:50:49, host 2026-12-06T01:57:50.474Z
+device clock set: Sun Dec  6 01:57:50 UTC 2026
+new session after the load (8.2 s)
+<home>/kpg-fast/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 448.9 MB/s (312133 bytes in 0.001s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-06T01:57:58.833Z] tap rid:start_open_file
+[2026-12-06T01:57:59.037Z]   tapped rid:start_open_file
+[2026-12-06T01:57:59.037Z]   (0.20 s)
+[2026-12-06T01:57:59.038Z] tap text:System file picker
+[2026-12-06T01:58:01.477Z]   tapped text:System file picker
+[2026-12-06T01:58:01.477Z]   (2.44 s)
+[2026-12-06T01:58:01.477Z] tap text:k2a-merge-AB-r2.kdbx 30
+[2026-12-06T01:58:04.017Z]   tapped text:k2a-merge-AB-r2.kdbx
+[2026-12-06T01:58:04.017Z]   (2.54 s)
+[2026-12-06T01:58:04.017Z] typepw rid:password_edit <the password>
+[2026-12-06T01:58:10.465Z]   typed 35 characters
+[2026-12-06T01:58:10.466Z]   (6.45 s)
+[2026-12-06T01:58:10.466Z] tap rid:pass_ok
+[2026-12-06T01:58:10.771Z]   tapped rid:pass_ok
+[2026-12-06T01:58:10.771Z]   (0.31 s)
+[2026-12-06T01:58:10.771Z] waitfor rid:fabAddNew 120
+[2026-12-06T01:58:15.958Z]   (5.19 s)
+[2026-12-06T01:58:15.958Z] adb push <home>/kpg-fast/files/bases/big-B.kdbx /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-06T01:58:16.010Z]   | <home>/kpg-fast/files/bases/big-B.kdbx: 1 file pushed, 0 skipped. 58.8 MB/s (311829 bytes in 0.005s)
+[2026-12-06T01:58:16.010Z]   (0.05 s)
+[2026-12-06T01:58:16.010Z] adb shell sha256sum /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-06T01:58:16.062Z]   | 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384  /sdcard/Download/k2a-merge-AB-r2.kdbx
+[2026-12-06T01:58:16.062Z]   (0.05 s)
+[2026-12-06T01:58:16.062Z] tap rid:fabAddNew
+[2026-12-06T01:58:16.378Z]   tapped rid:fabAddNew
+[2026-12-06T01:58:16.378Z]   (0.32 s)
+[2026-12-06T01:58:16.378Z] tap text:Add entry
+[2026-12-06T01:58:17.208Z]   tapped text:Add entry
+[2026-12-06T01:58:17.208Z]   (0.83 s)
+[2026-12-06T01:58:17.208Z] maybe text:No 4
+[2026-12-06T01:58:18.444Z]   maybe tapped text:No
+[2026-12-06T01:58:18.444Z]   (1.24 s)
+[2026-12-06T01:58:18.444Z] type rid:entry_title phone-entry
+[2026-12-06T01:58:23.575Z]   typed 'phone-entry'
+[2026-12-06T01:58:23.575Z]   (5.13 s)
+[2026-12-06T01:58:23.575Z] tap rid:menu_save
+[2026-12-06T01:58:23.909Z]   tapped rid:menu_save
+[2026-12-06T01:58:23.909Z]   (0.33 s)
+[2026-12-06T01:58:23.909Z] waitfor text:Merge changes? 60
+[2026-12-06T01:58:25.445Z]   (1.54 s)
+[2026-12-06T01:58:25.445Z] dialog
+[2026-12-06T01:58:25.558Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T01:58:25.684Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T01:58:25.825Z]   dialog button3: 'Cancel'
+[2026-12-06T01:58:25.949Z]   dialog button2: 'No, overwrite'
+[2026-12-06T01:58:26.033Z]   dialog button1: 'Yes, merge'
+[2026-12-06T01:58:26.033Z]   (0.59 s)
+[2026-12-06T01:58:26.033Z] tap text:Yes, merge
+[2026-12-06T01:58:26.391Z]   tapped text:Yes, merge
+[2026-12-06T01:58:26.391Z]   (0.36 s)
+[2026-12-06T01:58:26.391Z] waitfor rid:fabAddNew 60
+[2026-12-06T01:58:29.347Z]   (2.96 s)
+[2026-12-06T01:58:29.347Z] devsaved /sdcard/Download/k2a-merge-AB-r2.kdbx 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 60
+[2026-12-06T01:58:30.521Z]   /sdcard/Download/k2a-merge-AB-r2.kdbx written and steady after 1.2 s: ad7157eb6cb534e8c34d865b07e6389e6f63077745916328bf7cc8ea570932e2
+[2026-12-06T01:58:30.521Z]   (1.17 s)
+total 312
+-rw------- 1 u0_a159 u0_a159 313237 2026-12-06 02:58:26.844000000 +0100 k2a-merge-AB-r2.kdbx
+
+device k2a-merge-AB-r2.kdbx sha256 ad7157eb6cb534e8c34d865b07e6389e6f63077745916328bf7cc8ea570932e2
+/sdcard/Download/k2a-merge-AB-r2.kdbx: 1 file pulled, 0 skipped. 52.2 MB/s (313237 bytes in 0.006s)
+### flow rc=0 2026-12-06T01:58:30.739Z

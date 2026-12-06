@@ -1,0 +1,436 @@
+### 2026-12-06T01:59:16.572Z dav k2a-dav dav-AB-r2 opened=big-A arriving=big-B reset=snapshot
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.3 s
+device clock 2026-12-06T01:50:49, host 2026-12-06T01:59:19.237Z
+device clock set: Sun Dec  6 01:59:19 UTC 2026
+new session after the load (8.2 s)
+server kpg-dav-AB-r2.kdbx after:  312133 bytes, mtime 2026-12-06 02:59:27.485464431 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 (from big-A.kdbx)
+the server reached from the device after 0.3 s: HTTP/1.1 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+[2026-12-06T01:59:27.905Z] tap rid:start_open_file
+[2026-12-06T01:59:28.215Z]   tapped rid:start_open_file
+[2026-12-06T01:59:28.215Z]   (0.31 s)
+[2026-12-06T01:59:28.215Z] tap text:HTTP (WebDav)
+[2026-12-06T01:59:30.200Z]   tapped text:HTTP (WebDav)
+[2026-12-06T01:59:30.200Z]   (1.98 s)
+[2026-12-06T01:59:30.200Z] type rid:http_url 10.0.2.2:8080/
+[2026-12-06T01:59:35.295Z]   typed '10.0.2.2:8080/'
+[2026-12-06T01:59:35.295Z]   (5.10 s)
+[2026-12-06T01:59:35.295Z] type rid:http_user kpg
+[2026-12-06T01:59:38.344Z]   typed 'kpg'
+[2026-12-06T01:59:38.344Z]   (3.05 s)
+[2026-12-06T01:59:38.344Z] typepw rid:http_password <the password>
+[2026-12-06T01:59:40.867Z]   typed 24 characters
+[2026-12-06T01:59:40.867Z]   (2.52 s)
+[2026-12-06T01:59:40.867Z] dialog
+[2026-12-06T01:59:41.053Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-06T01:59:41.244Z]   dialog button2: 'Cancel'
+[2026-12-06T01:59:41.451Z]   dialog button1: 'OK'
+[2026-12-06T01:59:41.451Z]   (0.58 s)
+[2026-12-06T01:59:41.451Z] tap text:OK
+[2026-12-06T01:59:41.676Z]   tapped text:OK
+[2026-12-06T01:59:41.676Z]   (0.22 s)
+[2026-12-06T01:59:41.676Z] tap text:kpg-dav-AB-r2.kdbx 30
+[2026-12-06T01:59:45.510Z]   tapped text:kpg-dav-AB-r2.kdbx
+[2026-12-06T01:59:45.510Z]   (3.83 s)
+[2026-12-06T01:59:45.510Z] typepw rid:password_edit <the password>
+[2026-12-06T01:59:50.454Z]   typed 35 characters
+[2026-12-06T01:59:50.455Z]   (4.94 s)
+[2026-12-06T01:59:50.455Z] tap rid:pass_ok
+[2026-12-06T01:59:50.774Z]   tapped rid:pass_ok
+[2026-12-06T01:59:50.774Z]   (0.32 s)
+[2026-12-06T01:59:50.774Z] waitfor rid:fabAddNew 120
+[2026-12-06T01:59:56.851Z]   (6.08 s)
+[2026-12-06T01:59:56.851Z] tap desc:More options
+[2026-12-06T01:59:57.216Z]   tapped desc:More options
+[2026-12-06T01:59:57.216Z]   (0.37 s)
+[2026-12-06T01:59:57.216Z] checkstate Work on internal cache only
+[2026-12-06T01:59:58.049Z]   'Work on internal cache only' checked=None
+[2026-12-06T01:59:58.049Z]   (0.83 s)
+[2026-12-06T01:59:58.049Z] tap text:Work on internal cache only
+[2026-12-06T01:59:59.314Z]   tapped text:Work on internal cache only
+[2026-12-06T01:59:59.314Z]   (1.27 s)
+[2026-12-06T01:59:59.314Z] dialog
+[2026-12-06T01:59:59.610Z]   (0.30 s)
+[2026-12-06T01:59:59.610Z] cachemark
+[2026-12-06T01:59:59.674Z]   cache now 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache f1d29d98dae73674 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.baseversion 56c1e95333b065f6 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.version 56c1e95333b065f6
+[2026-12-06T01:59:59.674Z]   (0.06 s)
+[2026-12-06T01:59:59.674Z] tap rid:fabAddNew
+[2026-12-06T02:00:00.956Z]   tapped rid:fabAddNew
+[2026-12-06T02:00:00.956Z]   (1.28 s)
+[2026-12-06T02:00:00.956Z] tap text:Add entry
+[2026-12-06T02:00:01.213Z]   tapped text:Add entry
+[2026-12-06T02:00:01.213Z]   (0.26 s)
+[2026-12-06T02:00:01.213Z] maybe text:No 4
+[2026-12-06T02:00:02.579Z]   maybe tapped text:No
+[2026-12-06T02:00:02.579Z]   (1.37 s)
+[2026-12-06T02:00:02.579Z] type rid:entry_title phone-entry
+[2026-12-06T02:00:08.140Z]   typed 'phone-entry'
+[2026-12-06T02:00:08.140Z]   (5.56 s)
+[2026-12-06T02:00:08.141Z] tap rid:menu_save
+[2026-12-06T02:00:08.356Z]   tapped rid:menu_save
+[2026-12-06T02:00:08.356Z]   (0.22 s)
+[2026-12-06T02:00:08.356Z] maybe text:OK 3
+[2026-12-06T02:00:11.473Z]   maybe: absent
+[2026-12-06T02:00:11.474Z]   (3.12 s)
+[2026-12-06T02:00:11.474Z] waitfor rid:fabAddNew 60
+[2026-12-06T02:00:11.505Z]   (0.03 s)
+[2026-12-06T02:00:11.505Z] cachesaved 60
+[2026-12-06T02:00:12.673Z]   the cache written and steady after 1.2 s: 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache 37a46ecb9
+[2026-12-06T02:00:12.673Z]   (1.17 s)
+[2026-12-06T02:00:12.673Z] sleep 4
+[2026-12-06T02:00:16.674Z]   (4.00 s)
+[2026-12-06T02:00:16.674Z] dialog
+[2026-12-06T02:00:16.897Z]   (0.22 s)
+[2026-12-06T02:00:16.897Z] host sh <home>/kpg-fast/scripts/k2a/dav.sh put kpg-dav-AB-r2.kdbx <home>/kpg-fast/files/bases/big-B.kdbx
+[2026-12-06T02:00:16.917Z]   | server kpg-dav-AB-r2.kdbx before: 312133 bytes, mtime 2026-12-06 02:59:27.485464431 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-06T02:00:16.917Z]   | server kpg-dav-AB-r2.kdbx after:  311829 bytes, mtime 2026-12-06 03:00:16.909710285 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 (from big-B.kdbx)
+[2026-12-06T02:00:16.918Z]   (0.02 s)
+[2026-12-06T02:00:16.918Z] cachemark
+[2026-12-06T02:00:16.964Z]   cache now 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache 37a46ecb9a8c38cc 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.baseversion 56c1e95333b065f6 8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.version 62f24f526992595f
+[2026-12-06T02:00:16.964Z]   (0.05 s)
+[2026-12-06T02:00:16.964Z] tap desc:More options
+[2026-12-06T02:00:17.247Z]   tapped desc:More options
+[2026-12-06T02:00:17.247Z]   (0.28 s)
+[2026-12-06T02:00:17.247Z] sleep 2
+[2026-12-06T02:00:19.247Z]   (2.00 s)
+[2026-12-06T02:00:19.247Z] tap text:Synchronize cache copy with source
+[2026-12-06T02:00:20.303Z]   tapped text:Synchronize cache copy with source
+[2026-12-06T02:00:20.303Z]   (1.06 s)
+[2026-12-06T02:00:20.303Z] ifthen text:Merge changes? 25
+[2026-12-06T02:00:45.572Z]   text:Merge changes? is not there
+[2026-12-06T02:00:45.819Z]   FrameLayout        [0,2208][1080,2340] id=navigation_bar_frame text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout        [0,2208][1080,2340] id=navigation_inflater text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout        [50,2208][1030,2340] id=horizontal text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout        [72,2208][1008,2340] id=nav_buttons text='' desc=''
+[2026-12-06T02:00:45.819Z]   LinearLayout       [72,2208][1008,2340] id=ends_group text='' desc=''
+[2026-12-06T02:00:45.819Z]   ImageView      c   [165,2208][352,2340] id=back text='' desc='Back'
+[2026-12-06T02:00:45.819Z]   ImageView      c   [726,2208][914,2340] id=recent_apps text='' desc='Overview'
+[2026-12-06T02:00:45.819Z]   FrameLayout    c   [914,2208][1008,2340] id=menu_container text='' desc=''
+[2026-12-06T02:00:45.819Z]   ImageView      c   [914,2208][1008,2340] id=ime_switcher text='' desc='Switch input method'
+[2026-12-06T02:00:45.819Z]   LinearLayout       [430,2208][650,2340] id=center_group text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout    c   [430,2208][650,2340] id=home text='' desc=''
+[2026-12-06T02:00:45.819Z]   ImageView      c   [430,2208][650,2340] id=home_button text='' desc='Home'
+[2026-12-06T02:00:45.819Z]   ImageView          [496,2230][584,2318] id=white_cutout text='' desc=''
+[2026-12-06T02:00:45.819Z]   ImageView          [496,2230][584,2318] id=white text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout        [0,0][1080,145] id=status_bar_container text='' desc=''
+[2026-12-06T02:00:45.819Z]   FrameLayout        [0,0][1080,145] id=status_bar text='' desc=''
+[2026-12-06T02:00:45.819Z]   LinearLayout       [136,0][1030,145] id=status_bar_contents text='' desc=''
+[2026-12-06T02:00:45.819Z]   LinearLayout       [158,6][583,145] id=status_bar_left_side text='' desc=''
+[2026-12-06T02:00:45.820Z]   TextView           [158,6][252,145] id=clock text='3:00' desc='3:00 AM'
+[2026-12-06T02:00:45.820Z]   FrameLayout        [252,6][583,145] id=notification_icon_area text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [252,6][583,145] id=notification_icon_area_inner text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [252,6][583,145] id=notificationIcons text='' desc=''
+[2026-12-06T02:00:45.820Z]   ImageView          [252,6][313,145] id= text='' desc='Appium Settings notification: '
+[2026-12-06T02:00:45.820Z]   ImageView          [313,6][374,145] id= text='' desc='Android System notification: Serial console enabled'
+[2026-12-06T02:00:45.820Z]   LinearLayout       [583,6][1008,145] id=system_icon_area text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [583,6][1008,145] id=system_icons text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [583,6][987,145] id=statusIcons text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [881,45][929,106] id=wifi_combo text='' desc='Wifi signal full.'
+[2026-12-06T02:00:45.820Z]   LinearLayout       [888,45][929,106] id=wifi_group text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [888,55][929,96] id=wifi_combo text='' desc=''
+[2026-12-06T02:00:45.820Z]   ImageView          [888,55][929,96] id=wifi_signal text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [929,45][970,106] id=mobile_combo text='' desc='Phone three bars.'
+[2026-12-06T02:00:45.820Z]   LinearLayout       [929,45][970,106] id=mobile_group text='' desc=''
+[2026-12-06T02:00:45.820Z]   ImageView          [929,55][970,96] id=mobile_signal text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [987,6][1008,145] id=battery text='' desc='Battery charging, 100 percent.'
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1523][1080,2208] id=content text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [0,1523][1080,2208] id=parentPanel text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1523][1080,2208] id=inputArea text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1523][1080,2208] id=keyboard_area text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [0,1523][1080,2208] id=keyboard_holder text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1523][1080,1644] id=keyboard_header_view_holder text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1523][1080,1644] id=header_area text='' desc=''
+[2026-12-06T02:00:45.820Z]   View               [0,1523][1080,1644] id=copy_src text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [0,1523][1080,1644] id=key_pos_password_header_numbers text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [6,1523][112,1644] id=key_pos_password_header_number_1 text='' desc='1'
+[2026-12-06T02:00:45.820Z]   TextView           [41,1541][76,1626] id=label text='1' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [112,1523][218,1644] id=key_pos_password_header_number_2 text='' desc='2'
+[2026-12-06T02:00:45.820Z]   TextView           [147,1541][182,1626] id=label text='2' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [218,1523][325,1644] id=key_pos_password_header_number_3 text='' desc='3'
+[2026-12-06T02:00:45.820Z]   TextView           [254,1541][289,1626] id=label text='3' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [325,1523][432,1644] id=key_pos_password_header_number_4 text='' desc='4'
+[2026-12-06T02:00:45.820Z]   TextView           [361,1541][396,1626] id=label text='4' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [432,1523][539,1644] id=key_pos_password_header_number_5 text='' desc='5'
+[2026-12-06T02:00:45.820Z]   TextView           [468,1541][503,1626] id=label text='5' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [539,1523][646,1644] id=key_pos_password_header_number_6 text='' desc='6'
+[2026-12-06T02:00:45.820Z]   TextView           [575,1541][610,1626] id=label text='6' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [646,1523][753,1644] id=key_pos_password_header_number_7 text='' desc='7'
+[2026-12-06T02:00:45.820Z]   TextView           [682,1541][717,1626] id=label text='7' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [753,1523][860,1644] id=key_pos_password_header_number_8 text='' desc='8'
+[2026-12-06T02:00:45.820Z]   TextView           [789,1541][824,1626] id=label text='8' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [860,1523][967,1644] id=key_pos_password_header_number_9 text='' desc='9'
+[2026-12-06T02:00:45.820Z]   TextView           [896,1541][931,1626] id=label text='9' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [967,1523][1074,1644] id=key_pos_password_header_number_0 text='' desc='0'
+[2026-12-06T02:00:45.820Z]   TextView           [1003,1541][1038,1626] id=label text='0' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout        [0,1644][1080,2208] id=keyboard_body_view_holder text='' desc=''
+[2026-12-06T02:00:45.820Z]   LinearLayout       [6,1661][1074,2077] id=input_area text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [6,1661][112,1799] id=key_pos_0_0 text='' desc='q'
+[2026-12-06T02:00:45.820Z]   TextView           [12,1661][106,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.820Z]   FrameLayout    c   [112,1661][218,1799] id=key_pos_0_1 text='' desc='w'
+[2026-12-06T02:00:45.821Z]   TextView           [118,1661][212,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [218,1661][325,1799] id=key_pos_0_2 text='' desc='e'
+[2026-12-06T02:00:45.821Z]   TextView           [224,1661][319,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [325,1661][432,1799] id=key_pos_0_3 text='' desc='r'
+[2026-12-06T02:00:45.821Z]   TextView           [331,1661][426,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [432,1661][539,1799] id=key_pos_0_4 text='' desc='t'
+[2026-12-06T02:00:45.821Z]   TextView           [438,1661][533,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [539,1661][646,1799] id=key_pos_0_5 text='' desc='y'
+[2026-12-06T02:00:45.821Z]   TextView           [545,1661][640,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [646,1661][753,1799] id=key_pos_0_6 text='' desc='u'
+[2026-12-06T02:00:45.821Z]   TextView           [652,1661][747,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [753,1661][860,1799] id=key_pos_0_7 text='' desc='i'
+[2026-12-06T02:00:45.821Z]   TextView           [759,1661][854,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [860,1661][967,1799] id=key_pos_0_8 text='' desc='o'
+[2026-12-06T02:00:45.821Z]   TextView           [866,1661][961,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [967,1661][1074,1799] id=key_pos_0_9 text='' desc='p'
+[2026-12-06T02:00:45.821Z]   TextView           [973,1661][1068,1772] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [6,1799][166,1938] id=key_pos_1_0 text='' desc='a'
+[2026-12-06T02:00:45.821Z]   FrameLayout        [60,1799][166,1938] id=host text='' desc=''
+[2026-12-06T02:00:45.821Z]   TextView           [66,1799][160,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [166,1799][272,1938] id=key_pos_1_1 text='' desc='s'
+[2026-12-06T02:00:45.821Z]   TextView           [172,1799][266,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [272,1799][378,1938] id=key_pos_1_2 text='' desc='d'
+[2026-12-06T02:00:45.821Z]   TextView           [278,1799][372,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [378,1799][485,1938] id=key_pos_1_3 text='' desc='f'
+[2026-12-06T02:00:45.821Z]   TextView           [384,1799][479,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [485,1799][592,1938] id=key_pos_1_4 text='' desc='g'
+[2026-12-06T02:00:45.821Z]   TextView           [491,1799][586,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [592,1799][699,1938] id=key_pos_1_5 text='' desc='h'
+[2026-12-06T02:00:45.821Z]   TextView           [598,1799][693,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [699,1799][806,1938] id=key_pos_1_6 text='' desc='j'
+[2026-12-06T02:00:45.821Z]   TextView           [705,1799][800,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [806,1799][913,1938] id=key_pos_1_7 text='' desc='k'
+[2026-12-06T02:00:45.821Z]   TextView           [812,1799][907,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [913,1799][1074,1938] id=key_pos_1_8 text='' desc='l'
+[2026-12-06T02:00:45.821Z]   FrameLayout        [913,1799][1020,1938] id=host text='' desc=''
+[2026-12-06T02:00:45.821Z]   TextView           [919,1799][1014,1911] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [6,1938][166,2077] id=key_pos_shift text='' desc='Shift'
+[2026-12-06T02:00:45.821Z]   ImageView          [47,1955][124,2032] id=icon text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [166,1938][272,2077] id=key_pos_2_1 text='' desc='z'
+[2026-12-06T02:00:45.821Z]   TextView           [172,1938][266,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [272,1938][378,2077] id=key_pos_2_2 text='' desc='x'
+[2026-12-06T02:00:45.821Z]   TextView           [278,1938][372,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [378,1938][485,2077] id=key_pos_2_3 text='' desc='c'
+[2026-12-06T02:00:45.821Z]   TextView           [384,1938][479,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [485,1938][592,2077] id=key_pos_2_4 text='' desc='v'
+[2026-12-06T02:00:45.821Z]   TextView           [491,1938][586,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [592,1938][699,2077] id=key_pos_2_5 text='' desc='b'
+[2026-12-06T02:00:45.821Z]   TextView           [598,1938][693,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [699,1938][806,2077] id=key_pos_2_6 text='' desc='n'
+[2026-12-06T02:00:45.821Z]   TextView           [705,1938][800,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [806,1938][913,2077] id=key_pos_2_7 text='' desc='m'
+[2026-12-06T02:00:45.821Z]   TextView           [812,1938][907,2050] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [913,1938][1074,2077] id=key_pos_del text='' desc='Delete'
+[2026-12-06T02:00:45.821Z]   ImageView          [955,1955][1032,2032] id=icon text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [6,2077][166,2208] id=key_pos_switch_to_symbol text='' desc='Symbol keyboard'
+[2026-12-06T02:00:45.821Z]   TextView           [41,2107][130,2162] id=label text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [166,2077][272,2208] id=key_pos_bottom_symbol_1 text='' desc=','
+[2026-12-06T02:00:45.821Z]   TextView           [215,2105][223,2175] id=label_bottom text='' desc=''
+[2026-12-06T02:00:45.821Z]   FrameLayout    c   [272,2077][806,2208] id=key_pos_space text='' desc='Space'
+[2026-12-06T02:00:45.822Z]   TextView           [278,2077][800,2192] id=label text='' desc=''
+[2026-12-06T02:00:45.822Z]   FrameLayout    c   [806,2077][913,2208] id=key_pos_bottom_symbol_2 text='' desc='.'
+[2026-12-06T02:00:45.822Z]   TextView           [856,2105][863,2175] id=label_bottom text='' desc=''
+[2026-12-06T02:00:45.822Z]   FrameLayout    c   [913,2077][1074,2208] id=key_pos_ime_action text='' desc='Done'
+[2026-12-06T02:00:45.822Z]   ImageView          [960,2101][1026,2167] id=icon text='' desc=''
+[2026-12-06T02:00:45.822Z]   View               [0,2208][1080,2340] id=navigationBarBackground text='' desc=''
+[2026-12-06T02:00:45.822Z]   LinearLayout       [0,145][1080,1523] id=action_bar_root text='' desc=''
+[2026-12-06T02:00:45.822Z]   FrameLayout        [0,145][1080,1523] id=content text='' desc=''
+[2026-12-06T02:00:45.822Z]   DrawerLayout       [0,145][1080,1523] id=drawer_layout text='' desc=''
+[2026-12-06T02:00:45.822Z]   LinearLayout       [0,145][1080,1523] id=main_layout text='' desc=''
+[2026-12-06T02:00:45.822Z]   ViewGroup          [0,145][1080,1349] id=main_content text='' desc=''
+[2026-12-06T02:00:45.822Z]   LinearLayout       [0,145][1080,833] id=appbar text='' desc=''
+[2026-12-06T02:00:45.822Z]   FrameLayout        [0,145][1080,833] id=collapsing_toolbar text='' desc='Unlock database'
+[2026-12-06T02:00:45.822Z]   ImageView          [0,145][1080,833] id=backdrop text='' desc=''
+[2026-12-06T02:00:45.822Z]   TextView           [22,795][525,833] id=filename text='http://10.0.2.2:8080/kpg-dav-AB-r2.kdbx' desc=''
+[2026-12-06T02:00:45.822Z]   ViewGroup          [0,145][1080,321] id=toolbar text='' desc=''
+[2026-12-06T02:00:45.822Z]   ImageButton    c   [0,156][154,310] id= text='' desc='Open'
+[2026-12-06T02:00:45.822Z]   ScrollView         [0,833][1080,1349] id=scrollview text='' desc=''
+[2026-12-06T02:00:45.822Z]   TextView           [44,877][387,921] id=password_label text='Select master key type:' desc=''
+[2026-12-06T02:00:45.822Z]   Spinner        c   [22,921][1036,987] id=password_mode_spinner text='' desc=''
+[2026-12-06T02:00:45.822Z]   TextView           [22,924][904,983] id=text1 text='Password only' desc=''
+[2026-12-06T02:00:45.822Z]   View               [44,1009][1036,1012] id=line_below_spinner text='' desc=''
+[2026-12-06T02:00:45.822Z]   TextView           [44,1056][191,1100] id= text='Password' desc=''
+[2026-12-06T02:00:45.822Z]   EditText       cf  [33,1100][970,1203] id=password_edit text='Password' desc=''
+[2026-12-06T02:00:45.822Z]   ImageButton    c   [970,1100][1036,1166] id=toggle_password text='' desc=''
+[2026-12-06T02:00:45.822Z]   LinearLayout       [33,1203][1036,1349] id=enable_quickunlock_container text='' desc=''
+[2026-12-06T02:00:45.822Z]   CheckBox       ck  [33,1247][477,1349] id=enable_quickunlock text='Enable QuickUnlock' desc=''
+[2026-12-06T02:00:45.822Z]   TextView       c   [488,1265][565,1316] id= text='\uf05a' desc=''
+[2026-12-06T02:00:45.822Z]   View               [0,1349][1080,1352] id=divider2 text='' desc=''
+[2026-12-06T02:00:45.822Z]   RelativeLayout     [0,1352][1080,1523] id=bottom_bar text='' desc=''
+[2026-12-06T02:00:45.822Z]   Button         c   [17,1369][411,1506] id=change_db text='Change database' desc=''
+[2026-12-06T02:00:45.822Z]   Button         c   [821,1369][1063,1506] id=pass_ok text='Unlock' desc=''
+[2026-12-06T02:00:45.822Z]   (25.52 s)
+[2026-12-06T02:00:45.822Z] serversaved kpg-dav-AB-r2.kdbx 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384 60
+[2026-12-06T02:01:46.388Z]   FrameLayout        [0,2208][1080,2340] id=navigation_bar_frame text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [0,2208][1080,2340] id=navigation_inflater text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [50,2208][1030,2340] id=horizontal text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [72,2208][1008,2340] id=nav_buttons text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [72,2208][1008,2340] id=ends_group text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView      c   [165,2208][352,2340] id=back text='' desc='Back'
+[2026-12-06T02:01:46.388Z]   ImageView      c   [726,2208][914,2340] id=recent_apps text='' desc='Overview'
+[2026-12-06T02:01:46.388Z]   FrameLayout    c   [914,2208][1008,2340] id=menu_container text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView      c   [914,2208][1008,2340] id=ime_switcher text='' desc='Switch input method'
+[2026-12-06T02:01:46.388Z]   LinearLayout       [430,2208][650,2340] id=center_group text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout    c   [430,2208][650,2340] id=home text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView      c   [430,2208][650,2340] id=home_button text='' desc='Home'
+[2026-12-06T02:01:46.388Z]   ImageView          [496,2230][584,2318] id=white_cutout text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView          [496,2230][584,2318] id=white text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [0,0][1080,145] id=status_bar_container text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [0,0][1080,145] id=status_bar text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [136,0][1030,145] id=status_bar_contents text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [158,6][583,145] id=status_bar_left_side text='' desc=''
+[2026-12-06T02:01:46.388Z]   TextView           [158,6][252,145] id=clock text='3:01' desc='3:01 AM'
+[2026-12-06T02:01:46.388Z]   FrameLayout        [252,6][583,145] id=notification_icon_area text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [252,6][583,145] id=notification_icon_area_inner text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [252,6][583,145] id=notificationIcons text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView          [252,6][313,145] id= text='' desc='Appium Settings notification: '
+[2026-12-06T02:01:46.388Z]   ImageView          [313,6][374,145] id= text='' desc='Android System notification: Serial console enabled'
+[2026-12-06T02:01:46.388Z]   LinearLayout       [583,6][1008,145] id=system_icon_area text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [583,6][1008,145] id=system_icons text='' desc=''
+[2026-12-06T02:01:46.388Z]   LinearLayout       [583,6][987,145] id=statusIcons text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [881,45][929,106] id=wifi_combo text='' desc='Wifi signal full.'
+[2026-12-06T02:01:46.388Z]   LinearLayout       [888,45][929,106] id=wifi_group text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [888,55][929,96] id=wifi_combo text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView          [888,55][929,96] id=wifi_signal text='' desc=''
+[2026-12-06T02:01:46.388Z]   FrameLayout        [929,45][970,106] id=mobile_combo text='' desc='Phone three bars.'
+[2026-12-06T02:01:46.388Z]   LinearLayout       [929,45][970,106] id=mobile_group text='' desc=''
+[2026-12-06T02:01:46.388Z]   ImageView          [929,55][970,96] id=mobile_signal text='' desc=''
+[2026-12-06T02:01:46.389Z]   LinearLayout       [987,6][1008,145] id=battery text='' desc='Battery charging, 100 percent.'
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1523][1080,2208] id=content text='' desc=''
+[2026-12-06T02:01:46.389Z]   LinearLayout       [0,1523][1080,2208] id=parentPanel text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1523][1080,2208] id=inputArea text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1523][1080,2208] id=keyboard_area text='' desc=''
+[2026-12-06T02:01:46.389Z]   LinearLayout       [0,1523][1080,2208] id=keyboard_holder text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1523][1080,1644] id=keyboard_header_view_holder text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1523][1080,1644] id=header_area text='' desc=''
+[2026-12-06T02:01:46.389Z]   View               [0,1523][1080,1644] id=copy_src text='' desc=''
+[2026-12-06T02:01:46.389Z]   LinearLayout       [0,1523][1080,1644] id=key_pos_password_header_numbers text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [6,1523][112,1644] id=key_pos_password_header_number_1 text='' desc='1'
+[2026-12-06T02:01:46.389Z]   TextView           [41,1541][76,1626] id=label text='1' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [112,1523][218,1644] id=key_pos_password_header_number_2 text='' desc='2'
+[2026-12-06T02:01:46.389Z]   TextView           [147,1541][182,1626] id=label text='2' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [218,1523][325,1644] id=key_pos_password_header_number_3 text='' desc='3'
+[2026-12-06T02:01:46.389Z]   TextView           [254,1541][289,1626] id=label text='3' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [325,1523][432,1644] id=key_pos_password_header_number_4 text='' desc='4'
+[2026-12-06T02:01:46.389Z]   TextView           [361,1541][396,1626] id=label text='4' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [432,1523][539,1644] id=key_pos_password_header_number_5 text='' desc='5'
+[2026-12-06T02:01:46.389Z]   TextView           [468,1541][503,1626] id=label text='5' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [539,1523][646,1644] id=key_pos_password_header_number_6 text='' desc='6'
+[2026-12-06T02:01:46.389Z]   TextView           [575,1541][610,1626] id=label text='6' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [646,1523][753,1644] id=key_pos_password_header_number_7 text='' desc='7'
+[2026-12-06T02:01:46.389Z]   TextView           [682,1541][717,1626] id=label text='7' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [753,1523][860,1644] id=key_pos_password_header_number_8 text='' desc='8'
+[2026-12-06T02:01:46.389Z]   TextView           [789,1541][824,1626] id=label text='8' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [860,1523][967,1644] id=key_pos_password_header_number_9 text='' desc='9'
+[2026-12-06T02:01:46.389Z]   TextView           [896,1541][931,1626] id=label text='9' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [967,1523][1074,1644] id=key_pos_password_header_number_0 text='' desc='0'
+[2026-12-06T02:01:46.389Z]   TextView           [1003,1541][1038,1626] id=label text='0' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout        [0,1644][1080,2208] id=keyboard_body_view_holder text='' desc=''
+[2026-12-06T02:01:46.389Z]   LinearLayout       [6,1661][1074,2077] id=input_area text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [6,1661][112,1799] id=key_pos_0_0 text='' desc='q'
+[2026-12-06T02:01:46.389Z]   TextView           [12,1661][106,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [112,1661][218,1799] id=key_pos_0_1 text='' desc='w'
+[2026-12-06T02:01:46.389Z]   TextView           [118,1661][212,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [218,1661][325,1799] id=key_pos_0_2 text='' desc='e'
+[2026-12-06T02:01:46.389Z]   TextView           [224,1661][319,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [325,1661][432,1799] id=key_pos_0_3 text='' desc='r'
+[2026-12-06T02:01:46.389Z]   TextView           [331,1661][426,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [432,1661][539,1799] id=key_pos_0_4 text='' desc='t'
+[2026-12-06T02:01:46.389Z]   TextView           [438,1661][533,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [539,1661][646,1799] id=key_pos_0_5 text='' desc='y'
+[2026-12-06T02:01:46.389Z]   TextView           [545,1661][640,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.389Z]   FrameLayout    c   [646,1661][753,1799] id=key_pos_0_6 text='' desc='u'
+[2026-12-06T02:01:46.390Z]   TextView           [652,1661][747,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [753,1661][860,1799] id=key_pos_0_7 text='' desc='i'
+[2026-12-06T02:01:46.390Z]   TextView           [759,1661][854,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [860,1661][967,1799] id=key_pos_0_8 text='' desc='o'
+[2026-12-06T02:01:46.390Z]   TextView           [866,1661][961,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [967,1661][1074,1799] id=key_pos_0_9 text='' desc='p'
+[2026-12-06T02:01:46.390Z]   TextView           [973,1661][1068,1772] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [6,1799][166,1938] id=key_pos_1_0 text='' desc='a'
+[2026-12-06T02:01:46.390Z]   FrameLayout        [60,1799][166,1938] id=host text='' desc=''
+[2026-12-06T02:01:46.390Z]   TextView           [66,1799][160,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [166,1799][272,1938] id=key_pos_1_1 text='' desc='s'
+[2026-12-06T02:01:46.390Z]   TextView           [172,1799][266,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [272,1799][378,1938] id=key_pos_1_2 text='' desc='d'
+[2026-12-06T02:01:46.390Z]   TextView           [278,1799][372,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [378,1799][485,1938] id=key_pos_1_3 text='' desc='f'
+[2026-12-06T02:01:46.390Z]   TextView           [384,1799][479,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [485,1799][592,1938] id=key_pos_1_4 text='' desc='g'
+[2026-12-06T02:01:46.390Z]   TextView           [491,1799][586,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [592,1799][699,1938] id=key_pos_1_5 text='' desc='h'
+[2026-12-06T02:01:46.390Z]   TextView           [598,1799][693,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [699,1799][806,1938] id=key_pos_1_6 text='' desc='j'
+[2026-12-06T02:01:46.390Z]   TextView           [705,1799][800,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [806,1799][913,1938] id=key_pos_1_7 text='' desc='k'
+[2026-12-06T02:01:46.390Z]   TextView           [812,1799][907,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [913,1799][1074,1938] id=key_pos_1_8 text='' desc='l'
+[2026-12-06T02:01:46.390Z]   FrameLayout        [913,1799][1020,1938] id=host text='' desc=''
+[2026-12-06T02:01:46.390Z]   TextView           [919,1799][1014,1911] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [6,1938][166,2077] id=key_pos_shift text='' desc='Shift'
+[2026-12-06T02:01:46.390Z]   ImageView          [47,1955][124,2032] id=icon text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [166,1938][272,2077] id=key_pos_2_1 text='' desc='z'
+[2026-12-06T02:01:46.390Z]   TextView           [172,1938][266,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [272,1938][378,2077] id=key_pos_2_2 text='' desc='x'
+[2026-12-06T02:01:46.390Z]   TextView           [278,1938][372,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [378,1938][485,2077] id=key_pos_2_3 text='' desc='c'
+[2026-12-06T02:01:46.390Z]   TextView           [384,1938][479,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [485,1938][592,2077] id=key_pos_2_4 text='' desc='v'
+[2026-12-06T02:01:46.390Z]   TextView           [491,1938][586,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [592,1938][699,2077] id=key_pos_2_5 text='' desc='b'
+[2026-12-06T02:01:46.390Z]   TextView           [598,1938][693,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [699,1938][806,2077] id=key_pos_2_6 text='' desc='n'
+[2026-12-06T02:01:46.390Z]   TextView           [705,1938][800,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [806,1938][913,2077] id=key_pos_2_7 text='' desc='m'
+[2026-12-06T02:01:46.390Z]   TextView           [812,1938][907,2050] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [913,1938][1074,2077] id=key_pos_del text='' desc='Delete'
+[2026-12-06T02:01:46.390Z]   ImageView          [955,1955][1032,2032] id=icon text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [6,2077][166,2208] id=key_pos_switch_to_symbol text='' desc='Symbol keyboard'
+[2026-12-06T02:01:46.390Z]   TextView           [41,2107][130,2162] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [166,2077][272,2208] id=key_pos_bottom_symbol_1 text='' desc=','
+[2026-12-06T02:01:46.390Z]   TextView           [215,2105][223,2175] id=label_bottom text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [272,2077][806,2208] id=key_pos_space text='' desc='Space'
+[2026-12-06T02:01:46.390Z]   TextView           [278,2077][800,2192] id=label text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [806,2077][913,2208] id=key_pos_bottom_symbol_2 text='' desc='.'
+[2026-12-06T02:01:46.390Z]   TextView           [856,2105][863,2175] id=label_bottom text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout    c   [913,2077][1074,2208] id=key_pos_ime_action text='' desc='Done'
+[2026-12-06T02:01:46.390Z]   ImageView          [960,2101][1026,2167] id=icon text='' desc=''
+[2026-12-06T02:01:46.390Z]   View               [0,2208][1080,2340] id=navigationBarBackground text='' desc=''
+[2026-12-06T02:01:46.390Z]   LinearLayout       [0,145][1080,1523] id=action_bar_root text='' desc=''
+[2026-12-06T02:01:46.390Z]   FrameLayout        [0,145][1080,1523] id=content text='' desc=''
+[2026-12-06T02:01:46.390Z]   DrawerLayout       [0,145][1080,1523] id=drawer_layout text='' desc=''
+[2026-12-06T02:01:46.390Z]   LinearLayout       [0,145][1080,1523] id=main_layout text='' desc=''
+[2026-12-06T02:01:46.390Z]   ViewGroup          [0,145][1080,1349] id=main_content text='' desc=''
+[2026-12-06T02:01:46.390Z]   LinearLayout       [0,145][1080,833] id=appbar text='' desc=''
+[2026-12-06T02:01:46.391Z]   FrameLayout        [0,145][1080,833] id=collapsing_toolbar text='' desc='Unlock database'
+[2026-12-06T02:01:46.391Z]   ImageView          [0,145][1080,833] id=backdrop text='' desc=''
+[2026-12-06T02:01:46.391Z]   TextView           [22,795][525,833] id=filename text='http://10.0.2.2:8080/kpg-dav-AB-r2.kdbx' desc=''
+[2026-12-06T02:01:46.391Z]   ViewGroup          [0,145][1080,321] id=toolbar text='' desc=''
+[2026-12-06T02:01:46.391Z]   ImageButton    c   [0,156][154,310] id= text='' desc='Open'
+[2026-12-06T02:01:46.391Z]   ScrollView         [0,833][1080,1349] id=scrollview text='' desc=''
+[2026-12-06T02:01:46.391Z]   TextView           [44,877][387,921] id=password_label text='Select master key type:' desc=''
+[2026-12-06T02:01:46.391Z]   Spinner        c   [22,921][1036,987] id=password_mode_spinner text='' desc=''
+[2026-12-06T02:01:46.391Z]   TextView           [22,924][904,983] id=text1 text='Password only' desc=''
+[2026-12-06T02:01:46.391Z]   View               [44,1009][1036,1012] id=line_below_spinner text='' desc=''
+[2026-12-06T02:01:46.391Z]   TextView           [44,1056][191,1100] id= text='Password' desc=''
+[2026-12-06T02:01:46.391Z]   EditText       cf  [33,1100][970,1203] id=password_edit text='Password' desc=''
+[2026-12-06T02:01:46.391Z]   ImageButton    c   [970,1100][1036,1166] id=toggle_password text='' desc=''
+[2026-12-06T02:01:46.391Z]   LinearLayout       [33,1203][1036,1349] id=enable_quickunlock_container text='' desc=''
+[2026-12-06T02:01:46.391Z]   CheckBox       ck  [33,1247][477,1349] id=enable_quickunlock text='Enable QuickUnlock' desc=''
+[2026-12-06T02:01:46.391Z]   TextView       c   [488,1265][565,1316] id= text='\uf05a' desc=''
+[2026-12-06T02:01:46.391Z]   View               [0,1349][1080,1352] id=divider2 text='' desc=''
+[2026-12-06T02:01:46.391Z]   RelativeLayout     [0,1352][1080,1523] id=bottom_bar text='' desc=''
+[2026-12-06T02:01:46.391Z]   Button         c   [17,1369][411,1506] id=change_db text='Change database' desc=''
+[2026-12-06T02:01:46.391Z]   Button         c   [821,1369][1063,1506] id=pass_ok text='Unlock' desc=''
+[2026-12-06T02:01:46.391Z] FAILED: the server's kpg-dav-AB-r2.kdbx: not written and steady within 60.0 s (last 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384)
+  logcat: 12-06 03:00:20.139 E/AndroidRuntime( 3848): FATAL EXCEPTION: main
+  logcat: 12-06 03:00:20.436 I/ActivityManager(  516): Process keepass2android.keepass2android (pid 3848) has died: fg  TOP 
+  memory: MemTotal: 3057292 kB MemFree: 292812 kB MemAvailable: 1772920 kB
+server kpg-dav-AB-r2.kdbx at end: 311829 bytes, mtime 2026-12-06 03:00:16.909710285 +0100 sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
+pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache -> cache.kdbx sha256 37a46ecb9a8c38cc9a188f27b48332d104f0c225d8bd373802a88a5296a4303c
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.baseversion: F1D29D98DAE736745B9ABE55FF0FEE521E9B24B28D6E4FC735A47703AE55F3E7
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/8E5AE050F1A70A63995016A68C6703F0BCAE4E91939A43BC41EFECBD49FE1B1F.cache.version: 37A46ECB9A8C38CC9A188F27B48332D104F0C225D8BD373802A88A5296A4303C
+pulled local backup http10.0.2.28080kpg-dav-AB-r2.kdbx -> cache-localbackup.kdbx sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+### flow rc=1 2026-12-06T02:01:47.569Z

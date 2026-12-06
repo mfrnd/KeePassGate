@@ -36,6 +36,8 @@ marks each part of the run in out/run-<utc>.log, and a line per case gives its p
 """
 import hashlib
 import os
+import ctypes
+import mmap
 import re
 import shutil
 import subprocess
@@ -109,6 +111,34 @@ def sh(*a):
 def sha(path):
     with open(path, 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()
+
+
+def cached_share(path):
+    """The share of a file in the page cache, in percent, by mincore over a mapping of it."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.mmap.restype = ctypes.c_void_p
+    libc.mmap.argtypes = (ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_long)
+    libc.mincore.argtypes = (ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p)
+    libc.munmap.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
+    with open(path, 'rb') as f:
+        size = os.fstat(f.fileno()).st_size
+        addr = libc.mmap(None, size, mmap.PROT_READ, mmap.MAP_SHARED, f.fileno(), 0)
+        if addr in (None, ctypes.c_void_p(-1).value):
+            return -1
+        try:
+            pages = (size + mmap.PAGESIZE - 1) // mmap.PAGESIZE
+            vec = (ctypes.c_ubyte * pages)()
+            if libc.mincore(addr, size, vec) != 0:
+                return -1
+            return sum(b & 1 for b in vec) * 100 // pages
+        finally:
+            libc.munmap(addr, size)
+
+
+def read_bytes(pid):
+    """What a process has read from the disk itself, not from the page cache."""
+    with open(f'/proc/{pid}/io') as f:
+        return next(int(x.split()[1]) for x in f if x.startswith('read_bytes:'))
 
 
 def wait_adb():
@@ -238,8 +268,19 @@ def one_case(state, reset, case, opened, arriving, tag):
             # (RUN.md 18.5).
             adb('shell', 'am', 'force-stop', PKG)
             time.sleep(0.5)
+            # What a load costs and why: the share of the snapshot's memory file in the page
+            # cache before it, what the emulator then read from the disk, the console's wait and
+            # adb's. The file is read whole at every load (RUN.md 18.3).
+            ram = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd/snapshots/{SNAP}/ram.bin"
+            cached = cached_share(ram)
+            disk0 = read_bytes(state['emu'])
+            t1 = time.monotonic()
             out(adb('emu', 'avd', 'snapshot', 'load', SNAP).strip())
+            t2 = time.monotonic()
             wait_adb()
+            out(f'load: ram.bin {cached}% in the page cache before, '
+                f'{(read_bytes(state["emu"]) - disk0) // 2**20} MB read from the disk, '
+                f'console {t2 - t1:.1f} s, adb {time.monotonic() - t2:.1f} s')
             # A load brings back the clock of the moment the snapshot was saved, and the device
             # does not set it again: set to the host's, as a device that had stayed on would be.
             out(f"device clock {adb('shell', 'date -u +%Y-%m-%dT%H:%M:%S').strip()}, host {utc()}")
@@ -355,10 +396,13 @@ def main(argv):
     emu = subprocess.Popen([SDK + '/emulator/emulator'] + EMULATOR + more, stdout=open(f'{W}/out/emu-{stamp}.log', 'w'),
                            stderr=subprocess.STDOUT, env=dict(os.environ, ANDROID_SNAPSHOT_COMPRESS='0'))
     appium = None
-    state = {'session': None}
+    # The launcher replaces itself with the emulator's own process, so the pid is the emulator's.
+    state = {'session': None, 'emu': emu.pid}
     failed = 0
     try:
         say(sh(K + '/wait-boot.sh', '600'))
+        with open(f'/proc/{emu.pid}/comm') as f:
+            say(f'emulator process {emu.pid}: {f.read().strip()}')
         v = adb('shell', 'dumpsys', 'package', PKG)
         say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
         apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
