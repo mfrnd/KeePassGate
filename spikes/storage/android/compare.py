@@ -30,10 +30,27 @@ And for the two later measurements, which share the later probe in `probe\\overw
 7. **KeePass's own Synchronize, where it was run again.** If `work\\keepass-sync\\` exists, each
    `<run>\\keepass-sync\\*.dump.txt` in it against the record's, the first line masked.
 
+And for the KeePassDX measurement of section 15, whose probe is `probe\\keepassdx\\`:
+
+8. **Its bases.** Every `work\\keepassdx\\base\\<name>.kdbx.dump.txt` that `makedx` and `dumpdir`
+   write against `recorded\\keepassdx\\base\\`, the first line masked and the size reported, and
+   `attach-added.txt` byte for byte. NEW-same's padding, `E RV2 S Notes`, is searched until the
+   file is OLD's length, which the random IVs move, so that line is masked and its two lengths
+   reported. The four `DX*` dumps there are KeePassDX's own output, not `makedx`'s, and are named
+   as not made here.
+9. **KeePass's own Synchronize of its pairs, where `mexpect.sh` ran again.** Each set under
+   `work\\keepassdx\\expect\\` against the record's: every dump, the first line masked, and
+   `verdict.txt` line for line. `verdicts-dx.txt` reads KeePassDX's own files and is not made here.
+10. **The way back, where `item7.sh`, `sync.sh` or `item8.sh` ran again.** Each label under
+    `work\\keepassdx\\sync\\` against the record's: every dump, the first line masked, and every
+    diff and `inputs.txt` line for line; and the bases `item8.sh` dumps, under
+    `work\\keepassdx\\item8\\base\\`, the first line masked.
+
 Exits 0 when nothing differs.
 
     uv run --no-project python -I -X utf8 spikes\\storage\\android\\compare.py
 """
+# cspell:ignore mexpect DXAES DXEDIT DXMFPD DXSAVE
 import os
 import re
 import sys
@@ -281,6 +298,118 @@ def keepass_sync_again():
     report('KeePass\'s own Synchronize made again: %d of %d dumps' % (same, total), same == total and total > 0)
 
 
+DX_REC = os.path.join(REC, 'keepassdx')
+DX_WORK = os.path.join(WORK, 'keepassdx')
+# The bases of section 15 that are KeePassDX's own output, copied into its record's base\.
+DX_OUTPUT = ('DXAES', 'DXEDIT', 'DXMFPD', 'DXSAVE')
+DX_PADDING = 'E RV2 S Notes '
+
+
+def same_file(r, f):
+    """Whether f holds what r holds: a dump without its first line, anything else line for line."""
+    if not os.path.exists(f):
+        return False
+    if r.endswith('.dump.txt'):
+        return body(r) == body(f)
+    return lines(r) == lines(f)
+
+
+def dx_bases():
+    fresh = os.path.join(DX_WORK, 'base')
+    if not os.path.isdir(fresh):
+        print('work\\keepassdx\\base is absent: run.ps1 makes it with makedx')
+        FAILED.append('keepassdx bases')
+        return
+    made = 0
+    for name in sorted(os.listdir(os.path.join(DX_REC, 'base'))):
+        r, f = os.path.join(DX_REC, 'base', name), os.path.join(fresh, name)
+        if not name.endswith('.kdbx.dump.txt'):
+            with open(r, 'rb') as fh:
+                x = fh.read()
+            y = b''
+            if os.path.exists(f):
+                with open(f, 'rb') as fh:
+                    y = fh.read()
+            report(f'keepassdx base {name}, byte for byte', x == y)
+            continue
+        if name[:-len('.kdbx.dump.txt')] in DX_OUTPUT:
+            print(f"keepassdx base {name}: KeePassDX's own output, not made here")
+            continue
+        if not os.path.exists(f):
+            report(f'keepassdx base {name}', False, 'no fresh dump: run.ps1 makes it')
+            continue
+        made += 1
+        size_r = re.search(r'size=(\d+)', lines(r)[0]).group(1)
+        size_f = re.search(r'size=(\d+)', lines(f)[0]).group(1)
+        a, b = body(r), body(f)
+        note = ''
+        if name == 'NEW-same.kdbx.dump.txt':
+            # Its padding is searched until the file is OLD's length, which the random IVs move.
+            pad = [re.search(r'len=(\d+)', x).group(1) for x in (a + b) if x.startswith(DX_PADDING)]
+            a = [x for x in a if not x.startswith(DX_PADDING)]
+            b = [x for x in b if not x.startswith(DX_PADDING)]
+            note = f", RV2's notes {pad[1]}, recorded {pad[0]}, masked"
+        report(f'keepassdx base {name}, {len(body(r))} lines (size {size_f}, recorded {size_r}{note})', a == b)
+    report(f'keepassdx bases made again: {made}', made == 22)
+
+
+def dx_expect_again():
+    fresh = os.path.join(DX_WORK, 'expect')
+    if not os.path.isdir(fresh):
+        print('work\\keepassdx\\expect is absent: mexpect.sh was not run again here')
+        return
+    same = total = 0
+    for s in sorted(os.listdir(os.path.join(DX_REC, 'expect'))):
+        if not os.path.isdir(os.path.join(fresh, s)):
+            print(f'keepassdx expect {s}: not made again')
+            continue
+        for f in sorted(os.listdir(os.path.join(DX_REC, 'expect', s))):
+            if f == 'verdicts-dx.txt':
+                print(f"keepassdx expect {s}\\{f}: reads KeePassDX's own files, not made here")
+                continue
+            total += 1
+            if same_file(os.path.join(DX_REC, 'expect', s, f), os.path.join(fresh, s, f)):
+                same += 1
+            else:
+                report(f'keepassdx expect {s}\\{f}', False)
+    report(f"KeePass's own Synchronize of the KeePassDX pairs made again: {same} of {total} files",
+           same == total and total > 0)
+
+
+def dx_sync_again():
+    fresh = os.path.join(DX_WORK, 'sync')
+    if not os.path.isdir(fresh):
+        print('work\\keepassdx\\sync is absent: the way back was not run again here, which needs the files the '
+              'phones saved')
+        return
+    labels = same = total = 0
+    for label in sorted(os.listdir(fresh)):
+        rec = os.path.join(DX_REC, 'sync', label)
+        if not os.path.isdir(rec):
+            report(f'keepassdx sync {label}', False, 'no recorded label of that name')
+            continue
+        labels += 1
+        for f in sorted(os.listdir(rec)):
+            total += 1
+            if same_file(os.path.join(rec, f), os.path.join(fresh, label, f)):
+                same += 1
+            else:
+                report(f'keepassdx sync {label}\\{f}', False)
+    recorded = len(os.listdir(os.path.join(DX_REC, 'sync')))
+    report(f'the way back made again: {labels} of {recorded} recorded labels, {same} of {total} files',
+           same == total and total > 0)
+
+
+def dx_item8_again():
+    fresh = os.path.join(DX_WORK, 'item8', 'base')
+    if not os.path.isdir(fresh):
+        return
+    rec = os.path.join(DX_REC, 'item8', 'base')
+    names = sorted(os.listdir(rec))
+    ok = [n for n in names if same_file(os.path.join(rec, n), os.path.join(fresh, n))]
+    report(f"item 8's bases made again: {len(ok)} of {len(names)} dumps", len(ok) == len(names))
+
+
 def main():
     bases()
     recorded_diffs()
@@ -289,6 +418,10 @@ def main():
     later_bases()
     later_diffs()
     keepass_sync_again()
+    dx_bases()
+    dx_expect_again()
+    dx_sync_again()
+    dx_item8_again()
     print('== %s' % ('nothing differs' if not FAILED else '%d differ' % len(FAILED)))
     return 1 if FAILED else 0
 

@@ -18,7 +18,13 @@
          `makesync` and `newsync` into `sync\base`, SOLD and SNEW-fixed; their dumps; and
          `checks\overwrite.py` and `checks\k2a_synchronize.py` against `recorded\`, into
          `out\overwrite.txt` and `out\k2a-synchronize.txt`;
-      6. `compare.py`, the fresh output against the record.
+      6. for the KeePassDX measurement of section 15, its state of the probe,
+         `probe\keepassdx\Probe.csproj`, built the same way; `makedx work\keepassdx\base`, its 22
+         bases, from the MD5 pair in `md5pair\recorded\md5pair\`; their dumps; and for the
+         background synchronization of section 16, its state of the probe,
+         `probe\k2a-background\Probe.csproj`, which that measurement's `expect.sh` and
+         `sverdict.sh` read with;
+      7. `compare.py`, the fresh output against the record.
 
     Python through `uv run --no-project`, with no package. What a program prints is written byte
     for byte through a process of its own rather than PowerShell's pipeline.
@@ -96,6 +102,19 @@ if ($LASTEXITCODE -ne 0) { throw "StoreProbe newsync failed" }
 & $later dumpdir $base
 & $later dumpdir $syncBase
 Write-Host ("== later bases: {0:0.0} s" -f $clock.Elapsed.TotalSeconds)
+
+$clock = [System.Diagnostics.Stopwatch]::StartNew()
+& dotnet build (Join-Path $here 'probe\keepassdx\Probe.csproj') -c Release -nologo -v quiet
+if ($LASTEXITCODE -ne 0) { throw "the KeePassDX measurement's probe did not build" }
+$dx = Join-Path $here 'probe\keepassdx\bin\Release\net48\StoreProbe.exe'
+$dxBase = Join-Path $here 'work\keepassdx\base'
+& $dx makedx $dxBase (Join-Path $here 'md5pair\recorded\md5pair')
+if ($LASTEXITCODE -ne 0) { throw "StoreProbe makedx failed" }
+& $dx dumpdir $dxBase
+if ($LASTEXITCODE -ne 0) { throw "StoreProbe dumpdir failed for the KeePassDX bases" }
+& dotnet build (Join-Path $here 'probe\k2a-background\Probe.csproj') -c Release -nologo -v quiet
+if ($LASTEXITCODE -ne 0) { throw "the background measurement's probe did not build" }
+Write-Host ("== KeePassDX bases and the background probe: {0:0.0} s" -f $clock.Elapsed.TotalSeconds)
 
 $overwrite = Invoke-Python (Join-Path $here 'checks\overwrite.py') @() (Join-Path $here 'out\overwrite.txt')
 $synchronize = Invoke-Python (Join-Path $here 'checks\k2a_synchronize.py') @() (Join-Path $here 'out\k2a-synchronize.txt')
