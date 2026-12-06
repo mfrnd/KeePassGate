@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
-# cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre
+# cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre srcname
 # cspell:ignore threadtime toybox udid davserve locksettings
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
@@ -11,14 +11,22 @@ As the WSL user, KVM opened to that user first (the family's root-setup.sh, as r
 
     <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 
-with <case> one of `k2a_cases.CASES`, and each VAR=value put into the case's context as the old
-batch lines handed it to a flow (ENTRY, TMODE, ANSWER, SETTING, PREFS; NAME, the file's name, for
-an attempt of the record ported under its own tag). The run:
+with <case> one of `k2a_cases.CASES` or `kpdx_cases.CASES`, and each VAR=value put into the
+case's context as the old batch lines handed it to a flow (ENTRY, TMODE, ANSWER, SETTING, PREFS,
+SRCNAME; NAME, the file's name, for an attempt of the record ported under its own tag or a run the
+KeePassDX measurement named by its operation alone). Three are the run's own: FLOW, the old flow the
+case stands for, which its log's first line names with the program's version, as the old run
+scripts' first line did, and which makes its presses logged in k.py's form as well (steps.py);
+KEEP=<base>[:<file>], the file the case left made a base for the cases after it, as the KeePassDX
+measurement's batch-rest.sh made its DX* bases of its own runs' files (only when the program wrote
+it, and only once a run); and the cases opening a base no case made are not run. The run:
 
 1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
-   family's wait-boot.sh: root, animations off, the screen kept on);
+   family's wait-boot.sh: root, animations off, the screen kept on), and holds each program the
+   cases drive to its pin (`programs_in_place`);
 2. starts the Appium server and a session, which installs its driver's server on the device;
-3. brings Keepass2Android to each state the batch's cases start from (`STATES`): its data cleared,
+3. brings the program to each state the batch's cases start from (`STATES`): KeePassDX's (`dx`,
+   `prep_dx`) cleared, started and its picker left in Download; Keepass2Android's data cleared,
    for state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP" stored), for
    state `none` nothing stored, as the runs of sections 5 and 11 had it, and each of the two with
    the screen lock PIN of the QuickUnlock runs set or not (`a-pin`, `none-pin`); all-files access allowed,
@@ -40,11 +48,13 @@ an attempt of the record ported under its own tag). The run:
 
 The kinds, each as the old run script of its family put the file in place and pulled it: `main`
 (run-m.sh), `op` (run-op.sh: a `pushed sha256` line), `ow` (run-ow.sh: the file's time set to the
-device's clock less 600 s and a `given` line with its size, time and hash), `explore` (explore.sh:
-nothing pulled), `dav` (run-dav.sh, on davserve.py) and `sy` (run-sy.sh, on rclone v1.68.2, the
-server the synchronize measurement ran: the opened copy put by srv-put.sh, the server's file and
-the cache stated by srv-stat.sh and pulled after). Every file pulled from Download gets a `device`
-line with its hash, size and time, as run-ow.sh wrote it.
+device's clock less 600 s and a `given` line with its size, time and hash), `B` (the KeePassDX
+measurement's run-B.sh: a `target sha256` line, the flow pushing the arriving copy), `explore`
+(explore.sh: nothing pulled), `dav` (run-dav.sh, on davserve.py) and `sy` (run-sy.sh, on rclone
+v1.68.2, the server the synchronize measurement ran: the opened copy put by srv-put.sh, the
+server's file and the cache stated by srv-stat.sh and pulled after). Every file pulled from
+Download gets a `device` line with its hash, size and time, as run-ow.sh wrote it. A case's program
+is its state's (`PROGRAM`), its files under work/runs/kpdx/ for KeePassDX.
 
 Every step goes to out/runs/<program>/<tag>.log with its UTC time; a PART line with the uptime
 marks each part of the run in out/run-<utc>.log, and a line per case gives its parts' times.
@@ -65,6 +75,7 @@ from pathlib import Path
 FAST = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, FAST)
 import k2a_cases
+import kpdx_cases
 import steps
 import wd
 
@@ -76,11 +87,23 @@ SDK = os.environ.get('ANDROID_HOME', HOME + '/android-sdk')
 ADB = SDK + '/platform-tools/adb'
 NODE = T + '/node-24.22.3/bin'
 PKG = 'keepass2android.keepass2android'
+DX = 'com.kunzisoft.keepass.libre'
+# Each program a case may drive: its package, and its pin's name in the KeePassDX measurement's
+# android.sha256 (scripts/keepassdx/), which verify-apks.sh and install.sh read.
+PROGRAMS = {'k2a': (PKG, 'k2a-1.15-r6'), 'kpdx': (DX, 'kpdx-4.5.8')}
+KPDX = FAST + '/kpdx'
 PW = 'dummy-password-for-a-throwaway-file'
-# The starting states: the preferences setprefs.sh writes before the first start (None for none),
-# and whether the device has the screen lock PIN the QuickUnlock runs had (pin.sh's 4826).
-STATES = {'a': ('A', False), 'none': (None, False), 'a-pin': ('A', True), 'none-pin': (None, True)}
-SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'a-pin': 'kpg-fast-a-pin', 'none-pin': 'kpg-fast-none-pin'}
+# The starting states: for Keepass2Android, the preferences setprefs.sh writes before the first
+# start (None for none), and whether the device has the screen lock PIN the QuickUnlock runs had
+# (pin.sh's 4826); for KeePassDX (`PROGRAM`), all-files access allowed after its data is cleared,
+# as run-op.sh and run-ow.sh allowed it, and no PIN. run-B.sh allowed nothing, which leaves
+# KeePassDX the same: it asks for no such access, and the device records no allowance for it either
+# way (fast\probe\h3.py), so one state serves the three scripts' cases.
+STATES = {'a': ('A', False), 'none': (None, False), 'a-pin': ('A', True), 'none-pin': (None, True),
+          'dx': ('allow', False)}
+PROGRAM = {'dx': 'kpdx'}
+SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'a-pin': 'kpg-fast-a-pin', 'none-pin': 'kpg-fast-none-pin',
+         'dx': 'kpg-fast-dx'}
 PIN = '4826'
 # What setprefs.sh printed when each state was prepared (`prefs set A: ...`), which every case
 # loading the state's snapshot logs, as run-sy.sh logged setprefs.sh's line in each case.
@@ -269,8 +292,57 @@ def pin(out, wanted):
     out(f'screen lock PIN set: {pin_set()}')
 
 
+def picker_in_download(session, r, out):
+    """The system file picker, open, left showing the device's Download folder (by the device's
+    root and Download, if it did not open there)."""
+    els = session.s('POST', '/elements', {'using': '-android uiautomator',
+                                          'value': 'new UiSelector().resourceIdMatches(".*:id/breadcrumb_text")'})
+    crumbs = [session.text_of(x.get(wd.W3C) or x.get('ELEMENT')) for x in els]
+    out(f'  the picker opened at {" > ".join(crumbs)}')
+    if not (crumbs and crumbs[-1] == 'Download' and crumbs[0].startswith('sdk_gphone')):
+        r.run([('tap', 'desc:Show roots'), ('tap', 'textre:^sdk_gphone.*'), ('tap', 'text:Download', 30)], {})
+
+
+def prep_dx(session, out, state):
+    """A KeePassDX state (step 3 of the module's comment, for KeePassDX): its data cleared,
+    all-files access allowed or left as clearing leaves it, started, at its start screen with "Open
+    existing vault", and the system file picker opened once from that button and left showing
+    Download, then closed with nothing picked (fast\\probe\\h3.py measured each)."""
+    access, _ = STATES[state]
+    adb('shell', 'am', 'force-stop', DX)
+    adb('shell', 'am', 'force-stop', PKG)
+    pin(out, False)
+    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
+    out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
+    out(adb('shell', 'pm', 'clear', DX).strip())
+    if access:
+        out(adb('shell', 'appops', 'set', DX, 'MANAGE_EXTERNAL_STORAGE', access).strip() or 'appops set')
+    PREPARED[state] = 'all-files access ' + ' '.join(adb('shell', 'appops', 'get', DX, 'MANAGE_EXTERNAL_STORAGE').split())
+    out(f'state {state}: ' + PREPARED[state])
+    adb('shell', 'rm -f /sdcard/Download/*')
+    adb('shell', 'monkey', '-p', DX, '-c', 'android.intent.category.LAUNCHER', '1')
+    if session.wait('rid:open_database_button', 60) is None:
+        raise RuntimeError('no start screen')
+    r = steps.Runner(session, adb, out)
+    r.run([('tapuntil', 'rid:open_database_button', 'desc:Show roots', 40)], {})
+    picker_in_download(session, r, out)
+    for _ in range(4):
+        if session.wait('rid:open_database_button', 2) is not None:
+            break
+        session.key(4)
+    if session.wait('rid:open_database_button', 5) is None:
+        raise RuntimeError('not back at the start screen')
+    out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{DX} && ls -R files shared_prefs 2>&1').split()))
+    stored = adb('shell', f'cat /data/data/{DX}/shared_prefs/{DX}_preferences.xml 2>/dev/null')
+    out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
+        r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
+
+
 def prep(session, out, state='a'):
     """A state the batch's cases start from (step 3 of the module's comment)."""
+    if PROGRAM.get(state) == 'kpdx':
+        prep_dx(session, out, state)
+        return
     prefs, with_pin = STATES[state]
     adb('shell', 'am', 'force-stop', PKG)
     # The PIN first: a state without the PIN may follow a state with it in the same run.
@@ -297,12 +369,7 @@ def prep(session, out, state='a'):
             raise RuntimeError('no start screen')
     r = steps.Runner(session, adb, out)
     r.run([('tap', 'rid:start_open_file'), ('tap', 'text:System file picker'), ('waitfor', 'desc:Show roots', 30)], {})
-    els = session.s('POST', '/elements', {'using': '-android uiautomator',
-                                          'value': 'new UiSelector().resourceIdMatches(".*:id/breadcrumb_text")'})
-    crumbs = [session.text_of(x.get(wd.W3C) or x.get('ELEMENT')) for x in els]
-    out(f'  the picker opened at {" > ".join(crumbs)}')
-    if not (crumbs and crumbs[-1] == 'Download' and crumbs[0].startswith('sdk_gphone')):
-        r.run([('tap', 'desc:Show roots'), ('tap', 'textre:^sdk_gphone.*'), ('tap', 'text:Download', 30)], {})
+    picker_in_download(session, r, out)
     for _ in range(4):
         if session.wait('rid:start_open_file', 2) is not None:
             break
@@ -313,6 +380,43 @@ def prep(session, out, state='a'):
     stored = adb('shell', f'cat /data/data/{PKG}/shared_prefs/{PKG}_preferences.xml')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
         r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
+
+
+VERSIONS = {}
+
+
+def installed_apk(pkg):
+    apk = adb('shell', 'pm', 'path', pkg).split('\n')[0].replace('package:', '').strip()
+    return adb('shell', 'sha256sum', apk).split(' ')[0] if apk else ''
+
+
+def programs_in_place(progs):
+    """Each program the batch drives installed from its pinned file: every pinned APK held first to
+    its hash and to its one pinned signer by the KeePassDX measurement's verify-apks.sh, which fails
+    on any other answer; a program whose installed APK is not that file installed from it by the
+    same measurement's install.sh, which holds the file to its pin once more. Keepass2Android alone
+    is held as section 17's runs held it: its installed APK's hash logged."""
+    if progs != {'k2a'}:
+        v = sh(KPDX + '/verify-apks.sh')
+        for ln in v.splitlines():
+            say('  ' + ln)
+        if 'MISMATCH' in v or 'NOT FETCHED' in v or v.count('SIGNER MATCH') != 2:
+            raise RuntimeError('verify-apks.sh did not hold the pinned APKs')
+    pins = {w[1].split('/')[0]: w[0] for w in (x.split() for x in Path(KPDX + '/android.sha256').read_text().splitlines()
+                                              if x.strip() and not x.startswith('#'))}
+    for prog in sorted(progs):
+        pkg, name = PROGRAMS[prog]
+        got = installed_apk(pkg)
+        if prog != 'k2a' and got != pins[name]:
+            say(f'{pkg}: installed apk sha256 {got or "none"}, not the pinned file: installed from it')
+            say(sh(KPDX + '/install.sh', name))
+            got = installed_apk(pkg)
+            if got != pins[name]:
+                raise RuntimeError(f'{pkg}: the installed apk is not the pinned file')
+        v = adb('shell', 'dumpsys', 'package', pkg)
+        VERSIONS[prog] = re.search(r'versionName=(\S+)', v).group(1)
+        say(f'{pkg} installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
+        say(f'{pkg} installed apk sha256 {got}' + (' (the pinned file)' if got == pins[name] else ''))
 
 
 def stat(path):
@@ -332,9 +436,38 @@ def server_for(state, kind, out):
     state['server'] = kind
 
 
+CASES = {**k2a_cases.CASES, **kpdx_cases.CASES}
+
+
+def keep_base(state, tag, work, name, opened_sha, what, out):
+    """KEEP=<base>[:<file>]: the file the case left (its opened file, or the file of its work
+    directory named) made the base <base> for the cases after it, as the KeePassDX measurement's
+    batch-rest.sh copied its own runs' files in as the DX* bases (RUN.md 15). Kept only when the
+    program wrote it (its hash other than the opened base's: a merge that never ended leaves it as
+    given) and no earlier case of the run made that base."""
+    base, _, file = what.partition(':')
+    src = f'{work}/{file or name + ".kdbx"}'
+    dst = f'{W}/files/bases/{base}.kdbx'
+    if base in state['kept']:
+        out(f'not kept as the base {base}: {state["kept"][base]} made it')
+    elif not os.path.exists(src):
+        out(f'not kept as the base {base}: no {os.path.basename(src)}')
+    elif not file and sha(src) == opened_sha:
+        out(f'not kept as the base {base}: the file is the opened base as given, not written')
+    else:
+        shutil.copy(src, dst)
+        os.makedirs(f'{W}/work/bases', exist_ok=True)
+        shutil.copy(src, f'{W}/work/bases/{base}.kdbx')
+        state['kept'][base] = tag
+        out(f'kept as the base {base}: {os.path.basename(src)} sha256 {sha(src)}')
+        say(f'the base {base} made by {tag}')
+
+
 def one_case(state, reset, case, opened, arriving, tag, given=None):
-    kind, start, flow = k2a_cases.CASES[case]
-    prog = {'dav': 'k2a-dav', 'sy': 'k2a-sy'}.get(kind, 'k2a')
+    kind, start, flow = CASES[case]
+    program = PROGRAM.get(start, 'k2a')
+    pkg = PROGRAMS[program][0]
+    prog = {'dav': 'k2a-dav', 'sy': 'k2a-sy'}.get(kind, program)
     work = f'{W}/work/runs/{prog}/{tag}'
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
@@ -348,16 +481,30 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         def out(m):
             lg.write(m + '\n')
             lg.flush()
-        out(f'### {utc()} {case} {prog} {tag} opened={opened} arriving={arriving} reset={reset} state={start}'
-            + ''.join(f' {k}={v}' for k, v in given.items()))
+        # FLOW on the batch line: the old flow the case stands for, named after the tag as the old
+        # run scripts' first line named it, with the program's version, which the KeePassDX
+        # measurement's check reads there.
+        old = f' flow={given["FLOW"]}' if 'FLOW' in given else ''
+        version = f' (versionName={VERSIONS.get(program, "?")})' if 'FLOW' in given else ''
+        out(f'### {utc()} {case} {prog} {tag}{old} opened={opened} arriving={arriving} reset={reset} state={start}'
+            + ''.join(f' {k}={v}' for k, v in given.items()) + version)
+        # A base a case of the run makes (KEEP), which a later case opens or merges: the case is
+        # not run when no case made it.
+        missing = [b for b in (opened, arriving) if b != '-' and not os.path.exists(f'{bases}/{b}.kdbx')]
+        if missing:
+            out(f'NOT RUN: no base {" ".join(missing)}; no case of this run made it')
+            out(f'### flow rc=2 {utc()}')
+            say(f'CASE {utc()} {prog} {tag}: rc=2, not run: no base {" ".join(missing)}')
+            return 1
         t0 = time.monotonic()
         if reset == 'snapshot':
             # The program is stopped first, which closes its connections. The emulator's network
             # side keeps a connection across a load while the device, taken back, knows nothing
             # of it; the program's next connection leaves from the same port, and where its
             # sequence numbers start below the kept connection's it is never answered
-            # (RUN.md 18.5).
+            # (RUN.md 18.5). Both programs: a merge that never ended leaves KeePassDX busy.
             adb('shell', 'am', 'force-stop', PKG)
+            adb('shell', 'am', 'force-stop', DX)
             time.sleep(0.5)
             # What a load costs and why: the share of the snapshot's memory file in the page
             # cache before it, what the emulator then read from the disk, the console's wait and
@@ -412,12 +559,16 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
                'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root',
                'DAVLOG': W + '/out/' + SERVERS.get(kind, SERVERS['dav'])[1], 'BASES': bases, 'TAG': tag,
-               'OUT': work, 'ARRIVING': arriving, **given, 'NAME': name}
+               'OUT': work, 'ARRIVING': arriving, 'PKG': pkg, **given, 'NAME': name}
         dev = f'/sdcard/Download/{name}.kdbx'
         if kind not in ('dav', 'sy'):
             out(adb('push', f'{bases}/{opened}.kdbx', dev).strip())
             got = adb('shell', 'sha256sum', dev).split(' ')[0]
-            if kind == 'ow':
+            if kind == 'B':
+                # run-B.sh: the target alone in Download; the flow pushes the arriving copy itself,
+                # beside it or over it.
+                out(f'target sha256 {got}')
+            elif kind == 'ow':
                 # run-ow.sh: the opened file's time set to the device's clock less 600 s, so that a
                 # replacement "later" can take the clock itself.
                 adb('shell', 'rm -f /data/local/tmp/ow-ref')
@@ -446,14 +597,17 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         times.append(('the file put in place', time.monotonic() - t1))
         t2 = time.monotonic()
         try:
-            steps.Runner(session, adb, out).run(flow(ctx) if callable(flow) else flow, ctx)
+            # A case carrying its old flow's name logs a press in k.py's form as well, as the
+            # KeePassDX measurement's check reads it (steps.py).
+            steps.Runner(session, adb, out, kpy='FLOW' in given).run(flow(ctx) if callable(flow) else flow, ctx)
         except (steps.Failed, wd.WebDriverError, OSError) as e:
             out(f'[{utc()}] FAILED: {e}')
             rc = 1
             # What the system said about the program meanwhile: a process that died, a kill for
             # memory, a crash.
             for ln in adb('logcat', '-d', '-v', 'time', '-t', '4000').splitlines():
-                if re.search(r'keepass2android.*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|Process keepass2android', ln, re.IGNORECASE):
+                if re.search(r'(keepass2android|kunzisoft).*(died|kill|crash|ANR)|lowmemorykiller|lmkd|FATAL EXCEPTION|'
+                             r'Process (keepass2android|com\.kunzisoft)', ln, re.IGNORECASE):
                     out('  logcat: ' + ln[:220])
             out('  memory: ' + ' '.join(adb('shell', 'head -3 /proc/meminfo').split()))
             # The whole system log beside the step log, for a failure the lines above do not
@@ -494,6 +648,8 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
             out(sh(K + '/pull-cache.sh', work, 'cache'))
             got = f'{work}/server.kdbx'
+        if rc == 0 and 'KEEP' in given:
+            keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
         out(f'### flow rc={rc} {utc()}')
         times.append(('the pull', time.monotonic() - t3))
     if rc == 0 and got and os.path.exists(got):
@@ -534,15 +690,22 @@ def run_cases(argv, reset, stamp):
                 given = dict(w.split('=', 1) for w in words[4:])
                 cases.append((*words[:4], given))
     # The starting states the cases name, each prepared once, in the order the batch first needs it.
-    starts = list(dict.fromkeys(k2a_cases.CASES[c[0]][1] for c in cases))
+    starts = list(dict.fromkeys(CASES[c[0]][1] for c in cases))
     say(f'run {stamp}: {len(cases)} cases, reset by {reset}, states {" ".join(starts)}')
+    # A base a case makes (KEEP) is made in this run or not at all: an earlier run's copy is gone.
+    for c in cases:
+        if 'KEEP' in c[4]:
+            base = c[4]['KEEP'].partition(':')[0]
+            for f in (f'{W}/files/bases/{base}.kdbx', f'{W}/work/bases/{base}.kdbx'):
+                if os.path.exists(f):
+                    os.remove(f)
     part('emulator')
     # ANDROID_SNAPSHOT_COMPRESS=0: the snapshot's memory is saved uncompressed. The emulator
     # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 18.3).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
-    state = {'session': None, 'stamp': stamp, 'starts': 0}
+    state = {'session': None, 'stamp': stamp, 'starts': 0, 'kept': {}}
     emulator(state)
     appium = None
     failed = 0
@@ -550,13 +713,10 @@ def run_cases(argv, reset, stamp):
         say(sh(K + '/wait-boot.sh', '600'))
         with open(f"/proc/{state['emu']}/comm") as f:
             say(f"emulator process {state['emu']}: {f.read().strip()}")
-        v = adb('shell', 'dumpsys', 'package', PKG)
-        say('installed: ' + ' '.join(x.strip() for x in v.splitlines() if 'versionName' in x or 'versionCode' in x))
-        apk = adb('shell', 'pm', 'path', PKG).split('\n')[0].replace('package:', '').strip()
-        say(f"installed apk sha256 {adb('shell', 'sha256sum', apk).split(' ')[0]}")
-        if any(k2a_cases.CASES[k[0]][0] in SERVERS for k in cases) and not DAVPW:
+        programs_in_place({PROGRAM.get(CASES[c[0]][1], 'k2a') for c in cases})
+        if any(CASES[k[0]][0] in SERVERS for k in cases) and not DAVPW:
             raise RuntimeError('KPG_DAV_PASSWORD is not set')
-        if any(k2a_cases.CASES[k[0]][0] == 'sy' for k in cases):
+        if any(CASES[k[0]][0] == 'sy' for k in cases):
             # rclone as fetch-rclone.sh held it, and the SHA256SUMS it was held to, beside the
             # run's server log, where layout.py finds them for the record's `server\`.
             say(sh(FAST + '/rclone.sh', 'version'))

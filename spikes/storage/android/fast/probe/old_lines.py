@@ -3,9 +3,10 @@
 any run: each batch line's case unrolled to the lines its steps would log, the steps inside an
 `ifthen` taken where the record's log has the wait answered, and held line by line, in order, to
 the step lines of the recorded log of the same tag (`<flow>.flow:<n> <command>`), the record's
-password written `<the password>` as the cases write it and the old open flows' start of the
-program (`sh monkey`, `clear ^OK$`) set aside, since a case starts from the snapshot's start
-screen (RUN.md 18.9).
+password written `<the password>` as the cases write it and Keepass2Android's old open flows'
+start of the program (`sh monkey`, `clear ^OK$`) set aside, since a case starts from the
+snapshot's start screen (RUN.md 18.9). The KeePassDX cases (`kpdx_cases.py`, RUN.md 18.10) keep
+their open flow's start, and a chain ported to its last counted step is held up to that step.
 
     uv run --no-project python -I -X utf8 old_lines.py <batch file>...
 
@@ -20,13 +21,26 @@ import sys
 FAST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, FAST)
 import k2a_cases
+import kpdx_cases
 import steps
 
 REC = os.path.join(os.path.dirname(FAST), 'recorded')
 SKIP = re.compile(r'^k2a-(sy-)?open\.flow:(4|5) ')
+CASES = {**k2a_cases.CASES, **kpdx_cases.CASES}
 
 
 def record_of(case, tag):
+    if case in kpdx_cases.CASES:
+        # The first measurement's KeePassDX runs (op), the KeePassDX measurement's merge paths (B),
+        # its other runs (ow), and Keepass2Android's on its files (state none).
+        kind, state, _ = kpdx_cases.CASES[case]
+        if state == 'none':
+            return os.path.join(REC, 'keepassdx', 'logs', 'runs', 'k2a', tag + '.log')
+        if kind == 'B':
+            return os.path.join(REC, 'keepassdx', 'logs', 'B', 'kpdx', tag + '.log')
+        if kind == 'ow':
+            return os.path.join(REC, 'keepassdx', 'logs', 'runs', 'kpdx', tag + '.log')
+        return os.path.join(REC, 'logs', 'runs', 'kpdx', tag + '.log')
     if k2a_cases.CASES[case][0] == 'sy':
         return os.path.join(REC, 'k2a-synchronize', 'logs', 'sync', tag + '.log')
     if tag.startswith('x-'):
@@ -58,11 +72,12 @@ def main(argv):
                 continue
             w = ln.split()
             case, _, arriving, tag = w[:4]
-            kind, _, flow = k2a_cases.CASES[case]
-            if kind not in ('ow', 'sy') and case != 'x-webdav':
+            kind, state, flow = CASES[case]
+            if kind not in ('ow', 'sy') and case != 'x-webdav' and case not in kpdx_cases.CASES:
                 continue
             given = dict(x.split('=', 1) for x in w[4:])
-            name = given.get('NAME') or (f'kpg-{tag}' if kind == 'sy' else f'k2a-{tag}')
+            prog = 'kpdx' if case in kpdx_cases.CASES and state != 'none' else 'k2a'
+            name = given.get('NAME') or (f'kpg-{tag}' if kind == 'sy' else f'{prog}-{tag}')
             ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'TAG': tag, 'ARRIVING': arriving, 'ENTRY': 'phone-entry',
                    **given}
             with open(record_of(case, tag), encoding='utf-8', errors='replace') as fh:
@@ -73,9 +88,12 @@ def main(argv):
             there = [not re.search(r'is not there', lines[i + 1]) for i, x in enumerate(lines)
                      if re.match(r'^\[[^]]+\] \S+\.flow:\d+ ifthen ', x) and i + 1 < len(lines)]
             got = unroll(flow(ctx) if callable(flow) else flow, ctx, there)
-            # A recorded case that failed stopped at its failing step, as the case stops at it.
+            # A recorded case that failed stopped at its failing step, as the case stops at it; a
+            # case that ports a failed run's counted steps alone (a chain) stops at its last.
             if any('FAILED' in x for x in lines) and want and want[-1] in got:
                 got = got[:got.index(want[-1]) + 1]
+            elif any('FAILED' in x for x in lines) and got and got[-1] in want:
+                want = want[:want.index(got[-1]) + 1]
             diff = [d for d in difflib.unified_diff(want, got, lineterm='', n=0)
                     if not d.startswith(('---', '+++', '@@'))]
             n += 1

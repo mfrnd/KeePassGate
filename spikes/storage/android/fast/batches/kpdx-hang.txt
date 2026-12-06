@@ -1,0 +1,12 @@
+# cspell:ignore DXMFPD SRCNAME typepwdx mfPD mfPDhang HNESTg HNESTa
+# X5: KeePassDX's "Merge from ..." that may never end (RUN.md 15, inventory D16, D17, D52), every
+# counted run in the record's order, the wait for the write bounded at 150 s (WATCH), as the
+# watched runs were. The first merge of the main pair that ends makes the base DXMFPD (KEEP), as
+# batch-rest.sh copied mfPD-r1's file; a later merge stands in when an earlier merge did not end.
+dx-mf-ten PHONE DESK mfPD-r1 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow WATCH=150 KEEP=DXMFPD
+dx-mf-ten PHONE DESK mfPD-r2 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow WATCH=150 KEEP=DXMFPD
+dx-mf PHONE DESK mfPD-r4 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow TYPED=typepwdx WATCH=150 KEEP=DXMFPD
+dx-mf-hang HNESTg HNESTa mfHNESTg-r1 NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
+dx-mf-hang HNESTg HNESTa mfHNESTg-r2 NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
+dx-mf-hang PHONE DESK mfPDhang-r1 NAME=kpdx-mfPDhang SRCNAME=kpdx-mfPDhang-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx KEEP=DXMFPD
+dx-mf-hang PHONE DESK mfPDhang-r2 NAME=kpdx-mfPDhang SRCNAME=kpdx-mfPDhang-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx KEEP=DXMFPD

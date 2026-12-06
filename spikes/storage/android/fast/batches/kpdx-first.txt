@@ -1,0 +1,14 @@
+# cspell:ignore SRCNAME typepwck
+# X1: the first measurement's KeePassDX cases with a screen or a storage-layer claim (RUN.md 5,
+# inventory A-X05 to A-X09), every counted run in the record's order (batches kpdx-save-merge.txt,
+# kpdx-ops.txt and kpdx-redo.txt). Each line's FLOW is the old flow its log ran; TYPED the open
+# flow's password line where the log has another than typepw.
+dx-merge-ten C P merge-fromCP-r1 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r1-src
+dx-merge-ten P C merge-fromPC-r1 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromPC-r1-src
+dx-merge-ten P C merge-fromPC-r2 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromPC-r2-src
+dx-merge-ten P C merge-fromPC-r3 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromPC-r3-src TYPED=typepwck
+dx-merge-ten C P merge-fromCP-r2 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r2-src
+dx-edit-e1 S-argon - edit-e1 FLOW=kpdx-edit-e1.flow
+dx-edit-carriers S-argon - edit-carriers FLOW=kpdx-edit-carriers.flow
+dx-merge-ten C P merge-fromCP-r3 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r3-src
+dx-rename-g S-argon - rename-g FLOW=kpdx-rename-g.flow

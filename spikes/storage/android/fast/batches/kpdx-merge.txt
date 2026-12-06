@@ -1,0 +1,31 @@
+# cspell:ignore DXMFPD SRCNAME typepwdx HHIST HHISTa Trev HATTrev HNESTrev HNESTe HNESTa HNESTg
+# X2: KeePassDX's "Merge from ..." that ends and the external-change path (RUN.md 15, inventory
+# D18 to D25, D49 to D51, D53 to D55, D57), every counted run in the record's order
+# (batch-item2.sh, batch-big.sh, batch-item56.sh, batch-rest.sh). The external-change merge of the
+# main pair may never end (D19): its wait bounded at 150 s (WATCH). D55 opens DXMFPD, which a case
+# of kpdx-hang.txt makes, and is not run when none of them did.
+dx-mf-ten DESK PHONE mfDP-r1 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow
+dx-mf DESK PHONE mfDP-r2 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow
+dx-mf DESK PHONE mfDP-r3 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow
+dx-ext-merge PHONE DESK extmPD-r2 NAME=kpdx-extmPD FLOW=kpdx-ext-merge.flow WATCH=150
+dx-ext-merge DESK PHONE extmDP-r1 NAME=kpdx-extmDP FLOW=kpdx-ext-merge.flow
+dx-ext-merge DESK PHONE extmDP-r2 NAME=kpdx-extmDP FLOW=kpdx-ext-merge.flow
+dx-ext-reload PHONE DESK extrPD-r1 NAME=kpdx-extrPD FLOW=kpdx-ext-reload.flow
+dx-ext-reload PHONE DESK extrPD-r2 NAME=kpdx-extrPD FLOW=kpdx-ext-reload.flow
+dx-ext-reload DESK PHONE extrDP-r1 NAME=kpdx-extrDP FLOW=kpdx-ext-reload.flow ADD=1
+dx-ext-save PHONE DESK extsPD-r1 NAME=kpdx-extsPD FLOW=kpdx-ext-save.flow
+dx-ext-save PHONE DESK extsPD-r2 NAME=kpdx-extsPD FLOW=kpdx-ext-save.flow
+dx-ext-merge PHONE DESK extmPD-r3 NAME=kpdx-extmPD FLOW=kpdx-ext-merge.flow TYPED=typepwdx WATCH=150
+dx-ext-reload PHONE DESK extrPD-r3 NAME=kpdx-extrPD FLOW=kpdx-ext-reload.flow TYPED=typepwdx ADD=1
+dx-ext-save DESK PHONE extsDP-r2 NAME=kpdx-extsDP FLOW=kpdx-ext-save.flow TYPED=typepwdx
+dx-mf HATTo HATTa mfHATT-r1 NAME=kpdx-mfHATT SRCNAME=kpdx-mfHATT-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf HATTo HATTa mfHATT-r2 NAME=kpdx-mfHATT SRCNAME=kpdx-mfHATT-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf HATTa HATTo mfHATTrev-r1 NAME=kpdx-mfHATTrev SRCNAME=kpdx-mfHATTrev-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf B41 HHISTa mfHHIST-r1 NAME=kpdx-mfHHIST SRCNAME=kpdx-mfHHIST-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf B41 HHISTa mfHHIST-r2 NAME=kpdx-mfHHIST SRCNAME=kpdx-mfHHIST-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf-hang HNESTe HNESTa mfHNESTe-r1 NAME=kpdx-mfHNESTe SRCNAME=kpdx-mfHNESTe-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
+dx-mf-hang HNESTe HNESTa mfHNESTe-r2 NAME=kpdx-mfHNESTe SRCNAME=kpdx-mfHNESTe-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
+dx-mf HNESTa HNESTg mfHNESTrev-r1 NAME=kpdx-mfHNESTrev SRCNAME=kpdx-mfHNESTrev-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf HL HLa mfHL-r1 NAME=kpdx-mfHL SRCNAME=kpdx-mfHL-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf HL HLa mfHL-r2 NAME=kpdx-mfHL SRCNAME=kpdx-mfHL-src FLOW=kpdx-B-from.flow TYPED=typepwdx
+dx-mf DXMFPD B41 mfStale-r1 NAME=kpdx-mfStale SRCNAME=kpdx-mfStale-src FLOW=kpdx-B-from.flow TYPED=typepwdx

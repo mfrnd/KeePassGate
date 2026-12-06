@@ -6,9 +6,11 @@
     `davserve.py`, `pull-cache.sh` and `android.sha256`, the overwrite measurement's `replace.sh`,
     `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh` and `srv-stat.sh`, and
     the background measurement's `notif.sh`, which find adb through the family's `env.sh` beside
-    them), every file with LF line ends, the bases named by -Bases into `~/kpg-fast/files/bases/`,
-    and `server\fetch-rclone.sh` with the root `android.sha256` into `~/kpg-fast/rclone/` at their
-    places relative to each other.
+    them), the KeePassDX measurement's `android.sha256`, `verify-apks.sh`, `install.sh`,
+    `devstat.sh` and `env.sh` into `~/kpg-fast/scripts/kpdx/` (its work directory the run's), every
+    file with LF line ends, the bases named by -Bases into `~/kpg-fast/files/bases/` (only those
+    named by -Only, when it is given), and `server\fetch-rclone.sh` with the root `android.sha256`
+    into `~/kpg-fast/rclone/` at their places relative to each other.
 
 .DESCRIPTION
     WSL's drive mounts do not work under a basic user token on this machine (`RUN.md` 17.3), so the
@@ -21,6 +23,7 @@
 # cspell:ignore davpw davserve notif
 param(
     [Parameter(Mandatory)] [string] $Bases,
+    [string[]] $Only,
     [string] $Distro = 'Ubuntu-24.04',
     [string] $User = 'probe')
 $ErrorActionPreference = 'Stop'
@@ -31,6 +34,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 function Put([string] $from, [string] $to) {
     $t = [IO.File]::ReadAllText($from).Replace("`r", '')
     $t = $t.Replace('<home>/k2a-store', "/home/$User/kpg-fast").Replace('DAVPW=<invented>', 'DAVPW=$KPG_DAV_PASSWORD')
+    $t = $t.Replace('D=<work>', "D=/home/$User/kpg-fast")
     New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
     [IO.File]::WriteAllText($to, $t, $utf8)
 }
@@ -44,10 +48,16 @@ foreach ($n in 'replace.sh', 'devstat.sh', 'prefs.sh', 'srv-put.sh', 'srv-stat.s
     Put (Join-Path $here "..\scripts\$n") "$work\scripts\k2a\$n"
 }
 Put (Join-Path $here '..\scripts\k2a-background\notif.sh') "$work\scripts\k2a\notif.sh"
+foreach ($n in 'android.sha256', 'verify-apks.sh', 'install.sh', 'devstat.sh', 'env.sh') {
+    Put (Join-Path $here "..\scripts\keepassdx\$n") "$work\scripts\kpdx\$n"
+}
 # The synchronize measurement's fetch-rclone.sh where it finds the root android.sha256 by its own
 # relative path, so that it runs unchanged; it fetches into rclone-dl\ beside itself (rclone.sh).
 Put (Join-Path $here '..\server\fetch-rclone.sh') "$work\rclone\spikes\storage\android\server\fetch-rclone.sh"
 Put (Join-Path $here '..\..\..\..\android.sha256') "$work\rclone\android.sha256"
 New-Item -ItemType Directory -Force "$work\files\bases" | Out-Null
-Copy-Item (Join-Path $Bases '*.kdbx') "$work\files\bases\" -Force
+# -Only: the bases of one family whose names another family uses for other files (the KeePassDX
+# measurement's OLD and NEW-* are not the overwrite measurement's) staged by name.
+$names = if ($Only) { $Only -split ',' | ForEach-Object { Join-Path $Bases "$_.kdbx" } } else { Join-Path $Bases '*.kdbx' }
+Copy-Item $names "$work\files\bases\" -Force
 "staged into $work"
