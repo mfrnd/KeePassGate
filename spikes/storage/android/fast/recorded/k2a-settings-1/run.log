@@ -1,0 +1,117 @@
+run 20261206T133018Z: 24 cases, reset by snapshot, states none a none-pin a-pin
+PART emulator 1415.64 2026-12-06T13:30:18.996Z
+### 2026-12-06T13:30:19.006Z waiting for boot (up to 600 s)
+### 2026-12-06T13:31:05.196Z booted after 46 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sun Dec  6 13:31:11 UTC 2026
+Sun Dec  6 13:31:11 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 3215: qemu-system-x86
+installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 1469.64 2026-12-06T13:31:12.994Z
+PART prep none 1479.31 2026-12-06T13:31:22.668Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-06T13:31:33.543Z] tap rid:start_open_file
+[2026-12-06T13:31:33.940Z]   tapped rid:start_open_file
+[2026-12-06T13:31:33.940Z]   (0.40 s)
+[2026-12-06T13:31:33.940Z] tap text:System file picker
+[2026-12-06T13:31:36.765Z]   tapped text:System file picker
+[2026-12-06T13:31:36.766Z]   (2.83 s)
+[2026-12-06T13:31:36.766Z] waitfor desc:Show roots 30
+[2026-12-06T13:31:40.281Z]   (3.51 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+PART snapshot-save none 1504.39 2026-12-06T13:31:47.750Z
+OK
+PART prep a 1517.96 2026-12-06T13:32:01.318Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state a: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-06T13:32:23.478Z] tap rid:start_open_file
+[2026-12-06T13:32:23.719Z]   tapped rid:start_open_file
+[2026-12-06T13:32:23.719Z]   (0.24 s)
+[2026-12-06T13:32:23.719Z] tap text:System file picker
+[2026-12-06T13:32:25.741Z]   tapped text:System file picker
+[2026-12-06T13:32:25.741Z]   (2.02 s)
+[2026-12-06T13:32:25.741Z] waitfor desc:Show roots 30
+[2026-12-06T13:32:28.507Z]   (2.77 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a 1551.73 2026-12-06T13:32:35.087Z
+OK
+PART prep none-pin 1559.99 2026-12-06T13:32:43.344Z
+screen lock: Pin set to '4826'
+screen lock PIN set: True
+long press after 1500 ms
+Success
+state none-pin: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-06T13:32:58.573Z] tap rid:start_open_file
+[2026-12-06T13:32:58.777Z]   tapped rid:start_open_file
+[2026-12-06T13:32:58.777Z]   (0.20 s)
+[2026-12-06T13:32:58.778Z] tap text:System file picker
+[2026-12-06T13:33:01.360Z]   tapped text:System file picker
+[2026-12-06T13:33:01.360Z]   (2.58 s)
+[2026-12-06T13:33:01.360Z] waitfor desc:Show roots 30
+[2026-12-06T13:33:03.868Z]   (2.51 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+PART snapshot-save none-pin 1587.86 2026-12-06T13:33:11.217Z
+OK
+PART prep a-pin 1591.73 2026-12-06T13:33:15.090Z
+screen lock PIN set: True
+long press after 1500 ms
+Success
+state a-pin: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-06T13:33:30.862Z] tap rid:start_open_file
+[2026-12-06T13:33:31.153Z]   tapped rid:start_open_file
+[2026-12-06T13:33:31.153Z]   (0.29 s)
+[2026-12-06T13:33:31.153Z] tap text:System file picker
+[2026-12-06T13:33:33.412Z]   tapped text:System file picker
+[2026-12-06T13:33:33.412Z]   (2.26 s)
+[2026-12-06T13:33:33.412Z] waitfor desc:Show roots 30
+[2026-12-06T13:33:35.337Z]   (1.92 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a-pin 1620.13 2026-12-06T13:33:43.482Z
+OK
+PART cases 1627.93 2026-12-06T13:33:51.291Z
+CASE 2026-12-06T13:35:28.061Z k2a nocheck-later-diff-r1-attempt1: rc=1, 96.7 s: snapshot load 7.5 s, session 8.7 s, the file put in place 0.2 s, the steps 80.2 s, the pull 0.2 s
+CASE 2026-12-06T13:36:53.367Z k2a nocheck-later-diff-r2-attempt1: rc=1, 85.3 s: snapshot load 9.1 s, session 8.2 s, the file put in place 0.2 s, the steps 67.7 s, the pull 0.1 s
+CASE 2026-12-06T13:38:20.400Z k2a nocheck-later-diff-r1-attempt2: rc=1, 87.0 s: snapshot load 2.8 s, session 12.3 s, the file put in place 0.2 s, the steps 71.6 s, the pull 0.2 s
+CASE 2026-12-06T13:39:41.927Z k2a nocheck-later-diff-r2-attempt2: rc=1, 81.5 s: snapshot load 3.4 s, session 8.2 s, the file put in place 0.2 s, the steps 69.6 s, the pull 0.2 s
+CASE 2026-12-06T13:41:17.041Z k2a nocheck-later-diff-overwrite-r1: rc=0, 95.1 s: snapshot load 2.6 s, session 8.1 s, the file put in place 0.2 s, the steps 83.9 s, the pull 0.2 s
+CASE 2026-12-06T13:43:31.339Z k2a nocheck-reopen-later-diff-r1: rc=0, 134.3 s: snapshot load 20.1 s, session 8.4 s, the file put in place 0.3 s, the steps 105.3 s, the pull 0.2 s
+CASE 2026-12-06T13:45:55.807Z k2a-sy s6-alwaysmerge-r1: rc=0, 144.5 s: snapshot load 12.0 s, session 8.0 s, the file put in place 2.4 s, the steps 119.5 s, the pull 2.5 s
+CASE 2026-12-06T13:47:58.647Z k2a-sy s7-nocheck-r1: rc=0, 122.8 s: snapshot load 6.9 s, session 8.0 s, the file put in place 0.7 s, the steps 104.6 s, the pull 2.5 s
+CASE 2026-12-06T13:49:25.279Z k2a qu-later-diff-overwrite-r1: rc=0, 86.6 s: snapshot load 4.6 s, session 7.9 s, the file put in place 0.2 s, the steps 73.8 s, the pull 0.2 s
+CASE 2026-12-06T13:50:52.075Z k2a qu-later-diff-overwrite-r2: rc=0, 86.8 s: snapshot load 2.9 s, session 8.0 s, the file put in place 0.2 s, the steps 75.5 s, the pull 0.2 s
+CASE 2026-12-06T13:52:50.134Z k2a-sy s9-quickunlock-merge-r1: rc=0, 118.1 s: snapshot load 4.9 s, session 8.0 s, the file put in place 0.6 s, the steps 102.2 s, the pull 2.4 s
+CASE 2026-12-06T13:53:41.312Z k2a x-webdav: rc=1, 51.2 s: snapshot load 4.1 s, session 8.3 s, the file put in place 0.1 s, the steps 38.7 s, the pull 0.0 s
+CASE 2026-12-06T13:55:27.945Z k2a-sy s1-nothing-r1: rc=0, 106.6 s: snapshot load 3.8 s, session 7.8 s, the file put in place 0.7 s, the steps 91.9 s, the pull 2.4 s
+CASE 2026-12-06T13:57:04.314Z k2a-sy s2-server-r1: rc=0, 96.4 s: snapshot load 2.5 s, session 8.0 s, the file put in place 0.7 s, the steps 82.7 s, the pull 2.5 s
+screen lock PIN set: False
+PART stopped 3227.81 2026-12-06T14:00:31.169Z

@@ -1,0 +1,149 @@
+### 2026-12-06T13:33:51.312Z ow-setting-shown k2a nocheck-later-diff-r1-attempt1 opened=OLD arriving=NEW-diff reset=snapshot state=none NAME=k2a-nocheck-later-diff-r1 TMODE=later ANSWER=none ENTRY=phone-nocheck-later-diff-r1
+OK
+load: ram.bin 0% in the page cache before, 2719 MB read from the disk, console 5.6 s, adb 0.4 s
+device clock 2026-12-06T13:31:48, host 2026-12-06T13:33:58.662Z
+device clock set: Sun Dec  6 13:33:58 UTC 2026
+new session after the load (8.7 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 184.3 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 14:24:06.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-06T13:34:07.722Z] k2a-ow-setting.flow:6 include k2a-open.flow
+[2026-12-06T13:34:07.722Z] k2a-open.flow:6 tap start_open_file
+[2026-12-06T13:34:08.168Z]   tapped rid:start_open_file
+[2026-12-06T13:34:08.168Z]   (0.45 s: tap rid:start_open_file)
+[2026-12-06T13:34:08.168Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-06T13:34:10.831Z]   tapped text:System file picker
+[2026-12-06T13:34:10.831Z]   (2.66 s: tap text:System file picker)
+[2026-12-06T13:34:10.831Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-06T13:34:14.025Z]   (3.19 s: waitfor desc:Show roots 20)
+[2026-12-06T13:34:14.025Z] k2a-open.flow:9 include picker.flow
+[2026-12-06T13:34:14.026Z] picker.flow:4 pick k2a-nocheck-later-diff-r1.kdbx
+[2026-12-06T13:34:14.220Z]   tapped text:k2a-nocheck-later-diff-r1.kdbx
+[2026-12-06T13:34:14.221Z]   (0.20 s: tap text:k2a-nocheck-later-diff-r1.kdbx 30)
+[2026-12-06T13:34:14.221Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-06T13:34:18.154Z]   (3.93 s: waitfor rid:password_edit 30)
+[2026-12-06T13:34:18.154Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-06T13:34:21.704Z]   typed 35 characters
+[2026-12-06T13:34:21.704Z]   (3.55 s: typepw rid:password_edit <the password>)
+[2026-12-06T13:34:21.704Z] k2a-open.flow:12 tap pass_ok
+[2026-12-06T13:34:22.003Z]   tapped rid:pass_ok
+[2026-12-06T13:34:22.003Z]   (0.30 s: tap rid:pass_ok)
+[2026-12-06T13:34:22.003Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-06T13:34:28.152Z]   (6.15 s: waitfor rid:fabAddNew 120)
+[2026-12-06T13:34:28.152Z] k2a-ow-setting.flow:7 sleep 2
+[2026-12-06T13:34:30.152Z]   (2.00 s: sleep 2)
+[2026-12-06T13:34:30.153Z] k2a-ow-setting.flow:8 host sh <work>/scripts/prefs.sh before-settings
+[2026-12-06T13:34:30.245Z]   | prefs before-settings: 
+[2026-12-06T13:34:30.245Z]   (0.09 s: host sh <home>/kpg-fast/scripts/k2a/prefs.sh before-settings)
+[2026-12-06T13:34:30.245Z] k2a-ow-setting.flow:9 tap More.options
+[2026-12-06T13:34:30.683Z]   tapped desc:More options
+[2026-12-06T13:34:30.683Z]   (0.44 s: tap desc:More options)
+[2026-12-06T13:34:30.683Z] k2a-ow-setting.flow:10 tap ^Settings$
+[2026-12-06T13:34:32.732Z]   tapped text:Settings
+[2026-12-06T13:34:32.732Z]   (2.05 s: tap text:Settings)
+[2026-12-06T13:34:32.732Z] k2a-ow-setting.flow:11 sleep 2
+[2026-12-06T13:34:34.732Z]   (2.00 s: sleep 2)
+[2026-12-06T13:34:34.732Z] k2a-ow-setting.flow:12 tap ^App$
+[2026-12-06T13:34:35.008Z]   tapped text:App
+[2026-12-06T13:34:35.008Z]   (0.28 s: tap text:App)
+[2026-12-06T13:34:35.009Z] k2a-ow-setting.flow:13 sleep 2
+[2026-12-06T13:34:37.009Z]   (2.00 s: sleep 2)
+[2026-12-06T13:34:37.009Z] k2a-ow-setting.flow:14 tap ^File.handling$
+[2026-12-06T13:34:37.437Z]   tapped text:File handling
+[2026-12-06T13:34:37.437Z]   (0.43 s: tap text:File handling)
+[2026-12-06T13:34:37.437Z] k2a-ow-setting.flow:15 sleep 3
+[2026-12-06T13:34:40.437Z]   (3.00 s: sleep 3)
+[2026-12-06T13:34:40.438Z] k2a-ow-setting.flow:16 host sh <work>/scripts/prefs.sh on-file-handling-screen
+[2026-12-06T13:34:40.537Z]   | prefs on-file-handling-screen:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-06T13:34:40.537Z]   (0.10 s: host sh <home>/kpg-fast/scripts/k2a/prefs.sh on-file-handling-screen)
+[2026-12-06T13:34:40.537Z] k2a-ow-setting.flow:17 scrollto ^Check.for.modifications$
+[2026-12-06T13:34:53.088Z]   text:Check for modifications on screen after 2 swipe(s)
+[2026-12-06T13:34:53.089Z]   (12.55 s: scrollto text:Check for modifications)
+[2026-12-06T13:34:53.089Z] k2a-ow-setting.flow:18 checkstate ^Check.for.modifications$
+[2026-12-06T13:34:53.352Z]   'Check for modifications' checked=true
+[2026-12-06T13:34:53.352Z]   (0.26 s: checkstate Check for modifications)
+[2026-12-06T13:34:53.352Z] k2a-ow-setting.flow:20 sleep 2
+[2026-12-06T13:34:55.352Z]   (2.00 s: sleep 2)
+[2026-12-06T13:34:55.352Z] k2a-ow-setting.flow:21 checkstate ^Check.for.modifications$
+[2026-12-06T13:34:55.569Z]   'Check for modifications' checked=true
+[2026-12-06T13:34:55.569Z]   (0.22 s: checkstate Check for modifications)
+[2026-12-06T13:34:55.569Z] k2a-ow-setting.flow:22 host sh <work>/scripts/prefs.sh after-tap
+[2026-12-06T13:34:55.690Z]   | prefs after-tap:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-06T13:34:55.690Z]   (0.12 s: host sh <home>/kpg-fast/scripts/k2a/prefs.sh after-tap)
+[2026-12-06T13:34:55.690Z] k2a-ow-setting.flow:23 key BACK
+[2026-12-06T13:34:56.928Z]   (1.24 s: key BACK)
+[2026-12-06T13:34:56.928Z] k2a-ow-setting.flow:24 sleep 2
+[2026-12-06T13:34:58.929Z]   (2.00 s: sleep 2)
+[2026-12-06T13:34:58.929Z] k2a-ow-setting.flow:25 key BACK
+[2026-12-06T13:34:59.922Z]   (0.99 s: key BACK)
+[2026-12-06T13:34:59.922Z] k2a-ow-setting.flow:26 sleep 2
+[2026-12-06T13:35:01.924Z]   (2.00 s: sleep 2)
+[2026-12-06T13:35:01.928Z] k2a-ow-setting.flow:27 key BACK
+[2026-12-06T13:35:05.030Z]   (3.10 s: key BACK)
+[2026-12-06T13:35:05.031Z] k2a-ow-setting.flow:28 sleep 2
+[2026-12-06T13:35:07.031Z]   (2.00 s: sleep 2)
+[2026-12-06T13:35:07.031Z] k2a-ow-setting.flow:29 waitfor fabAddNew 30
+[2026-12-06T13:35:07.151Z]   (0.12 s: waitfor rid:fabAddNew 30)
+[2026-12-06T13:35:07.151Z] k2a-ow-setting.flow:30 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-nocheck-later-diff-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-06T13:35:07.465Z]   | replace: before 9317 bytes, mtime 2026-12-06 14:24:06.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T13:35:07.465Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 72.4 MB/s (11621 bytes in 0.000s)
+[2026-12-06T13:35:07.465Z]   | replace: after  11621 bytes, mtime 2026-12-06 14:35:06.640000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-06T13:35:07.465Z]   (0.31 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-nocheck-later-diff-r1.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later)
+[2026-12-06T13:35:07.465Z] k2a-ow-setting.flow:31 sleep 3
+[2026-12-06T13:35:10.465Z]   (3.00 s: sleep 3)
+[2026-12-06T13:35:10.465Z] k2a-ow-setting.flow:32 include k2a-ow-edit.flow
+[2026-12-06T13:35:10.465Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-06T13:35:10.763Z]   tapped rid:fabAddNew
+[2026-12-06T13:35:10.763Z]   (0.30 s: tap rid:fabAddNew)
+[2026-12-06T13:35:10.763Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-06T13:35:11.810Z]   tapped text:Add entry
+[2026-12-06T13:35:11.811Z]   (1.05 s: tap text:Add entry)
+[2026-12-06T13:35:11.811Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-06T13:35:13.295Z]   maybe tapped text:No
+[2026-12-06T13:35:13.295Z]   (1.48 s: maybe text:No 4)
+[2026-12-06T13:35:13.295Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-06T13:35:15.745Z]   (2.45 s: waitfor rid:entry_title 20)
+[2026-12-06T13:35:15.745Z] k2a-ow-edit.flow:7 tap entry_title
+[2026-12-06T13:35:15.745Z] k2a-ow-edit.flow:8 text phone-nocheck-later-diff-r1
+[2026-12-06T13:35:18.662Z]   typed 'phone-nocheck-later-diff-r1'
+[2026-12-06T13:35:18.662Z]   (2.92 s: type rid:entry_title phone-nocheck-later-diff-r1)
+[2026-12-06T13:35:18.662Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-06T13:35:19.000Z]   tapped rid:menu_save
+[2026-12-06T13:35:19.000Z]   (0.34 s: tap rid:menu_save)
+[2026-12-06T13:35:19.000Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-none.flow
+[2026-12-06T13:35:23.942Z]   text:Merge changes? is there
+[2026-12-06T13:35:23.943Z] k2a-ans-none.flow:2 dialog
+[2026-12-06T13:35:24.371Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T13:35:24.433Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T13:35:24.463Z]   dialog button3: 'Cancel'
+[2026-12-06T13:35:24.488Z]   dialog button2: 'No, overwrite'
+[2026-12-06T13:35:24.515Z]   dialog button1: 'Yes, merge'
+[2026-12-06T13:35:24.515Z]   (0.57 s: dialog)
+[2026-12-06T13:35:24.515Z] sleep 2.5
+[2026-12-06T13:35:27.015Z]   (2.50 s)
+[2026-12-06T13:35:27.016Z] k2a-ans-none.flow:3 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 830)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 808)   id=title_template               text='' desc=''
+  TextView            (401, 833)   id=alertTitle                   text='Merge changes?' desc=''
+  View                (540, 899)   id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1030)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1030)  id=scrollView                   text='' desc=''
+  TextView            (540, 1030)  id=message                      text='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' desc=''
+  ScrollView          (540, 1376)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1244)  id=button3                      text='Cancel' desc=''
+  Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
+  Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
+[2026-12-06T13:35:27.137Z]   (0.12 s: list)
+[2026-12-06T13:35:27.137Z] k2a-ans-none.flow:4 assert ^this-case-expected-no-question$
+[2026-12-06T13:35:27.137Z] FAILED: assert failed: ^this-case-expected-no-question$
+  memory: MemTotal: 3057296 kB MemFree: 196124 kB MemAvailable: 1676108 kB
+total 16
+-rw------- 1 u0_a159 u0_a159 11621 2026-12-06 14:35:06.640000000 +0100 k2a-nocheck-later-diff-r1.kdbx
+
+device k2a-nocheck-later-diff-r1.kdbx sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f 11621 bytes, mtime 2026-12-06 14:35:06.640000000 +0100
+/sdcard/Download/k2a-nocheck-later-diff-r1.kdbx: 1 file pulled, 0 skipped. 2.1 MB/s (11621 bytes in 0.005s)
+### flow rc=1 2026-12-06T13:35:28.061Z
