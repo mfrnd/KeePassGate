@@ -172,8 +172,14 @@ def summaries(part, logs):
         m = re.match(r'^(.*)-(r\d+)$', tag)
         name = f'{m.group(1)} {m.group(2)}' if m and run and run.startswith('B') else tag
         out.append(f'{prog} {name}: {rc[-1] if rc else "### flow rc=?"}, {failures} failures, {files}')
-    os.makedirs(os.path.join(part, 'logs'), exist_ok=True)
-    with open(os.path.join(part, 'logs', 'batch-fast.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+    # A second run laid out into the same record keeps the lines of the cases it did not run.
+    path = os.path.join(part, 'logs', 'batch-fast.txt')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    mine = {x.split(':', 1)[0] for x in out}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as fh:
+            out = [x for x in fh.read().splitlines() if x and x.split(':', 1)[0] not in mine] + out
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(out) + '\n')
 
 
