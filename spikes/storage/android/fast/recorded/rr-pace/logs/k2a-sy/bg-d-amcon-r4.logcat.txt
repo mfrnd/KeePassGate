@@ -1,0 +1,16 @@
+12-07 14:25:18.969 D/KP2A    ( 5546): keepass2android.DuplicateUuidsException: Same UUID for entries 'KPG revocation' and 'KPG revocation'.
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.Database.UpdateGlobals()
+12-07 14:25:18.969 D/KP2A    ( 5546):    at keepass2android.SynchronizeCachedDatabase.Run() (Thread ID: 14)
+12-07 14:25:18.997 D/BackgroundSyncService( 5546): OnDestroy
+12-07 14:25:19.012 D/InterruptionStateProvider(  675): No alerting: suppressed due to group alert behavior
+12-07 14:25:19.013 D/InterruptionStateProvider(  675): No alerting: suppressed due to group alert behavior
+12-07 14:25:19.019 D/NLService( 3775): Successfully marked the removed notification identified by 1
+12-07 14:25:19.501 I/MediaFocusControl(  517): abandonAudioFocus() from uid/pid 10157/675 clientId=android.media.AudioManager@9228a8f
+12-07 14:25:19.503 V/MediaPlayer(  675): resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-07 14:25:19.503 V/MediaPlayer(  675): cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-07 14:25:19.504 D/NuPlayerDriver(  451): reset(0xece81330) at state 6
+12-07 14:25:19.521 I/hw-BpHwBinder(  451): onLastStrongRef automatically unlinking death recipients

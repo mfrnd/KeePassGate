@@ -1,0 +1,4 @@
+1c1
+< # file SNEW.kdbx size=2549 sha256=13cf8f75bbefc9bd9f49c2d5a0082163d5d3fd4bb52c541095a7f88c3cd1e156
+---
+> # file desk-c.kdbx size=2549 sha256=13cf8f75bbefc9bd9f49c2d5a0082163d5d3fd4bb52c541095a7f88c3cd1e156

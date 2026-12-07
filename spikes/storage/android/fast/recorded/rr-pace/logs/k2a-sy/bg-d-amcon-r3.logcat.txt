@@ -1,0 +1,16 @@
+12-07 14:18:24.552 D/KP2A    ( 5539): keepass2android.DuplicateUuidsException: Same UUID for entries 'KPG grant 1' and 'KPG grant 1'.
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.Database.UpdateGlobals()
+12-07 14:18:24.552 D/KP2A    ( 5539):    at keepass2android.SynchronizeCachedDatabase.Run() (Thread ID: 15)
+12-07 14:18:24.560 D/BackgroundSyncService( 5539): OnDestroy
+12-07 14:18:24.480 W/Thread-17( 5539): type=1400 audit(0.0:36): avc: denied { read } for name="sdcard" dev="tmpfs" ino=733 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+12-07 14:18:24.575 W/GLSUser ( 1196): [AppCertManager] Failed to get security token.
+12-07 14:18:24.575 W/GLSUser ( 1196): java.io.IOException: Invalid scope
+12-07 14:18:24.575 W/GLSUser ( 1196): 	at adac.b(:com.google.android.gms@201817023@20.18.17 (040800-311416286):23)
+12-07 14:18:24.575 W/GLSUser ( 1196): 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):18)
+12-07 14:18:24.575 W/GLSUser ( 1196): 	at adac.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):11)
+12-07 14:18:24.575 W/GLSUser ( 1196): 	at huk.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):16)
+12-07 14:18:24.575 W/GLSUser ( 1196): 	at hui.a(:com.google.android.gms@201817023@20.18.17 (040800-311416286):41)

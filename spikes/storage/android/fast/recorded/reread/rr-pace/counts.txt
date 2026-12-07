@@ -1,0 +1,12 @@
+adv-r1: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 97 waits 252 s | 
+adv-r2: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 102 waits 261 s | 
+adv-r3: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 103 waits 261 s | 
+adv-r4: ### flow rc=1 2026-12- failed=1 fatal=1 dup=1 ['KPG grant 1'] paced 98 waits 255 s | 12:57:02.908 after k2a-sy-sync.flow:5 tap ^Synchronize.database
+bg-d-amcon-r1: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 65 waits 202 s | 
+bg-d-amcon-r2: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 62 waits 160 s | 
+bg-d-amcon-r3: ### flow rc=0 2026-12- failed=0 fatal=0 dup=1 ['KPG grant 1'] paced 59 waits 178 s | 13:18:24.552 after k2a-bg-unattended.flow:4 host sh <work>/scripts/watch.sh kpg-bg-d-amco
+bg-d-amcon-r4: ### flow rc=0 2026-12- failed=0 fatal=0 dup=1 ['KPG revocation'] paced 62 waits 164 s | 13:25:18.969 after k2a-bg-d.flow:4 host sh <work>/scripts/devstate.sh state-d
+bg-d-amcon-r5: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 61 waits 159 s | 
+bg-d-amcon-r6: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 60 waits 159 s | 
+bg-d-amcon-r7: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 62 waits 146 s | 
+bg-d-amcon-r8: ### flow rc=0 2026-12- failed=0 fatal=0 dup=0 [] paced 61 waits 162 s | 
