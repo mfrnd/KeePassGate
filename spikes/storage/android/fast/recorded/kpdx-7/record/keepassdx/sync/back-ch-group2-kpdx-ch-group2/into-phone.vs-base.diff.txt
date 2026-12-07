@@ -1,0 +1,22 @@
+881c881
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-06T23:59:34Z
+883c883
+< G G t.expires 0 2026-11-01T10:00:00Z
+---
+> G G t.expires 0 2999-11-28T23:59:59Z
+885,886c885,886
+< G G t.modified 2026-11-01T10:30:00Z
+< G G tags [kpg.reader;team]
+---
+> G G t.modified 2026-12-06T23:59:34Z
+> G G tags [added;kpg.reader]
+1024c1024
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-06T23:59:34Z
+1028c1028
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-06T23:59:34Z

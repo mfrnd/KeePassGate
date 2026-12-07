@@ -1,0 +1,267 @@
+### 2026-12-06T23:56:10.987Z dx-ch-copy2 kpdx ch-copy2 flow=kpdx-ch-copy2.flow opened=B41 arriving=- reset=snapshot state=dx FLOW=kpdx-ch-copy2.flow TYPED=typepwdx (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.5 s, adb 0.3 s
+device clock 2026-12-06T23:39:12, host 2026-12-06T23:56:14.092Z
+device clock set: Sun Dec  6 23:56:14 UTC 2026
+new session after the load (8.0 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default
+<home>/kpg-fast/files/bases/B41.kdbx: 1 file pushed, 0 skipped. 222.0 MB/s (16085 bytes in 0.000s)
+given 16085 bytes, mtime 2026-12-07 00:46:22.000000000 +0100 sha256 abd18e3a8b64aab7d8778d1e2f3e6f627f48c04edc89e51941e6c53c4a6f1964
+[2026-12-06T23:56:22.344Z] kpdx-ch-copy2.flow:3 include kpdx-open.flow
+[2026-12-06T23:56:22.345Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=34ms (0ms mobile, 0ms wifi, 34ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T23:56:22.698Z]   (0.35 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-06T23:56:22.698Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-06T23:56:22.904Z]   (0.21 s: waitfor rid:open_database_button 30)
+[2026-12-06T23:56:22.904Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-06T23:56:23.297Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-06T23:56:25.411Z]   desc:Show roots after 1 press(es)
+[2026-12-06T23:56:25.411Z]   (2.51 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-06T23:56:25.411Z] kpdx-open.flow:7 include picker.flow
+[2026-12-06T23:56:25.411Z] picker.flow:4 pick kpdx-ch-copy2.kdbx
+[2026-12-06T23:56:25.894Z]   tapped (350, 1271) 'kpdx-ch-copy2.kdbx'
+[2026-12-06T23:56:25.894Z]   (0.48 s: pick kpdx-ch-copy2.kdbx)
+[2026-12-06T23:56:25.894Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-06T23:56:30.072Z]   (4.18 s: waitfor rid:password_text_view 40)
+[2026-12-06T23:56:30.072Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-06T23:56:32.799Z]   typed 35 characters
+[2026-12-06T23:56:32.799Z]   (2.73 s: typepw rid:password_text_view <the password>)
+[2026-12-06T23:56:32.799Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-06T23:56:33.314Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T23:56:38.714Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T23:56:44.182Z]   tapped (895, 1435) 'Unlock'
+[2026-12-06T23:56:49.796Z]   rid:add_button after 3 press(es)
+[2026-12-06T23:56:49.796Z]   (17.00 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-06T23:56:49.796Z] kpdx-ch-copy2.flow:4 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40
+[2026-12-06T23:56:50.246Z]   tapped (363, 584) 'KeePassGate'
+[2026-12-06T23:56:55.865Z]   tapped (363, 584) 'KeePassGate'
+[2026-12-06T23:56:58.431Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") after 2 press(es)
+[2026-12-06T23:56:58.432Z]   (8.64 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") 40)
+[2026-12-06T23:56:58.432Z] kpdx-ch-copy2.flow:5 sleep 3
+[2026-12-06T23:57:01.432Z]   (3.00 s: sleep 3)
+[2026-12-06T23:57:01.432Z] kpdx-ch-copy2.flow:6 log s03 a new group in KeePassGate
+[2026-12-06T23:57:01.432Z]   s03 a new group in KeePassGate
+[2026-12-06T23:57:01.432Z]   (0.00 s: log s03 a new group in KeePassGate)
+[2026-12-06T23:57:01.432Z] kpdx-ch-copy2.flow:7 mark /sdcard/Download/kpdx-ch-copy2.kdbx
+[2026-12-06T23:57:01.483Z]   marked /sdcard/Download/kpdx-ch-copy2.kdbx sha256 abd18e3a8b64aab7
+[2026-12-06T23:57:01.483Z]   (0.05 s: mark /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:57:01.483Z] kpdx-ch-copy2.flow:8 tapuntil add_button fab_add_group 20
+[2026-12-06T23:57:01.941Z]   tapped (970, 2081) 'Add node'
+[2026-12-06T23:57:07.631Z]   tapped (970, 2081) 'Add node'
+[2026-12-06T23:57:08.691Z]   rid:fab_add_group after 2 press(es)
+[2026-12-06T23:57:08.691Z]   (7.21 s: tapuntil rid:add_button rid:fab_add_group 20)
+[2026-12-06T23:57:08.692Z] kpdx-ch-copy2.flow:9 tapuntil fab_add_group group_edit_name 30
+[2026-12-06T23:57:09.227Z]   tapped (879, 1878) 'Add group'
+[2026-12-06T23:57:10.794Z]   rid:group_edit_name after 1 press(es)
+[2026-12-06T23:57:10.794Z]   (2.10 s: tapuntil rid:fab_add_group rid:group_edit_name 30)
+[2026-12-06T23:57:10.794Z] kpdx-ch-copy2.flow:10 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=custom                       text='' desc=''
+  ImageButton    c    (540, 674)   id=group_edit_icon_button       text='' desc=''
+  LinearLayout        (540, 885)   id=group_edit_name_container    text='' desc=''
+  EditText       c    (540, 892)   id=group_edit_name              text='Group name' desc=''
+  LinearLayout        (540, 1053)  id=group_edit_note_container    text='' desc=''
+  EditText       c    (540, 1060)  id=group_edit_note              text='Notes' desc=''
+  FrameLayout         (540, 1226)  id=group_edit_expiration        text='' desc=''
+  LinearLayout        (457, 1226)  id=expiration_label             text='' desc=''
+  EditText       c    (457, 1228)  id=expiration_text              text='Never' desc=''
+  Switch         cx   (886, 1227)  id=expiration_checkbox          text='' desc=''
+  LinearLayout        (540, 1400)  id=group_edit_searchable_container text='' desc=''
+  Spinner        c    (540, 1407)  id=group_edit_searchable        text='Inherit' desc=''
+  ImageButton    cx   (892, 1407)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  LinearLayout        (540, 1568)  id=group_tags_label             text='' desc=''
+  EditText       c    (540, 1575)  id=group_tags_completion_view   text='Tags' desc=''
+  ImageButton    cx   (892, 1575)  id=text_input_end_icon          text='' desc='Show dropdown menu'
+  ScrollView          (540, 1779)  id=buttonPanel                  text='' desc=''
+  Button         c    (683, 1779)  id=button2                      text='Cancel' desc=''
+  Button         c    (887, 1779)  id=button1                      text='OK' desc=''
+[2026-12-06T23:57:10.931Z]   (0.14 s: list)
+[2026-12-06T23:57:10.931Z] kpdx-ch-copy2.flow:11 appendto group_edit_name@.* phone-group-in-kg
+[2026-12-06T23:57:20.341Z]   appended 'phone-group-in-kg': 'phone-group-in-kg'
+[2026-12-06T23:57:20.341Z]   (9.41 s: append rid:group_edit_name phone-group-in-kg phone-group-in-kg)
+[2026-12-06T23:57:20.341Z] kpdx-ch-copy2.flow:12 tap ^OK$
+[2026-12-06T23:57:20.828Z]   tapped (887, 1402) 'OK'
+[2026-12-06T23:57:20.829Z]   (0.49 s: tap text:OK)
+[2026-12-06T23:57:20.829Z] kpdx-ch-copy2.flow:13 waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45
+[2026-12-06T23:57:25.232Z]   waitchange: /sdcard/Download/kpdx-ch-copy2.kdbx changed after 1.2 s, stable, sha256 cc7210f7727a7e9a
+[2026-12-06T23:57:25.232Z]   (4.40 s: waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45)
+[2026-12-06T23:57:25.232Z] kpdx-ch-copy2.flow:14 pull <work>/work/runs/kpdx/ch-copy2/s03-new-group-kg.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx
+15145 bytes, mtime 2026-12-07 00:57:21.436000000 +0100
+cc7210f7727a7e9ae7df1c8dfc419d93153019f0fa62889fcc6f18515e729364  /sdcard/Download/kpdx-ch-copy2.kdbx
+/sdcard/Download/kpdx-ch-copy2.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15145 bytes in 0.054s)
+[2026-12-06T23:57:25.389Z]   pulled /sdcard/Download/kpdx-ch-copy2.kdbx to <home>/kpg-fast/work/runs/kpdx/ch-copy2/s03-new-group-kg.kdbx
+[2026-12-06T23:57:25.389Z]   (0.16 s: pull <home>/kpg-fast/work/runs/kpdx/ch-copy2/s03-new-group-kg.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:57:25.389Z] kpdx-ch-copy2.flow:15 tapuntil group_name@^Storage.probe$ node_text@^Recycle.Bin$ 40
+[2026-12-06T23:57:26.604Z]   tapped (298, 408) 'Storage probe'
+[2026-12-06T23:57:32.812Z]   tapped (298, 408) 'Storage probe'
+[2026-12-06T23:57:38.422Z]   tapped (298, 408) 'Storage probe'
+[2026-12-06T23:57:40.255Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Recycle Bin") after 3 press(es)
+[2026-12-06T23:57:40.255Z]   (14.87 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/group_name").text("Storage probe") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Recycle Bin") 40)
+[2026-12-06T23:57:40.255Z] kpdx-ch-copy2.flow:16 sleep 2
+[2026-12-06T23:57:42.256Z]   (2.00 s: sleep 2)
+[2026-12-06T23:57:42.256Z] kpdx-ch-copy2.flow:17 log s04 a new group at the root
+[2026-12-06T23:57:42.256Z]   s04 a new group at the root
+[2026-12-06T23:57:42.256Z]   (0.00 s: log s04 a new group at the root)
+[2026-12-06T23:57:42.256Z] kpdx-ch-copy2.flow:18 mark /sdcard/Download/kpdx-ch-copy2.kdbx
+[2026-12-06T23:57:42.297Z]   marked /sdcard/Download/kpdx-ch-copy2.kdbx sha256 cc7210f7727a7e9a
+[2026-12-06T23:57:42.297Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:57:42.297Z] kpdx-ch-copy2.flow:19 tapuntil add_button fab_add_group 20
+[2026-12-06T23:57:42.949Z]   tapped (970, 2081) 'Add node'
+[2026-12-06T23:57:43.742Z]   rid:fab_add_group after 1 press(es)
+[2026-12-06T23:57:43.742Z]   (1.45 s: tapuntil rid:add_button rid:fab_add_group 20)
+[2026-12-06T23:57:43.742Z] kpdx-ch-copy2.flow:20 tapuntil fab_add_group group_edit_name 30
+[2026-12-06T23:57:44.141Z]   tapped (879, 1878) 'Add group'
+[2026-12-06T23:57:45.840Z]   rid:group_edit_name after 1 press(es)
+[2026-12-06T23:57:45.840Z]   (2.10 s: tapuntil rid:fab_add_group rid:group_edit_name 30)
+[2026-12-06T23:57:45.841Z] kpdx-ch-copy2.flow:21 appendto group_edit_name@.* phone-group-root
+[2026-12-06T23:57:54.161Z]   appended 'phone-group-root': 'phone-group-root'
+[2026-12-06T23:57:54.161Z]   (8.32 s: append rid:group_edit_name phone-group-root phone-group-root)
+[2026-12-06T23:57:54.161Z] kpdx-ch-copy2.flow:22 tap ^OK$
+[2026-12-06T23:57:54.773Z]   tapped (887, 1402) 'OK'
+[2026-12-06T23:57:54.773Z]   (0.61 s: tap text:OK)
+[2026-12-06T23:57:54.773Z] kpdx-ch-copy2.flow:23 waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45
+[2026-12-06T23:57:59.099Z]   waitchange: /sdcard/Download/kpdx-ch-copy2.kdbx changed after 1.1 s, stable, sha256 cbb8890841d07055
+[2026-12-06T23:57:59.099Z]   (4.33 s: waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45)
+[2026-12-06T23:57:59.099Z] kpdx-ch-copy2.flow:24 pull <work>/work/runs/kpdx/ch-copy2/s04-new-group-root.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx
+15225 bytes, mtime 2026-12-07 00:57:55.216000000 +0100
+cbb8890841d07055951ddc170f3133e6fe924510dd957c35f19d1dddbbc8ba0c  /sdcard/Download/kpdx-ch-copy2.kdbx
+/sdcard/Download/kpdx-ch-copy2.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15225 bytes in 0.043s)
+[2026-12-06T23:57:59.188Z]   pulled /sdcard/Download/kpdx-ch-copy2.kdbx to <home>/kpg-fast/work/runs/kpdx/ch-copy2/s04-new-group-root.kdbx
+[2026-12-06T23:57:59.188Z]   (0.09 s: pull <home>/kpg-fast/work/runs/kpdx/ch-copy2/s04-new-group-root.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:57:59.188Z] kpdx-ch-copy2.flow:25 log s05 a new entry at the root
+[2026-12-06T23:57:59.188Z]   s05 a new entry at the root
+[2026-12-06T23:57:59.188Z]   (0.00 s: log s05 a new entry at the root)
+[2026-12-06T23:57:59.188Z] kpdx-ch-copy2.flow:26 mark /sdcard/Download/kpdx-ch-copy2.kdbx
+[2026-12-06T23:57:59.230Z]   marked /sdcard/Download/kpdx-ch-copy2.kdbx sha256 cbb8890841d07055
+[2026-12-06T23:57:59.230Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:57:59.230Z] kpdx-ch-copy2.flow:27 tapuntil add_button fab_add_entry 20
+[2026-12-06T23:57:59.886Z]   tapped (970, 2081) 'Add node'
+[2026-12-06T23:58:00.839Z]   rid:fab_add_entry after 1 press(es)
+[2026-12-06T23:58:00.839Z]   (1.61 s: tapuntil rid:add_button rid:fab_add_entry 20)
+[2026-12-06T23:58:00.839Z] kpdx-ch-copy2.flow:28 tapuntil fab_add_entry entry_edit_validate 30
+[2026-12-06T23:58:01.677Z]   tapped (885, 1691) 'Add entry'
+[2026-12-06T23:58:04.767Z]   rid:entry_edit_validate after 1 press(es)
+[2026-12-06T23:58:04.767Z]   (3.93 s: tapuntil rid:fab_add_entry rid:entry_edit_validate 30)
+[2026-12-06T23:58:04.767Z] kpdx-ch-copy2.flow:29 type ^Title$ phone-entry-root
+[2026-12-06T23:58:09.635Z]   append: ui:new UiSelector().className("android.widget.EditText").text("Title") never took the focus (attempt 1)
+[2026-12-06T23:58:16.636Z]   appended 'phone-entry-root': 'phone-entry-root'
+[2026-12-06T23:58:16.636Z]   (11.87 s: append ui:new UiSelector().className("android.widget.EditText").text("Title") phone-entry-root phone-entry-root)
+[2026-12-06T23:58:16.636Z] kpdx-ch-copy2.flow:30 tapuntil entry_edit_validate add_button 30
+[2026-12-06T23:58:16.956Z]   tapped (970, 1413) 'Validate'
+[2026-12-06T23:58:21.635Z]   rid:add_button after 1 press(es)
+[2026-12-06T23:58:21.635Z]   (5.00 s: tapuntil rid:entry_edit_validate rid:add_button 30)
+[2026-12-06T23:58:21.635Z] kpdx-ch-copy2.flow:31 waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45
+[2026-12-06T23:58:24.761Z]   waitchange: /sdcard/Download/kpdx-ch-copy2.kdbx changed after 0.0 s, stable, sha256 79ceef2e677308ed
+[2026-12-06T23:58:24.762Z]   (3.13 s: waitchange /sdcard/Download/kpdx-ch-copy2.kdbx 45)
+[2026-12-06T23:58:24.762Z] kpdx-ch-copy2.flow:32 pull <work>/work/runs/kpdx/ch-copy2/s05-new-entry-root.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx
+15305 bytes, mtime 2026-12-07 00:58:17.180000000 +0100
+79ceef2e677308eddd805a51d48440c599f03f3b2af51d0a2eecbbdd21b02b8b  /sdcard/Download/kpdx-ch-copy2.kdbx
+/sdcard/Download/kpdx-ch-copy2.kdbx: 1 file pulled, 0 skipped. 3.1 MB/s (15305 bytes in 0.005s)
+[2026-12-06T23:58:24.856Z]   pulled /sdcard/Download/kpdx-ch-copy2.kdbx to <home>/kpg-fast/work/runs/kpdx/ch-copy2/s05-new-entry-root.kdbx
+[2026-12-06T23:58:24.856Z]   (0.09 s: pull <home>/kpg-fast/work/runs/kpdx/ch-copy2/s05-new-entry-root.kdbx /sdcard/Download/kpdx-ch-copy2.kdbx)
+[2026-12-06T23:58:24.856Z] kpdx-ch-copy2.flow:33 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='42' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (261, 1200)  id=node_text                    text='GD' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='3' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (262, 1354)  id=node_text                    text='NA' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1509)  id=node_container               text='' desc=''
+  TextView            (64, 1489)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1509)  id=node_icon                    text='' desc=''
+  TextView            (318, 1508)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1509)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1663)  id=node_container               text='' desc=''
+  TextView            (64, 1643)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1663)  id=node_icon                    text='' desc=''
+  TextView            (401, 1662)  id=node_text                    text='phone-group-root' desc=''
+  ImageView           (981, 1663)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1817)  id=node_container               text='' desc=''
+  TextView            (64, 1797)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1817)  id=node_icon                    text='' desc=''
+  TextView            (344, 1816)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1817)  id=node_image_identifier        text='' desc=''
+  ViewGroup      c    (534, 1971)  id=node_container               text='' desc=''
+  ImageView           (127, 1971)  id=node_icon                    text='' desc=''
+  LinearLayout        (606, 1971)  id=node_container_info          text='' desc=''
+  TextView            (392, 1952)  id=node_text                    text='phone-entry-root' desc=''
+  TextView            (401, 1995)  id=node_subtext                 text='invented-default-user' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-06T23:58:25.018Z]   (0.16 s: list)
+total 20
+-rw------- 1 u0_a159 u0_a159 15305 2026-12-07 00:58:17.180000000 +0100 kpdx-ch-copy2.kdbx
+
+device kpdx-ch-copy2.kdbx sha256 79ceef2e677308eddd805a51d48440c599f03f3b2af51d0a2eecbbdd21b02b8b 15305 bytes, mtime 2026-12-07 00:58:17.180000000 +0100
+/sdcard/Download/kpdx-ch-copy2.kdbx: 1 file pulled, 0 skipped. 1.6 MB/s (15305 bytes in 0.009s)
+### flow rc=0 2026-12-06T23:58:25.195Z

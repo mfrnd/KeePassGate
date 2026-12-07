@@ -1,0 +1,75 @@
+855a856,893
+> E ~4d448daf A e1.txt p=0 len=600 sha=259674a04e10f900
+> E ~4d448daf CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+> E ~4d448daf S Extra p=0 "extra-value-e1"
+> E ~4d448daf S Notes p=0 "ordinary notes"
+> E ~4d448daf S Password p=1 "pw-e1-not-real"
+> E ~4d448daf S Secret p=1 "protected-custom-e1"
+> E ~4d448daf S Title p=0 "E1 (~)"
+> E ~4d448daf S URL p=0 "https://e1.example.invalid/"
+> E ~4d448daf S UserName p=0 "alice-invented"
+> E ~4d448daf autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~4d448daf history.count 0
+> E ~4d448daf misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~4d448daf parent G (G)
+> E ~4d448daf prev -
+> E ~4d448daf t.accessed 2026-12-06T23:54:03Z
+> E ~4d448daf t.created 2026-11-01T11:00:00Z
+> E ~4d448daf t.expires 0 2026-11-01T10:00:00Z
+> E ~4d448daf t.location 2026-12-06T23:54:03Z
+> E ~4d448daf t.modified 2026-12-06T23:54:03Z
+> E ~4d448daf tags [work]
+> E ~4d448daf usage 1
+> E ~5543cb59 S Notes p=0 ""
+> E ~5543cb59 S Password p=1 ""
+> E ~5543cb59 S Title p=0 "phone-entry-in-kg"
+> E ~5543cb59 S URL p=0 ""
+> E ~5543cb59 S UserName p=0 "invented-default-user"
+> E ~5543cb59 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~5543cb59 history.count 0
+> E ~5543cb59 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~5543cb59 parent KG (KeePassGate)
+> E ~5543cb59 prev -
+> E ~5543cb59 t.accessed 2026-12-06T23:54:31Z
+> E ~5543cb59 t.created 2026-12-06T23:54:30Z
+> E ~5543cb59 t.expires 0 2999-11-28T23:59:59Z
+> E ~5543cb59 t.location 2026-12-06T23:54:31Z
+> E ~5543cb59 t.modified 2026-12-06T23:54:31Z
+> E ~5543cb59 tags []
+> E ~5543cb59 usage 1
+858c896
+< F groups 13 entries 41
+---
+> F groups 13 entries 43
+875c913
+< G G children groups=1 entries=4
+---
+> G G children groups=1 entries=5
+881c919
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-06T23:54:05Z
+885c923
+< G G t.modified 2026-11-01T10:30:00Z
+---
+> G G t.modified 2026-12-06T23:54:03Z
+927c965
+< G KG children groups=0 entries=14
+---
+> G KG children groups=0 entries=15
+933c971
+< G KG t.accessed 2026-11-01T10:05:00Z
+---
+> G KG t.accessed 2026-12-06T23:54:31Z
+937c975
+< G KG t.modified 2026-11-01T10:05:00Z
+---
+> G KG t.modified 2026-12-06T23:54:31Z
+1024c1062
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-06T23:54:31Z
+1028c1066
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-06T23:54:31Z

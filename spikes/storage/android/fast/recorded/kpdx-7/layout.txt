@@ -1,0 +1,48 @@
+keepassdx: 43 cases laid out below <scratch>\x34\kpdx\keepassdx
+keepassdx: 22 base dumps copied from <worktree>\spikes\storage\android\work\keepassdx\base; not made there: DXAES, DXEDIT, DXMFPD, DXSAVE
+keepassdx: logcat-B41unk.txt laid out in logs\
+keepassdx: reading back 43 runs
+  chain.sh B41 ch-copy: exit 0
+  chain.sh B41 ch-copy2: exit 0
+  chain.sh B41 ch-delete: exit 0
+  chain.sh B41 ch-group: exit 0
+  chain.sh B41 ch-group2: exit 0
+  chain.sh HL ch-history-r1: exit 0
+  chain.sh B41 ch-move: exit 0
+  chain.sh B41 ch-records: exit 0
+  collect.sh OLD ow-bg-diff-plus5-r1: exit 0
+  collect.sh OLD ow-bg-diff-plus60-r1: exit 0
+  collect.sh OLD ow-bg-diff-plus60-r2: exit 0
+  collect.sh OLD ow-fg-diff-earlier-r1: exit 0
+  collect.sh OLD ow-fg-diff-equal-r1: exit 0
+  collect.sh OLD ow-fg-diff-plus1-r1: exit 0
+  collect.sh OLD ow-fg-diff-plus10-r1: exit 0
+  collect.sh OLD ow-fg-diff-plus10-r2: exit 0
+  collect.sh OLD ow-fg-diff-plus11-r2: exit 0
+  collect.sh OLD ow-fg-diff-plus11-r3: exit 0
+  collect.sh OLD ow-fg-diff-plus15-r2: exit 0
+  collect.sh OLD ow-fg-diff-plus5-r1: exit 0
+  collect.sh OLD ow-fg-diff-plus5-r2: exit 0
+  collect.sh OLD ow-fg-diff-plus60-r1: exit 0
+  collect.sh OLD ow-fg-diff-plus60-r2: exit 0
+  collect.sh OLD ow-fg-diff-plus9-r1: exit 0
+  collect.sh OLD ow-fg-ident-plus60-r1: exit 0
+  collect.sh OLD ow-fg-same-equal-r1: exit 0
+  collect.sh OLD ow-fg-same-plus5-r1: exit 0
+  collect.sh OLD ow-fg-same-plus60-r1: exit 0
+  collect.sh OLD ow-inplace-diff-plus5-r1: exit 0
+  collect.sh OLD ow-inplace-diff-plus60-r1: exit 0
+  collect.sh OLD ow-kill-diff-plus5-r1: exit 0
+  collect.sh OLD ow-lock-diff-plus5-r1: exit 0
+  collect.sh OLD ow-lock-diff-plus60-r1: exit 0
+  collect.sh OLD ow-noauto-merge-plus60-r1: exit 0
+  collect.sh OLD ow-noauto-save-plus60-r2: exit 0
+  collect.sh B40 save-B40: exit 0
+  collect.sh B40aes save-B40aes: exit 0
+  collect.sh B40id save-B40id: exit 0
+  collect.sh B41id save-B41id: exit 0
+  collect.sh B41unk save-B41unk-r1: exit 0
+  collect.sh B41unk save-B41unk-r2: exit 0
+  collect.sh HATT save-HATT-r1: exit 0
+  collect.sh HATT save-HATT-r2: exit 0
+230 files put back from the record, 29489 lines; 0 not

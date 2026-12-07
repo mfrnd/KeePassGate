@@ -1,0 +1,12 @@
+cp: cannot stat '<scratch>/x34/kpdx/keepassdx/B': No such file or directory
+item7.sh: summary lines 62
+item7.sh: 386.2 s
+back-k2a-DXMFPD: no k2a-k2a-DXMFPD.kdbx, not made
+back-k2a-DXSAVE: no k2a-k2a-DXSAVE.kdbx, not made
+back-k2a-DXAES: no k2a-k2a-DXAES.kdbx, not made
+back-k2a-DXEDIT: no k2a-k2a-DXEDIT.kdbx, not made
+back-k2a-merge-DXEDIT-DESK: no k2a-k2a-merge-DXEDIT-DESK.kdbx, not made
+stale-mfPD, stale-kpPD: no mfPD-r1 file, not made
+sync.sh: 0.4 s
+labels: 62
+final-verdicts.txt: 2 runs
