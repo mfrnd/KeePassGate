@@ -1,0 +1,10 @@
+### 2026-12-07T08:52:00.471Z source harness cell k2a/first-edit-carriers k2a edit-carriers opened=S-argon
+  open {base}/S-argon.kdbx
+  view R1
+  edit R1 Title append -phone
+  save {out}/k2a-edit-carriers.kdbx
+  view R1
+  view Gm
+  edit Gm Title append -phone
+  save {out}/k2a-edit-carriers.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z

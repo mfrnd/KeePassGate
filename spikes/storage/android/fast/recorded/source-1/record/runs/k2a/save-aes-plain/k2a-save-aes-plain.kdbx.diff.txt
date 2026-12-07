@@ -1,0 +1,38 @@
+1c1
+< # file S-aes-plain.kdbx size=7735 sha256=bb6ad748fe2906c9fd157a0520394c32ed0a77de111874fbc8c8d19988c76eee
+---
+> # file k2a-save-aes-plain.kdbx size=7710 sha256=8be7e887c667c448e8a40ea78747b3b90e41dfac69506ecbe153283e39013e96
+338a339,355
+> E ~f6791851 S Notes p=0 ""
+> E ~f6791851 S Password p=1 ""
+> E ~f6791851 S Title p=0 "droid-added"
+> E ~f6791851 S URL p=0 ""
+> E ~f6791851 S UserName p=0 ""
+> E ~f6791851 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~f6791851 history.count 0
+> E ~f6791851 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~f6791851 parent Root (Storage probe)
+> E ~f6791851 prev -
+> E ~f6791851 t.accessed 2026-12-07T08:47:45Z
+> E ~f6791851 t.created 2026-12-07T08:47:45Z
+> E ~f6791851 t.expires 0 2026-12-07T08:47:45Z
+> E ~f6791851 t.location 2026-12-07T08:47:45Z
+> E ~f6791851 t.modified 2026-12-07T08:47:45Z
+> E ~f6791851 tags []
+> E ~f6791851 usage 1
+341c358
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+343c360
+< F version 4.0
+---
+> F version 3.1
+396c413
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+419c436
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-07T08:52:06Z

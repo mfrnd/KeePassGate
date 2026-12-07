@@ -1,0 +1,7 @@
+### 2026-12-07T08:52:00.471Z source harness cell k2a/first-delete k2a delete opened=S-argon
+  open {base}/S-argon.kdbx
+  recycle E2
+  save {out}/mid-recycled.kdbx
+  purge E2
+  save {out}/k2a-delete.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z

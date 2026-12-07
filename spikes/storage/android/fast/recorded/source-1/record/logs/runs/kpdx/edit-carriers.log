@@ -1,0 +1,11 @@
+### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-edit-carriers kpdx edit-carriers opened=S-argon
+  open {base}/S-argon.kdbx
+  view-group Root
+  view-group GKPG
+  edit R1 Title append -phone
+  save {out}/kpdx-edit-carriers.kdbx
+  view-group Root
+  view-group G
+  edit Gm Title append -phone
+  save {out}/kpdx-edit-carriers.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z

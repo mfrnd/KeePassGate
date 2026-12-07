@@ -1,0 +1,12 @@
+### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-move kpdx move opened=S-argon
+  open {base}/S-argon.kdbx
+  view-group Root
+  view-group G
+  move-entry E1 N
+  view-group N
+  save {out}/mid-moved-e1.kdbx
+  view-group G
+  move-group N Root
+  view-group Root
+  save {out}/kpdx-move.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z

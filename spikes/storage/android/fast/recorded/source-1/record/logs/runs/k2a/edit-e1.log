@@ -1,0 +1,6 @@
+### 2026-12-07T08:52:00.471Z source harness cell k2a/first-edit-e1 k2a edit-e1 opened=S-argon
+  open {base}/S-argon.kdbx
+  view E1
+  edit E1 Password append -phone
+  save {out}/k2a-edit-e1.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z

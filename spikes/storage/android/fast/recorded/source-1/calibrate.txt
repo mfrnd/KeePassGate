@@ -1,0 +1,176 @@
+uv.exe : FAILED r2-extmPD-r3: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < 
+DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+At <scratchpad>\android-port
+\fix\h2.ps1:12 char:1
++ & uv run --no-project python -I -X utf8 spikes\storage\probes\source- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAILED r2-extmP...deleteGroup:389:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+RESUME 19
+kpdx: stopped after job 19 of 34, 65118 ms
+FAILED r2-mfPD-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < 
+DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+RESUME 33
+kpdx: stopped after job 33 of 34, 63902 ms
+FAILED r2-mfPD-r4: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < 
+DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+RESUME 34
+kpdx: stopped after job 34 of 34, 61933 ms
+k2a    first-save-argon                         save               agrees
+k2a    first-save-aes                           save               agrees
+k2a    first-save-aes-nocd                      save               agrees
+k2a    first-save-aes-plain                     save               agrees
+k2a    first-edit-e1                            edit               agrees
+k2a    first-edit-carriers                      edit               agrees
+k2a    first-rename-g                           edit               agrees
+k2a    first-delete                             delete             agrees
+k2a    first-move                               move               agrees
+k2a    first-merge-CP-r1                        merge              agrees
+k2a    first-merge-CP-r2                        merge              agrees
+k2a    first-merge-CP-r3                        merge              agrees
+k2a    first-merge-PC-r1                        merge              agrees
+k2a    first-merge-PC-r2                        merge              agrees
+k2a    first-merge-PC-r3                        merge              agrees
+k2a    ow-bg-equal-same-overwrite-r1            ow-overwrite       agrees
+k2a    ow-bg-later-diff-overwrite-r1            ow-overwrite       agrees
+k2a    ow-bg-later-diff-overwrite-r2            ow-overwrite       agrees
+k2a    ow-bg-later-diff-overwrite-r3            ow-overwrite       agrees
+k2a    ow-close-later-diff-r1                   ow-reopen          agrees
+k2a    ow-close-later-diff-r2                   ow-reopen          agrees
+k2a    ow-close-later-diff-r3                   ow-reopen          agrees
+k2a    ow-fg-earlier-diff-overwrite-r1          ow-overwrite       agrees
+k2a    ow-fg-earlier-same-overwrite-r1          ow-overwrite       agrees
+k2a    ow-fg-equal-diff-overwrite-r1            ow-overwrite       agrees
+k2a    ow-fg-equal-same-overwrite-r1            ow-overwrite       agrees
+k2a    ow-fg-equal-same-overwrite-r2            ow-overwrite       agrees
+k2a    ow-fg-equal-same-overwrite-r3            ow-overwrite       agrees
+k2a    ow-fg-later-diff-merge-r1                ow-merge           agrees
+k2a    ow-fg-later-diff-merge-r2                ow-merge           agrees
+k2a    ow-fg-later-diff-merge-r3                ow-merge           agrees
+k2a    ow-fg-later-diff-overwrite-r1            ow-overwrite       agrees
+k2a    ow-fg-later-diff-overwrite-r2            ow-overwrite       agrees
+k2a    ow-fg-later-diff-overwrite-r3            ow-overwrite       agrees
+k2a    ow-fg-later-ident-r1                     ow-overwrite       agrees
+k2a    ow-fg-later-ident-r2                     ow-overwrite       agrees
+k2a    ow-fg-later-ident-r3                     ow-overwrite       agrees
+k2a    ow-fg-later-same-overwrite-r1            ow-overwrite       agrees
+k2a    ow-nocheck-later-diff-overwrite-r1       ow-overwrite       agrees
+k2a    ow-nocheck-reopen-later-diff-r1          ow-overwrite       agrees
+k2a    ow-openclose-later-diff-r1               ow-reopen          agrees
+k2a    ow-qu-later-diff-overwrite-r1            ow-overwrite       agrees
+k2a    ow-qu-later-diff-overwrite-r2            ow-overwrite       agrees
+k2a    ow-sync-later-diff-r1                    ow-reopen          agrees
+k2a    sy-s3a-phone-reachable-r1                sy-phone-only      agrees
+k2a    sy-s3b-phone-serverstopped-r1            sy-phone-only      agrees
+k2a    sy-s3c-phone-cacheonly-r1                sy-phone-only      agrees
+k2a    sy-s3c-phone-cacheonly-r2                sy-phone-only      agrees
+k2a    sy-s4-both-cacheonly-merge-r1            sy-both-merge      agrees
+k2a    sy-s4-both-cacheonly-merge-r2            sy-both-merge      agrees
+k2a    sy-s4-both-cacheonly-overwrite-r1        sy-both-overwrite  agrees
+k2a    sy-s4B-both-cacheonly-bgsync-merge-r1    sy-both-merge      agrees
+k2a    sy-s4b-both-serverstopped-merge-r1       sy-both-merge      agrees
+k2a    sy-s5-save-merge-r1                      sy-save-merge      agrees
+k2a    sy-s5-save-merge-r2                      sy-save-merge      agrees
+k2a    sy-s5-save-overwrite-r1                  sy-save-overwrite  agrees
+k2a    sy-s5B-save-bgsync-merge-r1              sy-save-merge      agrees as variant: re-shown entry written
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      harness  E P2 usage 2
+      record   E P2 usage 3
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      harness  E P2 usage 2
+      record   E P2 usage 3
+k2a    sy-s6-alwaysmerge-r1                     sy-save-merge      agrees as variant: re-shown entry written
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      harness  E P2 usage 2
+      record   E P2 usage 3
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      harness  E P2 usage 2
+      record   E P2 usage 3
+k2a    sy-s7-nocheck-r1                         sy-save-overwrite  agrees as variant: re-shown entry written
+    server.kdbx: differs, 3 lines only in the harness, 3 only in the record
+      harness  E P2 usage 2
+      harness  G PW usage 1
+      harness  G Root usage 1
+      record   E P2 usage 3
+      record   G PW usage 2
+      record   G Root usage 2
+    server.kdbx: differs, 3 lines only in the harness, 3 only in the record
+      harness  E P2 usage 2
+      harness  G PW usage 1
+      harness  G Root usage 1
+      record   E P2 usage 3
+      record   G PW usage 2
+      record   G Root usage 2
+k2a    sy-s9-quickunlock-merge-r1               sy-save-merge      agrees
+
+harness: k2a: 67 jobs, 0 failed, 2077 ms
+
+k2a    delete               1 of   1 agree
+k2a    edit                 3 of   3 agree
+k2a    merge                6 of   6 agree
+k2a    move                 1 of   1 agree
+k2a    ow-merge             3 of   3 agree
+k2a    ow-overwrite        21 of  21 agree
+k2a    ow-reopen            5 of   5 agree
+k2a    save                 4 of   4 agree
+k2a    sy-both-merge        4 of   4 agree
+k2a    sy-both-overwrite    1 of   1 agree
+k2a    sy-phone-only        4 of   4 agree
+k2a    sy-save-merge        3 of   5 agree; 2 more as a variant
+k2a    sy-save-overwrite    1 of   2 agree; 1 more as a variant
+k2a    all                 57 of  60 agree; 3 more as a variant
+kpdx   first-save-argon                         save               agrees
+kpdx   first-save-aes                           save               agrees
+kpdx   first-save-aes-nocd                      save               agrees
+kpdx   first-save-aes-plain                     save               agrees
+kpdx   first-edit-e1                            edit               agrees
+kpdx   first-edit-carriers                      edit               agrees
+kpdx   first-rename-g                           edit               agrees
+kpdx   first-delete                             delete             agrees
+kpdx   first-move                               move               agrees
+kpdx   first-merge-fromCP-r1                    merge              agrees
+kpdx   first-merge-fromCP-r2                    merge              agrees
+kpdx   first-merge-fromCP-r3                    merge              agrees
+kpdx   first-merge-fromPC-r1                    merge              agrees
+kpdx   first-merge-fromPC-r2                    merge              agrees
+kpdx   first-merge-fromPC-r3                    merge              agrees
+kpdx   r2-extmDP-r1                             r2-merge           agrees
+kpdx   r2-extmDP-r2                             r2-merge           agrees
+kpdx   r2-extmPD-r2                             r2-merge           agrees
+kpdx   r2-extmPD-r3                             r2-merge-did-not-end agrees
+kpdx   r2-extrDP-r1                             r2-reload-add      agrees
+kpdx   r2-extrPD-r3                             r2-reload-add      agrees
+kpdx   r2-extsPD-r1                             r2-save-data       agrees
+kpdx   r2-extsPD-r2                             r2-save-data       agrees
+kpdx   r2-mfDP-r1                               r2-merge           agrees
+kpdx   r2-mfDP-r2                               r2-merge           agrees
+kpdx   r2-mfDP-r3                               r2-merge           agrees
+kpdx   r2-mfHATT-r1                             r2-merge           agrees
+kpdx   r2-mfHATT-r2                             r2-merge           agrees
+kpdx   r2-mfHATTrev-r1                          r2-merge           agrees
+kpdx   r2-mfHHIST-r1                            r2-merge           agrees
+kpdx   r2-mfHHIST-r2                            r2-merge           agrees
+kpdx   r2-mfPD-r1                               r2-merge           agrees
+kpdx   r2-mfPD-r2                               r2-merge           DIFFERS
+    kpdx-mfPD.kdbx: missing, 0 lines only in the harness, 0 only in the record
+kpdx   r2-mfPD-r4                               r2-merge-did-not-end agrees
+
+harness: FAILED r2-extmPD-r3: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: FAILED r2-mfPD-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: FAILED r2-mfPD-r4: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: kpdx: stopped after job 19 of 34, 65118 ms
+harness: kpdx: stopped after job 33 of 34, 63902 ms
+harness: kpdx: stopped after job 34 of 34, 61933 ms
+harness: kpdx: 34 jobs, 0 failed, 13 ms
+
+kpdx   delete               1 of   1 agree
+kpdx   edit                 3 of   3 agree
+kpdx   merge                6 of   6 agree
+kpdx   move                 1 of   1 agree
+kpdx   r2-merge            12 of  13 agree
+kpdx   r2-merge-did-not-end   2 of   2 agree
+kpdx   r2-reload-add        2 of   2 agree
+kpdx   r2-save-data         2 of   2 agree
+kpdx   save                 4 of   4 agree
+kpdx   all                 33 of  34 agree

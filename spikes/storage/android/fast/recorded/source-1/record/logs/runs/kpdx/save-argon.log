@@ -1,0 +1,6 @@
+### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-save-argon kpdx save-argon opened=S-argon
+  open {base}/S-argon.kdbx
+  view-group Root
+  add Root droid-added
+  save {out}/kpdx-save-argon.kdbx
+### flow rc=0 2026-12-07T08:52:00.471Z
