@@ -1288,10 +1288,12 @@ def cancel_showed(x, case):
         save = lg.tapped('Save')
         nxt = lg.step(r'list$', c)
         shown = lg.lines[nxt:lg.step(r'sleep', nxt)]
-        # "That day" is the day the run's log began, 2026-11-16 on the record, a fresh record's own
-        # on a fresh record (RUN.md 18.12), or the day after, the device's clock an hour ahead.
-        day = when(re.match(r'^### (\S+?)Z? ', lg.header()).group(1)[:10])
-        days = '|'.join(f'{d.month}/{d.day}/{d.year} ' for d in (day, day + timedelta(days=1)))
+        # "That day" is the device's own date at the save, its clock at +0100 (RUN.md 1.1): the day
+        # the run's log began for a save before 23:00 UTC and the day after for one from 23:00 on
+        # (RUN.md 18.13), 2026-11-16 on the record and a fresh record's own on a fresh record.
+        at = lg.time(save) if save > 0 else when(re.match(r'^### (\S+?)Z? ', lg.header()).group(1))
+        day = at + timedelta(hours=1)
+        days = f'{day.month}/{day.day}/{day.year} '
         out.append(check(0 < save < md[0] and after(lg.time(save), lg.time(md[0])) < 15 and
                          any("id=entry_password_label" in y for y in shown) and
                          any(re.search(r"id=entry_modified\s+text='(" + days + ")", y) for y in shown),
