@@ -28,7 +28,7 @@ Set aside in every text, as in `compare_dialogs.py --all`: a local date and time
 key's fingerprint and the log's own tag, and here a clock time and a short date as well. Set aside
 in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
 Android's and not the program's, which `uiautomator dump` lists and the session's page source does
-not, on the same screen (`fast\\probe\\h1.py`, RUN.md 18.8), and a toast, which the session's page
+not, on the same screen (`scripts\\probe\\h1.py`, RUN.md 18.8), and a toast, which the session's page
 source keeps for 3.5 s after it shows and `uiautomator dump` never lists (RUN.md 18.11). `--aside`
 sets aside the nodes of the ids named as well, and with `desc:<text>` the nodes whose description
 begins so, for a reading that shows what is left once a fact the record itself varies is set aside

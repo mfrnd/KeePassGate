@@ -1,4 +1,4 @@
-# the moments of recorded/keepassdx/logs/not-counted/B/mfPD-r3.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+# the moments of recorded/keepassdx/logs/not-counted/B/mfPD-r3.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
 0.000 kpdx-open.flow:4 sh
 0.643 kpdx-open.flow:5 waitfor
 17.150 kpdx-open.flow:6 tapuntil

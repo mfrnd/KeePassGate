@@ -1,12 +1,12 @@
 # cspell:ignore kdbx
-"""Lays the source harness's files of the first measurement's cells out as a fast run's work
+"""Lays the source harness's files of the first measurement's cells out as a run's work
 directory, so that `layout.py --dump` and `console.sh` read them as they read an emulator run's
 (RUN.md 18.13): step 8 of the first measurement and item 8 of the KeePassDX measurement are then
 made over the source harness's files of Keepass2Android and KeePassDX, as the maintainer ruled for
 step 8's inputs (inventory Q14), and over an emulator run's KeePassDroid files, which no harness
 makes. The thirteen rows the source harness alone covers (RUN.md 18.7) are read over the same files.
 
-    uv run --no-project python -I -X utf8 source_work.py <work> [--kpd <fast work>]
+    uv run --no-project python -I -X utf8 source_work.py <work> [--kpd <run work>]
 
 Run `spikes\\storage\\probes\\source-harness\\calibrate.py k2a kpdx` first. <work> is written as
 `run.py` leaves a work directory: each cell `first-<run>` of those two sets has its files in

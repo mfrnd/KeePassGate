@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-synchronize/logs/sync/s4-both-cacheonly-overwrite-r1.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+# the moments of recorded/k2a-synchronize/logs/sync/s4-both-cacheonly-overwrite-r1.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
 0.000 k2a-sy-open.flow:4 sh
 9.759 k2a-sy-open.flow:5 clear
 15.961 k2a-sy-open.flow:6 tap

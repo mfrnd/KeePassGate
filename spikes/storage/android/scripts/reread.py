@@ -12,7 +12,7 @@ written to `<out>\\<record>\\<name>.txt`, and a line per output gives its last l
 `tags` (the runs held to another run's record, by their logs), `paced` (the pace measurement's
 runs, each read in its recorded run's place, RUN.md 18.14), `restart` (state c's two more runs of
 RUN.md 18.15, read the same way) or `crashes` (E8's runs of RUN.md 18.15, read so), every one when
-none is given. The scratch directory is `<out>\\<record>\\`; nothing below `fast\\recorded\\` is written. A check's
+none is given. The scratch directory is `<out>\\<record>\\`; nothing below `scripts\\recorded\\` is written. A check's
 output is also held to the claims expected not to hold on that record (`claims.py`, `expect\\`)
 where a list is kept.
 """

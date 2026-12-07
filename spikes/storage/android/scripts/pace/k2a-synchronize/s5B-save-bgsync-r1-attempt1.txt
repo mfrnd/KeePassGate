@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-synchronize/logs/sync-not-counted/s5B-save-bgsync-r1-attempt1.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+# the moments of recorded/k2a-synchronize/logs/sync-not-counted/s5B-save-bgsync-r1-attempt1.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
 0.000 k2a-sy-open.flow:4 sh
 9.621 k2a-sy-open.flow:5 clear
 20.484 k2a-sy-open.flow:6 tap

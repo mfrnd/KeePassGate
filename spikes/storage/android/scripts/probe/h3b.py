@@ -6,7 +6,7 @@ no record shows, measured once, and the emulator's ends in a load watched (RUN.m
     python3 h3b.py [kpd] [noauto] [group] [loads]
 
 As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first), the
-first measurement's S-argon and the KeePassDX measurement's B41 staged into ~/kpg-fast/files/bases/
+first measurement's S-argon and the KeePassDX measurement's B41 staged into ~/kpg-emulator/files/bases/
 and the scripts by stage.ps1. Starts kpg30 as run.py does, holds the three programs' pins by the first
 measurement's verify-apks.sh, prepares the states the parts need, each saved as a snapshot, and
 measures the parts named (all by default):
@@ -25,8 +25,8 @@ measures the parts named (all by default):
   by its program started and a screen drawn, with WSL's memory before each, the emulator's ends
   and hangs counted and the emulator started again after each.
 
-Prints what it measured, writes each part's step log under ~/kpg-fast/out/probe-h3b/, and stops
-everything it started. Its runs, under fast\\probe\\recorded\\ with the parts' logs in `h3b-logs\\`:
+Prints what it measured, writes each part's step log under ~/kpg-emulator/out/probe-h3b/, and stops
+everything it started. Its runs, under scripts\\probe\\recorded\\ with the parts' logs in `h3b-logs\\`:
 `h3b-1.txt`, every part, KeePassDroid's open stopped at a picker that showed no file, the state as it
 stood then; and `h3b-2.txt`, `kpd` alone, from the state `run.prep_kpd` makes since.
 """

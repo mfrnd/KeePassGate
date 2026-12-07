@@ -7,8 +7,8 @@ two presses rests on that no record shows, measured once (RUN.md 18.12).
     python3 h4.py [desk] [state] [states] [sftp]
 
 As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first), the
-synchronize pair staged into ~/kpg-fast/files/bases/ and ~/kpg-fast/sync/base/, the probes into
-~/kpg-fast/probe/ (stage.ps1), rclone fetched and $KPG_DAV_PASSWORD set. The parts (all by default):
+synchronize pair staged into ~/kpg-emulator/files/bases/ and ~/kpg-emulator/sync/base/, the probes into
+~/kpg-emulator/probe/ (stage.ps1), rclone fetched and $KPG_DAV_PASSWORD set. The parts (all by default):
 
 - desk: the desktop's writer reached from a run, before the emulator starts: the measurements'
   StoreProbe.exe run through WSL's interop from this process, as the old mksnew.sh and deskstep.sh
@@ -29,7 +29,7 @@ synchronize pair staged into ~/kpg-fast/files/bases/ and ~/kpg-fast/sync/base/, 
   device, and Keepass2Android's opening over SFTP (k2a_bg_cases.sftp_open) from state `a`, its
   dialogs, the two host key questions among them, logged.
 
-Prints what it measured, writes each part's step log under ~/kpg-fast/out/probe-h4/, and stops
+Prints what it measured, writes each part's step log under ~/kpg-emulator/out/probe-h4/, and stops
 everything it started.
 """
 import os
@@ -47,7 +47,7 @@ import steps
 import wd
 
 OUT = R.W + '/out/probe-h4'
-FAST = os.path.dirname(HERE)
+SCRIPTS = os.path.dirname(HERE)
 SNAPS = {'a': 'kpg-h4-a', 'b': 'kpg-h4-b'}
 SNAME = 'kpg-h4.kdbx'
 PROBE = R.W + '/probe/bin/Release/net48/StoreProbe.exe'
@@ -156,7 +156,7 @@ def states_part(session):
     session = load('a', session)
     R.wait_server(lambda m: say('  ' + m))
     say('  ' + R.sh(R.K + '/srv-put.sh', SNAME, R.W + '/files/bases/SOLD.kdbx').replace('\n', ' | '))
-    ctx = {'SNAME': SNAME, 'DAVPW': R.DAVPW, 'PW': R.PW, 'K': R.K, 'F': FAST, 'OUT': OUT + '/states', 'TAG': 'h4',
+    ctx = {'SNAME': SNAME, 'DAVPW': R.DAVPW, 'PW': R.PW, 'K': R.K, 'F': SCRIPTS, 'OUT': OUT + '/states', 'TAG': 'h4',
            'BASES': R.W + '/files/bases', 'PKG': R.PKG, 'NAME': 'kpg-h4'}
     os.makedirs(ctx['OUT'], exist_ok=True)
     r, log = runner(session, 'states')
@@ -216,7 +216,7 @@ def states_part(session):
 
 def sftp_part(session):
     say('== sftp: rclone\'s SFTP server and the opening over SFTP (state a)')
-    say('  ' + R.sh(FAST + '/rclone.sh', 'sftp-start'))
+    say('  ' + R.sh(SCRIPTS + '/rclone.sh', 'sftp-start'))
     with open(R.W + '/out/rclone-sftp.log', encoding='utf-8', errors='replace') as f:
         for x in f.read().splitlines():
             if re.search(r'Generating|listening', x):
@@ -225,7 +225,7 @@ def sftp_part(session):
     say('  the device: ' + (R.adb('shell', 'toybox nc -w 2 10.0.2.2 2022 </dev/null | head -1', timeout=15).strip()
                            or 'no answer'))
     say('  ' + R.sh(R.K + '/srv-put.sh', SNAME, R.W + '/files/bases/SOLD.kdbx').replace('\n', ' | '))
-    ctx = {'SNAME': SNAME, 'DAVPW': R.DAVPW, 'PW': R.PW, 'K': R.K, 'F': FAST, 'OUT': OUT, 'TAG': 'h4'}
+    ctx = {'SNAME': SNAME, 'DAVPW': R.DAVPW, 'PW': R.PW, 'K': R.K, 'F': SCRIPTS, 'OUT': OUT, 'TAG': 'h4'}
     r, log = runner(session, 'sftp')
     try:
         t0 = time.monotonic()
@@ -257,7 +257,7 @@ def main(parts):
     appium = session = None
     try:
         say(R.sh(R.K + '/wait-boot.sh', '600'))
-        say('  ' + R.sh(FAST + '/rclone.sh', 'start'))
+        say('  ' + R.sh(SCRIPTS + '/rclone.sh', 'start'))
         appium = R.appium_up()
         session = R.new_session(R.CAPS)
         R.prep(session, lambda m: None, 'a')
@@ -278,8 +278,8 @@ def main(parts):
                 session.quit()
             for p in R.DRIVER_PACKAGES:
                 R.adb('uninstall', p)
-            R.sh(FAST + '/rclone.sh', 'stop')
-            R.sh(FAST + '/rclone.sh', 'sftp-stop')
+            R.sh(SCRIPTS + '/rclone.sh', 'stop')
+            R.sh(SCRIPTS + '/rclone.sh', 'sftp-stop')
         finally:
             if appium is not None:
                 appium.terminate()

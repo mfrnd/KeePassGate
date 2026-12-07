@@ -12,7 +12,7 @@ H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
 PKG=keepass2android.keepass2android
 sh "$S/k2a/root-setup.sh" "$U" > /dev/null 2>&1
-if [ "$N" = k2a-1.15-r6 ]; then PINS=$S/k2a/android.sha256; DLD=$H/storage-measure/dl; else PINS=$S/tools.sha256; DLD=$H/kpg-fast/tools/dl; fi
+if [ "$N" = k2a-1.15-r6 ]; then PINS=$S/k2a/android.sha256; DLD=$H/storage-measure/dl; else PINS=$S/tools.sha256; DLD=$H/kpg-emulator/tools/dl; fi
 LINE=$(awk -v n="$N" '!/^#/ && NF >= 4 { split($2, p, "/"); if (p[1] == n) print }' "$PINS")
 [ -n "$LINE" ] || { echo "$N has no line in ${PINS##*/}; nothing fetched or installed"; exit 1; }
 set -- $LINE

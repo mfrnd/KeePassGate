@@ -3,7 +3,7 @@
 # then as that user run.py over the batch files named, in one wsl.exe invocation so that the
 # instance stays up while the emulator runs. The WebDAV password is the environment's
 # KPG_DAV_PASSWORD, or one invented here for this run.
-#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-fast/scripts/session.sh <user> <batch file>...
+#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-emulator/scripts/session.sh <user> <batch file>...
 U=$1; shift
 S=$(cd "$(dirname "$0")" && pwd)
 sh "$S/k2a/root-setup.sh" "$U"

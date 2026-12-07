@@ -21,7 +21,7 @@ such copy must hold.
   holds; a press on another element, a long press made a tap, a wait with other seconds, the open's
   wait at a bound no substitution names and a pause no substitution names each fail.
 
-The kept records read are `fast\\recorded\\kpdx-3\\` (filled from the record), `k2a-device-4\\`,
+The kept records read are `scripts\\recorded\\kpdx-3\\` (filled from the record), `k2a-device-4\\`,
 `k2a-bg\\` and the gate reading of `h4-gate\\`. Prints a line per proof, what was done and whether
 the comparison answered as it must, and exits 0 when every one did.
 """
@@ -34,17 +34,17 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
 PROBE = os.path.dirname(os.path.abspath(__file__))
-FAST = os.path.dirname(PROBE)
-A = os.path.dirname(FAST)
-FR = os.path.join(FAST, 'recorded')
+SCRIPTS = os.path.dirname(PROBE)
+A = os.path.dirname(SCRIPTS)
+FR = os.path.join(SCRIPTS, 'recorded')
 REC = os.path.join(A, 'recorded')
-SC = os.path.join(FAST, 'scopes')
+SC = os.path.join(SCRIPTS, 'scopes')
 TIME = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ')
 rows = []
 
 
 def tool(name, *args):
-    r = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(FAST, name + '.py'), *args],
+    r = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(SCRIPTS, name + '.py'), *args],
                        capture_output=True, encoding='utf-8', errors='replace', check=False)
     printed = r.stdout.strip().splitlines()
     return r.returncode, (printed or [r.stderr.strip()[-160:]])[-1]
@@ -86,7 +86,7 @@ def missing(work):
     """H1: each kind of absence fails, and a fresh file with no record fails."""
     k3 = os.path.join(work, 'kpdx-3')
     copy(os.path.join(FR, 'kpdx-3', 'record'), k3)
-    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(FAST, 'thin.py'), 'fill', k3, REC],
+    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(SCRIPTS, 'thin.py'), 'fill', k3, REC],
                    capture_output=True, check=True)
     first = os.path.join(work, 'kpdx-3-first')
     os.makedirs(first, exist_ok=True)
@@ -96,7 +96,7 @@ def missing(work):
     proof('kpdx-3 first part as kept, held to the record', 'fail (only the edit of A-X07)', *tool('compare_dumps', first, REC, *x1))
     intended = os.path.join(work, 'intended')
     if not os.path.isdir(intended):
-        subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(FAST, 'intended.py'), REC, intended],
+        subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(SCRIPTS, 'intended.py'), REC, intended],
                        capture_output=True, check=True)
     proof('kpdx-3 first part as kept, held to the intended record', 'holds', *tool('compare_dumps', first, intended, *x1))
     for what, rel in (('a dump taken away', 'runs/kpdx/merge-fromCP-r1/kpdx-merge-fromCP-r1.kdbx.dump.txt'),
@@ -156,7 +156,7 @@ def missing(work):
     proof('h4-gate reading, a block taken away', 'fail', *tool('compare_read', r, os.path.join(store, 'read-main.txt'),
                                                               os.path.join(store, 'read-dav.txt'), '--batch', 'k2a-store.txt'))
     rec = copy(os.path.join(FR, 'k2a-bg', 'record'), os.path.join(work, 'h1-bg'))
-    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(FAST, 'thin.py'), 'fill', rec, REC],
+    subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(SCRIPTS, 'thin.py'), 'fill', rec, REC],
                    capture_output=True, check=True)
     bg = os.path.join(rec, 'k2a-background')
     proof('k2a-bg background part as kept, its times', 'fail (only the turn-2 time, RUN.md 18.12)',

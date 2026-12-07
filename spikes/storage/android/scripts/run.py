@@ -88,8 +88,8 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-FAST = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, FAST)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import k2a_bg_cases
 import k2a_cases
 import kpd_cases
@@ -99,9 +99,9 @@ import wd
 from pace import load as load_pace
 
 HOME = os.environ['HOME']
-W = os.environ.get('KPG_FAST_WORK', HOME + '/kpg-fast')
+W = os.environ.get('KPG_EMULATOR_WORK', HOME + '/kpg-emulator')
 T = W + '/tools'
-K = FAST + '/k2a'
+K = HERE + '/k2a'
 SDK = os.environ.get('ANDROID_HOME', HOME + '/android-sdk')
 ADB = SDK + '/platform-tools/adb'
 NODE = T + '/node-24.22.3/bin'
@@ -109,19 +109,19 @@ PKG = 'keepass2android.keepass2android'
 DX = 'com.kunzisoft.keepass.libre'
 KPD = 'com.android.keepass'
 # Each program a case may drive: its package, and its pin's name in the android.sha256 its pins are
-# held by: the KeePassDX measurement's (scripts/keepassdx/, staged as kpdx/) for Keepass2Android and
-# KeePassDX, the first measurement's (scripts/, staged as kpd/), which pins all three, for a run
-# that drives KeePassDroid. verify-apks.sh and install.sh beside each read it.
+# held by: the KeePassDX measurement's (kpdx/) for Keepass2Android and KeePassDX, the first
+# measurement's (kpd/), which pins all three, for a run that drives KeePassDroid. verify-apks.sh
+# and install.sh beside each read it.
 PROGRAMS = {'k2a': (PKG, 'k2a-1.15-r6'), 'kpdx': (DX, 'kpdx-4.5.8'), 'kpd': (KPD, 'kpd-2.7')}
-KPDX = FAST + '/kpdx'
-KPDS = FAST + '/kpd'
+KPDX = HERE + '/kpdx'
+KPDS = HERE + '/kpd'
 PW = 'dummy-password-for-a-throwaway-file'
 # The starting states: for Keepass2Android, the preferences setprefs.sh writes before the first
 # start (None for none), and whether the device has the screen lock PIN the QuickUnlock runs had
 # (pin.sh's 4826); for KeePassDX (`PROGRAM`), all-files access allowed after its data is cleared,
 # as run-op.sh and run-ow.sh allowed it, and no PIN. run-B.sh allowed nothing, which leaves
 # KeePassDX the same: it asks for no such access, and the device records no allowance for it either
-# way (fast\probe\h3.py), so one state serves the three scripts' cases.
+# way (scripts\probe\h3.py), so one state serves the three scripts' cases.
 # KeePassDroid's (`kpd`) the same, all-files access allowed as run-op.sh and run-ow.sh allowed it.
 # State `sa` and `b`: preferences A or B written before the first start, as the background and
 # synchronize measurements' runs with PREFS=A or PREFS=B had them (RUN.md 12, 16), `sa-pin` the
@@ -129,8 +129,7 @@ PW = 'dummy-password-for-a-throwaway-file'
 STATES = {'a': ('A', False), 'none': (None, False), 'none-pin': (None, True), 'sa': ('A', False),
           'sa-pin': ('A', True), 'b': ('B', False), 'dx': ('allow', False), 'kpd': ('allow', False)}
 PROGRAM = {'dx': 'kpdx', 'kpd': 'kpd'}
-SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'none-pin': 'kpg-fast-none-pin', 'sa': 'kpg-fast-sa',
-         'sa-pin': 'kpg-fast-sa-pin', 'b': 'kpg-fast-b', 'dx': 'kpg-fast-dx', 'kpd': 'kpg-fast-kpd'}
+SNAPS = {state: 'kpg-' + state for state in STATES}
 # How each state leaves the program, as the run script of the cases that start from it left it
 # (RUN.md 18.14): section 17's `a` started at its start screen, the system file picker opened once
 # and left in Download, touch and hold 1.5 s (18.5); every other the legacy runs', touch and hold at
@@ -155,8 +154,8 @@ PREPARED = {}
 # davserve.py, or the synchronize measurement's rclone (RUN.md 12, 14), both on port 8080. A case
 # of the kind `sftp` is a `sy` case over the same rclone's `serve sftp` on port 2022 beside it, as
 # the background measurement ran its SFTP cases (RUN.md 16), the WebDAV server running as well.
-SERVERS = {'dav': (K + '/dav.sh', 'dav.log'), 'sy': (FAST + '/rclone.sh', 'rclone.log'),
-           'sftp': (FAST + '/rclone.sh', 'rclone.log')}
+SERVERS = {'dav': (K + '/dav.sh', 'dav.log'), 'sy': (HERE + '/rclone.sh', 'rclone.log'),
+           'sftp': (HERE + '/rclone.sh', 'rclone.log')}
 SY = ('sy', 'sftp')
 PROG = {'dav': 'k2a-dav', 'sy': 'k2a-sy', 'sftp': 'k2a-sy'}
 PORT = 4723
@@ -164,7 +163,7 @@ DAVPW = os.environ.get('KPG_DAV_PASSWORD', '')
 os.environ['PATH'] = NODE + ':' + SDK + '/platform-tools:' + os.environ['PATH']
 os.environ['ANDROID_SERIAL'] = 'emulator-5554'
 os.environ['ANDROID_HOME'] = os.environ['ANDROID_SDK_ROOT'] = SDK
-os.environ['KPG_FAST_WORK'] = W
+os.environ['KPG_EMULATOR_WORK'] = W
 CAPS = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'appium:udid': 'emulator-5554',
         'appium:noReset': True, 'appium:newCommandTimeout': 7200, 'appium:disableWindowAnimation': True,
         'appium:skipUnlock': True}
@@ -403,13 +402,13 @@ def alive(session):
 def pin_set():
     """Whether the device has a screen lock credential: `locksettings get-disabled` answers for a
     device with no credential and refuses to answer, the credential not given, for a device with
-    a credential (fast\\probe\\h2.py)."""
+    a credential (scripts\\probe\\h2.py)."""
     return "Credential can't be null" in adb('shell', 'locksettings', 'get-disabled')
 
 
 def pin(out, wanted):
     """The screen lock PIN set or taken away. It lives in the device's storage, which a snapshot
-    load takes back to the snapshot's (fast\\probe\\h2.py), and outlives the run unless taken away."""
+    load takes back to the snapshot's (scripts\\probe\\h2.py), and outlives the run unless taken away."""
     if wanted and not pin_set():
         out('screen lock: ' + ' '.join(adb('shell', 'locksettings', 'set-pin', PIN).split()))
     elif not wanted and pin_set():
@@ -455,7 +454,7 @@ def prep_dx(session, out, state):
     """A KeePassDX state (step 3 of the module's comment, for KeePassDX): its data cleared,
     all-files access allowed or left as clearing leaves it, started, at its start screen with "Open
     existing vault", and the system file picker opened once from that button and left showing
-    Download, then closed with nothing picked (fast\\probe\\h3.py measured each); then cleared
+    Download, then closed with nothing picked (scripts\\probe\\h3.py measured each); then cleared
     again, never started (`not_started`), as run-op.sh, run-ow.sh and run-B.sh left it."""
     access, _ = STATES[state]
     adb('shell', 'am', 'force-stop', DX)
@@ -493,7 +492,7 @@ def prep_kpd(session, out, state):
     all-files access allowed, started, its first-start notices answered as kpd-open.flow's `clear
     ^(OK|Accept|Allow)$ open@^OPEN$` answered them, at its start screen with OPEN, and the system
     file picker opened once from OPEN and left showing Download, then closed with nothing picked
-    (fast\\probe\\h3b.py measured each). The picker opened at Recent for KeePassDroid, never given a
+    (scripts\\probe\\h3b.py measured each). The picker opened at Recent for KeePassDroid, never given a
     file: a file is picked in Download once and KeePassDroid cleared and started again, so that the
     picker remembers Download for it and the program knows no file. Then cleared again, never
     started (`not_started`), as run-op.sh and run-ow.sh left it."""
@@ -524,7 +523,7 @@ def prep_kpd(session, out, state):
     adb('shell', 'rm -f /sdcard/Download/*')
     # The system file picker remembers a folder for a program once a file is picked there, which a
     # program cleared and never given a file has not had: KeePassDroid's opened at Recent, empty
-    # (fast\probe\h3b.py). A file picked in Download once, KeePassDroid is cleared again.
+    # (scripts\probe\h3b.py). A file picked in Download once, KeePassDroid is cleared again.
     base = next(iter(sorted(Path(W + '/files/bases').glob('*.kdbx'))))
     out(adb('push', str(base), '/sdcard/Download/kpd-prep.kdbx').strip())
     started()
@@ -828,7 +827,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         # NAME on the batch line: the file's name an attempt of the record had, its tag the
         # attempt's (`<tag>-attempt<n>`) and the file's the run's.
         name = given.get('NAME') or (f'kpg-{tag}' if kind in ('dav', *SY) else f'{prog}-{tag}')
-        ctx = {'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K, 'F': FAST,
+        ctx = {'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K, 'F': HERE,
                'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
                'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root',
                'DAVLOG': W + '/out/' + SERVERS.get(kind, SERVERS['dav'])[1], 'BASES': bases, 'TAG': tag,
@@ -879,7 +878,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         pace = None
         if 'PACE' in given:
             # PACE=<name>: the record's pace, the moments of its step log (pace.py).
-            pace = load_pace(f'{FAST}/pace/{given["PACE"]}.txt')
+            pace = load_pace(f'{HERE}/pace/{given["PACE"]}.txt')
             out(f'paced to the record\'s steps of pace/{given["PACE"]}.txt, {len(pace)} steps')
         try:
             # A case carrying its old flow's name logs a press in k.py's form as well, as the
@@ -1048,7 +1047,7 @@ def run_cases(argv, reset, stamp):
         if any(CASES[k[0]][0] in SY for k in cases):
             # rclone as fetch-rclone.sh held it, and the SHA256SUMS it was held to, beside the
             # run's server log, where layout.py finds them for the record's `server\`.
-            say(sh(FAST + '/rclone.sh', 'version'))
+            say(sh(HERE + '/rclone.sh', 'version'))
             shutil.copy(W + '/rclone/spikes/storage/android/server/rclone-dl/SHA256SUMS', W + '/out/rclone-SHA256SUMS')
             chmod_probes()
         part('driver')
@@ -1090,7 +1089,7 @@ def run_cases(argv, reset, stamp):
                 adb('uninstall', p)
             for script in sorted({s for s, _ in SERVERS.values()}):
                 sh(script, 'stop')
-            sh(FAST + '/rclone.sh', 'sftp-stop')
+            sh(HERE + '/rclone.sh', 'sftp-stop')
         finally:
             if appium is not None:
                 appium.terminate()

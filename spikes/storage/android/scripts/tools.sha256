@@ -1,5 +1,5 @@
-# What the fast way of running fetches besides the SDK and the APKs, which `..\k2a-store\scripts\
-# android.sha256` pins. Four columns, as there: the file's hash; a name and the file, which is where
+# What the harness fetches besides the SDK and the APKs, which the `android.sha256` of `k2a\`,
+# `kpdx\` and `kpd\` pin. Four columns, as there: the file's hash; a name and the file, which is where
 # `fetch-tools.sh` puts it under the tools directory's `dl`; the signer (`-`: an archive has none);
 # and where it is downloaded from. `fetch-tools.sh` refuses a file whose hash is not its line's, and,
 # for the two archives, one whose hash is not also the value its publisher lists beside it.

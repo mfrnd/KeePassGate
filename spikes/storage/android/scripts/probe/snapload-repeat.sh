@@ -6,11 +6,11 @@
 # seconds between them. A load that has not ended after 4 s gets every thread's processor time
 # sampled and a backtrace of every thread (gdb), and again at 8 s. Printed: each load's time, and
 # for a slow one where its busy and its waiting threads were.
-#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-fast/scripts/probe/snapload-repeat.sh <user> [N] [GAP]
+#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-emulator/scripts/probe/snapload-repeat.sh <user> [N] [GAP]
 U=$1; N=${2:-20}; GAP=${3:-20}
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$H/kpg-fast/out/dig-repeat
+OUT=$H/kpg-emulator/out/dig-repeat
 rm -rf "$OUT"; mkdir -p "$OUT"; chown "$U" "$OUT"
 sh "$S/k2a/root-setup.sh" "$U" > "$OUT/root-setup.txt" 2>&1
 export DEBIAN_FRONTEND=noninteractive

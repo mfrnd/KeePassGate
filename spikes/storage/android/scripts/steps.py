@@ -97,11 +97,11 @@ read either harness's listing alike: each node with a text, a description or an 
 flags (c clickable, k checked, f focused, x checkable, D disabled), its center, its id, text and
 description. `list` reads the window in front only, as `uiautomator dump` did: the session reads
 every window for its finds (`run.new_session`), and is set to the window in front for the listing
-and back after it (`fast\\probe\\h1.py` measured both).
+and back after it (`scripts\\probe\\h1.py` measured both).
 
 A long press is held for 1.2 s, as k.py held it: every starting state of a legacy case keeps touch
 and hold at Android's default, 0.4 s, as the legacy runs had it (`run.prep`, RUN.md 18.14). Section
-17's state sets 1.5 s, where 1.2 s would be a tap (`fast\\probe\\h1.py`), and none of its cases
+17's state sets 1.5 s, where 1.2 s would be a tap (`scripts\\probe\\h1.py`), and none of its cases
 holds an element.
 
 `pick` presses the file where the picker shows it; a picker that does not show it within 10 s is
@@ -121,7 +121,7 @@ while the driver holds it, polling until the seconds are over: a toast from the 
 the driver keeps a toast's text for 3.5 s; a window's title from the accessibility windows
 (`dumpsys accessibility`); a notification from `dumpsys notification`, by the time it was posted.
 Each is logged as a line in events.sh's form, `events <label>: <event type> PackageName: <package>
-Text: [<text>]`, sorted and once each, as events.sh printed them (`fast\\probe\\h2.py` measured it
+Text: [<text>]`, sorted and once each, as events.sh printed them (`scripts\\probe\\h2.py` measured it
 against events.sh, RUN.md 18.9).
 """
 import json
@@ -340,13 +340,13 @@ class Runner:
         the focus on the title after a press on another field, and the keys then wrote the title
         (the first measurement's step 2), so the keys are typed only once the field pressed holds the
         focus, and the field must then hold `value`. The session's typing of a whole value (`type`)
-        lost the field it typed into on KeePassDX's password field (fast\\probe\\h3.py).
+        lost the field it typed into on KeePassDX's password field (scripts\\probe\\h3.py).
 
         `value` `*` takes whatever the field then holds, logged, for a field that reformats what is
         typed. `value` None is k.py's appendpw: a password field, whose text the session reads as one
         character for each of the password's, held to its length grown by the text's. `where`
         `end`: the cursor put at the end of the whole text by ctrl and MOVE_END, which a field whose
-        text wraps needs (fast\\probe\\h3b.py); MOVE_END alone goes to the end of the line. A text
+        text wraps needs (scripts\\probe\\h3b.py); MOVE_END alone goes to the end of the line. A text
         typed into a field that then holds something other than `value` is not typed again."""
         for attempt in range(4):
             el = self.wd.wait(spec, 15)
@@ -577,7 +577,7 @@ class Runner:
         elif cmd == 'pick':
             # The file pressed in the system file picker, which the starting state left in
             # Download; k.py walked its list by keys, where the session's press reaches the row
-            # (fast\\probe\\h3.py). A picker elsewhere is taken to Download by the device's root
+            # (scripts\\probe\\h3.py). A picker elsewhere is taken to Download by the device's root
             # first, each press made again until its next screen shows, as run.picker_in_download
             # does (the module's comment).
             el = wd.wait('text:' + a[0], 10)

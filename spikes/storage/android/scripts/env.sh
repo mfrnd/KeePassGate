@@ -1,9 +1,9 @@
-# Sourced by every script here. F is this directory; W the work directory, $KPG_FAST_WORK or
-# ~/kpg-fast, with files\ (bases in, pulled out), out\ (logs) and tools\ (what fetch-tools.sh
-# fetched); the SDK and the APKs where the family's root-setup.sh, sdk-setup.sh and fetch.sh put
-# them, as the k2a-store measurement's env.sh has it.
+# Sourced by every script here. F is this directory; W the work directory, $KPG_EMULATOR_WORK or
+# ~/kpg-emulator, with files\ (bases in, pulled out), out\ (logs) and tools\ (what fetch-tools.sh
+# fetched); the SDK and the APKs where k2a/root-setup.sh, kpd/sdk-setup.sh and kpd/fetch.sh put
+# them, as the k2a-store measurement's env.sh (k2a/env.sh) has it.
 F=$(cd "$(dirname "$0")" && pwd)
-W=${KPG_FAST_WORK:-$HOME/kpg-fast}
+W=${KPG_EMULATOR_WORK:-$HOME/kpg-emulator}
 T=$W/tools
 DL=$HOME/storage-measure/dl
 ANDROID_HOME=${ANDROID_HOME:-$HOME/android-sdk}; export ANDROID_HOME

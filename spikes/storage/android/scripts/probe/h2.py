@@ -7,7 +7,7 @@ cases rests on that no record shows, measured once (RUN.md 18.9).
     python3 h2.py [servers] [pin] [scroll] [events] [toast]
 
 As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first), the
-overwrite and synchronize bases staged into ~/kpg-fast/files/bases/, rclone fetched by
+overwrite and synchronize bases staged into ~/kpg-emulator/files/bases/, rclone fetched by
 `fetch-rclone.sh` (stage.ps1 puts it in place) and $KPG_DAV_PASSWORD set. Starts kpg30 as run.py
 does, makes an Appium session, and measures the parts named (all of them by default):
 
@@ -30,7 +30,7 @@ does, makes an Appium session, and measures the parts named (all of them by defa
   before and after the entry opened;
 - toast: a toast, the same two ways (`toast_part`), Keepass2Android's cases here showing none.
 
-Prints what it measured, writes the listings and the raw polls under ~/kpg-fast/out/probe-h2/, and
+Prints what it measured, writes the listings and the raw polls under ~/kpg-emulator/out/probe-h2/, and
 stops everything it started, the PIN taken away first.
 """
 import os
@@ -46,7 +46,7 @@ import steps
 import wd
 
 OUT = R.W + '/out/probe-h2'
-FAST = os.path.dirname(HERE)
+SCRIPTS = os.path.dirname(HERE)
 SNAPS = {'a': 'kpg-h2-a', 'none': 'kpg-h2-none', 'a-pin': 'kpg-h2-a-pin'}
 DEV = '/sdcard/Download/k2a-h2.kdbx'
 SNAME = 'kpg-h2.kdbx'
@@ -255,9 +255,9 @@ def main(parts):
         if 'servers' in parts:
             server(R.K + '/dav.sh', 'davserve.py')
             say('  ' + R.sh(R.K + '/dav.sh', 'stop'))
-            server(FAST + '/rclone.sh', 'rclone')
+            server(SCRIPTS + '/rclone.sh', 'rclone')
         else:
-            say('  ' + R.sh(FAST + '/rclone.sh', 'start'))
+            say('  ' + R.sh(SCRIPTS + '/rclone.sh', 'start'))
         appium = R.appium_up()
         session = R.new_session(R.CAPS)
         say('== pin: the PIN across a snapshot load')
@@ -284,7 +284,7 @@ def main(parts):
                 session.quit()
             for p in R.DRIVER_PACKAGES:
                 R.adb('uninstall', p)
-            R.sh(FAST + '/rclone.sh', 'stop')
+            R.sh(SCRIPTS + '/rclone.sh', 'stop')
             R.sh(R.K + '/dav.sh', 'stop')
         finally:
             if appium is not None:

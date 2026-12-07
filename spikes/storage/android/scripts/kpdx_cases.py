@@ -12,7 +12,7 @@ step by that line. Several flows changed while the measurements ran, the passwor
 for the write; each case follows its own log, the variant given by the batch line (TYPED, the open
 flow's line 9 as the log has it). The changes are those section 17's cases made: the screen read
 through the session; the system file picker's row pressed by the session, which opens the file,
-where k.py walked the list by keys (`fast\\probe\\h3.py`); and k.py's `append` and `appendto` of a
+where k.py walked the list by keys (`scripts\\probe\\h3.py`); and k.py's `append` and `appendto` of a
 text to a field the field typed whole, its value known (E1's title `E1` becoming `E1-t`).
 
 Three things are the port's own and named where they are:
@@ -29,7 +29,7 @@ Three things are the port's own and named where they are:
 
 ${NAME} is the file's name on the device, ${SRCNAME} the arriving copy's beside it, ${SRC} the
 arriving base, ${ARRIVING} its name, ${PW} the database password, ${OUT} the case's work directory,
-${F} the fast harness's scripts (the KeePassDX measurement's below `kpdx/`).
+${F} the harness's scripts (the KeePassDX measurement's below `kpdx/`).
 """
 from k2a_cases import open_file
 
@@ -1000,7 +1000,7 @@ def k2a_merge(ctx):
 # the KeePassDX measurement's run-ow.sh (the file's time set to the device's clock less 600 s), `B`
 # its run-B.sh (the target alone; the flow pushes the arriving copy). KeePassDX's state is `dx`:
 # run-op.sh and run-ow.sh allowed it all-files access and run-B.sh did not, which leaves KeePassDX
-# the same, since it asks for no such access (fast\\probe\\h3.py).
+# the same, since it asks for no such access (scripts\\probe\\h3.py).
 CASES = {
     'dx-merge-ten': ('op', 'dx', b_from_ten), 'dx-edit-e1': ('op', 'dx', edit_e1),
     'dx-edit-carriers': ('op', 'dx', edit_carriers), 'dx-rename-g': ('op', 'dx', rename_g),

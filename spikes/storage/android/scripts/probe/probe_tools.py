@@ -23,8 +23,8 @@ import time
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FAST = os.path.dirname(HERE)
-sys.path.insert(0, FAST)
+SCRIPTS = os.path.dirname(HERE)
+sys.path.insert(0, SCRIPTS)
 import run as R
 import steps
 import wd

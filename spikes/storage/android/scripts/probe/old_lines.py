@@ -31,8 +31,8 @@ import re
 import sys
 from collections import defaultdict
 
-FAST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, FAST)
+SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, SCRIPTS)
 import k2a_bg_cases
 import k2a_cases
 import kpd_cases
@@ -40,7 +40,7 @@ import kpdx_cases
 import layout
 import steps
 
-REC = os.path.join(os.path.dirname(FAST), 'recorded')
+REC = os.path.join(os.path.dirname(SCRIPTS), 'recorded')
 CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
 SY = ('sy', 'sftp')
 # The flows whose last fixed sleep after a save is the wait for the write: the first measurement's

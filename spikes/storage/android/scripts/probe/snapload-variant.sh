@@ -8,12 +8,12 @@
 #   TAG      names the output directory, out/dig-<TAG>
 #   EMUFLAGS emulator flags added
 #   EMUENV   environment for the emulator, as `A=1 B=2`
-#   wsl.exe -d Ubuntu-24.04 -u root -- env TAG=plain sh <home>/kpg-fast/scripts/probe/snapload-variant.sh [user]
-#   wsl.exe -d Ubuntu-24.04 -u root -- env TAG=nocompress EMUENV=ANDROID_SNAPSHOT_COMPRESS=0 sh <home>/kpg-fast/scripts/probe/snapload-variant.sh [user]
+#   wsl.exe -d Ubuntu-24.04 -u root -- env TAG=plain sh <home>/kpg-emulator/scripts/probe/snapload-variant.sh [user]
+#   wsl.exe -d Ubuntu-24.04 -u root -- env TAG=nocompress EMUENV=ANDROID_SNAPSHOT_COMPRESS=0 sh <home>/kpg-emulator/scripts/probe/snapload-variant.sh [user]
 U=${1:-probe}
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$H/kpg-fast/out/dig-${TAG:-plain}
+OUT=$H/kpg-emulator/out/dig-${TAG:-plain}
 rm -rf "$OUT"; mkdir -p "$OUT"; chown "$U" "$OUT"
 sh "$S/k2a/root-setup.sh" "$U" > "$OUT/root-setup.txt" 2>&1
 ENVS="export ANDROID_HOME=$H/android-sdk ANDROID_SDK_ROOT=$H/android-sdk ANDROID_AVD_HOME=$H/.android/avd ANDROID_SERIAL=emulator-5554 ${EMUENV:-}; export PATH=$H/android-sdk/platform-tools:$H/android-sdk/emulator:\$PATH"

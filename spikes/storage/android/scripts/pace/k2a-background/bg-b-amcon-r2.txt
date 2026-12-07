@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-background/logs/sync/bg-b-amcon-r2.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+# the moments of recorded/k2a-background/logs/sync/bg-b-amcon-r2.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
 0.000 k2a-sy-open.flow:4 sh
 7.610 k2a-sy-open.flow:5 clear
 13.497 k2a-sy-open.flow:6 tap

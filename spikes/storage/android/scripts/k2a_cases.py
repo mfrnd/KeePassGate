@@ -15,7 +15,7 @@ only in the record). What the program was asked and answered, and the order of e
 the old flows'.
 
 ${NAME} is the file's name on the device, ${SRC} the arriving base, ${PW} the database password,
-${DAVPW} the WebDAV password, ${K} the family's scripts, ${F} the fast harness's own, ${SNAME} the
+${DAVPW} the WebDAV password, ${K} the family's scripts, ${F} the harness's own, ${SNAME} the
 file's name on the server, ${BASES} the staged bases, ${TAG} the case's tag.
 """
 

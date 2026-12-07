@@ -1,12 +1,12 @@
 # cspell:ignore cygpath sverdict logcat hostkey
-"""Lays a fast run's files and step logs out as a family's record, and has the family's own
+"""Lays a run's files and step logs out as a family's record, and has the family's own
 scripts read them back, so that the checks and the comparisons read a fresh record as they read
 `recorded\\`.
 
-    uv run --no-project python -I -X utf8 layout.py <fast work> <fresh record>
+    uv run --no-project python -I -X utf8 layout.py <run work> <fresh record>
         --family <family>[:<tag regex>]... [--dump]
 
-<fast work> is a run's work directory as `run.py` leaves it (`KPG_FAST_WORK`, copied to Windows):
+<run work> is a run's work directory as `run.py` leaves it (`KPG_EMULATOR_WORK`, copied to Windows):
 the files each case left in `work\\runs\\<program>\\<tag>\\` and its step log in
 `out\\runs\\<program>\\<tag>.log`. <fresh record> takes the place of `recorded\\`: each family
 writes below it where the recorded family is below `recorded\\`, so that a fresh record of every
@@ -31,7 +31,7 @@ dumps of the family's record are copied from where `run.ps1` makes them (`work\\
 four `DX*` of the KeePassDX measurement) is taken from the run when a case of it made the base
 (`work\\bases\\`, run.py's KEEP), and read back into `base\\` by that family's probe; else it is
 named as missing. For the KeePassDX measurement, whose check reads the run scripts' summary lines,
-each case's line is written to `logs\\batch-fast.txt` as run-B.sh and run-ow.sh printed it, from
+each case's line is written to `logs\\batch-run.txt` as run-B.sh and run-ow.sh printed it, from
 the case's step log, and a device log a case kept (`out\\logcat-*.txt`) goes into `logs\\`.
 
 With `--dump`, the family's own Windows-side scripts read every file back in Git Bash, as each
@@ -200,7 +200,7 @@ def summaries(part, logs):
         name = f'{m.group(1)} {m.group(2)}' if m and run and run.startswith('B') else tag
         out.append(f'{prog} {name}: {rc[-1] if rc else "### flow rc=?"}, {failures} failures, {files}')
     # A second run laid out into the same record keeps the lines of the cases it did not run.
-    path = os.path.join(part, 'logs', 'batch-fast.txt')
+    path = os.path.join(part, 'logs', 'batch-run.txt')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     mine = {x.split(':', 1)[0] for x in out}
     if os.path.exists(path):

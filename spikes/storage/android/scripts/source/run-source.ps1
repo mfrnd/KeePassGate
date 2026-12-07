@@ -13,7 +13,7 @@
     (`spikes\storage\probes\source-harness\RUN.md` 9.2, with `libargon2.dll` from `fetch.ps1`,
     since the bases use Argon2d). Windows PowerShell 5.1, unelevated:
 
-        powershell.exe -NoProfile -File spikes\storage\android\fast\source\run-source.ps1 -Files <dir>
+        powershell.exe -NoProfile -File spikes\storage\android\scripts\source\run-source.ps1 -Files <dir>
 #>
 param([Parameter(Mandatory)] [string] $Files, [int] $Runs = 2)
 $ErrorActionPreference = 'Stop'

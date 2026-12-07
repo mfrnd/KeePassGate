@@ -23,7 +23,7 @@ watched flow's `waitchange` or `watch`, the hang flow's samples):
   bound`, the hang flow's `sha256sum` at its end the pushed file's, or an older flow's
   `UNCHANGED after 90 s`); KeePassDX's progress dialog, "Loading database…", in every listing
   taken; and KeePassDX's CPU in every sample above 50 %, where the record's busy samples read 92 to
-  191 % and KeePassDX with nothing to do read 10 % (`fast\\probe\\h3.py`, RUN.md 18.10);
+  191 % and KeePassDX with nothing to do read 10 % (`scripts\\probe\\h3.py`, RUN.md 18.10);
 - **ended**: the file written (`changed after ... stable`, or the hang flow's `sha256sum` other than
   the pushed file's) where the flow waited for the write, and the progress dialog in no listing.
 

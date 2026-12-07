@@ -8,7 +8,8 @@ line), the opening (the flow lines of k2a-open.flow, picker.flow and k2a-dav-ope
 the first-start notice, the picker or the server's dialog, the password, the unlock), the operation
 (every other flow line up to the last), and the pull after it (the last flow line's step, the
 fixed 2 s, the pull, to the last line). Within the opening and the operation, the time of the
-screen dumps is not in these logs: `split.py` measures it on a fresh run.
+screen dumps is not in these logs: `split.py` measured it on a timed run of the old drivers (RUN.md
+18.1).
 """
 import re
 import sys

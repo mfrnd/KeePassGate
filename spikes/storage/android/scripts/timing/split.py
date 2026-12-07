@@ -1,5 +1,7 @@
 # cspell:ignore ktime
-"""The time split of one old-harness run, from what `ktime.py` and the timed run scripts recorded.
+"""The time split of one old-harness run, from what `ktime.py` and the timed run scripts recorded
+(RUN.md 18.1); `ktime.py` and those scripts drove the old path and are in git at `b2c202f4`
+(RUN.md 18.16).
 
     uv run --no-project python -I -X utf8 split.py <run log> <events .jsonl>
 

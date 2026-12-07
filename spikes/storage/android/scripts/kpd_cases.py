@@ -12,7 +12,7 @@ format; and the first measurement's last fixed sleep after a save the wait for t
 (`devsaved`), as K1's cases have it, where the overwrite measurement's stays a fixed sleep, when
 the program writes against the replacement being what it measures (RUN.md 18.14). KeePassDroid's
 bottom buttons, which a dump gave no bounds, are pressed through the session where it finds their
-bounds and tapped at the old flow's place where it does not (`tapor`, fast\\probe\\h3b.py), for
+bounds and tapped at the old flow's place where it does not (`tapor`, scripts\\probe\\h3b.py), for
 `tapxy` as for `tapor`.
 
 One thing is the port's own: **the edit the first measurement meant** in its attempt at step 2 that

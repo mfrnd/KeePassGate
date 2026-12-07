@@ -3,7 +3,7 @@
 # installed): the primitives, then the eager RAM load's loop over 300,000 pages with 12, 4, 1 and
 # no workers, and with 12 workers and the whole program held to one processor. The file read is
 # the system image, which is large and in nobody's way.
-#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-fast/scripts/probe/handoff.sh [user]
+#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-emulator/scripts/probe/handoff.sh [user]
 U=${1:-probe}
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")" && pwd)

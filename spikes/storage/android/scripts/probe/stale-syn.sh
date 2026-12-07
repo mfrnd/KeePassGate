@@ -15,11 +15,11 @@
 # answer, and the seconds it took. The device's kernel starts a connection's sequence numbers from
 # its clock, a full turn every 274.9 s (2^32 steps of 64 ns), so D is where in that turn the second
 # connection starts, seen from the first.
-#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-fast/scripts/probe/stale-syn.sh <user> 30 100 130 145 200 260 290
+#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-emulator/scripts/probe/stale-syn.sh <user> 30 100 130 145 200 260 290
 U=$1; shift
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$H/kpg-fast/out/dig-stale
+OUT=$H/kpg-emulator/out/dig-stale
 rm -rf "$OUT"; mkdir -p "$OUT"; chown "$U" "$OUT"
 sh "$S/k2a/root-setup.sh" "$U" > "$OUT/root-setup.txt" 2>&1
 ENVS="export ANDROID_HOME=$H/android-sdk ANDROID_SDK_ROOT=$H/android-sdk ANDROID_AVD_HOME=$H/.android/avd ANDROID_SERIAL=emulator-5554 ANDROID_SNAPSHOT_COMPRESS=0; export PATH=$H/android-sdk/platform-tools:$H/android-sdk/emulator:\$PATH"

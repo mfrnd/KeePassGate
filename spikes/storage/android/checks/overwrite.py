@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDED = os.path.join(HERE, '..', 'recorded', 'overwrite')
 FIRST_BASE = os.path.join(HERE, '..', 'recorded', 'base')
-PINS = os.path.join(HERE, '..', 'scripts', 'android.sha256')
+PINS = os.path.join(HERE, '..', 'scripts', 'kpd', 'android.sha256')
 
 # Claims the record does not bear out, by identifier, each named in RUN.md.
 KNOWN = {'1.1-installed', '2.2-3b-sequence'}
@@ -251,7 +251,7 @@ class Ctx:
     def read_verdicts(self, name):
         out = {}
         path = os.path.join(self.root, 'logs', name)
-        # A fresh record laid out from a fast run holds no attempts not counted (RUN.md 18.8): no
+        # A fresh record laid out from a run of the harness holds no attempts not counted (RUN.md 18.8): no
         # verdicts of them, and the claims about them do not hold there.
         if not os.path.exists(path):
             return out

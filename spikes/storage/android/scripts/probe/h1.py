@@ -5,7 +5,7 @@
     python3 h1.py
 
 As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first), the
-overwrite bases staged into ~/kpg-fast/files/bases/ (stage.ps1 -Bases <work\\base>). Starts kpg30
+overwrite bases staged into ~/kpg-emulator/files/bases/ (stage.ps1 -Bases <work\\base>). Starts kpg30
 as run.py does, makes an Appium session, and measures:
 
 1. the two starting states: what Keepass2Android has stored after `run.prep` with nothing set
@@ -14,7 +14,7 @@ as run.py does, makes an Appium session, and measures:
    session with every window searched (as the finds read it), through the session with the window
    in front only (the `list` step), and by `uiautomator dump` as k.py read it (the session's server
    stopped for it and a new session made after); each written as a step log under
-   ~/kpg-fast/out/probe-h1/ in the form of a `list` step, to be held to one another and to the
+   ~/kpg-emulator/out/probe-h1/ in the form of a `list` step, to be held to one another and to the
    overwrite measurement's explorations (`logs\\explore\\k2a-storages.log`, `k2a-menu.log`) by
    `compare_screens.py`;
 3. the long press: G held for 1.2 s, as k.py held it, and for 2.5 s, with touch and hold at the

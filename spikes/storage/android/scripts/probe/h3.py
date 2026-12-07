@@ -6,8 +6,8 @@
     python3 h3.py [states] [edit] [type] [once] [watch]
 
 As the WSL user, the emulator not yet running (KVM opened by the family's root-setup.sh first), the
-first measurement's S-argon staged into ~/kpg-fast/files/bases/ and the KeePassDX measurement's
-scripts into ~/kpg-fast/scripts/kpdx/ (stage.ps1). Starts kpg30 as run.py does, holds the pins, and
+first measurement's S-argon staged into ~/kpg-emulator/files/bases/ and the KeePassDX measurement's
+scripts into ~/kpg-emulator/scripts/kpdx/ (stage.ps1). Starts kpg30 as run.py does, holds the pins, and
 with `states` prepares and loads every state, else `dx` alone; then opens a file from `dx` and
 measures the parts named (states, edit and watch by default):
 
@@ -29,9 +29,9 @@ measures the parts named (states, edit and watch by default):
 - once: Unlock pressed once, and whether the group view then comes;
 - watch: `waitchange` on a file nothing writes, with a bound past its seconds.
 
-Prints what it measured, writes each part's step log under ~/kpg-fast/out/probe-h3/, and stops
+Prints what it measured, writes each part's step log under ~/kpg-emulator/out/probe-h3/, and stops
 everything it started. Its runs: `h3-1.txt` (states, the password typed whole, watch), `h3-2.txt`
-(edit) and `h3-3.txt` (once), under fast\\probe\\recorded\\ with the parts' logs in `h3-logs\\`.
+(edit) and `h3-3.txt` (once), under scripts\\probe\\recorded\\ with the parts' logs in `h3-logs\\`.
 """
 import os
 import subprocess

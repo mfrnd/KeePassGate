@@ -67,7 +67,7 @@ def moments(path):
 
 def write(log, target):
     rel = os.path.relpath(os.path.abspath(log), ANDROID).replace('\\', '/')
-    body = [f'# the moments of {rel}: <s from the first step> <flow>:<line> <command> (fast\\pace.py)']
+    body = [f'# the moments of {rel}: <s from the first step> <flow>:<line> <command> (scripts\\pace.py)']
     body += [f'{t:.3f} {key}' for t, key in moments(log)]
     text = '\n'.join(body) + '\n'
     if target is None:

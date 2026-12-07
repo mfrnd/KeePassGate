@@ -6,11 +6,11 @@
 # every thread twice (gdb), and every system call from 34 s on (strace, which slows the load).
 # The second load runs with nothing attached. At the end: the busiest thread, where it was, and
 # what it called. gdb and strace come from Ubuntu's archive if they are not installed.
-#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-fast/scripts/probe/snapload-threads.sh [user]
+#   wsl.exe -d Ubuntu-24.04 -u root -- sh <home>/kpg-emulator/scripts/probe/snapload-threads.sh [user]
 U=${1:-probe}
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
-OUT=$H/kpg-fast/out/dig-threads
+OUT=$H/kpg-emulator/out/dig-threads
 rm -rf "$OUT"; mkdir -p "$OUT"; chown "$U" "$OUT"
 sh "$S/k2a/root-setup.sh" "$U" > "$OUT/root-setup.txt" 2>&1
 export DEBIAN_FRONTEND=noninteractive
