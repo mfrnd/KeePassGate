@@ -3455,3 +3455,305 @@ outputs (`fast\recorded\reread\`, `fast\probe\recorded\proofs.txt`, `old-lines-s
 reading here can be made again from the branch. Still not carried (L2): 18.7's proofs, the script
 behind `kpdx-3\screens-any-*.txt`, 18.8's K1-only readings and the union records of 18.11 and
 18.12, whose outputs are kept.
+
+### 18.14 The legacy conditions, and the final runs, part 1
+
+<!-- cspell:ignore amcon amcoff hostkey typepwdx mfPD Uuids logcat devsaved sverdicts paced -->
+
+On 2026-12-07 the harness was brought to the conditions each legacy record was made under, wherever
+a condition can change what a case measures (the maintainer's ruling: faithful conditions), taking
+on the findings 18.13 left: H3, M1, M2, M4, M5, M6, M8, M10, L7 and L9. Then the final runs of part
+1 on the corrected harness, each batch held with 18.13's tools: K1, K2, K3 and R1, with the
+write-protected opening beside them, and E11 and E8 at the record's pace, which measured whether
+their crashes come at the record's rate. X1 to X6, K4 to K6 and the rest of section 16 are part 2's.
+
+**The corrections.**
+
+| Finding | What changed | Where |
+| --- | --- | --- |
+| H3, L7, the pace | a case whose outcome is a race inside the program waits before each step until as long has passed since its last paced step as passed in the record between the same two steps | `fast\pace.py`, `steps.py`'s `pace`, PACE on the batch lines |
+| M2, the fixed sleeps | the overwrite measurement's fixed sleeps after a save are fixed sleeps again; the first measurement's stay waits for the write, named in `old_lines.py`'s table for those flows alone; the waits for the open are the old flows' 60 and 90 s; the run scripts' 2 s before a device file's pull | `k2a_cases.py`, `kpd_cases.py`, `k2a_bg_cases.py`, `old_lines.py`, `run.py` |
+| M6, touch and hold | Android's default, 0.4 s, in every legacy state; a long press held 1.2 s, as `k.py` held it; section 17's state keeps 1.5 s | `run.py`, `steps.py` |
+| M10, the starting states | every legacy state leaves the program cleared and never started, the case's flow starting it as the run scripts' flows did; the states of sections 12 and 16 are `pm clear` and the preferences alone, no access allowed and no picker opened | `run.py`'s `HOW` and `not_started`, every open flow's first lines in the cases |
+| M1, the listing's moment | a 2.5 s pause before KeePassDX's listing after the write, as 18.8 paused K1's; nothing set aside where the record does not vary | `kpdx_cases.py`'s `saved_list`, `reread.py`'s recipes |
+| M5, the write-protected opening | ported as its first attempt ran it, `ro-r1-a1`, the password typed and the mode pressed as `k.py` did (below) | `kpdx_cases.py`'s `write_protected`, `steps.py`'s `typepwdx` and `tapuntil`'s `adb`, `batches\kpdx-ro.txt` |
+| M8, 5 B's attempt, E8's crash claims | 5 B's attempt ported as B-6c and B-6d were; E8's crash claims read over the runs that crashed | `batches\k2a-background.txt`; `reread.py`'s `paced` |
+| L9, two attempts no case made | `mfPD-r3`, pulled after the old flow's 10 s, and the two SFTP runs whose second host key question stood | `batches\kpdx-hang.txt`, `k2a_bg_cases.py`'s `sftp_hostkey`, `batches\k2a-sftp.txt` |
+| M4, the harness not run on most families | the final runs on this harness: part 1 below, part 2 next | below |
+
+**The record's pace (H3, L7).** `fast\pace.py` reads a recorded step log into the moment of each
+step: a press or a typing at its last timed line, where the press or the text landed (`k.py` dumped
+the screen first, about 2.5 s after the step's own line); a look at the screen (`dialog`, `list`,
+`checkstate`) at the line of the step after it, when `k.py`'s dump had ended; any other step (a
+wait, a sleep, a key, a host script, the desktop's writer) at its own line. A case with
+`PACE=<name>` on its batch line is held to `fast\pace\<name>.txt`: before each step that carries an
+old flow's line, it waits until as long has passed since its last paced step as passed in the record
+between the same two steps, the record's steps matched in order by their flow's line and command,
+the wait logged as `paced: <s> s waited, the record's interval <s> s`. A step the case runs faster
+is held back to the record's interval, and a step it runs slower is not made up for, so every
+interval is at least the record's; a step the record's log does not have is not paced. The case's
+own moment of a step is when the step begins, its press following within the fraction of a second
+the session takes to find the element. `pace.py --check` makes every pace file again from the log
+its first line names: 28 of 28 the same. Paced: every case of the background measurement (K4, E11
+of K5, K6), case 4's runs where the desktop writes between two presses (C6 to C9), the usage-count
+race of C12 to C14 (5 B in K4, cases 6 and 7 in K2), and the attempts whose timing is their
+observation (`mfPD-r3`, the two SFTP host key runs, 5 B's). State c's kill (L7) is a step of its
+case like any other, paced with it, in part 2's K4.
+
+**The fixed sleeps (M2).** Each place where a fixed sleep after a save had become a wait for the
+write was decided by whether the moment is what the case measures. The overwrite measurement's,
+`k2a-ow-edit.flow:14 sleep 4` in every overwrite case of K1 and K2 and `kpd-ow-edit.flow:12 sleep 5`
+in B-D1 and B-D3b, measure when the program writes against the replacement, and are fixed sleeps
+again, as the legacy flows had them. The first measurement's (Keepass2Android's rename, delete and
+merges, KeePassDroid's saves, edits and delete) and the KeePassDX measurement's Keepass2Android
+flows (D58 to D62) measure the file written, not the moment: they stay waits for the write, named in
+`old_lines.py`'s table for those flows alone, so that the probe fails such a wait in any other flow.
+Section 17's waits stay as decided on 2026-12-05 (18.4). The waits for the open, which had become
+120 s, are the old flows' again, `waitfor fabAddNew 60` and `90`, and their line leaves the table.
+And the run scripts' own 2 s: `run-op.sh`, `run-ow.sh` and `run-B.sh` slept 2 s after the flow
+before they pulled the device's files, as `run-sy.sh` did before its server's file, where `run.py`
+waited for the server's alone; a case of those kinds waits the same 2 s (`544c3bd6`). Found while
+part 1 ran, whose cases pulled without it: in part 1 every device file was last written 2.9 s or
+more before its case ended, the overwrite measurement's 6.9 s or more, and every file reads as the
+record's, so no write came in the seconds part 1 did not wait.
+
+**Touch and hold (M6).** Every legacy state sets touch and hold to Android's default, 0.4 s, as the
+legacy runs had it, and every case logs it after its load; a `longpress` holds 1.2 s, `k.py`'s,
+where it held 2.5 s past the 1.5 s of 18.5; KeePassDX's flows hold 2 s, as they did. Section 17's
+state `a` keeps 1.5 s; none of its cases holds an element.
+
+**The starting states (M10), against each run script.** `run-sy.sh` (sections 12 and 16) cleared
+the program and wrote the preferences, with no access allowed and no picker opened, and the flow
+started the program (`k2a-sy-open.flow:4` and `:5`, `k2a-sftp-open.flow:3` and `:4`). `run-op.sh`,
+`run-ow.sh` and `explore.sh` cleared the program and allowed all-files access, and the flow started
+it (`k2a-open.flow:4` and `:5`, `x-k2a-storages.flow:2` and `:3`, `kpd-open.flow:4` and `:5`,
+`kpdx-open.flow:4`); `run-B.sh` the same with no access, which leaves KeePassDX the same (18.10).
+In every legacy run the system file picker opened in Download at the first press (`k.py`'s pick
+found the file where the picker opened), which the device's memory of the picker made so, not the
+program. So every legacy state is prepared as before and then has the program cleared again and
+never started, its access allowed again where the run script allowed it (`run.py`'s
+`not_started`): the picker's memory of Download stays, as on the legacy device, and the program
+knows nothing. The states of sections 12 and 16, `sa` (with the PIN, `sa-pin`) and `b`, are only
+cleared and given preferences A or B; section 17's `a` is as it was. Every legacy case starts the
+program as its flow did, so the flows' first lines are the cases' again, and `old_lines.py` holds
+them where it set them aside. A picker that does not show the file within 10 s is taken to Download
+by the device's root, as `k.py`'s pick went; none of part 1's 59 picks needed it. KeePassDX's
+autosave-off case writes its preference before KeePassDX's first start without stopping it first,
+the state leaving it stopped.
+
+**The listing's moment (M1).** KeePassDX's overwrite and save cases list the screen after the
+file's state, once the write is seen; `k.py`'s dump of it began 0.2 to 0.4 s after and took about
+2.5 s, where the session lists at once. They pause 2.5 s before that listing, as 18.8 paused K1's
+after a dump (`kpdx_cases.py`'s `saved_list`: the overwrite runs, the saves, the external reload
+with an entry added), and `old_lines.py` names the pause with 18.8's. The set-aside of KeePassDX's
+"modified" image goes from every reading whose record does not vary there: X3's and X4's, which run
+in part 2, and R1's, whose listings part 1 reads with nothing set aside as 18.13 read them with the
+image set aside; `rr-part1`'s recipe in `reread.py` sets nothing aside but a password field (below).
+
+**The ports (M5, M8, L9).** Each is the attempt's own log ported as 18.9 ported B-6c and B-6d, its
+lines the attempt's and its file named as the attempt named it, laid out where the record keeps it
+(`layout.py`'s `KEEPASSDX_NOT_COUNTED` and `SYNC_NOT_COUNTED`, the synchronize and background
+measurements' attempts' verdicts in `sverdicts-not-counted.txt`, `scope.py` expecting them there),
+and held by `old_lines.py` to the attempt's log:
+
+- **The write-protected opening** (KeePassDX's paper section 5, `5-ro-r1-a1`): `dx-ro`,
+  `kpdx-ro.flow` as `ro-r1-a1` ran it, B41 given by `run-ow.sh`'s way: the password typed by
+  `k.py`'s `typepwdx` and the unlock screen's mode pressed by adb until it reads Write-protected,
+  the group screen and its overflow menu listed, Save data looked for, the file watched 15 s, and
+  the press on the add button the screen does not offer, which fails the case as it failed the
+  attempt (`batches\kpdx-ro.txt`, run with part 1 and twice after it, below).
+- **5 B's attempt** (`3-5-B-showed`): `s5B-save-bgsync-r1-attempt1`, `sy-s5-b` with ANSWER=none,
+  the question looked at and left as the attempt left it, before the counted 5 B in K4's batch.
+- **`mfPD-r3`** (`6.3-pair`): `dx-mf-ten` with no watch, pulled after the old flow's 10 s and its
+  listing, at the attempt's pace, in X5's batch.
+- **The SFTP host key runs** (`1-not-counted`): `sftp-hostkey`, `k2a-sftp-open.flow` as the first
+  run of each SFTP case ran it, its single `maybe` answering the first host key question and the
+  second, "...known_hosts does not exist...", left standing, the press on the file failing, before
+  the counted runs in K6's batch.
+
+The step log of an attempt names the run it was, `sync <run>` from its file's name, as `run-sy.sh`
+named it; a press on nothing fails in `k.py`'s words, `tap: no node matches <pattern>`; and a case
+that failed before its file was there names what it did not pull and fails once.
+
+**What each step does, every case.** The first measurement's Keepass2Android cases of K1
+(`rename-g`, `delete`, `merge-first`) and the two explorations carry their old flows' lines, as
+every other legacy case does, so `fast\probe\old_lines.py` holds every case of every batch but
+section 17's, which carry no old lines and keep the waits 18.4 decided. Over every batch but
+section 17's, the crash batches and the pace batch, whose runs are other batches' cases
+(`fast\probe\recorded\old-lines-steps.txt`): 194 cases, 192 the same, the two others B-6d's
+attempts, short of the press that landed on no line, as in 18.9 and 18.13. The write-protected
+opening's `typepwdx` and its press by adb are its old lines' own commands. The substitutions, as it
+prints them:
+
+| Substitution | Named in | Steps | Case runs |
+| --- | --- | --- | --- |
+| the first measurement's fixed sleep after a save waits for the file written, the file and not the moment being what it measures (the KeePassDX measurement's Keepass2Android flows alike) | RUN.md 18.4, 18.14 | 24 | 21 |
+| the wait for the write bounded at 150 s, or its own seconds, watched | RUN.md 18.10 | 16 | 16 |
+| KeePassDroid's bottom button pressed as the element, the old place kept | RUN.md 18.11 | 4 | 3 |
+| a text appended by keys typed whole, its value known | RUN.md 18.8, 18.9 | 54 | 33 |
+| KeePassDX's title typed by keys at its end, the field holding the focus | RUN.md 18.10 | 29 | 29 |
+| a row of the settings pressed by its title, where k.py's tapb pressed it | RUN.md 18.9 | 14 | 14 |
+| events.sh read by the events step | RUN.md 18.9 | 53 | 26 |
+| the file pressed in the picker, where k.py walked its list by keys | RUN.md 18.10 | 41 | 41 |
+| Keepass2Android's Add entry pressed by its text, where k.py pressed its id fabAddNewEntry | RUN.md 18.4 | 52 | 52 |
+| an assert of a text no screen holds, the attempt's failure, a fail | RUN.md 18.9 | 5 | 5 |
+| a pause of 2.5 s before a listing the old flow took that much later, after a dump of its own or after the write (a step with no old line) | RUN.md 18.8, 18.14 | 203 | 93 |
+| the file marked before the merge, for the bounded watch (a step with no old line) | RUN.md 18.10 | 10 | 10 |
+| the bounded watch after a merge the old flow waited a fixed time for (a step with no old line) | RUN.md 18.10 | 2 | 2 |
+
+18.13's proofs of the tools, made again (`fast\probe\recorded\proofs.txt`): 47 of 47 as they must,
+the old lines' proofs following the table: a sleep of the overwrite measurement made a wait, which
+18.13's proof held as named, fails; the first measurement's holds; and a wait for the open at 120 s
+fails as at 90 s.
+
+Against 18.13's table: the fixed sleep's wait stays for 24 steps of the first measurement's flows,
+where 48 steps of 46 case runs had it, the overwrite measurement's sleeps being steps as their lines
+again; the wait for the open at 120 s is gone; the file pressed in the picker counts 41, where it
+counted 79, the cases' `pick` being the line's own kind; the pause before a listing counts 203,
+where it counted 161, KeePassDX's listings after the write and the attempts' among them; the stop
+before KeePassDX's autosave-off case is gone.
+
+**The gate**, section 17's batch on the corrected harness, read and compared with 18.13's commands
+(`fast\recorded\rr-gate\`, 2026-12-07 09:46 to 10:00 UTC, 13.5 minutes, the boot and the state
+1.7): 10 of 10 cases ended, their files read as the record (14 of 14 blocks, none recorded with no
+fresh block) and their questions as the record (10 of 10 logs, none missing). Section 17's state
+and cases are as they were; what the corrections change under them is the run's own: the line a
+load logs (touch and hold and the program's process), the failure words of a press on nothing, and
+a pull that left nothing after a case had failed.
+
+**The kept records under the scopes as they stand.** The batches' scopes expect the ported
+attempts where the record keeps them, which 18.12's and 18.10's fresh records (`k2a-bg`, `kpdx-3`)
+were made without: read again, `k2a-bg` lacked the three attempts' 15 dumps and diffs, their
+verdict file in both parts and their 3 step logs, and `kpdx-3` `mfPD-r3`'s 4 files and its log, and
+nothing else. A scope file of `not` lines names them for those two records' readings alone
+(`fast\scopes\made-before-1814.txt`, in `reread.py`'s recipes of the two), and both read as in
+18.13: `k2a-bg` 441 of 454 and 169 of 169 files, 15 of 16 and 6 of 6 questions, 11 of 16 and 6 of 6
+screens, nothing missing; `kpdx-3` 691 of 736 files, 39 of 40 questions, nothing missing. Part 2's
+records of those batches make the attempts and name none.
+
+**Part 1** (`fast\recorded\rr-part1\`: the run's log, every step log, the laid-out record's text
+files thinned to what is not the record's byte for byte; 2026-12-07 10:02 to 12:07 UTC, 125
+minutes, of which the boot and the six states took 4.1). K1 (`k2a-device`), K2 (`k2a-settings`),
+K3 (`k2a-webdav`), R1 (`kpd`) and the write-protected opening (`kpdx-ro`), 76 cases on the
+corrected harness, laid out as a single record with item 8's console steps over it and read by
+`reread.py`'s recipe `rr-part1` (`fast\recorded\reread\rr-part1\`): each comparison with the scopes
+of the batches it ran and nothing set aside but the write-protected opening's password field, each
+check held to its list (`fast\expect\rr-part1-*.txt`, every group with why). The emulator hung
+once, in the load of `delete`, and the harness started it again. 70 cases ended; the 6 that failed
+failed where their record failed or as they failed before: the four attempts of B-6c and B-6d at
+the assert their attempts failed at, `x-webdav` at the file its WebDAV browser does not list, as in
+18.9, and `ro-r1-a1`, below.
+
+- **Files**: the first measurement's 114 of 116, the 2 others A-D09's dump and diff, which the
+  intended record holds (116 of 116 against it, Keepass2Android's 18 named as not its part:
+  `fast\scopes\rr-part1-intended.txt`); the overwrite measurement's 122 of 122; the synchronize
+  measurement's 160 of 160, with `--reads` and without; KeePassDX's, item 8's 34 of 34, the
+  write-protected opening writing no file; none recorded with no fresh counterpart, and the menus
+  case's 2 named as the record keeps none.
+- **Questions**: 17 of 17, 43 of 43, 15 of 15 and 1 of 1 logs, every dialog and wait in order.
+- **Screens**: 16 of 17, 38 of 43, 13 of 15 and 1 of 1 logs, the last with the unlock screen's
+  password field set aside: the kept log writes the password typed as `<the password>`, where the
+  record keeps the throwaway file's own, and the run's log before it was kept read 1 of 1 with
+  nothing set aside (`reread.py`'s recipe names it). The 8 that differ differ in a
+  listing only, each of a kind 18.9 measured the record varying in itself or a cell the intended
+  record supersedes: A-D09's listing after its save (the intended record's); the File handling
+  screen's scroll in B-6a's and B-6b's runs and an attempt of B-6c's (3); and the moment's, the
+  launcher's date after QuickUnlock in B-3d's two runs and C16, and the age the WebDAV browser gives
+  a file in C1.
+- **The checks**: `tables.py` 169 of 388, the same 169 as 18.13's readings of `k2a-device-4` (K1 to
+  K3) and `kpdx-6` (R1) together; `overwrite.py` 108 of 117, their 107 and `1.4-counts`, the
+  record's counts of runs, which K1's, K2's and R1's runs give only together;
+  `k2a_synchronize.py` 129 of 204, as 18.13's `k2a-device-4`; `keepassdx.py` 13 of 278, the 12 of
+  `k2a-device-4` and `5-ro-r1-a1`, every other claim reading part 2's runs or the record's other
+  attempts. Every claim that does not hold is listed with why, none unexpected and none listed that
+  holds.
+- **Time**: the legacy runs of these cases took 187.1 minutes, the fast cases 121.1: K1 80.5 and
+  56.9, K2 37.6 and 25.2, K3 45.5 and 27.9, R1 20.0 and 10.0, the write-protected opening 3.5 and
+  1.1. C13 and C14, paced, took 276 and 263 s where their legacy runs took 248 and 237 and 18.9's
+  145 and 123: every paced interval at least the record's, and the load and the session besides.
+
+Against 18.13's readings of the records these batches made before (the union of `k2a-device-4` and
+`kpdx-6`):
+
+| Reading | 18.13 | Part 1 |
+| --- | --- | --- |
+| files, first; intended | 58 of 58, 56 of 58 and 2 named; R1's 58 of 58 | 114 of 116, the 2 named; 116 of 116 |
+| files, overwrite | 110 of 110, 13 of 13 (the verdict file in both) | 122 of 122 |
+| files, synchronize; item 8 | 160 of 160; 34 of 34 | the same |
+| questions | 8, 39 and 15 all; 9 and 4 all | 17, 43 and 15 all |
+| screens | 8, 34 of 39, 13 of 15; R1's 8 of 9 and 4 of 4 with the image set aside | 16 of 17, 38 of 43, 13 of 15 with nothing set aside |
+| `tables.py`, `overwrite.py`, `k2a_synchronize.py` | 74 and 100 (169 together), 96 and 12 (107), 129 | 169, 108, 129 |
+
+**The write-protected opening** (`ro-r1-a1`) ran three times, the last kept as the case's step log
+and the two before it beside it (`logs\kpdx\ro-r1-a1.log.part1-1`, `.log.kpdx-ro-2`). In part 1's
+run, the password typed by the session and the mode pressed by the session, the mode took none of
+five presses in its 30 s and the case failed there. The record's six attempts point at the typing:
+the mode took the press in three of the four that typed the password with `k.py`'s `typepwdx`, at
+the third press each, the fourth pressing twice in its 30 s, and in neither of the two that typed
+nothing before it. So the case types and presses as `k.py` did: `steps.py`'s `typepwdx`, `k.py`'s
+own (the field pressed, emptied with fifty deletes from its end, the password typed by adb, the
+first "Show password" icon pressed, the field read back, five attempts), and the mode pressed by
+adb's input tap (`tapuntil`'s `adb`). Run so (`kpdx-ro-2`), the field read 8 characters at the first
+attempt, as in the record's attempts, and the mode took the third press, as in the record's; the
+case then failed at the overflow menu, whose port looked for "Reload data" as a text, where `k.py`'s
+pattern found the description the write-protected toolbar gives it and the old step ended on it
+unpressed. With that corrected (`kpdx-ro-3`): the field read whole at the fourth attempt, the mode
+took the first press, the group screen offered Search, Sort and Reload data and no add button or
+overflow, Save data absent, the file byte for byte as given for the 15 s watched, and the case
+failed at the add button, as the attempt did. `5-ro-r1-a1` holds over it, which no fresh record
+held before (M5); `5-switch`, which counts the record's six attempts, is not read over the first
+alone and is listed so.
+
+**The pace measurement** (`fast\recorded\rr-pace\`, 2026-12-07 12:10 to 13:56 UTC, 106
+minutes): E11's case four times and E8's state eight times, each at its record's pace
+(`batches\k2a-pace.txt`: E11 held to the record's adv-r1, E8's first run to the record's first with
+its old return flow and the other seven to the record's second), the cases 18.12 ran at the fast
+pace, and read as 18.12 read them, each run in its recorded run's place (`reread.py paced`). The
+intervals the races turn on, in seconds:
+
+| Interval | The record | 18.12, the fast pace | The record's pace |
+| --- | --- | --- | --- |
+| E11, the desktop's step a to P2's Save | 26.6 | 10.8 to 15.5 | 28.9 to 29.6 |
+| E11, step b to Q1's Save | 26.8 | 11.6 to 15.2 | 29.5 to 29.8 |
+| E11, Q1's Save to Q2's and Q2's to Q3's | 56.5, 56.3 | 32.3 to 36.1 | 62.3 to 64.8 |
+| E11, P2's Save to turn 2's watch | 29.0 | 23.5 to 23.6 | 29.7 to 30.3 |
+| E8, the frozen save's Save to the screen off | 15.7 to 18.0 | 10.8 to 12.0 | 16.0 to 17.5 |
+| E8, the screen off to the thaw | 4.0 to 6.7 | 4.1 to 4.5 | 4.1 to 7.0 |
+
+Every interval is the record's or a little longer, as the pace makes it (a step the case runs slower
+is not made up for, and a step the record's log does not have is not paced), where the fast pace
+ran E11's at about half the record's. And the outcomes, from each run's device log:
+
+| Outcome | The record | 18.12, the fast pace | The record's pace |
+| --- | --- | --- | --- |
+| E11, a crash | none in its run (no device log kept) | 3 in the 4 runs that passed the opening | 1 in 4 |
+| E11, `DuplicateUuidsException` | not known | 4 in 4 | 1 in 4, the crash |
+| E8, a crash | 1 in 3 | 1 in 8 | none in 8 |
+| E8, `DuplicateUuidsException` | the crash, in the paper's words | 1 in 8, the crash | 2 in 8, caught |
+
+E11's crash at the record's pace came in adv-r4 at the last "Synchronize database...", the
+exception for 'KPG grant 1' from `SaveDb.<MergeAndFinish>` through `UpdateGlobals`, as 18.12's
+adv-r1 at the same press; its other three runs ended with no exception at all, turn 2's crash of
+18.12's adv-r3 not met. E8's eight runs all ended; the background synchronization met the
+exception in r3 ('KPG grant 1') and r4 ('KPG revocation'), in `SynchronizeCachedDatabase.Run()`,
+caught by the program and not fatal, as 18.12's adv-r4. So, with as few runs as these: the race is
+the program's at either pace, and the fast pace brought it in E11 more often, the exception in 4
+runs of 4 and a crash in 3 where the record's pace met both in 1 of 4; in E8 the record's pace
+crashed in none of 8, the fast pace in 1 of 8 and the record in 1 of 3.
+
+Each paced run is read in its recorded run's place, and 18.12's runs of the same tags were read the
+same way beside them (`fast\recorded\reread\rr-pace\`, with the counts and the intervals). E11's
+four runs: files 455 of 455 each, the crashed adv-r4's merge written before its crash; questions 19
+of 19 each; screens 19 of 19 but adv-r4's 18, its crash; times 14 of 14 each, where 18.12's
+crashed adv-r1 met 13. **Turn 2's miss is the pace's**: the merge came by the first look 29.8 to
+30.4 s after the press on Save, inside the maintainer's 25 to 33 s (the record 29.2, the paper 29),
+where the fast pace's 23.7 s fell outside it (18.12). E8's r2 to r8: 455 of 455 files, 19 of 19
+questions and screens, 14 of 14 times each; r1, held to the record's r1, which crashed as the
+upload ended, 448 of 461 files and 18 of 19 questions and screens, as 18.12's r1 read the same way.
+The background check leaves not holding in each run what 18.12's run of the same tag, read the
+same way, leaves (its adv-r1 besides `1-counted` and `4-runs`, its crash): the record's known
+(`1-installed`, `1-no-wipe`, `2-d-on-crash-log`, `2-c-off-kill`, `2-c-on-within-4`); the in-place
+reading's own, `1-evidence`, `1-verdicts` and, by row, `4-turn-1-done` and `4-turn-1-cache` or
+`2-after-save` and `2-d-on-started`, which find the record's bases where the run has the fresh
+ones; `4-turn-2-server`, held to the second; the observer's `4-turn-4-done` and `8-offline` in
+three of E11's runs; and in E8's r1 the crash's claims, read over the record's crashed run (M8).
