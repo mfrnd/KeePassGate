@@ -43,7 +43,7 @@ if [ -d "$K" ]; then
   cp "$A"/work/keepassdx/base/*.kdbx "$A"/work/keepassdx/base/*.dump.txt "$W/base/"
   cp "$K"/base/DX*.kdbx "$K"/base/DX*.dump.txt "$W/base/" 2>/dev/null
   cp "$A/work/keepassdx/expect/PD/kp-PHONE-open-DESK-arriving.kdbx" "$W/expect/PD/"
-  cp -r "$K/B" "$K/runs" "$W/"
+  for x in B runs; do [ -d "$K/$x" ] && cp -r "$K/$x" "$W/"; done
   export KPDX_WORK="$W"
   t0=$(t)
   dirs=""
