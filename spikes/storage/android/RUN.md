@@ -2250,13 +2250,16 @@ its comparisons in `kpdx-1\k1\`).
    cases and section 17's batch, 13 of 13 ended. The emulator ended in 4 of the 13 loads
    (k2a-merge-DXEDIT-DESK, add-r2, merge-BA-r2, dav-BA-r2), and each time it was started again and
    the case ran. In the four runs it ended in 6 of 116 loads and hung in 1, against 2 of 31 in
-   18.9. Why was not found.
+   18.9. Why was not found; 18.11 did not find it either, and made the start again hold (its
+   fix 2).
 4. `kpdx-4\`, 20:23 to 20:31 UTC: extrPD twice more (D22, below).
 
 **The proof, per row** (the inventory's rows). The second and third runs' cases were laid out as a
 single fresh record, `kpdx-3\record\` (the first measurement's part at its root, the KeePassDX
 measurement's below `keepassdx\`), every database left out, read back with the families' scripts,
-the console steps made over it, and held to the record, the comparisons and checks beside it.
+the console steps made over it, and held to the record, the comparisons and checks beside it. Its
+230 files that are the record's byte for byte are named with their hashes in `same.sha256` in
+place of a copy since 18.11, and `fast\thin.py fill` puts them back.
 
 - **Files**: every dump, diff, verdict line and synchronize label by `compare_dumps.py`, with `-v`
   and without it alike. The first measurement's part, 100 files with step 8's labels: 91 the same,
@@ -2365,10 +2368,15 @@ claim of the row does, 5.3's `edit-e1` among them.
   not hold on the record either. Of the whole, 94 of 388 hold: the rest are the first measurement's
   rows no batch here ported (Keepass2Android's, KeePassDroid's, KeePassDX's saves, delete and
   move) and the claims about how the record was made.
-- **`keepassdx.py`**, X2, X5, X6 and the three base rows: 46 of 278 hold as it stands. A claim of a
-  time "moved to the day of the run" reads the record's day, 2026-11-16 (`RUN_DAY`); read with the
-  fresh run's day, and with the two external-change runs whose classes came out exchanged read at
-  each other's tags (a scratch reading, `keepassdx-reading.txt`), 79 hold: 2.1's B41 and B41aes,
+- **`keepassdx.py`**, X2, X5, X6 and the three base rows: 46 of 278 held as the check stood, a
+  claim of a time "moved to the day of the run" reading the record's day, 2026-11-16 (`RUN_DAY`).
+  With the check reading the days from the record it is given (18.11), 52 hold
+  (`keepassdx-fix1.txt`), the six claims of such a time among them (2.1's items of B41 and B41aes,
+  2.2's s01 to s04), and 53 with each Merge from run's first line in `run-B.sh`'s words, as
+  `run.py` writes it from 18.11 (read on a scratch copy of this record's logs,
+  `keepassdx-fix1-words.txt`). With the two external-change runs whose classes came out exchanged
+  read at each other's tags as well (a scratch reading, `keepassdx-reading.txt`, 79 before the
+  first line's words), 80 hold (`keepassdx-reading-fix1.txt`): 2.1's B41 and B41aes,
   2.2's s01 to s04, 3.1's runs but those of `mfPD`, the whole of 3.2 (28 claims, the merge table
   of the main pair item by item), 6.1's merge, reverse and bodies, 6.2, `6.3-HNESTe`,
   `6.3-reverse`, 6.5's two stale labels, 7's merge, 8.1's roundtrip, merges, history attachments
@@ -2388,7 +2396,8 @@ claim of the row does, 5.3's `edit-e1` among them.
     of 17, each holding), the six `8.1-count-*` that do not hold (five counting rows of X3 and X4,
     and `8.1-count-merges`, not holding on the record either), `11-total` and `2-step-diffs`;
   - **the words of a first line**: `6.5-device` reads `target=DXMFPD source=B41`, `run-B.sh`'s
-    words, where `run.py` writes `opened=DXMFPD arriving=B41`; with those words it holds.
+    words, where `run.py` wrote `opened=DXMFPD arriving=B41` until 18.11, which writes `run-B.sh`'s;
+    with those words it holds.
 
   The rest are the rows of X3 and X4 (4.1, 12, 2.1's other bases, 2.3 to 2.7, `6.1-save`,
   `7-edits`, 5, `8.1-overwrites`, `8.1-collision`), item 8 (9) and the claims about how the record
@@ -2449,3 +2458,404 @@ before the change; and KeePassDX takes its presses at its own pace, Unlock at th
 - **The fast time**: X1 estimated at 15 minutes took 15.3 and X5 estimated at 23 took 20.8, but X2
   estimated at 37 took 47.6 and X6 estimated at 7 took 11.0, 4.0 without its two restarted loads:
   the merges keep the old flows' windows, and KeePassDX's own pace is in every case.
+
+### 18.11 Phase 1 of the port: KeePassDX's overwrite, saves and chains, and KeePassDroid
+
+<!-- cspell:ignore noauto inplace typepwdx appendpw tapor tapxy LOGCAT logcat colorbuffers puid -->
+<!-- cspell:ignore SIGSEGV HATT owverdict devstat DXSAVE DXAES DXEDIT DXMFPD extmPD mfPD HNESTg -->
+<!-- cspell:ignore textre kpdx3 nocd confpassword -->
+
+On 2026-12-06 and 7 the fourth part of phase 1: three fixes the earlier parts left, then the last
+three batches of KeePassDX's and KeePassDroid's rows, each part measured where it rests on
+something no record shows, written, run and held to its record: the KeePassDX measurement's
+overwrite (X3), its saves, the refusal, its chains and its history limits (X4), and KeePassDroid's
+cases of sections 5 and 11 (R1). Every case is the old flow's presses in the old flow's order,
+each step under the line of the old flow it stands for, as the record's step log of its tag has
+them.
+
+**Three fixes first.**
+
+1. **The KeePassDX check on a fresh record.** `checks\keepassdx.py` read every time "moved to the
+   day of the run" against the record's day, 2026-11-16. It reads the days the record it is given
+   ran on, each step log's first line: 2026-11-16 on the record, where it holds as before (266 of
+   278, its 12 known), and a fresh record's own days on a fresh record, which may run past
+   midnight. And `run.py` wrote `opened=` and `arriving=` on a Merge from case's first line where
+   `run-B.sh` wrote `target=` and `source=`, which `6.5-device` reads: a case of the kind `B` writes
+   `run-B.sh`'s words, the other kinds keeping this harness's own, which no check reads. Read
+   again, 18.10's fresh record (`kpdx-3\record\`) holds 52 claims where it held 46, the six claims
+   of such a time among them (2.1's items of B41 and B41aes, 2.2's s01 to s04), and 53 with its
+   Merge from logs' first lines in `run-B.sh`'s words (a scratch copy); 18.10's scratch reading,
+   the external-change classes read at each other's tags, holds 80 where it held 79. The three
+   readings are kept beside it (`keepassdx-fix1.txt`, `keepassdx-fix1-words.txt`,
+   `keepassdx-reading-fix1.txt`), and 18.10's lines on this are corrected.
+2. **The emulator ending in a load**, looked at for an hour (`fast\probe\h3b.py`, `h3b-1.txt`),
+   then its start again made to hold (`fast\probe\kill-in-load.sh`, its two runs in
+   `fast\probe\recorded\h3b-restart\`). What was found:
+   - **At the end** the emulator's log holds a load's ordinary lines ("warning: on load, stale
+     colorbuffers", which most loads log, and fourteen "Failed to create process resource for
+     puid", which every load logs) and then its crash handler's "no stack mapping"; the process
+     ends by a SIGSEGV (exit -11), in each of 18.10's six ends and this stage's. The handler
+     writes a report to its crash database, and the next start deletes it for want of consent, so
+     no stack is kept.
+   - **Not the slow load of 18.3**: the load before an end was slow in 1 of 18.10's 6 (29.1 s),
+     the others 1.4 to 4.2 s.
+   - **Not memory**: before each of the probe's loads, the ending load among them, WSL had 6.2 to
+     6.8 GB of its 11.9 GB available, most of it page cache, less than 200 MB free and 0 to 0.8 GB
+     of swap used, and Windows 15 GB free; a kill for memory ends a process by SIGKILL, not
+     SIGSEGV.
+   - **Not the number of snapshots or a switch between them as such**: the probe's 30 loads of
+     three states in turn and 30 of a single state, each followed by its program started and its
+     picker opened, ended in none, where 1 of its 5 loads after a case's work (a file opened,
+     edited and saved with the keyboard up) ended. The ends follow a case's work, and why was not
+     found.
+   - **A start again made it come again**: after an end the emulator was started again, cold, and
+     the same snapshot, saved by the run's first emulator, loaded again; that load held and the
+     next ended, after 4 of the 5 starts again of this stage's second run (`kpdx-6`, five ends in
+     a row, every case then taking a start again of about 3 minutes), as the second or third load
+     after each of the three starts again of 18.10's third run had ended. With every state of the
+     run prepared again and saved again by the emulator started again (`save_again`, 32 s for a
+     state), the probe ended the emulator by a SIGSEGV in the second of five loads: the load made
+     again and the three after it held. The runs after the change met no end of their own, in the
+     39 loads of `kpdx-7`.
+   - **The start again had a defect of its own**: the emulator the probe ended ran on without
+     answering for a while before its process ended, and the first `adb shell echo ok` left
+     unanswered for its 10 s raised through the case and stopped the run. `wait_adb` waits past a
+     call left unanswered, to its bound or to the end of the process, and a load whose console
+     command is left unanswered for 180 s is a load that failed.
+
+   **What the run does about it.** Before a load, an emulator that has ended, or runs with adb
+   unanswered for 30 s, is started again; a load in which it ends or hangs is made again after a
+   start again, up to three loads; a start again that does not boot, or whose adb does not answer,
+   is made again, up to three starts, its boot wait bounded (`wait-boot.sh`'s `adb
+   wait-for-device` waits for ever for an emulator that ended before adb saw it); after a start
+   again every state of the run is prepared and saved again; and a case that failed with the
+   emulator ended or hung under it is run again, once, its first log kept as `<tag>.log.ended`. A
+   run stops only where three starts in a row do not boot or three loads in a row end.
+3. **The size of a fresh record.** `fast\thin.py` takes away every file of a fresh record that is
+   the record's byte for byte, line ends read as the repository holds them, and names it with its
+   SHA-256 in `same.sha256` at the record's root; `thin.py fill` copies each back from the record,
+   held to its hash, so that every comparison runs again from the branch, and was so run on
+   18.10's record: all 960 files back byte for byte. Little of a fresh record is the record's byte
+   for byte: a dump's first line names its file's own hash and size, and a run's moments, the
+   identifiers it made and a fresh base's random parts are in the rest, which `compare_dumps.py`
+   sets aside and a byte comparison does not. Of 18.10's record, 230 files and 29,489 of its
+   550,599 lines are the record's (5.4 %), 1.2 MB of its 23 MB: the way back's lists of inputs and
+   158 of its diffs, KeePass's verdicts of the pairs, and 25 diffs of the arriving copies and of
+   the merges that never ended against their bases; `kpdx-3\record\` keeps the 730 others whole
+   and names those 230. This stage's records are kept the same way: none of R1's 96 files is the
+   record's byte for byte, and 200 of X3 and X4's 1,118 are, 0.2 MB of 24 MB. The step logs, the
+   run logs and the comparisons are kept whole.
+
+**What was built.**
+
+- **KeePassDroid as a third program** (`run.PROGRAMS`, `prep_kpd`): its starting state `kpd`, a
+  snapshot of its own, with its data cleared, all-files access allowed as `run-op.sh` and
+  `run-ow.sh` allowed it, started, its first-start notices answered as `kpd-open.flow`'s `clear`
+  answered them, the system file picker opened from OPEN, and a file picked in Download once so
+  that the picker keeps that folder for KeePassDroid (below); then its data cleared and the program
+  started again, the picker opened from OPEN in Download and closed with nothing picked. A run that
+  drives KeePassDroid holds the three programs' APKs by the first measurement's own
+  `verify-apks.sh` and `android.sha256`, which pin KeePassDroid 2.7 (`513b2555...a762`, its single
+  signer `692ed2f0...`) beside the two others, and installs a program whose installed APK is not
+  the pinned file from it by the same measurement's `install.sh`; `stage.ps1` stages the four into
+  `~/kpg-fast/scripts/kpd/`. KeePassDroid was not on the device, and was installed so.
+- **The steps KeePassDroid's flows take** (`steps.py`): `clear`, `tapor` and `tapxy`, a press on
+  the element where the session finds bounds and at the old flow's place where it does not, and
+  `appendpw`, `k.py`'s append to a password field, held to the field's length. A target may be
+  several, any of which shows (`tapuntil fab_add_entry (entry_edit_validate|modified.outside)`,
+  the overwrite flows' later form), `append` may put the keys at the end of the whole text, and a
+  field that turns what is typed into tags is taken as it then is.
+- **A target found as `k.py` found it**: `k.py`'s `^Delete$` and `^Empty.the.recycle.bin$`
+  matched a node's text, its description or its id. A selected group's Delete and the recycle
+  bin's Empty are icons described so, with no text, which chain D's s03 and s05 pressed in the
+  record; looked for by the text alone they were never found, and chain D stopped at s03 and then
+  at s05 (the runs, below). Each is looked for by either. And a `tapuntil` or `longpressuntil`
+  that never reaches its target fails in `k.py`'s words, the target as the old line wrote it
+  (`tapuntil: never reached add_button`), which the check of the refusal reads.
+- **The cases** (`kpdx_cases.py`, `kpd_cases.py`): the KeePassDX measurement's `kpdx-ow-fg`,
+  `-bg`, `-inplace`, `-kill`, `-lock` and `-noauto` flows with `kpdx-ow-add.flow` in both its
+  states, its seven chains' counted steps, the refusal as `kpdx-save.flow`; and the first
+  measurement's five KeePassDroid flows and the overwrite measurement's two. The batches
+  `kpdx-overwrite.txt` (X3, 27 cases), `kpdx-chains.txt` (X4, 16) and `kpd.txt` (R1, 13), each in
+  the record's order and with its repeats; X4 leaves out D01, D03 and D08, which 18.10 ran for the
+  DX bases. Before any run `fast\probe\old_lines.py` held the old lines to the record: 56 of 56
+  cases' lines are the record's step lines in order, a chain's up to its last counted step
+  (`fast\probe\recorded\old-lines-h3b.txt`).
+- **Autosave off before the start** (D46, D47): KeePassDX's preference written by the
+  measurement's own `kpdx-prefs.sh`, staged with its `replace.sh`, with KeePassDX stopped first,
+  which the snapshot's state left running at its start screen, as `run-ow.sh`'s `pm clear` had it
+  stopped.
+- **The device log of the refusal**: LOGCAT on a batch line keeps the program's process's lines
+  of the device log after its steps, whatever their outcome, and `layout.py` lays it out where the
+  record keeps `logcat-B41unk.txt`.
+- **The fresh record**: `layout.py` lays the first measurement's attempt that a case makes as meant
+  under `not-counted\`, where the record keeps it; `console.sh` writes `final-verdicts.sh`'s part
+  about the two overwrite runs it read back, and copies only the parts of a fresh KeePassDX record
+  that are there.
+- **A toast set aside**: the session's page source keeps a toast for 3.5 s after it shows, and
+  `uiautomator dump` never listed a toast. KeePassDroid's "Select to copy username to clipboard",
+  shown as an entry opens, was in the listing of its editor in both edits of E1 and in no listing
+  of the record; `compare_screens.py` sets every toast aside, which changes no earlier comparison,
+  no record or earlier fresh run listing a toast.
+- **The accidents, as their flows meant them**: `intended.py` writes A-D09 and D10 beside A-X07
+  (below).
+
+**What was measured** (`fast\probe\h3b.py`; its output `fast\probe\recorded\h3b-1.txt` and
+`h3b-2.txt`, each part's step log under `h3b-logs\`), once, before a batch rested on it:
+
+1. **The pins and KeePassDroid's state.** The first measurement's `verify-apks.sh` held the three
+   APKs to their hashes and their single pinned signer each (`SIGNER MATCH` three times);
+   KeePassDroid was not installed on the device and was installed from its pinned file. Cleared
+   and started, it showed no notice to answer. Its OPEN opened the system file picker at Recent,
+   empty, not in Download: the picker keeps a folder for a program once a file is picked there,
+   and KeePassDroid had never been given a file (for Keepass2Android and KeePassDX the picker
+   opened in Download, where the earlier runs had picked their files). With a file pressed in
+   Download once, and KeePassDroid cleared and started again, the picker opened in Download.
+2. **KeePassDroid's bottom buttons and fields.** The session's page source gives ADD ENTRY its
+   bounds, `[280,2076][553,2208]`, and SAVE and EDIT theirs, `[0,2076][242,2208]` and
+   `[0,2076][275,2208]`, where the record's dumps gave them `[0,0][0,0]`; a press on each through
+   the session opened the editor or saved, so `tapor` presses the element, and no case taps at a
+   place. A title typed whole by the session held, the password and its confirmation appended to
+   by keys held their 14 characters and 6 more, and each save wrote the file at once.
+3. **Autosave off before KeePassDX's start.** The snapshot's state leaves KeePassDX running at its
+   start screen; stopped, its preference written by `kpdx-prefs.sh`, then started, it read
+   `enable_auto_save_database_key` false after the open, and an entry added was not written in the
+   15 s after Validate.
+4. **G's notes and tags.** With the cursor put at the end of the notes by ctrl and MOVE_END, `-n`
+   went to the end of G's notes, the file was written 1.2 s after OK, and the dialog read back
+   showed the notes so; with MOVE_END alone, as `k.py` pressed it, `-n` went before the notes' last
+   two characters, `"CRU..L.."-n}}`, the record's own result of D10: the old driver's MOVE_END went
+   to the end of the visible line of the wrapping field, as `measured-keepassdx.md` put it.
+5. **The loads** (fix 2, above).
+
+**The gate after the fixes**: section 17's batch and K1's, as the first run
+(`fast\recorded\kpdx-5\`, 2026-12-06 22:04 to 22:57 UTC, 52.3 minutes, the boot and two states
+2.3): all 48 cases ended, the emulator ending in none of their 48 loads. Section 17's ten in 10.4
+minutes, their files read as the record (14 of 14 blocks) and their questions as the record (10 of
+10); K1's 38 in 39.4 minutes, held as in 18.10: files 18 of 18 and 85 of 85, questions 8 of 8 and
+30 of 30, screens 8 of 8 and 30 of 30, `tables.py` the same 65 claims and `overwrite.py` 75 of 117
+(`kpdx-5\gate\`, `kpdx-5\k1\`). The changes after it are each on a path those cases did not take:
+the picker's way to Download pressed until each next screen shows, where every state of the gate
+opened in Download (their preparations' lines in `kpdx-5\run.log`); the start again, the wait for
+adb and a failing `tapuntil`'s words, which act only where the emulator ends, a call goes
+unanswered or a target is never reached, none of which the gate's run met; and KeePassDX's and
+KeePassDroid's cases, of which the gate holds none.
+
+**The runs.** Kept under `fast\recorded\`:
+
+1. `kpdx-5\`, 22:04 to 22:57 UTC: the gate, as above.
+2. `kpdx-6\`, 23:01 to 23:36 UTC: R1's 13 cases, then X4's, the states `kpd` and `dx`, the boot
+   and two states 2.3 minutes. All 13 of R1 ended, in 9.3 minutes. The emulator ended in the load
+   of X4's third case, and after each start again the load made again held and the next load
+   ended, five ends in a row (fix 2); the run was stopped by hand in its eighth X4 case, the seven
+   before it having ended: that case, cut short, is kept aside as `ch-history-r1.log.stopped`.
+3. `kpdx-7\`, four runs with the state `dx` alone and every state prepared and saved again after a
+   start again. Run C (`run.log`, 23:37 to 00:44 UTC, 66.4 minutes, the boot and the state 1.8):
+   X4's nine cases left, then X3's 27; the emulator ended in none of the 36 loads; the refusal
+   refused as in the record, and chain D stopped at s03, its group's Delete looked for by its text.
+   Run D (00:44 to 00:48): chain D, stopped at s01, E2's fourth hold of 2 s taken as a press, which
+   opened E2. Run E (00:49 to 00:54): chain D, stopped at s05, the bin's Empty looked for by its
+   text. Run F (00:57 to 01:01): chain D, its five steps. The three stopped runs' logs are kept as
+   `ch-delete.log.C.failed`, `.D.failed` and `.E.failed`.
+
+The restart probe's two runs (01:02 to 01:21 UTC, five X3 cases each, not counted) are kept as a
+probe, `fast\probe\recorded\h3b-restart\`: in the first, the defect of fix 2 stopped the run; in the
+second, the start again, the state prepared and saved again, and four loads that held.
+
+**R1, KeePassDroid** (`kpdx-6\record\`: the first measurement's part at its root, the overwrite
+measurement's below `overwrite\`). Files: every dump, diff and verdict line by `compare_dumps.py`,
+the first measurement's 56 of 58 files with a record the same, the other two A-D09's dump and diff,
+its accident, and 58 of 58 against the intended record; the overwrite measurement's 13 of 13.
+`menus` pulled its file, the base as pushed (its hash the pushed base's), of which the record keeps
+no dump: 2 files with no record. Step 8 made KeePassDroid's 4 labels in 15 s. Questions:
+`compare_dialogs.py --all`, 9 of 9 and 4 of 4 logs. Screens: `compare_screens.py`, 8 of 9 and 4 of
+4 logs, the ninth A-D09's, its listing after the save the intended's (9 of 9 against the intended
+record).
+
+| Row | Case, runs | Files | Questions | Screens | The checks' claims | Legacy s | Fast s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A-D01 | `kpd-add` save-argon, 1 | dump, diff, step 8's label | none | 2 listings | `tables.py` 3.2's column 1 21 of 21; 5.2 2 of 2 | 74 | 38 |
+| A-D02 | `kpd-add` save-aes, 1 | dump, diff | none | 2 | with A-D03, A-D04: `3.2-aes` | 77 | 33 |
+| A-D03 | `kpd-add` save-aes-nocd, 1 | the same | none | 2 | `3.2-aes` | 73 | 46 |
+| A-D04 | `kpd-add` save-aes-plain, 1 | the same | none | 2 | `3.2-aes` | 74 | 36 |
+| A-D05 | `kpd-edit-e1` edit-e1, 1 | dump, diff, label | none | 2, the toast set aside | column 2 21 of 21; 5.2 2 of 2 | 90 | 45 |
+| A-D06 | `kpd-edit-carriers`, 1 | the same | none | 3 | column 3 21 of 21; 5.2 2 of 2 | 127 | 58 |
+| A-D07 | `kpd-delete`, 1 | 4, the mid-run file's among them; label | none, Delete asked nothing | 3 | column 5 21 of 21, `3.2-step5`; 5.2 2 of 2 | 98 | 42 |
+| A-D08 | `kpd-menus`, 1 | nothing saved, the file the base's hash | none | 3, the menus | `3.1-menus` | 72 | 43 |
+| A-D09 | `kpd-edit-e1` the attempt, as meant | dump, diff: the intended record's | none | 2, the intended | `3.3` superseded | 90 | 43 |
+| B-D1 | `kpd-ow-fg`, 3 | dump, 2 diffs, verdict each | none at the replacement or at SAVE | 2 each | `overwrite.py` 3's case 1 5 of 5 | 91, 102, 88 | 43, 39, 38 |
+| B-D3b | `kpd-ow-lock`, 1 | the same | none, two waits there as recorded | 4, KPG listing KPG revocation | case 3b 5 of 5; `5-kpd` | 144 | 56 |
+
+**X3 and X4, KeePassDX** (`kpdx-7\record\keepassdx\`: the X4 cases of `kpdx-6`'s run and the
+cases of runs C and F laid out as a single fresh record). Files, by `compare_dumps.py` against the
+intended record: 989 files, 778 the same, 1 different and 210 with no record. The different file
+is chain M's last file: the record's chain stopped at s02 after its paste had moved AD2 into
+Passwords, so the record's last file holds that move, which a port of the counted steps does not
+make; its s01 dump and diff are the record's. The 210 are files the record did not keep: the run
+directories of the 19 overwrite runs and the two refusals that the record kept no directory of
+(each overwrite run but four held by its synchronize label's phone dump, the same), and the way
+back of chain C2, G2 and M and of the four lock and autosave-off runs, which the record made none
+of (12 labels). Of the 23 overwrite runs with a label in the record, every label is the record's,
+14 files each. Against the record itself, 755 the same and 24 different: chain M's last file and
+D10's 23 files, its accident. Questions: `compare_dialogs.py --all`, 43 of 43 logs, the
+external-change dialog word for word in every run that met it and the two confirmations of chain
+D. Screens: `compare_screens.py` with 18.10's set-aside, 39 of 43: chain C's and G2's record hold
+a second listing, of the step that stopped them, which the port does not make, and the two
+autosave-off runs' preferences after the open hold `timeout_backup_key`, a moment of the run, the
+record's and the fresh run's; with those, every listing and every preference is the record's.
+
+| Row | Case, runs | Files | Questions | Screens | The checks' claims | Legacy s | Fast s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D26 | `dx-ow-fg` ow-fg-diff-equal-r1 | dump, diff, way back | none | 1 | `keepassdx.py` `4.1-fg-equal-*` 5 of 5 | 230 | 81 |
+| D27 | `dx-ow-fg` plus1-r1 | way back | none | 1 | `4.1-fg-plus1-*` 5 of 5 | 224 | 90 |
+| D28 | `dx-ow-fg` plus5, 2 | way back | none | 1 each | `4.1-fg-plus5-*` 5 of 5 | 234, 234 | 115, 82 |
+| D29 | `dx-ow-fg` plus9-r1 | way back | none | 1 | `4.1-fg-plus9-*` 5 of 5 | 230 | 81 |
+| D30 | `dx-ow-fg` plus10, 2 | r1's dump and diff; way back | none | 1 each | `4.1-fg-plus10-*` 5 of 5, `4.1-boundary` | 232, 225 | 80, 82 |
+| D31 | `dx-ow-fg` plus11 r2, r3 | way back | the dialog twice each, its words | 1 each | `4.1-fg-plus11-*` 5 of 5, `4.1-boundary` | 317, 210 | 77, 79 |
+| D32 | `dx-ow-fg` plus15-r2 | way back | the dialog twice | 1 | `4.1-fg-plus15-*` 5 of 5 | 217 | 110 |
+| D33 | `dx-ow-fg` plus60, 2 | way back | the dialog twice each | 1 each | `4.1-fg-plus60-*` 5 of 5 | 312, 285 | 78, 74 |
+| D34 | `dx-ow-fg` earlier-r1 | dump, diff, way back | none | 1 | `4.1-fg-earlier-*` 5 of 5 | 238 | 86 |
+| D35 | `dx-ow-fg` same-equal-r1 | dump, diff, way back | none | 1 | `4.1-fg-same-equal-*` 5 of 5 | 229 | 82 |
+| D36 | `dx-ow-fg` same-plus5-r1 | way back | none | 1 | `4.1-fg-same-plus5-*` 5 of 5 | 235 | 87 |
+| D37 | `dx-ow-fg` same-plus60-r1 | way back | the dialog twice | 1 | `4.1-fg-same-plus60-*` 5 of 5 | 287 | 75 |
+| D38 | `dx-ow-fg` ident-plus60-r1 | dump, diff, way back | the dialog twice | 1 | `4.1-fg-ident-plus60-*` 5 of 5 | 359 | 77 |
+| D39 | `dx-ow-bg` plus5-r1 | way back | nothing at the return | 1 | `4.1-bg-plus5-*` 5 of 5 | 245 | 138 |
+| D40 | `dx-ow-bg` plus60, 2 | r1's dump and diff; way back | the dialog at the return | 1 each | `4.1-bg-plus60-*` 5 of 5 | 247, 253 | 94, 91 |
+| D41 | `dx-ow-inplace` plus5-r1 | way back | none | 1 | `4.1-inplace-plus5-*` 5 of 5 | 246 | 98 |
+| D42 | `dx-ow-inplace` plus60-r1 | dump, diff, way back | none | 1 | `4.1-inplace-plus60-*` 5 of 5 | 245 | 101 |
+| D43 | `dx-ow-kill` plus5-r1 | dump, diff, way back | none | 3 | `4.1-kill-plus5-*` 5 of 5 | 327 | 124 |
+| D44 | `dx-ow-lock` plus5-r1 | no record: its hash and `devstat` | none | 2 | `4.1-lock-plus5-*` 5 of 5 | 276 | 132 |
+| D45 | `dx-ow-lock` plus60-r1 | `final-verdicts.txt`'s lines | none | 2 | `4.1-lock-plus60-*` 5 of 5 | 259 | 131 |
+| D46 | `dx-ow-noauto` merge-plus60-r1 | no record: NEW-diff byte for byte | the dialog twice | 3, autosave off | `4.1-noauto-merge-*` 5 of 5, `4.1-kept-4-of-4` | 294 | 154 |
+| D47 | `dx-ow-noauto` save-plus60-r2 | `final-verdicts.txt`'s lines | the dialog twice | 3, autosave off | `4.1-noauto-save-*` 5 of 5, `4.1-lost-9-of-9` | 274 | 152 |
+| D02 | `dx-save` save-B41id | dump, diff, way back | none | 1 | 2.1's B41id 4 of 4; `8.1-saves` | 160 | 59 |
+| D04 | `dx-save` save-B40 | the same | none | 1 | 2.1's B40 4 of 4 | 152 | 59 |
+| D05 | `dx-save` save-B40id | the same | none | 1 | 2.1's B40id 4 of 4 | 116 | 248, a start again |
+| D06 | `dx-save` save-B40aes | the same | none | 1 | 2.1's B40aes 4 of 4 | 147 | 225, a start again |
+| D07 | `dx-save` save-B41unk, 2 | no record: the file as given; r2's device log | none, no message | none, the unlock screen in the log | `2.1-B41unk` in `k.py`'s words | 176, 173 | 233 (a start again), 86 |
+| D48 | `dx-save` save-HATT, 2 | dump, diff, way back | none | 1 each | `6.1-save`, `8.1-collision` | 173, 162 | 193, 233, each a start again |
+| D09 | `dx-ch-records` s01 to s04 | 4 dumps, 4 step diffs, the last dump, way back | the password check at each step | 2 | 2.3 5 of 5 | 570 | 225 |
+| D10 | `dx-ch-group` s01, s02 | 2 dumps, 2 diffs, the last, way back: the intended record's | none | 1 | `2.4-s01`; `2.4-s02` superseded | 342 | 129 |
+| D11 | `dx-ch-group2` s04 | dump, diff, the last | none | 1; the record's second, of s05 | `2.4-s04`, `team` lost | 268 | 74 |
+| D12 | `dx-ch-delete` s01 to s05, run F | 5 dumps, 5 diffs, the last, way back | the two confirmations word for word | 1 | 2.5 6 of 6 | 331 | 162 |
+| D13 | `dx-ch-move` s01 | s01's dump and diff; the last dump the record's but s02's move | none | none | `2.6-s01` | 293 | 92 |
+| D14 | `dx-ch-copy` s01, s02 | 2 dumps, 2 diffs, the last, way back | none | 1; the record's second, of s03 | `2.7-s01`, `2.7-s02` | 275 | 130 |
+| D15 | `dx-ch-copy2` s03 to s05 | 3 dumps, 3 diffs, the last | none | 2 | `2.7-s03` to `2.7-s05` | 310 | 134 |
+| D56 | `dx-ch-history` s01 to s03 | 3 dumps, 3 diffs, the last, way back | the password check | 1 | `7-edits`; `8.1-limits` as on the record | 802 | 191 |
+
+**The accidents, as their flows meant them: the record's cells superseded.** As the maintainer
+ruled for A-X07 in 18.10, the results the old driver made by accident are made as their flows meant
+them, their cells superseded by the cases, the record kept as what the old driver did;
+`fast\intended.py` writes each into the intended record beside A-X07's, the lines of the accident
+put right and nothing else, and the cases are held to it:
+
+- **A-D09**, KeePassDroid's step 2 in the attempt the first measurement did not count
+  (`measured-android.md` 3.3): the keys meant for E1's password and its confirmation went to a
+  label, and the editor was saved with nothing typed. The case types both, as `edit-e1` does, so
+  E1's password is `pw-e1-not-real-phone` in the intended record (its dump, its diff with the
+  counted run's hunk of the password, the listing after the save and the appends' messages; 8
+  lines). The record's cell 3.3, "an editor save with nothing typed", and the claim `3.3` are
+  superseded.
+- **D10**, chain G's s02 (`measured-keepassdx.md` 2.4): `-n` appended to G's notes went before the
+  notes' last two characters. The probe made the same with MOVE_END alone, and `-n` at the end with
+  ctrl and MOVE_END, which the case presses; in the intended record G's notes end in `}}-n` (the
+  step's dump and diff, the chain's last file, its two synchronize labels and the log; 25 lines).
+  The cell 2.4's s02 and the claim `2.4-s02` are superseded.
+- **D11 is not an accident.** Chain G2's s04 (2.4): `added,` appended to G's tags left `team` out,
+  which the paper put down to the old driver's keys, and the inventory and the ruling for this
+  stage with it. Typed at the end of the whole text, as the flow meant it, the keys left the field
+  holding `kpg.reader, added,` again, and the file holds `[added;kpg.reader]`: the result is
+  KeePassDX's own, its field turning what is typed into tags. The record's cell stands, and the
+  case is held to it (`2.4-s04` holds).
+
+**The checks**, pointed at the fresh records with `--root`:
+
+- **`tables.py`**, R1 (`kpdx-6\tables-first.txt`): KeePassDroid's claims, 3.1, 3.2's columns and
+  AES, 3.3 and 5.2, 95 of 96, the 96th `3.3`, superseded. Of the whole, 100 of 388 hold: the rest
+  are the first measurement's rows no batch here ported and the claims about how the record was
+  made.
+- **`overwrite.py`**, R1 (`kpdx-6\overwrite-ow.txt`): KeePassDroid's 11 of 11, 3's case 1 and case
+  3b and `5-kpd`, and the base claim `1.2-NEW-diff`: 12 of 117.
+- **`keepassdx.py`**, X3 and X4 (`kpdx-7\keepassdx-kpdx.txt`): 165 of 278 hold, 166 with the
+  refusal's failure lines in `k.py`'s words (`keepassdx-kpdx-words.txt`), as `steps.py` writes them
+  from this stage on. Read as a single record with 18.10's (`keepassdx-union.txt`, its
+  `same.sha256` filled and this record's files over it), 213 hold, 214 with those words and 215
+  with 18.10's Merge from first lines in `run-B.sh`'s words as well
+  (`keepassdx-union-both-words.txt`). The claims of X3's and X4's rows hold, the whole of 4.1, 4
+  and 12 (116 claims), 2.1's bases, 2.3, 2.5, 2.7's steps, 2.4's s01 and s04, `2.6-s01`,
+  `6.1-save`, `7-edits`, 8.1's saves, chains and collision and their counts, but these:
+  - **where the record's chains stopped**: `2.4-runs`, `2.6-runs`, `2.7-runs`, as 18.10's
+    `2.2-runs`, the port running each chain to its last counted step;
+  - **D10's accident**: `2.4-s02`, superseded;
+  - **the labels of the overwrite**: `8.1-overwrites` holds label by label in both directions, 26
+    labels, where it counts 23: the fresh record holds a way back for the four lock and
+    autosave-off runs, of which the record kept no file, and none for `plus11-r1`, an attempt the
+    record made a label of; `8.1-count-overwrites` counts 17, the record 24 (its `KNOWN`), the
+    fresh record 27;
+  - **not holding on the record either**: `8.1-limits`.
+
+  The rest of the union's 63 are those of 18.10's rows (the outcome classes and the merge table:
+  3.1, 3.2, 6.3, `8.1-merges` and its count, `2.2-runs`), `6.1-keepass` (its `KNOWN`), the
+  write-protected exploration (5), item 8 (9), the record's attempts (10) and the claims about how
+  the record was made (1).
+
+**Repeats as recorded.** Every counted run of these rows ran here, in the record's order. Chain D
+ran four times, three runs stopping on the way to the fourth: twice for a target looked for by its
+text alone, and once at s01, where E2's fourth hold of 2 s was taken as a press and opened E2 (the
+record's s01 took the fourth hold as well, and in run C the fourth hold was taken). The refusal
+refused in both runs, as recorded. `ch-history-r1` ran twice, the first cut short by the stop of
+`kpdx-6`'s run. No case was run again for an end of the emulator: every end came in a load, made
+again after a start again.
+
+**Time.** The legacy runs of these rows took 210.3 minutes, the fast cases 94.7: R1 20.0 and 9.3,
+X3 116.1 and 44.2, X4 74.2 and 41.2 (27.8 with the five loads the emulator ended in counted at an
+ordinary load's 4 s, and not counting chain D's three stopped runs, 7.9 minutes more). The gate's
+batches took 10.4 and 39.4 minutes, against 10.7 and 38.7 in 18.10. A run's boot and its states
+took 2.3 minutes for two states (`kpdx-5`, `kpdx-6`) and 1.6 to 1.8 for a single state.
+KeePassDroid's cases took 33 to 58 s where the legacy runs took 72 to 144: no screen dump per step,
+and the press in the picker in place of `k.py`'s walk. KeePassDX's keep the old flows' fixed
+windows (the waits around the replacement, the 45 s wait for a write that autosave off does not
+make) and KeePassDX's own pace, Unlock taking its third press about 18 s in, in every case. A start
+again cost 134 to 193 s of a case's load in `kpdx-6`, and 170 s with every state prepared and saved
+again in the probe.
+
+**What the inventory had otherwise.**
+
+- **KeePassDroid was not on the device**: the inventory had the three programs installed in turn
+  in section 5 and side by side since; the device held Keepass2Android and KeePassDX, and
+  KeePassDroid was installed from its pinned file.
+- **KeePassDroid's starting state needs a file picked once**: the picker keeps a folder for a
+  program once a file is picked there, and opened at Recent, empty, for KeePassDroid, where the
+  inventory had it "opened from its OPEN button and left in Download".
+- **KeePassDroid's bottom buttons have bounds through the session**, so `tapor` presses the
+  element and no case taps at a place; the inventory's coordinate tap is not needed.
+- **`k.py` found a node by its text, its description or its id**: a selected group's Delete and
+  the recycle bin's Empty are icons described so with no text, which cases looking for the text
+  alone did not find (chain D's s03 and s05).
+- **The overwrite's `kpdx-ow-add.flow` ran in two states**: the first runs waited for the editor
+  only and typed `phone-<tag>`, the later ones waited for the editor or the dialog and typed
+  `phone-ow` (two of them their tag); the inventory had a single flow.
+- **Autosave off before the start needs KeePassDX stopped first**, the snapshot's state leaving it
+  running at its start screen.
+- **The KeePassDX measurement's OLD and NEW-\* share their names with the overwrite measurement's**:
+  X3 ran in runs whose bases were staged without the overwrite measurement's, after R1 and the
+  gate, which use those.
+- **X4's D01, D03 and D08 ran in 18.10** for the DX bases; X4 here is its other 14 rows' 16 runs.
+- **D11 is no accident of the driver**: typed at the end of the whole text, as its flow meant,
+  `added,` left `team` out of G's tags again, so the record's cell stands, where the inventory (D.5
+  item 2, and the ruling for this stage) had it as the keystrokes' and to be superseded. D10 is the
+  driver's MOVE_END, as the inventory had it: measured.
+- **A-D09 is KeePassDroid's step 2 again**, made as meant: its intended record is A-D05's result,
+  run moments and identifiers aside.
+- **The record's last file of a chain that stopped holds what its stopped step wrote**: chain M's
+  s02 moved AD2 into Passwords before it failed, so the record's last file holds that move, where
+  the inventory had D13 as s01 alone; and the record's chain C and G2 hold a listing of the step
+  that stopped them.
+- **The record kept no file of X3's lock and autosave-off runs, and made no way back for chains
+  C2, G2 and M**: the port pulls every case's file, so the fresh record holds those files and
+  labels with no record to hold them to, and the check holds those runs by their logs.
+- **The check needs `final-verdicts.txt`** for 4.1's read-backs on a fresh record as well, where
+  the inventory named it for D45 and D47 only.
+- **The fast time**: R1 estimated at 11 minutes took 9.3, but X3 estimated at 34 took 44.2 and X4
+  estimated at 26 for its 19 cases took 27.8 for 16 without the loads the emulator ended in (41.2
+  with them): KeePassDX's own pace and the old flows' windows are in every case, as in 18.10.
