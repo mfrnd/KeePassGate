@@ -1,0 +1,7 @@
+elevated: False
+command: wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- bash <home>/speedup/cmd/h3b-kill.sh
+2026-12-07T01:05:30Z SIGSEGV to 14383 in the load of ow-fg-diff-plus1-r1
+
+exit 0
+
+[exited with code 0]
