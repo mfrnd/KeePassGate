@@ -1,0 +1,36 @@
+bg-equal-same-overwrite-r1/k2a-bg-equal-same-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-bg-equal-same-overwrite-r1 | v4.1 53f35fbed299
+bg-later-diff-overwrite-r1/k2a-bg-later-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-bg-later-diff-overwrite-r1 | v4.1 c6ea2a94f034
+bg-later-diff-overwrite-r2/k2a-bg-later-diff-overwrite-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-bg-later-diff-overwrite-r2 | v4.1 980b648b7d9e
+bg-later-diff-overwrite-r3/k2a-bg-later-diff-overwrite-r3.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-bg-later-diff-overwrite-r3 | v4.1 df1519c66f48
+close-later-diff-r1/k2a-close-later-diff-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-close-later-diff-r1 | v4.1 b0447663826d
+close-later-diff-r2/k2a-close-later-diff-r2.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-close-later-diff-r2 | v4.1 ef09cdf6a04a
+close-later-diff-r3/k2a-close-later-diff-r3.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-close-later-diff-r3 | v4.1 156c045593ae
+fg-earlier-diff-overwrite-r1/k2a-fg-earlier-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-earlier-diff-overwrite-r1 | v4.1 1184479409ed
+fg-earlier-same-overwrite-r1/k2a-fg-earlier-same-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-earlier-same-overwrite-r1 | v4.1 0591182971b3
+fg-equal-diff-overwrite-r1/k2a-fg-equal-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-equal-diff-overwrite-r1 | v4.1 3a709faed3a3
+fg-equal-same-overwrite-r1/k2a-fg-equal-same-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-equal-same-overwrite-r1 | v4.1 941e3f1f7305
+fg-equal-same-overwrite-r2/k2a-fg-equal-same-overwrite-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-equal-same-overwrite-r2 | v4.1 18232204feb5
+fg-equal-same-overwrite-r3/k2a-fg-equal-same-overwrite-r3.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-equal-same-overwrite-r3 | v4.1 0c688fac2c0c
+fg-later-diff-cancel-r1/k2a-fg-later-diff-cancel-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: none | v4.1 12743b4db3ce =NEW-diff
+fg-later-diff-merge-r1/k2a-fg-later-diff-merge-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-fg-later-diff-merge-r1 | v4.1 55c1fa39c6c6
+fg-later-diff-merge-r2/k2a-fg-later-diff-merge-r2.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-fg-later-diff-merge-r2 | v4.1 f2e318b9bdcd
+fg-later-diff-merge-r3/k2a-fg-later-diff-merge-r3.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-fg-later-diff-merge-r3 | v4.1 41ea342d6d8a
+fg-later-diff-overwrite-r1/k2a-fg-later-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-overwrite-r1 | v4.1 364e4fbaadce
+fg-later-diff-overwrite-r2/k2a-fg-later-diff-overwrite-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-overwrite-r2 | v4.1 5702c24b144f
+fg-later-diff-overwrite-r3/k2a-fg-later-diff-overwrite-r3.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-overwrite-r3 | v4.1 ccc11e4aad50
+fg-later-ident-r1/k2a-fg-later-ident-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-ident-r1 | v4.1 0d62c406c1a6
+fg-later-ident-r2/k2a-fg-later-ident-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-ident-r2 | v4.1 14fa33975e11
+fg-later-ident-r3/k2a-fg-later-ident-r3.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-ident-r3 | v4.1 f9b52965da1c
+fg-later-same-overwrite-r1/k2a-fg-later-same-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-same-overwrite-r1 | v4.1 c9ab431ade79
+look-later-diff-r1/k2a-look-later-diff-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: none | v4.1 12743b4db3ce =NEW-diff
+look-later-diff-r2/k2a-look-later-diff-r2.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: none | v4.1 12743b4db3ce =NEW-diff
+nocheck-later-diff-overwrite-r1/k2a-nocheck-later-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-nocheck-later-diff-overwrite-r1 | v4.1 11700510d8b9
+nocheck-reopen-later-diff-r1/k2a-nocheck-reopen-later-diff-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-nocheck-reopen-later-diff-r1 | v4.1 5f418d9ecabc
+openclose-later-diff-r1/k2a-openclose-later-diff-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-openclose-later-diff-r1 | v4.1 b024a957467a
+qu-later-diff-overwrite-r1/k2a-qu-later-diff-overwrite-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-qu-later-diff-overwrite-r1 | v4.1 f226b8bdac23
+qu-later-diff-overwrite-r2/k2a-qu-later-diff-overwrite-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-qu-later-diff-overwrite-r2 | v4.1 b7499db3fad8
+sync-later-diff-r1/k2a-sync-later-diff-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-sync-later-diff-r1 | v4.1 74ee2ae8232b
+fg-later-diff-r1/kpd-fg-later-diff-r1.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-r1 | v4.1 b138afd1bef0
+fg-later-diff-r2/kpd-fg-later-diff-r2.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-r2 | v4.1 9cfba1189d36
+fg-later-diff-r3/kpd-fg-later-diff-r3.kdbx: NEW's changes LOST | RV ABSENT, M1 v0, X1 there, X1 no record | phone: phone-fg-later-diff-r3 | v4.1 bc7d99fa3764
+lock-later-diff-r1/kpd-lock-later-diff-r1.kdbx: NEW's changes KEPT | RV present, M1 v1, X1 gone, X1 record | phone: phone-lock-later-diff-r1 | v4.1 beec402cd285

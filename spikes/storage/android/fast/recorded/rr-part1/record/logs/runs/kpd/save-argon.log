@@ -1,0 +1,120 @@
+### 2026-12-07T11:56:20.981Z kpd-add kpd save-argon flow=kpd-A.flow opened=S-argon arriving=- reset=snapshot state=kpd FLOW=kpd-A.flow (versionName=2.7)
+OK
+load: ram.bin 0% in the page cache before, 3011 MB read from the disk, console 5.2 s, adb 0.3 s
+device clock 2026-12-07T10:15:07, host 2026-12-07T11:56:27.931Z
+device clock set: Mon Dec  7 11:56:27 UTC 2026
+new session after the load (8.0 s)
+state kpd as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 51.2 MB/s (7941 bytes in 0.000s)
+pushed sha256 ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+[2026-12-07T11:56:36.387Z] kpd-A.flow:4 include kpd-open.flow
+[2026-12-07T11:56:36.388Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=160ms (0ms mobile, 0ms wifi, 160ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T11:56:36.899Z]   (0.51 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
+[2026-12-07T11:56:36.899Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-07T11:56:40.121Z]   (3.22 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
+[2026-12-07T11:56:40.121Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-07T11:56:40.480Z]   tapped (137, 453) 'OPEN'
+[2026-12-07T11:56:42.383Z]   desc:Show roots after 1 press(es)
+[2026-12-07T11:56:42.383Z]   (2.26 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
+[2026-12-07T11:56:42.383Z] kpd-open.flow:7 include picker.flow
+[2026-12-07T11:56:42.383Z] picker.flow:4 pick kpd-save-argon.kdbx
+[2026-12-07T11:56:42.683Z]   tapped (350, 1271) 'kpd-save-argon.kdbx'
+[2026-12-07T11:56:42.684Z]   (0.30 s: pick kpd-save-argon.kdbx)
+[2026-12-07T11:56:42.684Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-07T11:56:44.453Z]   (1.77 s: waitfor rid:pass_ok 40)
+[2026-12-07T11:56:44.453Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-07T11:56:47.889Z]   typed 35 characters
+[2026-12-07T11:56:47.890Z]   (3.44 s: typepw rid:password <the password>)
+[2026-12-07T11:56:47.890Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-07T11:56:48.335Z]   tapped (137, 1045) 'OK'
+[2026-12-07T11:56:51.967Z]   rid:add_entry after 1 press(es)
+[2026-12-07T11:56:51.967Z]   (4.08 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-07T11:56:51.967Z] kpd-A.flow:5 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-07T11:56:52.148Z]   (0.18 s: list)
+[2026-12-07T11:56:52.148Z] kpd-A.flow:6 tapor add_entry 415 2141
+[2026-12-07T11:56:52.606Z]   tapped (416, 2142) 'ADD ENTRY'
+[2026-12-07T11:56:52.606Z]   (0.46 s: tapor rid:add_entry 415 2141)
+[2026-12-07T11:56:52.606Z] kpd-A.flow:7 waitfor entry_save 30
+[2026-12-07T11:56:54.001Z]   (1.39 s: waitfor rid:entry_save 30)
+[2026-12-07T11:56:54.001Z] kpd-A.flow:8 type entry_title@.* droid-added
+[2026-12-07T11:56:57.430Z]   typed 'droid-added'
+[2026-12-07T11:56:57.431Z]   (3.43 s: type rid:entry_title droid-added)
+[2026-12-07T11:56:57.431Z] kpd-A.flow:9 tapor entry_save 140 2141
+[2026-12-07T11:56:57.886Z]   tapped (121, 1457) 'SAVE'
+[2026-12-07T11:56:57.886Z]   (0.46 s: tapor rid:entry_save 140 2141)
+[2026-12-07T11:56:57.886Z] kpd-A.flow:10 waitfor entry_text@^droid-added$ 40
+[2026-12-07T11:57:00.097Z]   (2.21 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("droid-added") 40)
+[2026-12-07T11:57:00.097Z] kpd-A.flow:11 sleep 5
+[2026-12-07T11:57:01.286Z]   /sdcard/Download/kpd-save-argon.kdbx written and steady after 1.2 s: 8431001ece0299cb1bd77448970bc85b7fbbb887810e62c032908c9921f6d976
+[2026-12-07T11:57:01.287Z]   (1.19 s: devsaved /sdcard/Download/kpd-save-argon.kdbx ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614 60)
+[2026-12-07T11:57:01.287Z] kpd-A.flow:12 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 814)    id=entry_icon                   text='' desc=''
+  TextView            (598, 813)   id=entry_text                   text='droid-added' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-07T11:57:01.914Z]   (0.63 s: list)
+total 12
+-rw------- 1 u0_a159 u0_a159 7381 2026-12-07 12:56:57.212000000 +0100 kpd-save-argon.kdbx
+
+device kpd-save-argon.kdbx sha256 8431001ece0299cb1bd77448970bc85b7fbbb887810e62c032908c9921f6d976 7381 bytes, mtime 2026-12-07 12:56:57.212000000 +0100
+/sdcard/Download/kpd-save-argon.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7381 bytes in 0.045s)
+### flow rc=0 2026-12-07T11:57:02.151Z

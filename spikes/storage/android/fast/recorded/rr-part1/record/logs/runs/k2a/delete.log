@@ -1,0 +1,273 @@
+### 2026-12-07T10:07:37.764Z delete k2a delete opened=S-argon arriving=- reset=snapshot state=none
+OK
+the load failed: adb did not answer
+the emulator hung in the load of delete: started again (1 of 3)
+### 2026-12-07T10:11:46.492Z waiting for boot (up to 300 s)
+### 2026-12-07T10:12:32.655Z booted after 46 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 10:13:10 UTC 2026
+Mon Dec  7 10:13:10 UTC 2026
+screen lock PIN set: False
+long press after 400 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-07T10:13:27.612Z] tap rid:start_open_file
+[2026-12-07T10:13:27.928Z]   tapped rid:start_open_file
+[2026-12-07T10:13:27.928Z]   (0.32 s)
+[2026-12-07T10:13:27.929Z] tap text:System file picker
+[2026-12-07T10:13:30.520Z]   tapped text:System file picker
+[2026-12-07T10:13:30.520Z]   (2.59 s)
+[2026-12-07T10:13:30.520Z] waitfor desc:Show roots 30
+[2026-12-07T10:13:33.704Z]   (3.18 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+snapshot kpg-fast-none saved again: OK
+screen lock PIN set: False
+long press after 400 ms
+Success
+state sa: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+snapshot kpg-fast-sa saved again: OK
+screen lock: Pin set to '4826'
+screen lock PIN set: True
+long press after 400 ms
+Success
+state none-pin: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-07T10:14:41.839Z] tap rid:start_open_file
+[2026-12-07T10:14:42.128Z]   tapped rid:start_open_file
+[2026-12-07T10:14:42.128Z]   (0.29 s)
+[2026-12-07T10:14:42.128Z] tap text:System file picker
+[2026-12-07T10:14:44.647Z]   tapped text:System file picker
+[2026-12-07T10:14:44.648Z]   (2.52 s)
+[2026-12-07T10:14:44.648Z] waitfor desc:Show roots 30
+[2026-12-07T10:14:47.105Z]   (2.46 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+snapshot kpg-fast-none-pin saved again: OK
+screen lock PIN set: True
+long press after 400 ms
+Success
+state sa-pin: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+snapshot kpg-fast-sa-pin saved again: OK
+screen lock: Lock credential cleared
+screen lock PIN set: False
+long press after 400 ms
+<home>/kpg-fast/files/bases/B40.kdbx: 1 file pushed, 0 skipped. 9.2 MB/s (15957 bytes in 0.002s)
+Success
+appops set
+[2026-12-07T10:15:20.517Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-07T10:15:20.827Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-07T10:15:22.254Z]   desc:Show roots after 1 press(es)
+[2026-12-07T10:15:22.254Z]   (1.74 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+[2026-12-07T10:15:22.823Z] pick kpd-prep.kdbx
+[2026-12-07T10:15:23.000Z]   tapped text:kpd-prep.kdbx
+[2026-12-07T10:15:23.000Z]   (0.18 s)
+[2026-12-07T10:15:23.000Z] waitfor rid:pass_ok 30
+[2026-12-07T10:15:24.862Z]   (1.86 s)
+Success
+appops set
+[2026-12-07T10:15:30.600Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-07T10:15:30.832Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-07T10:15:33.298Z]   desc:Show roots after 1 press(es)
+[2026-12-07T10:15:33.298Z]   (2.70 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+state kpd: all-files access No operations. Default mode: default
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+snapshot kpg-fast-kpd saved again: OK
+screen lock PIN set: False
+long press after 400 ms
+Success
+appops set
+state dx: all-files access No operations. Default mode: default
+[2026-12-07T10:15:52.633Z] tapuntil rid:open_database_button desc:Show roots 40
+[2026-12-07T10:15:53.488Z]   tapped rid:open_database_button
+[2026-12-07T10:15:59.020Z]   tapped rid:open_database_button
+[2026-12-07T10:16:00.984Z]   desc:Show roots after 2 press(es)
+[2026-12-07T10:16:00.984Z]   (8.35 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs: kdbxeducation.xml
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+snapshot kpg-fast-dx saved again: OK
+OK
+load: ram.bin 0% in the page cache before, 2723 MB read from the disk, console 6.3 s, adb 0.6 s
+device clock 2026-12-07T10:13:41, host 2026-12-07T10:16:18.868Z
+device clock set: Mon Dec  7 10:16:18 UTC 2026
+new session after the load (9.8 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 33.6 MB/s (7941 bytes in 0.000s)
+pushed sha256 ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+[2026-12-07T10:16:28.856Z] k2a-delete.flow:4 include k2a-open.flow
+[2026-12-07T10:16:28.856Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-07T10:16:29.678Z]   |   bash arg: -p
+[2026-12-07T10:16:29.678Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-07T10:16:29.678Z]   |   bash arg: -c
+[2026-12-07T10:16:29.678Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-07T10:16:29.678Z]   |   bash arg: 1
+[2026-12-07T10:16:29.678Z]   | Events injected: 1
+[2026-12-07T10:16:29.678Z]   | ## Network stats: elapsed time=256ms (0ms mobile, 0ms wifi, 256ms not connected)
+[2026-12-07T10:16:29.678Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-07T10:16:29.678Z]   |  arg: "-p"
+[2026-12-07T10:16:29.678Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-07T10:16:29.678Z]   |  arg: "-c"
+[2026-12-07T10:16:29.678Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-07T10:16:29.678Z]   |  arg: "1"
+[2026-12-07T10:16:29.678Z]   | data="keepass2android.keepass2android"
+[2026-12-07T10:16:29.678Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-07T10:16:29.678Z]   (0.82 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-07T10:16:29.678Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-07T10:16:36.105Z]   tapped text:OK
+[2026-12-07T10:16:38.904Z]   (9.23 s: clear text:OK rid:start_open_file 40)
+[2026-12-07T10:16:38.904Z] k2a-open.flow:6 tap start_open_file
+[2026-12-07T10:16:39.173Z]   tapped rid:start_open_file
+[2026-12-07T10:16:39.173Z]   (0.27 s: tap rid:start_open_file)
+[2026-12-07T10:16:39.173Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-07T10:16:41.596Z]   tapped text:System file picker
+[2026-12-07T10:16:41.596Z]   (2.42 s: tap text:System file picker)
+[2026-12-07T10:16:41.596Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-07T10:16:44.362Z]   (2.77 s: waitfor desc:Show roots 20)
+[2026-12-07T10:16:44.362Z] k2a-open.flow:9 include picker.flow
+[2026-12-07T10:16:44.362Z] picker.flow:4 pick k2a-delete.kdbx
+[2026-12-07T10:16:45.120Z]   tapped text:k2a-delete.kdbx
+[2026-12-07T10:16:45.120Z]   (0.76 s: pick k2a-delete.kdbx)
+[2026-12-07T10:16:45.120Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-07T10:16:48.718Z]   (3.60 s: waitfor rid:password_edit 30)
+[2026-12-07T10:16:48.719Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-07T10:16:52.112Z]   typed 35 characters
+[2026-12-07T10:16:52.112Z]   (3.39 s: typepw rid:password_edit <the password>)
+[2026-12-07T10:16:52.112Z] k2a-open.flow:12 tap pass_ok
+[2026-12-07T10:16:52.350Z]   tapped rid:pass_ok
+[2026-12-07T10:16:52.350Z]   (0.24 s: tap rid:pass_ok)
+[2026-12-07T10:16:52.350Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-07T10:16:59.782Z]   (7.43 s: waitfor rid:fabAddNew 60)
+[2026-12-07T10:16:59.783Z] k2a-delete.flow:5 tap ^G$
+[2026-12-07T10:17:00.665Z]   tapped text:G
+[2026-12-07T10:17:00.665Z]   (0.88 s: tap text:G)
+[2026-12-07T10:17:00.665Z] k2a-delete.flow:6 longpress ^E2$
+[2026-12-07T10:17:05.245Z]   long-pressed (229, 728) for 1200 ms text:E2
+[2026-12-07T10:17:05.246Z]   (4.58 s: longpress text:E2)
+[2026-12-07T10:17:05.246Z] k2a-delete.flow:7 tap menu_delete
+[2026-12-07T10:17:05.507Z]   tapped rid:menu_delete
+[2026-12-07T10:17:05.507Z]   (0.26 s: tap rid:menu_delete)
+[2026-12-07T10:17:05.507Z] k2a-delete.flow:8 waitfor ^Delete.permanently 20
+[2026-12-07T10:17:06.671Z]   (1.16 s: waitfor textre:^Delete permanently.* 20)
+[2026-12-07T10:17:06.671Z] k2a-delete.flow:9 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 990)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 968)   id=title_template               text='' desc=''
+  TextView            (458, 993)   id=alertTitle                   text='Delete permanently?' desc=''
+  View                (540, 1059)  id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1162)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1162)  id=scrollView                   text='' desc=''
+  TextView            (540, 1162)  id=message                      text='Do you want to delete the selected elements permanently? Press No to recycle. (content://k2a-delete.kdbx)' desc=''
+  ScrollView          (540, 1349)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1349)  id=button3                      text='Cancel' desc=''
+  Button         c    (634, 1349)  id=button2                      text='No' desc=''
+  Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
+[2026-12-07T10:17:06.708Z]   (0.04 s: list)
+[2026-12-07T10:17:06.708Z] k2a-delete.flow:10 tap ^No$
+[2026-12-07T10:17:06.935Z]   tapped text:No
+[2026-12-07T10:17:06.935Z]   (0.23 s: tap text:No)
+[2026-12-07T10:17:06.935Z] k2a-delete.flow:11 gone ^E2$ 60
+[2026-12-07T10:17:08.312Z]   (1.38 s: gone text:E2 60)
+[2026-12-07T10:17:08.312Z] k2a-delete.flow:12 sleep 5
+[2026-12-07T10:17:09.439Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.1 s: cf1d719980e3eba81d808068e7f64b270ad379ba1151f39f3898e5f5b9680e66
+[2026-12-07T10:17:09.439Z]   (1.13 s: devsaved /sdcard/Download/k2a-delete.kdbx ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614 60)
+[2026-12-07T10:17:09.439Z] k2a-delete.flow:13 adb pull /sdcard/Download/k2a-delete.kdbx <work>/work/runs/k2a/delete/mid-recycled.kdbx
+[2026-12-07T10:17:09.496Z]   | /sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7909 bytes in 0.047s)
+[2026-12-07T10:17:09.496Z]   (0.06 s: adb pull /sdcard/Download/k2a-delete.kdbx <home>/kpg-fast/work/runs/k2a/delete/mid-recycled.kdbx)
+[2026-12-07T10:17:09.496Z] k2a-delete.flow:14 tap Navigate.up
+[2026-12-07T10:17:10.270Z]   tapped desc:Navigate up
+[2026-12-07T10:17:10.270Z]   (0.77 s: tap desc:Navigate up)
+[2026-12-07T10:17:10.271Z] k2a-delete.flow:15 tap ^Recycle.Bin$
+[2026-12-07T10:17:12.689Z]   tapped text:Recycle Bin
+[2026-12-07T10:17:12.689Z]   (2.42 s: tap text:Recycle Bin)
+[2026-12-07T10:17:12.689Z] k2a-delete.flow:16 longpress ^E2$
+[2026-12-07T10:17:16.664Z]   long-pressed (229, 380) for 1200 ms text:E2
+[2026-12-07T10:17:16.664Z]   (3.98 s: longpress text:E2)
+[2026-12-07T10:17:16.664Z] k2a-delete.flow:17 tap menu_delete
+[2026-12-07T10:17:16.972Z]   tapped rid:menu_delete
+[2026-12-07T10:17:16.972Z]   (0.31 s: tap rid:menu_delete)
+[2026-12-07T10:17:16.972Z] k2a-delete.flow:18 waitfor ^Delete.permanently 20
+[2026-12-07T10:17:17.960Z]   (0.99 s: waitfor textre:^Delete permanently.* 20)
+[2026-12-07T10:17:17.960Z] k2a-delete.flow:19 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 990)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 968)   id=title_template               text='' desc=''
+  TextView            (458, 993)   id=alertTitle                   text='Delete permanently?' desc=''
+  View                (540, 1059)  id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1162)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1162)  id=scrollView                   text='' desc=''
+  TextView            (540, 1162)  id=message                      text='Do you want to delete the selected elements permanently? (content://k2a-delete.kdbx)' desc=''
+  ScrollView          (540, 1349)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1349)  id=button3                      text='Cancel' desc=''
+  Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
+[2026-12-07T10:17:18.046Z]   (0.09 s: list)
+[2026-12-07T10:17:18.046Z] k2a-delete.flow:20 tap ^Yes$
+[2026-12-07T10:17:18.439Z]   tapped text:Yes
+[2026-12-07T10:17:18.439Z]   (0.39 s: tap text:Yes)
+[2026-12-07T10:17:18.439Z] k2a-delete.flow:21 gone ^E2$ 60
+[2026-12-07T10:17:19.783Z]   (1.34 s: gone text:E2 60)
+[2026-12-07T10:17:19.783Z] k2a-delete.flow:22 sleep 5
+[2026-12-07T10:17:20.870Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.1 s: 0378b90cd25241ececfd2151cbb6132a399d737f5320be9cb2bbc281244cb4e4
+[2026-12-07T10:17:20.870Z]   (1.09 s: devsaved /sdcard/Download/k2a-delete.kdbx cf1d719980e3eba81d808068e7f64b270ad379ba1151f39f3898e5f5b9680e66 60)
+[2026-12-07T10:17:20.870Z] k2a-delete.flow:23 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView       f    (540, 1024)  id=list                         text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (321, 233)   id=                             text='Recycle Bin' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-07T10:17:21.029Z]   (0.16 s: list)
+total 12
+-rw------- 1 u0_a159 u0_a159 7845 2026-12-07 11:17:17.996000000 +0100 k2a-delete.kdbx
+
+device k2a-delete.kdbx sha256 0378b90cd25241ececfd2151cbb6132a399d737f5320be9cb2bbc281244cb4e4 7845 bytes, mtime 2026-12-07 11:17:17.996000000 +0100
+/sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7845 bytes in 0.045s)
+### flow rc=0 2026-12-07T10:17:21.306Z

@@ -1,0 +1,8 @@
+1c1
+< # file kpd-save-argon.kdbx size=7381 sha256=8431001ece0299cb1bd77448970bc85b7fbbb887810e62c032908c9921f6d976
+---
+> # file into-kp.kdbx size=8053 sha256=0fc0770863b4ab0504226acb4b18d2dfb5a1140fcf74b7e5788624ecfa9e00cd
+446c446
+< M settingsChanged 2026-12-07T14:14:55Z
+---
+> M settingsChanged 2026-12-07T14:14:54Z

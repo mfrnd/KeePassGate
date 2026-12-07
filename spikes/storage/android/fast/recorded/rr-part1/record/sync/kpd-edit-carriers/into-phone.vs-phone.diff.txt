@@ -1,0 +1,6 @@
+1c1
+< # file kpd-edit-carriers.kdbx size=7525 sha256=173cd77a088ce7f6d386f01bfbe8ba0f7db554242cd874808118aea59124f3c2
+---
+> # file into-phone.kdbx size=8181 sha256=aac58faf32ceacaa640119fd724f6ab45d96a021e727f19cdd0553a421b82a3b
+5a6
+> E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"

@@ -1,0 +1,66 @@
+run 20261207T140525Z: 1 cases, reset by snapshot, states dx
+PART emulator 15640.96 2026-12-07T14:05:25.835Z
+### 2026-12-07T14:05:25.857Z waiting for boot (up to 600 s)
+### 2026-12-07T14:06:08.580Z booted after 43 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 14:06:15 UTC 2026
+Mon Dec  7 14:06:16 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 27766: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+com.kunzisoft.keepass.libre installed: versionCode=45800 minSdk=19 targetSdk=36 versionName=4.5.8
+com.kunzisoft.keepass.libre installed apk sha256 8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74 (the pinned file)
+PART driver 15696.47 2026-12-07T14:06:21.339Z
+PART prep dx 15706.03 2026-12-07T14:06:30.908Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+appops set
+state dx: all-files access No operations. Default mode: default
+[2026-12-07T14:06:37.613Z] tapuntil rid:open_database_button desc:Show roots 40
+[2026-12-07T14:06:38.360Z]   tapped rid:open_database_button
+[2026-12-07T14:06:43.968Z]   tapped rid:open_database_button
+[2026-12-07T14:06:45.708Z]   desc:Show roots after 2 press(es)
+[2026-12-07T14:06:45.708Z]   (8.10 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs: kdbxeducation.xml
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save dx 15728.63 2026-12-07T14:06:53.502Z
+OK
+PART cases 15738.05 2026-12-07T14:07:02.921Z
+CASE 2026-12-07T14:09:04.732Z kpdx ro-r1-a1: rc=1, 121.7 s: snapshot load 6.2 s, session 9.9 s, the file put in place 0.2 s, the steps 103.2 s, the pull 2.2 s
+PART cases-done 15859.89 2026-12-07T14:09:04.764Z
+PART stopped 15869.56 2026-12-07T14:09:14.438Z
+1 cases, 1 failed

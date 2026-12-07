@@ -1,0 +1,50 @@
+1c1
+< # file OLD.kdbx size=9317 sha256=398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+---
+> # file kpd-fg-later-diff-r1.kdbx size=8757 sha256=b138afd1bef04c8f7da75870e7e8e9333fb99fbc34ede272986cc49a360add7a
+6d5
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+162d160
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+340a339,365
+> E ~d04cff1c H2026-12-07T12:03:36Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~d04cff1c H2026-12-07T12:03:36Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~d04cff1c H2026-12-07T12:03:36Z prev -
+> E ~d04cff1c H2026-12-07T12:03:36Z t.accessed 2026-12-07T12:03:36Z
+> E ~d04cff1c H2026-12-07T12:03:36Z t.created 2026-12-07T12:03:36Z
+> E ~d04cff1c H2026-12-07T12:03:36Z t.expires 0 2026-12-07T12:03:27Z
+> E ~d04cff1c H2026-12-07T12:03:36Z t.location 2026-12-07T12:03:27Z
+> E ~d04cff1c H2026-12-07T12:03:36Z t.modified 2026-12-07T12:03:36Z
+> E ~d04cff1c H2026-12-07T12:03:36Z tags []
+> E ~d04cff1c H2026-12-07T12:03:36Z usage 0
+> E ~d04cff1c S Notes p=0 ""
+> E ~d04cff1c S Password p=1 ""
+> E ~d04cff1c S Title p=0 "phone-fg-later-diff-r1"
+> E ~d04cff1c S URL p=0 ""
+> E ~d04cff1c S UserName p=0 ""
+> E ~d04cff1c autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~d04cff1c history.count 1
+> E ~d04cff1c misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~d04cff1c parent Root (Storage probe)
+> E ~d04cff1c prev -
+> E ~d04cff1c t.accessed 2026-12-07T12:03:41Z
+> E ~d04cff1c t.created 2026-12-07T12:03:36Z
+> E ~d04cff1c t.expires 0 2026-12-07T12:03:27Z
+> E ~d04cff1c t.location 2026-12-07T12:03:27Z
+> E ~d04cff1c t.modified 2026-12-07T12:03:41Z
+> E ~d04cff1c tags []
+> E ~d04cff1c usage 0
+343c368
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+359d383
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+399c423
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+422c446
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-07T14:10:45Z

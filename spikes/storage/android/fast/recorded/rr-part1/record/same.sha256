@@ -1,0 +1,8 @@
+03712220f70241697460d584eed8e1dc5885f216b954a3b012016ee06df597a9  k2a-synchronize/server/SHA256SUMS
+61519102fb21e69bc175cf46ac7eb5c0e8ab9a21d680bfe1436cb27763e31e07  keepassdx/sync/item8-k2a-delete/inputs.txt
+5cf7f26301f15b04133996ca4716decaa6386173c4dbf07349653d06b59d8377  keepassdx/sync/item8-k2a-delete/into-kp.vs-phone.diff.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  keepassdx/sync/item8-k2a-delete/roundtrip.vs-phone.diff.txt
+877289cea090d721a5bd1507550f3dc8fdc9fb7dd0ccfe679b8b1f6432108a5a  keepassdx/sync/item8-k2a-rename-g/inputs.txt
+ad07f72f9d6c459817bb26a3984a3d2dd517ba4b34039c7f88410bdc49b773b5  keepassdx/sync/item8-k2a-rename-g/into-kp.vs-phone.diff.txt
+ad07f72f9d6c459817bb26a3984a3d2dd517ba4b34039c7f88410bdc49b773b5  keepassdx/sync/item8-k2a-rename-g/into-phone.vs-phone.diff.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  keepassdx/sync/item8-k2a-rename-g/roundtrip.vs-phone.diff.txt

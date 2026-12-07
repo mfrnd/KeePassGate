@@ -1,0 +1,34 @@
+1c1
+< # file OLD.kdbx size=9317 sha256=398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+---
+> # file k2a-bg-equal-same-overwrite-r1.kdbx size=9445 sha256=53f35fbed29956b59f67d036ac5eb295fa25513beed8d2b3a7bb5d363475b8b0
+340a341,357
+> E ~ad6a827d S Notes p=0 ""
+> E ~ad6a827d S Password p=1 ""
+> E ~ad6a827d S Title p=0 "phone-bg-equal-same-overwrite-r1"
+> E ~ad6a827d S URL p=0 ""
+> E ~ad6a827d S UserName p=0 ""
+> E ~ad6a827d autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~ad6a827d history.count 0
+> E ~ad6a827d misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~ad6a827d parent Root (Storage probe)
+> E ~ad6a827d prev -
+> E ~ad6a827d t.accessed 2026-12-07T10:49:57Z
+> E ~ad6a827d t.created 2026-12-07T10:49:53Z
+> E ~ad6a827d t.expires 0 2026-12-07T10:49:27Z
+> E ~ad6a827d t.location 2026-12-07T10:49:53Z
+> E ~ad6a827d t.modified 2026-12-07T10:49:57Z
+> E ~ad6a827d tags []
+> E ~ad6a827d usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+412c429
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

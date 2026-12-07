@@ -1,0 +1,21 @@
+UNRECORDED runs\k2a\delete\k2a-delete.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\delete\k2a-delete.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\delete\mid-recycled.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\delete\mid-recycled.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r1\k2a-merge-CP-r1.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r1\k2a-merge-CP-r1.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r2\k2a-merge-CP-r2.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r2\k2a-merge-CP-r2.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r3\k2a-merge-CP-r3.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-CP-r3\k2a-merge-CP-r3.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r1\k2a-merge-PC-r1.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r1\k2a-merge-PC-r1.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r2\k2a-merge-PC-r2.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r2\k2a-merge-PC-r2.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r3\k2a-merge-PC-r3.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\merge-PC-r3\k2a-merge-PC-r3.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\rename-g\k2a-rename-g.kdbx.diff.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\k2a\rename-g\k2a-rename-g.kdbx.dump.txt: Keepass2Android's runs, held against the record in the reading beside this one
+UNRECORDED runs\kpd\menus\kpd-menus.kdbx.diff.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
+UNRECORDED runs\kpd\menus\kpd-menus.kdbx.dump.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
+98 files, 98 the same, 0 not; 0 recorded with no fresh counterpart; named: 20 with no record, 0 not made

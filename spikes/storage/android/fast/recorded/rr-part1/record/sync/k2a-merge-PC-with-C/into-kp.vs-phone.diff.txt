@@ -1,0 +1,8 @@
+1c1
+< # file k2a-merge-PC-r1.kdbx size=10149 sha256=06b3a51de373482605fdcfbf7d0a273fc52b153f22f8e49897f894a293d86ed2
+---
+> # file into-kp.kdbx size=10197 sha256=7595bee1622200c0ff735061a8228c1d8db37e74273d494a0dbb214c60060905
+546c546
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
