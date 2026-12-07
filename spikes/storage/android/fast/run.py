@@ -233,7 +233,8 @@ def wait_adb(proc=None, secs=240):
     # 240 s: a snapshot load once left adb unanswered for more than 60 s, and the run ended there;
     # the emulator had ended in that load (RUN.md 18.9), which `proc` tells at once.
     # A call left unanswered for its 10 s is waited past like an answer without `ok`: an emulator
-    # ended by a SIGSEGV in a load ran on unanswering until it was stopped (RUN.md 18.11).
+    # ended by a SIGSEGV in a load ran on without answering for a while before its process ended
+    # (RUN.md 18.11).
     t0 = time.monotonic()
     while True:
         try:
