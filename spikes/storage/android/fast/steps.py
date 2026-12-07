@@ -29,7 +29,9 @@ screen read through the session rather than a dump per step:
 
 and the steps the KeePassDX measurements' flows take, each as their k.py did it:
 
-  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows; an x
+  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows, in
+                                 k.py's order: SPEC waited for up to 10 s, then TARGET looked
+                                 for, SPEC pressed only where it is not there; an x
                                  of `adb` taps its center by adb's input tap, as k.py pressed
   ('typepwdx', SPEC, TEXT)       k.py's typepwdx: the field emptied, TEXT typed by adb, the first
                                  "Show password" icon pressed, the field read back; five attempts
@@ -511,31 +513,46 @@ class Runner:
             else:
                 self.pressed(el, a[0], maybe=True)
         elif cmd in ('tapuntil', 'longpressuntil'):
-            # k.py's: press, and again every few seconds, until the target is on the screen.
-            # KeePassDX was seen to take no notice of a press while a screen opens.
+            # k.py's, in k.py's order: the element waited for (up to 10 s), the target then looked
+            # for on the screen as it stands, the element pressed only where the target is not
+            # there, and again every few seconds until the target shows. KeePassDX was seen to take
+            # no notice of a press while a screen opens. The target looked for before the element
+            # would end the step at once where k.py waited for the element first (the
+            # write-protected opening's overflow menu, 10.3 s in the record), and would press an
+            # element that came with its target (RUN.md 18.15).
             end = time.monotonic() + float(a[2])
             n = 0
             while True:
+                el = wd.wait(a[0], 10)
                 if self.find_any(a[1]) is not None:
                     self.log(f'  {a[1]} after {n} press(es)')
                     return
-                el = wd.wait(a[0], 10)
-                if el is not None:
-                    n += 1
-                    if cmd == 'longpressuntil' or len(a) > 3:
-                        (cx, y), label = self.where(el)
-                        x = int(a[-1]) if len(a) > 3 and a[-1] != 'adb' else cx
-                    if cmd == 'longpressuntil':
-                        self.adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(y), str(a[3]))
-                        self.log(f'  long-pressed ({x}, {y}) for {a[3]} ms on the line of {label!r}')
-                    elif len(a) > 3 and a[-1] == 'adb':
-                        self.adb('shell', 'input', 'tap', str(x), str(y))
-                        self.log(f'  tapped ({x}, {y}) {label!r}')
-                    elif len(a) > 3:
-                        self.adb('shell', 'input', 'tap', str(x), str(y))
-                        self.log(f'  tapped ({x}, {y}) on the line of {label!r}')
-                    else:
-                        self.pressed(el, a[0])
+                try:
+                    if el is not None:
+                        if cmd == 'longpressuntil' or len(a) > 3:
+                            (cx, y), label = self.where(el)
+                            x = int(a[-1]) if len(a) > 3 and a[-1] != 'adb' else cx
+                        if cmd == 'longpressuntil':
+                            self.adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(y), str(a[3]))
+                            self.log(f'  long-pressed ({x}, {y}) for {a[3]} ms on the line of {label!r}')
+                        elif len(a) > 3 and a[-1] == 'adb':
+                            self.adb('shell', 'input', 'tap', str(x), str(y))
+                            self.log(f'  tapped ({x}, {y}) {label!r}')
+                        elif len(a) > 3:
+                            self.adb('shell', 'input', 'tap', str(x), str(y))
+                            self.log(f'  tapped ({x}, {y}) on the line of {label!r}')
+                        else:
+                            self.pressed(el, a[0])
+                        n += 1
+                except RuntimeError as e:
+                    # The screen laid out again between the find and the press, which the look
+                    # for the target between them makes likelier: nothing pressed, the next turn
+                    # waits for the element again.
+                    if 'stale element reference' not in str(e):
+                        raise
+                    self.log(f'  stale element, not pressed: {str(e)[:120]}')
+                    if time.monotonic() <= end:
+                        continue
                 if self.wait_any(a[1], 5) is not None:
                     self.log(f'  {a[1]} after {n} press(es)')
                     return
