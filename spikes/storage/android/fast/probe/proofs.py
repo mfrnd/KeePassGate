@@ -284,10 +284,15 @@ def lines():
             ('a long press made a tap', ('k2a-rename-g.flow:9 longpress ^G$', ('tap', 'text:G')), 'fail'),
             ('the wait for a question with other seconds', ('k2a-ans-none.flow:2 ifthen Merge.changes 25 k2a-x.flow',
                                                              ('ifthen', 'text:Merge changes?', 5)), 'fail'),
-            ('a sleep after a save made the wait for the write (named)',
-             ('k2a-ow-edit.flow:14 sleep 4', ('devsaved', '/sdcard/Download/x.kdbx', '<sha>', 60)), 'holds'),
-            ('the wait for the open at 90 s, where 120 s is named', ('k2a-open.flow:13 waitfor fabAddNew 60',
-                                                                     ('waitfor', 'rid:fabAddNew', 90)), 'fail'),
+            ('the first measurement\'s sleep after a save made the wait for the write (named)',
+             ('k2a-rename-g.flow:11 sleep 5', ('devsaved', '/sdcard/Download/x.kdbx', '<sha>', 60)), 'holds'),
+            (('the overwrite measurement\'s sleep after a save made the wait for the write, named for the first '
+              'measurement\'s flows alone (RUN.md 18.14)'),
+             ('k2a-ow-edit.flow:14 sleep 4', ('devsaved', '/sdcard/Download/x.kdbx', '<sha>', 60)), 'fail'),
+            ('the wait for the open at 90 s', ('k2a-open.flow:13 waitfor fabAddNew 60', ('waitfor', 'rid:fabAddNew', 90)),
+             'fail'),
+            ('the wait for the open at 120 s, which no substitution names (RUN.md 18.14)',
+             ('k2a-open.flow:13 waitfor fabAddNew 60', ('waitfor', 'rid:fabAddNew', 120)), 'fail'),
             ('a pause of 3 s with no old line, where 2.5 s is named', (None, ('sleep', 3)), 'fail'),
             ('a pause of 2.5 s with no old line (named)', (None, ('sleep', 2.5)), 'holds')):
         bad = ol.judge([pair], defaultdict(lambda: [0, set()]), 'proof')

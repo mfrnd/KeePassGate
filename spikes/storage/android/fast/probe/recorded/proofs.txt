@@ -39,8 +39,10 @@ as it must: old_lines, a press on the answer its line names: must holds, exit 0:
 as it must: old_lines, a press on another answer: must fail, exit 1: k2a-ans-merge.flow:3 tap ^Yes..merge$  ->  tap text:No, overwrite
 as it must: old_lines, a long press made a tap: must fail, exit 1: k2a-rename-g.flow:9 longpress ^G$  ->  tap text:G
 as it must: old_lines, the wait for a question with other seconds: must fail, exit 1: k2a-ans-none.flow:2 ifthen Merge.changes 25 k2a-x.flow  ->  ifthen text:Merge changes? 5
-as it must: old_lines, a sleep after a save made the wait for the write (named): must holds, exit 0: the line's or a named substitution
-as it must: old_lines, the wait for the open at 90 s, where 120 s is named: must fail, exit 1: k2a-open.flow:13 waitfor fabAddNew 60  ->  waitfor rid:fabAddNew 90
+as it must: old_lines, the first measurement's sleep after a save made the wait for the write (named): must holds, exit 0: the line's or a named substitution
+as it must: old_lines, the overwrite measurement's sleep after a save made the wait for the write, named for the first measurement's flows alone (RUN.md 18.14): must fail, exit 1: k2a-ow-edit.flow:14 sleep 4  ->  devsaved /sdcard/Download/x.kdbx <sha> 60
+as it must: old_lines, the wait for the open at 90 s: must fail, exit 1: k2a-open.flow:13 waitfor fabAddNew 60  ->  waitfor rid:fabAddNew 90
+as it must: old_lines, the wait for the open at 120 s, which no substitution names (RUN.md 18.14): must fail, exit 1: k2a-open.flow:13 waitfor fabAddNew 60  ->  waitfor rid:fabAddNew 120
 as it must: old_lines, a pause of 3 s with no old line, where 2.5 s is named: must fail, exit 1: (no old line)  ->  sleep 3
 as it must: old_lines, a pause of 2.5 s with no old line (named): must holds, exit 0: the line's or a named substitution
-45 proofs, 45 as they must, 0 not
+47 proofs, 47 as they must, 0 not
