@@ -1,0 +1,35 @@
+### 2026-12-07T04:21:02.723Z sync s4-both-cacheonly-merge-r1 flow=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A (versionName=1.15-r6) sy-s4 k2a-sy opened=SOLD arriving=- reset=snapshot state=a
+OK
+load: ram.bin 66% in the page cache before, 3019 MB read from the disk, console 10.5 s, adb 0.6 s
+device clock 2026-12-07T04:19:21, host 2026-12-07T04:21:15.970Z
+device clock set: Mon Dec  7 04:21:15 UTC 2026
+new session after the load (12.0 s)
+state a as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+server started (66929) PROPFIND 207
+server kpg-s4-both-cacheonly-merge-r1.kdbx after:  2165 bytes, mtime 2026-12-07 05:21:30.263381331 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867 (from SOLD.kdbx)
+the server reached from the device after 0.7 s: HTTP/1.0 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+[2026-12-07T04:21:31.083Z] k2a-sy-s4.flow:6 include k2a-sy-open.flow
+[2026-12-07T04:21:31.083Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-07T04:21:31.528Z]   tapped (540, 1025) 'Open file...'
+[2026-12-07T04:21:31.528Z]   (0.45 s: tap rid:start_open_file)
+[2026-12-07T04:21:31.528Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-07T04:21:34.355Z]   tapped (849, 1174) 'HTTP (WebDav)'
+[2026-12-07T04:21:34.355Z]   (2.83 s: tap text:HTTP (WebDav))
+[2026-12-07T04:21:34.355Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-07T04:21:36.508Z]   (2.15 s: waitfor rid:http_url 20)
+[2026-12-07T04:21:36.508Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-07T04:21:39.483Z]   typed '10.0.2.2:8080/'
+[2026-12-07T04:21:39.483Z]   (2.98 s: type rid:http_url 10.0.2.2:8080/)
+[2026-12-07T04:21:39.483Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-07T04:21:53.079Z] FAILED: POST /session/4088f72b-558f-4e08-b76b-c11f2ec27f24/element/00000000-0000-001f-ffff-ffff000000a5/value: stale element reference: Cached elements 'By.AndroidUiAutomator: new UiSelector().resourceIdMatches(".*:id/http_user")' do not exist in DOM anymore
+  memory: MemTotal: 3057292 kB MemFree: 209124 kB MemAvailable: 1696016 kB
+server already running (66929)
+server kpg-s4-both-cacheonly-merge-r1.kdbx at end: 2165 bytes, mtime 2026-12-07 05:21:30.263381331 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867
+no cache file
+total 12
+drwxrwxr-x 2 probe probe 4096 Dec  7 05:21 .
+drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
+-rw-r--r-- 1 probe probe 2165 Dec  7 05:21 kpg-s4-both-cacheonly-merge-r1.kdbx
+### flow rc=1 2026-12-07T04:21:56.019Z

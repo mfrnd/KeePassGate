@@ -1,0 +1,2 @@
+same      sync bg-c-amcon-r2 ~ bg-c-amcon-r1: 1 dialogs [alertTitle='Enter WebDav login data:' | button2='Cancel' | button1='OK']; waits start_open_file not there, password_edit there, mergechanges not there, fabaddnew there
+1 logs, 1 the same, 0 not

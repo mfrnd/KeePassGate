@@ -1,0 +1,5 @@
+DIFFERS   sync bg-d-amcon-r4 ~ bg-d-amcon-r2: 6 listings (161 nodes), 3 checks, 4 prefs, 4 device, 5 notif
+   listings #3: #1: fresh ('content', '', ''); recorded ('decor_content_parent', '', '')
+   device #3: fresh ('unattended', 'Asleep', 'no process', '', ''); recorded ('unattended', 'Asleep', 'a process', '', '')
+   notif #2: fresh ('on-return', (('actions', ('Copy User', 'Copy Password')), ('channel', 'channel_db_entry_5'), ('flags', '0x110'), ('text', 'Entry is available through KP2A Keyboard'), ('title', 'P2'))); recorded ('unattended', (('actions', ('Lock Database',)), ('channel', 'channel_db_unlocked_5'), ('flags', '0x62'), ('text', 'Synchronize probe (invented): Unlocked.'), ('title', 'Keepass2Android')))
+1 logs, 0 the same, 1 not

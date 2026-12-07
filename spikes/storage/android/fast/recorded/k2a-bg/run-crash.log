@@ -1,0 +1,52 @@
+run 20261207T045934Z: 5 cases, reset by snapshot, states a
+PART emulator 10222.70 2026-12-07T04:59:34.836Z
+### 2026-12-07T04:59:34.928Z waiting for boot (up to 600 s)
+### 2026-12-07T05:00:21.902Z booted after 47 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 05:00:28 UTC 2026
+Mon Dec  7 05:00:28 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 103984: qemu-system-x86
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 10278.23 2026-12-07T05:00:30.364Z
+PART prep a 10288.49 2026-12-07T05:00:40.620Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state a: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-07T05:00:54.530Z] tap rid:start_open_file
+[2026-12-07T05:00:54.721Z]   tapped rid:start_open_file
+[2026-12-07T05:00:54.721Z]   (0.19 s)
+[2026-12-07T05:00:54.721Z] tap text:System file picker
+[2026-12-07T05:00:58.069Z]   tapped text:System file picker
+[2026-12-07T05:00:58.069Z]   (3.35 s)
+[2026-12-07T05:00:58.069Z] waitfor desc:Show roots 30
+[2026-12-07T05:01:01.006Z]   (2.94 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a 10316.22 2026-12-07T05:01:08.351Z
+OK
+PART cases 10347.81 2026-12-07T05:01:39.944Z
+  bg-d-amcon-r4: 1 fatal exception(s) in the device log
+CASE 2026-12-07T05:06:53.062Z k2a-sy bg-d-amcon-r4: rc=0, 313.1 s: snapshot load 6.5 s, session 8.9 s, the file put in place 3.2 s, the steps 291.9 s, the pull 2.6 s
+  bg-d-amcon-r5: 0 fatal exception(s) in the device log
+CASE 2026-12-07T05:11:30.979Z k2a-sy bg-d-amcon-r5: rc=0, 277.9 s: snapshot load 24.7 s, session 8.3 s, the file put in place 0.8 s, the steps 241.6 s, the pull 2.6 s
+  bg-d-amcon-r6: 0 fatal exception(s) in the device log
+CASE 2026-12-07T05:15:54.306Z k2a-sy bg-d-amcon-r6: rc=0, 263.3 s: snapshot load 3.9 s, session 8.5 s, the file put in place 0.8 s, the steps 247.6 s, the pull 2.5 s
+  bg-d-amcon-r7: 0 fatal exception(s) in the device log
+CASE 2026-12-07T05:20:04.266Z k2a-sy bg-d-amcon-r7: rc=0, 250.0 s: snapshot load 5.3 s, session 8.1 s, the file put in place 0.7 s, the steps 233.3 s, the pull 2.5 s
+  bg-d-amcon-r8: 0 fatal exception(s) in the device log
+CASE 2026-12-07T05:24:39.359Z k2a-sy bg-d-amcon-r8: rc=0, 275.1 s: snapshot load 27.9 s, session 8.0 s, the file put in place 0.3 s, the steps 236.3 s, the pull 2.6 s
+PART cases-done 11727.22 2026-12-07T05:24:39.359Z
+PART stopped 11735.78 2026-12-07T05:24:47.910Z
+5 cases, 0 failed

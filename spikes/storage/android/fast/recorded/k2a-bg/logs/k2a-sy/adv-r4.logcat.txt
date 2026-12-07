@@ -1,0 +1,14 @@
+12-07 07:03:00.567 D/KP2A    ( 3989): keepass2android.DuplicateUuidsException: Same UUID for entries 'phone-new' and 'phone-new'.
+12-07 07:03:00.567 D/KP2A    ( 3989):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 07:03:00.567 D/KP2A    ( 3989):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 07:03:00.567 D/KP2A    ( 3989):    at keepass2android.Database.UpdateGlobals()
+12-07 07:03:00.567 D/KP2A    ( 3989):    at keepass2android.SynchronizeCachedDatabase.Run() (Thread ID: 25)
+12-07 07:03:00.544 W/Thread-26( 3989): type=1400 audit(0.0:33): avc: denied { read } for name="sdcard" dev="tmpfs" ino=9721 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+12-07 07:03:00.584 W/SurfaceFlinger(  370): FB is protected: PERMISSION_DENIED
+12-07 07:03:00.585 E/SurfaceFlinger( 5344): captureScreen failed to readInt32: -1
+12-07 07:03:00.585 W/SurfaceControl( 5344): Failed to take screenshot
+12-07 07:03:00.588 E/appium  ( 5359): Error getting screenshot: 
+12-07 07:03:00.588 E/appium  ( 5359): io.appium.uiautomator2.common.exceptions.TakeScreenshotException: Could not take screenshot: UiAutomation returned null
+12-07 07:03:00.588 E/appium  ( 5359): 	at io.appium.uiautomator2.server.mjpeg.MjpegScreenshotStream.getScreenshot(MjpegScreenshotStream.java:122)
+12-07 07:03:00.588 E/appium  ( 5359): 	at io.appium.uiautomator2.server.mjpeg.MjpegScreenshotStream.run(MjpegScreenshotStream.java:77)
+12-07 07:03:00.588 W/appium  ( 5359): Empty screenshot returned, dropping frame

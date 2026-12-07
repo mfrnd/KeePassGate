@@ -1,0 +1,24 @@
+DIFFERS   sync adv-r1 ~ adv-r1: 4 listings (110 nodes), 3 checks, 4 prefs, 0 device, 6 notif
+   listings #4: #1: fresh ('action_bar_root', '', ''); recorded ('decor_content_parent', '', '')
+same      sync bg-a-amcoff-r1 ~ bg-a-amcoff-r1: 7 listings (122 nodes), 0 checks, 2 prefs, 4 device, 8 notif
+same      sync bg-a-amcon-r1 ~ bg-a-amcon-r1: 6 listings (143 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+same      sync bg-b-amcoff-r1 ~ bg-b-amcoff-r1: 6 listings (108 nodes), 0 checks, 2 prefs, 4 device, 9 notif
+same      sync bg-b-amcon-r1 ~ bg-b-amcon-r1: 4 listings (115 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+same      sync bg-b-amcon-r2 ~ bg-b-amcon-r2: 4 listings (115 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+same      sync bg-c-amcoff-r1 ~ bg-c-amcoff-r1: 7 listings (134 nodes), 0 checks, 2 prefs, 4 device, 7 notif
+DIFFERS   sync bg-c-amcon-r1 ~ bg-c-amcon-r1: 5 listings (141 nodes), 3 checks, 4 prefs, 4 device, 5 notif
+   device #2: fresh ('state-c', 'Awake', 'a process', 'keepass2android.keepass2android/crc64c98c008c0cd742cb.FileSelectActivity', ''); recorded ('state-c', 'Awake', 'a process', 'keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity', '')
+same      sync bg-d-amcoff-r1 ~ bg-d-amcoff-r1: 6 listings (108 nodes), 0 checks, 2 prefs, 4 device, 9 notif
+DIFFERS   sync bg-d-amcon-r1 ~ bg-d-amcon-r1: 4 listings (115 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+   listings #3: #1: fresh ('decor_content_parent', '', ''); recorded ('content', '', '')
+   device #3: fresh ('unattended', 'Asleep', 'a process', '', ''); recorded ('unattended', 'Asleep', 'no process', '', '')
+   notif #2: fresh ('unattended', (('actions', ('Lock Database',)), ('channel', 'channel_db_unlocked_5'), ('flags', '0x62'), ('text', 'Synchronize probe (invented): Unlocked.'), ('title', 'Keepass2Android'))); recorded ('on-return', (('actions', ('Copy User', 'Copy Password')), ('channel', 'channel_db_entry_5'), ('flags', '0x110'), ('text', 'Entry is available through KP2A Keyboard'), ('title', 'P2')))
+same      sync bg-d-amcon-r2 ~ bg-d-amcon-r2: 4 listings (115 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+same      sync bg-d-amcon-r3 ~ bg-d-amcon-r3: 4 listings (115 nodes), 3 checks, 4 prefs, 4 device, 6 notif
+same      sync cancel-A-r1 ~ cancel-A-r1: 6 listings (212 nodes), 0 checks, 0 prefs, 0 device, 2 notif
+same      sync cancel-B-r1 ~ cancel-B-r1: 6 listings (206 nodes), 0 checks, 0 prefs, 0 device, 2 notif
+DIFFERS   sync sftp-s2-r1 ~ sftp-s2-r1: 8 listings (232 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: #16: fresh ('sftp_password', '••••••••••••••••••••••••', ''); recorded ('sftp_password', '•••••••••••••••••••', '')
+DIFFERS   sync sftp-s4-merge-r1 ~ sftp-s4-merge-r1: 12 listings (346 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: #16: fresh ('sftp_password', '••••••••••••••••••••••••', ''); recorded ('sftp_password', '•••••••••••••••••••', '')
+16 logs, 11 the same, 5 not

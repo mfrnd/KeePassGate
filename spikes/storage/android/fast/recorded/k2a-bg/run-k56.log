@@ -1,0 +1,78 @@
+run 20261207T041730Z: 8 cases, reset by snapshot, states a b
+PART emulator 7698.36 2026-12-07T04:17:30.497Z
+### 2026-12-07T04:17:30.513Z waiting for boot (up to 600 s)
+### 2026-12-07T04:18:25.638Z booted after 55 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 04:18:32 UTC 2026
+Mon Dec  7 04:18:32 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 62992: qemu-system-x86
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 7762.71 2026-12-07T04:18:34.847Z
+PART prep a 7775.26 2026-12-07T04:18:47.391Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state a: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-07T04:19:03.440Z] tap rid:start_open_file
+[2026-12-07T04:19:03.620Z]   tapped rid:start_open_file
+[2026-12-07T04:19:03.620Z]   (0.18 s)
+[2026-12-07T04:19:03.620Z] tap text:System file picker
+[2026-12-07T04:19:06.424Z]   tapped text:System file picker
+[2026-12-07T04:19:06.424Z]   (2.80 s)
+[2026-12-07T04:19:06.424Z] waitfor desc:Show roots 30
+[2026-12-07T04:19:10.140Z]   (3.72 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a 7808.25 2026-12-07T04:19:20.380Z
+OK
+PART prep b 7845.97 2026-12-07T04:19:58.124Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state b: prefs set B:  <boolean name="permit_cleartext_traffic" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-07T04:20:33.189Z] tap rid:start_open_file
+[2026-12-07T04:20:33.429Z]   tapped rid:start_open_file
+[2026-12-07T04:20:33.430Z]   (0.24 s)
+[2026-12-07T04:20:33.430Z] tap text:System file picker
+[2026-12-07T04:20:36.725Z]   tapped text:System file picker
+[2026-12-07T04:20:36.725Z]   (3.30 s)
+[2026-12-07T04:20:36.725Z] waitfor desc:Show roots 30
+[2026-12-07T04:20:39.557Z]   (2.83 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: UseFileTransactions=true LastInfoVersion=254 UseOfflineCache=true AlwaysMergeOnConflict=false permit_cleartext_traffic=true SyncOfflineCacheInBackground_key=true CheckForFileChangesOnSave=true
+PART snapshot-save b 7894.38 2026-12-07T04:20:46.517Z
+OK
+PART cases 7910.58 2026-12-07T04:21:02.715Z
+  s4-both-cacheonly-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:21:56.019Z k2a-sy s4-both-cacheonly-merge-r1: rc=1, 53.3 s: snapshot load 13.4 s, session 12.0 s, the file put in place 3.0 s, the steps 22.7 s, the pull 2.3 s
+  s4-both-cacheonly-merge-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:27:52.097Z k2a-sy s4-both-cacheonly-merge-r2: rc=0, 356.0 s: snapshot load 5.3 s, session 8.4 s, the file put in place 0.8 s, the steps 339.0 s, the pull 2.6 s
+  s4-both-cacheonly-overwrite-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:33:26.930Z k2a-sy s4-both-cacheonly-overwrite-r1: rc=0, 334.8 s: snapshot load 7.6 s, session 8.2 s, the file put in place 0.7 s, the steps 315.8 s, the pull 2.6 s
+  s4b-both-serverstopped-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:37:47.572Z k2a-sy s4b-both-serverstopped-merge-r1: rc=0, 260.6 s: snapshot load 4.3 s, session 8.1 s, the file put in place 0.7 s, the steps 244.9 s, the pull 2.7 s
+  s4B-both-cacheonly-bgsync-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:43:40.810Z k2a-sy s4B-both-cacheonly-bgsync-merge-r1: rc=0, 353.2 s: snapshot load 25.4 s, session 7.9 s, the file put in place 0.4 s, the steps 317.0 s, the pull 2.5 s
+  adv-r1: 1 fatal exception(s) in the device log
+CASE 2026-12-07T04:50:46.796Z k2a-sy adv-r1: rc=1, 426.0 s: snapshot load 9.9 s, session 8.1 s, the file put in place 0.4 s, the steps 405.0 s, the pull 2.6 s
+  sftp-s2-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:53:27.449Z k2a-sy sftp-s2-r1: rc=0, 160.6 s: snapshot load 25.1 s, session 8.3 s, the file put in place 4.3 s, the steps 120.4 s, the pull 2.6 s
+  sftp-s4-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-07T04:59:16.173Z k2a-sy sftp-s4-merge-r1: rc=0, 348.7 s: snapshot load 5.5 s, session 8.1 s, the file put in place 1.1 s, the steps 331.5 s, the pull 2.6 s
+PART cases-done 10204.04 2026-12-07T04:59:16.174Z
+PART stopped 10221.67 2026-12-07T04:59:33.803Z
+8 cases, 2 failed
