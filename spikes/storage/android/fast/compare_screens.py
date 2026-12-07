@@ -49,8 +49,10 @@ CLOCK = [(re.compile(r'\b\d{1,2}:\d\d(?::\d\d)?(?:\s?[AP]M)?\b'), '<clock>'),
          (re.compile(r'\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b'), '<date>')]
 HOST = re.compile(r'^(?:\[[^]]+\])?\s+\| (prefs|device|notif) (\S+?)( #\d+)?: ?(.*)$')
 CHECK = re.compile(r"""^(?:\[[^]]+\])?\s+('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*") checked=(\w+)\s*$""")
-DEVICE = re.compile(r'mWakefulness=(\w*), pid (\d*), top mResumedActivity: (?:ActivityRecord\{\S+ \S+ )?([^\s,}]*)'
-                    r'[^,]*, service ?(.*)$')
+# The activity in front may be none, the screen off (`top , service ...`): read as no activity, where
+# the line would otherwise be compared whole, the program's process number with it (RUN.md 18.12).
+DEVICE = re.compile(r'mWakefulness=(\w*), pid (\d*), top (?:mResumedActivity: (?:ActivityRecord\{\S+ \S+ )?([^\s,}]*)'
+                    r'[^,]*)?, service ?(.*)$')
 
 
 def screen_text(value, tag):
@@ -98,7 +100,7 @@ def facts(path, tag):
         elif kind == 'device':
             d = DEVICE.search(rest)
             out['device'].append((label,) + ((d.group(1), 'a process' if d.group(2) else 'no process',
-                                              d.group(3), d.group(4).strip()) if d else (rest,)))
+                                              d.group(3) or '', d.group(4).strip()) if d else (rest,)))
         else:
             n = notes.setdefault((label, number), {'actions': []})
             if (label, number) not in [x[0] for x in out['notif']]:
