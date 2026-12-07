@@ -9,7 +9,7 @@
     "lint": "npm run lint:md && npm run lint:spelling"
   },
   "devDependencies": {
-    "cspell": "10.5.2",
+    "cspell": "10.6.0",
     "markdownlint-cli2": "0.24.2"
   }
 }
