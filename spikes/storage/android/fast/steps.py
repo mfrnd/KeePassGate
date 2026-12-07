@@ -388,7 +388,16 @@ class Runner:
             shown = st[:2] + ('<the password>',) if st[0] == 'typepw' else st
             text = ' '.join(str(x) for x in shown if not isinstance(x, (list, tuple)))
             self.log(old or text)
-            self.step(st, ctx)
+            try:
+                self.step(st, ctx)
+            except Failed as e:
+                # k.py named a target never reached as its flow wrote it, `tapuntil: never reached
+                # add_button`, which the KeePassDX measurement's check reads (RUN.md 18.11).
+                w = (old or '').split()
+                if st[0] in ('tapuntil', 'longpressuntil') and len(w) > 3 and w[1] == st[0] and \
+                        str(e).startswith(st[0] + ': never reached '):
+                    raise Failed(f'{st[0]}: never reached {w[3]}') from e
+                raise
             self.log(f'  ({time.monotonic() - t0:.2f} s' + (f': {text})' if old else ')'))
 
     def step(self, st, ctx):
