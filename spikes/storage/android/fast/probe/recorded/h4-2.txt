@@ -1,0 +1,53 @@
+### 2026-12-07T02:21:49.223Z waiting for boot (up to 600 s)
+### 2026-12-07T02:22:32.620Z booted after 43 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 02:22:40 UTC 2026
+Mon Dec  7 02:22:40 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+  server started (587) PROPFIND 207
+  a prepared; saved: OK
+== states: the session across the device's states (state a, SOLD over WebDAV through rclone)
+  load a: OK
+  the server reached from the device after 0.6 s: HTTP/1.0 401 Unauthorized
+  server kpg-h4.kdbx before: 2549 bytes, mtime 2026-12-07 03:17:37.041157578 +0100 sha256 e442ae383d06956338ba691215e348b2b865a481411b973a8a222f3fe9bb0abd | server kpg-h4.kdbx after:  2165 bytes, mtime 2026-12-07 03:23:50.877884308 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867 (from SOLD.kdbx)
+  opened over WebDAV in 40.9 s
+  appendpw:    appended to the focused field (was 6 characters)
+  watch.sh 6 s, notif.sh and devstate.sh: 7.2 s; the session answers: True (0.08 s), 7.3 s after the press
+  deskstep.sh as a host step: 0.8 s
+  mksnew-bg.sh as a host step: 1.8 s
+    SNEW.kdbx
+    desk-a-in.kdbx
+    desk-a.kdbx
+    phone-before-sync-localbackup.kdbx
+    phone-before-sync.kdbx
+  HOME: the session answers: True (0.04 s), 4.2 s after the press; device HOME: mWakefulness=Awake, pid 4205, top mResumedActivity: ActivityRecord{e46655d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivit
+    back: rid:fabAddNew found True 1.4 s after the first press back
+  the screen off: the session answers: True (0.10 s), 4.4 s after the press; device the-screen-off: mWakefulness=Asleep, pid 4205, top , service 
+    back: rid:fabAddNew found True 3.2 s after the first press back
+  SIGKILL: the session answers: True (0.05 s), 6.2 s after the press; device SIGKILL: mWakefulness=Awake, pid 6067, top mResumedActivity: ActivityRecord{9d2cd6 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.Pas
+    back: rid:password_edit found True 0.7 s after the first press back
+    unlocked again 10.2 s after the first press back
+  force-stop: the session answers: True (0.03 s), 3.8 s after the press; device force-stop: mWakefulness=Awake, pid , top mResumedActivity: ActivityRecord{e46655d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActiv
+    back: rid:password_edit found True 6.6 s after the first press back
+    unlocked again 16.4 s after the first press back
+== sftp: rclone's SFTP server and the opening over SFTP (state a)
+  sftp server started (2404): 1 listener(s) on 2022
+    | 2026/12/07 03:25:56 NOTICE: Generating 2048 bit key pair at "<home>/kpg-fast/server/sftp-cache/serve-sftp/id_rsa"
+    | 2026/12/07 03:25:56 NOTICE: Generating ECDSA p256 key pair at "<home>/kpg-fast/server/sftp-cache/serve-sftp/id_ecdsa"
+    | 2026/12/07 03:25:56 NOTICE: Generating Ed25519 key pair at "<home>/kpg-fast/server/sftp-cache/serve-sftp/id_ed25519"
+    | 2026/12/07 03:25:56 NOTICE: SFTP server listening on [::]:2022
+  load a: OK
+  the device: SSH-2.0-rclone/v1.68.2
+  server kpg-h4.kdbx before: 2501 bytes, mtime 2026-12-07 03:25:06.541897537 +0100 sha256 65abf73c878c933a3284191a64ad4c7f6a2fdcddc25c7f0fef7f1a629275d055 | server kpg-h4.kdbx after:  2165 bytes, mtime 2026-12-07 03:26:21.638624071 +0100 sha256 607232ed1f80ef1e4f28c9e83adc94616657b7f62d04434da489b3dcffbe3867 (from SOLD.kdbx)
+  opened over SFTP in 58.6 s
+       dialog alertTitle: 'Enter SFTP login data:'
+       dialog alertTitle: 'Keepass2Android'
+       dialog message: "The authenticity of host '[10.0.2.2]:2022' can't be established.\nECDSA key fingerprint is SHA256:<fingerprint> you sure you want to continue connecting?"
+       maybe tapped (887, 1438) 'Yes'
+       dialog alertTitle: 'Keepass2Android'
+       dialog message: '/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist.\nAre you sure you want to create it?'
+       maybe tapped (887, 1356) 'Yes'
+  logins as kpg in the server's log: 4
+stopped
