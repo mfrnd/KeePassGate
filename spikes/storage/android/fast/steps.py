@@ -21,6 +21,7 @@ screen read through the session rather than a dump per step:
   ('host', ARGV...)              run a command on this side, log its output, fail on non-zero
   ('adb', ARGV...)               adb ARGV, logged
   ('ifthen', SPEC, secs, STEPS)  run STEPS if SPEC appears within secs
+  ('ifnot', SPEC, secs, STEPS)   run STEPS unless SPEC appears within secs
   ('scrollto', SPEC[, n])        swipe up as k.py's scrollto did until SPEC is on screen (n swipes)
   ('events', secs, LABEL)        watch secs for toasts, window titles and notifications (below)
   ('sleep', secs)                wait
@@ -68,7 +69,11 @@ flow's listings alone.
 
 With `kpy`, a press is logged as k.py logged it as well, `tapped (x, y) 'label'`, its center and the
 first of its text, description and id: the KeePassDX measurement's check finds an answer by that
-line.
+line. With `waits` as well, a wait (`ifthen`, `ifnot`) and a `checkstate` carrying the old flow's
+line are logged in k.py's words alone, the old line's pattern and sub-flow named: `'Merge.changes'
+is there: running k2a-bg-pending.flow`, `'fabAddNew' is not there: k2a-bg-second.flow skipped`,
+`'^Always.merge.on.conflict$' checked=true`, by which the background measurement's check reads an
+answer (RUN.md 18.12). A `checkstate` SPEC `textre:<regex>` finds its row by the regex, as k.py did.
 
 SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `desc:<exact>`,
 `ui:<UiSelector>`. `${VAR}` in any string is replaced from ctx.
@@ -143,8 +148,13 @@ def center(bounds):
 
 
 class Runner:
-    def __init__(self, wd, adb, out, kpy=False):
-        self.wd, self.adb, self.out, self.kpy = wd, adb, out, kpy
+    def __init__(self, wd, adb, out, kpy=False, waits=False):
+        self.wd, self.adb, self.out, self.kpy, self.waits = wd, adb, out, kpy, waits
+        self.old = None
+
+    def old_words(self):
+        """The old flow's command words of the step running, when it carries its old line."""
+        return self.old.split()[1:] if self.waits and self.old else None
 
     def where(self, el):
         """An element's center and its label as k.py named a node it pressed: its text, else its
@@ -383,11 +393,13 @@ class Runner:
             if not st:
                 self.log(old)
                 continue
-            st = self.sub(st, ctx) if st[0] != 'ifthen' else (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
+            st = self.sub(st, ctx) if st[0] not in ('ifthen', 'ifnot') else \
+                (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
             t0 = time.monotonic()
             shown = st[:2] + ('<the password>',) if st[0] == 'typepw' else st
             text = ' '.join(str(x) for x in shown if not isinstance(x, (list, tuple)))
             self.log(old or text)
+            self.old = old
             try:
                 self.step(st, ctx)
             except Failed as e:
@@ -565,13 +577,19 @@ class Runner:
         elif cmd == 'adb':
             for ln in self.adb(*a).splitlines():
                 self.log('  | ' + ln)
-        elif cmd == 'ifthen':
-            el = wd.wait(a[0], float(a[1]))
-            if el is None:
-                self.log(f'  {a[0]} is not there')
-                self.screen()
+        elif cmd in ('ifthen', 'ifnot'):
+            el = self.wait_any(a[0], float(a[1]))
+            go = (el is None) == (cmd == 'ifnot')
+            w = self.old_words()
+            if w and len(w) > 3 and w[0] == cmd:
+                # k.py's words, the pattern and the sub-flow as the old line names them.
+                self.log(f'  {w[1]!r} is {"not " if el is None else ""}there: '
+                         + (f'running {w[3]}' if go else f'{w[3]} skipped'))
             else:
-                self.log(f'  {a[0]} is there')
+                self.log(f'  {a[0]} is {"not " if el is None else ""}there')
+            if el is None:
+                self.screen()
+            if go:
                 self.run(a[2], ctx)
         elif cmd == 'checkstate':
             # The checkbox on the menu row holding the text, from the page source (logged only).
@@ -579,8 +597,9 @@ class Runner:
             root = ET.fromstring(wd.source())
             parent = {c: p for p in root.iter() for c in p}
             state = None
+            rx = re.compile(a[0][len('textre:'):]) if a[0].startswith('textre:') else None
             for n in root.iter():
-                if n.get('text') == a[0]:
+                if (rx.search(n.get('text') or '') if rx else n.get('text') == a[0]):
                     m = n
                     for _ in range(6):
                         if m is None:
@@ -591,8 +610,11 @@ class Runner:
                             break
                         m = parent.get(m)
                     break
-            # k.py's words where it found nothing to check, so that no state is read off them.
-            self.log(f'  {a[0]!r} checked={state}' if state else f'  checkstate: no checkable node found for {a[0]!r}')
+            # k.py's words where it found nothing to check, so that no state is read off them; with
+            # `waits`, the old line's pattern in place of the row's text.
+            w = self.old_words()
+            name = w[1] if w and len(w) > 1 and w[0] == 'checkstate' else a[0]
+            self.log(f'  {name!r} checked={state}' if state else f'  checkstate: no checkable node found for {name!r}')
         elif cmd == 'devsaved':
             # The device's file written: its hash no longer the one given, and the same twice, 1 s
             # apart. The hash it settled on is ${DEVSHA}, for a later save of the same case.
