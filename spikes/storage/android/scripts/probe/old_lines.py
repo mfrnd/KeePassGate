@@ -48,11 +48,14 @@ SY = ('sy', 'sftp')
 # moment (RUN.md 18.14).
 WAITED = re.compile(r'^(k2a-(rename-g|delete|merge|A|add)|kpd-(A|edit-e1|edit-carriers|delete))\.flow:')
 
-# The kinds of step each of k.py's commands is, as steps.py's vocabulary stands for it.
+# The kinds of step each of k.py's commands is, as steps.py's vocabulary stands for it. k.py's
+# typepwck and typepwdx typed a password by adb's keys and read the field back (typepwdx emptying it
+# first and showing its text), which the session's `typepw` does not: each is a kind of its own, and
+# the session's typing in their place a named substitution (RUN.md 18.16).
 KINDS = {
     'tap': {'tap', 'pick'}, 'maybe': {'maybe'}, 'waitfor': {'waitfor'}, 'sleep': {'sleep'},
     'ifthen': {'ifthen'}, 'ifnot': {'ifnot'}, 'type': {'type'}, 'text': {'type'}, 'typepw': {'typepw'},
-    'typepwck': {'typepw'}, 'typepwdx': {'typepw', 'typepwdx'}, 'appendpw': {'appendpw'}, 'append': {'append'},
+    'typepwck': {'typepwck'}, 'typepwdx': {'typepwdx'}, 'appendpw': {'appendpw'}, 'append': {'append'},
     'appendto': {'append'}, 'dialog': {'dialog'}, 'list': {'list'}, 'longpress': {'longpress'},
     'key': {'key'}, 'gone': {'gone'}, 'assert': {'assert'}, 'fail': {'fail'}, 'host': {'host'},
     'sh': {'adb', 'raw'}, 'adb': {'adb', 'raw'}, 'scrollto': {'scrollto'}, 'checkstate': {'checkstate'},
@@ -138,6 +141,9 @@ SUBSTITUTIONS = [
      lambda w, st, f: w[:2] == ['tap', 'fabAddNewEntry'] and tuple(st[:2]) == ('tap', 'text:Add entry')),
     ('an assert of a text no screen holds, the attempt\'s failure, a fail', 'RUN.md 18.9',
      lambda w, st, f: w[:1] == ['assert'] and st[0] == 'fail' and w[1:2] and w[1] in ' '.join(st[1:])),
+    (("a password typed whole by the session and held to its length, where k.py's typepwck and typepwdx "
+      "typed it by adb's keys and read the field back"), 'RUN.md 18.15, 18.16',
+     lambda w, st, f: w[:1] in (['typepwck'], ['typepwdx']) and st[0] == 'typepw'),
 ]
 # The steps the port puts between the old flows' lines, each by name: (name, the section naming it, a
 # test of the step).

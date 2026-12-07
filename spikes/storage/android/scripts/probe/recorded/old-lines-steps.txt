@@ -209,6 +209,7 @@ The substitutions the port makes on purpose, and the steps and case runs each co
 | the file pressed in the picker, where k.py walked its list by keys | RUN.md 18.10 | 41 | 41 |
 | Keepass2Android's Add entry pressed by its text, where k.py pressed its id fabAddNewEntry | RUN.md 18.4 | 52 | 52 |
 | an assert of a text no screen holds, the attempt's failure, a fail | RUN.md 18.9 | 5 | 5 |
+| a password typed whole by the session and held to its length, where k.py's typepwck and typepwdx typed it by adb's keys and read the field back | RUN.md 18.15, 18.16 | 184 | 167 |
 | a pause of 2.5 s before a listing the old flow took that much later, after a dump of its own or after the write (a step with no old line) | RUN.md 18.8, 18.14 | 203 | 93 |
 | the file marked before the merge, for the bounded watch (a step with no old line) | RUN.md 18.10 | 10 | 10 |
 | the bounded watch after a merge the old flow waited a fixed time for (a step with no old line) | RUN.md 18.10 | 2 | 2 |

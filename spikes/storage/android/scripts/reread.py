@@ -12,21 +12,27 @@ written to `<out>\\<record>\\<name>.txt`, and a line per output gives its last l
 `tags` (the runs held to another run's record, by their logs), `paced` (the pace measurement's
 runs, each read in its recorded run's place, RUN.md 18.14), `restart` (state c's two more runs of
 RUN.md 18.15, read the same way) or `crashes` (E8's runs of RUN.md 18.15, read so), every one when
-none is given. The scratch directory is `<out>\\<record>\\`; nothing below `scripts\\recorded\\` is written. A check's
-output is also held to the claims expected not to hold on that record (`claims.py`, `expect\\`)
-where a list is kept.
+none is given. `<out>` holds the outputs alone: the copies of the records, and the intended record,
+are made below a directory of their own in the system's temporary directory and taken away at the
+end, since a copy below a long directory meets paths over 260 characters, which Python's file calls
+fail on a Windows without long paths (RUN.md 18.16). Nothing below `scripts\\recorded\\` is written. A
+check's output is also held to the claims expected not to hold on that record (`claims.py`,
+`expect\\`) where a list is kept.
 """
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.dirname(HERE)
 FR = os.path.join(HERE, 'recorded')
 REC = os.path.join(A, 'recorded')
 SUBS = ('overwrite', 'k2a-synchronize', 'k2a-background', 'keepassdx')
+# The directory the copies are made below (`main`), short whatever `<out>` is.
+SHORT = ''
 
 
 def sc(*names):
@@ -269,14 +275,16 @@ def py(script, *args, out):
 
 
 def prepare(name, where, out):
-    """The record copied below out and filled; its first measurement's part alone beside it."""
+    """The record copied below SHORT and filled, its first measurement's part alone beside it; the
+    outputs' directory below out."""
     work = os.path.join(out, name)
     shutil.rmtree(work, ignore_errors=True)
-    copy = os.path.join(work, 'record')
+    os.makedirs(work)
+    copy = os.path.join(SHORT, name, 'record')
     shutil.copytree(os.path.join(FR, where), copy)
     if os.path.exists(os.path.join(copy, 'same.sha256')):
         py(os.path.join(HERE, 'thin.py'), 'fill', copy, REC, out=os.path.join(work, 'fill.txt'))
-    first = os.path.join(work, 'first')
+    first = os.path.join(SHORT, name, 'first')
     os.makedirs(first)
     for n in os.listdir(copy):
         if n not in SUBS and n != 'same.sha256':
@@ -315,8 +323,9 @@ def tags(out, rows):
     """Each run of `TAGS`, its step log alone, held to the recorded run's log by the questions and
     the screens, that log expected."""
     work = os.path.join(out, 'tags')
+    os.makedirs(work, exist_ok=True)
     for fresh, rec in TAGS:
-        d = os.path.join(work, fresh)
+        d = os.path.join(SHORT, 'tags', fresh)
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(os.path.join(d, 'sync'))
         shutil.copy(os.path.join(FR, 'k2a-bg', 'logs', 'k2a-sy', fresh + '.log'), os.path.join(d, 'sync'))
@@ -367,8 +376,9 @@ def paced(out, rows, where='rr-pace/record/k2a-background', name='paced', table=
     rec = os.path.join(REC, 'k2a-background')
     table = table or PACED
     work = os.path.join(out, name)
+    os.makedirs(work, exist_ok=True)
     # The background part alone, with its lines of the record's manifest, filled (`thin.py`).
-    src = os.path.join(work, 'record')
+    src = os.path.join(SHORT, name, 'record')
     shutil.rmtree(src, ignore_errors=True)
     kept, sub = os.path.join(FR, os.path.dirname(where.rstrip('/'))), os.path.basename(where.rstrip('/'))
     shutil.copytree(os.path.join(kept, sub), os.path.join(src, sub))
@@ -392,7 +402,7 @@ def paced(out, rows, where='rr-pace/record/k2a-background', name='paced', table=
             # of the record's run that crashed as well, whose claims read the crash (M8).
             readings.append((f, 'bg-d-amcon-r1'))
     for f, t in readings:
-        d = os.path.join(work, f if t == table[f] else f'{f}-as-{t}')
+        d = os.path.join(SHORT, name, f if t == table[f] else f'{f}-as-{t}')
         shutil.rmtree(d, ignore_errors=True)
         part = os.path.join(d, 'k2a-background')
         shutil.copytree(rec, part)
@@ -432,12 +442,20 @@ def paced(out, rows, where='rr-pace/record/k2a-background', name='paced', table=
 
 
 def main(argv):
+    global SHORT
     out = os.path.abspath(argv[0])
     names = argv[1:] or [*RECORDS, 'readings', 'tags', 'paced', 'restart', 'crashes']
-    intended = os.path.join(out, 'intended')
-    if not os.path.isdir(intended):
-        os.makedirs(out, exist_ok=True)
-        py(os.path.join(HERE, 'intended.py'), REC, intended, out=os.path.join(out, 'intended.txt'))
+    os.makedirs(out, exist_ok=True)
+    SHORT = tempfile.mkdtemp(prefix='reread-')
+    try:
+        return read(out, names)
+    finally:
+        shutil.rmtree(SHORT, ignore_errors=True)
+
+
+def read(out, names):
+    intended = os.path.join(SHORT, 'intended')
+    py(os.path.join(HERE, 'intended.py'), REC, intended, out=os.path.join(out, 'intended.txt'))
     rows = []
     for name in names:
         if name in ('readings', 'tags', 'paced', 'restart', 'crashes'):

@@ -45,4 +45,6 @@ as it must: old_lines, the wait for the open at 90 s: must fail, exit 1: k2a-ope
 as it must: old_lines, the wait for the open at 120 s, which no substitution names (RUN.md 18.14): must fail, exit 1: k2a-open.flow:13 waitfor fabAddNew 60  ->  waitfor rid:fabAddNew 120
 as it must: old_lines, a pause of 3 s with no old line, where 2.5 s is named: must fail, exit 1: (no old line)  ->  sleep 3
 as it must: old_lines, a pause of 2.5 s with no old line (named): must holds, exit 0: the line's or a named substitution
-47 proofs, 47 as they must, 0 not
+as it must: old_lines, k.py's typepwdx made the session's typing of the password (named, RUN.md 18.16): must holds, exit 0: the line's or a named substitution
+as it must: old_lines, k.py's typepwck made typepwdx, a kind of its own (RUN.md 18.16): must fail, exit 1: k2a-sftp-open.flow:35 typepwck password_edit <the password>  ->  typepwdx rid:password_edit <the password>
+49 proofs, 49 as they must, 0 not

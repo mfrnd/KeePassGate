@@ -4,7 +4,11 @@ fresh record that held, then on copies of it with one thing taken away, moved or
 every such copy must fail, and on copies with what the comparison sets aside changed, where every
 such copy must hold.
 
-    uv run --no-project python -I -X utf8 proofs.py <scratch directory>
+    uv run --no-project python -I -X utf8 proofs.py
+
+The copies are made below a directory of their own in the system's temporary directory, taken away
+at the end, since a copy below a long directory meets paths over 260 characters, which Python's file
+calls fail on a Windows without long paths (RUN.md 18.16).
 
 - **What is missing** (`compare_dumps.py`, `compare_dialogs.py --all`, `compare_screens.py`,
   `compare_read.py`, `compare_times.py`): a fresh dump, a fresh verdict key, a fresh step 8 label,
@@ -19,7 +23,8 @@ such copy must hold.
   60 s taken away, and its CPU samples set to KeePassDX's idle 10 %, each fails.
 - **The steps** (`old_lines.py`): a step that is its old line's command, or a named substitution,
   holds; a press on another element, a long press made a tap, a wait with other seconds, the open's
-  wait at a bound no substitution names and a pause no substitution names each fail.
+  wait at a bound no substitution names, a pause no substitution names and a typing of another kind
+  than its line's each fail.
 
 The kept records read are `scripts\\recorded\\kpdx-3\\` (filled from the record), `k2a-device-4\\`,
 `k2a-bg\\` and the gate reading of `h4-gate\\`. Prints a line per proof, what was done and whether
@@ -30,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
@@ -64,12 +70,15 @@ def copy(src, dst):
 
 
 def edit(path, fn):
-    with open(path, encoding='utf-8', newline='') as fh:
+    """A copy's file changed by fn, read with its line ends as LF whatever the checkout wrote (Git
+    checks a text file out with CRLF on Windows, which fn's patterns do not match), written LF; the
+    comparisons read either alike."""
+    with open(path, encoding='utf-8') as fh:
         text = fh.read()
     new = fn(text)
     if new == text:
         raise SystemExit(f'nothing changed in {path}')
-    with open(path, 'w', encoding='utf-8', newline='') as fh:
+    with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(new)
 
 
@@ -294,17 +303,25 @@ def lines():
             ('the wait for the open at 120 s, which no substitution names (RUN.md 18.14)',
              ('k2a-open.flow:13 waitfor fabAddNew 60', ('waitfor', 'rid:fabAddNew', 120)), 'fail'),
             ('a pause of 3 s with no old line, where 2.5 s is named', (None, ('sleep', 3)), 'fail'),
-            ('a pause of 2.5 s with no old line (named)', (None, ('sleep', 2.5)), 'holds')):
+            ('a pause of 2.5 s with no old line (named)', (None, ('sleep', 2.5)), 'holds'),
+            ('k.py\'s typepwdx made the session\'s typing of the password (named, RUN.md 18.16)',
+             ('kpdx-open.flow:9 typepwdx <the password>', ('typepw', 'rid:password_text_view', '<the password>')),
+             'holds'),
+            ('k.py\'s typepwck made typepwdx, a kind of its own (RUN.md 18.16)',
+             ('k2a-sftp-open.flow:35 typepwck password_edit <the password>',
+              ('typepwdx', 'rid:password_edit', '<the password>')), 'fail')):
         bad = ol.judge([pair], defaultdict(lambda: [0, set()]), 'proof')
         proof(f'old_lines, {what}', want, 1 if bad else 0, '; '.join(bad) or 'the line\'s or a named substitution')
 
 
 def main(argv):
-    work = os.path.abspath(argv[0])
-    os.makedirs(work, exist_ok=True)
-    first, intended, x1 = missing(work)
-    times(work, first, intended, x1)
-    classes(work)
+    work = tempfile.mkdtemp(prefix='proofs-')
+    try:
+        first, intended, x1 = missing(work)
+        times(work, first, intended, x1)
+        classes(work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     lines()
     bad = sum(not ok for ok, _ in rows)
     print(f'{len(rows)} proofs, {len(rows) - bad} as they must, {bad} not')
