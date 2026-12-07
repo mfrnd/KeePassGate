@@ -1,0 +1,44 @@
+1c1
+< # file S-aes-plain.kdbx size=7735 sha256=bb6ad748fe2906c9fd157a0520394c32ed0a77de111874fbc8c8d19988c76eee
+---
+> # file kpd-save-aes-plain.kdbx size=7287 sha256=54c78e9779ab9eb612334f7aab633fd02a592db3fd7f574bfdc35df177a9681c
+338a339,365
+> E ~1c4cfb82 H2026-12-06T23:06:30Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~1c4cfb82 H2026-12-06T23:06:30Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~1c4cfb82 H2026-12-06T23:06:30Z prev -
+> E ~1c4cfb82 H2026-12-06T23:06:30Z t.accessed 2026-12-06T23:06:30Z
+> E ~1c4cfb82 H2026-12-06T23:06:30Z t.created 2026-12-06T23:06:30Z
+> E ~1c4cfb82 H2026-12-06T23:06:30Z t.expires 0 2026-12-06T23:06:26Z
+> E ~1c4cfb82 H2026-12-06T23:06:30Z t.location 2026-12-06T23:06:26Z
+> E ~1c4cfb82 H2026-12-06T23:06:30Z t.modified 2026-12-06T23:06:30Z
+> E ~1c4cfb82 H2026-12-06T23:06:30Z tags []
+> E ~1c4cfb82 H2026-12-06T23:06:30Z usage 0
+> E ~1c4cfb82 S Notes p=0 ""
+> E ~1c4cfb82 S Password p=1 ""
+> E ~1c4cfb82 S Title p=0 "droid-added"
+> E ~1c4cfb82 S URL p=0 ""
+> E ~1c4cfb82 S UserName p=0 ""
+> E ~1c4cfb82 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~1c4cfb82 history.count 1
+> E ~1c4cfb82 misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~1c4cfb82 parent Root (Storage probe)
+> E ~1c4cfb82 prev -
+> E ~1c4cfb82 t.accessed 2026-12-06T23:06:35Z
+> E ~1c4cfb82 t.created 2026-12-06T23:06:30Z
+> E ~1c4cfb82 t.expires 0 2026-12-06T23:06:26Z
+> E ~1c4cfb82 t.location 2026-12-06T23:06:26Z
+> E ~1c4cfb82 t.modified 2026-12-06T23:06:35Z
+> E ~1c4cfb82 tags []
+> E ~1c4cfb82 usage 0
+341c368
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+396c423
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+419c446
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-06T23:38:03Z

@@ -1,0 +1,8 @@
+1c1
+< # file kpd-delete.kdbx size=7237 sha256=8a99b48326067adac82888d62c02305fb6a26106b80132283b8a8f9af4ed6eae
+---
+> # file into-kp.kdbx size=7781 sha256=5932fc66f8dfedc17c5a9db4ee5b1efabf3e1567107f1b0ecf9f327ee7869b87
+403c403
+< M settingsChanged 2026-12-06T23:38:24Z
+---
+> M settingsChanged 2026-12-06T23:38:23Z

@@ -1,0 +1,50 @@
+1c1
+< # file S-aes.kdbx size=7895 sha256=53a57d5411c2507f9b06bbf86817a9597ed4b73722492b5f684fad13b20a6168
+---
+> # file kpd-save-aes.kdbx size=7335 sha256=408566c2ae5e46860aa85c5ef58a9fcd9af1f2869d0656aa1221837c371a2260
+6d5
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+162d160
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+340a339,365
+> E ~3a40cc32 H2026-12-06T23:05:08Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~3a40cc32 H2026-12-06T23:05:08Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~3a40cc32 H2026-12-06T23:05:08Z prev -
+> E ~3a40cc32 H2026-12-06T23:05:08Z t.accessed 2026-12-06T23:05:08Z
+> E ~3a40cc32 H2026-12-06T23:05:08Z t.created 2026-12-06T23:05:08Z
+> E ~3a40cc32 H2026-12-06T23:05:08Z t.expires 0 2026-12-06T23:05:05Z
+> E ~3a40cc32 H2026-12-06T23:05:08Z t.location 2026-12-06T23:05:05Z
+> E ~3a40cc32 H2026-12-06T23:05:08Z t.modified 2026-12-06T23:05:08Z
+> E ~3a40cc32 H2026-12-06T23:05:08Z tags []
+> E ~3a40cc32 H2026-12-06T23:05:08Z usage 0
+> E ~3a40cc32 S Notes p=0 ""
+> E ~3a40cc32 S Password p=1 ""
+> E ~3a40cc32 S Title p=0 "droid-added"
+> E ~3a40cc32 S URL p=0 ""
+> E ~3a40cc32 S UserName p=0 ""
+> E ~3a40cc32 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~3a40cc32 history.count 1
+> E ~3a40cc32 misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~3a40cc32 parent Root (Storage probe)
+> E ~3a40cc32 prev -
+> E ~3a40cc32 t.accessed 2026-12-06T23:05:14Z
+> E ~3a40cc32 t.created 2026-12-06T23:05:08Z
+> E ~3a40cc32 t.expires 0 2026-12-06T23:05:05Z
+> E ~3a40cc32 t.location 2026-12-06T23:05:05Z
+> E ~3a40cc32 t.modified 2026-12-06T23:05:14Z
+> E ~3a40cc32 tags []
+> E ~3a40cc32 usage 0
+343c368
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+359d383
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+399c423
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+422c446
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-06T23:38:04Z

@@ -1,0 +1,26 @@
+== k2a-save-argon: no k2a/save-argon/k2a-save-argon.kdbx under <scratch>/r1/first/runs, not made
+== k2a-edit-e1: no k2a/edit-e1/k2a-edit-e1.kdbx under <scratch>/r1/first/runs, not made
+== k2a-edit-carriers: no k2a/edit-carriers/k2a-edit-carriers.kdbx under <scratch>/r1/first/runs, not made
+== k2a-merge-CP-with-C: no k2a/merge-CP-r1/k2a-merge-CP-r1.kdbx under <scratch>/r1/first/runs, not made
+== k2a-merge-CP-with-P: no k2a/merge-CP-r1/k2a-merge-CP-r1.kdbx under <scratch>/r1/first/runs, not made
+== k2a-merge-PC-with-C: no k2a/merge-PC-r1/k2a-merge-PC-r1.kdbx under <scratch>/r1/first/runs, not made
+== k2a-merge-PC-with-P: no k2a/merge-PC-r1/k2a-merge-PC-r1.kdbx under <scratch>/r1/first/runs, not made
+== kpd-save-argon into-kp: 38 lines differ from the base, 4 from the phone's file, 38 from KeePass's copy
+== kpd-save-argon into-phone: 35 lines differ from the base, 7 from the phone's file, 35 from KeePass's copy
+== kpd-edit-e1 into-kp: 43 lines differ from the base, 7 from the phone's file, 43 from KeePass's copy
+== kpd-edit-e1 into-phone: 41 lines differ from the base, 3 from the phone's file, 41 from KeePass's copy
+== kpd-edit-carriers into-kp: 76 lines differ from the base, 9 from the phone's file, 76 from KeePass's copy
+== kpd-edit-carriers into-phone: 74 lines differ from the base, 3 from the phone's file, 74 from KeePass's copy
+== kpd-delete into-kp: 37 lines differ from the base, 4 from the phone's file, 37 from KeePass's copy
+== kpd-delete into-phone: 28 lines differ from the base, 13 from the phone's file, 28 from KeePass's copy
+== kpdx-save-argon: no kpdx/save-argon/kpdx-save-argon.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-edit-e1: no kpdx/edit-e1/kpdx-edit-e1.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-edit-carriers: no kpdx/edit-carriers/kpdx-edit-carriers.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-rename-g: no kpdx/rename-g/kpdx-rename-g.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-delete: no kpdx/delete/kpdx-delete.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-merge-fromCP-with-C: no kpdx/merge-fromCP-r1/kpdx-merge-fromCP-r1.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-merge-fromCP-with-P: no kpdx/merge-fromCP-r1/kpdx-merge-fromCP-r1.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-merge-fromPC-with-C: no kpdx/merge-fromPC-r1/kpdx-merge-fromPC-r1.kdbx under <scratch>/r1/first/runs, not made
+== kpdx-merge-fromPC-with-P: no kpdx/merge-fromPC-r1/kpdx-merge-fromPC-r1.kdbx under <scratch>/r1/first/runs, not made
+sync-all.sh: 15.0 s
+labels: 4

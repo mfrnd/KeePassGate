@@ -1,0 +1,14 @@
+1c1
+< # file kpd-edit-e1.kdbx size=7333 sha256=7c1c0c14360333e2159eed887161f5ca1c4ae66ddb3e5a179b588557ad6f5dba
+---
+> # file into-kp.kdbx size=7973 sha256=2a3712a392a5c9b87ce69598b2c64a6a194540929a4c2a52f38641d593511ac5
+54a55
+> E E1 H2026-11-01T14:00:00Z CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+64c65
+< E E1 H2026-11-01T14:00:00Z t.accessed 2026-12-06T23:09:14Z
+---
+> E E1 H2026-11-01T14:00:00Z t.accessed 2026-11-01T14:00:00Z
+70c71
+< E E1 H2026-11-01T14:00:00Z usage 1
+---
+> E E1 H2026-11-01T14:00:00Z usage 0

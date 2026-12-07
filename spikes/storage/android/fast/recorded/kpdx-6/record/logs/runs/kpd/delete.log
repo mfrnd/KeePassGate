@@ -1,0 +1,119 @@
+### 2026-12-06T23:07:22.999Z kpd-delete kpd delete flow=kpd-delete.flow opened=S-argon arriving=- reset=snapshot state=kpd FLOW=kpd-delete.flow (versionName=2.7)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.2 s, adb 0.3 s
+device clock 2026-12-06T23:03:33, host 2026-12-06T23:07:25.836Z
+device clock set: Sun Dec  6 23:07:25 UTC 2026
+new session after the load (8.1 s)
+state kpd as its preparation left it: all-files access No operations. Default mode: default
+<home>/kpg-fast/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 117.8 MB/s (7941 bytes in 0.000s)
+pushed sha256 ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+[2026-12-06T23:07:33.990Z] kpd-delete.flow:5 include kpd-open.flow
+[2026-12-06T23:07:33.990Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=67ms (0ms mobile, 0ms wifi, 67ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T23:07:34.518Z]   (0.53 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
+[2026-12-06T23:07:34.518Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-06T23:07:34.611Z]   (0.09 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
+[2026-12-06T23:07:34.612Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-06T23:07:34.954Z]   tapped (137, 453) 'OPEN'
+[2026-12-06T23:07:37.012Z]   desc:Show roots after 1 press(es)
+[2026-12-06T23:07:37.012Z]   (2.40 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
+[2026-12-06T23:07:37.012Z] kpd-open.flow:7 include picker.flow
+[2026-12-06T23:07:37.012Z] picker.flow:4 pick kpd-delete.kdbx
+[2026-12-06T23:07:37.283Z]   tapped (342, 1271) 'kpd-delete.kdbx'
+[2026-12-06T23:07:37.283Z]   (0.27 s: pick kpd-delete.kdbx)
+[2026-12-06T23:07:37.283Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-06T23:07:39.291Z]   (2.01 s: waitfor rid:pass_ok 40)
+[2026-12-06T23:07:39.291Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-06T23:07:42.433Z]   typed 35 characters
+[2026-12-06T23:07:42.433Z]   (3.14 s: typepw rid:password <the password>)
+[2026-12-06T23:07:42.433Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-06T23:07:42.739Z]   tapped (137, 1045) 'OK'
+[2026-12-06T23:07:45.572Z]   rid:add_entry after 1 press(es)
+[2026-12-06T23:07:45.572Z]   (3.14 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-06T23:07:45.572Z] kpd-delete.flow:6 tap ^G$
+[2026-12-06T23:07:47.090Z]   tapped (524, 456) 'G'
+[2026-12-06T23:07:47.090Z]   (1.52 s: tap text:G)
+[2026-12-06T23:07:47.090Z] kpd-delete.flow:7 longpress ^E2$
+[2026-12-06T23:07:50.629Z]   long-pressed (598, 694) for 2500 ms text:E2
+[2026-12-06T23:07:50.629Z]   (3.54 s: longpress text:E2)
+[2026-12-06T23:07:50.629Z] kpd-delete.flow:8 waitfor ^Delete$ 10
+[2026-12-06T23:07:50.691Z]   (0.06 s: waitfor text:Delete 10)
+[2026-12-06T23:07:50.691Z] kpd-delete.flow:9 list
+  LinearLayout        (810, 760)   id=content                      text='' desc=''
+  TextView            (810, 759)   id=title                        text='Open' desc=''
+  LinearLayout        (810, 892)   id=content                      text='' desc=''
+  TextView            (810, 891)   id=title                        text='Delete' desc=''
+[2026-12-06T23:07:50.853Z]   (0.16 s: list)
+[2026-12-06T23:07:50.854Z] kpd-delete.flow:10 tap ^Delete$
+[2026-12-06T23:07:52.433Z]   tapped (810, 891) 'Delete'
+[2026-12-06T23:07:52.433Z]   (1.58 s: tap text:Delete)
+[2026-12-06T23:07:52.433Z] kpd-delete.flow:11 gone ^E2$ 60
+[2026-12-06T23:07:52.545Z]   (0.11 s: gone text:E2 60)
+[2026-12-06T23:07:52.545Z] kpd-delete.flow:12 sleep 6
+[2026-12-06T23:07:53.809Z]   /sdcard/Download/kpd-delete.kdbx written and steady after 1.3 s: a87a59d8668bd30108fdfd078a5a24c9f277d9a9053e232b5036061cab05c756
+[2026-12-06T23:07:53.809Z]   (1.26 s: devsaved /sdcard/Download/kpd-delete.kdbx ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614 60)
+[2026-12-06T23:07:53.809Z] kpd-delete.flow:13 adb pull /sdcard/Download/kpd-delete.kdbx <work>/work/runs/kpd/delete/mid-recycled.kdbx
+/sdcard/Download/kpd-delete.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7285 bytes in 0.050s)
+[2026-12-06T23:07:53.891Z]   (0.08 s: raw pull /sdcard/Download/kpd-delete.kdbx <home>/kpg-fast/work/runs/kpd/delete/mid-recycled.kdbx)
+[2026-12-06T23:07:53.891Z] kpd-delete.flow:14 key BACK
+[2026-12-06T23:07:55.023Z]   (1.13 s: key BACK)
+[2026-12-06T23:07:55.024Z] kpd-delete.flow:15 waitfor ^Recycle.Bin$ 20
+[2026-12-06T23:07:55.680Z]   (0.66 s: waitfor text:Recycle Bin 20)
+[2026-12-06T23:07:55.680Z] kpd-delete.flow:16 tap ^Recycle.Bin$
+[2026-12-06T23:07:57.369Z]   tapped (524, 694) 'Recycle Bin'
+[2026-12-06T23:07:57.369Z]   (1.69 s: tap text:Recycle Bin)
+[2026-12-06T23:07:57.369Z] kpd-delete.flow:17 longpress ^E2$
+[2026-12-06T23:08:00.707Z]   long-pressed (598, 456) for 2500 ms text:E2
+[2026-12-06T23:08:00.707Z]   (3.34 s: longpress text:E2)
+[2026-12-06T23:08:00.718Z] kpd-delete.flow:18 waitfor ^Delete$ 10
+[2026-12-06T23:08:00.835Z]   (0.12 s: waitfor text:Delete 10)
+[2026-12-06T23:08:00.836Z] kpd-delete.flow:19 list
+  LinearLayout        (810, 522)   id=content                      text='' desc=''
+  TextView            (810, 521)   id=title                        text='Open' desc=''
+  LinearLayout        (810, 654)   id=content                      text='' desc=''
+  TextView            (810, 653)   id=title                        text='Delete' desc=''
+[2026-12-06T23:08:00.961Z]   (0.13 s: list)
+[2026-12-06T23:08:00.962Z] kpd-delete.flow:20 tap ^Delete$
+[2026-12-06T23:08:03.383Z]   tapped (810, 653) 'Delete'
+[2026-12-06T23:08:03.383Z]   (2.42 s: tap text:Delete)
+[2026-12-06T23:08:03.383Z] kpd-delete.flow:21 gone ^E2$ 60
+[2026-12-06T23:08:03.446Z]   (0.06 s: gone text:E2 60)
+[2026-12-06T23:08:03.446Z] kpd-delete.flow:22 sleep 6
+[2026-12-06T23:08:04.538Z]   /sdcard/Download/kpd-delete.kdbx written and steady after 1.1 s: 8a99b48326067adac82888d62c02305fb6a26106b80132283b8a8f9af4ed6eae
+[2026-12-06T23:08:04.538Z]   (1.09 s: devsaved /sdcard/Download/kpd-delete.kdbx a87a59d8668bd30108fdfd078a5a24c9f277d9a9053e232b5036061cab05c756 60)
+[2026-12-06T23:08:04.538Z] kpd-delete.flow:23 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Recycle Bin' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T23:08:04.679Z]   (0.14 s: list)
+total 12
+-rw------- 1 u0_a159 u0_a159 7237 2026-12-07 00:08:01.680000000 +0100 kpd-delete.kdbx
+
+device kpd-delete.kdbx sha256 8a99b48326067adac82888d62c02305fb6a26106b80132283b8a8f9af4ed6eae 7237 bytes, mtime 2026-12-07 00:08:01.680000000 +0100
+/sdcard/Download/kpd-delete.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7237 bytes in 0.047s)
+### flow rc=0 2026-12-06T23:08:04.875Z

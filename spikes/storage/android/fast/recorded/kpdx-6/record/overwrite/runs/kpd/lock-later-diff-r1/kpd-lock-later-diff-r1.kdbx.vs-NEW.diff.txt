@@ -1,0 +1,50 @@
+1c1
+< # file NEW-diff.kdbx size=11621 sha256=12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+---
+> # file kpd-lock-later-diff-r1.kdbx size=10997 sha256=3ed188f08213ed49f34b2e8551f08e51a59d5f123ec4817ae40dae19c7ef6020
+7d6
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+179d177
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+358a357,383
+> E ~d2466659 H2026-12-06T23:13:17Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~d2466659 H2026-12-06T23:13:17Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~d2466659 H2026-12-06T23:13:17Z prev -
+> E ~d2466659 H2026-12-06T23:13:17Z t.accessed 2026-12-06T23:13:17Z
+> E ~d2466659 H2026-12-06T23:13:17Z t.created 2026-12-06T23:13:17Z
+> E ~d2466659 H2026-12-06T23:13:17Z t.expires 0 2026-12-06T23:12:50Z
+> E ~d2466659 H2026-12-06T23:13:17Z t.location 2026-12-06T23:12:50Z
+> E ~d2466659 H2026-12-06T23:13:17Z t.modified 2026-12-06T23:13:17Z
+> E ~d2466659 H2026-12-06T23:13:17Z tags []
+> E ~d2466659 H2026-12-06T23:13:17Z usage 0
+> E ~d2466659 S Notes p=0 ""
+> E ~d2466659 S Password p=1 ""
+> E ~d2466659 S Title p=0 "phone-lock-later-diff-r1"
+> E ~d2466659 S URL p=0 ""
+> E ~d2466659 S UserName p=0 ""
+> E ~d2466659 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~d2466659 history.count 1
+> E ~d2466659 misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~d2466659 parent Root (Storage probe)
+> E ~d2466659 prev -
+> E ~d2466659 t.accessed 2026-12-06T23:13:22Z
+> E ~d2466659 t.created 2026-12-06T23:13:17Z
+> E ~d2466659 t.expires 0 2026-12-06T23:12:50Z
+> E ~d2466659 t.location 2026-12-06T23:12:50Z
+> E ~d2466659 t.modified 2026-12-06T23:13:22Z
+> E ~d2466659 tags []
+> E ~d2466659 usage 0
+361c386
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+377d401
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+417c441
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+440c464
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-06T23:38:09Z

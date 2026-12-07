@@ -1,0 +1,228 @@
+### 2026-12-06T23:12:31.278Z kpd-ow-lock kpd lock-later-diff-r1 flow=kpd-ow-lock.flow opened=OLD arriving=NEW-diff reset=snapshot state=kpd FLOW=kpd-ow-lock.flow TMODE=later ENTRY=phone-lock-later-diff-r1 (versionName=2.7)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.3 s
+device clock 2026-12-06T23:03:33, host 2026-12-06T23:12:33.917Z
+device clock set: Sun Dec  6 23:12:33 UTC 2026
+new session after the load (8.1 s)
+state kpd as its preparation left it: all-files access No operations. Default mode: default
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 67.1 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-07 00:02:41.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-06T23:12:42.231Z] kpd-ow-lock.flow:6 include kpd-open.flow
+[2026-12-06T23:12:42.231Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=50ms (0ms mobile, 0ms wifi, 50ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-06T23:12:42.711Z]   (0.48 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
+[2026-12-06T23:12:42.711Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-06T23:12:42.893Z]   (0.18 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
+[2026-12-06T23:12:42.893Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-06T23:12:43.452Z]   tapped (137, 453) 'OPEN'
+[2026-12-06T23:12:45.590Z]   desc:Show roots after 1 press(es)
+[2026-12-06T23:12:45.590Z]   (2.70 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
+[2026-12-06T23:12:45.590Z] kpd-open.flow:7 include picker.flow
+[2026-12-06T23:12:45.591Z] picker.flow:4 pick kpd-lock-later-diff-r1.kdbx
+[2026-12-06T23:12:46.087Z]   tapped (350, 1271) 'kpd-lock-later-diff-r1.kdbx'
+[2026-12-06T23:12:46.087Z]   (0.50 s: pick kpd-lock-later-diff-r1.kdbx)
+[2026-12-06T23:12:46.087Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-06T23:12:47.800Z]   (1.71 s: waitfor rid:pass_ok 40)
+[2026-12-06T23:12:47.800Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-06T23:12:50.979Z]   typed 35 characters
+[2026-12-06T23:12:50.979Z]   (3.18 s: typepw rid:password <the password>)
+[2026-12-06T23:12:50.979Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-06T23:12:51.445Z]   tapped (137, 1045) 'OK'
+[2026-12-06T23:12:54.077Z]   rid:add_entry after 1 press(es)
+[2026-12-06T23:12:54.077Z]   (3.10 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-06T23:12:54.077Z] kpd-ow-lock.flow:7 sleep 2
+[2026-12-06T23:12:56.077Z]   (2.00 s: sleep 2)
+[2026-12-06T23:12:56.077Z] kpd-ow-lock.flow:8 host sh <work>/scripts/replace.sh /sdcard/Download/kpd-lock-later-diff-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-06T23:12:56.403Z]   | replace: before 9317 bytes, mtime 2026-12-07 00:02:41.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T23:12:56.403Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 184.7 MB/s (11621 bytes in 0.000s)
+[2026-12-06T23:12:56.403Z]   | replace: after  11621 bytes, mtime 2026-12-07 00:12:55.352000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-06T23:12:56.403Z]   (0.33 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/kpd-lock-later-diff-r1.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later)
+[2026-12-06T23:12:56.403Z] kpd-ow-lock.flow:9 sleep 3
+[2026-12-06T23:12:59.403Z]   (3.00 s: sleep 3)
+[2026-12-06T23:12:59.403Z] kpd-ow-lock.flow:10 tap Lock.Database
+[2026-12-06T23:12:59.905Z]   tapped (903, 222) 'Lock Database'
+[2026-12-06T23:12:59.905Z]   (0.50 s: tap desc:Lock Database)
+[2026-12-06T23:12:59.905Z] kpd-ow-lock.flow:11 sleep 3
+[2026-12-06T23:13:02.905Z]   (3.00 s: sleep 3)
+[2026-12-06T23:13:02.905Z] kpd-ow-lock.flow:12 dialog
+[2026-12-06T23:13:03.437Z]   (0.53 s: dialog)
+[2026-12-06T23:13:03.437Z] kpd-ow-lock.flow:13 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  RelativeLayout      (540, 1176)  id=password_fragment            text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (765, 222)   id=menu_about                   text='ABOUT' desc=''
+  Button         c    (965, 222)   id=menu_app_settings            text='SETTINGS' desc=''
+  TextView            (246, 325)   id=filename_label               text='KeePass database filename:' desc=''
+  ImageView           (540, 352)   id=divider1                     text='' desc=''
+  TextView            (540, 390)   id=filename_display             text='kpd-lock-later-diff-r1.kdbx' desc=''
+  TextView            (540, 464)   id=filename                     text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpd-lock-later-diff-r1.kdbx' desc=''
+  ImageView           (540, 501)   id=divider2                     text='' desc=''
+  CheckBox       cx   (321, 546)   id=default_database             text='Use this as my default database' desc=''
+  TextView            (511, 616)   id=password_label               text='Enter a password and/or a key file to unlock your database:' desc=''
+  EditText       cf   (540, 705)   id=password                     text='Password' desc=''
+  EditText       c    (463, 829)   id=pass_keyfile                 text='Key file (optional)' desc=''
+  CheckBox       cx   (181, 935)   id=show_password                text='Show password' desc=''
+  ImageButton    c    (1003, 838)  id=browse_button                text='' desc=''
+  Button         c    (137, 1045)  id=pass_ok                      text='OK' desc=''
+[2026-12-06T23:13:03.568Z]   (0.13 s: list)
+[2026-12-06T23:13:03.568Z] kpd-ow-lock.flow:14 include kpd-reopen.flow
+[2026-12-06T23:13:03.568Z] kpd-reopen.flow:3 ifthen kpd-lock-later-diff-r1 5 kpd-tap-recent.flow
+[2026-12-06T23:13:03.670Z]   textre:.*kpd-lock-later-diff-r1.* is there
+[2026-12-06T23:13:03.670Z] kpd-tap-recent.flow:2 ifthen pass_ok 2 kpd-noop.flow
+[2026-12-06T23:13:03.733Z]   rid:pass_ok is there
+[2026-12-06T23:13:03.733Z] kpd-noop.flow:2 log password screen already shown
+[2026-12-06T23:13:03.733Z]   password screen already shown
+[2026-12-06T23:13:03.746Z]   (0.01 s: log password screen already shown)
+[2026-12-06T23:13:03.746Z]   (0.08 s: ifthen rid:pass_ok 2)
+[2026-12-06T23:13:03.746Z] kpd-tap-recent.flow:3 tap kpd-lock-later-diff-r1
+[2026-12-06T23:13:04.268Z]   tapped (540, 390) 'kpd-lock-later-diff-r1.kdbx'
+[2026-12-06T23:13:04.268Z]   (0.52 s: tap textre:.*kpd-lock-later-diff-r1.*)
+[2026-12-06T23:13:04.268Z]   (0.70 s: ifthen textre:.*kpd-lock-later-diff-r1.* 5)
+[2026-12-06T23:13:04.268Z] kpd-reopen.flow:4 waitfor pass_ok 40
+[2026-12-06T23:13:04.424Z]   (0.16 s: waitfor rid:pass_ok 40)
+[2026-12-06T23:13:04.424Z] kpd-reopen.flow:5 typepwck password@.* <the password>
+[2026-12-06T23:13:06.678Z]   typed 35 characters
+[2026-12-06T23:13:06.679Z]   (2.25 s: typepw rid:password <the password>)
+[2026-12-06T23:13:06.679Z] kpd-reopen.flow:6 tapuntil pass_ok add_entry 60
+[2026-12-06T23:13:07.250Z]   tapped (137, 1045) 'OK'
+[2026-12-06T23:13:09.416Z]   rid:add_entry after 1 press(es)
+[2026-12-06T23:13:09.416Z]   (2.74 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-06T23:13:09.416Z] kpd-ow-lock.flow:15 include kpd-look-kpg.flow
+[2026-12-06T23:13:09.416Z] kpd-look-kpg.flow:2 tap ^KPG$
+[2026-12-06T23:13:10.987Z]   tapped (524, 575) 'KPG'
+[2026-12-06T23:13:10.987Z]   (1.57 s: tap text:KPG)
+[2026-12-06T23:13:10.987Z] kpd-look-kpg.flow:3 sleep 3
+[2026-12-06T23:13:13.987Z]   (3.00 s: sleep 3)
+[2026-12-06T23:13:13.987Z] kpd-look-kpg.flow:4 log entries listed in KPG follow
+[2026-12-06T23:13:13.988Z]   entries listed in KPG follow
+[2026-12-06T23:13:13.988Z]   (0.00 s: log entries listed in KPG follow)
+[2026-12-06T23:13:13.988Z] kpd-look-kpg.flow:5 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='KPG' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=entry_icon                   text='' desc=''
+  TextView            (598, 456)   id=entry_text                   text='KPG merge 1' desc=''
+  ImageView           (58, 576)    id=entry_icon                   text='' desc=''
+  TextView            (598, 575)   id=entry_text                   text='KPG merge 2' desc=''
+  ImageView           (58, 695)    id=entry_icon                   text='' desc=''
+  TextView            (598, 694)   id=entry_text                   text='KPG record 1' desc=''
+  ImageView           (58, 814)    id=entry_icon                   text='' desc=''
+  TextView            (598, 813)   id=entry_text                   text='KPG record 2' desc=''
+  ImageView           (58, 933)    id=entry_icon                   text='' desc=''
+  TextView            (598, 932)   id=entry_text                   text='KPG revocation' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T23:13:14.130Z]   (0.14 s: list)
+[2026-12-06T23:13:14.130Z] kpd-look-kpg.flow:6 key BACK
+[2026-12-06T23:13:15.143Z]   (1.01 s: key BACK)
+[2026-12-06T23:13:15.143Z] kpd-look-kpg.flow:7 sleep 2
+[2026-12-06T23:13:17.143Z]   (2.00 s: sleep 2)
+[2026-12-06T23:13:17.144Z] kpd-look-kpg.flow:8 waitfor add_entry 20
+[2026-12-06T23:13:17.237Z]   (0.09 s: waitfor rid:add_entry 20)
+[2026-12-06T23:13:17.237Z] kpd-ow-lock.flow:16 include kpd-ow-edit.flow
+[2026-12-06T23:13:17.237Z] kpd-ow-edit.flow:4 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T23:13:17.324Z]   (0.09 s: list)
+[2026-12-06T23:13:17.324Z] kpd-ow-edit.flow:5 tapor add_entry 415 2141
+[2026-12-06T23:13:17.740Z]   tapped (416, 2142) 'ADD ENTRY'
+[2026-12-06T23:13:17.740Z]   (0.42 s: tapor rid:add_entry 415 2141)
+[2026-12-06T23:13:17.740Z] kpd-ow-edit.flow:6 waitfor entry_save 30
+[2026-12-06T23:13:19.067Z]   (1.33 s: waitfor rid:entry_save 30)
+[2026-12-06T23:13:19.067Z] kpd-ow-edit.flow:7 type entry_title@.* phone-lock-later-diff-r1
+[2026-12-06T23:13:22.948Z]   typed 'phone-lock-later-diff-r1'
+[2026-12-06T23:13:22.948Z]   (3.88 s: type rid:entry_title phone-lock-later-diff-r1)
+[2026-12-06T23:13:22.948Z] kpd-ow-edit.flow:8 tapor entry_save 140 2141
+[2026-12-06T23:13:23.379Z]   tapped (121, 1457) 'SAVE'
+[2026-12-06T23:13:23.379Z]   (0.43 s: tapor rid:entry_save 140 2141)
+[2026-12-06T23:13:23.380Z] kpd-ow-edit.flow:9 sleep 2
+[2026-12-06T23:13:25.380Z]   (2.00 s: sleep 2)
+[2026-12-06T23:13:25.380Z] kpd-ow-edit.flow:10 dialog
+[2026-12-06T23:13:25.796Z]   (0.42 s: dialog)
+[2026-12-06T23:13:25.796Z] kpd-ow-edit.flow:11 waitfor entry_text@^phone-lock-later-diff-r1$ 40
+[2026-12-06T23:13:25.869Z]   (0.07 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("phone-lock-later-diff-r1") 40)
+[2026-12-06T23:13:25.869Z] kpd-ow-edit.flow:12 sleep 5
+[2026-12-06T23:13:26.950Z]   /sdcard/Download/kpd-lock-later-diff-r1.kdbx written and steady after 1.1 s: 3ed188f08213ed49f34b2e8551f08e51a59d5f123ec4817ae40dae19c7ef6020
+[2026-12-06T23:13:26.950Z]   (1.08 s: devsaved /sdcard/Download/kpd-lock-later-diff-r1.kdbx 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f 60)
+[2026-12-06T23:13:26.950Z] kpd-ow-edit.flow:13 dialog
+[2026-12-06T23:13:27.158Z]   (0.21 s: dialog)
+[2026-12-06T23:13:27.158Z] kpd-ow-edit.flow:14 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 814)    id=entry_icon                   text='' desc=''
+  TextView            (598, 813)   id=entry_text                   text='phone-lock-later-diff-r1' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-06T23:13:27.225Z]   (0.07 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 10997 2026-12-07 00:13:22.920000000 +0100 kpd-lock-later-diff-r1.kdbx
+
+device kpd-lock-later-diff-r1.kdbx sha256 3ed188f08213ed49f34b2e8551f08e51a59d5f123ec4817ae40dae19c7ef6020 10997 bytes, mtime 2026-12-07 00:13:22.920000000 +0100
+/sdcard/Download/kpd-lock-later-diff-r1.kdbx: 1 file pulled, 0 skipped. 2.4 MB/s (10997 bytes in 0.004s)
+### flow rc=0 2026-12-06T23:13:27.327Z
