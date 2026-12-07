@@ -1,0 +1,3 @@
+# the scope of a fresh record's overwrite part: scope.py overwrite k2a-webdav.txt:^x-webdav$
+# k2a-webdav.txt (tags matching ^x-webdav$)
+expect logs/explore/k2a-webdav.log

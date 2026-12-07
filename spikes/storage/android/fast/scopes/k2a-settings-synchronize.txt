@@ -1,0 +1,11 @@
+# the scope of a fresh record's synchronize part: scope.py synchronize k2a-settings.txt:^s\d
+# k2a-settings.txt (tags matching ^s\d)
+expect runs/s6-alwaysmerge-r1/*
+expect logs/sync/s6-alwaysmerge-r1.log
+key logs/sverdicts.txt:s6-alwaysmerge-r1/*
+expect runs/s7-nocheck-r1/*
+expect logs/sync/s7-nocheck-r1.log
+key logs/sverdicts.txt:s7-nocheck-r1/*
+expect runs/s9-quickunlock-merge-r1/*
+expect logs/sync/s9-quickunlock-merge-r1.log
+key logs/sverdicts.txt:s9-quickunlock-merge-r1/*

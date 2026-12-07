@@ -2,13 +2,17 @@
 """Holds what the screen showed in a fresh run to what the recorded run's step log shows.
 
     uv run --no-project python -I -X utf8 compare_dialogs.py <fresh logs> <recorded logs>
-        [--tag a=b]... [--all] [--waits <regex>]
+        [--tag a=b]... [--all] [--waits <regex>] [--scope <scope file>]
 
 Both are directories of step logs, `<dir>\\<tag>.log` at any depth: section 17's `k2a\\` and
 `k2a-dav\\`, or a family's record layout (`runs\\<program>\\`, `sync\\`, `B\\kpdx\\` under
 `logs\\`). Every fresh log is held to the recorded log at the same place with the same tag, or the
-tag `--tag` maps it to (a fresh tag ending in a, read as ending in b). Prints a line per log and
-exits 0 when every fresh log has a recorded log and both agree in each.
+tag `--tag` maps it to (a fresh tag ending in a, read as ending in b). And every recorded log the
+fresh record is meant to hold must have its fresh log: with `--scope`, those the scope file expects
+(`scope.py`, its paths below the part whose `logs\\` the recorded logs are), else every recorded
+log. A recorded log with no fresh log is a failure, and so is a fresh log with no record, unless
+the scope names it. Prints a line per log and exits 0 when every fresh log has a recorded log,
+every expected recorded log a fresh one, and both agree in each.
 
 By default, as section 17's proof has it (`RUN.md` 18.4): the "Merge changes?" question as the
 screen gave it (its title, its message and its buttons, from a `dialog` step of either harness or
@@ -33,6 +37,9 @@ import ast
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scope import Scope
 
 IDS = ('alertTitle', 'message', 'button3', 'button2', 'button1')
 STEP = re.compile(r'^\[[^]]+\] (?:\S+\.flow:\d+ )?(\S+)(.*)$')
@@ -134,33 +141,66 @@ def logs(directory):
                 yield os.path.relpath(top, directory), name[:-4]
 
 
+def recorded_logs(fresh, rec, tags, scope):
+    """Every fresh log's place and tag, and its recorded log; and the recorded logs the scope
+    expects with no fresh log, as (lines to print, failures)."""
+    pairs, seen = [], set()
+    for prog, name in logs(fresh):
+        tag = name
+        for a, b in tags.items():
+            tag = re.sub(re.escape(a) + '$', b, tag)
+        r = os.path.join(rec, prog, tag + '.log')
+        seen.add(os.path.normcase(os.path.normpath(r)))
+        pairs.append((prog, name, tag, r))
+    out, missing = [], 0
+    for prog, name in logs(rec):
+        r = os.path.join(rec, prog, name + '.log')
+        rel = os.path.normpath(os.path.join(prog, name + '.log'))
+        if os.path.normcase(os.path.normpath(r)) in seen or not scope.expected(rel):
+            continue
+        why = scope.not_made(rel)
+        if why:
+            out.append(f'NOT MADE  {rel}: {why}')
+        else:
+            out.append(f'MISSING   {rel}')
+            missing += 1
+    return pairs, out, missing
+
+
 def main(argv):
-    tags, args, every, waits_rx = {}, [], '--all' in argv, None
+    tags, args, every, waits_rx, scopes = {}, [], '--all' in argv, None, []
     i = 0
     while i < len(argv):
         if argv[i] == '--tag':
             a, b = argv[i + 1].split('=', 1)
             tags[a] = b
             i += 2
-        elif argv[i] == '--waits':
-            waits_rx = argv[i + 1]
+        elif argv[i] in ('--waits', '--scope'):
+            if argv[i] == '--waits':
+                waits_rx = argv[i + 1]
+            else:
+                scopes.append(argv[i + 1])
             i += 2
         else:
             if not argv[i].startswith('--'):
                 args.append(argv[i])
             i += 1
     fresh, rec = args[0], args[1]
-    bad = n = 0
-    for prog, name in logs(fresh):
-        tag = name
-        for a, b in tags.items():
-            tag = re.sub(re.escape(a) + '$', b, tag)
-        r = os.path.join(rec, prog, tag + '.log')
-        n += 1
+    scope = Scope(scopes, 'logs')
+    pairs, absent, missing = recorded_logs(fresh, rec, tags, scope)
+    bad = n = no_record = 0
+    for prog, name, tag, r in pairs:
         if not os.path.exists(r):
+            why = scope.unrecorded(os.path.normpath(os.path.join(prog, name + '.log')))
+            if why:
+                print(f'UNRECORDED {prog} {name}: {why}')
+                no_record += 1
+                continue
+            n += 1
             print(f'NO RECORD {prog} {name} (looked for {tag})')
             bad += 1
             continue
+        n += 1
         if every:
             fq, fw = read_all(os.path.join(fresh, prog, name + '.log'), name, waits_rx)
             rq, rw = read_all(r, tag, waits_rx)
@@ -180,8 +220,11 @@ def main(argv):
         print(f'{"same     " if ok else "DIFFERS  "} {prog} {name} ~ {tag}: {q}; waits {fw}')
         if not ok:
             print(f'   recorded: {rq}; waits {rw}')
-    print(f'{n} logs, {n - bad} the same, {bad} not')
-    return 0 if n and not bad else 1
+    for x in absent:
+        print(x)
+    print(f'{n} logs, {n - bad} the same, {bad} not; {missing} recorded with no fresh log'
+          + (f'; named: {no_record} with no record, {len(absent) - missing} not made' if no_record or len(absent) > missing else ''))
+    return 0 if n and not bad and not missing else 1
 
 
 if __name__ == '__main__':

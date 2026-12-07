@@ -1,0 +1,8 @@
+# the scope of a fresh record's background part: scope.py background k2a-sftp.txt
+# k2a-sftp.txt
+expect runs/sftp-s2-r1/*
+expect logs/sync/sftp-s2-r1.log
+key logs/sverdicts.txt:sftp-s2-r1/*
+expect runs/sftp-s4-merge-r1/*
+expect logs/sync/sftp-s4-merge-r1.log
+key logs/sverdicts.txt:sftp-s4-merge-r1/*

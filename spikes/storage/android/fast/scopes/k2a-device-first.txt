@@ -1,0 +1,18 @@
+# the scope of a fresh record's first part: scope.py first k2a-device.txt:^(rename-g|delete|merge-(CP|PC)-r\d)$
+# k2a-device.txt (tags matching ^(rename-g|delete|merge-(CP|PC)-r\d)$)
+expect runs/k2a/rename-g/*
+expect logs/runs/k2a/rename-g.log
+expect runs/k2a/delete/*
+expect logs/runs/k2a/delete.log
+expect runs/k2a/merge-CP-r1/*
+expect logs/runs/k2a/merge-CP-r1.log
+expect runs/k2a/merge-PC-r1/*
+expect logs/runs/k2a/merge-PC-r1.log
+expect runs/k2a/merge-CP-r2/*
+expect logs/runs/k2a/merge-CP-r2.log
+expect runs/k2a/merge-PC-r2/*
+expect logs/runs/k2a/merge-PC-r2.log
+expect runs/k2a/merge-CP-r3/*
+expect logs/runs/k2a/merge-CP-r3.log
+expect runs/k2a/merge-PC-r3/*
+expect logs/runs/k2a/merge-PC-r3.log

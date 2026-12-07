@@ -1,0 +1,20 @@
+# the scope of a fresh record's first part: scope.py first kpdx-first.txt
+# kpdx-first.txt
+expect runs/kpdx/merge-fromCP-r1/*
+expect logs/runs/kpdx/merge-fromCP-r1.log
+expect runs/kpdx/merge-fromPC-r1/*
+expect logs/runs/kpdx/merge-fromPC-r1.log
+expect runs/kpdx/merge-fromPC-r2/*
+expect logs/runs/kpdx/merge-fromPC-r2.log
+expect runs/kpdx/merge-fromPC-r3/*
+expect logs/runs/kpdx/merge-fromPC-r3.log
+expect runs/kpdx/merge-fromCP-r2/*
+expect logs/runs/kpdx/merge-fromCP-r2.log
+expect runs/kpdx/edit-e1/*
+expect logs/runs/kpdx/edit-e1.log
+expect runs/kpdx/edit-carriers/*
+expect logs/runs/kpdx/edit-carriers.log
+expect runs/kpdx/merge-fromCP-r3/*
+expect logs/runs/kpdx/merge-fromCP-r3.log
+expect runs/kpdx/rename-g/*
+expect logs/runs/kpdx/rename-g.log

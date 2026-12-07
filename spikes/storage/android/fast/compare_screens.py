@@ -4,10 +4,14 @@ shows, fact by fact, apart from the questions, which `compare_dialogs.py --all` 
 
     uv run --no-project python -I -X utf8 compare_screens.py <fresh logs> <recorded logs>
         [--tag a=b]... [--only listings,checks,prefs,device,notif] [--aside id,id...]
+        [--scope <scope file>]
 
 Both are directories of step logs, `<dir>\\<tag>.log` at any depth, as `compare_dialogs.py` reads
 them. Every fresh log is held to the recorded log at the same place with the same tag, or the tag
-`--tag` maps it to. The facts, each kind in the order the log has them (`RUN.md` 18.7):
+`--tag` maps it to, and every recorded log the fresh record is meant to hold must have its fresh log,
+as `compare_dialogs.py` has it (`--scope`). The facts, each kind in the order the log has them
+(`RUN.md` 18.7); a listing, a check or a line the record holds and the fresh log does not, or the
+other way, differs, as do two in another order:
 
 - listings: every screen a `list` step listed, as the old harness's `list` printed it and as the
   new harness's `Runner.screen()` prints it under a `list` step, each node read as its id, its text
@@ -38,7 +42,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from compare_dialogs import NODE, STEP, key, logs, masked, text
+from compare_dialogs import NODE, STEP, key, masked, recorded_logs, text
+from scope import Scope
 
 KINDS = ('listings', 'checks', 'prefs', 'device', 'notif')
 DECOR = ('statusBarBackground', 'navigationBarBackground')
@@ -136,7 +141,7 @@ def summary(f):
 
 def main(argv):
     global DECOR
-    tags, args, only = {}, [], KINDS
+    tags, args, only, scopes = {}, [], KINDS, []
     i = 0
     while i < len(argv):
         if argv[i] == '--tag':
@@ -149,22 +154,29 @@ def main(argv):
         elif argv[i] == '--aside':
             DECOR = (*DECOR, *argv[i + 1].split(','))
             i += 2
+        elif argv[i] == '--scope':
+            scopes.append(argv[i + 1])
+            i += 2
         else:
             if not argv[i].startswith('--'):
                 args.append(argv[i])
             i += 1
     fresh, rec = args[0], args[1]
-    bad = n = 0
-    for prog, name in logs(fresh):
-        tag = name
-        for a, b in tags.items():
-            tag = re.sub(re.escape(a) + '$', b, tag)
-        r = os.path.join(rec, prog, tag + '.log')
-        n += 1
+    scope = Scope(scopes, 'logs')
+    pairs, absent, missing = recorded_logs(fresh, rec, tags, scope)
+    bad = n = no_record = 0
+    for prog, name, tag, r in pairs:
         if not os.path.exists(r):
+            why = scope.unrecorded(os.path.normpath(os.path.join(prog, name + '.log')))
+            if why:
+                print(f'UNRECORDED {prog} {name}: {why}')
+                no_record += 1
+                continue
+            n += 1
             print(f'NO RECORD {prog} {name} (looked for {tag})')
             bad += 1
             continue
+        n += 1
         ff = facts(os.path.join(fresh, prog, name + '.log'), name)
         rf = facts(r, tag)
         wrong = [k for k in only if ff[k] != rf[k]]
@@ -172,8 +184,11 @@ def main(argv):
         print(f'{"DIFFERS  " if wrong else "same     "} {prog} {name} ~ {tag}: {summary(ff)}')
         for k in wrong:
             print(f'   {k} {first_difference(ff[k], rf[k])}')
-    print(f'{n} logs, {n - bad} the same, {bad} not')
-    return 0 if n and not bad else 1
+    for x in absent:
+        print(x)
+    print(f'{n} logs, {n - bad} the same, {bad} not; {missing} recorded with no fresh log'
+          + (f'; named: {no_record} with no record, {len(absent) - missing} not made' if no_record or len(absent) > missing else ''))
+    return 0 if n and not bad and not missing else 1
 
 
 if __name__ == '__main__':

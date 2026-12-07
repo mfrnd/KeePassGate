@@ -11,7 +11,14 @@ inside the window watched. A miss is printed as one, and the paper is not change
     uv run --no-project python -I -X utf8 compare_times.py <fresh background part> <recorded background part>
 
 Both are a background measurement's record (`runs\\`, `logs\\sync\\`, `base\\`), the fresh one as
-`layout.py` writes it. Prints a line per time and exits 0 when every time of a fresh run holds.
+`layout.py` writes it. A run the record holds and the fresh record does not is named as missing and
+fails, so that a time is never passed for want of its run. Prints a line per time and exits 0 when
+every time holds and no run is missing.
+
+What it can tell apart (RUN.md 18.13): each time is held to the paper's number, not to the recorded
+run's, under a tolerance of 4 s, so a fresh run whose time is another run's of the same kind, or a
+time moved by less than the tolerance, holds; the order (after the event, inside its window) is held
+in every run.
 """
 import os
 import sys
@@ -90,10 +97,13 @@ TIMES = [
 
 def main(argv):
     fresh, rec = Ctx(os.path.abspath(argv[0])), Ctx(os.path.abspath(argv[1]))
-    n = bad = 0
+    n = bad = missing = 0
     for what, words, tags, fn, number, how in TIMES:
         for t in tags:
             if not os.path.exists(os.path.join(fresh.root, 'logs', 'sync', t + '.log')):
+                if os.path.exists(os.path.join(rec.root, 'logs', 'sync', t + '.log')):
+                    print(f'MISSING {t:<20} {what}: the record holds the run, the fresh record does not')
+                    missing += 1
                 continue
             n += 1
             try:
@@ -113,8 +123,8 @@ def main(argv):
                 f'{number - TOLERANCE:g} to {number + TOLERANCE:g} s'
             print(f'{"holds  " if ok else "MISSES "} {t:<20} {what}: fresh {show(got)}, recorded {show(was)}; '
                   f'the paper {words}, held to {held}; order {"held" if order else "NOT held"}')
-    print(f'{n} times, {n - bad} hold, {bad} miss')
-    return 0 if n and not bad else 1
+    print(f'{n} times, {n - bad} hold, {bad} miss; {missing} runs missing')
+    return 0 if n and not bad and not missing else 1
 
 
 if __name__ == '__main__':

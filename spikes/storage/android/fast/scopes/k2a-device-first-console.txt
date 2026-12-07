@@ -1,0 +1,6 @@
+# console.sh over k2a-device.txt's cases: step 8 (sync-all.sh), the labels whose phone file the
+# batch makes, the merges of A-K10 and A-K11 (RUN.md 18.13)
+expect sync/k2a-merge-CP-with-C/*
+expect sync/k2a-merge-CP-with-P/*
+expect sync/k2a-merge-PC-with-C/*
+expect sync/k2a-merge-PC-with-P/*

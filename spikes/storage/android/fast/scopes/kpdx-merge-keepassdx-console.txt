@@ -1,0 +1,6 @@
+# mexpect.sh beside kpdx-merge.txt's cases: KeePass's own merges of the history and nested pairs
+# (RUN.md 18.7)
+expect expect/HHIST/*
+expect expect/HL/*
+expect expect/HNESTe/*
+expect expect/HNESTg/*

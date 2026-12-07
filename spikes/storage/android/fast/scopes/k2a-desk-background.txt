@@ -1,0 +1,5 @@
+# the scope of a fresh record's background part: scope.py background k2a-desk.txt:^adv
+# k2a-desk.txt (tags matching ^adv)
+expect runs/adv-r1/*
+expect logs/sync/adv-r1.log
+key logs/sverdicts.txt:adv-r1/*

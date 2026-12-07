@@ -1,0 +1,14 @@
+# the scope of a fresh record's overwrite part: scope.py overwrite kpd.txt:^(fg-|lock-)
+# kpd.txt (tags matching ^(fg-|lock-))
+expect runs/kpd/fg-later-diff-r1/*
+expect logs/runs/kpd/fg-later-diff-r1.log
+key logs/verdicts.txt:fg-later-diff-r1/*
+expect runs/kpd/fg-later-diff-r2/*
+expect logs/runs/kpd/fg-later-diff-r2.log
+key logs/verdicts.txt:fg-later-diff-r2/*
+expect runs/kpd/fg-later-diff-r3/*
+expect logs/runs/kpd/fg-later-diff-r3.log
+key logs/verdicts.txt:fg-later-diff-r3/*
+expect runs/kpd/lock-later-diff-r1/*
+expect logs/runs/kpd/lock-later-diff-r1.log
+key logs/verdicts.txt:lock-later-diff-r1/*

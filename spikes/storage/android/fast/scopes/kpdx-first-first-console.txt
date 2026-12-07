@@ -1,0 +1,9 @@
+# console.sh over kpdx-first.txt's cases: step 8 (sync-all.sh), the labels whose phone file the
+# batch makes (RUN.md 18.10)
+expect sync/kpdx-merge-fromCP-with-C/*
+expect sync/kpdx-merge-fromCP-with-P/*
+expect sync/kpdx-merge-fromPC-with-C/*
+expect sync/kpdx-merge-fromPC-with-P/*
+expect sync/kpdx-edit-e1/*
+expect sync/kpdx-edit-carriers/*
+expect sync/kpdx-rename-g/*

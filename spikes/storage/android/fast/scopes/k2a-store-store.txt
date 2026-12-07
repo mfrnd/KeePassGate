@@ -1,0 +1,12 @@
+# the scope of a fresh record's store part: scope.py store k2a-store.txt
+# k2a-store.txt
+expect logs/k2a/add-r1.log
+expect logs/k2a/merge-AB-r1.log
+expect logs/k2a/merge-BA-r1.log
+expect logs/k2a-dav/dav-AB-r1.log
+expect logs/k2a-dav/dav-BA-r1.log
+expect logs/k2a/add-r2.log
+expect logs/k2a/merge-AB-r2.log
+expect logs/k2a/merge-BA-r2.log
+expect logs/k2a-dav/dav-AB-r2.log
+expect logs/k2a-dav/dav-BA-r2.log
