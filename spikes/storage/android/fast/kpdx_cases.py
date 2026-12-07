@@ -622,10 +622,10 @@ def ch_group(ctx):
 
 def ch_group2(ctx):
     """kpdx-ch-group2.flow (2.4), s04 (the record's run stopped at s05): G's tags with `added,`
-    appended by keys at the end of the field, the edit the flow meant: the old driver's keys left
-    `team` out, which the paper put down to the driver (RUN.md 18.11). The field turns what is typed
-    into tags, so what it then holds is taken as it is and logged, and the file shows what came of
-    it."""
+    appended by keys at the end of the field, the edit the flow meant. The record's run left `team`
+    out, which the paper put down to the old driver's keys; typed at the end, the keys leave it out
+    as well, KeePassDX's field turning what is typed into tags (RUN.md 18.11). What the field then
+    holds is taken as it is and logged, and the file shows what came of it."""
     c = 'kpdx-ch-group2.flow:'
     return dx_open(c + '3', typed(ctx)) + [
         (c + '4 waitfor node_text@^G$ 20', 'waitfor', node('G'), 20), (c + '5 sleep 2', 'sleep', 2),

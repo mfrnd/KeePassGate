@@ -28,10 +28,10 @@ it as a record:
   of the wrapping field; put at the end of the notes in the step's dump and diff, the chain's last
   file and the two synchronize labels of those files, and the append's message and the next
   listing of the dialog in the step log. 25 lines.
-- **D11**, the same measurement's chain G2, s04: `added,` appended to G's tags left `team` out; G's
-  tags `[added;kpg.reader;team]` in the step's dump and diff, the chain's last file and
-  `final-verdicts.txt`, and the append's message and the next listing of the dialog in the step
-  log. 6 lines.
+
+D11, the same measurement's chain G2, s04, where `added,` appended to G's tags left `team` out, is
+not here: typed at the end of the whole text, as the flow meant it, the keys left `team` out again,
+so that result is KeePassDX's and not the old driver's (RUN.md 18.11), and the record holds it.
 
 Prints each line changed and the count of each, and exits 1 when a count is not the one named.
 """
@@ -53,8 +53,6 @@ D09_LOG = [("appended to the focused field (was 0 characters)", "appended to the
 D09_LIST = ("id=entry_password               text='" + '•' * 14 + "'",
             "id=entry_password               text='" + '•' * 20 + "'")
 D10 = [('\\"CRU..L..\\"-n}}"', '\\"CRU..L..\\"}}-n"'), ('"CRU..L.."-n}}', '"CRU..L.."}}-n')]
-D11 = [('[added;kpg.reader]', '[added;kpg.reader;team]'), ("'kpg.reader, added, '", "'kpg.reader, team, added, '"),
-       ("text='added, kpg.reader, '", "text='added, kpg.reader, team, '")]
 
 
 def rewrite(path, pairs, whole_line):
@@ -137,8 +135,6 @@ def main(argv):
     counts['D10'] = (sum(everywhere(os.path.join(kpdx, *p), D10) for p in (
         ('runs', 'kpdx', 'ch-group'), ('sync', 'back-ch-group-kpdx-ch-group'), ('sync', 'back-ch-group-s02-notes'),
         ('logs', 'runs', 'kpdx', 'ch-group.log'))), 25)
-    counts['D11'] = (sum(everywhere(os.path.join(kpdx, *p), D11) for p in (
-        ('runs', 'kpdx', 'ch-group2'), ('logs', 'final-verdicts.txt'), ('logs', 'runs', 'kpdx', 'ch-group2.log'))), 6)
     bad = 0
     for k, (n, want) in counts.items():
         print(f'{k}: {n} lines changed' + ('' if n == want else f', NOT the {want} named'))
