@@ -232,8 +232,15 @@ def emulator(state):
 def wait_adb(proc=None, secs=240):
     # 240 s: a snapshot load once left adb unanswered for more than 60 s, and the run ended there;
     # the emulator had ended in that load (RUN.md 18.9), which `proc` tells at once.
+    # A call left unanswered for its 10 s is waited past like an answer without `ok`: an emulator
+    # ended by a SIGSEGV in a load ran on unanswering until it was stopped (RUN.md 18.11).
     t0 = time.monotonic()
-    while 'ok' not in adb('shell', 'echo', 'ok', timeout=10):
+    while True:
+        try:
+            if 'ok' in adb('shell', 'echo', 'ok', timeout=10):
+                return
+        except subprocess.TimeoutExpired:
+            pass
         if proc is not None and proc.poll() is not None:
             raise RuntimeError(f'the emulator ended (exit {proc.returncode})')
         if time.monotonic() - t0 > secs:
@@ -670,7 +677,10 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 cached = cached_share(ram)
                 disk0 = read_bytes(state['emu'])
                 t1 = time.monotonic()
-                out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
+                try:
+                    out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
+                except subprocess.TimeoutExpired:
+                    out('the console did not answer the load in 180 s')
                 t2 = time.monotonic()
                 try:
                     wait_adb(state['proc'])
