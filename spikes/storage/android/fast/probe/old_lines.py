@@ -52,7 +52,7 @@ WAITED = re.compile(r'^(k2a-(rename-g|delete|merge|A|add)|kpd-(A|edit-e1|edit-ca
 KINDS = {
     'tap': {'tap', 'pick'}, 'maybe': {'maybe'}, 'waitfor': {'waitfor'}, 'sleep': {'sleep'},
     'ifthen': {'ifthen'}, 'ifnot': {'ifnot'}, 'type': {'type'}, 'text': {'type'}, 'typepw': {'typepw'},
-    'typepwck': {'typepw'}, 'typepwdx': {'typepw'}, 'appendpw': {'appendpw'}, 'append': {'append'},
+    'typepwck': {'typepw'}, 'typepwdx': {'typepw', 'typepwdx'}, 'appendpw': {'appendpw'}, 'append': {'append'},
     'appendto': {'append'}, 'dialog': {'dialog'}, 'list': {'list'}, 'longpress': {'longpress'},
     'key': {'key'}, 'gone': {'gone'}, 'assert': {'assert'}, 'fail': {'fail'}, 'host': {'host'},
     'sh': {'adb', 'raw'}, 'adb': {'adb', 'raw'}, 'scrollto': {'scrollto'}, 'checkstate': {'checkstate'},

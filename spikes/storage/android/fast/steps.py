@@ -29,7 +29,10 @@ screen read through the session rather than a dump per step:
 
 and the steps the KeePassDX measurements' flows take, each as their k.py did it:
 
-  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows
+  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows; an x
+                                 of `adb` taps its center by adb's input tap, as k.py pressed
+  ('typepwdx', SPEC, TEXT)       k.py's typepwdx: the field emptied, TEXT typed by adb, the first
+                                 "Show password" icon pressed, the field read back; five attempts
   ('longpressuntil', SPEC, TARGET, secs, ms, x)   hold SPEC's line at x for ms until TARGET shows
   ('drawer', TARGET)             the navigation drawer opened (an edge swipe or its button) until
                                  TARGET shows
@@ -461,7 +464,7 @@ class Runner:
             st = self.sub(st, ctx) if st[0] not in ('ifthen', 'ifnot') else \
                 (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
             t0 = time.monotonic()
-            shown = st[:2] + ('<the password>',) if st[0] == 'typepw' else st
+            shown = st[:2] + ('<the password>',) if st[0] in ('typepw', 'typepwdx') else st
             text = ' '.join(str(x) for x in shown if not isinstance(x, (list, tuple)))
             self.log(old or text)
             self.old = old
@@ -521,10 +524,13 @@ class Runner:
                     n += 1
                     if cmd == 'longpressuntil' or len(a) > 3:
                         (cx, y), label = self.where(el)
-                        x = int(a[-1]) if len(a) > 3 else cx
+                        x = int(a[-1]) if len(a) > 3 and a[-1] != 'adb' else cx
                     if cmd == 'longpressuntil':
                         self.adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(y), str(a[3]))
                         self.log(f'  long-pressed ({x}, {y}) for {a[3]} ms on the line of {label!r}')
+                    elif len(a) > 3 and a[-1] == 'adb':
+                        self.adb('shell', 'input', 'tap', str(x), str(y))
+                        self.log(f'  tapped ({x}, {y}) {label!r}')
                     elif len(a) > 3:
                         self.adb('shell', 'input', 'tap', str(x), str(y))
                         self.log(f'  tapped ({x}, {y}) on the line of {label!r}')
@@ -639,6 +645,39 @@ class Runner:
                     return
                 self.log(f'  {cmd}: the field holds {len(got)} characters (attempt {attempt + 1})')
             raise Failed(f'{cmd}: gave up on {a[0]}')
+        elif cmd == 'typepwdx':
+            # k.py's typepwdx, by adb as k.py typed: the field pressed, emptied with fifty deletes
+            # from its end, the password typed by adb's input, the first "Show password" icon
+            # pressed once, and the field read back whole; up to five attempts.
+            eye = False
+            for attempt in range(5):
+                el = wd.wait(a[0], 20)
+                if el is None:
+                    self.screen()
+                    raise Failed(f'typepwdx: no field {a[0]}')
+                (x, y), _ = self.where(el)
+                self.adb('shell', 'input', 'tap', str(x), str(y))
+                time.sleep(1.0)
+                self.adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END')
+                self.adb('shell', 'input', 'keyevent', *(['KEYCODE_DEL'] * 50))
+                time.sleep(0.4)
+                self.adb('shell', 'input', 'text', a[1].replace(' ', '%s'))
+                time.sleep(1.0)
+                if not eye:
+                    icon = wd.find(*wd.by('rid:text_input_end_icon'))
+                    if icon is not None:
+                        (ix, iy), _ = self.where(icon)
+                        self.adb('shell', 'input', 'tap', str(ix), str(iy))
+                        eye = True
+                        time.sleep(0.8)
+                el = wd.wait(a[0], 5)
+                got = (wd.text_of(el) if el is not None else '') or ''
+                if got == a[1]:
+                    self.log(f'  typed the password and read it back ({len(got)} characters)')
+                    return
+                self.log(f'  typepwdx: the field reads {len(got)} characters, not {len(a[1])} '
+                         f'(attempt {attempt + 1})')
+            raise Failed('typepwdx: gave up')
         elif cmd == 'dialog':
             for rid in ('alertTitle', 'message', 'button3', 'button2', 'button1'):
                 el = wd.find(*wd.by('rid:' + rid))

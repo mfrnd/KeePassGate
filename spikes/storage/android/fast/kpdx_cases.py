@@ -520,8 +520,10 @@ def ow_noauto(ctx):
 
 def write_protected(ctx):
     """kpdx-ro.flow as its first attempt ran it (ro-r1-a1, the KeePassDX measurement's item 4, its
-    paper's section 5; RUN.md 18.14): open, the unlock screen's mode pressed until it reads
-    Write-protected, listed, the file marked, Unlock until the group view, the group screen listed,
+    paper's section 5; RUN.md 18.14): open, the password typed and the mode pressed until it reads
+    Write-protected as k.py typed and pressed (its typepwdx, and adb's input tap: by the session's
+    typing and press, part 1's run of this case saw the mode take no press, RUN.md 18.14), listed,
+    the file marked, Unlock until the group view, the group screen listed,
     the overflow menu opened until Reload data shows and listed, Save data looked for, the file
     watched 15 s, the screen's views logged, BACK, and the press on the add button that the
     write-protected screen does not offer, which fails the case as it failed the attempt."""
@@ -533,9 +535,9 @@ def write_protected(ctx):
         (r + '8 include picker.flow',),
         ('picker.flow:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx'),
         (r + '9 waitfor password_text_view 40', 'waitfor', 'rid:password_text_view', 40),
-        (r + '10 typepwdx <the password>', 'typepw', 'rid:password_text_view', '${PW}'),
+        (r + '10 typepwdx <the password>', 'typepwdx', 'rid:password_text_view', '${PW}'),
         (r + '11 tapuntil menu_open_file_read_mode_key Write.protected 30', 'tapuntil', 'rid:menu_open_file_read_mode_key',
-         'desc:Write-protected || text:Write-protected', 30),
+         'desc:Write-protected || text:Write-protected', 30, 'adb'),
         (r + '12 list', 'list'),
         (r + '13 mark ' + FILE, 'mark', FILE),
         (r + '14 tapuntil activity_password_open_button node_text@^KeePassGate$ 60', 'tapuntil',
@@ -543,7 +545,10 @@ def write_protected(ctx):
         (r + '15 sleep 3', 'sleep', 3),
         (r + '16 log the group screen', 'log', 'the group screen'),
         (r + '17 list', 'list'),
-        (r + '18 tapuntil More.options ^Reload.data$ 15', 'tapuntil', 'desc:More options', 'text:Reload data', 15),
+        # k.py's pattern found a description as well: the write-protected group screen's toolbar
+        # shows Reload data as its button's description, and the old step ended on it unpressed.
+        (r + '18 tapuntil More.options ^Reload.data$ 15', 'tapuntil', 'desc:More options',
+         'desc:Reload data || text:Reload data', 15),
         (r + '19 log the overflow menu', 'log', 'the overflow menu'),
         (r + '20 list', 'list'),
         (r + '21 maybe ^Save.data$ 3', 'maybe', 'text:Save data', 3),
