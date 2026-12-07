@@ -1770,7 +1770,7 @@ for node, 8 of 8 and 30 of 30 logs. The checks, pointed at the fresh record with
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A-K07 | `rename-g`, 1 | dump, diff | no dialog | 2 listings, the Edit Group dialog among them | `tables.py` 19 of 19 (`2.1-*-4`, `6-k2a-dialog`) | 101 | 46 |
 | A-K08 | `delete`, 1 | 4, the mid-run file's among them | 2 dialogs, "Press No to recycle." in the first | 3 listings | 20 of 20 (`2.1-*-5`, `2.1-step5`) | 114 | 56 |
-| A-K10 | `merge-first` C P, 3 | 6 | "Merge changes?" each | 2 listings each | with A-K11, 22 of 22 (`2.2-*`, `2.2-runs`, `1.4-merge-question`) | 106, 104, 107 | 69, 47, 45 |
+| A-K10 | `merge-first` C P, 3 | 6 | "Merge changes?" each | 2 listings each | with A-K11, 22 of 22 (`2.2-*`, `2.2-runs`, `1.4-merge-question`); their 8 `5.1-merge-*` not, step 8 not made over this record (18.13: 8 of 8) | 106, 104, 107 | 69, 47, 45 |
 | A-K11 | `merge-first` P C, 3 | 6 | "Merge changes?" each | 2 listings each | as A-K10 | 104, 105, 108 | 47, 46, 46 |
 | A-K12 | `x-menu`, 1 | none pulled | none | the menu, 12 nodes, held to `explore\k2a-menu.log` | no claim | 65 | 34 |
 | B-1a | `ow-fg` overwrite, 3 | 9, 3 verdicts | the question, its wait | 1 listing each | `overwrite.py` 4 of 5 | 118, 118, 114 | 49, 79, 55 |
@@ -1790,9 +1790,11 @@ for node, 8 of 8 and 30 of 30 logs. The checks, pointed at the fresh record with
 | B-4 | `ow-sync`, 1 | 3, 1 | no dialog, the wait not there | 3, NEW's counts | 3 of 4 | 183 | 98 |
 | B-X1 | `x-storages`, 1 | none pulled | none | the storage list, 22 nodes, held to `explore\k2a-storages.log` | 1 of 1 (`2.1-storages`) | 26 | 14 |
 
-Every file claim of the rows holds on the fresh record: in `tables.py` all 61 of the first
-measurement's rows, the screen claims among them, which read the listing in `k.py`'s format as
-written; in `overwrite.py` each case's replacement, runs, file and NEW's changes, 55 claims. The 18
+Every file claim of the rows holds on the fresh record but A-K10's and A-K11's eight `5.1-merge-*`,
+which read step 8's labels of their files, a console step not made over this record (made over it
+in 18.13, where the eight hold): in `tables.py` 61 claims of the first measurement's rows, the
+screen claims among them, which read the listing in `k.py`'s format as written; in `overwrite.py`
+each case's replacement, runs, file and NEW's changes, 55 claims. The 18
 that do not hold on this record are the claims about what the screen showed and in what order the
 steps came (`-showed`, `-sequence`, and the HOME and launcher half of 2g's and 2h's
 `-replacement`), which find the old flow's steps by their `<flow>.flow:<line>` prefix and `k.py`'s
@@ -2317,11 +2319,13 @@ place of a copy since 18.11, and `fast\thin.py fill` puts them back.
 
 **The merge that may never end, by outcome class.** Each run of D16, D17, D19, D52 and D53 was
 watched up to the bound of 150 s and is held by `compare_classes.py` to a recorded run of its own
-class: a run that ended to a recorded run that ended, its files the same and no progress dialog in
-its listings; a run that never ended to a recorded run that never did, its files the same (the
-phone's copy as given on the Merge from path, the desktop's arriving copy as pushed on the
-external-change path, as phase 0 found), the progress dialog in front at 15, 60 and 150 s,
-KeePassDX busy (100 to 162 % CPU) and the file unchanged at the bound. 11 of 11 held.
+class: a run that ended to a recorded run that ended, a run that never ended to a recorded run that
+never did, its files the same (the phone's copy as given on the Merge from path, the desktop's
+arriving copy as pushed on the external-change path, as phase 0 found). 11 of 11 held so by their
+files. The class was read off the file alone: the progress dialog in front at 15, 60 and 150 s,
+KeePassDX busy (100 to 162 % CPU) and the file unchanged at the bound were printed beside each run
+and agree with its class here, but no run was held to them until 18.13, where the same 11 hold by
+their signs as well.
 
 | Row | Runs | The record | Fresh |
 | --- | --- | --- | --- |
@@ -2400,8 +2404,9 @@ claim of the row does, 5.3's `edit-e1` among them.
     with those words it holds.
 
   The rest are the rows of X3 and X4 (4.1, 12, 2.1's other bases, 2.3 to 2.7, `6.1-save`,
-  `7-edits`, 5, `8.1-overwrites`, `8.1-collision`), item 8 (9) and the claims about how the record
-  was made (`1.1-apks`, `1.1-installed`, `1.2-emulator`, `1.3-overwrite-set`).
+  `7-edits`, 5, `8.1-overwrites`, `8.1-collision`), item 8 (9), which `console.sh` did not make
+  (18.13 makes it), and the claims about how the record was made (`1.1-apks`, `1.1-installed`,
+  `1.2-emulator`, `1.3-overwrite-set`).
 
 **Repeats as recorded.** Every counted run of these rows ran here, in the record's order, the
 merges that may never end among them; chain E ran again after its failure, and D22 twice more to
@@ -2796,8 +2801,8 @@ put right and nothing else, and the cases are held to it:
 
   The rest of the union's 63 are those of 18.10's rows (the outcome classes and the merge table:
   3.1, 3.2, 6.3, `8.1-merges` and its count, `2.2-runs`), `6.1-keepass` (its `KNOWN`), the
-  write-protected exploration (5), item 8 (9), the record's attempts (10) and the claims about how
-  the record was made (1).
+  write-protected exploration (5), which no case ports, item 8 (9), which `console.sh` did not make
+  (18.13 makes it), the record's attempts (10) and the claims about how the record was made (1).
 
 **Repeats as recorded.** Every counted run of these rows ran here, in the record's order. Chain D
 ran four times, three runs stopping on the way to the fourth: twice for a target looked for by its
@@ -3088,10 +3093,14 @@ log's fatal exceptions kept for every case:
   0.05 s after the press on "Synchronize database...", `DuplicateUuidsException: Same UUID for
   entries 'phone-new' and 'phone-new'.` by the same `SaveDb.<MergeAndFinish>` and `UpdateGlobals`;
   in adv-r3, 4.5 s after the press on Save at turn 2, as the background merge ended, the same
-  exception for 'KPG grant 1'; adv-r4 ended, no crash. **3 crashes in the 4 runs that passed the
-  opening.** In the two crashed at the last press, the server's file and the cache were the same
-  merge, written before the crash, and every file before it the record's; adv-r4, held to the
-  record's adv-r1, is 70 of 70 files, its questions and its listings the record's.
+  exception for 'KPG grant 1'; adv-r4 ended with no crash, but met the same exception for
+  'phone-new' at the press on "Synchronize database...", in `SynchronizeCachedDatabase.Run()`,
+  caught and logged by the program and not fatal (`k2a-bg\logs\k2a-sy\adv-r4.logcat.txt`, line 1).
+  **3 crashes in the 4 runs that passed the opening, and the exception in all 4.** In the two
+  crashed at the last press, the server's file and the cache were the same merge, written before
+  the crash, and every file before it the record's; adv-r4, held to the record's adv-r1, is 70 of
+  70 files, its questions and its listings the record's. Whether the pace of these runs, about half
+  the record's (18.13), is what brings the exception was not measured.
 - **Keepass2Android's crash at "Synchronize cache copy with source"** (18.5): met in none of the
   six runs that pressed it (case 4's four, 4 B's, the SFTP case 4's), nor in the gate's eight.
 - **State c's restart**: after the kill, the first device line named the program's start screen,
@@ -3173,3 +3182,276 @@ dialog and the program's browser, about 35 s. A case of the background measureme
 - **The fast time**: K4 estimated at 47 minutes took 54.8, K5 estimated at 20 took 35.0 and K6
   estimated at 6 took 8.5: the measurement's own windows are most of each case, and the WebDAV and
   SFTP openings about 35 and 50 s.
+
+### 18.13 The proof tooling, after an adversarial read
+
+<!-- cspell:ignore reread refill fnmatch unrecorded mexpect kpPD Uuids nocheck tapb tapxy tapor -->
+<!-- cspell:ignore appendpw devsaved fabAddNewEntry amcon amcoff typepw logcat klass -->
+
+On 2026-12-07 an adversarial read of the port (4 findings high, 10 medium, 11 low, H1 to H4, M1 to
+M10 and L1 to L11 below) attacked the claim "every legacy case is ported to the fast harness and
+proven against its record". This part takes on the findings that are the tooling's: each re-checked
+against the files it cites, the tools changed, the changes proved on the record and on copies of
+kept fresh records with one thing changed, and every kept fresh record read again. Nothing ran on
+the emulator. The findings that change what a case does on the emulator are the next stage's, which
+runs every batch again on what is built here.
+
+**The findings, re-checked.** None was refuted.
+
+| Finding | Re-checked against | Taken on here |
+| --- | --- | --- |
+| H1, the comparisons cannot see an absence | `compare_dumps.py`, `compare_dialogs.py` and `compare_screens.py` walked the fresh side only; `steps.py`'s `adb` and `pull` steps never failed | yes: every comparison both ways, under a scope |
+| H2, step 8 and item 8 never made over a fresh record | the kept records' `sync\`; `console.sh` called no `item8.sh` | yes: both made, over the source harness's files and over K1's own |
+| H3, E11's proof run met the exception | `k2a-bg\logs\k2a-sy\adv-r4.logcat.txt` line 1, `DuplicateUuidsException` caught in `SynchronizeCachedDatabase.Run()` | no, the next stage's (the pace); 18.12 corrected |
+| H4, the classes by the file alone | `compare_classes.py`'s `klass` and `ok` | yes: a run must show its class |
+| M1, KeePassDX's "modified" set aside in X3 and X4 | the record's listings: plus10 r1 and r2 without the image, plus5, plus60, plus11, the background plus60 pair with it, each pair alike | no, the next stage's |
+| M2, waits for the write and the open in place of the old sleeps | the substitution table below: 48 steps of 46 case runs, and 78 case runs with the open waited 120 s | named in that table; the next stage's |
+| M3, `old_lines.py` holds the labels | `old_lines.py` | yes |
+| M4, the harness changed after the runs | `git log`: `e31b7025` at 23:05 UTC after X1, X2, X5 and X6 (to 20:31 UTC), `390dd312`, `33f45cba`, `81b902d9` and `e1a7c051` 01:21 to 02:23 UTC after X3, X4 and R1 (to 01:01 UTC) | no, the next stage runs every batch again |
+| M5, the write-protected opening | no case names `kpdx-ro` | no, the next stage's |
+| M6, touch and hold at 1.5 s for every program | `run.py`'s `prep_dx` and `prep_kpd` | no, the next stage's |
+| M7, the time mask | `compare_dumps.py`'s `Mask.times` | yes |
+| M8, two claims half ported | `3-5-B-showed` on the union record; E8's five claims on `k2a-bg` | no, the next stage's |
+| M9, an earlier run's pulled file | `run.py` at `fa572c0d` | yes |
+| M10, the starting state of sections 12 and 16 | `scripts\run-sy.sh` and its background copy: `pm clear` alone; `run.py`'s `prep` | no, the next stage's |
+| L1, the stale kept comparison | `kpdx-3\compare-dumps-first-intended.txt`, 30 of 100 | rebuilt: 100 of 100 |
+| L2, readings not kept | as listed | in part: the re-read and the proofs carried, their outputs kept |
+| L3, two checks weakened | `cancel_showed`, `RUN_DAY` | the first held to the save's own day; the second's reach stated |
+| L4, `compare_times.py` cannot tell runs apart | a swap, below | its reach stated and proved |
+| L5, the claim sets read by eye | the gate's paragraphs | yes: `claims.py`, the gate's lists |
+| L6, steps that cannot fail | `append` with `*`; the events step | yes |
+| L7, state c's kill sooner | the step logs: 12.9 to 13.6 s after Save here, 19.8 to 21.7 s in the record | stated; the next stage's (the pace) |
+| L8, the 13 source rows' claims | `tables.py` over no fresh record | yes: over the source harness's files |
+| L9, attempts no case reproduces | `6.3-pair`, `1-not-counted` | the next stage's |
+| L10, latent harness defects | `steps.py`, `layout.py`, `run.py` | yes, each |
+| L11, the tags probe stopped at Unlock | `fast\probe\recorded\h3b-logs\dx-tags.log` line 215 | stated: 18.11's "G's notes and tags" measured the notes; D11's conclusion rests on the case |
+
+**What is missing (H1).** Every comparison holds a fresh record to the record in both directions:
+a recorded dump, diff, verdict file, verdict key, step 8 label, step log or reading block with no
+fresh counterpart is a failure, printed `MISSING`, and so is a fresh file or log with no record,
+printed `NO RECORD`, unless named as something the record never kept. What a
+fresh record is meant to hold is its **scope**, `fast\scope.py`: a file of `expect <glob>` and
+`key <file>:<glob>` lines for the recorded paths and verdict keys, made from the batch files (each
+case's run directory, step log, verdict keys and way back, where `layout.py` lays them), with by
+hand the console steps' labels and the named exceptions, `not <glob> <why>` and
+`unrecorded <glob> <why>`, each printed with its reason when met. The scopes of every batch and
+console step are kept in `fast\scopes\`; `compare_dumps.py`, `compare_dialogs.py --all` and
+`compare_screens.py` read any number of them (`--scope`), and with none every recorded file of the
+part compared is expected. `compare_read.py` expects the blocks of the batch it is given
+(`--batch`), and `compare_times.py` the runs the record holds. The harness's `adb`, `raw` and
+`pull` steps fail where they leave nothing a case expects: a pull with no file, a push adb did not
+answer as pushed, a `sha256sum` with no hash; and a case's own pull at its end fails the case when
+the device's files, the opened file among them (or the server's file and the cache), are not all
+in its work directory (`run.py`). The named exceptions are those of the record: the 210 files of
+X3's and X4's runs and way back that the record never kept (19 overwrite run directories, the two
+refusals', the way back of chains C2, G2 and M and of the four lock and autosave-off runs), the
+menus case's file, and the chain verdicts of `final-verdicts.sh`, which `console.sh` does not write.
+
+Proved by `fast\probe\proofs.py` (output `fast\probe\recorded\proofs.txt`, 45 of 45 as they must):
+each comparison on a kept record as it holds, then on a copy with one thing taken away or added,
+each of which fails: a dump, a diff, a step 8 label (10 files), a fresh dump with no record, a
+step log (by the dialogs and by the screens), a dialog of a log (the dialogs fail, the screens
+hold), a listing of a log (the other way), a verdict key, a block of a reading, a run of the
+background measurement's times.
+
+**Step 8 and item 8 over fresh records (H2).** `console.sh` makes item 8 as it makes step 8: over
+the first measurement's files the fresh record's `runs\` holds, `item8.sh` passing over a file
+it lacks as `sync-all.sh` passes over a label, its labels' text and its inputs' dumps into the
+fresh record's `keepassdx\`. The ruling put step 8's inputs on the source harness's files for
+Keepass2Android and KeePassDX and the emulator's for KeePassDroid (inventory Q14), and item 8 reads
+the same files: `fast\source_work.py` lays the source harness's files of the first measurement's 30
+cells (`calibrate.py k2a kpdx`, run again: k2a and kpdx 33 of 34 agreeing as before) out as a fast
+run's work directory, each base they opened held by its dump to `run.ps1`'s, beside KeePassDroid's
+9 runs of section 5 from the kept KeePassDroid run (`kpdx-6`), and `layout.py --dump` and
+`console.sh` read them as an emulator run: 20 step 8 labels in 49 s, 10 item 8 labels in 41 s.
+Kept as `fast\recorded\source-1\` (no database; 37 files the record's byte for byte, named in its
+`same.sha256`). Over it:
+
+- **the files**: 296 of 298 against the record with the moments held by their order alone (the
+  harness makes a case's every change in one moment, below), the two others A-D09's attempt, made as
+  meant and held to the intended record in `kpdx-6`'s reading (58 of 58); item 8's 154 files 154 of
+  154;
+- **`tables.py`**: 377 of 388, every claim of section 5's file tables among them: the 18 of H2
+  (5.1's 14, and 5.3's `save-argon` and `delete`) and L8's 111 of the 13 rows the source harness
+  alone covers. The 11 that do not: the claims about how the record was made (`1.3-memprot`,
+  `1.5-counted`, `1.5-k2a-password`, `6-attempts`), the four read off a screen, which the source
+  harness does not have (`2.1-step5`, `6-kpdx-notes`, `6-k2a-dialog`, `1.4-merge-question`), `3.3`,
+  superseded, and `5.3-merge-fromPC-with-C-phone` and `-with-P-phone`, not holding on the record
+  either. The KeePassDX cell `first-edit-e1` makes the record's accident, the title edited (L8), so
+  its step 8 label holds against the record; the intended edit's label is `kpdx-3`'s;
+- **`keepassdx.py`**: item 8's 11 claims (`9-*`), 11 of 11.
+
+A-K10's and A-K11's `5.1-merge-*` read step 8's labels of their own merges as well: made over
+`k2a-device-4`'s first part, its 9 databases put back from the work copy its run left in the
+scratchpad, each held to the hash its kept dump's first line names. The 4 labels and item 8's 2
+over K1's rename and delete are kept in `k2a-device-4\record\` (`console.txt`, `refill.txt`):
+58 of 58 files of the first measurement's part, 34 of 34 of item 8's, and `tables.py` holds 74
+claims where it held 65: the eight `5.1-merge-*` and `5-inputs`; `keepassdx.py` holds
+`9-k2a-rename-g` and `9-k2a-delete`. Two check changes, each neutral on the record: `keepassdx.py`
+reads `9-inputs`' first measurement beside the part it is given, and a part holding only console
+steps reads the days of the part beside it.
+
+**The classes by their signs (H4).** `compare_classes.py` holds each run's class by its step log
+as well as by its file, from the first wait for the write on. A run that never ended must show the
+file unchanged at the last look, KeePassDX's progress dialog in every listing, and its CPU above
+50 % in every sample (the record's busy samples read 92 to 191 %, KeePassDX with nothing to do
+10 %, 18.10); a fresh run, which the bounded watch or the hang flow samples, at 15, 60 and 150 s
+each. A run that ended must show the write and no progress dialog. Proved: the record held to
+itself, 11 of 11 by the signs its flows took; `kpdx-3` as kept, 11 of 11; and on copies, each
+failing: a never-ended and an ended run's step logs exchanged, their run directories exchanged, a
+never-ended run's sample at 60 s taken away, its CPU samples set to 10 %.
+
+**The moments (M7).** `compare_dumps.py` holds what its mask sets aside: the lines paired by their
+masked text, each fresh moment set beside the recorded moment at its place, any two moments must
+come in the same order in both files, and two equal in one file may be at most 1 s apart in the
+other (`--near`). So a time in the wrong zone, moved against the others, or two history versions
+exchanged differ, and the run's own moment does not: proved on a copy of `kpdx-3`'s first part (a
+moment moved by an hour, by a day: each fails; every moment moved by the same hour: holds) and of
+chain E's last file (two of E1's history versions exchanged: fails), each holding with the moments
+set aside as before (`--moments any`). The moments numbered by their order and equality within the
+file, the first form asked for, were built first and measured on the kept records, and they fail
+where nothing changed but the pace. Numbered by equality to the second, 91 files of `kpdx-7` and 4
+of `kpdx-6` that held before failed, each a pair of moments a second apart in a run and in the
+same second in the other; numbered with moments within 1 s of each other counted as a single
+moment, 4 files of `kpdx-7` (chain C2, KeePassDX's access of KG 2 s after the copy's save in the
+record and 1 s here) and 102 of `k2a-bg` (access times a second apart in a run and two in the
+other) failed instead. Held pairwise, as built, every kept record reads as before (the table
+below); with equality to the second (`--near 0`, each reading's `-near0`), 90 more files of
+`kpdx-7` fail, for that reason alone, and none of another record. The source harness makes every
+change of a case in a single moment, where the emulator took seconds between them, so its files are
+read with the order alone (`--near` past any distance): with equality, 100 of its 298 files fail,
+for that reason alone.
+
+**What each step does (M3).** `fast\probe\old_lines.py` holds every step that carries an old line
+to the line's `k.py` command: its kind (a `k.py` command may become the kinds `KINDS` names), its
+target (a name among those the command's pattern names, an id, a text or a description, read as
+letters and digits) and its numbers. A step unlike its line in any of the three, and a step with no
+old line between steps that carry theirs, must be a named substitution; any other fails. Over every
+batch but section 17's and the crash batches (`fast\probe\recorded\old-lines-steps.txt`): 177 of
+179 cases, the two others B-6d's attempts, short of the press that landed on no line, as before
+(18.9). The substitutions, as it prints them:
+
+| Substitution | Named in | Steps | Case runs |
+| --- | --- | --- | --- |
+| a fixed sleep after a save waits for the file written | RUN.md 18.4 | 48 | 46 |
+| the wait for the open bounded at 120 s | RUN.md 18.13 (M2) | 78 | 78 |
+| the wait for the write bounded at 150 s, or its own seconds, watched | RUN.md 18.10 | 16 | 16 |
+| KeePassDroid's bottom button pressed as the element, the old place kept | RUN.md 18.11 | 4 | 3 |
+| a text appended by keys typed whole, its value known | RUN.md 18.8, 18.9 | 52 | 31 |
+| KeePassDX's title typed by keys at its end, the field holding the focus | RUN.md 18.10 | 29 | 29 |
+| a row of the settings pressed by its title, where k.py's tapb pressed it | RUN.md 18.9 | 14 | 14 |
+| events.sh read by the events step | RUN.md 18.9 | 53 | 26 |
+| the file pressed in the picker, where k.py walked its list by keys | RUN.md 18.10 | 79 | 79 |
+| Keepass2Android's Add entry pressed by its text, where k.py pressed its id fabAddNewEntry | RUN.md 18.4 | 46 | 46 |
+| an assert of a text no screen holds, the attempt's failure, a fail | RUN.md 18.9 | 4 | 4 |
+| a pause of 2.5 s between a dialog and the listing after it (a step with no old line) | RUN.md 18.8 | 161 | 55 |
+| the file marked before the merge, for the bounded watch (a step with no old line) | RUN.md 18.10 | 9 | 9 |
+| the bounded watch after a merge the old flow waited a fixed time for (a step with no old line) | RUN.md 18.10 | 2 | 2 |
+| KeePassDX stopped before autosave is turned off (a step with no old line) | RUN.md 18.11 | 2 | 2 |
+
+The wait for the open at 120 s, where the old flows waited 60 or 90 s, was unnamed until this table
+(M2). Proved on single steps: a press on another answer, a long press made a tap, a wait with other
+seconds, the open's wait at a bound no substitution names and a pause no substitution names each
+fail, a step as its line and a named substitution each hold. The first measurement's cases of K1
+and section 17's carry no old lines and are not held by the probe: they were held to their flows by
+hand (18.4, 18.8).
+
+**The harness (M9, L6, L10).** A case takes away an earlier run's pulled file of its tag and its
+manifest lines as it starts (M9), so a case that leaves no file leaves none for the gate's reading,
+which then misses its block. `append` with `*` fails where the field holds what it held before;
+the events step writes how many of its polls read no page source and fails where none did (L6).
+`waitchange`, `mark` and `devsaved` read an answer with no hash as no hash, never as a change;
+`layout.py` replaces a tag's directory laid out again and does not append a run's server log a
+second time; a stale element is made again once for the steps that find and then press, type or
+read; `tapor` fails where its element never shows, pressing at the old place only for an element
+with no bounds; a run that drives Keepass2Android alone holds its APK to the pin; the run's log
+names the emulator's version (L10). None of these acts on a kept run; the next stage's runs are
+their first.
+
+**The claims expected not to hold (L5).** `fast\claims.py` holds a check's output to a list of the
+claims expected not to hold on that record, each glob with why, and fails on a claim not listed and
+on a listed claim that holds. The gate's K1 lists are `fast\expect\k1-tables.txt` and
+`k1-overwrite.txt`: on the three kept gate readings of K1 (`kpdx-1`, `kpdx-5`, `h4-gate`), 0
+unexpected each. 18.8's record of K1 predates the old flows' lines, and 18 claims more do not hold
+there (18.8), so the lists are not read over it.
+
+**The checks (L3) and `compare_times.py`'s reach (L4).** `k2a_background.py`'s Cancel B reads "the
+entry modified that day" as the device's own date at the save, its clock at +0100, where it took
+the log's day or the day after; on the record it holds as before. `keepassdx.py`'s "moved to the
+day of the run" reads the days the record's runs ran on, every run's alike: on `kpdx-7`, whose run
+C ran past midnight, a time of either day holds for any of its runs. That is left as it stands,
+stated here. `compare_times.py` holds each time to the paper's number with a tolerance of 4 s, not
+to the recorded run's: two runs of the same kind exchanged whole, logs and files
+(`bg-a-amcon-r1` and `bg-b-amcon-r1`), read as before, 13 of 14 and the turn-2 miss, where a
+setting-off run's log in a setting-on run's place makes 3 misses; within its tolerance "within 2 s"
+holds at 6 s. Its docstring states so.
+
+**The re-read.** `fast\reread.py` reads every kept fresh record again from the branch: each copied
+into a scratch directory and filled, its parts held by every comparison under the scopes of the
+batches it ran, its checks pointed at it, and each dumps reading again with equality to the second
+(`-near0`). Its outputs are kept in `fast\recorded\reread\` (`summary.txt`, a directory per record).
+The record held to itself: every part's files, logs, classes and times the same (2980, 131, 386,
+1674 and 455 files; 62, 48, 31, 121 and 19 logs; 11 of 11 runs; 14 of 14 times), and the checks as
+before, as changed here (`tables.py` 386 of 388, `overwrite.py` 115 of 117, `k2a_synchronize.py`
+203 of 204, `keepassdx.py` 266 of 278, `k2a_background.py` 149 of 154). Against 18.8 to 18.12:
+
+| Record | Reading | 18.8 to 18.12 | 18.13 |
+| --- | --- | --- | --- |
+| `k2a-device-2`, `kpdx-1`, `kpdx-5`, `h4-gate` (K1) | files, first and overwrite | 18 of 18, 85 of 85 | the same, 0 missing each; step 8 not expected over the gate's runs |
+| | questions, screens | 8 of 8, 30 of 30 | the same, 0 missing |
+| | `tables.py`, `overwrite.py` | 65; 57 (`k2a-device-2`) and 75 | the same; 0 unexpected against the K1 lists |
+| `k2a-device-4` (K1 to K3) | files, first | 18 of 18 | 58 of 58, step 8's 4 labels made |
+| | files, overwrite and synchronize | 110 of 110, 160 of 160 | the same, 0 missing |
+| | item 8's files | none | 34 of 34 |
+| | questions; screens | 8, 39, 15 all; 8, 34 of 39, 13 of 15 | the same |
+| | `tables.py`, `overwrite.py`, `k2a_synchronize.py` | 65, 96, 129 | 74, 96, 129 |
+| `kpdx-3` (X1, X2, X5, X6) | files, first; intended | 91 of 100; 100 of 100 | the same |
+| | files, KeePassDX | 691 of 736 | the same, 0 missing |
+| | questions; screens | 9 of 9, 39 of 40; 7 of 9, 32 of 40 | the same |
+| | classes | 11 of 11 by the file | 11 of 11 by the file and the signs |
+| | `tables.py`, `keepassdx.py` | 94, 52 | the same |
+| `kpdx-6` (R1) | files, first; intended; overwrite | 56 of 58 and 2 with no record; 58; 13 of 13 | 56 of 58, the 2 named; 58 of 58; 13 of 13 |
+| | `tables.py`, `overwrite.py` | 100, 12 | the same |
+| `kpdx-7` (X3, X4) | files; intended | 755 and 778 of 989, 210 with no record | 755 and 778 of 779, the 210 named |
+| | questions; screens | 43 of 43; 39 of 43 | the same |
+| | `keepassdx.py` | 165 | the same |
+| `k2a-bg` (K4 to K6) | files, background; synchronize | 441 of 454; 169 of 169 | the same, with `--reads` and without |
+| | questions; screens | 15 of 16, 6 of 6; 11 of 16, 6 of 6 | the same; 13 of 16 with `--aside sftp_password` |
+| | times | 13 of 14 | the same, 0 missing |
+| | `k2a_background.py`, `k2a_synchronize.py` | 129, 80 | the same |
+| `k2a-bg`, the tags' logs | questions, screens | as 18.12 | the same; their files were laid out in a scratch directory and not kept |
+| section 17's readings | blocks | 14 of 14 in the six gates | the same with `--batch`; runs 1, 2, 3, 5 and 7 miss 4, 4, 2, 6 and 2 blocks of their failed cases |
+| `source-1` | as above | none | as above |
+
+**The stale kept file (L1).** `kpdx-3\compare-dumps-first-intended.txt` and its `-v` form are made
+again with the comparison as it stands: 100 of 100, none missing.
+
+**Left to the next stage**, each confirmed here: H3 (E11's pace and the exception in every run that
+passed the opening), M1, M2 (the waits named in the table above), M4 (the harness not run on most
+families), M5, M6,
+M8, M10, L7 and L9.
+
+**The gate's commands from here on.** Section 17's batch, as 18.4 has it, with the batch named to
+the reading and the scope to the questions:
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt --batch k2a-store.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dialogs.py <the run's out\runs> spikes\storage\android\k2a-store\recorded\logs --scope spikes\storage\android\fast\scopes\k2a-store-store.txt
+```
+
+and a family's reading as `fast\reread.py`'s recipes have it, each comparison with the scope files
+of the batches the record ran and the checks held to their lists where a list is kept:
+
+```powershell
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\scope.py <family> <batch file>[:<tag regex>]... > <scope file>
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dumps.py <fresh part> <recorded part> --scope <scope file>...
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\claims.py <check output> spikes\storage\android\fast\expect\<list>.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\reread.py <scratch> [<record>...]
+uv run --no-project python -I -X utf8 spikes\storage\android\fast\probe\proofs.py <scratch>
+```
+
+**What these rest on.** The re-read, the proofs and the old lines' probe are carried with their
+outputs (`fast\recorded\reread\`, `fast\probe\recorded\proofs.txt`, `old-lines-steps.txt`), so each
+reading here can be made again from the branch. Still not carried (L2): 18.7's proofs, the script
+behind `kpdx-3\screens-any-*.txt`, 18.8's K1-only readings and the union records of 18.11 and
+18.12, whose outputs are kept.
