@@ -4,9 +4,11 @@
     runs: `~/kpg-fast/scripts/` (this directory) and `~/kpg-fast/scripts/k2a/` (the family's
     `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `teardown.sh`, `setprefs.sh`, `dav.sh`,
     `davserve.py`, `pull-cache.sh` and `android.sha256`, the overwrite measurement's `replace.sh`,
-    `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh` and `srv-stat.sh`, and
-    the background measurement's `notif.sh`, which find adb through the family's `env.sh` beside
-    them), the KeePassDX measurement's `android.sha256`, `verify-apks.sh`, `install.sh`,
+    `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh`, `srv-stat.sh` and
+    `mksnew.sh`, and the background measurement's `notif.sh`, `watch.sh`, `devstate.sh`, `snap.sh`,
+    `keep.sh`, `kill9.sh`, `deskstep.sh` and `mksnew.sh` (as `mksnew-bg.sh`), which find adb through
+    the family's `env.sh` beside them), the two probes those run through WSL's interop into
+    `~/kpg-fast/probe/`, the synchronize pair into `~/kpg-fast/sync/base/`, the KeePassDX measurement's `android.sha256`, `verify-apks.sh`, `install.sh`,
     `devstat.sh`, `replace.sh`, `kpdx-prefs.sh` and `env.sh` into `~/kpg-fast/scripts/kpdx/` (its
     work directory the run's), the first measurement's `android.sha256`, `verify-apks.sh`,
     `install.sh` and `env.sh` into `~/kpg-fast/scripts/kpd/` (the same), every
@@ -22,7 +24,7 @@
 
         powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <dir>
 #>
-# cspell:ignore davpw davserve notif
+# cspell:ignore davpw davserve notif devstate
 param(
     [Parameter(Mandatory)] [string] $Bases,
     [string[]] $Only,
@@ -50,6 +52,23 @@ foreach ($n in 'replace.sh', 'devstat.sh', 'prefs.sh', 'srv-put.sh', 'srv-stat.s
     Put (Join-Path $here "..\scripts\$n") "$work\scripts\k2a\$n"
 }
 Put (Join-Path $here '..\scripts\k2a-background\notif.sh') "$work\scripts\k2a\notif.sh"
+# The background measurement's observers and the desktop's writer (RUN.md 16, 18.12): its watch.sh,
+# devstate.sh, snap.sh, keep.sh, kill9.sh and deskstep.sh, the synchronize measurement's mksnew.sh and
+# the background measurement's as mksnew-bg.sh, the two alike but for the probe each runs; the
+# probes' builds where those scripts run them, `<work>/probe/bin/` (the background measurement's)
+# and `<work>/probe/overwrite/bin/` (the synchronize measurement's), through WSL's interop, and the
+# synchronize pair where mksnew.sh reads SOLD.
+foreach ($n in 'watch.sh', 'devstate.sh', 'snap.sh', 'keep.sh', 'kill9.sh', 'deskstep.sh') {
+    Put (Join-Path $here "..\scripts\k2a-background\$n") "$work\scripts\k2a\$n"
+}
+Put (Join-Path $here '..\scripts\mksnew.sh') "$work\scripts\k2a\mksnew.sh"
+Put (Join-Path $here '..\scripts\k2a-background\mksnew.sh') "$work\scripts\k2a\mksnew-bg.sh"
+foreach ($p in @(@('k2a-background', 'probe\bin\Release\net48'), @('overwrite', 'probe\overwrite\bin\Release\net48'))) {
+    New-Item -ItemType Directory -Force "$work\$($p[1])" | Out-Null
+    Copy-Item (Join-Path $here "..\probe\$($p[0])\bin\Release\net48\*") "$work\$($p[1])\" -Force
+}
+New-Item -ItemType Directory -Force "$work\sync\base" | Out-Null
+Copy-Item (Join-Path $here '..\sync\base\*.kdbx') "$work\sync\base\" -Force
 foreach ($n in 'android.sha256', 'verify-apks.sh', 'install.sh', 'devstat.sh', 'replace.sh', 'kpdx-prefs.sh', 'env.sh') {
     Put (Join-Path $here "..\scripts\keepassdx\$n") "$work\scripts\kpdx\$n"
 }
