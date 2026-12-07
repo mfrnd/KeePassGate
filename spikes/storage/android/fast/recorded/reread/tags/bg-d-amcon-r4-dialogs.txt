@@ -1,0 +1,3 @@
+DIFFERS   sync bg-d-amcon-r4 ~ bg-d-amcon-r2: 1 dialogs [alertTitle='Enter WebDav login data:' | button2='Cancel' | button1='OK']; waits fabaddnewmergechanges not there, start_open_file not there, password_edit there, mergechanges not there, fabaddnew there
+   recorded: 1 dialogs [alertTitle='Enter WebDav login data:' | button2='Cancel' | button1='OK']; waits fabaddnewmergechanges there, mergechanges not there, fabaddnew there
+1 logs, 0 the same, 1 not; 0 recorded with no fresh log

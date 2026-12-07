@@ -1,0 +1,46 @@
+as it must: kpdx-3 first part as kept, held to the record: must fail (only the edit of A-X07), exit 1: 100 files, 91 the same, 9 not; 0 recorded with no fresh counterpart
+as it must: kpdx-3 first part as kept, held to the intended record: must holds, exit 0: 100 files, 100 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: kpdx-3 first part, a dump taken away (runs/kpdx/merge-fromCP-r1/kpdx-merge-fromCP-r1.kdbx.dump.txt): must fail, exit 1: 99 files, 99 the same, 0 not; 1 recorded with no fresh counterpart
+as it must: kpdx-3 first part, a diff taken away (runs/kpdx/rename-g/kpdx-rename-g.kdbx.diff.txt): must fail, exit 1: 99 files, 99 the same, 0 not; 1 recorded with no fresh counterpart
+as it must: kpdx-3 first part, a step 8 label taken away (sync/kpdx-rename-g): must fail, exit 1: 90 files, 90 the same, 0 not; 10 recorded with no fresh counterpart
+as it must: kpdx-3 first part, a fresh dump with no record added: must fail, exit 1: 101 files, 100 the same, 1 not; 0 recorded with no fresh counterpart
+as it must: k2a-device-4 overwrite part as kept: must holds, exit 0: 110 files, 110 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: k2a-device-4 overwrite logs as kept, compare_dialogs: must holds, exit 0: 39 logs, 39 the same, 0 not; 0 recorded with no fresh log
+as it must: k2a-device-4 overwrite logs as kept, compare_screens: must fail (only the screens the record varies, RUN.md 18.9), exit 1: 39 logs, 34 the same, 5 not; 0 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, the step log taken away, compare_dialogs: must fail, exit 1: 0 logs, 0 the same, 0 not; 1 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, the step log taken away, compare_screens: must fail, exit 1: 0 logs, 0 the same, 0 not; 1 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, its dialog taken away, compare_dialogs: must fail, exit 1: 1 logs, 0 the same, 1 not; 0 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, its dialog taken away, compare_screens: must holds, exit 0: 1 logs, 1 the same, 0 not; 0 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, its listing taken away, compare_dialogs: must holds, exit 0: 1 logs, 1 the same, 0 not; 0 recorded with no fresh log
+as it must: k2a-device-4 fg-later-diff-merge-r1, its listing taken away, compare_screens: must fail, exit 1: 1 logs, 0 the same, 1 not; 0 recorded with no fresh log
+as it must: k2a-device-4 overwrite part, a verdict key taken away: must fail, exit 1: 110 files, 109 the same, 1 not; 0 recorded with no fresh counterpart
+as it must: h4-gate reading as kept: must holds, exit 0: 14 blocks, 14 the same, 0 not; 0 recorded with no fresh block
+as it must: h4-gate reading, a block taken away: must fail, exit 1: 13 blocks, 13 the same, 0 not; 1 recorded with no fresh block
+as it must: k2a-bg background part as kept, its times: must fail (only the turn-2 time, RUN.md 18.12), exit 1: 14 times, 13 hold, 1 miss; 0 runs missing
+as it must: k2a-bg, two runs of the same kind exchanged whole, logs and files (bg-a-amcon-r1, bg-b-amcon-r1): not seen: must fail (only the turn-2 time, as kept), exit 1: 14 times, 13 hold, 1 miss; 0 runs missing
+as it must: k2a-bg, the setting-off run's log in the place of the setting-on run of state a: seen: must fail, exit 1: 14 times, 11 hold, 3 miss; 0 runs missing
+as it must: k2a-bg background part, a run of the times taken away (bg-b-amcon-r2): must fail, exit 1: 12 times, 11 hold, 1 miss; 2 runs missing
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, a moment moved by an hour, a wrong zone: must fail, exit 1: 100 files, 99 the same, 1 not; 0 recorded with no fresh counterpart
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, a moment moved by an hour, a wrong zone, the moments set aside as before 18.13 (--moments any): must holds, exit 0: 100 files, 100 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, a moment moved by a day: must fail, exit 1: 100 files, 99 the same, 1 not; 0 recorded with no fresh counterpart
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, a moment moved by a day, the moments set aside as before 18.13 (--moments any): must holds, exit 0: 100 files, 100 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, every moment moved by the same hour, the run's own moment: must holds, exit 0: 100 files, 100 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: runs\kpdx\edit-carriers\kpdx-edit-carriers.kdbx.dump.txt, every moment moved by the same hour, the run's own moment, the moments set aside as before 18.13 (--moments any): must holds, exit 0: 100 files, 100 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: kpdx-3 runs\kpdx\ch-entry\kpdx-ch-entry.kdbx.dump.txt as kept: must holds, exit 0: 9 files, 9 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: kpdx-3 runs\kpdx\ch-entry\kpdx-ch-entry.kdbx.dump.txt, two history versions of E1 exchanged (2026-12-06T19:55:28Z, 2026-12-06T19:55:59Z): must fail, exit 1: 9 files, 8 the same, 1 not; 0 recorded with no fresh counterpart
+as it must: kpdx-3 runs\kpdx\ch-entry\kpdx-ch-entry.kdbx.dump.txt, the same, the moments set aside as before 18.13: must holds, exit 0: 9 files, 9 the same, 0 not; 0 recorded with no fresh counterpart
+as it must: compare_classes, the record held to itself: must holds, exit 0: 11 runs, 11 held to a recorded run of their class and showing it, 0 not
+as it must: compare_classes, kpdx-3 as kept: must holds, exit 0: 11 runs, 11 held to a recorded run of their class and showing it, 0 not
+as it must: compare_classes, kpdx-3 with the step logs of mfPDhang-r1 (never ended) and mfPDhang-r2 (ended) exchanged: must fail, exit 1: 11 runs, 9 held to a recorded run of their class and showing it, 2 not
+as it must: compare_classes, kpdx-3 with the run directories of mfPDhang-r1 and mfPDhang-r2 exchanged: must fail, exit 1: 11 runs, 9 held to a recorded run of their class and showing it, 2 not
+as it must: compare_classes, kpdx-3 with extmPD-r2 (never ended) with its sample at 60 s taken away: must fail, exit 1: 11 runs, 10 held to a recorded run of their class and showing it, 1 not
+as it must: compare_classes, kpdx-3 with mfHNESTg-r1 (never ended) with its CPU samples at 10 %: must fail, exit 1: 11 runs, 10 held to a recorded run of their class and showing it, 1 not
+as it must: old_lines, a press on the answer its line names: must holds, exit 0: the line's or a named substitution
+as it must: old_lines, a press on another answer: must fail, exit 1: k2a-ans-merge.flow:3 tap ^Yes..merge$  ->  tap text:No, overwrite
+as it must: old_lines, a long press made a tap: must fail, exit 1: k2a-rename-g.flow:9 longpress ^G$  ->  tap text:G
+as it must: old_lines, the wait for a question with other seconds: must fail, exit 1: k2a-ans-none.flow:2 ifthen Merge.changes 25 k2a-x.flow  ->  ifthen text:Merge changes? 5
+as it must: old_lines, a sleep after a save made the wait for the write (named): must holds, exit 0: the line's or a named substitution
+as it must: old_lines, the wait for the open at 90 s, where 120 s is named: must fail, exit 1: k2a-open.flow:13 waitfor fabAddNew 60  ->  waitfor rid:fabAddNew 90
+as it must: old_lines, a pause of 3 s with no old line, where 2.5 s is named: must fail, exit 1: (no old line)  ->  sleep 3
+as it must: old_lines, a pause of 2.5 s with no old line (named): must holds, exit 0: the line's or a named substitution
+45 proofs, 45 as they must, 0 not

@@ -1,0 +1,2 @@
+same      sync bg-d-amcon-r8 ~ bg-d-amcon-r2: 1 dialogs [alertTitle='Enter WebDav login data:' | button2='Cancel' | button1='OK']; waits fabaddnewmergechanges there, mergechanges not there, fabaddnew there
+1 logs, 1 the same, 0 not; 0 recorded with no fresh log

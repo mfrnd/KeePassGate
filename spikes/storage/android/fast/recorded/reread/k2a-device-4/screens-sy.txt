@@ -1,0 +1,18 @@
+DIFFERS   sync s1-nothing-r1 ~ s1-nothing-r1: 7 listings (266 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #14: fresh ('afc_textview_file_info', '2.11 KiB, <clock>', ''); recorded ('afc_textview_file_info', '2.11 KiB, Yesterday, <clock>', '')
+same      sync s2-server-r1 ~ s2-server-r1: 5 listings (172 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s2-server-r2 ~ s2-server-r2: 5 listings (172 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s3a-phone-reachable-r1 ~ s3a-phone-reachable-r1: 3 listings (80 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s3b-phone-serverstopped-r1 ~ s3b-phone-serverstopped-r1: 3 listings (80 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s3c-phone-cacheonly-r1 ~ s3c-phone-cacheonly-r1: 6 listings (142 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s3c-phone-cacheonly-r2 ~ s3c-phone-cacheonly-r2: 6 listings (142 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s5-save-merge-r1 ~ s5-save-merge-r1: 2 listings (40 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s5-save-merge-r2 ~ s5-save-merge-r2: 2 listings (40 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s5-save-overwrite-r1 ~ s5-save-overwrite-r1: 2 listings (40 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s6-alwaysmerge-r1 ~ s6-alwaysmerge-r1: 2 listings (40 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+same      sync s7-nocheck-r1 ~ s7-nocheck-r1: 2 listings (40 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+same      sync s8-reopen-r1 ~ s8-reopen-r1: 8 listings (290 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      sync s8-reopen-r2 ~ s8-reopen-r2: 8 listings (290 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   sync s9-quickunlock-merge-r1 ~ s9-quickunlock-merge-r1: 6 listings (193 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #3: #10: fresh ('clock', 'Sunday, Dec 6', 'Sunday, Dec 6'); recorded ('clock', 'Monday, Nov 16', 'Monday, Nov 16')
+15 logs, 13 the same, 2 not; 0 recorded with no fresh log

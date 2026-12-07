@@ -1,0 +1,146 @@
+DIFFERS   logs\sverdicts.txt (145 verdicts)
+   no recorded verdict for bg-d-amcon-r1/cache-second-save
+   no recorded verdict for bg-d-amcon-r1/server-second-save
+   bg-d-amcon-r1/cache: recorded KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/cache: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/server: recorded KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/server: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.dump.txt
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.vs-SNEW.diff.txt
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.vs-SOLD.diff.txt
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.dump.txt (305 lines)
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only:    E Q1 history.count 2
+   fresh only:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+   recorded only, added: E Q1 S Password p=1 "q1-desktop"
+   recorded only, added: E Q1 history.count 1
+   recorded only, added: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.dump.txt
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.vs-SNEW.diff.txt
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.vs-SOLD.diff.txt
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.dump.txt (305 lines)
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only:    E Q1 history.count 2
+   fresh only:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+   recorded only, added: E Q1 S Password p=1 "q1-desktop"
+   recorded only, added: E Q1 history.count 1
+   recorded only, added: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+454 files, 441 the same, 13 not; 0 recorded with no fresh counterpart

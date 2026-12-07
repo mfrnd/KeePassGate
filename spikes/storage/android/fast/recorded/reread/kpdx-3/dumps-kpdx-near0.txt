@@ -1,0 +1,1168 @@
+DIFFERS   B\kpdx\extmPD-r2\kpdx-extmPD.kdbx.diff.txt (322 removed, 376 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   recorded only, removed: R meta Generator = (empty)
+   recorded only, removed: X KeePassFile/Root/Group/Group/Group/Entry/PreviousParentGroup 3
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+DIFFERS   B\kpdx\extmPD-r2\kpdx-extmPD.kdbx.dump.txt (1427 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   B\kpdx\extmPD-r3\kpdx-extmPD.kdbx.diff.txt (407 removed, 341 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+DIFFERS   B\kpdx\extmPD-r3\kpdx-extmPD.kdbx.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+DIFFERS   B\kpdx\mfPD-r4\kpdx-mfPD.kdbx.diff.txt (0 removed, 0 added)
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Password p=1 "gd1-old"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S Title p=0 "GD1"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z S UserName p=0 "user-gd1"
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E GD1 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E GD1 S Notes p=0 ""
+   fresh only, removed:    E GD1 S Password p=1 "gd1-phone"
+   fresh only, removed:    E GD1 S Title p=0 "GD1"
+   fresh only, removed:    E GD1 S URL p=0 ""
+   fresh only, removed:    E GD1 S UserName p=0 "user-gd1"
+   fresh only, removed:    E GD1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E GD1 history.count 1
+   fresh only, removed:    E GD1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E GD1 parent GD (GD)
+   fresh only, removed:    E GD1 prev -
+   fresh only, removed:    E GD1 t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E GD1 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E GD1 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E GD1 t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E GD1 tags []
+   fresh only, removed:    E GD1 usage 0
+   fresh only, removed:    E NA1 S Notes p=0 ""
+   fresh only, removed:    E NA1 S Password p=1 "na1-old"
+   fresh only, removed:    E NA1 S Title p=0 "NA1"
+   fresh only, removed:    E NA1 S URL p=0 ""
+   fresh only, removed:    E NA1 S UserName p=0 "user-na1"
+   fresh only, removed:    E NA1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NA1 history.count 0
+   fresh only, removed:    E NA1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+DIFFERS   B\kpdx\mfPD-r4\kpdx-mfPD.kdbx.dump.txt (1373 lines)
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Password p=1 "gd1-old"
+   recorded only: E GD1 H2026-11-01T10:20:00Z S Title p=0 "GD1"
+   recorded only: E GD1 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E GD1 H2026-11-01T10:20:00Z S UserName p=0 "user-gd1"
+   recorded only: E GD1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E GD1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E GD1 H2026-11-01T10:20:00Z prev -
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E GD1 H2026-11-01T10:20:00Z tags []
+   recorded only: E GD1 H2026-11-01T10:20:00Z usage 0
+   recorded only: E GD1 S Notes p=0 ""
+   recorded only: E GD1 S Password p=1 "gd1-phone"
+   recorded only: E GD1 S Title p=0 "GD1"
+   recorded only: E GD1 S URL p=0 ""
+   recorded only: E GD1 S UserName p=0 "user-gd1"
+   recorded only: E GD1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E GD1 history.count 1
+   recorded only: E GD1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E GD1 parent GD (GD)
+   recorded only: E GD1 prev -
+   recorded only: E GD1 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E GD1 t.created 2026-11-01T10:20:00Z
+   recorded only: E GD1 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E GD1 t.location 2026-11-01T10:20:00Z
+   recorded only: E GD1 t.modified 2026-11-01T16:00:00Z
+   recorded only: E GD1 tags []
+   recorded only: E GD1 usage 0
+   recorded only: E NA1 S Notes p=0 ""
+   recorded only: E NA1 S Password p=1 "na1-old"
+   recorded only: E NA1 S Title p=0 "NA1"
+   recorded only: E NA1 S URL p=0 ""
+   recorded only: E NA1 S UserName p=0 "user-na1"
+   recorded only: E NA1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NA1 history.count 0
+   recorded only: E NA1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+DIFFERS   expect\PD\verdicts-dx.txt (4 verdicts)
+   == kpdx-mfDP.kdbx: recorded ['  RV2 revocation entry        in KG', '  RV2 key KPG.Revoked.c3      present', '  RV2 record DRV2             present', '  AD3 admission entry         in KG', '  GR3 grant entry             in KG', '  PR2 removal entry           in KG', '  PR2 key                     present', '  WD2 withdrawal entry        in KG', '  WD2 key                     present', '  NewKey custom data          present', '  DZ record (no entry)        present', '  X1 desk-deleted             absent (record)', '  X2 desk-del, phone-later    x2-old in PW (record too) user=x2-changed-on-phone', '  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop', '  X4 phone-deleted            absent (no record)', '  P1 desk only                p1-desktop in PW [history: p1-old]', '  P2 phone only               p2-phone in PW [history: p2-old]', '  Q1 desk older               q1-phone in PW [history: q1-old,q1-desktop]', '  Q2 desk newer               q2-desktop in PW [history: q2-old,q2-phone]', '  Q3 equal times              q3-desktop in PW [history: q3-old]', '  ND desk new                 in PW', '  NPh phone new               in PW', '  Y3 desk move PW->N          in PW prev=PW', '  Y4 desk->N, phone->G        in G', '  Y5 phone ->N, mod time      in N', '  Y6 phone ->N, no mod        in N', '  GD group desk-deleted       under Root, record', '  GD1 phone-later             gd1-phone in GD [history: gd1-old] (record too)', '  NA tree desk-deleted        under Root, record; NB under NA, record; NC under NB, record', '  NA1 NB1 NC1                 absent (record); absent (record); absent (record)', '  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y', '  base keys                   16 KPG. keys', '  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2', '  deletion order              X1 D1 D2 NB NB1 NC NC1 DRT1 DRV1 DRV2 DZ X2 GD1 NA GD NA1']
+   == kpdx-mfDP.kdbx: fresh    ['  RV2 revocation entry        in KG', '  RV2 key KPG.Revoked.c3      present', '  RV2 record DRV2             present', '  AD3 admission entry         in KG', '  GR3 grant entry             in KG', '  PR2 removal entry           in KG', '  PR2 key                     present', '  WD2 withdrawal entry        in KG', '  WD2 key                     present', '  NewKey custom data          present', '  DZ record (no entry)        present', '  X1 desk-deleted             absent (record)', '  X2 desk-del, phone-later    x2-old in PW (record too) user=x2-changed-on-phone', '  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop', '  X4 phone-deleted            absent (no record)', '  P1 desk only                p1-desktop in PW [history: p1-old]', '  P2 phone only               p2-phone in PW [history: p2-old]', '  Q1 desk older               q1-phone in PW [history: q1-old,q1-desktop]', '  Q2 desk newer               q2-desktop in PW [history: q2-old,q2-phone]', '  Q3 equal times              q3-desktop in PW [history: q3-old]', '  ND desk new                 in PW', '  NPh phone new               in PW', '  Y3 desk move PW->N          in PW prev=PW', '  Y4 desk->N, phone->G        in G', '  Y5 phone ->N, mod time      in N', '  Y6 phone ->N, no mod        in N', '  GD group desk-deleted       under Root, record', '  GD1 phone-later             gd1-phone in GD [history: gd1-old] (record too)', '  NA tree desk-deleted        under Root, record; NB under NA, record; NC under NB, record', '  NA1 NB1 NC1                 absent (record); absent (record); absent (record)', '  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y', '  base keys                   16 KPG. keys', '  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2', '  deletion order              D2 D1 DRT1 DRV1 NB1 DRV2 DZ X1 X2 NB GD1 NC GD NC1 NA1 NA']
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.dump.txt (1438 lines)
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Password p=1 "q1-desktop"
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Title p=0 "Q1"
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-base.diff.txt (174 removed, 257 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E P2 S Password p=1 "p2-phone"
+   fresh only, removed:    E P2 history.count 1
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-keepass.diff.txt (44 removed, 151 added)
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Q3 S Password p=1 "q3-desktop"
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y4 parent N (N)
+   recorded only, removed: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: E Y5 parent PW (Passwords)
+   recorded only, removed: E Y5 prev -
+   recorded only, removed: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y6 prev -
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-kp.vs-phone.diff.txt (4 removed, 14 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E Y3 prev -
+   recorded only, removed: E Y3 t.location 2026-11-01T10:20:00Z
+   recorded only, added: D DRV2 2026-11-01T18:00:00Z
+   recorded only, added: D DZ 2026-11-01T18:00:00Z
+   recorded only, added: D GD 2026-11-01T15:00:00Z
+   recorded only, added: D GD1 2026-11-01T15:00:00Z
+   recorded only, added: D NA 2026-11-01T18:00:00Z
+   recorded only, added: D NA1 2026-11-01T18:00:00Z
+   recorded only, added: D NB 2026-11-01T18:00:00Z
+   recorded only, added: D NB1 2026-11-01T18:00:00Z
+   recorded only, added: D NC 2026-11-01T18:00:00Z
+   recorded only, added: D NC1 2026-11-01T18:00:00Z
+   recorded only, added: D X1 2026-11-01T18:00:00Z
+   recorded only, added: D count 16
+   recorded only, added: E Y3 prev PW
+   recorded only, added: E Y3 t.location 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.dump.txt (1438 lines)
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Password p=1 "q1-desktop"
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Title p=0 "Q1"
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-base.diff.txt (174 removed, 257 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+   fresh only, removed:    E P2 S Password p=1 "p2-phone"
+   fresh only, removed:    E P2 history.count 1
+   fresh only, removed:    E P2 t.accessed 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-keepass.diff.txt (42 removed, 149 added)
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y4 parent N (N)
+   recorded only, removed: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: E Y5 parent PW (Passwords)
+   recorded only, removed: E Y5 prev -
+   recorded only, removed: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Y6 prev -
+   recorded only, removed: E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\into-phone.vs-phone.diff.txt (6 removed, 16 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E Q3 S Password p=1 "q3-phone"
+   recorded only, removed: E Y3 prev -
+   recorded only, removed: E Y3 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: G Root t.accessed <now>
+   recorded only, added: D DRV2 2026-11-01T18:00:00Z
+   recorded only, added: D DZ 2026-11-01T18:00:00Z
+   recorded only, added: D GD 2026-11-01T15:00:00Z
+   recorded only, added: D GD1 2026-11-01T15:00:00Z
+   recorded only, added: D NA 2026-11-01T18:00:00Z
+   recorded only, added: D NA1 2026-11-01T18:00:00Z
+   recorded only, added: D NB 2026-11-01T18:00:00Z
+   recorded only, added: D NB1 2026-11-01T18:00:00Z
+   recorded only, added: D NC 2026-11-01T18:00:00Z
+   recorded only, added: D NC1 2026-11-01T18:00:00Z
+   recorded only, added: D X1 2026-11-01T18:00:00Z
+   recorded only, added: D count 16
+   recorded only, added: E Q3 S Password p=1 "q3-desktop"
+   recorded only, added: E Y3 prev PW
+   recorded only, added: E Y3 t.location 2026-11-01T16:00:00Z
+   recorded only, added: G Root t.accessed 2026-11-01T10:00:00Z
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\phone.dump.txt (1427 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.dump.txt (1428 lines)
+   recorded only: D X3 2026-11-01T16:00:00Z
+   recorded only: D X4 2026-11-01T16:00:00Z
+   recorded only: D count 6
+   recorded only: E NPh S Notes p=0 ""
+   recorded only: E NPh S Password p=1 "nph-phone"
+   recorded only: E NPh S Title p=0 "NPh phone new"
+   recorded only: E NPh S URL p=0 ""
+   recorded only: E NPh S UserName p=0 "user-nph"
+   recorded only: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E NPh history.count 0
+   recorded only: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E NPh parent PW (Passwords)
+   recorded only: E NPh prev -
+   recorded only: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only: E NPh tags []
+   recorded only: E NPh usage 0
+   recorded only: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only: E P2 S Password p=1 "p2-phone"
+   recorded only: E P2 history.count 1
+   recorded only: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only: E Q1 H2026-11-01T15:00:00Z S Notes p=0 ""
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.vs-base.diff.txt (170 removed, 243 added)
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Y4 history.count 0
+   recorded only, removed: E Y5 history.count 0
+   recorded only, removed: G Root t.accessed 2026-11-01T10:00:00Z
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D X4 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E NPh S Notes p=0 ""
+   fresh only, removed:    E NPh S Password p=1 "nph-phone"
+   fresh only, removed:    E NPh S Title p=0 "NPh phone new"
+   fresh only, removed:    E NPh S URL p=0 ""
+   fresh only, removed:    E NPh S UserName p=0 "user-nph"
+   fresh only, removed:    E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E NPh history.count 0
+   fresh only, removed:    E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E NPh parent PW (Passwords)
+   fresh only, removed:    E NPh prev -
+   fresh only, removed:    E NPh t.accessed 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.created 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E NPh t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh t.modified 2026-11-01T16:00:00Z
+   fresh only, removed:    E NPh tags []
+   fresh only, removed:    E NPh usage 0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z prev -
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z tags []
+   fresh only, removed:    E P2 H2026-11-01T10:20:00Z usage 0
+DIFFERS   sync\back-extmPD-r2-kpdx-extmPD\roundtrip.vs-keepass.diff.txt (58 removed, 155 added)
+   recorded only, removed: D DRV2 2026-11-01T18:00:00Z
+   recorded only, removed: D DZ 2026-11-01T18:00:00Z
+   recorded only, removed: D GD 2026-11-01T15:00:00Z
+   recorded only, removed: D GD1 2026-11-01T15:00:00Z
+   recorded only, removed: D NA 2026-11-01T18:00:00Z
+   recorded only, removed: D NA1 2026-11-01T18:00:00Z
+   recorded only, removed: D NB 2026-11-01T18:00:00Z
+   recorded only, removed: D NB1 2026-11-01T18:00:00Z
+   recorded only, removed: D NC 2026-11-01T18:00:00Z
+   recorded only, removed: D NC1 2026-11-01T18:00:00Z
+   recorded only, removed: D X1 2026-11-01T18:00:00Z
+   recorded only, removed: D X2 2026-11-01T15:00:00Z
+   recorded only, removed: D count 16
+   recorded only, removed: E P2 S Password p=1 "p2-old"
+   recorded only, removed: E P2 history.count 0
+   recorded only, removed: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-desktop"
+   recorded only, removed: E Q1 history.count 1
+   recorded only, removed: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only, removed: E Q2 history.count 1
+   recorded only, removed: E Q3 S Password p=1 "q3-desktop"
+   recorded only, removed: E X4 S Notes p=0 ""
+   recorded only, removed: E X4 S Password p=1 "x4-old"
+   recorded only, removed: E X4 S Title p=0 "X4"
+   recorded only, removed: E X4 S URL p=0 ""
+   recorded only, removed: E X4 S UserName p=0 "user-x4"
+   recorded only, removed: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E X4 history.count 0
+   recorded only, removed: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E X4 parent PW (Passwords)
+   recorded only, removed: E X4 prev -
+   recorded only, removed: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E X4 tags []
+   recorded only, removed: E X4 usage 0
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.dump.txt (1307 lines)
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+   recorded only: E Y4 history.count 0
+   recorded only: E Y4 parent N (N)
+   recorded only: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y5 history.count 0
+   recorded only: E Y5 parent PW (Passwords)
+   recorded only: E Y5 prev -
+   recorded only: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y6 prev -
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+   recorded only, removed: E Q1 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+   fresh only, removed:    E Y4 history.count 0
+   fresh only, removed:    E Y4 parent N (N)
+   fresh only, removed:    E Y4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y4 t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E Y4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 history.count 0
+   fresh only, removed:    E Y5 parent PW (Passwords)
+   fresh only, removed:    E Y5 prev -
+   fresh only, removed:    E Y5 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y6 prev -
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-kp.vs-phone.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E Y3 prev -
+   fresh only, removed:    E Y3 t.location 2026-11-01T10:20:00Z
+   fresh only, added:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D GD 2026-11-01T15:00:00Z
+   fresh only, added:    D GD1 2026-11-01T15:00:00Z
+   fresh only, added:    D NA 2026-11-01T18:00:00Z
+   fresh only, added:    D NA1 2026-11-01T18:00:00Z
+   fresh only, added:    D NB 2026-11-01T18:00:00Z
+   fresh only, added:    D NB1 2026-11-01T18:00:00Z
+   fresh only, added:    D NC 2026-11-01T18:00:00Z
+   fresh only, added:    D NC1 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 16
+   fresh only, added:    E Y3 prev PW
+   fresh only, added:    E Y3 t.location 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.dump.txt (1307 lines)
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+   recorded only: E Y4 history.count 0
+   recorded only: E Y4 parent N (N)
+   recorded only: E Y4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y4 t.location 2026-11-01T16:00:00Z
+   recorded only: E Y4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y5 history.count 0
+   recorded only: E Y5 parent PW (Passwords)
+   recorded only: E Y5 prev -
+   recorded only: E Y5 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.location 2026-11-01T10:20:00Z
+   recorded only: E Y5 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Y6 prev -
+   recorded only: E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+   recorded only, removed: E Q1 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 t.modified 2026-11-01T16:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+   fresh only, removed:    E Y4 history.count 0
+   fresh only, removed:    E Y4 parent N (N)
+   fresh only, removed:    E Y4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y4 t.location 2026-11-01T16:00:00Z
+   fresh only, removed:    E Y4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 history.count 0
+   fresh only, removed:    E Y5 parent PW (Passwords)
+   fresh only, removed:    E Y5 prev -
+   fresh only, removed:    E Y5 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y5 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Y6 prev -
+   fresh only, removed:    E Y6 t.location 2026-11-01T10:20:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\into-phone.vs-phone.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D X3 2026-11-01T16:00:00Z
+   fresh only, removed:    D count 6
+   fresh only, removed:    E Q3 S Password p=1 "q3-phone"
+   fresh only, removed:    E Y3 prev -
+   fresh only, removed:    E Y3 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    G Root t.accessed <now>
+   fresh only, added:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D GD 2026-11-01T15:00:00Z
+   fresh only, added:    D GD1 2026-11-01T15:00:00Z
+   fresh only, added:    D NA 2026-11-01T18:00:00Z
+   fresh only, added:    D NA1 2026-11-01T18:00:00Z
+   fresh only, added:    D NB 2026-11-01T18:00:00Z
+   fresh only, added:    D NB1 2026-11-01T18:00:00Z
+   fresh only, added:    D NC 2026-11-01T18:00:00Z
+   fresh only, added:    D NC1 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 16
+   fresh only, added:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, added:    E Y3 prev PW
+   fresh only, added:    E Y3 t.location 2026-11-01T16:00:00Z
+   fresh only, added:    G Root t.accessed 2026-11-01T10:00:00Z
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\phone.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.dump.txt (1307 lines)
+   recorded only: D DRV2 2026-11-01T18:00:00Z
+   recorded only: D DZ 2026-11-01T18:00:00Z
+   recorded only: D GD 2026-11-01T15:00:00Z
+   recorded only: D GD1 2026-11-01T15:00:00Z
+   recorded only: D NA 2026-11-01T18:00:00Z
+   recorded only: D NA1 2026-11-01T18:00:00Z
+   recorded only: D NB 2026-11-01T18:00:00Z
+   recorded only: D NB1 2026-11-01T18:00:00Z
+   recorded only: D NC 2026-11-01T18:00:00Z
+   recorded only: D NC1 2026-11-01T18:00:00Z
+   recorded only: D X1 2026-11-01T18:00:00Z
+   recorded only: D X2 2026-11-01T15:00:00Z
+   recorded only: D count 16
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.accessed 2026-11-01T15:00:00Z
+   recorded only: E Q1 t.modified 2026-11-01T15:00:00Z
+   recorded only: E Q2 history.count 1
+   recorded only: E Q3 S Password p=1 "q3-desktop"
+   recorded only: E X4 S Notes p=0 ""
+   recorded only: E X4 S Password p=1 "x4-old"
+   recorded only: E X4 S Title p=0 "X4"
+   recorded only: E X4 S URL p=0 ""
+   recorded only: E X4 S UserName p=0 "user-x4"
+   recorded only: E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X4 history.count 0
+   recorded only: E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X4 parent PW (Passwords)
+   recorded only: E X4 prev -
+   recorded only: E X4 t.accessed 2026-11-01T10:20:00Z
+   recorded only: E X4 t.created 2026-11-01T10:20:00Z
+   recorded only: E X4 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X4 t.location 2026-11-01T10:20:00Z
+   recorded only: E X4 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X4 tags []
+   recorded only: E X4 usage 0
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.vs-base.diff.txt (254 removed, 230 added)
+   recorded only, removed: D X3 2026-11-01T16:00:00Z
+   recorded only, removed: D X4 2026-11-01T16:00:00Z
+   recorded only, removed: D count 6
+   recorded only, removed: E NPh S Notes p=0 ""
+   recorded only, removed: E NPh S Password p=1 "nph-phone"
+   recorded only, removed: E NPh S Title p=0 "NPh phone new"
+   recorded only, removed: E NPh S URL p=0 ""
+   recorded only, removed: E NPh S UserName p=0 "user-nph"
+   recorded only, removed: E NPh autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E NPh history.count 0
+   recorded only, removed: E NPh misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E NPh parent PW (Passwords)
+   recorded only, removed: E NPh prev -
+   recorded only, removed: E NPh t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.created 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E NPh t.location 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E NPh tags []
+   recorded only, removed: E NPh usage 0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P2 H2026-11-01T10:20:00Z usage 0
+   recorded only, removed: E P2 S Password p=1 "p2-phone"
+   recorded only, removed: E P2 history.count 1
+   recorded only, removed: E P2 t.accessed 2026-11-01T16:00:00Z
+   recorded only, removed: E P2 t.modified 2026-11-01T16:00:00Z
+   recorded only, removed: E Q1 S Password p=1 "q1-phone"
+DIFFERS   sync\back-extmPD-r3-kpdx-extmPD\roundtrip.vs-keepass.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D DRV2 2026-11-01T18:00:00Z
+   fresh only, removed:    D DZ 2026-11-01T18:00:00Z
+   fresh only, removed:    D GD 2026-11-01T15:00:00Z
+   fresh only, removed:    D GD1 2026-11-01T15:00:00Z
+   fresh only, removed:    D NA 2026-11-01T18:00:00Z
+   fresh only, removed:    D NA1 2026-11-01T18:00:00Z
+   fresh only, removed:    D NB 2026-11-01T18:00:00Z
+   fresh only, removed:    D NB1 2026-11-01T18:00:00Z
+   fresh only, removed:    D NC 2026-11-01T18:00:00Z
+   fresh only, removed:    D NC1 2026-11-01T18:00:00Z
+   fresh only, removed:    D X1 2026-11-01T18:00:00Z
+   fresh only, removed:    D X2 2026-11-01T15:00:00Z
+   fresh only, removed:    D count 16
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.accessed 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q1 t.modified 2026-11-01T15:00:00Z
+   fresh only, removed:    E Q2 history.count 1
+   fresh only, removed:    E Q3 S Password p=1 "q3-desktop"
+   fresh only, removed:    E X4 S Notes p=0 ""
+   fresh only, removed:    E X4 S Password p=1 "x4-old"
+   fresh only, removed:    E X4 S Title p=0 "X4"
+   fresh only, removed:    E X4 S URL p=0 ""
+   fresh only, removed:    E X4 S UserName p=0 "user-x4"
+   fresh only, removed:    E X4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X4 history.count 0
+   fresh only, removed:    E X4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X4 parent PW (Passwords)
+   fresh only, removed:    E X4 prev -
+   fresh only, removed:    E X4 t.accessed 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X4 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X4 tags []
+   fresh only, removed:    E X4 usage 0
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-kp.vs-phone.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\into-phone.vs-phone.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\keepass.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\phone.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.dump.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-base.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-keepass.diff.txt
+NO RECORD sync\back-mfPD-r4-kpdx-mfPD\roundtrip.vs-phone.diff.txt
+736 files, 691 the same, 45 not; 0 recorded with no fresh counterpart

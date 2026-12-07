@@ -1,0 +1,45 @@
+same      explore k2a-menu ~ k2a-menu: 1 listings (12 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      explore k2a-storages ~ k2a-storages: 1 listings (22 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      explore k2a-webdav ~ k2a-webdav: 1 listings (11 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      not-counted k2a-nocheck-later-diff-r1-attempt1 ~ k2a-nocheck-later-diff-r1-attempt1: 1 listings (14 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+DIFFERS   not-counted k2a-nocheck-later-diff-r1-attempt2 ~ k2a-nocheck-later-diff-r1-attempt2: 2 listings (41 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+   listings #1: #10: fresh ('title', 'SSL certificates', ''); recorded ('title', 'Local backups', '')
+same      not-counted k2a-nocheck-later-diff-r2-attempt1 ~ k2a-nocheck-later-diff-r2-attempt1: 1 listings (14 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+DIFFERS   not-counted k2a-nocheck-later-diff-r2-attempt2 ~ k2a-nocheck-later-diff-r2-attempt2: 2 listings (42 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+   listings #1: #10: fresh ('summary', 'Create a local backup copy after successfully loading a database.', ''); recorded ('summary', 'Define the behavior when certificate validation fails. Note: you can install certificates on your device if validation fails!', '')
+same      runs\k2a bg-equal-same-overwrite-r1 ~ bg-equal-same-overwrite-r1: 2 listings (84 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a bg-later-diff-overwrite-r1 ~ bg-later-diff-overwrite-r1: 2 listings (84 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a bg-later-diff-overwrite-r2 ~ bg-later-diff-overwrite-r2: 2 listings (84 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a bg-later-diff-overwrite-r3 ~ bg-later-diff-overwrite-r3: 2 listings (84 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a close-later-diff-r1 ~ close-later-diff-r1: 3 listings (116 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a close-later-diff-r2 ~ close-later-diff-r2: 3 listings (116 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a close-later-diff-r3 ~ close-later-diff-r3: 3 listings (116 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-earlier-diff-overwrite-r1 ~ fg-earlier-diff-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-earlier-same-overwrite-r1 ~ fg-earlier-same-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-equal-diff-overwrite-r1 ~ fg-equal-diff-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-equal-same-overwrite-r1 ~ fg-equal-same-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-equal-same-overwrite-r2 ~ fg-equal-same-overwrite-r2: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-equal-same-overwrite-r3 ~ fg-equal-same-overwrite-r3: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-cancel-r1 ~ fg-later-diff-cancel-r1: 2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-merge-r1 ~ fg-later-diff-merge-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-merge-r2 ~ fg-later-diff-merge-r2: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-merge-r3 ~ fg-later-diff-merge-r3: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-overwrite-r1 ~ fg-later-diff-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-overwrite-r2 ~ fg-later-diff-overwrite-r2: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-diff-overwrite-r3 ~ fg-later-diff-overwrite-r3: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-ident-r1 ~ fg-later-ident-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-ident-r2 ~ fg-later-ident-r2: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-ident-r3 ~ fg-later-ident-r3: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a fg-later-same-overwrite-r1 ~ fg-later-same-overwrite-r1: 1 listings (44 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a look-later-diff-r1 ~ look-later-diff-r1: 1 listings (42 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a look-later-diff-r2 ~ look-later-diff-r2: 1 listings (42 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a nocheck-later-diff-overwrite-r1 ~ nocheck-later-diff-overwrite-r1: 2 listings (74 nodes), 2 checks, 3 prefs, 0 device, 0 notif
+DIFFERS   runs\k2a nocheck-reopen-later-diff-r1 ~ nocheck-reopen-later-diff-r1: 3 listings (99 nodes), 2 checks, 4 prefs, 0 device, 0 notif
+   listings #1: #10: fresh ('title', 'Local backups', ''); recorded ('summary', 'Set the interval for background synchronization in minutes.', '')
+same      runs\k2a openclose-later-diff-r1 ~ openclose-later-diff-r1: 3 listings (116 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   runs\k2a qu-later-diff-overwrite-r1 ~ qu-later-diff-overwrite-r1: 5 listings (164 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: #10: fresh ('clock', 'Sunday, Dec 6', 'Sunday, Dec 6'); recorded ('clock', 'Monday, Nov 16', 'Monday, Nov 16')
+DIFFERS   runs\k2a qu-later-diff-overwrite-r2 ~ qu-later-diff-overwrite-r2: 5 listings (164 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: #10: fresh ('clock', 'Sunday, Dec 6', 'Sunday, Dec 6'); recorded ('clock', 'Monday, Nov 16', 'Monday, Nov 16')
+same      runs\k2a sync-later-diff-r1 ~ sync-later-diff-r1: 3 listings (130 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+39 logs, 34 the same, 5 not; 0 recorded with no fresh log
