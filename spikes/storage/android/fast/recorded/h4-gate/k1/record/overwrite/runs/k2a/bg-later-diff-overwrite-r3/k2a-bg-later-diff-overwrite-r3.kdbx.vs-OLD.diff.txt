@@ -1,0 +1,34 @@
+1c1
+< # file OLD.kdbx size=9317 sha256=398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+---
+> # file k2a-bg-later-diff-overwrite-r3.kdbx size=9461 sha256=271aa66a437c219a651024093682e8ba4108bd1833d34887dcb6b573d2b50b02
+340a341,357
+> E ~e687f4b4 S Notes p=0 ""
+> E ~e687f4b4 S Password p=1 ""
+> E ~e687f4b4 S Title p=0 "phone-bg-later-diff-overwrite-r3"
+> E ~e687f4b4 S URL p=0 ""
+> E ~e687f4b4 S UserName p=0 ""
+> E ~e687f4b4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~e687f4b4 history.count 0
+> E ~e687f4b4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~e687f4b4 parent Root (Storage probe)
+> E ~e687f4b4 prev -
+> E ~e687f4b4 t.accessed 2026-12-07T03:07:45Z
+> E ~e687f4b4 t.created 2026-12-07T03:07:40Z
+> E ~e687f4b4 t.expires 0 2026-12-07T03:07:15Z
+> E ~e687f4b4 t.location 2026-12-07T03:07:40Z
+> E ~e687f4b4 t.modified 2026-12-07T03:07:45Z
+> E ~e687f4b4 tags []
+> E ~e687f4b4 usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+412c429
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
