@@ -8,6 +8,10 @@ expect B/kpdx/mfPD-r2/*
 expect logs/B/kpdx/mfPD-r2.log
 expect sync/back-mfPD-r2/*
 expect sync/back-mfPD-r2-*
+expect not-counted/mfPD-r3-pulled-before-the-save/*
+expect logs/not-counted/B/mfPD-r3.log
+expect sync/back-mfPD-r3/*
+expect sync/back-mfPD-r3-*
 expect B/kpdx/mfPD-r4/*
 expect logs/B/kpdx/mfPD-r4.log
 expect sync/back-mfPD-r4/*

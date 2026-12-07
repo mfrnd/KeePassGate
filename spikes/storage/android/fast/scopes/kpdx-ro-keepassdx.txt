@@ -1,0 +1,5 @@
+# the scope of a fresh record's keepassdx part: scope.py keepassdx kpdx-ro.txt
+# kpdx-ro.txt
+expect logs/not-counted/runs/ro-r1-a1.log
+expect sync/back-ro-r1-a1/*
+expect sync/back-ro-r1-a1-*

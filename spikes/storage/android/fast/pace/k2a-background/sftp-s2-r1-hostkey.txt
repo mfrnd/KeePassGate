@@ -1,0 +1,26 @@
+# the moments of recorded/k2a-background/logs/sync-not-counted/sftp-s2-r1-hostkey.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+0.000 k2a-sftp-open.flow:3 sh
+5.937 k2a-sftp-open.flow:4 clear
+11.627 k2a-sftp-open.flow:5 tap
+15.004 k2a-sftp-open.flow:6 tap
+15.006 k2a-sftp-open.flow:7 waitfor
+19.914 k2a-sftp-open.flow:8 list
+41.567 k2a-sftp-open.flow:9 type
+44.595 k2a-sftp-open.flow:10 tap
+44.598 k2a-sftp-open.flow:11 key
+45.617 k2a-sftp-open.flow:12 key
+46.567 k2a-sftp-open.flow:13 key
+47.278 k2a-sftp-open.flow:14 text
+57.842 k2a-sftp-open.flow:15 type
+65.259 k2a-sftp-open.flow:16 typepw
+67.428 k2a-sftp-open.flow:17 list
+69.383 k2a-sftp-open.flow:18 dialog
+72.254 k2a-sftp-open.flow:19 tap
+72.256 k2a-sftp-open.flow:20 sleep
+80.087 k2a-sftp-open.flow:21 dialog
+81.970 k2a-sftp-open.flow:22 list
+84.584 k2a-sftp-open.flow:23 maybe
+84.588 k2a-sftp-open.flow:24 sleep
+89.549 k2a-sftp-open.flow:25 dialog
+91.348 k2a-sftp-open.flow:26 list
+106.447 k2a-sftp-open.flow:27 tap

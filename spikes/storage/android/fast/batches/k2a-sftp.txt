@@ -1,5 +1,9 @@
-# cspell:ignore RUNSY
+# cspell:ignore RUNSY hostkey
 # K6 (RUN.md 18.12): Keepass2Android over SFTP (section 16, item 5), rclone's serve sftp as recorded
-# beside its WebDAV server, in the record's order; both runs went through run-sy2.sh.
-sftp-s2 SOLD - sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A RUNSY=2
-sftp-s4 SOLD - sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A RUNSY=2
+# beside its WebDAV server, in the record's order; both runs went through run-sy2.sh. Each at the
+# record's pace (PACE, RUN.md 18.14). Before them, as in the record, the first run of each, which the
+# record did not count: the second host key question left standing (1-not-counted, RUN.md 18.14).
+sftp-hostkey SOLD - sftp-s2-r1-hostkey NAME=kpg-sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/sftp-s2-r1-hostkey
+sftp-hostkey SOLD - sftp-s4-merge-r1-hostkey NAME=kpg-sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-background/sftp-s4-merge-r1-hostkey
+sftp-s2 SOLD - sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/sftp-s2-r1
+sftp-s4 SOLD - sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A RUNSY=2 PACE=k2a-background/sftp-s4-merge-r1

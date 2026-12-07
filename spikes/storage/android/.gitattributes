@@ -16,6 +16,8 @@ k2a-store/batches/*.txt text eol=lf
 # And for the fast way of running (RUN.md 18), whose pins and batch files are read under Linux.
 fast/tools.sha256 text eol=lf
 fast/batches/*.txt text eol=lf
+# And the record's pace, which `run.py` reads under Linux (RUN.md 18.14).
+fast/pace/**/*.txt text eol=lf
 
 # The checksums rclone publishes, kept as they arrived: a signed text, whose bytes stay as signed.
 recorded/k2a-synchronize/server/SHA256SUMS -text

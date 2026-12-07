@@ -1,5 +1,8 @@
 # the scope of a fresh record's synchronize part: scope.py synchronize k2a-background.txt:^s5B
 # k2a-background.txt (tags matching ^s5B)
+expect runs/sync-not-counted/s5B-save-bgsync-r1-attempt1/*
+expect logs/sync-not-counted/s5B-save-bgsync-r1-attempt1.log
+key logs/sverdicts-not-counted.txt:s5B-save-bgsync-r1-attempt1/*
 expect runs/s5B-save-bgsync-merge-r1/*
 expect logs/sync/s5B-save-bgsync-merge-r1.log
 key logs/sverdicts.txt:s5B-save-bgsync-merge-r1/*

@@ -4,11 +4,13 @@ cases (RUN.md 5) and the overwrite measurement's (RUN.md 11).
 
 Each case is the old flow's presses in the old flow's order, as the recorded step log of its tag has
 them, every step under the old flow's line it stands for (steps.py), as the KeePassDX cases are
-written (`kpdx_cases.py`), from KeePassDroid's own starting state `kpd` (`run.prep_kpd`). The changes
+written (`kpdx_cases.py`), from KeePassDroid's own starting state `kpd` (`run.prep_kpd`: cleared and
+never started, touch and hold at Android's default, as run-op.sh and run-ow.sh left it). The changes
 are those of the cases before: the screen read through the session; the file pressed in the system
 file picker, where k.py walked its list by keys; a `list` the window in front listed in k.py's
-format; a long press held 2.5 s, past the starting state's touch and hold of 1.5 s; and an old flow's
-last fixed sleep after a save the wait for the write (`devsaved`), as K1's cases have it. KeePassDroid's
+format; and the first measurement's last fixed sleep after a save the wait for the write
+(`devsaved`), as K1's cases have it, where the overwrite measurement's stays a fixed sleep, when
+the program writes against the replacement being what it measures (RUN.md 18.14). KeePassDroid's
 bottom buttons, which a dump gave no bounds, are pressed through the session where it finds their
 bounds and tapped at the old flow's place where it does not (`tapor`, fast\\probe\\h3b.py), for
 `tapxy` as for `tapor`.
@@ -40,8 +42,8 @@ def entry_text(t):
 
 def kpd_open(at):
     """kpd-open.flow and picker.flow, included at `at`: started from the launcher, its first-start
-    notices answered until OPEN shows (none, from the starting state), OPEN pressed until the
-    picker shows, the file, the password, OK pressed until the group view shows."""
+    notices answered until OPEN shows, OPEN pressed until the picker shows, the file, the password,
+    OK pressed until the group view shows."""
     o = 'kpd-open.flow:'
     return [
         (at + ' include kpd-open.flow',),
@@ -168,7 +170,7 @@ def menus(ctx):
 
 def ow_edit(at):
     """kpd-ow-edit.flow of the overwrite measurement, included at `at`: ADD ENTRY, ${ENTRY}, SAVE,
-    what the screen showed, the entry listed, the write."""
+    what the screen showed, the entry listed, the old flow's fixed 5 s, the screen."""
     e = 'kpd-ow-edit.flow:'
     return [(at + ' include kpd-ow-edit.flow',),
             (e + '4 list', 'list'),
@@ -179,7 +181,7 @@ def ow_edit(at):
             (e + '9 sleep 2', 'sleep', 2),
             (e + '10 dialog', 'dialog'),
             (e + '11 waitfor entry_text@^${ENTRY}$ 40', 'waitfor', entry_text('${ENTRY}'), 40),
-            (e + '12 sleep 5', 'devsaved', FILE, '${SRCSHA}', 60),
+            (e + '12 sleep 5', 'sleep', 5),
             (e + '13 dialog', 'dialog'),
             (e + '14 list', 'list')]
 

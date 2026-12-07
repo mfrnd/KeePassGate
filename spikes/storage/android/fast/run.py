@@ -19,7 +19,8 @@ case stands for, which its log's first line names with the program's version, as
 scripts' first line did, and which makes its presses logged in k.py's form as well (steps.py);
 KEEP=<base>[:<file>], the file the case left made a base for the cases after it, as the KeePassDX
 measurement's batch-rest.sh made its DX* bases of its own runs' files (only when the program wrote
-it, and only once a run); and the cases opening a base no case made are not run. LOGCAT=<file>
+it, and only once a run); and the cases opening a base no case made are not run. PACE=<name>
+holds the case to the record's pace, `pace\\<name>.txt` (pace.py, steps.py). LOGCAT=<file>
 keeps the program's process's lines of the device log after the case's steps, whatever their
 outcome, as the KeePassDX measurement kept the refusal's. The run:
 
@@ -27,17 +28,19 @@ outcome, as the KeePassDX measurement kept the refusal's. The run:
    family's wait-boot.sh: root, animations off, the screen kept on), and holds each program the
    cases drive to its pin (`programs_in_place`);
 2. starts the Appium server and a session, which installs its driver's server on the device;
-3. brings the program to each state the batch's cases start from (`STATES`): KeePassDX's (`dx`,
-   `prep_dx`) cleared, started and its picker left in Download; KeePassDroid's (`kpd`,
+3. brings the program to each state the batch's cases start from (`STATES`, `HOW`): KeePassDX's
+   (`dx`, `prep_dx`) cleared, started and its picker left in Download; KeePassDroid's (`kpd`,
    `prep_kpd`) the same, its first-start notices answered; Keepass2Android's data cleared,
-   for state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP" stored), for
-   state `none` nothing stored, as the runs of sections 5 and 11 had it, and each of the two with
-   the screen lock PIN of the QuickUnlock runs set or not (`a-pin`, `none-pin`), for state `b`
-   preferences B (setprefs.sh B, the runs of sections 12 and 16 with PREFS=B); all-files access allowed,
-   started, the first-start notices answered, back at its start screen; and the system file picker
+   for section 17's state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP"
+   stored), for state `none` nothing stored, as the runs of sections 5 and 11 had it, with the
+   screen lock PIN of the QuickUnlock runs for `none-pin`; for those, all-files access allowed,
+   started, the first-start notices answered, back at its start screen, and the system file picker
    opened once from it and left showing the device's Download folder (by the device's root and
    Download, if it did not open there), then closed with nothing picked, so that the program knows
-   no file and holds no cache;
+   no file and holds no cache. Every state but `a` then has the program cleared again and never
+   started, its access allowed again, as the legacy run scripts left it for the flow to start, and
+   touch and hold at Android's default; the states of sections 12 and 16 (`sa`, `sa-pin` with the
+   PIN, `b`) are only cleared and given preferences A or B, as run-sy.sh left them;
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
    the emulator started again, cold, where it ended or hung before the load or in it (`restart`,
@@ -93,6 +96,7 @@ import kpd_cases
 import kpdx_cases
 import steps
 import wd
+from pace import load as load_pace
 
 HOME = os.environ['HOME']
 W = os.environ.get('KPG_FAST_WORK', HOME + '/kpg-fast')
@@ -119,13 +123,26 @@ PW = 'dummy-password-for-a-throwaway-file'
 # KeePassDX the same: it asks for no such access, and the device records no allowance for it either
 # way (fast\probe\h3.py), so one state serves the three scripts' cases.
 # KeePassDroid's (`kpd`) the same, all-files access allowed as run-op.sh and run-ow.sh allowed it.
-# State `b`: preferences B written before the first start, as the background and synchronize
-# measurements' runs with PREFS=B had them (RUN.md 12, 16).
-STATES = {'a': ('A', False), 'none': (None, False), 'a-pin': ('A', True), 'none-pin': (None, True),
-          'b': ('B', False), 'dx': ('allow', False), 'kpd': ('allow', False)}
+# State `sa` and `b`: preferences A or B written before the first start, as the background and
+# synchronize measurements' runs with PREFS=A or PREFS=B had them (RUN.md 12, 16), `sa-pin` the
+# first with the PIN.
+STATES = {'a': ('A', False), 'none': (None, False), 'none-pin': (None, True), 'sa': ('A', False),
+          'sa-pin': ('A', True), 'b': ('B', False), 'dx': ('allow', False), 'kpd': ('allow', False)}
 PROGRAM = {'dx': 'kpdx', 'kpd': 'kpd'}
-SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'a-pin': 'kpg-fast-a-pin', 'none-pin': 'kpg-fast-none-pin',
-         'b': 'kpg-fast-b', 'dx': 'kpg-fast-dx', 'kpd': 'kpg-fast-kpd'}
+SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'none-pin': 'kpg-fast-none-pin', 'sa': 'kpg-fast-sa',
+         'sa-pin': 'kpg-fast-sa-pin', 'b': 'kpg-fast-b', 'dx': 'kpg-fast-dx', 'kpd': 'kpg-fast-kpd'}
+# How each state leaves the program, as the run script of the cases that start from it left it
+# (RUN.md 18.14): section 17's `a` started at its start screen, the system file picker opened once
+# and left in Download, touch and hold 1.5 s (18.5); every other the legacy runs', touch and hold at
+# Android's default, 0.4 s, and the program cleared and never started, the case's flow starting it.
+# `device`: all-files access allowed, as run-op.sh, run-ow.sh and explore.sh allowed it, and the
+# picker opened once from the program and left in Download before the program is cleared again, so
+# that the picker opens there for the case as it did for the record's runs (k.py's pick found the
+# file where it opened); `sync`: as run-sy.sh left it, `pm clear` and the preferences alone, no
+# access allowed and no picker opened.
+LEGACY_HOLD = '400'
+HOW = {'a': 'store', 'none': 'device', 'none-pin': 'device', 'dx': 'device', 'kpd': 'device',
+       'sa': 'sync', 'sa-pin': 'sync', 'b': 'sync'}
 # The words the old run script of each kind wrote on a step log's first line for the opened base and
 # the arriving one: run-B.sh's `target=` and `source=`, which the KeePassDX measurement's check reads
 # (RUN.md 18.11); the other kinds keep this harness's own, which no check reads.
@@ -416,16 +433,35 @@ def picker_in_download(session, r, out):
                 'ui:new UiSelector().resourceIdMatches(".*:id/breadcrumb_text").text("Download")', 30)], {})
 
 
+def hold(out, ms):
+    """Touch and hold set to ms, and logged as the device then holds it."""
+    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', ms)
+    out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
+
+
+def not_started(out, pkg, access=None):
+    """The program cleared again once its preparation is done, never started, as the legacy run
+    scripts left it for the flow to start (`HOW`, RUN.md 18.14): its data cleared, its access
+    allowed again where the state allows it, its process gone. What the system's file picker
+    remembers for the program is the picker's own and stays."""
+    adb('shell', 'am', 'force-stop', pkg)
+    out('  cleared again: ' + adb('shell', 'pm', 'clear', pkg).strip())
+    if access:
+        out('  ' + (adb('shell', 'appops', 'set', pkg, 'MANAGE_EXTERNAL_STORAGE', access).strip() or 'appops set'))
+    out(f'  not started: process {adb("shell", "pidof", pkg).strip() or "none"}')
+
+
 def prep_dx(session, out, state):
     """A KeePassDX state (step 3 of the module's comment, for KeePassDX): its data cleared,
     all-files access allowed or left as clearing leaves it, started, at its start screen with "Open
     existing vault", and the system file picker opened once from that button and left showing
-    Download, then closed with nothing picked (fast\\probe\\h3.py measured each)."""
+    Download, then closed with nothing picked (fast\\probe\\h3.py measured each); then cleared
+    again, never started (`not_started`), as run-op.sh, run-ow.sh and run-B.sh left it."""
     access, _ = STATES[state]
     adb('shell', 'am', 'force-stop', DX)
     adb('shell', 'am', 'force-stop', PKG)
     pin(out, False)
-    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
+    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', LEGACY_HOLD)
     out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
     out(adb('shell', 'pm', 'clear', DX).strip())
     if access:
@@ -449,6 +485,7 @@ def prep_dx(session, out, state):
     stored = adb('shell', f'cat /data/data/{DX}/shared_prefs/{DX}_preferences.xml 2>/dev/null')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
         r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
+    not_started(out, DX, access)
 
 
 def prep_kpd(session, out, state):
@@ -458,7 +495,8 @@ def prep_kpd(session, out, state):
     file picker opened once from OPEN and left showing Download, then closed with nothing picked
     (fast\\probe\\h3b.py measured each). The picker opened at Recent for KeePassDroid, never given a
     file: a file is picked in Download once and KeePassDroid cleared and started again, so that the
-    picker remembers Download for it and the program knows no file."""
+    picker remembers Download for it and the program knows no file. Then cleared again, never
+    started (`not_started`), as run-op.sh and run-ow.sh left it."""
     access, _ = STATES[state]
     opened = 'ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")'
     r = steps.Runner(session, adb, out)
@@ -482,8 +520,7 @@ def prep_kpd(session, out, state):
         r.run([('tapuntil', opened, 'desc:Show roots', 40)], {})
 
     pin(out, False)
-    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
-    out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
+    hold(out, LEGACY_HOLD)
     adb('shell', 'rm -f /sdcard/Download/*')
     # The system file picker remembers a folder for a program once a file is picked there, which a
     # program cleared and never given a file has not had: KeePassDroid's opened at Recent, empty
@@ -508,10 +545,11 @@ def prep_kpd(session, out, state):
     stored = adb('shell', f'cat /data/data/{KPD}/shared_prefs/{KPD}_preferences.xml 2>/dev/null')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
         r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
+    not_started(out, KPD, access)
 
 
 def prep(session, out, state='a'):
-    """A state the batch's cases start from (step 3 of the module's comment)."""
+    """A state the batch's cases start from (step 3 of the module's comment), as `HOW` has it."""
     if PROGRAM.get(state) == 'kpdx':
         prep_dx(session, out, state)
         return
@@ -522,16 +560,19 @@ def prep(session, out, state='a'):
     adb('shell', 'am', 'force-stop', PKG)
     # The PIN first: a state without the PIN may follow a state with it in the same run.
     pin(out, with_pin)
-    # Touch and hold at its longest, 1.5 s: a tap that reaches a slow screen late was once taken
-    # as a long press, which marked a file in the picker rather than opening it (RUN.md 18.5).
-    # A case's long press holds 2.5 s (steps.py).
-    adb('shell', 'settings', 'put', 'secure', 'long_press_timeout', '1500')
-    out('long press after ' + adb('shell', 'settings', 'get', 'secure', 'long_press_timeout').strip() + ' ms')
+    # Section 17's: touch and hold at its longest, 1.5 s: a tap that reaches a slow screen late was
+    # once taken as a long press, which marked a file in the picker rather than opening it (RUN.md
+    # 18.5). The legacy runs': Android's default (RUN.md 18.14).
+    hold(out, '1500' if HOW[state] == 'store' else LEGACY_HOLD)
     out(adb('shell', 'pm', 'clear', PKG).strip())
     PREPARED[state] = sh(K + '/setprefs.sh', prefs) if prefs else 'no preferences set'
     out(f'state {state}: ' + PREPARED[state])
-    out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
     adb('shell', 'rm -f /sdcard/Download/*')
+    if HOW[state] == 'sync':
+        # run-sy.sh: `pm clear` and setprefs.sh alone; the flow starts the program.
+        out(f'  not started: process {adb("shell", "pidof", PKG).strip() or "none"}')
+        return
+    out(adb('shell', 'appops', 'set', PKG, 'MANAGE_EXTERNAL_STORAGE', 'allow').strip() or 'appops set')
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
     t0 = time.monotonic()
     while session.wait('rid:start_open_file', 1) is None:
@@ -555,6 +596,9 @@ def prep(session, out, state='a'):
     stored = adb('shell', f'cat /data/data/{PKG}/shared_prefs/{PKG}_preferences.xml')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
         r'<\w+ name="([^"]+)"(?: value="([^"]*)")?\s*/?>([^<]*)', stored)))
+    if HOW[state] == 'device':
+        # Nothing stored, as the states `none` and `none-pin` have it.
+        not_started(out, PKG, 'allow')
 
 
 VERSIONS = {}
@@ -693,9 +737,13 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         word, word2 = WORDS.get(kind, ('opened', 'arriving'))
         if kind in SY and 'FLOW' in given:
             # run-sy.sh's words, `sync <tag> flow=<flow> <VAR=value...> (versionName=...)`, which the
-            # background measurement's check reads, then this harness's own.
-            out(f'### {utc()} sync {tag}{old}' + ''.join(f' {k}={v}' for k, v in given.items() if k != 'FLOW')
-                + f'{version} {case} {prog} {word}={opened} {word2}={arriving} reset={reset} state={start}')
+            # background measurement's check reads, then this harness's own, the pace among them. An
+            # attempt of the record names the run it was, its file's (NAME=kpg-<run>).
+            run_tag = given['NAME'][4:] if given.get('NAME', '').startswith('kpg-') else tag
+            out(f'### {utc()} sync {run_tag}{old}' + ''.join(f' {k}={v}' for k, v in given.items()
+                                                             if k not in ('FLOW', 'PACE', 'NAME'))
+                + f'{version} {case} {prog} {word}={opened} {word2}={arriving} reset={reset} state={start}'
+                + (f' PACE={given["PACE"]}' if 'PACE' in given else ''))
         else:
             out(f'### {utc()} {case} {prog} {tag}{old} {word}={opened} {word2}={arriving} reset={reset} state={start}'
                 + ''.join(f' {k}={v}' for k, v in given.items()) + version)
@@ -766,7 +814,9 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 state['session'] = new_session(AGAIN)
                 out(f'new session after the load ({time.monotonic() - t0:.1f} s)')
             times.append(('session', time.monotonic() - t0))
-            out(f'state {start} as its preparation left it: {PREPARED.get(start, "not prepared in this run")}')
+            out(f'state {start} as its preparation left it: {PREPARED.get(start, "not prepared in this run")}, '
+                f'long press after {adb("shell", "settings", "get", "secure", "long_press_timeout").strip()} ms, '
+                f'process {adb("shell", "pidof", PROGRAMS[program][0]).strip() or "none"}')
         else:
             if not alive(state['session']):
                 state['session'] = new_session(AGAIN)
@@ -826,11 +876,16 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f"arriving sha256 {ctx['SRCSHA']}")
         times.append(('the file put in place', time.monotonic() - t1))
         t2 = time.monotonic()
+        pace = None
+        if 'PACE' in given:
+            # PACE=<name>: the record's pace, the moments of its step log (pace.py).
+            pace = load_pace(f'{FAST}/pace/{given["PACE"]}.txt')
+            out(f'paced to the record\'s steps of pace/{given["PACE"]}.txt, {len(pace)} steps')
         try:
             # A case carrying its old flow's name logs a press in k.py's form as well, as the
             # KeePassDX measurement's check reads it (steps.py); a `sy` or `sftp` case its waits and
             # checks in k.py's words, as the background measurement's check reads them.
-            steps.Runner(session, adb, out, kpy='FLOW' in given, waits='FLOW' in given and kind in SY).run(
+            steps.Runner(session, adb, out, kpy='FLOW' in given, waits='FLOW' in given and kind in SY, pace=pace).run(
                 flow(ctx) if callable(flow) else flow, ctx)
         except (steps.Failed, wd.WebDriverError, OSError) as e:
             out(f'[{utc()}] FAILED: {e}')
@@ -906,9 +961,13 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             got = f'{work}/server.kdbx'
             expected = ['server.kdbx', 'cache.kdbx']
         missing = pulled(work, expected) if kind != 'explore' else []
-        if missing:
+        if missing and rc == 0:
             out(f'[{utc()}] FAILED: nothing pulled of {" ".join(missing)}')
             rc = 1
+        elif missing:
+            # A case that failed already, at a step before its file was there (an attempt of the
+            # record that never opened its file): what it left is named, and it fails once.
+            out(f'nothing pulled of {" ".join(missing)}')
         if rc == 0 and 'KEEP' in given:
             keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
         out(f'### flow rc={rc} {utc()}')

@@ -15,7 +15,7 @@ merge-first P C merge-PC-r2 ENTRY=droid-merge
 merge-first C P merge-CP-r3 ENTRY=droid-merge
 merge-first P C merge-PC-r3 ENTRY=droid-merge
 x-storages OLD - x-storages
-x-menu OLD - x-menu
+x-menu OLD - x-menu NAME=k2a-x
 ow-fg OLD NEW-diff fg-later-diff-overwrite-r1 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r1
 ow-fg OLD NEW-diff fg-later-diff-overwrite-r2 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r2
 ow-fg OLD NEW-diff fg-later-diff-overwrite-r3 TMODE=later ANSWER=overwrite ENTRY=phone-fg-later-diff-overwrite-r3

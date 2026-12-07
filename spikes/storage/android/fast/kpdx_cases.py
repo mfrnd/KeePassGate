@@ -263,10 +263,7 @@ def ext(ctx, answer):
         (a + '9 ifthen modified.outside 6 kpdx-ow-dialog.flow', 'ifthen', OUTSIDE, 6,
          outside_dialog('kpdx-ow-dialog.flow:1')[1:]),
         (a + '10 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
-        (ln(28, 'host sh <work>/scripts/devstat.sh ' + FILE + ' after-add'), 'host', 'sh', '${F}/kpdx/devstat.sh', FILE,
-         'after-add'),
-        (ln(29, 'list'), 'list'),
-    ]
+    ] + saved_list(f'{flow}{n + 28}', 'after-add', f'{flow}{n + 29}')
 
 
 def save(ctx):
@@ -279,10 +276,7 @@ def save(ctx):
         (s + '5 tapuntil More.options ^Save.data$ 30', 'tapuntil', 'desc:More options', 'text:Save data', 30),
         (s + '6 tap ^Save.data$', 'tap', 'text:Save data'),
         (s + '7 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
-        (s + '8 host sh <work>/scripts/devstat.sh ' + FILE + ' after-save', 'host', 'sh', '${F}/kpdx/devstat.sh', FILE,
-         'after-save'),
-        (s + '9 list', 'list'),
-    ]
+    ] + saved_list(s + '8', 'after-save', s + '9')
 
 
 def verify(at, then):
@@ -363,6 +357,18 @@ def devstat(at, label):
             label)
 
 
+# The listing after the write: k.py's dump of it began 0.2 to 0.4 s after the write was seen and took
+# about 2.5 s, where the session lists the screen at once, so the case pauses as K1's cases pause
+# before a listing that followed a dump (k2a_cases.PAUSE, RUN.md 18.8): the listing is of the
+# record's moment (RUN.md 18.14).
+PAUSE = ('sleep', 2.5)
+
+
+def saved_list(at_stat, label, at_list):
+    """The file's state after the write and the screen listed at the record's moment."""
+    return [devstat(at_stat, label), PAUSE, (at_list + ' list', 'list')]
+
+
 def dialog_if(at, secs):
     """`ifthen modified.outside <secs> kpdx-ow-dialog.flow`: the dialog logged and answered OK."""
     return (f'{at} ifthen modified.outside {secs} kpdx-ow-dialog.flow', 'ifthen', OUTSIDE, secs,
@@ -429,7 +435,7 @@ def ow_fg(ctx):
     added and saved by autosave."""
     f = 'kpdx-ow-fg.flow:'
     return dx_open(f + '3', typed(ctx)) + [(f + '4 sleep 3', 'sleep', 3), replace(f + '5'), (f + '6 sleep 2', 'sleep', 2)] + \
-        ow_add(f + '7', ctx) + [devstat(f + '8', 'after-save'), (f + '9 list', 'list')]
+        ow_add(f + '7', ctx) + saved_list(f + '8', 'after-save', f + '9')
 
 
 def ow_bg(ctx):
@@ -439,7 +445,7 @@ def ow_bg(ctx):
     return dx_open(b + '3', typed(ctx)) + [
         (b + '4 sleep 3', 'sleep', 3), (b + '5 key HOME', 'key', 'HOME'), (b + '6 sleep 2', 'sleep', 2),
         replace(b + '7'), (b + '8 sleep 1', 'sleep', 1), (b + '9' + MONKEY_LINE, *MONKEY), (b + '10 sleep 4', 'sleep', 4),
-        dialog_if(b + '11', 8)] + ow_add(b + '12', ctx) + [devstat(b + '13', 'after-save'), (b + '14 list', 'list')]
+        dialog_if(b + '11', 8)] + ow_add(b + '12', ctx) + saved_list(b + '13', 'after-save', b + '14')
 
 
 def ow_inplace(ctx):
@@ -457,8 +463,7 @@ def ow_inplace(ctx):
         (i + '12 tap ^Delete$', 'tap', DELETE),
         dialog_if(i + '13', 6),
         (i + '14 gone node_text@^E2$ 30', 'gone', node('E2'), 30),
-        (i + '15 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
-        devstat(i + '16', 'after-save'), (i + '17 list', 'list')]
+        (i + '15 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45)] + saved_list(i + '16', 'after-save', i + '17')
 
 
 def ow_kill(ctx):
@@ -469,7 +474,7 @@ def ow_kill(ctx):
         (k + '4 sleep 3', 'sleep', 3), (k + '5 sh am force-stop ' + DX, 'raw', 'shell', 'am force-stop ' + DX),
         (k + '6 sleep 2', 'sleep', 2), replace(k + '7'), (k + '8 sleep 1', 'sleep', 1),
         (k + '9' + MONKEY_LINE, *MONKEY), (k + '10 sleep 4', 'sleep', 4), (k + '11 list', 'list')] + \
-        unlock_again((k, 12, 8)) + ow_add(k + '18', ctx) + [devstat(k + '19', 'after-save'), (k + '20 list', 'list')]
+        unlock_again((k, 12, 8)) + ow_add(k + '18', ctx) + saved_list(k + '19', 'after-save', k + '20')
 
 
 def ow_lock(ctx):
@@ -483,22 +488,20 @@ def ow_lock(ctx):
         (lk + '7 waitfor (password_text_view|open_database_button) 30', 'waitfor',
          'rid:password_text_view || rid:open_database_button', 30),
         (lk + '8 sleep 4', 'sleep', 4), (lk + '9 list', 'list'), replace(lk + '10'), (lk + '11 sleep 2', 'sleep', 2)] + \
-        unlock_again((lk, 12, 5)) + ow_add(lk + '18', ctx) + [devstat(lk + '19', 'after-save'), (lk + '20 list', 'list')]
+        unlock_again((lk, 12, 5)) + ow_add(lk + '18', ctx) + saved_list(lk + '19', 'after-save', lk + '20')
 
 
 def ow_noauto(ctx):
     """kpdx-ow-noauto.flow: autosave off, the stored preference written before KeePassDX starts; open
     OLD; the replacement; an entry added through the editor (nothing written); then the overflow
-    menu's ${ANSWER} (Save data or Merge data), opened by the menu key. KeePassDX is stopped first,
-    which the snapshot's state left running at its start screen, so that the preference is written
-    before its start, as run-ow.sh's `pm clear` had it stopped (the maintainer's ruling, RUN.md
-    18.11)."""
+    menu's ${ANSWER} (Save data or Merge data), opened by the menu key. The preference is written
+    before KeePassDX's first start, the starting state leaving it cleared and never started, as
+    run-ow.sh's `pm clear` left it (RUN.md 18.11, 18.14)."""
     n = 'kpdx-ow-noauto.flow:'
     answer = ctx['ANSWER']
     w = f'kpdx-ow-answer-{answer}.flow:'
     data = answer.replace('.', ' ')
-    return [('raw', 'shell', 'am force-stop ' + DX),
-            (n + '4 host sh <work>/scripts/kpdx-prefs.sh autosave-off', 'host', 'sh', '${F}/kpdx/kpdx-prefs.sh',
+    return [(n + '4 host sh <work>/scripts/kpdx-prefs.sh autosave-off', 'host', 'sh', '${F}/kpdx/kpdx-prefs.sh',
              'autosave-off')] + dx_open(n + '5', typed(ctx)) + [
         (n + '6 host sh <work>/scripts/kpdx-prefs.sh show after-open', 'host', 'sh', '${F}/kpdx/kpdx-prefs.sh', 'show',
          'after-open'),
@@ -513,6 +516,44 @@ def ow_noauto(ctx):
          'rid:add_button || ' + OUTSIDE + ' || textre:(?s).*Reloading.*', 20),
         (n + '15 sleep 3', 'sleep', 3), (n + '16 dialog', 'dialog'), (n + '17 maybe ^OK$ 4', 'maybe', 'text:OK', 4),
         (n + '18 sleep 8', 'sleep', 8), devstat(n + '19', 'after-answer'), (n + '20 list', 'list')]
+
+
+def write_protected(ctx):
+    """kpdx-ro.flow as its first attempt ran it (ro-r1-a1, the KeePassDX measurement's item 4, its
+    paper's section 5; RUN.md 18.14): open, the unlock screen's mode pressed until it reads
+    Write-protected, listed, the file marked, Unlock until the group view, the group screen listed,
+    the overflow menu opened until Reload data shows and listed, Save data looked for, the file
+    watched 15 s, the screen's views logged, BACK, and the press on the add button that the
+    write-protected screen does not offer, which fails the case as it failed the attempt."""
+    r = 'kpdx-ro.flow:'
+    return [
+        (r + '5' + MONKEY_LINE, *MONKEY),
+        (r + '6 waitfor open_database_button 30', 'waitfor', 'rid:open_database_button', 30),
+        (r + '7 tapuntil open_database_button Show.roots 40', 'tapuntil', 'rid:open_database_button', 'desc:Show roots', 40),
+        (r + '8 include picker.flow',),
+        ('picker.flow:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx'),
+        (r + '9 waitfor password_text_view 40', 'waitfor', 'rid:password_text_view', 40),
+        (r + '10 typepwdx <the password>', 'typepw', 'rid:password_text_view', '${PW}'),
+        (r + '11 tapuntil menu_open_file_read_mode_key Write.protected 30', 'tapuntil', 'rid:menu_open_file_read_mode_key',
+         'desc:Write-protected || text:Write-protected', 30),
+        (r + '12 list', 'list'),
+        (r + '13 mark ' + FILE, 'mark', FILE),
+        (r + '14 tapuntil activity_password_open_button node_text@^KeePassGate$ 60', 'tapuntil',
+         'rid:activity_password_open_button', node('KeePassGate'), 60),
+        (r + '15 sleep 3', 'sleep', 3),
+        (r + '16 log the group screen', 'log', 'the group screen'),
+        (r + '17 list', 'list'),
+        (r + '18 tapuntil More.options ^Reload.data$ 15', 'tapuntil', 'desc:More options', 'text:Reload data', 15),
+        (r + '19 log the overflow menu', 'log', 'the overflow menu'),
+        (r + '20 list', 'list'),
+        (r + '21 maybe ^Save.data$ 3', 'maybe', 'text:Save data', 3),
+        (r + '22 waitchange ' + FILE + ' 15', 'waitchange', FILE, 15),
+        (r + '23 dialog', 'dialog'),
+        (r + '24 key BACK', 'key', 'BACK'),
+        (r + '25 sleep 1', 'sleep', 1),
+        (r + '26 log the add button', 'log', 'the add button'),
+        (r + '27 tap add_button', 'tap', 'rid:add_button'),
+    ]
 
 
 # ---- the KeePassDX measurement's chains (RUN.md 15, item 1; inventory X4): the counted steps, the
@@ -964,6 +1005,7 @@ CASES = {
     'dx-save': ('ow', 'dx', save), 'dx-ch-entry': ('ow', 'dx', ch_entry),
     'dx-ow-fg': ('ow', 'dx', ow_fg), 'dx-ow-bg': ('ow', 'dx', ow_bg), 'dx-ow-inplace': ('ow', 'dx', ow_inplace),
     'dx-ow-kill': ('ow', 'dx', ow_kill), 'dx-ow-lock': ('ow', 'dx', ow_lock), 'dx-ow-noauto': ('ow', 'dx', ow_noauto),
+    'dx-ro': ('ow', 'dx', write_protected),
     'dx-ch-records': ('ow', 'dx', ch_records), 'dx-ch-group': ('ow', 'dx', ch_group),
     'dx-ch-group2': ('ow', 'dx', ch_group2), 'dx-ch-delete': ('ow', 'dx', ch_delete), 'dx-ch-move': ('ow', 'dx', ch_move),
     'dx-ch-copy': ('ow', 'dx', ch_copy), 'dx-ch-copy2': ('ow', 'dx', ch_copy2), 'dx-ch-history': ('ow', 'dx', ch_history),

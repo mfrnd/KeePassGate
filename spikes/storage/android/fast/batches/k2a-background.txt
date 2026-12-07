@@ -2,18 +2,22 @@
 # K4 (RUN.md 18.12): Keepass2Android's background synchronization (section 16's items 1 and 2) and
 # the synchronize measurement's case 5 B (section 12), on rclone as recorded, in the record's order
 # and with its repeats: bg-smoke, bg-main, bg-more, then 5 B. RUNSY=2 marks the runs the record
-# made through run-sy2.sh; RETURND=old the two of state d that ran return-d before its ifnot.
-bg-off SOLD - bg-b-amcoff-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B
-bg-on SOLD - bg-b-amcon-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A
-bg-off SOLD - bg-a-amcoff-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B
-bg-on SOLD - bg-a-amcon-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A
-bg-off SOLD - bg-c-amcoff-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B
-bg-on SOLD - bg-c-amcon-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A
-bg-off SOLD - bg-d-amcoff-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B RETURND=old
-bg-on SOLD - bg-d-amcon-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RETURND=old
-cancel-a SOLD - cancel-A-r1 FLOW=k2a-cancel-sync-A.flow ANSWER=none SANSWER=merge PREFS=A
-cancel-b SOLD - cancel-B-r1 FLOW=k2a-cancel-sync-B.flow ANSWER=cancelsync SANSWER=merge PREFS=B
-bg-on SOLD - bg-d-amcon-r2 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2
-bg-on SOLD - bg-d-amcon-r3 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2
-bg-on SOLD - bg-b-amcon-r2 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2
-sy-s5-b SOLD - s5B-save-bgsync-merge-r1 FLOW=k2a-sy-s5.flow ANSWER=merge SANSWER=none PREFS=B
+# made through run-sy2.sh; RETURND=old the two of state d that ran return-d before its ifnot. Every
+# case at the record's pace (PACE, RUN.md 18.14), its outcome a race inside the program. 5 B's attempt
+# the record did not count, the question left standing, comes before its run, as in the record:
+# 3-5-B-showed reads it (RUN.md 18.14).
+bg-off SOLD - bg-b-amcoff-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-on SOLD - bg-b-amcon-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-b-amcon-r1
+bg-off SOLD - bg-a-amcoff-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-a-amcoff-r1
+bg-on SOLD - bg-a-amcon-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-a-amcon-r1
+bg-off SOLD - bg-c-amcoff-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-c-amcoff-r1
+bg-on SOLD - bg-c-amcon-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
+bg-off SOLD - bg-d-amcoff-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B RETURND=old PACE=k2a-background/bg-d-amcoff-r1
+bg-on SOLD - bg-d-amcon-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RETURND=old PACE=k2a-background/bg-d-amcon-r1
+cancel-a SOLD - cancel-A-r1 FLOW=k2a-cancel-sync-A.flow ANSWER=none SANSWER=merge PREFS=A PACE=k2a-background/cancel-A-r1
+cancel-b SOLD - cancel-B-r1 FLOW=k2a-cancel-sync-B.flow ANSWER=cancelsync SANSWER=merge PREFS=B PACE=k2a-background/cancel-B-r1
+bg-on SOLD - bg-d-amcon-r2 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r3 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r3
+bg-on SOLD - bg-b-amcon-r2 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-b-amcon-r2
+sy-s5-b SOLD - s5B-save-bgsync-r1-attempt1 NAME=kpg-s5B-save-bgsync-r1 FLOW=k2a-sy-s5.flow ANSWER=none SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-r1-attempt1
+sy-s5-b SOLD - s5B-save-bgsync-merge-r1 FLOW=k2a-sy-s5.flow ANSWER=merge SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-merge-r1

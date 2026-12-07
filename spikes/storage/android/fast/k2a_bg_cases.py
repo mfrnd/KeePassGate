@@ -1,12 +1,12 @@
 # cspell:ignore amcoff amcon cancelsync deskstep keyguard notif sname typepwck appendpw tapb devstate RUNSY RETURND
-# cspell:ignore RUNDIR textre DAVPW
+# cspell:ignore RUNDIR textre DAVPW hostkey
 """Keepass2Android's emulator cases of the background measurement (RUN.md 16) and the synchronize
 measurement's cases where the desktop writes between two presses (RUN.md 12), in the steps of
 `steps.py`: K4, K5 and K6 of the port (RUN.md 18.12).
 
 Each case is the old flow's presses in the old flow's order, as the record's step log of its tag
 has them, every step under the line of the old flow it stands for, from the starting state the run
-had (`a`, preferences A, or `b`, preferences B, run.STATES), over rclone as recorded (run.py's kinds
+had (`sa`, preferences A, or `b`, preferences B, run.STATES), over rclone as recorded (run.py's kinds
 `sy` and `sftp`). The background measurement's host scripts run unchanged through the `host` step
 (`watch.sh`, `notif.sh`, `devstate.sh`, `snap.sh`, `keep.sh`, `kill9.sh`, `deskstep.sh`,
 `mksnew.sh`), each in its old line as `<work>/scripts/<script>`, its run directory `${OUT}`;
@@ -323,14 +323,16 @@ def sy_s4b(ctx):
 
 
 def sftp_open(at):
-    """k2a-sftp-open.flow, included at `at`: Open file..., SFTP (SSH File Transfer), the login
-    dialog listed (host, port, user, password), OK, the two host key questions each answered Yes if
-    it comes, the program's browser, the file, the password screen, Unlock. The program's start and
-    its change log, the flow's lines 3 and 4, are the snapshot's state. The port's old text is
-    pressed away by keys as k.py pressed it and the session's typing sets the field."""
+    """k2a-sftp-open.flow, included at `at`: the program started from the launcher and its change
+    log answered, as run-sy.sh left it never started, Open file..., SFTP (SSH File Transfer), the
+    login dialog listed (host, port, user, password), OK, the two host key questions each answered
+    Yes if it comes, the program's browser, the file, the password screen, Unlock. The port's old
+    text is pressed away by keys as k.py pressed it and the session's typing sets the field."""
     o = 'k2a-sftp-open.flow:'
     return [
         (at + ' include k2a-sftp-open.flow',),
+        (o + '3' + MONKEY_LINE, *MONKEY),
+        (o + '4 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
         (o + '5 tap start_open_file', 'tap', 'rid:start_open_file'),
         (o + '6 tap ^SFTP..SSH.File.Transfer.$', 'tap', 'text:SFTP (SSH File Transfer)'),
         (o + '7 waitfor sftp_host 20', 'waitfor', 'rid:sftp_host', 20), (o + '8 list', 'list'),
@@ -346,8 +348,24 @@ def sftp_open(at):
         *dialog_list(o + '28', o + '29'), (o + '30 tap ^${SNAME}$', 'tap', 'text:${SNAME}', 15), (o + '31 sleep 3', 'sleep', 3),
         (o + '32 dialog', 'dialog'), (o + '33 waitfor password_edit 40', 'waitfor', 'rid:password_edit', 40), PAUSE,
         (o + '34 list', 'list'), (o + '35 typepwck password_edit <the password>', 'typepw', 'rid:password_edit', '${PW}'),
-        (o + '36 tap pass_ok', 'tap', 'rid:pass_ok'), (o + '37 waitfor fabAddNew 90', 'waitfor', 'rid:fabAddNew', 120),
+        (o + '36 tap pass_ok', 'tap', 'rid:pass_ok'), (o + '37 waitfor fabAddNew 90', 'waitfor', 'rid:fabAddNew', 90),
         (o + '38 dialog', 'dialog')]
+
+
+def sftp_hostkey(ctx):
+    """k2a-sftp-open.flow as the first run of each SFTP case ran it, the attempts the record did not
+    count (`1-not-counted`, RUN.md 18.14): the login as above, the first host key question answered
+    by the old flow's one `maybe` and the second, "...known_hosts does not exist...", left standing,
+    the screen logged and listed, and the press on the file failing where the question stands, as
+    the attempts failed. Included at the line of the case's flow, FLOW on the batch line, that
+    includes it."""
+    o = 'k2a-sftp-open.flow:'
+    login = sftp_open(f'{ctx["FLOW"]}:' + {'k2a-sftp-s2.flow': '3', 'k2a-sftp-s4.flow': '6'}[ctx['FLOW']])
+    upto = next(i for i, s in enumerate(login) if s[0].startswith(o + '23 '))
+    return login[:upto] + [
+        (o + '23 maybe ^(Yes|OK|Accept|Trust|Connect)$ 3', 'maybe', 'textre:^(Yes|OK|Accept|Trust|Connect)$', 3),
+        (o + '24 sleep 3', 'sleep', 3), *dialog_list(o + '25', o + '26'),
+        (o + '27 tap ^${SNAME}$', 'tap', 'text:${SNAME}', 15)]
 
 
 def sftp_s2(ctx):
@@ -365,9 +383,10 @@ def sftp_s4(ctx):
 
 
 # <case>: (kind, starting state, steps), as k2a_cases.CASES. The background measurement's runs with
-# the setting off started from preferences B, those with it on from A (the setting then pressed).
-CASES = {'bg-off': ('sy', 'b', bg_run), 'bg-on': ('sy', 'a', bg_run),
-         'cancel-a': ('sy', 'a', cancel_a), 'cancel-b': ('sy', 'b', cancel_b), 'adv': ('sy', 'a', adv),
-         'sftp-s2': ('sftp', 'a', sftp_s2), 'sftp-s4': ('sftp', 'a', sftp_s4),
-         'sy-s4': ('sy', 'a', sy_s4), 'sy-s4-b': ('sy', 'b', sy_s4), 'sy-s4b': ('sy', 'a', sy_s4b),
+# the setting off started from preferences B, those with it on from A (the setting then pressed),
+# each as run-sy.sh left the program (run.HOW).
+CASES = {'bg-off': ('sy', 'b', bg_run), 'bg-on': ('sy', 'sa', bg_run),
+         'cancel-a': ('sy', 'sa', cancel_a), 'cancel-b': ('sy', 'b', cancel_b), 'adv': ('sy', 'sa', adv),
+         'sftp-s2': ('sftp', 'sa', sftp_s2), 'sftp-s4': ('sftp', 'sa', sftp_s4), 'sftp-hostkey': ('sftp', 'sa', sftp_hostkey),
+         'sy-s4': ('sy', 'sa', sy_s4), 'sy-s4-b': ('sy', 'b', sy_s4), 'sy-s4b': ('sy', 'sa', sy_s4b),
          'sy-s5-b': ('sy', 'b', sy_s5)}

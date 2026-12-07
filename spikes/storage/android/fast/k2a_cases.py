@@ -121,84 +121,98 @@ DAV_QUICK = [s for s in DAV_MERGE if s[0] != 'sleep']
 
 # ---- The first measurement (RUN.md 5) and the overwrite measurement (RUN.md 11), on device files.
 # Each case is the legacy flow's presses in the legacy flow's order, as the recorded step logs
-# have them, from the starting state `none` (nothing stored in the program's preferences, as those
-# runs had it), with the changes section 17's cases made and four more: a `list` is the screen
-# listed in k.py's format; a long press is held 2.5 s, past the starting state's touch and hold of
-# 1.5 s; k.py's `append` of `-phone` to a field is the field typed whole, `G` becoming `G-phone`
-# (the same value); and a `list` straight after a `dialog` waits as long as k.py's `dialog` took
-# (PAUSE; RUN.md 18.8). ${OUT} is the case's work directory, ${ENTRY}, ${TMODE} and
-# ${ANSWER} come from the batch line. The overwrite and synchronize measurements' steps carry the
-# line of the old flow each stands for (steps.py), as the record's step logs have it, since their
-# checks find a step by it.
+# have them, every step under the line of the old flow it stands for (steps.py), from the starting
+# state `none` (nothing stored in the program's preferences, as those runs had it, the program
+# cleared and started by the flow), with the changes section 17's cases made and three more: a
+# `list` is the screen listed in k.py's format; k.py's `append` of `-phone` to a field is the field
+# typed whole, `G` becoming `G-phone` (the same value); and a `list` straight after a `dialog` waits
+# as long as k.py's `dialog` took (PAUSE; RUN.md 18.8). The first measurement's last fixed sleep
+# after a save is the wait for the write (`devsaved`), what it measures being the file written and
+# not the moment; the overwrite measurement's stay fixed sleeps, when the program writes against
+# the replacement being what it measures (RUN.md 18.14). ${OUT} is the case's work directory,
+# ${ENTRY}, ${TMODE} and ${ANSWER} come from the batch line.
 FILE = '/sdcard/Download/${NAME}.kdbx'
 
-# k2a-rename-g.flow: G selected by a long press, Edit, the dialog listed, G renamed G-phone, OK.
-RENAME_G = OPEN + [
-    ('longpress', 'text:G'),
-    ('tap', 'rid:menu_edit'),
-    ('waitfor', 'rid:group_name', 20),
-    ('list',),
-    ('type', 'rid:group_name', 'G-phone'),
-    ('tap', 'ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK")'),
-    ('waitfor', 'text:G-phone', 60),
-    ('devsaved', FILE, '${OPENEDSHA}', 60),
-    ('list',),
-]
 
-# k2a-delete.flow: in G, E2 deleted and the question answered No (to the recycle bin), the file
-# pulled then; in the recycle bin, E2 deleted again and the question answered Yes.
-DELETE = OPEN + [
-    ('tap', 'text:G'),
-    ('longpress', 'text:E2'),
-    ('tap', 'rid:menu_delete'),
-    ('waitfor', 'textre:^Delete permanently.*', 20),
-    ('list',),
-    ('tap', 'text:No'),
-    ('gone', 'text:E2', 60),
-    ('devsaved', FILE, '${OPENEDSHA}', 60),
-    ('adb', 'pull', FILE, '${OUT}/mid-recycled.kdbx'),
-    ('tap', 'desc:Navigate up'),
-    ('tap', 'text:Recycle Bin'),
-    ('longpress', 'text:E2'),
-    ('tap', 'rid:menu_delete'),
-    ('waitfor', 'textre:^Delete permanently.*', 20),
-    ('list',),
-    ('tap', 'text:Yes'),
-    ('gone', 'text:E2', 60),
-    ('devsaved', FILE, '${DEVSHA}', 60),
-    ('list',),
-]
+def rename_g(ctx):
+    """k2a-rename-g.flow: G selected by a long press, Edit, the dialog listed, G renamed G-phone,
+    OK."""
+    r = 'k2a-rename-g.flow:'
+    return open_file(r + '3') + [
+        (r + '4 longpress ^G$', 'longpress', 'text:G'),
+        (r + '5 tap menu_edit', 'tap', 'rid:menu_edit'),
+        (r + '6 waitfor group_name 20', 'waitfor', 'rid:group_name', 20),
+        (r + '7 list', 'list'),
+        (r + '8 append group_name -phone', 'type', 'rid:group_name', 'G-phone'),
+        (r + '9 tap ok@^OK$', 'tap', 'ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK")'),
+        (r + '10 waitfor ^G-phone$ 60', 'waitfor', 'text:G-phone', 60),
+        (r + '11 sleep 5', 'devsaved', FILE, '${OPENEDSHA}', 60),
+        (r + '12 list', 'list'),
+    ]
 
-# k2a-merge.flow of the first measurement: the arriving copy pushed over the open file, an entry
-# added, the question listed and answered "Yes, merge".
-MERGE_FIRST = OPEN + [
-    ('adb', 'push', '${SRC}', FILE),
-    ('adb', 'shell', 'sha256sum ' + FILE),
-    ('sleep', 3),
-] + ADD + [
-    ('waitfor', 'text:Merge changes?', 60),
-    ('list',),
-    ('tap', 'text:Yes, merge'),
-    ('waitfor', 'rid:fabAddNew', 60),
-    ('devsaved', FILE, '${SRCSHA}', 60),
-    ('list',),
-]
 
-# x-k2a-menu.flow, the overwrite measurement's exploration: the group view's menu listed.
-MENU = OPEN + [
-    ('tap', 'desc:More options'),
-    ('sleep', 2),
-    ('list',),
-    ('key', 'BACK'),
-    ('sleep', 1),
-]
+def delete(ctx):
+    """k2a-delete.flow: in G, E2 deleted and the question answered No (to the recycle bin), the
+    file pulled then; in the recycle bin, E2 deleted again and the question answered Yes."""
+    d = 'k2a-delete.flow:'
 
-# x-k2a-storages.flow: the storage types listed, from the start screen.
-STORAGES = [
-    ('tap', 'rid:start_open_file'),
-    ('sleep', 2),
-    ('list',),
-]
+    def one(at, answer, written):
+        def ln(i, t):
+            return f'{d}{at + i} {t}'
+        return [(ln(0, 'longpress ^E2$'), 'longpress', 'text:E2'),
+                (ln(1, 'tap menu_delete'), 'tap', 'rid:menu_delete'),
+                (ln(2, 'waitfor ^Delete.permanently 20'), 'waitfor', 'textre:^Delete permanently.*', 20),
+                (ln(3, 'list'), 'list'),
+                (ln(4, f'tap ^{answer}$'), 'tap', 'text:' + answer),
+                (ln(5, 'gone ^E2$ 60'), 'gone', 'text:E2', 60),
+                (ln(6, 'sleep 5'), 'devsaved', FILE, written, 60)]
+    return open_file(d + '4') + [(d + '5 tap ^G$', 'tap', 'text:G')] + one(6, 'No', '${OPENEDSHA}') + [
+        (d + '13 adb pull ' + FILE + ' <work>/work/runs/k2a/delete/mid-recycled.kdbx', 'adb', 'pull', FILE,
+         '${OUT}/mid-recycled.kdbx'),
+        (d + '14 tap Navigate.up', 'tap', 'desc:Navigate up'),
+        (d + '15 tap ^Recycle.Bin$', 'tap', 'text:Recycle Bin')] + one(16, 'Yes', '${DEVSHA}') + [
+        (d + '23 list', 'list')]
+
+
+def merge_first(ctx):
+    """k2a-merge.flow of the first measurement: the arriving copy pushed over the open file, an
+    entry added, the question listed and answered "Yes, merge"."""
+    m = 'k2a-merge.flow:'
+    return open_file(m + '4') + [
+        (m + '5 adb push <work>/work/base/${ARRIVING}.kdbx ' + FILE, 'adb', 'push', '${SRC}', FILE),
+        (m + '6 sh sha256sum ' + FILE, 'adb', 'shell', 'sha256sum ' + FILE),
+        (m + '7 sleep 3', 'sleep', 3),
+        (m + '8 tap fabAddNew', 'tap', 'rid:fabAddNew'),
+        (m + '9 tap fabAddNewEntry', 'tap', 'text:Add entry'),
+        (m + '10 maybe ^No$ 4', 'maybe', 'text:No', 4),
+        (m + '11 waitfor entry_title 20', 'waitfor', 'rid:entry_title', 20),
+        (m + '12 tap entry_title',),
+        (m + '13 text ${ENTRY}', 'type', 'rid:entry_title', '${ENTRY}'),
+        (m + '14 tap menu_save', 'tap', 'rid:menu_save'),
+        (m + '15 waitfor Merge.changes 60', 'waitfor', 'text:Merge changes?', 60),
+        (m + '16 list', 'list'),
+        (m + '17 tap ^Yes,.merge$', 'tap', 'text:Yes, merge'),
+        (m + '18 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 60),
+        (m + '19 sleep 5', 'devsaved', FILE, '${SRCSHA}', 60),
+        (m + '20 list', 'list'),
+    ]
+
+
+def menu(ctx):
+    """x-k2a-menu.flow, the overwrite measurement's exploration: the group view's menu listed."""
+    x = 'x-k2a-menu.flow:'
+    return open_file(x + '2') + [(x + '3 tap More.options', 'tap', 'desc:More options'), (x + '4 sleep 2', 'sleep', 2),
+                                 (x + '5 list', 'list'), (x + '6 key BACK', 'key', 'BACK'), (x + '7 sleep 1', 'sleep', 1)]
+
+
+def storages(ctx):
+    """x-k2a-storages.flow: the program started, its change log answered, the storage types
+    listed."""
+    x = 'x-k2a-storages.flow:'
+    return [(x + '2' + MONKEY_LINE, *MONKEY),
+            (x + '3 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
+            (x + '4 tap start_open_file', 'tap', 'rid:start_open_file'), (x + '5 sleep 2', 'sleep', 2),
+            (x + '6 list', 'list')]
 
 # The old flows' `dialog` followed by `list`. k.py's `dialog` was a screen dump of its own, 2.3 to
 # 2.6 s (18.1), so the listing after it was taken that much later; the session's `dialog` takes a
@@ -215,19 +229,23 @@ def dialog_list(at_dialog, at_list):
 
 
 def open_file(at):
-    """k2a-open.flow and picker.flow, included at the old flow's line `at`."""
+    """k2a-open.flow and picker.flow, included at the old flow's line `at`: the program started from
+    the launcher and its change log answered, as the starting state leaves it never started, Open
+    file..., the system file picker, the file, the password, Unlock."""
     o = 'k2a-open.flow:'
     return [
         (at + ' include k2a-open.flow',),
+        (o + '4' + MONKEY_LINE, *MONKEY),
+        (o + '5 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
         (o + '6 tap start_open_file', 'tap', 'rid:start_open_file'),
         (o + '7 tap ^System.file.picker$', 'tap', 'text:System file picker'),
         (o + '8 waitfor Show.roots 20', 'waitfor', 'desc:Show roots', 20),
         (o + '9 include picker.flow',),
-        ('picker.flow:4 pick ${NAME}.kdbx', 'tap', 'text:${NAME}.kdbx', 30),
+        ('picker.flow:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx'),
         (o + '10 waitfor password_edit 30', 'waitfor', 'rid:password_edit', 30),
         (o + '11 typepwck password_edit <the password>', 'typepw', 'rid:password_edit', '${PW}'),
         (o + '12 tap pass_ok', 'tap', 'rid:pass_ok'),
-        (o + '13 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 120),
+        (o + '13 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 60),
     ]
 
 
@@ -306,11 +324,10 @@ def answers(answer):
 
 def ow_edit(ctx, at):
     """k2a-ow-edit.flow, included at `at`: an entry added and saved, the question answered as
-    ${ANSWER} has it, and the group view listed once the file is written (after Cancel nothing is
-    written, and the old flow's 4 s stay)."""
+    ${ANSWER} has it, the old flow's fixed 4 s, and the group view listed: when the program writes
+    against the replacement is what the measurement measures (the module's comment)."""
     answer = ctx['ANSWER']
     e = 'k2a-ow-edit.flow:'
-    written = ('sleep', 4) if answer == 'cancel' else ('devsaved', FILE, '${SRCSHA}', 60)
     return [
         (at + ' include k2a-ow-edit.flow',),
         (e + '3 tap fabAddNew', 'tap', 'rid:fabAddNew'),
@@ -324,7 +341,7 @@ def ow_edit(ctx, at):
         (e + '11 sleep 3', 'sleep', 3),
         (e + '12 dialog', 'dialog'),
         (e + '13 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 60),
-        (e + '14 sleep 4', *written),
+        (e + '14 sleep 4', 'sleep', 4),
         (e + '15 list', 'list'),
     ]
 
@@ -556,11 +573,14 @@ def ow_qu(ctx):
 # `appendpw entry_password -phone` is the password typed whole, p2-old becoming p2-old-phone.
 
 def sy_open(at, sname='${SNAME}'):
-    """k2a-sy-open.flow, included at `at`: Open file..., HTTP (WebDav), the address, user and
+    """k2a-sy-open.flow, included at `at`: the program started from the launcher and its change log
+    answered, as run-sy.sh left it never started, Open file..., HTTP (WebDav), the address, user and
     password, OK, the program's browser listed, the file, the password screen listed, Unlock."""
     o = 'k2a-sy-open.flow:'
     return [
         (at + ' include k2a-sy-open.flow',),
+        (o + '4' + MONKEY_LINE, *MONKEY),
+        (o + '5 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
         (o + '6 tap start_open_file', 'tap', 'rid:start_open_file'),
         (o + '7 tap ^HTTP..WebDav.$', 'tap', 'text:HTTP (WebDav)'),
         (o + '8 waitfor http_url 20', 'waitfor', 'rid:http_url', 20),
@@ -579,7 +599,7 @@ def sy_open(at, sname='${SNAME}'):
         (o + '21 list', 'list'),
         (o + '22 typepwck password_edit <the password>', 'typepw', 'rid:password_edit', '${PW}'),
         (o + '23 tap pass_ok', 'tap', 'rid:pass_ok'),
-        (o + '24 waitfor fabAddNew 90', 'waitfor', 'rid:fabAddNew', 120),
+        (o + '24 waitfor fabAddNew 90', 'waitfor', 'rid:fabAddNew', 90),
         (o + '25 dialog', 'dialog'),
     ]
 
@@ -787,18 +807,19 @@ def x_webdav(ctx):
 # run-m.sh, `op` as the first measurement's run-op.sh, `ow` as the overwrite measurement's run-ow.sh
 # (the file's time set to the device's clock less 600 s), `explore` as its explore.sh (nothing
 # pulled), `dav` as section 17's run-dav.sh, `sy` as the synchronize measurement's run-sy.sh. The
-# state is run.STATES'.
+# state is run.STATES': section 17's `a`, or the legacy runs' `none` and `none-pin` (sections 5
+# and 11) and `sa` and `sa-pin` (section 12, PREFS=A).
 CASES = {'save': ('main', 'a', SAVE), 'merge': ('main', 'a', MERGE), 'dav': ('dav', 'a', DAV_MERGE),
          'davquick': ('dav', 'a', DAV_QUICK),
-         'rename-g': ('op', 'none', RENAME_G), 'delete': ('op', 'none', DELETE),
-         'merge-first': ('op', 'none', MERGE_FIRST),
-         'x-menu': ('explore', 'none', MENU), 'x-storages': ('explore', 'none', STORAGES),
+         'rename-g': ('op', 'none', rename_g), 'delete': ('op', 'none', delete),
+         'merge-first': ('op', 'none', merge_first),
+         'x-menu': ('explore', 'none', menu), 'x-storages': ('explore', 'none', storages),
          'x-webdav': ('explore', 'none', x_webdav),
          'ow-fg': ('ow', 'none', ow_fg), 'ow-bg': ('ow', 'none', ow_bg), 'ow-close': ('ow', 'none', ow_close),
          'ow-openclose': ('ow', 'none', ow_openclose), 'ow-look': ('ow', 'none', ow_look),
          'ow-sync': ('ow', 'none', ow_sync), 'ow-setting': ('ow', 'none', ow_setting),
          'ow-setting-shown': ('ow', 'none', ow_setting_shown), 'ow-setting-reopen': ('ow', 'none', ow_setting_reopen),
          'ow-qu': ('ow', 'none-pin', ow_qu),
-         'sy-s1': ('sy', 'a', sy_s1), 'sy-s2': ('sy', 'a', sy_s2), 'sy-s3a': ('sy', 'a', sy_s3a),
-         'sy-s3b': ('sy', 'a', sy_s3b), 'sy-s3c': ('sy', 'a', sy_s3c), 'sy-s5': ('sy', 'a', sy_s5),
-         'sy-s6': ('sy', 'a', sy_s6), 'sy-s8': ('sy', 'a', sy_s8), 'sy-s9': ('sy', 'a-pin', sy_s9)}
+         'sy-s1': ('sy', 'sa', sy_s1), 'sy-s2': ('sy', 'sa', sy_s2), 'sy-s3a': ('sy', 'sa', sy_s3a),
+         'sy-s3b': ('sy', 'sa', sy_s3b), 'sy-s3c': ('sy', 'sa', sy_s3c), 'sy-s5': ('sy', 'sa', sy_s5),
+         'sy-s6': ('sy', 'sa', sy_s6), 'sy-s8': ('sy', 'sa', sy_s8), 'sy-s9': ('sy', 'sa-pin', sy_s9)}

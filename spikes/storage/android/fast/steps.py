@@ -13,7 +13,7 @@ screen read through the session rather than a dump per step:
   ('typepw', SPEC, TEXT)         the same for a password field, checked by its length
   ('dialog',)                    log the title, the message and the buttons on screen
   ('list',)                      log every node of the window in front, as k.py's list did
-  ('longpress', SPEC[, ms])      hold the element's center for ms (default 2500), by adb
+  ('longpress', SPEC[, ms])      hold the element's center for ms (default 1200, k.py's), by adb
   ('key', NAME)                  adb's input keyevent KEYCODE_NAME (BACK, HOME, ...)
   ('gone', SPEC, secs)           wait until nothing matches, else fail
   ('assert', SPEC)               fail unless something matches now
@@ -94,8 +94,20 @@ description. `list` reads the window in front only, as `uiautomator dump` did: t
 every window for its finds (`run.new_session`), and is set to the window in front for the listing
 and back after it (`fast\\probe\\h1.py` measured both).
 
-A long press is held for 2.5 s, where k.py held 1.2 s: the starting state sets touch and hold to
-1.5 s (`run.prep`), so that 1.2 s would be a tap there (measured by `fast\\probe\\h1.py`).
+A long press is held for 1.2 s, as k.py held it: every starting state of a legacy case keeps touch
+and hold at Android's default, 0.4 s, as the legacy runs had it (`run.prep`, RUN.md 18.14). Section
+17's state sets 1.5 s, where 1.2 s would be a tap (`fast\\probe\\h1.py`), and none of its cases
+holds an element.
+
+`pick` presses the file where the picker shows it; a picker that does not show it within 10 s is
+taken to Download by the device's root first, as k.py's pick went by the device's root when the
+picker was not already there.
+
+With `pace` (a pace file's moments, `pace.py`), a step carrying an old flow's line waits before it
+begins until as long has passed since the last paced step as passed in the record between the same
+two steps, the wait logged as `paced: ...`, so that a case whose outcome is a race inside the
+program runs at the record's pace, never faster (RUN.md 18.14). A step the record's log does not
+have is not paced; the record's steps are matched in order, by their flow's line and command.
 
 `events` stands for the old harness's `events.sh`, which read the device's accessibility events for
 a number of seconds through a UiAutomation connection of its own, the connection the session's
@@ -154,10 +166,31 @@ def center(bounds):
 
 
 class Runner:
-    def __init__(self, wd, adb, out, kpy=False, waits=False):
+    def __init__(self, wd, adb, out, kpy=False, waits=False, pace=None):
         self.wd, self.adb, self.out, self.kpy, self.waits = wd, adb, out, kpy, waits
         self.old = None
         self.polls = (0, 0)
+        # The record's moments (pace.py), the first moment a step may match, and the last paced
+        # step's moment here and in the record.
+        self.pace, self.pi, self.paced_at = pace, 0, None
+
+    def paced(self, old):
+        """The wait before a step carrying the old line `old`, to the record's interval since the
+        last paced step (the module's comment)."""
+        w = old.split()
+        key = ' '.join(w[:2])
+        hit = next((j for j in range(self.pi, min(len(self.pace), self.pi + 60)) if self.pace[j][1] == key), None)
+        if hit is None:
+            return
+        rec = self.pace[hit][0]
+        if self.paced_at is not None:
+            due = self.paced_at[0] + rec - self.paced_at[1]
+            wait = due - time.monotonic()
+            if wait > 0:
+                self.log(f'  paced: {wait:.2f} s waited, the record\'s interval {rec - self.paced_at[1]:.2f} s')
+                time.sleep(wait)
+        self.paced_at = (time.monotonic(), rec)
+        self.pi = hit + 1
 
     def old_words(self):
         """The old flow's command words of the step running, when it carries its old line."""
@@ -423,6 +456,8 @@ class Runner:
             if not st:
                 self.log(old)
                 continue
+            if old and self.pace:
+                self.paced(old)
             st = self.sub(st, ctx) if st[0] not in ('ifthen', 'ifnot') else \
                 (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
             t0 = time.monotonic()
@@ -445,11 +480,14 @@ class Runner:
                     self.step(st, ctx)
             except Failed as e:
                 # k.py named a target never reached as its flow wrote it, `tapuntil: never reached
-                # add_button`, which the KeePassDX measurement's check reads (RUN.md 18.11).
+                # add_button`, which the KeePassDX measurement's check reads (RUN.md 18.11), and a
+                # press on nothing `tap: no node matches add_button` (RUN.md 18.14).
                 w = (old or '').split()
                 if st[0] in ('tapuntil', 'longpressuntil') and len(w) > 3 and w[1] == st[0] and \
                         str(e).startswith(st[0] + ': never reached '):
                     raise Failed(f'{st[0]}: never reached {w[3]}') from e
+                if st[0] == 'tap' and len(w) > 2 and w[1] == 'tap' and str(e).startswith('tap: nothing matches '):
+                    raise Failed(f'tap: no node matches {w[2]}') from e
                 raise
             self.log(f'  ({time.monotonic() - t0:.2f} s' + (f': {text})' if old else ')'))
 
@@ -516,8 +554,16 @@ class Runner:
         elif cmd == 'pick':
             # The file pressed in the system file picker, which the starting state left in
             # Download; k.py walked its list by keys, where the session's press reaches the row
-            # (fast\\probe\\h3.py).
-            el = wd.wait('text:' + a[0], 30)
+            # (fast\\probe\\h3.py). A picker elsewhere is taken to Download by the device's root
+            # first, each press made again until its next screen shows, as run.picker_in_download
+            # does (the module's comment).
+            el = wd.wait('text:' + a[0], 10)
+            if el is None:
+                self.log('  the picker not in Download: by the device\'s root')
+                for spec, then in (('desc:Show roots', 'textre:^sdk_gphone.*'), ('textre:^sdk_gphone.*', 'text:Download'),
+                                   ('text:Download', 'text:' + a[0])):
+                    self.step(('tapuntil', spec, then, 30), ctx)
+                el = wd.wait('text:' + a[0], 20)
             if el is None:
                 self.screen()
                 raise Failed('pick: no ' + a[0])
@@ -607,7 +653,7 @@ class Runner:
                 raise Failed(f'longpress: nothing matches {a[0]}')
             r = wd.rect(el)
             x, y = r['x'] + r['width'] // 2, r['y'] + r['height'] // 2
-            ms = str(a[1]) if len(a) > 1 else '2500'
+            ms = str(a[1]) if len(a) > 1 else '1200'
             self.adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(y), ms)
             self.log(f'  long-pressed ({x}, {y}) for {ms} ms {a[0]}')
         elif cmd == 'key':

@@ -139,7 +139,8 @@ def lines(family, batch, rx, tags, every):
             name = 'verdicts-not-counted.txt' if '/not-counted/' in run else 'verdicts.txt'
             out.append(f'key logs/{name}:{run.rsplit("/", 1)[1]}/*')
         elif family in ('synchronize', 'background'):
-            out.append(f'key logs/sverdicts.txt:{tag}/*')
+            name = 'sverdicts-not-counted.txt' if '/sync-not-counted/' in f'/{run}' else 'sverdicts.txt'
+            out.append(f'key logs/{name}:{tag}/*')
         elif family == 'keepassdx':
             out += [f'expect sync/back-{tag}/*', f'expect sync/back-{tag}-*']
     return out

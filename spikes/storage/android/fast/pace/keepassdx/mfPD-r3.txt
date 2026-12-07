@@ -1,0 +1,22 @@
+# the moments of recorded/keepassdx/logs/not-counted/B/mfPD-r3.log: <s from the first step> <flow>:<line> <command> (fast\pace.py)
+0.000 kpdx-open.flow:4 sh
+0.643 kpdx-open.flow:5 waitfor
+17.150 kpdx-open.flow:6 tapuntil
+27.241 picker.flow:4 pick
+27.243 kpdx-open.flow:8 waitfor
+65.640 kpdx-open.flow:9 typepw
+89.175 kpdx-open.flow:10 tapuntil
+94.988 kpdx-B-from.flow:6 adb
+95.043 kpdx-B-from.flow:7 sh
+95.074 kpdx-B-from.flow:8 sleep
+128.696 kpdx-B-from.flow:9 drawer
+131.634 kpdx-B-from.flow:10 tap
+131.639 kpdx-B-from.flow:11 waitfor
+155.756 kpdx-B-from.flow:12 type
+158.805 kpdx-B-from.flow:13 tapuntil
+168.982 picker-src.flow:2 pick
+168.989 kpdx-B-from.flow:15 waitfor
+204.415 kpdx-B-from.flow:16 typepw
+207.441 kpdx-B-from.flow:17 tap
+207.444 kpdx-B-from.flow:18 sleep
+217.445 kpdx-B-from.flow:19 list

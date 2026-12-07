@@ -1,4 +1,4 @@
-# cspell:ignore cygpath sverdict logcat
+# cspell:ignore cygpath sverdict logcat hostkey
 """Lays a fast run's files and step logs out as a family's record, and has the family's own
 scripts read them back, so that the checks and the comparisons read a fresh record as they read
 `recorded\\`.
@@ -17,9 +17,12 @@ family is one directory, and each family's check is pointed at its part with `--
   below `not-counted\\` in both;
 - overwrite, below `overwrite\\`: the same, and an exploration's step log (a tag `x-<name>`, a
   case that pulls no file) in `logs\\explore\\<program>-<name>.log`, as `explore.sh` named it;
-- synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`;
+- synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`, an attempt
+  the record did not count (`SYNC_NOT_COUNTED`) in `runs\\sync-not-counted\\` and
+  `logs\\sync-not-counted\\`, its verdicts in `logs\\sverdicts-not-counted.txt`;
 - keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
-  and `logs\\B\\<program>\\<tag>.log`, any other as the first;
+  and `logs\\B\\<program>\\<tag>.log`, an attempt the record did not count where the record keeps
+  it (`KEEPASSDX_NOT_COUNTED`), any other as the first;
 - background, below `k2a-background\\`: as synchronize.
 
 A case goes to the first family whose regex matches its tag (`.*` when none is given). The bases'
@@ -66,12 +69,27 @@ RECORDED = os.path.join(ANDROID, 'recorded')
 # The first measurement's attempts the record keeps under not-counted\ and a case makes (RUN.md 18.11):
 # KeePassDroid's step 2 whose keys the old driver lost.
 FIRST_NOT_COUNTED = ('edit-e1-password-not-typed',)
+# The KeePassDX measurement's attempts a case makes (RUN.md 18.14), where its record keeps them: the
+# write-protected opening's first attempt, its step log alone, and the first Merge from PD pulled
+# before its save, its files under a name of their own.
+KEEPASSDX_NOT_COUNTED = {
+    'ro-r1-a1': (None, os.path.join('logs', 'not-counted', 'runs', 'ro-r1-a1.log')),
+    'mfPD-r3': (os.path.join('not-counted', 'mfPD-r3-pulled-before-the-save'),
+                os.path.join('logs', 'not-counted', 'B', 'mfPD-r3.log')),
+}
+# The synchronize and background measurements' attempts a case makes (RUN.md 18.14): a tag ending so
+# goes below `sync-not-counted`, as the record keeps them.
+SYNC_NOT_COUNTED = re.compile(r'-(attempt\d+|hostkey)$')
 
 
 def places(family, prog, tag):
     """Where a case's files and its step log go, below the family's part of the record."""
+    if family in ('synchronize', 'background') and SYNC_NOT_COUNTED.search(tag):
+        return os.path.join('runs', 'sync-not-counted', tag), os.path.join('logs', 'sync-not-counted', tag + '.log')
     if family in ('synchronize', 'background'):
         return os.path.join('runs', tag), os.path.join('logs', 'sync', tag + '.log')
+    if family == 'keepassdx' and tag in KEEPASSDX_NOT_COUNTED:
+        return KEEPASSDX_NOT_COUNTED[tag]
     if family == 'overwrite' and tag.startswith('x-'):
         return None, os.path.join('logs', 'explore', f'{prog}-{tag[2:]}.log')
     if family == 'overwrite' and re.search(r'-attempt\d+$', tag):
@@ -152,8 +170,10 @@ def dump(family, part, runs):
                      out=os.path.join(part, 'logs', name))
     elif family in ('synchronize', 'background'):
         script = os.path.join(SCRIPTS, 'k2a-background' if family == 'background' else '', 'sverdict.sh')
-        out = os.path.join(part, 'logs', 'sverdicts.txt')
-        bash(script, *[os.path.join(part, r) for r, _ in runs], out=out)
+        for name, rs in (('sverdicts.txt', [r for r, _ in runs if 'sync-not-counted' not in r]),
+                         ('sverdicts-not-counted.txt', [r for r, _ in runs if 'sync-not-counted' in r])):
+            if rs:
+                bash(script, *[os.path.join(part, r) for r in rs], out=os.path.join(part, 'logs', name))
     else:
         # The family's scripts read the bases from KPDX_WORK's base\, here the fresh record's own,
         # which holds the bases a case of the run made beside the probe's.

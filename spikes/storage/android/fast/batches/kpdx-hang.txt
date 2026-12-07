@@ -3,8 +3,11 @@
 # counted run in the record's order, the wait for the write bounded at 150 s (WATCH), as the
 # watched runs were. The first merge of the main pair that ends makes the base DXMFPD (KEEP), as
 # batch-rest.sh copied mfPD-r1's file; a later merge stands in when an earlier merge did not end.
+# mfPD-r3 is the attempt the record did not count, pulled after the old flow's fixed 10 s with nothing
+# written (6.3-pair), as it ran, at its pace (PACE, RUN.md 18.14).
 dx-mf-ten PHONE DESK mfPD-r1 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow WATCH=150 KEEP=DXMFPD
 dx-mf-ten PHONE DESK mfPD-r2 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow WATCH=150 KEEP=DXMFPD
+dx-mf-ten PHONE DESK mfPD-r3 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow PACE=keepassdx/mfPD-r3
 dx-mf PHONE DESK mfPD-r4 NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow TYPED=typepwdx WATCH=150 KEEP=DXMFPD
 dx-mf-hang HNESTg HNESTa mfHNESTg-r1 NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
 dx-mf-hang HNESTg HNESTa mfHNESTg-r2 NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx
