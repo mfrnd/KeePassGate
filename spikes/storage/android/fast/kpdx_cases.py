@@ -43,9 +43,10 @@ MORE2 = 'ui:new UiSelector().description("More options").instance(1)'
 # KeePassDX's "modified outside the app" message runs over several lines.
 OUTSIDE = 'textre:(?s).*modified outside.*'
 # k.py's ^Delete$ matched a node's text or its description: the selection's Delete is an item of
-# its overflow menu for an entry and an icon of its toolbar, described Delete, for a group
-# (RUN.md 18.11).
+# its overflow menu for an entry and an icon of its toolbar, described Delete, for a group; and the
+# recycle bin's "Empty the recycle bin" is an icon of its toolbar (RUN.md 18.11).
 DELETE = 'text:Delete || desc:Delete'
+EMPTY = 'text:Empty the recycle bin || desc:Empty the recycle bin'
 STAT = "stat -c '%s bytes, mtime %y' "
 
 
@@ -687,9 +688,8 @@ def ch_delete(ctx):
         pull(c + '58', 's04-e2-deleted'),
         (c + '59 log s05 the recycle bin emptied', 'log', 's05 the recycle bin emptied'),
         (c + '60 mark ' + FILE, 'mark', FILE),
-        (c + '61 tapuntil More.options ^Empty.the.recycle.bin$ 30', 'tapuntil', 'desc:More options',
-         'text:Empty the recycle bin', 30),
-        (c + '62 tap ^Empty.the.recycle.bin$', 'tap', 'text:Empty the recycle bin'),
+        (c + '61 tapuntil More.options ^Empty.the.recycle.bin$ 30', 'tapuntil', 'desc:More options', EMPTY, 30),
+        (c + '62 tap ^Empty.the.recycle.bin$', 'tap', EMPTY),
         (c + '63 sleep 2', 'sleep', 2), (c + '64 dialog', 'dialog'),
         (c + '65 tap ^OK$', 'tap', 'text:OK'),
         (c + '66 waitchange ' + FILE + ' 45', 'waitchange', FILE, 45),
