@@ -569,24 +569,23 @@ def programs_in_place(progs):
     """Each program the batch drives installed from its pinned file: every pinned APK held first to
     its hash and to its one pinned signer by the KeePassDX measurement's verify-apks.sh, which fails
     on any other answer; a program whose installed APK is not that file installed from it by the
-    same measurement's install.sh, which holds the file to its pin once more. Keepass2Android alone
-    is held as section 17's runs held it: its installed APK's hash logged. A run that drives
-    KeePassDroid holds the three programs' APKs by the first measurement's own verify-apks.sh and
-    android.sha256, which pin KeePassDroid's beside the two others, and installs from its
-    install.sh."""
+    same measurement's install.sh, which holds the file to its pin once more. Keepass2Android is held
+    so as well in a run that drives it alone, where section 17's runs logged its installed APK's hash
+    only (RUN.md 18.13). A run that drives KeePassDroid holds the three programs' APKs by the first
+    measurement's own verify-apks.sh and android.sha256, which pin KeePassDroid's beside the two
+    others, and installs from its install.sh."""
     scripts, signers = (KPDS, 3) if 'kpd' in progs else (KPDX, 2)
-    if progs != {'k2a'}:
-        v = sh(scripts + '/verify-apks.sh')
-        for ln in v.splitlines():
-            say('  ' + ln)
-        if 'MISMATCH' in v or 'NOT FETCHED' in v or v.count('SIGNER MATCH') != signers:
-            raise RuntimeError('verify-apks.sh did not hold the pinned APKs')
+    v = sh(scripts + '/verify-apks.sh')
+    for ln in v.splitlines():
+        say('  ' + ln)
+    if 'MISMATCH' in v or 'NOT FETCHED' in v or v.count('SIGNER MATCH') != signers:
+        raise RuntimeError('verify-apks.sh did not hold the pinned APKs')
     pins = {w[1].split('/')[0]: w[0] for w in (x.split() for x in Path(scripts + '/android.sha256').read_text().splitlines()
                                               if x.strip() and not x.startswith('#'))}
     for prog in sorted(progs):
         pkg, name = PROGRAMS[prog]
         got = installed_apk(pkg)
-        if prog != 'k2a' and got != pins[name]:
+        if got != pins[name]:
             say(f'{pkg}: installed apk sha256 {got or "none"}, not the pinned file: installed from it')
             say(sh(scripts + '/install.sh', name))
             got = installed_apk(pkg)
@@ -645,6 +644,28 @@ def keep_base(state, tag, work, name, opened_sha, what, out):
         say(f'the base {base} made by {tag}')
 
 
+def forget_pulled(prog, tag):
+    """An earlier run's pulled file of the tag and its manifest line taken away as the case starts,
+    so that a case that leaves no file leaves none for the reading (RUN.md 18.13): the gate once read
+    an earlier run's file for a case that failed (RUN.md 18.10)."""
+    for t in (tag, tag + '-cache'):
+        p = f'{W}/files/pulled/{prog}/{t}.kdbx'
+        if os.path.exists(p):
+            os.remove(p)
+    man = f'{W}/files/pulled/manifest.txt'
+    if os.path.exists(man):
+        keep = [x for x in Path(man).read_text().splitlines()
+                if x and not any(x.startswith(f'{prog} {t} ') for t in (tag, tag + '-cache'))]
+        with open(man, 'w') as f:
+            f.write('\n'.join(keep) + ('\n' if keep else ''))
+
+
+def pulled(work, names):
+    """The names among the files a case's pull was to leave in its work directory that it did not
+    leave: a pull that left nothing fails the case (RUN.md 18.13)."""
+    return [n for n in names if not (os.path.isfile(f'{work}/{n}') and os.path.getsize(f'{work}/{n}'))]
+
+
 def one_case(state, reset, case, opened, arriving, tag, given=None):
     kind, start, flow = CASES[case]
     program = PROGRAM.get(start, 'k2a')
@@ -655,6 +676,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
     os.makedirs(work)
     os.makedirs(f'{W}/out/runs/{prog}', exist_ok=True)
     os.makedirs(f'{W}/files/pulled/{prog}', exist_ok=True)
+    forget_pulled(prog, tag)
     bases = W + '/files/bases'
     given = given or {}
     times = []
@@ -854,7 +876,8 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             time.sleep(2)
             server_for(state, kind, out)
             out(sh(K + '/srv-stat.sh', name + '.kdbx', 'end'))
-            shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
+            if os.path.exists(f"{ctx['DAVROOT']}/{name}.kdbx"):
+                shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
             out(sh(K + '/pull-cache.sh', work, 'cache'))
             fatal = sh('-c', f'"{ADB}" logcat -d -v time | grep -E -A12 "FATAL EXCEPTION|DuplicateUuids" | head -60')
             with open(f'{W}/out/runs/{prog}/{tag}.logcat.txt', 'w', encoding='utf-8') as f:
@@ -864,18 +887,28 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 out(f'logcat: {n} fatal exception(s) in the run')
             say(f'  {tag}: {n} fatal exception(s) in the device log')
             out(sh('-c', f"ls -la {ctx['DAVROOT']}/"))
+            expected = ['server.kdbx', 'cache.kdbx']
         elif kind != 'dav':
             out(adb('shell', 'ls', '-l', '--full-time', '/sdcard/Download/'))
-            for f in adb('shell', 'ls /sdcard/Download/').split():
+            on_device = adb('shell', 'ls /sdcard/Download/').split()
+            for f in on_device:
                 out(f"device {f} sha256 {adb('shell', 'sha256sum', '/sdcard/Download/' + f).split(' ')[0]} "
                     f"{stat('/sdcard/Download/' + f)}")
                 out(adb('pull', '/sdcard/Download/' + f, f'{work}/{f}').strip())
             got = f'{work}/{name}.kdbx'
+            # Every file the device holds, the opened file among them, pulled.
+            expected = sorted(set(on_device) | {f'{name}.kdbx'})
         else:
             out(sh(K + '/dav.sh', 'stat', name + '.kdbx', 'end'))
-            shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
+            if os.path.exists(f"{ctx['DAVROOT']}/{name}.kdbx"):
+                shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
             out(sh(K + '/pull-cache.sh', work, 'cache'))
             got = f'{work}/server.kdbx'
+            expected = ['server.kdbx', 'cache.kdbx']
+        missing = pulled(work, expected) if kind != 'explore' else []
+        if missing:
+            out(f'[{utc()}] FAILED: nothing pulled of {" ".join(missing)}')
+            rc = 1
         if rc == 0 and 'KEEP' in given:
             keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
         out(f'### flow rc={rc} {utc()}')
@@ -942,6 +975,10 @@ def run_cases(argv, reset, stamp):
         say(sh(K + '/wait-boot.sh', '600'))
         with open(f"/proc/{state['emu']}/comm") as f:
             say(f"emulator process {state['emu']}: {f.read().strip()}")
+        # The emulator's version, which the record's logs hold and a fresh record did not (RUN.md 18.13).
+        v = subprocess.run([SDK + '/emulator/emulator', '-version'], capture_output=True, text=True, errors='replace',
+                           timeout=60, check=False)
+        say('emulator ' + ((v.stdout + v.stderr).strip().splitlines() or ['?'])[0])
         programs_in_place({PROGRAM.get(CASES[c[0]][1], 'k2a') for c in cases})
         if any(CASES[k[0]][0] in SERVERS for k in cases) and not DAVPW:
             raise RuntimeError('KPG_DAV_PASSWORD is not set')

@@ -220,7 +220,10 @@ def main(argv):
             run, log = places(family, prog, tag)
             src = os.path.join(work, 'work', 'runs', prog, tag)
             if run and os.path.isdir(src):
-                shutil.copytree(src, os.path.join(part, run), dirs_exist_ok=True)
+                # A tag laid out again replaces its directory: an earlier layout's files of the tag
+                # are not kept beside this run's (RUN.md 18.13).
+                shutil.rmtree(os.path.join(part, run), ignore_errors=True)
+                shutil.copytree(src, os.path.join(part, run))
             os.makedirs(os.path.dirname(os.path.join(part, log)), exist_ok=True)
             shutil.copy(os.path.join(logs, prog, name), os.path.join(part, log))
             runs = laid.setdefault(family, [])
@@ -250,9 +253,18 @@ def main(argv):
             for src, dst in pairs:
                 if os.path.exists(os.path.join(work, 'out', src)):
                     os.makedirs(os.path.join(part, 'server'), exist_ok=True)
-                    with open(os.path.join(work, 'out', src), 'rb') as fi, \
-                            open(os.path.join(part, 'server', dst), 'ab' if dst.endswith('.log') else 'wb') as fo:
-                        fo.write(fi.read())
+                    with open(os.path.join(work, 'out', src), 'rb') as fi:
+                        body = fi.read()
+                    target = os.path.join(part, 'server', dst)
+                    held = b''
+                    if dst.endswith('.log') and os.path.exists(target):
+                        with open(target, 'rb') as fh:
+                            held = fh.read()
+                    # A run's log laid out again is not appended twice (RUN.md 18.13).
+                    if body and body in held:
+                        continue
+                    with open(target, 'ab' if dst.endswith('.log') else 'wb') as fo:
+                        fo.write(body)
         if do_dump:
             dump(family, part, runs)
     return 0 if laid else 1

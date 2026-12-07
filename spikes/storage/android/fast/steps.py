@@ -125,6 +125,12 @@ def now():
 
 
 CACHE_DIR = '/data/data/keepass2android.keepass2android/no_backup/OfflineCache'
+# The steps made again once after the driver's "stale element reference", which a find followed by
+# a press or a typing meets when the screen is laid out again between the two: each finds its
+# element again and reads, presses once or sets a field's whole value, so that made again it presses
+# or types nothing twice.
+STALE_AGAIN = ('tap', 'maybe', 'waitfor', 'type', 'typepw', 'dialog', 'list', 'assert', 'gone', 'pick', 'tapor',
+               'checkstate')
 # The line of an old flow a step stands for, as k.py logged it: `<flow>.flow:<n>`, then its command.
 OLD_LINE = re.compile(r'^\S+\.flow:\d+(?: |$)')
 
@@ -151,6 +157,7 @@ class Runner:
     def __init__(self, wd, adb, out, kpy=False, waits=False):
         self.wd, self.adb, self.out, self.kpy, self.waits = wd, adb, out, kpy, waits
         self.old = None
+        self.polls = (0, 0)
 
     def old_words(self):
         """The old flow's command words of the step running, when it carries its old line."""
@@ -181,7 +188,20 @@ class Runner:
             self.log(f'  {"maybe " if maybe else ""}tapped {spec}')
 
     def sha(self, path):
-        return self.adb('shell', 'sha256sum', path).split(' ')[0].strip()
+        """The device file's SHA-256, or None where adb answered no hash (an error, a file not
+        there): an answer's words are never read as a hash (RUN.md 18.13)."""
+        got = self.adb('shell', 'sha256sum', path).split(' ')[0].strip()
+        return got if re.fullmatch(r'[0-9a-f]{64}', got) else None
+
+    def expect(self, cmd, a, got):
+        """An `adb` or `raw` step that produced nothing the case expects fails (RUN.md 18.13): a pull
+        that left no file, a push adb did not answer as pushed, a hash that is not one."""
+        if a[0] == 'pull' and len(a) > 2 and not (os.path.isfile(a[2]) and os.path.getsize(a[2])):
+            raise Failed(f'{cmd} pull: nothing pulled to {a[2]}: {got.strip()[:160]}')
+        if a[0] == 'push' and 'pushed' not in got:
+            raise Failed(f'{cmd} push: {got.strip()[:160]}')
+        if a[0] == 'shell' and str(a[1]).startswith('sha256sum') and not re.match(r'^[0-9a-f]{64}\s', got.strip()):
+            raise Failed(f'{cmd} {a[1]}: no hash: {got.strip()[:160]}')
 
     def raw(self, text):
         """Output as k.py printed a command's, with no time and no prefix."""
@@ -320,9 +340,13 @@ class Runner:
             got = self.wd.text_of(f) if f is not None else None
             if value == '*':
                 # What the program made of the keys, taken as it is: a field that reformats what
-                # is typed into it (KeePassDX's tags, RUN.md 18.11).
-                self.log(f'  appended {text!r}: {got!r}')
-                return
+                # is typed into it (KeePassDX's tags, RUN.md 18.11). A field holding what it held
+                # before took none of them, which is no append (RUN.md 18.13).
+                if got is not None and got != before:
+                    self.log(f'  appended {text!r}: {got!r}')
+                    return
+                self.log(f'  append: the focused field holds {got!r}, as before the keys (attempt {attempt + 1})')
+                continue
             if value is None:
                 if got is not None and len(got) == len(before) + len(text):
                     self.log(f'  appended to the focused field (was {len(before)} characters)')
@@ -341,10 +365,16 @@ class Runner:
         """k.py's waitchange, and past it the bounded watch of the module's comment."""
         mark = ctx.get('MARKS', {}).get(path)
         start = time.monotonic()
-        last, since, said, sampled = None, None, False, set()
+        last, since, said, sampled, unread = None, None, False, set(), 0
         while True:
             t = time.monotonic() - start
             h = self.sha(path)
+            if h is None:
+                # adb answered no hash: nothing is read as a change (RUN.md 18.13).
+                unread += 1
+                if unread == 1:
+                    self.log(f'  {path}: no hash read at {t:.1f} s, read again')
+                h = last if last is not None else mark
             if h != mark:
                 if h == last and since is not None and time.monotonic() - since >= 3:
                     self.log(f'  {"watch" if secs is None else "waitchange"}: {path} changed after '
@@ -401,7 +431,18 @@ class Runner:
             self.log(old or text)
             self.old = old
             try:
-                self.step(st, ctx)
+                try:
+                    self.step(st, ctx)
+                except Failed:
+                    raise
+                except RuntimeError as e:
+                    # The driver's "stale element reference": the screen laid out again between a
+                    # find and a press, so nothing was pressed or typed; the step made again, once
+                    # (it stopped case 4's first run and adv-r2, RUN.md 18.12 and 18.13).
+                    if 'stale element reference' not in str(e) or st[0] not in STALE_AGAIN:
+                        raise
+                    self.log(f'  stale element, the step made again: {str(e)[:120]}')
+                    self.step(st, ctx)
             except Failed as e:
                 # k.py named a target never reached as its flow wrote it, `tapuntil: never reached
                 # add_button`, which the KeePassDX measurement's check reads (RUN.md 18.11).
@@ -482,8 +523,11 @@ class Runner:
                 raise Failed('pick: no ' + a[0])
             self.pressed(el, 'text:' + a[0])
         elif cmd == 'mark':
-            ctx.setdefault('MARKS', {})[a[0]] = self.sha(a[0])
-            self.log(f'  marked {a[0]} sha256 {ctx["MARKS"][a[0]][:16]}')
+            h = self.sha(a[0])
+            if h is None:
+                raise Failed(f'mark: no hash of {a[0]}')
+            ctx.setdefault('MARKS', {})[a[0]] = h
+            self.log(f'  marked {a[0]} sha256 {h[:16]}')
         elif cmd == 'waitchange':
             self.waitchange(a[0], float(a[1]), float(a[2]) if len(a) > 2 else float(a[1]), ctx)
         elif cmd == 'watch':
@@ -508,9 +552,13 @@ class Runner:
             self.log(f'  tapped ({a[0]}, {a[1]})')
         elif cmd == 'tapor':
             # k.py's tapor: the element's center where its dump gave it bounds, else the place given
-            # (KeePassDroid's bottom buttons, whose bounds the dump gave as [0,0][0,0]).
+            # (KeePassDroid's bottom buttons, whose bounds the dump gave as [0,0][0,0]). An element
+            # that never shows is a failure, not a press at the old place (RUN.md 18.13).
             el = wd.wait(a[0], 15)
-            r = wd.rect(el) if el is not None else None
+            if el is None:
+                self.screen()
+                raise Failed(f'tapor: nothing matches {a[0]}')
+            r = wd.rect(el)
             if r and r['width'] and r['height']:
                 (x, y), label = self.where(el)
                 wd.click(el)
@@ -520,11 +568,17 @@ class Runner:
                 self.log(f'  tapped ({a[1]}, {a[2]}) for {a[0]!r} (no bounds)')
         elif cmd == 'pull':
             self.raw(self.adb('shell', 'stat', '-c', "'%s bytes, mtime %y'", a[1]))
-            self.raw(self.adb('shell', 'sha256sum', a[1]))
-            self.raw(self.adb('pull', a[1], a[0]))
+            got = self.adb('shell', 'sha256sum', a[1])
+            self.raw(got)
+            self.expect('pull', ('shell', 'sha256sum ' + a[1]), got)
+            got = self.adb('pull', a[1], a[0])
+            self.raw(got)
+            self.expect('pull', ('pull', a[1], a[0]), got)
             self.log(f'  pulled {a[1]} to {a[0]}')
         elif cmd == 'raw':
-            self.raw(self.adb(*a))
+            got = self.adb(*a)
+            self.raw(got)
+            self.expect(cmd, a, got)
         elif cmd in ('type', 'typepw'):
             for attempt in range(4):
                 el = wd.wait(a[0], 15)
@@ -575,8 +629,10 @@ class Runner:
             if r.returncode:
                 raise Failed(f'host: exit {r.returncode}')
         elif cmd == 'adb':
-            for ln in self.adb(*a).splitlines():
+            got = self.adb(*a)
+            for ln in got.splitlines():
                 self.log('  | ' + ln)
+            self.expect(cmd, a, got)
         elif cmd in ('ifthen', 'ifnot'):
             el = self.wait_any(a[0], float(a[1]))
             go = (el is None) == (cmd == 'ifnot')
@@ -618,8 +674,7 @@ class Runner:
         elif cmd == 'devsaved':
             # The device's file written: its hash no longer the one given, and the same twice, 1 s
             # apart. The hash it settled on is ${DEVSHA}, for a later save of the same case.
-            ctx['DEVSHA'] = self.stable(lambda: self.adb('shell', 'sha256sum', a[0]).split(' ')[0].strip(), a[1],
-                                        float(a[2]), a[0])
+            ctx['DEVSHA'] = self.stable(lambda: self.sha(a[0]), a[1], float(a[2]), a[0])
         elif cmd == 'serversaved':
             path = ctx['DAVROOT'] + '/' + a[0]
             self.stable(lambda: sha256(path), a[1], float(a[2]), 'the server\'s ' + a[0])
@@ -659,6 +714,13 @@ class Runner:
         elif cmd == 'events':
             for ln in self.events(float(a[0]), a[1]):
                 self.log('  | ' + ln)
+            # A poll that read no page source saw no toast: written in the step log, and a watch whose
+            # every poll failed saw nothing at all, which fails (RUN.md 18.13).
+            failed, polls = self.polls
+            if failed:
+                self.log(f'  events {a[1]}: {failed} of {polls} polls read no page source')
+            if polls and failed == polls:
+                raise Failed(f'events {a[1]}: no poll read the page source')
         elif cmd == 'sleep':
             time.sleep(float(a[0]))
         elif cmd == 'log':
@@ -748,6 +810,7 @@ class Runner:
         for text, pkg in texts:
             lines.add(('TYPE_NOTIFICATION_STATE_CHANGED', posted.get(text, pkg), text))
         lines = {f'{t} PackageName: {p} Text: [{x}]' for t, p, x in lines}
+        self.polls = (sum('source error' in r for r in raw), sum('front' in r for r in raw))
         where = os.environ.get('KPG_EVENTS_RAW')
         if where:
             os.makedirs(where, exist_ok=True)
