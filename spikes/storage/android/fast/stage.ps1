@@ -2,7 +2,7 @@
 .SYNOPSIS
     Copies this directory, and what it uses of the k2a-store family, into WSL, where the emulator
     runs: `~/kpg-fast/scripts/` (this directory) and `~/kpg-fast/scripts/k2a/` (the family's
-    `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `teardown.sh`, `setprefs.sh`, `dav.sh`,
+    `root-setup.sh`, `wait-boot.sh`, `setprefs.sh`, `dav.sh`,
     `davserve.py`, `pull-cache.sh` and `android.sha256`, the overwrite measurement's `replace.sh`,
     `devstat.sh` and `prefs.sh`, the synchronize measurement's `srv-put.sh`, `srv-stat.sh` and
     `mksnew.sh`, and the background measurement's `notif.sh`, `watch.sh`, `devstate.sh`, `snap.sh`,
@@ -45,7 +45,7 @@ function Put([string] $from, [string] $to) {
 foreach ($f in Get-ChildItem -Recurse -File $here | Where-Object { $_.Extension -ne '.ps1' -and $_.FullName -notmatch '\\(source|timing)\\' }) {
     Put $f.FullName (Join-Path "$work\scripts" $f.FullName.Substring($here.Length + 1))
 }
-foreach ($n in 'root-setup.sh', 'emu-start.sh', 'wait-boot.sh', 'teardown.sh', 'setprefs.sh', 'dav.sh', 'davserve.py', 'pull-cache.sh', 'events.sh', 'env.sh', 'android.sha256') {
+foreach ($n in 'root-setup.sh', 'wait-boot.sh', 'setprefs.sh', 'dav.sh', 'davserve.py', 'pull-cache.sh', 'events.sh', 'env.sh', 'android.sha256') {
     Put (Join-Path $family $n) "$work\scripts\k2a\$n"
 }
 foreach ($n in 'replace.sh', 'devstat.sh', 'prefs.sh', 'srv-put.sh', 'srv-stat.sh') {
