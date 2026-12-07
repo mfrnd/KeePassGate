@@ -1,0 +1,134 @@
+### 2026-12-06T22:18:23.101Z delete k2a delete opened=S-argon arriving=- reset=snapshot state=none
+OK
+load: ram.bin 96% in the page cache before, 86 MB read from the disk, console 2.5 s, adb 0.3 s
+device clock 2026-12-06T22:06:52, host 2026-12-06T22:18:27.621Z
+device clock set: Sun Dec  6 22:18:27 UTC 2026
+new session after the load (7.8 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 121.6 MB/s (7941 bytes in 0.000s)
+pushed sha256 ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+[2026-12-06T22:18:35.578Z] tap rid:start_open_file
+[2026-12-06T22:18:35.888Z]   tapped rid:start_open_file
+[2026-12-06T22:18:35.888Z]   (0.31 s)
+[2026-12-06T22:18:35.888Z] tap text:System file picker
+[2026-12-06T22:18:38.280Z]   tapped text:System file picker
+[2026-12-06T22:18:38.280Z]   (2.39 s)
+[2026-12-06T22:18:38.280Z] tap text:k2a-delete.kdbx 30
+[2026-12-06T22:18:41.071Z]   tapped text:k2a-delete.kdbx
+[2026-12-06T22:18:41.071Z]   (2.79 s)
+[2026-12-06T22:18:41.071Z] typepw rid:password_edit <the password>
+[2026-12-06T22:18:48.040Z]   typed 35 characters
+[2026-12-06T22:18:48.040Z]   (6.97 s)
+[2026-12-06T22:18:48.040Z] tap rid:pass_ok
+[2026-12-06T22:18:48.474Z]   tapped rid:pass_ok
+[2026-12-06T22:18:48.474Z]   (0.43 s)
+[2026-12-06T22:18:48.474Z] waitfor rid:fabAddNew 120
+[2026-12-06T22:18:54.693Z]   (6.22 s)
+[2026-12-06T22:18:54.693Z] tap text:G
+[2026-12-06T22:18:54.930Z]   tapped text:G
+[2026-12-06T22:18:54.930Z]   (0.24 s)
+[2026-12-06T22:18:54.930Z] longpress text:E2
+[2026-12-06T22:19:00.296Z]   long-pressed (229, 728) for 2500 ms text:E2
+[2026-12-06T22:19:00.296Z]   (5.37 s)
+[2026-12-06T22:19:00.296Z] tap rid:menu_delete
+[2026-12-06T22:19:00.613Z]   tapped rid:menu_delete
+[2026-12-06T22:19:00.613Z]   (0.32 s)
+[2026-12-06T22:19:00.613Z] waitfor textre:^Delete permanently.* 20
+[2026-12-06T22:19:01.937Z]   (1.32 s)
+[2026-12-06T22:19:01.938Z] list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 990)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 968)   id=title_template               text='' desc=''
+  TextView            (458, 993)   id=alertTitle                   text='Delete permanently?' desc=''
+  View                (540, 1059)  id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1162)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1162)  id=scrollView                   text='' desc=''
+  TextView            (540, 1162)  id=message                      text='Do you want to delete the selected elements permanently? Press No to recycle. (content://k2a-delete.kdbx)' desc=''
+  ScrollView          (540, 1349)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1349)  id=button3                      text='Cancel' desc=''
+  Button         c    (634, 1349)  id=button2                      text='No' desc=''
+  Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
+[2026-12-06T22:19:02.020Z]   (0.08 s)
+[2026-12-06T22:19:02.020Z] tap text:No
+[2026-12-06T22:19:02.217Z]   tapped text:No
+[2026-12-06T22:19:02.217Z]   (0.20 s)
+[2026-12-06T22:19:02.217Z] gone text:E2 60
+[2026-12-06T22:19:04.244Z]   (2.03 s)
+[2026-12-06T22:19:04.244Z] devsaved /sdcard/Download/k2a-delete.kdbx ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614 60
+[2026-12-06T22:19:05.450Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.2 s: 6ac9740239358d40a7bae5f93487eff866ae02c76cd298f5c9aa0013c2e6e921
+[2026-12-06T22:19:05.450Z]   (1.21 s)
+[2026-12-06T22:19:05.450Z] adb pull /sdcard/Download/k2a-delete.kdbx <home>/kpg-fast/work/runs/k2a/delete/mid-recycled.kdbx
+[2026-12-06T22:19:05.551Z]   | /sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7909 bytes in 0.071s)
+[2026-12-06T22:19:05.551Z]   (0.10 s)
+[2026-12-06T22:19:05.551Z] tap desc:Navigate up
+[2026-12-06T22:19:05.897Z]   tapped desc:Navigate up
+[2026-12-06T22:19:05.897Z]   (0.35 s)
+[2026-12-06T22:19:05.897Z] tap text:Recycle Bin
+[2026-12-06T22:19:08.532Z]   tapped text:Recycle Bin
+[2026-12-06T22:19:08.532Z]   (2.63 s)
+[2026-12-06T22:19:08.532Z] longpress text:E2
+[2026-12-06T22:19:12.462Z]   long-pressed (229, 380) for 2500 ms text:E2
+[2026-12-06T22:19:12.462Z]   (3.93 s)
+[2026-12-06T22:19:12.462Z] tap rid:menu_delete
+[2026-12-06T22:19:12.729Z]   tapped rid:menu_delete
+[2026-12-06T22:19:12.729Z]   (0.27 s)
+[2026-12-06T22:19:12.729Z] waitfor textre:^Delete permanently.* 20
+[2026-12-06T22:19:13.786Z]   (1.06 s)
+[2026-12-06T22:19:13.786Z] list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 990)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 968)   id=title_template               text='' desc=''
+  TextView            (458, 993)   id=alertTitle                   text='Delete permanently?' desc=''
+  View                (540, 1059)  id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1162)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1162)  id=scrollView                   text='' desc=''
+  TextView            (540, 1162)  id=message                      text='Do you want to delete the selected elements permanently? (content://k2a-delete.kdbx)' desc=''
+  ScrollView          (540, 1349)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1349)  id=button3                      text='Cancel' desc=''
+  Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
+[2026-12-06T22:19:13.875Z]   (0.09 s)
+[2026-12-06T22:19:13.875Z] tap text:Yes
+[2026-12-06T22:19:15.106Z]   tapped text:Yes
+[2026-12-06T22:19:15.106Z]   (1.23 s)
+[2026-12-06T22:19:15.106Z] gone text:E2 60
+[2026-12-06T22:19:15.635Z]   (0.53 s)
+[2026-12-06T22:19:15.635Z] devsaved /sdcard/Download/k2a-delete.kdbx 6ac9740239358d40a7bae5f93487eff866ae02c76cd298f5c9aa0013c2e6e921 60
+[2026-12-06T22:19:16.740Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.1 s: f752c587f769aa567d2afcd5143f96704966955108f57a2b340d4ad55e952eec
+[2026-12-06T22:19:16.740Z]   (1.10 s)
+[2026-12-06T22:19:16.740Z] list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView       f    (540, 1024)  id=list                         text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (321, 233)   id=                             text='Recycle Bin' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-06T22:19:16.843Z]   (0.10 s)
+total 12
+-rw------- 1 u0_a159 u0_a159 7845 2026-12-06 23:19:14.020000000 +0100 k2a-delete.kdbx
+
+device k2a-delete.kdbx sha256 f752c587f769aa567d2afcd5143f96704966955108f57a2b340d4ad55e952eec 7845 bytes, mtime 2026-12-06 23:19:14.020000000 +0100
+/sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 2.5 MB/s (7845 bytes in 0.003s)
+### flow rc=0 2026-12-06T22:19:17.102Z

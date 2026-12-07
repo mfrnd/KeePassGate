@@ -1,0 +1,137 @@
+### 2026-12-06T22:32:36.376Z ow-fg k2a fg-equal-same-overwrite-r2 opened=OLD arriving=NEW-same reset=snapshot state=none TMODE=equal ANSWER=overwrite ENTRY=phone-fg-equal-same-overwrite-r2
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.2 s, adb 0.3 s
+device clock 2026-12-06T22:06:52, host 2026-12-06T22:32:40.568Z
+device clock set: Sun Dec  6 22:32:40 UTC 2026
+new session after the load (8.1 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 52.8 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-06 23:22:48.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 da13537c655ea6dfefa34bcce8e47a11f9907e0093bc0512e5daa7b6857085ce
+[2026-12-06T22:32:48.921Z] k2a-ow-fg.flow:4 include k2a-open.flow
+[2026-12-06T22:32:48.921Z] k2a-open.flow:6 tap start_open_file
+[2026-12-06T22:32:49.285Z]   tapped rid:start_open_file
+[2026-12-06T22:32:49.285Z]   (0.36 s: tap rid:start_open_file)
+[2026-12-06T22:32:49.285Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-06T22:32:51.619Z]   tapped text:System file picker
+[2026-12-06T22:32:51.620Z]   (2.33 s: tap text:System file picker)
+[2026-12-06T22:32:51.620Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-06T22:32:54.436Z]   (2.82 s: waitfor desc:Show roots 20)
+[2026-12-06T22:32:54.436Z] k2a-open.flow:9 include picker.flow
+[2026-12-06T22:32:54.437Z] picker.flow:4 pick k2a-fg-equal-same-overwrite-r2.kdbx
+[2026-12-06T22:32:54.687Z]   tapped text:k2a-fg-equal-same-overwrite-r2.kdbx
+[2026-12-06T22:32:54.687Z]   (0.25 s: tap text:k2a-fg-equal-same-overwrite-r2.kdbx 30)
+[2026-12-06T22:32:54.687Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-06T22:32:58.087Z]   (3.40 s: waitfor rid:password_edit 30)
+[2026-12-06T22:32:58.087Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-06T22:33:02.141Z]   typed 35 characters
+[2026-12-06T22:33:02.141Z]   (4.05 s: typepw rid:password_edit <the password>)
+[2026-12-06T22:33:02.141Z] k2a-open.flow:12 tap pass_ok
+[2026-12-06T22:33:02.632Z]   tapped rid:pass_ok
+[2026-12-06T22:33:02.632Z]   (0.49 s: tap rid:pass_ok)
+[2026-12-06T22:33:02.632Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-06T22:33:08.735Z]   (6.10 s: waitfor rid:fabAddNew 120)
+[2026-12-06T22:33:08.735Z] k2a-ow-fg.flow:5 sleep 2
+[2026-12-06T22:33:10.736Z]   (2.00 s: sleep 2)
+[2026-12-06T22:33:10.736Z] k2a-ow-fg.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-fg-equal-same-overwrite-r2.kdbx <work>/work/base/NEW-same.kdbx equal
+[2026-12-06T22:33:11.082Z]   | replace: before 9317 bytes, mtime 2026-12-06 23:22:48.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T22:33:11.082Z]   | <home>/kpg-fast/files/bases/NEW-same.kdbx: 1 file pushed, 0 skipped. 23.5 MB/s (9317 bytes in 0.000s)
+[2026-12-06T22:33:11.082Z]   | replace: after  9317 bytes, mtime 2026-12-06 23:22:48.000000000 +0100 sha256 da13537c655ea6dfefa34bcce8e47a11f9907e0093bc0512e5daa7b6857085ce (mode equal, from NEW-same.kdbx)
+[2026-12-06T22:33:11.082Z]   (0.35 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/k2a-fg-equal-same-overwrite-r2.kdbx <home>/kpg-fast/files/bases/NEW-same.kdbx equal)
+[2026-12-06T22:33:11.082Z] k2a-ow-fg.flow:7 sleep 3
+[2026-12-06T22:33:14.082Z]   (3.00 s: sleep 3)
+[2026-12-06T22:33:14.082Z] k2a-ow-fg.flow:8 dialog
+[2026-12-06T22:33:14.288Z]   (0.21 s: dialog)
+[2026-12-06T22:33:14.288Z] k2a-ow-fg.flow:9 include k2a-ow-edit.flow
+[2026-12-06T22:33:14.288Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-06T22:33:14.658Z]   tapped rid:fabAddNew
+[2026-12-06T22:33:14.658Z]   (0.37 s: tap rid:fabAddNew)
+[2026-12-06T22:33:14.658Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-06T22:33:15.434Z]   tapped text:Add entry
+[2026-12-06T22:33:15.435Z]   (0.78 s: tap text:Add entry)
+[2026-12-06T22:33:15.435Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-06T22:33:16.607Z]   maybe tapped text:No
+[2026-12-06T22:33:16.607Z]   (1.17 s: maybe text:No 4)
+[2026-12-06T22:33:16.607Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-06T22:33:18.295Z]   (1.69 s: waitfor rid:entry_title 20)
+[2026-12-06T22:33:18.295Z] k2a-ow-edit.flow:7 tap entry_title
+[2026-12-06T22:33:18.295Z] k2a-ow-edit.flow:8 text phone-fg-equal-same-overwrite-r2
+[2026-12-06T22:33:21.614Z]   typed 'phone-fg-equal-same-overwrite-r2'
+[2026-12-06T22:33:21.614Z]   (3.32 s: type rid:entry_title phone-fg-equal-same-overwrite-r2)
+[2026-12-06T22:33:21.614Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-06T22:33:21.818Z]   tapped rid:menu_save
+[2026-12-06T22:33:21.818Z]   (0.20 s: tap rid:menu_save)
+[2026-12-06T22:33:21.818Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-overwrite.flow
+[2026-12-06T22:33:23.223Z]   text:Merge changes? is there
+[2026-12-06T22:33:23.223Z] k2a-ans-overwrite.flow:2 dialog
+[2026-12-06T22:33:23.300Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-06T22:33:23.333Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-06T22:33:23.437Z]   dialog button3: 'Cancel'
+[2026-12-06T22:33:23.595Z]   dialog button2: 'No, overwrite'
+[2026-12-06T22:33:23.722Z]   dialog button1: 'Yes, merge'
+[2026-12-06T22:33:23.722Z]   (0.50 s: dialog)
+[2026-12-06T22:33:23.722Z] k2a-ans-overwrite.flow:3 tap ^No,.overwrite$
+[2026-12-06T22:33:24.319Z]   tapped text:No, overwrite
+[2026-12-06T22:33:24.319Z]   (0.60 s: tap text:No, overwrite)
+[2026-12-06T22:33:24.319Z]   (2.50 s: ifthen text:Merge changes? 25)
+[2026-12-06T22:33:24.319Z] k2a-ow-edit.flow:11 sleep 3
+[2026-12-06T22:33:27.320Z]   (3.00 s: sleep 3)
+[2026-12-06T22:33:27.320Z] k2a-ow-edit.flow:12 dialog
+[2026-12-06T22:33:27.529Z]   (0.21 s: dialog)
+[2026-12-06T22:33:27.529Z] k2a-ow-edit.flow:13 waitfor fabAddNew 60
+[2026-12-06T22:33:27.597Z]   (0.07 s: waitfor rid:fabAddNew 60)
+[2026-12-06T22:33:27.597Z] k2a-ow-edit.flow:14 sleep 4
+[2026-12-06T22:33:28.659Z]   /sdcard/Download/k2a-fg-equal-same-overwrite-r2.kdbx written and steady after 1.1 s: e53e4cc33978272f06684215baf05c948694ce4c49d4474f2365c9bede78b83f
+[2026-12-06T22:33:28.659Z]   (1.06 s: devsaved /sdcard/Download/k2a-fg-equal-same-overwrite-r2.kdbx da13537c655ea6dfefa34bcce8e47a11f9907e0093bc0512e5daa7b6857085ce 60)
+[2026-12-06T22:33:28.659Z] k2a-ow-edit.flow:15 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 9 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 4 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 934)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 934)    id=icon                         text='' desc=''
+  TextView            (567, 934)   id=entry_text                   text='phone-fg-equal-same-overwrite-r2' desc=''
+  ImageView           (992, 934)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-06T22:33:28.831Z]   (0.17 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 9461 2026-12-06 23:33:24.396000000 +0100 k2a-fg-equal-same-overwrite-r2.kdbx
+
+device k2a-fg-equal-same-overwrite-r2.kdbx sha256 e53e4cc33978272f06684215baf05c948694ce4c49d4474f2365c9bede78b83f 9461 bytes, mtime 2026-12-06 23:33:24.396000000 +0100
+/sdcard/Download/k2a-fg-equal-same-overwrite-r2.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9461 bytes in 0.045s)
+### flow rc=0 2026-12-06T22:33:29.027Z

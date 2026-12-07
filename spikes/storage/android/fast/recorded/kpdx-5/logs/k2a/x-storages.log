@@ -1,0 +1,39 @@
+### 2026-12-06T22:24:08.681Z x-storages k2a x-storages opened=OLD arriving=- reset=snapshot state=none
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.3 s
+device clock 2026-12-06T22:06:52, host 2026-12-06T22:24:12.186Z
+device clock set: Sun Dec  6 22:24:12 UTC 2026
+new session after the load (7.9 s)
+state none as its preparation left it: no preferences set
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 71.2 MB/s (9317 bytes in 0.000s)
+pushed sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-06T22:24:20.344Z] tap rid:start_open_file
+[2026-12-06T22:24:20.672Z]   tapped rid:start_open_file
+[2026-12-06T22:24:20.672Z]   (0.33 s)
+[2026-12-06T22:24:20.672Z] sleep 2
+[2026-12-06T22:24:22.672Z]   (2.00 s)
+[2026-12-06T22:24:22.673Z] list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 233)   id=mytoolbar                    text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (474, 233)   id=                             text='Select the storage type' desc=''
+  GridView            (540, 1242)  id=gridview                     text='' desc=''
+  Button         c    (229, 516)   id=                             text='System file picker' desc=''
+  Button         c    (539, 516)   id=                             text='Dropbox' desc=''
+  Button         c    (849, 516)   id=                             text='Dropbox (KP2A folder)' desc=''
+  Button         c    (229, 845)   id=                             text='Google Drive' desc=''
+  Button         c    (539, 845)   id=                             text='Google Drive (KP2A files)' desc=''
+  Button         c    (849, 845)   id=                             text='OneDrive' desc=''
+  Button         c    (229, 1174)  id=                             text='SFTP (SSH File Transfer)' desc=''
+  Button         c    (539, 1174)  id=                             text='FTP' desc=''
+  Button         c    (849, 1174)  id=                             text='HTTP (WebDav)' desc=''
+  Button         c    (229, 1503)  id=                             text='HTTPS (WebDav)' desc=''
+  Button         c    (539, 1503)  id=                             text='OwnCloud' desc=''
+  Button         c    (849, 1503)  id=                             text='Nextcloud' desc=''
+  Button         c    (229, 1832)  id=                             text='Samba (Windows Share)' desc=''
+  Button         c    (539, 1832)  id=                             text='PCloud (KP2A folder)' desc=''
+  Button         c    (849, 1832)  id=                             text='PCloud (Full access)' desc=''
+  Button         c    (229, 2087)  id=                             text='MEGA' desc=''
+[2026-12-06T22:24:22.819Z]   (0.15 s)
+### flow rc=0 2026-12-06T22:24:22.819Z
