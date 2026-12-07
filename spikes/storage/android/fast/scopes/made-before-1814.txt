@@ -1,0 +1,16 @@
+# cspell:ignore hostkey mfPD sverdicts
+# The attempts the record kept and RUN.md 18.14 ported, which the batches' scopes expect and the
+# fresh records kept before 18.14 (k2a-bg, kpdx-3) were made without: named for those records'
+# readings alone (reread.py), so that they read as they did; a record made after names none.
+not runs/sync-not-counted/s5B-save-bgsync-r1-attempt1/* ported in RUN.md 18.14, after this record was made
+not logs/sync-not-counted/s5B-save-bgsync-r1-attempt1.log ported in RUN.md 18.14, after this record was made
+not logs/sverdicts-not-counted.txt:s5B-save-bgsync-r1-attempt1/* ported in RUN.md 18.14, after this record was made
+not runs/sync-not-counted/sftp-s2-r1-hostkey/* ported in RUN.md 18.14, after this record was made
+not logs/sync-not-counted/sftp-s2-r1-hostkey.log ported in RUN.md 18.14, after this record was made
+not logs/sverdicts-not-counted.txt:sftp-s2-r1-hostkey/* ported in RUN.md 18.14, after this record was made
+not runs/sync-not-counted/sftp-s4-merge-r1-hostkey/* ported in RUN.md 18.14, after this record was made
+not logs/sync-not-counted/sftp-s4-merge-r1-hostkey.log ported in RUN.md 18.14, after this record was made
+not logs/sverdicts-not-counted.txt:sftp-s4-merge-r1-hostkey/* ported in RUN.md 18.14, after this record was made
+not not-counted/mfPD-r3-pulled-before-the-save/* ported in RUN.md 18.14, after this record was made
+not logs/not-counted/B/mfPD-r3.log ported in RUN.md 18.14, after this record was made
+not logs/sverdicts-not-counted.txt the verdicts of the attempts ported in RUN.md 18.14, after this record was made

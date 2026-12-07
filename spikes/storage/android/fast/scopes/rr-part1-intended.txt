@@ -1,0 +1,6 @@
+# The intended record (intended.py) holds the first measurement's KeePassDroid and KeePassDX runs with
+# the cells it makes as meant, and not Keepass2Android's: rr-part1's Keepass2Android runs, which its
+# reading against the record holds, are named for its readings against the intended record (RUN.md
+# 18.14).
+unrecorded runs/k2a/* Keepass2Android's runs, held against the record in the reading beside this one
+unrecorded logs/runs/k2a/* Keepass2Android's runs, held against the record in the reading beside this one

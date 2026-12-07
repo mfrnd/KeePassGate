@@ -8,8 +8,9 @@ written to `<out>\\<record>\\<name>.txt`, and a line per output gives its last l
 
     uv run --no-project python -I -X utf8 reread.py <out> [<record>...]
 
-<record> is a name of `RECORDS` below, `readings` (every kept reading of section 17's batch) or
-`tags` (the runs held to another run's record, by their logs), every one when none is given. The
+<record> is a name of `RECORDS` below, `readings` (every kept reading of section 17's batch),
+`tags` (the runs held to another run's record, by their logs) or `paced` (the pace measurement's
+runs, each read in its recorded run's place, RUN.md 18.14), every one when none is given. The
 scratch directory is `<out>\\<record>\\`; nothing below `fast\\recorded\\` is written. A check's
 output is also held to the claims expected not to hold on that record (`claims.py`, `expect\\`)
 where a list is kept.
@@ -48,16 +49,23 @@ K1 = [
 ]
 OW23 = sc('k2a-device-overwrite', 'k2a-settings-overwrite', 'k2a-webdav-overwrite')
 SY23 = sc('k2a-settings-synchronize', 'k2a-webdav-synchronize')
+# The attempts RUN.md 18.14 ported, which the records kept before it were made without (kpdx-3, k2a-bg).
+BEFORE = sc('made-before-1814')
 DX = sc('kpdx-bases-keepassdx', 'kpdx-hang-keepassdx', 'kpdx-merge-keepassdx', 'kpdx-k2a-keepassdx',
-        'kpdx-hang-keepassdx-console', 'kpdx-merge-keepassdx-console', 'kpdx-k2a-keepassdx-console')
+        'kpdx-hang-keepassdx-console', 'kpdx-merge-keepassdx-console', 'kpdx-k2a-keepassdx-console') + BEFORE
 DX34 = sc('kpdx-overwrite-keepassdx', 'kpdx-chains-keepassdx', 'kpdx-overwrite-keepassdx-console',
           'kpdx-chains-keepassdx-console')
 X1 = sc('kpdx-first-first', 'kpdx-first-first-console')
 R1 = sc('kpd-first', 'kpd-first-console')
 K1C = sc('k2a-device-first', 'k2a-device-first-console')
-BG = sc('k2a-background-background', 'k2a-desk-background', 'k2a-sftp-background')
-BG_SY = sc('k2a-background-synchronize', 'k2a-desk-synchronize')
+BG = sc('k2a-background-background', 'k2a-desk-background', 'k2a-sftp-background') + BEFORE
+BG_SY = sc('k2a-background-synchronize', 'k2a-desk-synchronize') + BEFORE
 ASIDE = ['--aside', 'database_modified,nav_database_modified,desc:Navigation drawer']
+# RUN.md 18.14's final runs, part 1: K1 to K3, R1 and the write-protected opening as one record.
+F1 = sc('k2a-device-first', 'k2a-device-first-console', 'kpd-first', 'kpd-first-console')
+F1I = F1 + sc('rr-part1-intended')
+O1 = sc('k2a-device-overwrite', 'k2a-settings-overwrite', 'k2a-webdav-overwrite', 'kpd-overwrite')
+X1R = sc('k2a-device-keepassdx-console', 'kpdx-ro-keepassdx')
 PARTS = [('first', '', 'logs'), ('ow', 'overwrite', 'overwrite/logs'), ('sy', 'k2a-synchronize', 'k2a-synchronize/logs'),
          ('kpdx', 'keepassdx', 'keepassdx/logs'), ('bg', 'k2a-background', 'k2a-background/logs')]
 RECORDS = {
@@ -142,6 +150,38 @@ RECORDS = {
         ('screens-kpdx-aside', 'compare_screens', 'keepassdx/logs', 'recorded/keepassdx/logs', DX34, ASIDE),
         ('screens-kpdx-intended-aside', 'compare_screens', 'keepassdx/logs', INTENDED + '/keepassdx/logs', DX34, ASIDE),
         ('keepassdx', 'check:keepassdx', 'keepassdx', None, [], []),
+    ]),
+    # RUN.md 18.14: every comparison with no set-aside but the password field below, each check held
+    # to its list (`expect\\`).
+    'rr-part1': ('rr-part1/record', [
+        ('dumps-first', 'compare_dumps', FIRST, 'recorded', F1, []),
+        ('dumps-first-intended', 'compare_dumps', FIRST, INTENDED, F1I, []),
+        ('dumps-ow', 'compare_dumps', 'overwrite', 'recorded/overwrite', O1, []),
+        ('dumps-sy', 'compare_dumps', 'k2a-synchronize', 'recorded/k2a-synchronize', SY23, ['--reads']),
+        ('dumps-sy-no-reads', 'compare_dumps', 'k2a-synchronize', 'recorded/k2a-synchronize', SY23, []),
+        ('dumps-kpdx', 'compare_dumps', 'keepassdx', 'recorded/keepassdx', X1R, []),
+        ('dialogs-first', 'compare_dialogs', FIRST + '/logs', 'recorded/logs', F1, ['--all']),
+        ('dialogs-first-intended', 'compare_dialogs', FIRST + '/logs', INTENDED + '/logs', F1I, ['--all']),
+        ('dialogs-ow', 'compare_dialogs', 'overwrite/logs', 'recorded/overwrite/logs', O1, ['--all']),
+        ('dialogs-sy', 'compare_dialogs', 'k2a-synchronize/logs', 'recorded/k2a-synchronize/logs', SY23, ['--all']),
+        ('dialogs-kpdx', 'compare_dialogs', 'keepassdx/logs', 'recorded/keepassdx/logs', X1R, ['--all']),
+        ('screens-first', 'compare_screens', FIRST + '/logs', 'recorded/logs', F1, []),
+        ('screens-first-intended', 'compare_screens', FIRST + '/logs', INTENDED + '/logs', F1I, []),
+        ('screens-ow', 'compare_screens', 'overwrite/logs', 'recorded/overwrite/logs', O1, []),
+        ('screens-sy', 'compare_screens', 'k2a-synchronize/logs', 'recorded/k2a-synchronize/logs', SY23, []),
+        # The write-protected opening's unlock screen shows the password typed, which the kept log
+        # writes as `<the password>` where the record keeps the throwaway file's: its field set
+        # aside (the run's log before it was kept read 1 of 1 with nothing set aside, RUN.md 18.14).
+        ('screens-kpdx', 'compare_screens', 'keepassdx/logs', 'recorded/keepassdx/logs', X1R,
+         ['--aside', 'password_text_view']),
+        ('tables', 'check:tables', '', None, [], []),
+        ('overwrite', 'check:overwrite', 'overwrite', None, [], []),
+        ('k2a_synchronize', 'check:k2a_synchronize', 'k2a-synchronize', None, [], []),
+        ('keepassdx', 'check:keepassdx', 'keepassdx', None, [], []),
+        ('tables-expected', 'claims', 'tables', 'rr-part1-tables', [], []),
+        ('overwrite-expected', 'claims', 'overwrite', 'rr-part1-overwrite', [], []),
+        ('k2a_synchronize-expected', 'claims', 'k2a_synchronize', 'rr-part1-synchronize', [], []),
+        ('keepassdx-expected', 'claims', 'keepassdx', 'rr-part1-keepassdx', [], []),
     ]),
     'k2a-bg': ('k2a-bg/record', [
         ('dumps-bg', 'compare_dumps', 'k2a-background', 'recorded/k2a-background', BG, []),
@@ -238,17 +278,98 @@ def tags(out, rows):
             print(rows[-1], flush=True)
 
 
+# The pace measurement's runs (RUN.md 18.14, `rr-pace\\`): each fresh tag and the recorded run it is
+# read in place of, E11's four in adv-r1's, E8's first three in the record's three and the others in
+# the second's, whose flow they ran.
+PACED = {**{f'adv-r{n}': 'adv-r1' for n in range(1, 5)},
+         **{f'bg-d-amcon-r{n}': f'bg-d-amcon-r{n if n <= 3 else 2}' for n in range(1, 9)}}
+
+
+def paced(out, rows, where='rr-pace/record/k2a-background'):
+    """Each run of the pace measurement read in its recorded run's place: a copy of the record's
+    background part with the recorded run's directory, step log, verdict lines and expect lines
+    replaced by the fresh run's under the recorded run's tag, as 18.12 read adv-r4 in adv-r1's place;
+    then the background check over it, `compare_times.py`, and the comparisons held to the record
+    with that run alone expected. A run of E8's state whose process was gone at `unattended`, the
+    record's crash, is read in the place of the record's run that crashed as well, whose claims read
+    the crash (RUN.md 18.14, M8)."""
+    rec = os.path.join(REC, 'k2a-background')
+    work = os.path.join(out, 'paced')
+    # The background part alone, with its lines of the record's manifest, filled (`thin.py`).
+    src = os.path.join(work, 'record')
+    shutil.rmtree(src, ignore_errors=True)
+    kept, sub = os.path.join(FR, os.path.dirname(where.rstrip('/'))), os.path.basename(where.rstrip('/'))
+    shutil.copytree(os.path.join(kept, sub), os.path.join(src, sub))
+    if os.path.exists(os.path.join(kept, 'same.sha256')):
+        with open(os.path.join(kept, 'same.sha256'), encoding='utf-8') as fh:
+            mine = [x for x in fh.read().splitlines() if x.split('  ', 1)[-1].startswith(sub + '/')]
+        with open(os.path.join(src, 'same.sha256'), 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('\n'.join(mine) + '\n')
+        py(os.path.join(HERE, 'thin.py'), 'fill', src, REC, out=os.path.join(work, 'fill.txt'))
+    fresh = os.path.join(src, sub)
+    readings = []
+    for f, t in PACED.items():
+        log = os.path.join(fresh, 'logs', 'sync', f + '.log')
+        if not os.path.exists(log):
+            continue
+        readings.append((f, t))
+        with open(log, encoding='utf-8', errors='replace') as fh:
+            gone = re.search(r'\| device unattended: \S+, pid ,', fh.read())
+        if f.startswith('bg-d-amcon-') and t != 'bg-d-amcon-r1' and gone:
+            # A run whose process was gone at `unattended`, the record's crash: read in the place
+            # of the record's run that crashed as well, whose claims read the crash (M8).
+            readings.append((f, 'bg-d-amcon-r1'))
+    for f, t in readings:
+        d = os.path.join(work, f if t == PACED[f] else f'{f}-as-{t}')
+        shutil.rmtree(d, ignore_errors=True)
+        part = os.path.join(d, 'k2a-background')
+        shutil.copytree(rec, part)
+        shutil.rmtree(os.path.join(part, 'runs', t))
+        shutil.copytree(os.path.join(fresh, 'runs', f), os.path.join(part, 'runs', t))
+
+        def moved(text, f=f, t=t):
+            return re.sub(re.escape(f) + r'(?!\d)', t, text)
+
+        def put(path, text):
+            with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+                fh.write(text)
+        with open(os.path.join(fresh, 'logs', 'sync', f + '.log'), encoding='utf-8') as fh:
+            put(os.path.join(part, 'logs', 'sync', t + '.log'), moved(fh.read()))
+        with open(os.path.join(part, 'logs', 'sverdicts.txt'), encoding='utf-8') as fh:
+            held = [x for x in fh.read().splitlines() if x and not x.startswith(t + '/')]
+        with open(os.path.join(fresh, 'logs', 'sverdicts.txt'), encoding='utf-8') as fh:
+            mine = [moved(x) for x in fh.read().splitlines() if x.startswith(f + '/')]
+        put(os.path.join(part, 'logs', 'sverdicts.txt'), '\n'.join(held + mine) + '\n')
+        if os.path.exists(os.path.join(fresh, 'logs', f'expect-{f}.txt')):
+            with open(os.path.join(fresh, 'logs', f'expect-{f}.txt'), encoding='utf-8') as fh:
+                put(os.path.join(part, 'logs', f'expect-{t}.txt'), moved(fh.read()))
+        scope = os.path.join(d, 'scope.txt')
+        put(scope, f'expect runs/{t}/*\nexpect logs/sync/{t}.log\nkey logs/sverdicts.txt:{t}/*\n')
+        for label, tool, args in (
+                ('k2a_background', os.path.join(A, 'checks', 'k2a_background.py'), ['--root', part]),
+                ('times', os.path.join(HERE, 'compare_times.py'), [part, rec]),
+                ('dumps', os.path.join(HERE, 'compare_dumps.py'), [part, rec, '--scope', scope]),
+                ('dumps-reads', os.path.join(HERE, 'compare_dumps.py'), [part, rec, '--scope', scope, '--reads']),
+                ('dialogs', os.path.join(HERE, 'compare_dialogs.py'),
+                 [os.path.join(part, 'logs'), os.path.join(rec, 'logs'), '--scope', scope, '--all']),
+                ('screens', os.path.join(HERE, 'compare_screens.py'),
+                 [os.path.join(part, 'logs'), os.path.join(rec, 'logs'), '--scope', scope])):
+            rc, last = py(tool, *args, out=os.path.join(work, f'{os.path.basename(d)}-{label}.txt'))
+            rows.append(f'{"paced":<14} {f + " as " + t + " " + label:<40} exit {rc}  {re.sub(r"^== ", "", last)[:180]}')
+            print(rows[-1], flush=True)
+
+
 def main(argv):
     out = os.path.abspath(argv[0])
-    names = argv[1:] or [*RECORDS, 'readings', 'tags']
+    names = argv[1:] or [*RECORDS, 'readings', 'tags', 'paced']
     intended = os.path.join(out, 'intended')
     if not os.path.isdir(intended):
         os.makedirs(out, exist_ok=True)
         py(os.path.join(HERE, 'intended.py'), REC, intended, out=os.path.join(out, 'intended.txt'))
     rows = []
     for name in names:
-        if name in ('readings', 'tags'):
-            (readings if name == 'readings' else tags)(out, rows)
+        if name in ('readings', 'tags', 'paced'):
+            {'readings': readings, 'tags': tags, 'paced': paced}[name](out, rows)
             continue
         where, recipe = RECORDS[name]
         if where is None:
