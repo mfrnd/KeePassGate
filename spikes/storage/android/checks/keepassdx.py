@@ -49,7 +49,6 @@ from datetime import UTC, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDED = os.path.join(HERE, '..', 'recorded', 'keepassdx')
-FIRST = os.path.join(HERE, '..', 'recorded')
 MD5PAIR = os.path.join(HERE, '..', 'md5pair', 'recorded', 'md5pair.log')
 
 # Claims the record does not bear out, by identifier, each with why.
@@ -443,15 +442,21 @@ def phone_titles(d):
 
 def run_days(root):
     """The days of the runs of the record at root: each step log's first line, `### <time> ...`,
-    under logs\\ at any depth, as both harnesses write it."""
+    under logs\\ at any depth, as both harnesses write it. A fresh record holding only this
+    measurement's console steps over the first measurement's files (item 8, RUN.md 18.13) has no
+    step logs of its own: the days of the first measurement's part beside it, whose files item 8
+    read."""
     days = set()
-    for d, _, files in os.walk(os.path.join(root, 'logs')):
-        for f in files:
-            if f.endswith('.log'):
-                with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
-                    m = re.match(r'^### (\d{4}-\d\d-\d\d)T', fh.readline())
-                if m:
-                    days.add(m.group(1))
+    for where in (os.path.join(root, 'logs'), os.path.join(root, '..', 'logs')):
+        for d, _, files in os.walk(where):
+            for f in files:
+                if f.endswith('.log'):
+                    with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
+                        m = re.match(r'^### (\d{4}-\d\d-\d\d)T', fh.readline())
+                    if m:
+                        days.add(m.group(1))
+        if days:
+            break
     return tuple(sorted(days))
 
 
@@ -541,6 +546,10 @@ class Ctx:
 
     def read_summaries(self):
         out = {}
+        # A fresh record holding only the measurement's console steps over another part's files
+        # (item 8 over the first measurement's, RUN.md 18.13) has no step logs and no summaries.
+        if not os.path.isdir(self.path('logs')):
+            return out
         for f in sorted(os.listdir(self.path('logs'))):
             if not f.startswith('batch-'):
                 continue
@@ -2560,7 +2569,9 @@ def _(x):
     for prog, tag, base in ITEM8:
         name = f'{prog}-{tag}'
         f = Dump(x.path('item8', 'files', name + '.kdbx.dump.txt'))
-        first = Dump(os.path.join(FIRST, 'runs', prog, tag, name + '.kdbx.dump.txt'))
+        # The first measurement's part beside this one, as a record lays them out: `recorded\\` for
+        # the record, and a fresh record's own first part for a fresh record (RUN.md 18.13).
+        first = Dump(os.path.join(os.path.dirname(os.path.abspath(x.root)), 'runs', prog, tag, name + '.kdbx.dump.txt'))
         lb = 'item8-' + name
         inp = read(x.path('sync', lb, 'inputs.txt'))[0]
         # A KDBX 3.1 file holds no SettingsChanged, and every read of it answers the moment of reading.

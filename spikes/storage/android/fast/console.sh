@@ -15,6 +15,10 @@
 #   and the runs' files, and only the labels' text files are put into the fresh record.
 # - the KeePassDX measurement's `final-verdicts.sh`, its part about the two overwrite runs it read
 #   back (`ow-lock-diff-plus60-r1`, `ow-noauto-save-plus60-r2`), into `keepassdx\logs\`.
+# - the KeePassDX measurement's item 8 (its paper's section 9), `item8.sh` over the first
+#   measurement's files the fresh `runs\` holds, those it lacks named as not made (RUN.md 18.13):
+#   its labels' text files into `keepassdx\sync\item8-*`, its inputs' dumps and their list into
+#   `keepassdx\item8\`, the list's paths written `<work>/work` as the record writes them.
 # - the synchronize and background measurements' `expect.sh` (RUN.md 18.12): KeePass 2.62's own
 #   Synchronize of the phone's copy before the synchronize and the run's own SNEW, both ways, for
 #   every fresh run that holds both, into the run's `keepass-sync\`, after `layout.py --dump`; the
@@ -90,6 +94,22 @@ if [ -d "$K" ]; then
   done
   if [ -s "$fv.new" ]; then mv "$fv.new" "$fv"; echo "final-verdicts.txt: $(grep -c '^### ' "$fv") runs"
   else rm -f "$fv.new"; fi
+fi
+if [ -d "$F/runs" ]; then
+  W8=$(mktemp -d)
+  t0=$(t)
+  KPDX_WORK="$W8" sh "$X/item8.sh" "$F/runs" "$A/work/base" < /dev/null | grep '^== '
+  echo "item8.sh: $(ls "$W8/sync" 2>/dev/null | wc -l) labels, $(el "$t0")"
+  mkdir -p "$F/keepassdx/item8/base" "$F/keepassdx/item8/files" "$F/keepassdx/sync"
+  cp "$W8"/item8/base/*.dump.txt "$F/keepassdx/item8/base/"
+  cp "$W8"/item8/files/*.dump.txt "$F/keepassdx/item8/files/" 2>/dev/null
+  sed "s#\*$W8/#*<work>/work/#" "$W8/item8/inputs.sha256" > "$F/keepassdx/item8/inputs.sha256"
+  for d in "$W8"/sync/item8-*; do
+    [ -d "$d" ] || continue
+    rm -rf "$F/keepassdx/sync/${d##*/}"; mkdir -p "$F/keepassdx/sync/${d##*/}"
+    cp "$d"/*.txt "$F/keepassdx/sync/${d##*/}/"
+  done
+  rm -rf "$W8"
 fi
 for p in k2a-synchronize:scripts k2a-background:scripts/k2a-background; do
   part=$F/${p%%:*}; s=$A/${p#*:}
