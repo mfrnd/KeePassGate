@@ -6,11 +6,11 @@ the record's log has the wait answered, and held in two ways.
 
 - **The lines**: the old flow's lines the steps would log, held line by line, in order, to the step
   lines of the recorded log of the same tag (`<flow>.flow:<n> <command>`), the record's password
-  written `<the password>` as the cases write it and Keepass2Android's old open flows' start of the
-  program (`sh monkey`, `clear ^OK$`) set aside, since a case starts from the snapshot's start
-  screen (RUN.md 18.9). The KeePassDX cases (`kpdx_cases.py`, RUN.md 18.10) and KeePassDroid's
-  (`kpd_cases.py`, 18.11) keep their open flow's start, and a chain ported to its last counted step
-  is held up to that step.
+  written `<the password>` as the cases write it, every open flow's start of the program among
+  them, since every legacy case starts the program as its flow did (RUN.md 18.14); a chain ported
+  to its last counted step is held up to that step. Every batch's cases are held but section 17's
+  (the kinds `main` and `dav`), which carry no old lines and were held to their flows by hand (RUN.md
+  18.4).
 - **What each step does** (RUN.md 18.13): every step carrying an old line, its kind, its target and
   its numbers against the old line's `k.py` command: the kind one `k.py` command may become
   (`KINDS`), the target a name among those the command names (an id, a text, a description, read as
@@ -37,12 +37,16 @@ import k2a_bg_cases
 import k2a_cases
 import kpd_cases
 import kpdx_cases
+import layout
 import steps
 
 REC = os.path.join(os.path.dirname(FAST), 'recorded')
-SKIP = re.compile(r'^(k2a-(sy-)?open\.flow:(4|5)|k2a-sftp-open\.flow:(3|4)) ')
 CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
 SY = ('sy', 'sftp')
+# The flows whose last fixed sleep after a save is the wait for the write: the first measurement's
+# and the KeePassDX measurement's Keepass2Android flows, which measure the file written and not the
+# moment (RUN.md 18.14).
+WAITED = re.compile(r'^(k2a-(rename-g|delete|merge|A|add)|kpd-(A|edit-e1|edit-carriers|delete))\.flow:')
 
 # The kinds of step each of k.py's commands is, as steps.py's vocabulary stands for it.
 KINDS = {
@@ -108,44 +112,43 @@ def target(w, st):
 
 
 # The substitutions the port makes on purpose, each by name: (name, the section naming it, a test of the
-# old line's words and the step).
+# old line's words, the step and the old line's flow and line).
 SUBSTITUTIONS = [
-    ('a fixed sleep after a save waits for the file written', 'RUN.md 18.4',
-     lambda w, st: w[:1] == ['sleep'] and st[0] == 'devsaved'),
-    ('the wait for the open bounded at 120 s', 'RUN.md 18.13 (M2)',
-     lambda w, st: w[:2] == ['waitfor', 'fabAddNew'] and st[0] == 'waitfor' and st[-1] == 120),
+    (('the first measurement\'s fixed sleep after a save waits for the file written, the file and not the moment '
+      'being what it measures (the KeePassDX measurement\'s Keepass2Android flows alike)'), 'RUN.md 18.4, 18.14',
+     lambda w, st, f: w[:1] == ['sleep'] and st[0] == 'devsaved' and bool(WAITED.match(f))),
     ('the wait for the write bounded at 150 s, or its own seconds, watched', 'RUN.md 18.10',
-     lambda w, st: w[:1] == ['waitchange'] and st[0] == 'waitchange' and len(st) == 4 and nums(w[2:3]) == nums(st[2:3])),
+     lambda w, st, f: w[:1] == ['waitchange'] and st[0] == 'waitchange' and len(st) == 4
+     and nums(w[2:3]) == nums(st[2:3])),
     ('KeePassDroid\'s bottom button pressed as the element, the old place kept', 'RUN.md 18.11',
-     lambda w, st: w[:1] == ['tapxy'] and st[0] == 'tapor' and nums(w[1:]) == nums(st[2:])),
+     lambda w, st, f: w[:1] == ['tapxy'] and st[0] == 'tapor' and nums(w[1:]) == nums(st[2:])),
     ('a text appended by keys typed whole, its value known', 'RUN.md 18.8, 18.9',
-     lambda w, st: w[:1] in (['append'], ['appendto'], ['appendpw']) and st[0] in ('type', 'typepw') and target(w, st)
+     lambda w, st, f: w[:1] in (['append'], ['appendto'], ['appendpw']) and st[0] in ('type', 'typepw') and target(w, st)
      and (st[0] == 'typepw' or str(st[2]).endswith(w[-1]))),
     ('KeePassDX\'s title typed by keys at its end, the field holding the focus', 'RUN.md 18.10',
-     lambda w, st: w[:1] == ['type'] and st[0] == 'append' and target(w, st) and st[2] == w[2]),
+     lambda w, st, f: w[:1] == ['type'] and st[0] == 'append' and target(w, st) and st[2] == w[2]),
     ('a row of the settings pressed by its title, where k.py\'s tapb pressed it', 'RUN.md 18.9',
-     lambda w, st: w[:1] == ['tapb'] and st[0] == 'tap' and target(w, st)),
+     lambda w, st, f: w[:1] == ['tapb'] and st[0] == 'tap' and target(w, st)),
     ('events.sh read by the events step', 'RUN.md 18.9',
-     lambda w, st: w[:1] == ['host'] and any('events.sh' in x for x in w) and st[0] == 'events'
+     lambda w, st, f: w[:1] == ['host'] and any('events.sh' in x for x in w) and st[0] == 'events'
      and nums(w[1:]) == nums(st[1:])),
     ('the file pressed in the picker, where k.py walked its list by keys', 'RUN.md 18.10',
-     lambda w, st: w[:1] in (['pick'], ['tap']) and (st[0] == 'pick' or (st[0] == 'tap' and '.kdbx' in str(st[1])))),
+     lambda w, st, f: w[:1] in (['pick'], ['tap']) and (st[0] == 'pick' or (st[0] == 'tap' and '.kdbx' in str(st[1])))),
     ('Keepass2Android\'s Add entry pressed by its text, where k.py pressed its id fabAddNewEntry', 'RUN.md 18.4',
-     lambda w, st: w[:2] == ['tap', 'fabAddNewEntry'] and tuple(st[:2]) == ('tap', 'text:Add entry')),
+     lambda w, st, f: w[:2] == ['tap', 'fabAddNewEntry'] and tuple(st[:2]) == ('tap', 'text:Add entry')),
     ('an assert of a text no screen holds, the attempt\'s failure, a fail', 'RUN.md 18.9',
-     lambda w, st: w[:1] == ['assert'] and st[0] == 'fail' and w[1:2] and w[1] in ' '.join(st[1:])),
+     lambda w, st, f: w[:1] == ['assert'] and st[0] == 'fail' and w[1:2] and w[1] in ' '.join(st[1:])),
 ]
 # The steps the port puts between the old flows' lines, each by name: (name, the section naming it, a
 # test of the step).
 INSERTED = [
-    ('a pause of 2.5 s between a dialog and the listing after it', 'RUN.md 18.8',
+    (('a pause of 2.5 s before a listing the old flow took that much later, after a dump of its own or '
+      'after the write'), 'RUN.md 18.8, 18.14',
      lambda st: st[0] == 'sleep' and nums(st[1:]) == [2.5]),
     ('the file marked before the merge, for the bounded watch', 'RUN.md 18.10',
      lambda st: st[0] == 'mark'),
     ('the bounded watch after a merge the old flow waited a fixed time for', 'RUN.md 18.10',
      lambda st: st[0] == 'watch'),
-    ('KeePassDX stopped before autosave is turned off', 'RUN.md 18.11',
-     lambda st: tuple(st[:3]) == ('raw', 'shell', 'am force-stop com.kunzisoft.keepass.libre')),
 ]
 
 
@@ -166,8 +169,11 @@ def record_of(case, tag):
         return counted if os.path.exists(counted) else os.path.join(REC, 'logs', 'runs', 'kpd', 'not-counted', tag + '.log')
     if case in kpdx_cases.CASES:
         # The first measurement's KeePassDX runs (op), the KeePassDX measurement's merge paths (B),
-        # its other runs (ow), and Keepass2Android's on its files (state none).
+        # its other runs (ow), its attempts a case makes (RUN.md 18.14), and Keepass2Android's on its
+        # files (state none).
         kind, state, _ = kpdx_cases.CASES[case]
+        if tag in layout.KEEPASSDX_NOT_COUNTED:
+            return os.path.join(REC, 'keepassdx', layout.KEEPASSDX_NOT_COUNTED[tag][1])
         if state == 'none':
             return os.path.join(REC, 'keepassdx', 'logs', 'runs', 'k2a', tag + '.log')
         if kind == 'B':
@@ -176,13 +182,18 @@ def record_of(case, tag):
             return os.path.join(REC, 'keepassdx', 'logs', 'runs', 'kpdx', tag + '.log')
         return os.path.join(REC, 'logs', 'runs', 'kpdx', tag + '.log')
     if CASES[case][0] in SY:
-        # The background measurement's runs (RUN.md 16) or the synchronize measurement's (12).
-        bg = os.path.join(REC, 'k2a-background', 'logs', 'sync', tag + '.log')
-        return bg if os.path.exists(bg) else os.path.join(REC, 'k2a-synchronize', 'logs', 'sync', tag + '.log')
+        # The background measurement's runs (RUN.md 16) or the synchronize measurement's (12), an
+        # attempt either did not count where it keeps them (RUN.md 18.14).
+        sub = 'sync-not-counted' if layout.SYNC_NOT_COUNTED.search(tag) else 'sync'
+        bg = os.path.join(REC, 'k2a-background', 'logs', sub, tag + '.log')
+        return bg if os.path.exists(bg) else os.path.join(REC, 'k2a-synchronize', 'logs', sub, tag + '.log')
     if tag.startswith('x-'):
         return os.path.join(REC, 'overwrite', 'logs', 'explore', 'k2a-' + tag[2:] + '.log')
     if re.search(r'-attempt\d+$', tag):
         return os.path.join(REC, 'overwrite', 'logs', 'not-counted', 'k2a-' + tag + '.log')
+    if CASES[case][0] == 'op':
+        # The first measurement's Keepass2Android runs (RUN.md 18.8).
+        return os.path.join(REC, 'logs', 'runs', 'k2a', tag + '.log')
     return os.path.join(REC, 'overwrite', 'logs', 'runs', 'k2a', tag + '.log')
 
 
@@ -213,7 +224,7 @@ def judge(pairs, used, run):
         if old is not None and same(old, st):
             continue
         w = old.split()[1:] if old is not None else None
-        hit = next((s for s in SUBSTITUTIONS if s[2](w, st)), None) if w is not None else \
+        hit = next((s for s in SUBSTITUTIONS if s[2](w, st, old.split()[0])), None) if w is not None else \
             next((s for s in INSERTED if s[2](st)), None)
         if hit:
             used[hit[0]][0] += 1
@@ -235,8 +246,7 @@ def main(argv):
             w = ln.split()
             case, _, arriving, tag = w[:4]
             kind, state, flow = CASES[case]
-            if kind not in ('ow', *SY) and case != 'x-webdav' and case not in kpdx_cases.CASES and \
-                    case not in kpd_cases.CASES:
+            if kind in ('main', 'dav'):
                 continue
             given = dict(x.split('=', 1) for x in w[4:])
             prog = 'kpd' if case in kpd_cases.CASES else 'kpdx' if case in kpdx_cases.CASES and state != 'none' else 'k2a'
@@ -247,7 +257,6 @@ def main(argv):
                 lines = fh.read().splitlines()
             want = [re.sub(r'dummy-password-for-a-throwaway-file|<invented>', '<the password>', m.group(1))
                     for m in (re.match(r'^\[[^]]+\] (\S+\.flow:\d+ .*)$', x) for x in lines) if m]
-            want = [x for x in want if not SKIP.search(x)]
             there = [not re.search(r'is not there', lines[i + 1]) for i, x in enumerate(lines)
                      if re.match(r'^\[[^]]+\] \S+\.flow:\d+ if(then|not) ', x) and i + 1 < len(lines)]
             pairs = unroll(flow(ctx) if callable(flow) else flow, ctx, there, [])
