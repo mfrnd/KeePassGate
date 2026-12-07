@@ -9,9 +9,10 @@ written to `<out>\\<record>\\<name>.txt`, and a line per output gives its last l
     uv run --no-project python -I -X utf8 reread.py <out> [<record>...]
 
 <record> is a name of `RECORDS` below, `readings` (every kept reading of section 17's batch),
-`tags` (the runs held to another run's record, by their logs) or `paced` (the pace measurement's
-runs, each read in its recorded run's place, RUN.md 18.14), every one when none is given. The
-scratch directory is `<out>\\<record>\\`; nothing below `fast\\recorded\\` is written. A check's
+`tags` (the runs held to another run's record, by their logs), `paced` (the pace measurement's
+runs, each read in its recorded run's place, RUN.md 18.14), `restart` (state c's two more runs of
+RUN.md 18.15, read the same way) or `crashes` (E8's runs of RUN.md 18.15, read so), every one when
+none is given. The scratch directory is `<out>\\<record>\\`; nothing below `fast\\recorded\\` is written. A check's
 output is also held to the claims expected not to hold on that record (`claims.py`, `expect\\`)
 where a list is kept.
 """
@@ -66,6 +67,11 @@ F1 = sc('k2a-device-first', 'k2a-device-first-console', 'kpd-first', 'kpd-first-
 F1I = F1 + sc('rr-part1-intended')
 O1 = sc('k2a-device-overwrite', 'k2a-settings-overwrite', 'k2a-webdav-overwrite', 'kpd-overwrite')
 X1R = sc('k2a-device-keepassdx-console', 'kpdx-ro-keepassdx')
+# RUN.md 18.15's final runs, part 2: every KeePassDX batch but the write-protected opening, and K4 to K6.
+DX2 = sc('kpdx-bases-keepassdx', 'kpdx-hang-keepassdx', 'kpdx-merge-keepassdx', 'kpdx-k2a-keepassdx',
+         'kpdx-hang-keepassdx-console', 'kpdx-merge-keepassdx-console', 'kpdx-k2a-keepassdx-console') + DX34
+BG2 = sc('k2a-background-background', 'k2a-desk-background', 'k2a-sftp-background')
+BG2_SY = sc('k2a-background-synchronize', 'k2a-desk-synchronize')
 PARTS = [('first', '', 'logs'), ('ow', 'overwrite', 'overwrite/logs'), ('sy', 'k2a-synchronize', 'k2a-synchronize/logs'),
          ('kpdx', 'keepassdx', 'keepassdx/logs'), ('bg', 'k2a-background', 'k2a-background/logs')]
 RECORDS = {
@@ -183,6 +189,46 @@ RECORDS = {
         ('k2a_synchronize-expected', 'claims', 'k2a_synchronize', 'rr-part1-synchronize', [], []),
         ('keepassdx-expected', 'claims', 'keepassdx', 'rr-part1-keepassdx', [], []),
     ]),
+    # RUN.md 18.15's final runs, part 2: X1 to X6, K4 to K6 as one record, every comparison with the
+    # scopes of the batches it ran and none set aside, KeePassDX's screens held as well with 18.10's
+    # set-aside, which the records of X1, X2, X5 and X6 vary in (RUN.md 18.14, M1); each check held
+    # to its list (`expect\\`).
+    'rr-part2': ('rr-part2/record', [
+        ('dumps-first', 'compare_dumps', FIRST, 'recorded', X1, ['-v']),
+        ('dumps-first-intended', 'compare_dumps', FIRST, INTENDED, X1, ['-v']),
+        ('dumps-kpdx', 'compare_dumps', 'keepassdx', 'recorded/keepassdx', DX2, ['-v']),
+        ('dumps-kpdx-intended', 'compare_dumps', 'keepassdx', INTENDED + '/keepassdx', DX2, ['-v']),
+        ('dumps-bg', 'compare_dumps', 'k2a-background', 'recorded/k2a-background', BG2, ['-v']),
+        ('dumps-bg-reads', 'compare_dumps', 'k2a-background', 'recorded/k2a-background', BG2, ['--reads', '-v']),
+        ('dumps-sy', 'compare_dumps', 'k2a-synchronize', 'recorded/k2a-synchronize', BG2_SY, ['-v']),
+        ('dumps-sy-reads', 'compare_dumps', 'k2a-synchronize', 'recorded/k2a-synchronize', BG2_SY, ['--reads', '-v']),
+        ('dialogs-first', 'compare_dialogs', FIRST + '/logs', 'recorded/logs', X1, ['--all']),
+        ('dialogs-first-intended', 'compare_dialogs', FIRST + '/logs', INTENDED + '/logs', X1, ['--all']),
+        ('dialogs-kpdx', 'compare_dialogs', 'keepassdx/logs', 'recorded/keepassdx/logs', DX2, ['--all']),
+        ('dialogs-kpdx-intended', 'compare_dialogs', 'keepassdx/logs', INTENDED + '/keepassdx/logs', DX2, ['--all']),
+        ('dialogs-bg', 'compare_dialogs', 'k2a-background/logs', 'recorded/k2a-background/logs', BG2, ['--all']),
+        ('dialogs-sy', 'compare_dialogs', 'k2a-synchronize/logs', 'recorded/k2a-synchronize/logs', BG2_SY, ['--all']),
+        ('screens-first', 'compare_screens', FIRST + '/logs', 'recorded/logs', X1, []),
+        ('screens-first-aside', 'compare_screens', FIRST + '/logs', 'recorded/logs', X1, ASIDE),
+        ('screens-first-intended-aside', 'compare_screens', FIRST + '/logs', INTENDED + '/logs', X1, ASIDE),
+        ('screens-kpdx', 'compare_screens', 'keepassdx/logs', 'recorded/keepassdx/logs', DX2, []),
+        ('screens-kpdx-aside', 'compare_screens', 'keepassdx/logs', 'recorded/keepassdx/logs', DX2, ASIDE),
+        ('screens-kpdx-intended', 'compare_screens', 'keepassdx/logs', INTENDED + '/keepassdx/logs', DX2, []),
+        ('screens-bg', 'compare_screens', 'k2a-background/logs', 'recorded/k2a-background/logs', BG2, []),
+        ('screens-bg-aside', 'compare_screens', 'k2a-background/logs', 'recorded/k2a-background/logs', BG2,
+         ['--aside', 'sftp_password']),
+        ('screens-sy', 'compare_screens', 'k2a-synchronize/logs', 'recorded/k2a-synchronize/logs', BG2_SY, []),
+        ('classes', 'compare_classes', 'keepassdx', 'recorded/keepassdx', [], []),
+        ('times', 'compare_times', 'k2a-background', 'recorded/k2a-background', [], []),
+        ('tables', 'check:tables', '', None, [], []),
+        ('keepassdx', 'check:keepassdx', 'keepassdx', None, [], []),
+        ('k2a_background', 'check:k2a_background', 'k2a-background', None, [], []),
+        ('k2a_synchronize', 'check:k2a_synchronize', 'k2a-synchronize', None, [], []),
+        ('tables-expected', 'claims', 'tables', 'rr-part2-tables', [], []),
+        ('keepassdx-expected', 'claims', 'keepassdx', 'rr-part2-keepassdx', [], []),
+        ('k2a_background-expected', 'claims', 'k2a_background', 'rr-part2-background', [], []),
+        ('k2a_synchronize-expected', 'claims', 'k2a_synchronize', 'rr-part2-synchronize', [], []),
+    ]),
     'k2a-bg': ('k2a-bg/record', [
         ('dumps-bg', 'compare_dumps', 'k2a-background', 'recorded/k2a-background', BG, []),
         ('dumps-bg-reads', 'compare_dumps', 'k2a-background', 'recorded/k2a-background', BG, ['--reads']),
@@ -199,6 +245,14 @@ RECORDS = {
         ('k2a_synchronize', 'check:k2a_synchronize', 'k2a-synchronize', None, [], []),
     ]),
 }
+
+
+# RUN.md 18.15: part 1's record with R1's cases and the write-protected opening run again after the
+# correction of tapuntil's order, in place of part 1's runs of them; read as part 1's record was, each
+# file named in the file comparisons' outputs (`-v`).
+RECORDS['rr-part1-r1'] = ('rr-part1-r1/record', [
+    (label, tool, fresh, rec, scopes, more + ['-v'] if tool == 'compare_dumps' else more)
+    for label, tool, fresh, rec, scopes, more in RECORDS['rr-part1'][1]])
 
 
 def py(script, *args, out):
@@ -283,9 +337,26 @@ def tags(out, rows):
 # the second's, whose flow they ran.
 PACED = {**{f'adv-r{n}': 'adv-r1' for n in range(1, 5)},
          **{f'bg-d-amcon-r{n}': f'bg-d-amcon-r{n if n <= 3 else 2}' for n in range(1, 9)}}
+# State c's two more runs of RUN.md 18.15 (`rr-part2\\restart\\`), read in the place of the record's
+# only run of the state, whose pace they ran at.
+RESTART = {'bg-c-amcon-r2': 'bg-c-amcon-r1', 'bg-c-amcon-r3': 'bg-c-amcon-r1'}
 
 
-def paced(out, rows, where='rr-pace/record/k2a-background'):
+# E8's three runs of RUN.md 18.15 (`rr-part2\\`), each read in the place of a recorded run of the
+# state that did not crash, and a run whose process was gone at `unattended` in the place of the
+# record's run that crashed as well (paced's rule).
+CRASHES = {'bg-d-amcon-r1': 'bg-d-amcon-r2', 'bg-d-amcon-r2': 'bg-d-amcon-r2', 'bg-d-amcon-r3': 'bg-d-amcon-r3'}
+
+
+def restart(out, rows):
+    paced(out, rows, 'rr-part2/restart/k2a-background', 'restart', RESTART)
+
+
+def crashes(out, rows):
+    paced(out, rows, 'rr-part2/record/k2a-background', 'crashes', CRASHES)
+
+
+def paced(out, rows, where='rr-pace/record/k2a-background', name='paced', table=None):
     """Each run of the pace measurement read in its recorded run's place: a copy of the record's
     background part with the recorded run's directory, step log, verdict lines and expect lines
     replaced by the fresh run's under the recorded run's tag, as 18.12 read adv-r4 in adv-r1's place;
@@ -294,7 +365,8 @@ def paced(out, rows, where='rr-pace/record/k2a-background'):
     record's crash, is read in the place of the record's run that crashed as well, whose claims read
     the crash (RUN.md 18.14, M8)."""
     rec = os.path.join(REC, 'k2a-background')
-    work = os.path.join(out, 'paced')
+    table = table or PACED
+    work = os.path.join(out, name)
     # The background part alone, with its lines of the record's manifest, filled (`thin.py`).
     src = os.path.join(work, 'record')
     shutil.rmtree(src, ignore_errors=True)
@@ -308,7 +380,7 @@ def paced(out, rows, where='rr-pace/record/k2a-background'):
         py(os.path.join(HERE, 'thin.py'), 'fill', src, REC, out=os.path.join(work, 'fill.txt'))
     fresh = os.path.join(src, sub)
     readings = []
-    for f, t in PACED.items():
+    for f, t in table.items():
         log = os.path.join(fresh, 'logs', 'sync', f + '.log')
         if not os.path.exists(log):
             continue
@@ -320,7 +392,7 @@ def paced(out, rows, where='rr-pace/record/k2a-background'):
             # of the record's run that crashed as well, whose claims read the crash (M8).
             readings.append((f, 'bg-d-amcon-r1'))
     for f, t in readings:
-        d = os.path.join(work, f if t == PACED[f] else f'{f}-as-{t}')
+        d = os.path.join(work, f if t == table[f] else f'{f}-as-{t}')
         shutil.rmtree(d, ignore_errors=True)
         part = os.path.join(d, 'k2a-background')
         shutil.copytree(rec, part)
@@ -355,21 +427,21 @@ def paced(out, rows, where='rr-pace/record/k2a-background'):
                 ('screens', os.path.join(HERE, 'compare_screens.py'),
                  [os.path.join(part, 'logs'), os.path.join(rec, 'logs'), '--scope', scope])):
             rc, last = py(tool, *args, out=os.path.join(work, f'{os.path.basename(d)}-{label}.txt'))
-            rows.append(f'{"paced":<14} {f + " as " + t + " " + label:<40} exit {rc}  {re.sub(r"^== ", "", last)[:180]}')
+            rows.append(f'{name:<14} {f + " as " + t + " " + label:<40} exit {rc}  {re.sub(r"^== ", "", last)[:180]}')
             print(rows[-1], flush=True)
 
 
 def main(argv):
     out = os.path.abspath(argv[0])
-    names = argv[1:] or [*RECORDS, 'readings', 'tags', 'paced']
+    names = argv[1:] or [*RECORDS, 'readings', 'tags', 'paced', 'restart', 'crashes']
     intended = os.path.join(out, 'intended')
     if not os.path.isdir(intended):
         os.makedirs(out, exist_ok=True)
         py(os.path.join(HERE, 'intended.py'), REC, intended, out=os.path.join(out, 'intended.txt'))
     rows = []
     for name in names:
-        if name in ('readings', 'tags', 'paced'):
-            {'readings': readings, 'tags': tags, 'paced': paced}[name](out, rows)
+        if name in ('readings', 'tags', 'paced', 'restart', 'crashes'):
+            {'readings': readings, 'tags': tags, 'paced': paced, 'restart': restart, 'crashes': crashes}[name](out, rows)
             continue
         where, recipe = RECORDS[name]
         if where is None:

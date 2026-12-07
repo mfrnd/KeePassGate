@@ -1,0 +1,25 @@
+# The claims of checks\tables.py that do not hold on RUN.md 18.15's record of part 2 (rr-part2: X1, the
+# first measurement's KeePassDX cases with a screen or a storage-layer claim, and step 8 over them), each
+# group with why; every other claim holds there. Held by claims.py.
+1.3-memprot how the record was made: the memory protection probe's record
+1.5-counted the record's count of counted runs and attempts, every family's
+1.5-k2a-password the record's attempts not counted
+6-attempts the record's attempts not counted
+1.4-merge-question Keepass2Android's merge question (A-K10, A-K11, part 1)
+2.1-* Keepass2Android's table: K1's rows (part 1) and the rows the source harness covers
+2.2-* Keepass2Android's merges (A-K10, A-K11, part 1)
+6-k2a-dialog Keepass2Android's rename dialog (A-K07, part 1)
+3.1-menus KeePassDroid's menus (A-D08, R1, part 1)
+3.2-* KeePassDroid's table (R1, part 1)
+3.3 KeePassDroid's attempt, superseded by A-D09's case made as meant (RUN.md 18.11)
+4.1 KeePassDX's saves, rows the source harness covers (A-X01 to A-X04)
+4.4-*-5 KeePassDX's delete, a row the source harness covers (A-X10)
+4.4-*-6 KeePassDX's move, a row the source harness covers (A-X11)
+4.4-e1-2 A-X07's accident, superseded by the case made as its flow meant it (RUN.md 18.10)
+4.4-steps A-X07's accident, superseded by the case made as its flow meant it (RUN.md 18.10)
+5.1-* step 8's Keepass2Android labels: K1's merges (part 1) and the rows the source harness covers
+5.2-* step 8's KeePassDroid labels (R1, part 1)
+5.3-save-argon-* step 8's label of KeePassDX's save, a row the source harness covers (A-X01)
+5.3-delete-* step 8's label of KeePassDX's delete, a row the source harness covers (A-X10)
+5.3-merge-fromPC-with-C-phone not holding on the record either (its KNOWN, the root's access time)
+5.3-merge-fromPC-with-P-phone not holding on the record either (its KNOWN, the root's access time)

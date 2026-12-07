@@ -1,0 +1,26 @@
+# The claims of checks\k2a_synchronize.py that do not hold on RUN.md 18.15's record of part 2 (rr-part2:
+# K4's 5 B and its attempt, K5's cases 4, 4b and 4 B of section 12), each group with why; every other
+# claim holds there. The rows of K2 and K3 are part 1's (rr-part1). Held by claims.py.
+1.3-counts the record's counts of runs, every case's
+1.3-not-counted the record's attempts not counted
+1.1-open a claim across rows, reading K2's and K3's runs beside these
+1.1-prefs a claim across rows, reading K2's and K3's runs beside these
+2-1-* case 1's row (K3, part 1)
+2-2-* case 2's row (K3, part 1)
+2-3a-* case 3a's row (K3, part 1)
+2-3b-* case 3b's row (K3, part 1)
+2-3c-* case 3c's row (K3, part 1)
+3-5-merge-* case 5's merge row (K3, part 1)
+3-5-overwrite-* case 5's overwrite row (K3, part 1)
+3-6-* case 6's row (K2, part 1)
+3-7-* case 7's row (K2, part 1)
+4-8-* case 8's row (K3, part 1)
+4-9-* case 9's row (K2, part 1)
+5-*-5-save-* table 5's save columns, which read C10's and C11's runs (K3, part 1)
+5-*-6-always-merge table 5's column of case 6 (K2, part 1)
+5-*-7-check-off table 5's column of case 7 (K2, part 1)
+5-*-8-reopened table 5's column of case 8 (K3, part 1)
+5-*-9-quickunlock table 5's column of case 9 (K2, part 1)
+7-loss a claim across rows, reading the losing runs of cases 5 and 7 (part 1) beside case 4's
+7-kdbx-4.0 a claim across rows, reading K2's and K3's runs beside these
+7-cache-older a claim across rows, reading case 2's runs (K3, part 1)

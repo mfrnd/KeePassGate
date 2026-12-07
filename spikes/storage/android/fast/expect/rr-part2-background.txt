@@ -1,0 +1,29 @@
+# cspell:ignore amcoff amcon hostkey
+# The claims of checks\k2a_background.py that do not hold on RUN.md 18.15's record of part 2 (rr-part2:
+# K4 to K6, section 16's every counted run and its two attempts), each group with why; every other claim
+# holds there. Held by claims.py.
+1-installed how the record was made: the installed APK's hash, which no carried file holds (its KNOWN)
+1-no-wipe how the record was made: the emulator's wiping (its KNOWN)
+1-booted how the record was made: the record's emulator log
+1-webdav how the record was made: the record's three starts of rclone, where these runs' log holds six
+1-sftp how the record was made: the key pairs the record's server generated, where the probe's server made them here
+1-counted how the record was made: the record's batch summaries
+1-batches how the record was made: the record's batch summaries
+1-not-counted how the record was made: the record's batch summaries of the attempts
+1-device-log how the record was made: the record's runs before the crash kept no device log, where every run here keeps it
+1-hold the pace: bg-a-amcon-r1's hold lasted 61.0 s, the record's 56.7 s, a step slower than the record's not made up
+2-a-off-asked the times: "Merge changes?" 55.0 s after the thaw, where the claim has 49 s (the miss of compare_times.py)
+2-b-on-server the times: bg-b-amcon-r2 merged 4.6 s after the thaw, where the claim has within 3 s (compare_times.py holds it)
+2-c-on-server the times: bg-c-amcon-r1 merged 7.0 s after the press on Unlock, where the claim has within 5 s (compare_times.py holds it)
+2-c-on-within-4 not holding on the record either (its KNOWN): here 7.0 s after the press on Unlock
+2-c-off-kill not holding on the record either (its KNOWN): the kill 8.9 s after the editor closed, the record's 10.9 s
+4-turn-2-server the times: turn 2 merged by the first look 29.8 s after Save, where the claim has 29 s (compare_times.py holds it)
+2-state-c state c's first screen after the kill: FileSelectActivity in bg-c-amcoff-r1, PasswordActivity in the record (RUN.md 18.12)
+2-c-off-started state c's first screen after the kill: FileSelectActivity in bg-c-amcoff-r1, PasswordActivity in the record
+2-d-on-return E8's crash in bg-d-amcon-r2, not r1 as in the record: read with each run in its class's place (reread.py's crashes)
+2-d-on-left E8's crash in bg-d-amcon-r2, not r1 as in the record: read with each run in its class's place
+2-d-on-crash E8's crash in bg-d-amcon-r2, not r1 as in the record: read with each run in its class's place
+2-d-on-crash-log E8's crash in bg-d-amcon-r2, not r1 as in the record, whose device log the record does not hold (its KNOWN)
+2-d-on-repeats E8's crash in bg-d-amcon-r2, not r1 as in the record: the runs after the record's crash are other runs here
+2-d-on-return-flows E8's crash in bg-d-amcon-r2, not r1 as in the record: read with each run in its class's place
+7-crash-once E8's crash in bg-d-amcon-r2, not r1 as in the record: read with each run in its class's place (reread.py's crashes)

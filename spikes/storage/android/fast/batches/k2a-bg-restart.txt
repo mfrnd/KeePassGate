@@ -1,0 +1,7 @@
+# cspell:ignore amcon
+# State c with the merge setting on run twice more (RUN.md 18.12, E6's two more runs), for what the
+# program's restart shows after the kill, which came at the record's moment from RUN.md 18.14 on (L7):
+# the first screen named FileSelectActivity in two of 18.12's three runs, PasswordActivity in the
+# record's. Each at the record's pace, its only run of the state's (PACE), and read in its place.
+bg-on SOLD - bg-c-amcon-r2 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
+bg-on SOLD - bg-c-amcon-r3 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
