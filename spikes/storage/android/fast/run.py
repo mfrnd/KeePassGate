@@ -920,6 +920,10 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 f.write(adb('logcat', '-d', '-v', 'time', '--pid=' + pid[0]) if pid else '')
             out(f'the device log of {pkg} (pid {" ".join(pid) or "none"}) kept as {given["LOGCAT"]}')
         got = None
+        if kind in ('op', 'ow', 'B'):
+            # run-op.sh, run-ow.sh and run-B.sh after the flow: 2 s, then the files pulled
+            # (RUN.md 18.14), as run-sy.sh's 2 s below.
+            time.sleep(2)
         if kind == 'explore':
             pass
         elif kind in SY:
