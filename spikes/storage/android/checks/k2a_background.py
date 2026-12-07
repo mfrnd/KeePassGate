@@ -374,7 +374,9 @@ class Ctx:
             if m:
                 self.verdicts[(m.group(1), m.group(2))] = m.group(3)
         self.verdicts_nc = {}
-        for x in read(os.path.join(root, 'logs', 'sverdicts-not-counted.txt')):
+        # A fresh record holds no attempts not counted (RUN.md 18.12): their claims then do not hold.
+        nc = os.path.join(root, 'logs', 'sverdicts-not-counted.txt')
+        for x in read(nc) if os.path.exists(nc) else []:
             m = re.match(r'^(\S+)/(\S+): (.*)$', x)
             if m:
                 self.verdicts_nc[(m.group(1), m.group(2))] = m.group(3)

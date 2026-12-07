@@ -15,6 +15,10 @@
 #   and the runs' files, and only the labels' text files are put into the fresh record.
 # - the KeePassDX measurement's `final-verdicts.sh`, its part about the two overwrite runs it read
 #   back (`ow-lock-diff-plus60-r1`, `ow-noauto-save-plus60-r2`), into `keepassdx\logs\`.
+# - the synchronize and background measurements' `expect.sh` (RUN.md 18.12): KeePass 2.62's own
+#   Synchronize of the phone's copy before the synchronize and the run's own SNEW, both ways, for
+#   every fresh run that holds both, into the run's `keepass-sync\`, after `layout.py --dump`; the
+#   background measurement's printed lines into `logs\expect-<run>.txt`, where its record has them.
 #
 #   sh console.sh <fresh record> <work>
 A=$(cd "$(dirname "$0")/.." && pwd)
@@ -87,3 +91,13 @@ if [ -d "$K" ]; then
   if [ -s "$fv.new" ]; then mv "$fv.new" "$fv"; echo "final-verdicts.txt: $(grep -c '^### ' "$fv") runs"
   else rm -f "$fv.new"; fi
 fi
+for p in k2a-synchronize:scripts k2a-background:scripts/k2a-background; do
+  part=$F/${p%%:*}; s=$A/${p#*:}
+  [ -d "$part/runs" ] || continue
+  for d in "$part"/runs/*; do
+    [ -f "$d/phone-before-sync.kdbx" ] && [ -f "$d/SNEW.kdbx" ] || continue
+    out=$(bash "$s/expect.sh" "$d" < /dev/null)
+    [ "${p%%:*}" = k2a-background ] && echo "$out" > "$part/logs/expect-$(basename "$d").txt"
+    echo "expect.sh ${p%%:*} $(basename "$d"): $(echo "$out" | grep -c ': ') lines"
+  done
+done

@@ -239,15 +239,19 @@ def main(argv):
                 if re.match(r'^logcat-.*\.txt$', f):
                     shutil.copy(os.path.join(work, 'out', f), os.path.join(part, 'logs', f))
                     print(f'{family}: {f} laid out in logs\\')
-        if family == 'synchronize':
+        if family in ('synchronize', 'background'):
             # The server's log and the SHA256SUMS its archive was held to, where the record keeps
             # its own (`server\\`), as run.py leaves them in `out\\`; the log of a second run laid
             # out into the same record after the first's, as the record's log holds every start.
-            for src, dst in (('rclone.log', 'rclone.log'), ('rclone-SHA256SUMS', 'SHA256SUMS')):
+            # The background measurement's record keeps the SFTP server's log beside it, and no
+            # SHA256SUMS.
+            pairs = (('rclone.log', 'rclone.log'), ('rclone-SHA256SUMS', 'SHA256SUMS')) if family == 'synchronize' \
+                else (('rclone.log', 'rclone.log'), ('rclone-sftp.log', 'rclone-sftp.log'))
+            for src, dst in pairs:
                 if os.path.exists(os.path.join(work, 'out', src)):
                     os.makedirs(os.path.join(part, 'server'), exist_ok=True)
                     with open(os.path.join(work, 'out', src), 'rb') as fi, \
-                            open(os.path.join(part, 'server', dst), 'ab' if dst == 'rclone.log' else 'wb') as fo:
+                            open(os.path.join(part, 'server', dst), 'ab' if dst.endswith('.log') else 'wb') as fo:
                         fo.write(fi.read())
         if do_dump:
             dump(family, part, runs)
