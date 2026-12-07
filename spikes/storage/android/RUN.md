@@ -3475,7 +3475,7 @@ their crashes come at the record's rate. X1 to X6, K4 to K6 and the rest of sect
 | M2, the fixed sleeps | the overwrite measurement's fixed sleeps after a save are fixed sleeps again; the first measurement's stay waits for the write, named in `old_lines.py`'s table for those flows alone; the waits for the open are the old flows' 60 and 90 s; the run scripts' 2 s before a device file's pull | `k2a_cases.py`, `kpd_cases.py`, `k2a_bg_cases.py`, `old_lines.py`, `run.py` |
 | M6, touch and hold | Android's default, 0.4 s, in every legacy state; a long press held 1.2 s, as `k.py` held it; section 17's state keeps 1.5 s | `run.py`, `steps.py` |
 | M10, the starting states | every legacy state leaves the program cleared and never started, the case's flow starting it as the run scripts' flows did; the states of sections 12 and 16 are `pm clear` and the preferences alone, no access allowed and no picker opened | `run.py`'s `HOW` and `not_started`, every open flow's first lines in the cases |
-| M1, the listing's moment | a 2.5 s pause before KeePassDX's listing after the write, as 18.8 paused K1's; nothing set aside where the record does not vary | `kpdx_cases.py`'s `saved_list`, `reread.py`'s recipes |
+| M1, the listing's moment | a 2.5 s pause before KeePassDX's listing after the write, as 18.8 paused K1's; nothing set aside where the record does not vary (R1's; X3's and X4's runs vary there all the same, 18.15) | `kpdx_cases.py`'s `saved_list`, `reread.py`'s recipes |
 | M5, the write-protected opening | ported as its first attempt ran it, `ro-r1-a1`, the password typed and the mode pressed as `k.py` did (below) | `kpdx_cases.py`'s `write_protected`, `steps.py`'s `typepwdx` and `tapuntil`'s `adb`, `batches\kpdx-ro.txt` |
 | M8, 5 B's attempt, E8's crash claims | 5 B's attempt ported as B-6c and B-6d were; E8's crash claims read over the runs that crashed | `batches\k2a-background.txt`; `reread.py`'s `paced` |
 | L9, two attempts no case made | `mfPD-r3`, pulled after the old flow's 10 s, and the two SFTP runs whose second host key question stood | `batches\kpdx-hang.txt`, `k2a_bg_cases.py`'s `sftp_hostkey`, `batches\k2a-sftp.txt` |
@@ -3546,9 +3546,11 @@ file's state, once the write is seen; `k.py`'s dump of it began 0.2 to 0.4 s aft
 2.5 s, where the session lists at once. They pause 2.5 s before that listing, as 18.8 paused K1's
 after a dump (`kpdx_cases.py`'s `saved_list`: the overwrite runs, the saves, the external reload
 with an entry added), and `old_lines.py` names the pause with 18.8's. The set-aside of KeePassDX's
-"modified" image goes from every reading whose record does not vary there: X3's and X4's, which run
-in part 2, and R1's, whose listings part 1 reads with nothing set aside as 18.13 read them with the
-image set aside; `rr-part1`'s recipe in `reread.py` sets nothing aside but a password field (below).
+"modified" image goes from R1's reading, whose listings part 1 reads with nothing set aside as 18.13
+read them with the image set aside; `rr-part1`'s recipe in `reread.py` sets nothing aside but a
+password field (below). X3's and X4's, whose record does not vary there, were to go without it as
+well; their runs of part 2 show the image or not in both directions at the paused moment, and are
+read with it set aside (18.15).
 
 **The ports (M5, M8, L9).** Each is the attempt's own log ported as 18.9 ported B-6c and B-6d, its
 lines the attempt's and its file named as the attempt named it, laid out where the record keeps it
@@ -3757,3 +3759,392 @@ reading's own, `1-evidence`, `1-verdicts` and, by row, `4-turn-1-done` and `4-tu
 `2-after-save` and `2-d-on-started`, which find the record's bases where the run has the fresh
 ones; `4-turn-2-server`, held to the second; the observer's `4-turn-4-done` and `8-offline` in
 three of E11's runs; and in E8's r1 the crash's claims, read over the record's crashed run (M8).
+
+### 18.15 The final runs, part 2, and every row
+
+<!-- cspell:ignore amcon amcoff hostkey mfPD mfPDhang extmPD extrPD HNESTg HNESTe mfDP mfHHIST -->
+<!-- cspell:ignore Uuids logcat DXMFPD DXSAVE DXAES DXEDIT sverdicts paced tapuntil -->
+<!-- cspell:ignore longpressuntil typepw typepwdx FileSelectActivity PasswordActivity reread -->
+
+On 2026-12-07 one correction part 1 left, then the final runs of part 2 on the corrected harness,
+every batch part 1 did not run, each held with 18.13's tools: X1 to X6, K4 to K6, and state c's two
+more runs of 18.12, the rest of section 16 that part 1's pace measurement did not run again; then,
+the correction touching their presses, R1 and the write-protected opening again. With part 1's runs
+(18.14), every row of the inventory has its run and its proof, in the table at the end.
+
+**The correction: tapuntil's order.** `k.py`'s `tapuntil` and `longpressuntil` waited up to 10 s
+for the element they press (`wait(args[0], 10)`, a dump at a time), then looked for the target in
+the dump that showed the element, and pressed only where the target was not there. The fast harness
+looked for the target first, then waited for the element and pressed it without looking again. The
+two orders differ in two ways, and each can change what a case does:
+
+- **a target on the screen when the step begins, the element not**: the fast harness ended the step
+  at once, where `k.py` waited for the element up to 10 s and pressed it if the target had gone by
+  then. The write-protected opening's line 18 (`tapuntil More.options ^Reload.data$`), whose screen
+  offers Reload data and no overflow menu, is such a step: 10.3 s in the record, 0.1 s in part 1's
+  run;
+- **a target that comes while the element is waited for**: the fast harness pressed the element once
+  it showed, on a screen that had reached its target, where `k.py` found the target in the same dump
+  and pressed nothing. The external-change dialog, which KeePassDX raises at a moment of its own, is
+  a target of `kpdx-ow-add.flow`'s two steps, and a press made under it is a press the record never
+  made.
+
+So the steps wait as `k.py` waited (`steps.py`, `d08f01a6`): the element waited for, the target then
+looked for, the element pressed only where the target is not there. A press whose element is laid
+out again between the find and the press, which the look for the target between them makes likelier,
+is made on the next turn. The order is the old line's own command, so `old_lines.py`'s table names
+no substitution for it: it had none, a step's kind, target and numbers being the line's in either
+order (194 cases, 192 the same, the two others B-6d's attempts, as in 18.14). The kept fresh runs
+show where the order acted before: four steps ended with the target there and no press, chain C's
+line 11 and chain D's lines 38 and 61 in 18.11, where the element was on the screen as well and
+either order presses nothing (the record's steps took a single dump, 1.9 to 2.2 s), and the
+write-protected opening's line 18 in 18.14. Keepass2Android's cases take no such step. Run so, the
+write-protected opening's line 18 took 10.2 s, the record's 10.3 s.
+
+**The gate**, section 17's batch after the correction, read and compared with 18.13's commands
+(`fast\recorded\rr-gate2\`, 14:53 to 15:06 UTC, 12.2 minutes): 10 of 10 cases ended, their files
+read as the record (14 of 14 blocks, none recorded with no fresh block) and their questions as the
+record (10 of 10 logs, none missing). Section 17's cases take a `tapuntil` only on the picker's way
+to Download, which their state, the picker left in Download, never needs.
+
+**The sessions**, each from the batches' scripts as they stood after the correction
+(`fast\recorded\rr-part2\`, its run logs):
+
+| Session | UTC | Batches | Cases | Not ended |
+| --- | --- | --- | --- | --- |
+| dxa-1 | 15:07 to 17:02, 114.3 min | X1, the three base cases (D01, D03, D08), X5 with `mfPD-r3`'s attempt, X2, X6 | 50 | merge-fromPC-r2: the press on the file in the picker taken as a long press, "1 selected", the harness's |
+| dxb-1 | 17:02 to 18:25, 83.4 min | X3, X4 | 43 | the two refusals, as recorded; ow-kill-diff-plus5-r1: Unlock took none of ten presses after the password the session typed |
+| ka-1 | 18:25 to 20:23, 118.3 min | K4 with 5 B's attempt, state c twice more (`batches\k2a-bg-restart.txt`) | 17 | 5 B's attempt at its assert, as recorded |
+| kb-1 | 20:23 to 21:45, 81.5 min | K5, K6 with the two host key attempts | 10 | the two attempts, as recorded; sftp-s4-merge-r1: the system's "Keepass2Android isn't responding" over Q2's save, the emulator's |
+| r1-1 | 21:45 to 22:04, 19.0 min | R1, the write-protected opening | 14 | the write-protected opening at the add button, as the attempt |
+| rr2-again-1 | 22:06 to 22:23, 17.4 min | the three cases stopped by the harness or the emulator | 3 | none |
+
+No emulator ended or hung in a load, in 147 loads; 27 of them took over 15 s, the slow load of 18.3.
+Each case stopped by the harness or the emulator ran again, its first log kept beside it
+(`<tag>.log.dxa-1` and the like). Two of the three are worth naming. **The long press in the
+picker** is 18.5's, which touch and hold at Android's 0.4 s (18.14, M6) lets come again: `k.py`
+walked the picker's list by keys and could not long-press, and the session's press on the file is
+18.10's named substitution; it came once in part 2's 125 picks. **Unlock taking no press**, the
+password typed by the session where the old line types it by `typepwdx`, is what part 1's
+write-protected opening met of its mode switch (18.14); the other 89 KeePassDX opens of part 2 took
+Unlock at the third press in 79, the second in 8 and the first in 2, where 18.10 found the third in
+every case. `old_lines.py` takes `typepwdx` and `typepwck` for the kind of `typepw` and names no
+substitution for the session's typing in their place, which this stage left as it found it.
+
+The run script's moving of a device log aside at the next session's start (`logcat-*.txt`) took
+the refusal's device log out of `dxb-1`'s copy; it was put back from WSL before the layout, as the
+run had written it.
+
+**The proof**, part 2's runs laid out as a single fresh record (`rr-part2\record\`: the first
+measurement's part with X1, the KeePassDX measurement's below `keepassdx\`, the background and
+synchronize measurements' below `k2a-background\` and `k2a-synchronize\`, each later run's tag over
+the earlier's), read back with the families' scripts, every console step made over it (step 8,
+item 8, the way back, the stale labels, `final-verdicts.sh`'s part, `expect.sh`, and KeePass's own
+merges of the KeePassDX pairs as 18.10 made them), and read by `reread.py`'s recipe `rr-part2`
+(`fast\recorded\reread\rr-part2\`): every comparison under the scopes of the batches it ran, both
+ways, nothing missing in any; KeePassDX's screens with nothing set aside and with 18.10's set-aside;
+the classes by file and signs; the times; each check held to its list (`fast\expect\rr-part2-*.txt`,
+every group with why, 0 unexpected in each). D22's diff is made against DESK, as the record made it
+(18.10). State c's two more runs are laid out alone (`rr-part2\restart\`) and read in the place of
+the record's run of the state (`reread.py restart`); E8's three in the place of a recorded run of
+their class (`reread.py crashes`, below).
+
+- **X1** (the first measurement's KeePassDX cases): files 91 of 100, the 9 A-X07's, and 100 of 100
+  against the intended record; questions 9 of 9; screens with 18.10's set-aside 6 of 9, A-X07's the
+  intended's and merge-fromCP-r2's and -r3's the root's item count, which the record varies (18.10),
+  and 2 of 9 with nothing set aside. `tables.py` 94 of 388: every claim of X1's rows but A-X07's two
+  superseded, the rest other rows' (part 1's and the source harness's) and the record's making.
+- **X2 to X6** (KeePassDX's part): files 1480 of 1523 against the record and 1503 against the
+  intended record, D10's 23 the intended's, the 210 files the record never kept named as in 18.13;
+  the 20 left: mfPDhang-r1's file and its way back (14), a merge that ended where the record's
+  never did, held by its class; `mfPD-r3`'s attempt (2), below; `verdicts-dx.txt`, the order of
+  KeePassDX's deletion records (18.7); chain M's last file, the record's holding its stopped s02's
+  move (18.11). Questions 83 of 84, chain E's a wait fewer, the record's s05 (18.10). Screens with
+  18.10's set-aside 76 of 84: the root's item count (mfDP-r3, mfHHIST-r2), the classes
+  (mfPDhang-r1, `mfPD-r3`), the record's listing of a stopped step (chains C and G2, 18.11) and the
+  autosave-off runs' `timeout_backup_key`, a moment of the run (18.11). Classes 11 of 11 by the
+  file and the signs: D16 r1 and r2 ended and r4 never, D19 r2 ended and r3 never, D52 never and
+  D53 ended, as the record each; D17's two both ended, where the record's r1 never did, so 2 of the
+  main pair's 7 runs never ended against the record's 3. `keepassdx.py` 241 of 278, its list 26
+  lines.
+- **K4 to K6** (the background and synchronize parts): the synchronize part's files 179 of 179, with
+  `--reads` and without, questions 7 of 7, screens 7 of 7, 5 B's attempt among them, so
+  `3-5-B-showed` holds. The background part's files 445 of 461, the 16 E8's (below); questions 16 of
+  18 and screens 15 of 18 with the SFTP login's password field set aside (11 of 18 without), the
+  others E8's two and E5's first screen after the kill (below). Times 13 of 14 (below).
+  `k2a_background.py` 129 of 154 and `k2a_synchronize.py` 82 of 204, the rows of K2 and K3 part 1's,
+  their lists 25 and 23 lines.
+
+**Against 18.13's readings of the records these batches made before** (`kpdx-3`, `kpdx-7`,
+`k2a-bg`):
+
+| Reading | 18.13 | Part 2 |
+| --- | --- | --- |
+| files, X1; intended | 91 of 100; 100 of 100 | the same |
+| files, KeePassDX | 691 of 736 (`kpdx-3`); 755 and 778 of 779 against the record and the intended, 210 named (`kpdx-7`) | 1480 and 1503 of 1523, 210 named, as a single record |
+| questions, X1; KeePassDX | 9 of 9; 39 of 40 and 43 of 43 | 9 of 9; 83 of 84 |
+| screens, set-aside | 7 of 9; 32 of 40 and 39 of 43 | 6 of 9; 76 of 84 |
+| classes | 11 of 11 | 11 of 11, D19's as the record where 18.10's came out exchanged |
+| `tables.py`, `keepassdx.py` | 94; 52, 165 (215 over both records) | 94; 241 |
+| files, background; synchronize | 441 of 454; 169 of 169 | 445 of 461; 179 of 179, the attempts' made |
+| questions; screens | 15 of 16, 6 of 6; 13 of 16 set aside, 6 of 6 | 16 of 18, 7 of 7; 15 of 18 set aside, 7 of 7 |
+| times | 13 of 14, turn 2 the miss | 13 of 14, E1's question the miss |
+| `k2a_background.py`, `k2a_synchronize.py` | 129, 80 | 129, 82 |
+
+**KeePassDX's "modified" image, read again (18.14, M1).** 18.14 took the set-aside of the image away
+from X3's and X4's readings, the record's pairs alike there and the listing paused to the record's
+moment. Read with nothing set aside, 18 of X3's and X4's logs differ in the image alone, in both
+directions: the image shown where the record's listing has none (plus10 r1 and r2, plus9,
+ident-plus60, same-plus60, save-B40aes) and the other way (plus1, earlier, plus11-r3, same-plus5,
+the background plus5 and plus60-r1, the kill, save-B41id, save-B41aes, save-HATT-r2, chain D and
+the history chain), and 7 of X2's and X5's as well. The listing comes 2.5 s after the write is seen,
+as the record's dump came, and still the image shows or not, so it is a moment's fact here as in X1
+and X2, and X3's and X4's screens are held with 18.10's set-aside, as 18.11 held them. 18.14's
+sentences on it are corrected.
+
+**The times** (`compare_times.py`, the maintainer's 4 s): 13 of 14 within their bounds, the
+record's time beside each. Turn 2 of the alternating turns, 18.12's miss, merged by the first look
+29.8 s after Save, inside 25 to 33 s, as part 1's pace measurement found it at the record's pace.
+**The miss**: E1's "Merge changes?" at the first look 55.0 s after the thaw, where the paper has
+49 s and the record 48.6, held to 45 to 53 s: `notif.sh` at the end of the watch took 6.4 s where
+the record's took 0.15 s, and at the record's pace a step slower than the record's is not made up
+(18.14). As ruled, the paper is not changed. Three of the background check's claims to the second
+do not hold where the times hold within the tolerance: `2-b-on-server` (bg-b-amcon-r2 merged 4.6 s
+after the thaw, the claim within 3 s), `2-c-on-server` (7.0 s after the press on Unlock, the claim
+within 5 s) and `4-turn-2-server` (29.8 s, the claim 29). And `1-hold`: bg-a-amcon-r1 held the
+server frozen 61.0 s, the record 56.7 s, against the program's read timeout of 60 s; the wait for
+the password field took 12.9 s where the record's took 2.8 s. The run's files read as the record's.
+
+**State c, the kill at the record's moment (L7).** From the press on Save to the kill: the record's
+16.4 and 14.8 s, part 2's 16.6 and 15.5 s and the two more 15.7 and 15.3 s, where 18.12's were 10.4
+to 11.2 s. The first screen after the kill still varies: FileSelectActivity in bg-c-amcoff-r1 and
+bg-c-amcon-r2, PasswordActivity in bg-c-amcon-r1 and r3 and in both of the record's, the next line
+45 s later PasswordActivity in every run. So the varying first screen of 18.12 is not the earlier
+kill's. The two more runs read in the record's run's place: files 455 of 455 each, questions 19 of
+19, times 14 of 14; screens 19 of 19 and, for r2, 18 of 19, its first screen
+(`fast\recorded\reread\rr-part2\restart\`).
+
+**E8's crash and the race at the record's pace.** bg-d-amcon-r2 crashed: its device log holds the
+`DuplicateUuidsException` for 'KPG grant 1' and `FATAL EXCEPTION: main`, the process gone at
+`unattended` and its return flow starting the program again, as 18.12's r4. r1, which crashed in the
+record, made its second save. Read in their class's place (`reread.py crashes`): r1 in r2's place,
+455 of 455 files and every screen, a question log differing in its old return flow alone; r3 in its
+own, 455 of 455 and every log; r2 in r1's place 445 of 461 and in r2's 451 of 455, its local backup
+rewritten as the merge where the record's kept SOLD, as 18.12's r4. bg-b-amcon-r1 met the same
+exception for 'KPG revocation' in `SynchronizeCachedDatabase.Run()`, caught and not fatal; adv-r1,
+at the record's pace, met none. With part 1's pace measurement: E8's state crashed in 1 of 11 runs
+at the record's pace, against the record's 1 of 3; E11 in 1 of 5, against the record's none in 1.
+Keepass2Android's crash at "Synchronize cache copy with source" (18.5) came in none of the runs that
+press it (case 4's four, 4 B's, the SFTP case 4's two).
+
+**The attempts** (18.14's ports): 5 B's failed at its assert as recorded, its question and screens
+the record's, and `3-5-B-showed` holds; the two SFTP host key runs failed at the file as recorded,
+their questions the record's; `mfPD-r3`'s, pulled after the old flow's 10 s, found the merge written
+where the record's found the copy as given: its file reads as the recorded mfPD-r1's, 2 of 2 by a
+scratch reading kept beside the rest (`attempt-mfPD-r3-as-mfPD-r1.txt`), so `6.3-pair` reads it as a
+merge that ended. The write-protected opening, below.
+
+**R1 and the write-protected opening again** (`fast\recorded\rr-part1-r1\`: session r1-1's run log
+and step logs, and part 1's record laid out again with those cases in place of part 1's, read by
+`reread.py`'s recipe `rr-part1-r1`, which is `rr-part1`'s, into `reread\rr-part1-r1\`): every
+reading as 18.14's of part 1, line for line in its counts, each check held to part 1's lists with 0
+unexpected. The write-protected opening failed at the add button, as the attempt, its line 18 taking
+10.2 s.
+
+**What the readings rest on.** A reading's scratch directory must be short: a copy of a record
+below a long directory meets paths over 260 characters, which Python's file calls fail on this
+machine, so the readings ran below the scratchpad's root.
+
+**Time against the legacy runs**, each batch's cases from its session's run log, the legacy runs'
+from their step logs, in minutes:
+
+| Batch | Legacy | Corrected harness | 18.10 to 18.12, the fast pace |
+| --- | --- | --- | --- |
+| X1 | 34.7 | 16.9, and 2.1 for merge-fromPC-r2 again | 15.3 |
+| D01, D03, D08 (the bases) | 16.6 | 6.2 | 5.6 |
+| X5, with `mfPD-r3`'s attempt | 48.9 | 29.7 | 20.8 |
+| X2 | 116.5 | 53.6 | 47.6 |
+| X6 | 13.3 | 4.9 | 4.0, 11.0 with its two loads started again |
+| X3 | 116.1 | 50.1, and 2.5 for the kill again | 44.2 |
+| X4 | 74.2 | 31.2 | 27.8, 41.2 with its five loads started again |
+| K4, with 5 B's attempt | 89.4 | 100.3 | 54.8 |
+| state c twice more | none | 15.9 | 9.5 |
+| K5 | 54.4 | 61.2 | 35.0 |
+| K6, with the two host key attempts | 17.5 | 17.7, and 10.7 for sftp-s4 again | 8.5 |
+| R1 again; the write-protected opening again | 20.0; 3.5 | 12.5; 2.5 | 9.3; part 1's 1.1 |
+
+Part 2's batches took 581.6 minutes in the legacy runs and 371.8 on the corrected harness, their
+sessions 446.1 with the gate, R1 again, the runs again, the boots and the states (1.8 to 3.8 minutes
+a session). K4 and K5, paced, took longer than their legacy runs: every interval at least the
+record's, a step slower than the record's not made up, and each case's load and session besides.
+With part 1 (18.14: 187.1 and 121.1), the legacy runs of every ported batch took 768.7 minutes
+(12.8 h) and the cases on the corrected harness 492.9 (8.2 h), where the inventory estimated 4.8 h
+at the fast pace; part 1's pace measurement (106 minutes) and the gates are beside that.
+
+**Every row.** Of the inventory's 154 rows, 138 have a run on the corrected harness and its proof:
+part 1's K1 to K3 (18.14), R1 again (r1-1), part 2's X1 to X6 and K4 to K6, and section 17's batch,
+the gate. The other 16 are no gap of this stage but rows with no emulator case: the source harness
+alone holds the 13 rows of the first measurement whose claims are file claims (A-K01 to A-K06,
+A-K09, A-X01 to A-X04, A-X10, A-X11; `source-1`, 18.13) and section 17's edit and rec (F2, F3;
+18.5); and A-X12 has no counted run and no claim in the record, five attempts that wrote nothing.
+F counts a row's files (dumps, diffs, verdict files, way back, synchronize labels), Q its logs'
+questions and S its listings, against the record of the same tags; S of KeePassDX's rows is with
+18.10's set-aside, and every claim of a row holds but those its check's list names
+(`fast\expect\rr-part1-*.txt`, `rr-part2-*.txt`).
+
+| Row | Case | Batch | Run | Proof |
+| --- | --- | --- | --- | --- |
+| A-K01 | source cell first-save-argon | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K02 | source cell first-save-aes | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K03 | source cell first-save-aes-nocd | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K04 | source cell first-save-aes-plain | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K05 | source cell first-edit-e1 | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K06 | source cell first-edit-carriers | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K07 | rename-g | K1 | `rr-part1` | F 2/2, Q 1/1, S 1/1 |
+| A-K08 | delete | K1 | `rr-part1` | F 4/4, Q 1/1, S 1/1 |
+| A-K09 | source cell first-move | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-K10 | merge-first C P: merge-CP-r1, merge-CP-r2, merge-CP-r3 | K1 | `rr-part1` | F 6/6, Q 3/3, S 3/3 |
+| A-K11 | merge-first P C: merge-PC-r1, merge-PC-r2, merge-PC-r3 | K1 | `rr-part1` | F 6/6, Q 3/3, S 3/3 |
+| A-K12 | x-menu | K1 | `rr-part1` | Q 1/1, S 1/1, the menu held to `explore\k2a-menu.log` |
+| A-D01 | kpd-add: save-argon | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D02 | kpd-add: save-aes | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D03 | kpd-add: save-aes-nocd | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D04 | kpd-add: save-aes-plain | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D05 | kpd-edit-e1: edit-e1 | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D06 | kpd-edit-carriers: edit-carriers | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D07 | kpd-delete: delete | R1 | `rr-part1-r1` | F 4/4, Q 1/1, S 1/1 |
+| A-D08 | kpd-menus: menus | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1 |
+| A-D09 | kpd-edit-e1, as meant: edit-e1-password-not-typed | R1 | `rr-part1-r1` | F 2/2, Q 1/1, S 1/1; held to the intended record, the record's cell 3.3 superseded (18.11) |
+| A-X01 | source cell first-save-argon | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X02 | source cell first-save-aes | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X03 | source cell first-save-aes-nocd | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X04 | source cell first-save-aes-plain | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X05 | dx-merge-ten C P: merge-fromCP-r1, merge-fromCP-r2, merge-fromCP-r3 | X1 | `rr-part2` | F 12/12, Q 3/3, S 1/3; S: r2 and r3 the root's item count, which the record varies (18.10) |
+| A-X06 | dx-merge-ten P C: merge-fromPC-r1, merge-fromPC-r2, merge-fromPC-r3 | X1 | `rr-part2` | F 12/12, Q 3/3, S 3/3; r2 run again, its first run's press in the picker taken as a long press |
+| A-X07 | dx-edit-e1, as meant: edit-e1 | X1 | `rr-part2` | F 2/2, Q 1/1, S 1/1; held to the intended record, `4.4-e1-2` and `4.4-steps` superseded (18.10) |
+| A-X08 | dx-edit-carriers: edit-carriers | X1 | `rr-part2` | F 2/2, Q 1/1, S 1/1 |
+| A-X09 | dx-rename-g: rename-g | X1 | `rr-part2` | F 2/2, Q 1/1, S 1/1 |
+| A-X10 | source cell first-delete | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X11 | source cell first-move | source | `source-1` | no emulator case: the source harness's cell, `source-1` (18.13), its file claims held there |
+| A-X12 | no counted run | none | none | a gap by the record: no counted run (five failed attempts, nothing written) and no claim |
+| B-1a | ow-fg overwrite: fg-later-diff-overwrite-r1, fg-later-diff-overwrite-r2, fg-later-diff-overwrite-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-1b | ow-fg merge: fg-later-diff-merge-r1, fg-later-diff-merge-r2, fg-later-diff-merge-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-1c | ow-fg cancel: fg-later-diff-cancel-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-2a | ow-fg equal same: fg-equal-same-overwrite-r1, fg-equal-same-overwrite-r2, fg-equal-same-overwrite-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-2b | ow-fg earlier same: fg-earlier-same-overwrite-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-2c | ow-fg earlier diff: fg-earlier-diff-overwrite-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-2d | ow-fg equal diff: fg-equal-diff-overwrite-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-2e | ow-fg later same: fg-later-same-overwrite-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-2f | ow-fg NEW-ident: fg-later-ident-r1, fg-later-ident-r2, fg-later-ident-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-2g | ow-bg: bg-later-diff-overwrite-r1, bg-later-diff-overwrite-r2, bg-later-diff-overwrite-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-2h | ow-bg equal same: bg-equal-same-overwrite-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-3b | ow-openclose: openclose-later-diff-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-3c | ow-close: close-later-diff-r1, close-later-diff-r2, close-later-diff-r3 | K1 | `rr-part1` | F 9/9, Q 3/3, S 3/3 |
+| B-5 | ow-look: look-later-diff-r1, look-later-diff-r2 | K1 | `rr-part1` | F 6/6, Q 2/2, S 2/2 |
+| B-4 | ow-sync: sync-later-diff-r1 | K1 | `rr-part1` | F 3/3, Q 1/1, S 1/1 |
+| B-6a | ow-setting overwrite: nocheck-later-diff-overwrite-r1 | K2 | `rr-part1` | F 3/3, Q 1/1, S 0/1; S: the File handling screen's scroll, which the record varies (18.9) |
+| B-6b | ow-setting-reopen: nocheck-reopen-later-diff-r1 | K2 | `rr-part1` | F 3/3, Q 1/1, S 0/1; S: the File handling screen's scroll, which the record varies |
+| B-3d | ow-qu: qu-later-diff-overwrite-r1, qu-later-diff-overwrite-r2 | K2 | `rr-part1` | F 6/6, Q 2/2, S 0/2; S: the launcher's date after QuickUnlock, the moment's |
+| B-D1 | kpd-ow-fg: fg-later-diff-r1, fg-later-diff-r2, fg-later-diff-r3 | R1 | `rr-part1-r1` | F 9/9, Q 3/3, S 3/3 |
+| B-D3b | kpd-ow-lock: lock-later-diff-r1 | R1 | `rr-part1-r1` | F 3/3, Q 1/1, S 1/1 |
+| B-X1 | x-storages | K1 | `rr-part1` | Q 1/1, S 1/1; the storage list held to `explore\k2a-storages.log` |
+| B-6c | ow-setting, no answer (attempts): nocheck-later-diff-r1-attempt2, nocheck-later-diff-r2-attempt2 | K2 | `rr-part1` | Q 2/2, S 1/2; S: an attempt's scroll of the File handling screen, which the record varies |
+| B-6d | ow-setting-shown (attempts): nocheck-later-diff-r1-attempt1, nocheck-later-diff-r2-attempt1 | K2 | `rr-part1` | Q 2/2, S 2/2 |
+| C1 | sy-s1: s1-nothing-r1 | K3 | `rr-part1` | F 9/9, Q 1/1, S 0/1; S: the age the WebDAV browser gives a file, the moment's |
+| C2 | sy-s2: s2-server-r1, s2-server-r2 | K3 | `rr-part1` | F 18/18, Q 2/2, S 2/2 |
+| C3 | sy-s3a: s3a-phone-reachable-r1 | K3 | `rr-part1` | F 9/9, Q 1/1, S 1/1 |
+| C4 | sy-s3b: s3b-phone-serverstopped-r1 | K3 | `rr-part1` | F 9/9, Q 1/1, S 1/1 |
+| C5 | sy-s3c: s3c-phone-cacheonly-r1, s3c-phone-cacheonly-r2 | K3 | `rr-part1` | F 30/30, Q 2/2, S 2/2 |
+| C6 | sy-s4 merge: s4-both-cacheonly-merge-r1, s4-both-cacheonly-merge-r2 | K5 | `rr-part2` | F 66/66, Q 2/2, S 2/2 |
+| C7 | sy-s4 overwrite: s4-both-cacheonly-overwrite-r1 | K5 | `rr-part2` | F 33/33, Q 1/1, S 1/1 |
+| C8 | sy-s4b: s4b-both-serverstopped-merge-r1 | K5 | `rr-part2` | F 27/27, Q 1/1, S 1/1 |
+| C9 | sy-s4-b: s4B-both-cacheonly-bgsync-merge-r1 | K5 | `rr-part2` | F 33/33, Q 1/1, S 1/1 |
+| C10 | sy-s5 merge: s5-save-merge-r1, s5-save-merge-r2 | K3 | `rr-part1` | F 18/18, Q 2/2, S 2/2 |
+| C11 | sy-s5 overwrite: s5-save-overwrite-r1 | K3 | `rr-part1` | F 9/9, Q 1/1, S 1/1 |
+| C12 | sy-s5-b (and its attempt): s5B-save-bgsync-merge-r1, s5B-save-bgsync-r1-attempt1 | K4 | `rr-part2` | F 18/18, Q 2/2, S 2/2; with its attempt not counted, `3-5-B-showed` holding |
+| C13 | sy-s6 always merge: s6-alwaysmerge-r1 | K2 | `rr-part1` | F 9/9, Q 1/1, S 1/1 |
+| C14 | sy-s6 check off: s7-nocheck-r1 | K2 | `rr-part1` | F 9/9, Q 1/1, S 1/1 |
+| C15 | sy-s8: s8-reopen-r1, s8-reopen-r2 | K3 | `rr-part1` | F 30/30, Q 2/2, S 2/2 |
+| C16 | sy-s9: s9-quickunlock-merge-r1 | K2 | `rr-part1` | F 9/9, Q 1/1, S 0/1; S: the launcher's date after QuickUnlock, the moment's |
+| D01 | dx-save B41: save-B41 | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D02 | dx-save B41id: save-B41id | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D03 | dx-save B41aes: save-B41aes | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D04 | dx-save B40: save-B40 | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D05 | dx-save B40id: save-B40id | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D06 | dx-save B40aes: save-B40aes | X4 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D07 | dx-save B41unk: save-B41unk-r1, save-B41unk-r2 | X4 | `rr-part2` | F 4/4, Q 2/2, S 2/2; refused in both runs as recorded, r2's device log the record's |
+| D08 | dx-ch-entry: ch-entry | X4 | `rr-part2` | F 79/79, Q 0/1, S 1/1; Q: the record's s05 wait, a step not counted (18.10) |
+| D09 | dx-ch-records: ch-records | X4 | `rr-part2` | F 79/79, Q 1/1, S 1/1 |
+| D10 | dx-ch-group, as meant: ch-group | X4 | `rr-part2` | F 47/47, Q 1/1, S 1/1; held to the intended record, `2.4-s02` superseded (18.11) |
+| D11 | dx-ch-group2: ch-group2 | X4 | `rr-part2` | F 31/31, Q 1/1, S 0/1; S: the record's listing of the step that stopped chain G2 (18.11) |
+| D12 | dx-ch-delete: ch-delete | X4 | `rr-part2` | F 95/95, Q 1/1, S 1/1 |
+| D13 | dx-ch-move: ch-move | X4 | `rr-part2` | F 30/31, Q 1/1, S 1/1; F: the chain's last file, the record's holding its stopped s02's move (18.11) |
+| D14 | dx-ch-copy: ch-copy | X4 | `rr-part2` | F 47/47, Q 1/1, S 0/1; S: the record's listing of the step that stopped chain C (18.11) |
+| D15 | dx-ch-copy2: ch-copy2 | X4 | `rr-part2` | F 63/63, Q 1/1, S 1/1 |
+| D16 | dx-mf-ten, dx-mf mfPD (and its attempt): mfPD-r1, mfPD-r2, mfPD-r4, mfPD-r3 | X5 | `rr-part2` | F 42/44, Q 4/4, S 3/4; classes as the record: r1 and r2 ended, r4 never; mfPD-r3's attempt found the merge written, its file the recorded mfPD-r1's (2/2) |
+| D17 | dx-mf-hang mfPDhang: mfPDhang-r1, mfPDhang-r2 | X5 | `rr-part2` | F 20/36, Q 2/2, S 1/2; classes: both ended, the record's r1 never did; held to mfPDhang-r2 |
+| D18 | dx-mf mfDP: mfDP-r1, mfDP-r2, mfDP-r3 | X2 | `rr-part2` | F 54/54, Q 3/3, S 2/3; S: r3 the root's item count, which the record varies |
+| D19 | dx-ext-merge extmPD: extmPD-r2, extmPD-r3 | X2 | `rr-part2` | F 32/32, Q 2/2, S 2/2; classes as the record: r2 ended, r3 never |
+| D20 | dx-ext-merge extmDP: extmDP-r1, extmDP-r2 | X2 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D21 | dx-ext-reload extrPD: extrPD-r1, extrPD-r2 | X2 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D22 | dx-ext-reload extrPD, an entry added: extrPD-r3 | X2 | `rr-part2` | F 16/16, Q 1/1, S 1/1; its diff against DESK, as the record made it |
+| D23 | dx-ext-reload extrDP: extrDP-r1 | X2 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D24 | dx-ext-save extsPD: extsPD-r1, extsPD-r2 | X2 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D25 | dx-ext-save extsDP: extsDP-r2 | X2 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D26 | dx-ow-fg diff equal: ow-fg-diff-equal-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D27 | dx-ow-fg plus1: ow-fg-diff-plus1-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D28 | dx-ow-fg plus5: ow-fg-diff-plus5-r1, ow-fg-diff-plus5-r2 | X3 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D29 | dx-ow-fg plus9: ow-fg-diff-plus9-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D30 | dx-ow-fg plus10: ow-fg-diff-plus10-r1, ow-fg-diff-plus10-r2 | X3 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D31 | dx-ow-fg plus11: ow-fg-diff-plus11-r2, ow-fg-diff-plus11-r3 | X3 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D32 | dx-ow-fg plus15: ow-fg-diff-plus15-r2 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D33 | dx-ow-fg plus60: ow-fg-diff-plus60-r1, ow-fg-diff-plus60-r2 | X3 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D34 | dx-ow-fg earlier: ow-fg-diff-earlier-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D35 | dx-ow-fg same equal: ow-fg-same-equal-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D36 | dx-ow-fg same plus5: ow-fg-same-plus5-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D37 | dx-ow-fg same plus60: ow-fg-same-plus60-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D38 | dx-ow-fg ident plus60: ow-fg-ident-plus60-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D39 | dx-ow-bg plus5: ow-bg-diff-plus5-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D40 | dx-ow-bg plus60: ow-bg-diff-plus60-r1, ow-bg-diff-plus60-r2 | X3 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D41 | dx-ow-inplace plus5: ow-inplace-diff-plus5-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D42 | dx-ow-inplace plus60: ow-inplace-diff-plus60-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D43 | dx-ow-kill plus5: ow-kill-diff-plus5-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1; run again, Unlock having taken none of ten presses |
+| D44 | dx-ow-lock plus5: ow-lock-diff-plus5-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D45 | dx-ow-lock plus60: ow-lock-diff-plus60-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 1/1 |
+| D46 | dx-ow-noauto merge: ow-noauto-merge-plus60-r1 | X3 | `rr-part2` | F 16/16, Q 1/1, S 0/1; S: the preferences' `timeout_backup_key`, a moment of the run |
+| D47 | dx-ow-noauto save: ow-noauto-save-plus60-r2 | X3 | `rr-part2` | F 16/16, Q 1/1, S 0/1; S: the preferences' `timeout_backup_key`, a moment of the run |
+| D48 | dx-save HATT: save-HATT-r1, save-HATT-r2 | X4 | `rr-part2` | F 32/32, Q 2/2, S 2/2 |
+| D49 | dx-mf mfHATT: mfHATT-r1, mfHATT-r2 | X2 | `rr-part2` | F 36/36, Q 2/2, S 2/2 |
+| D50 | dx-mf mfHATTrev: mfHATTrev-r1 | X2 | `rr-part2` | F 18/18, Q 1/1, S 1/1 |
+| D51 | dx-mf mfHHIST: mfHHIST-r1, mfHHIST-r2 | X2 | `rr-part2` | F 36/36, Q 2/2, S 1/2; S: r2 the root's item count, which the record varies |
+| D52 | dx-mf-hang mfHNESTg: mfHNESTg-r1, mfHNESTg-r2 | X5 | `rr-part2` | F 8/8, Q 2/2, S 2/2; classes as the record: both never ended |
+| D53 | dx-mf-hang mfHNESTe: mfHNESTe-r1, mfHNESTe-r2 | X2 | `rr-part2` | F 36/36, Q 2/2, S 2/2; classes as the record: both ended |
+| D54 | dx-mf mfHNESTrev: mfHNESTrev-r1 | X2 | `rr-part2` | F 18/18, Q 1/1, S 1/1 |
+| D55 | dx-mf mfStale on DXMFPD: mfStale-r1 | X2 | `rr-part2` | F 4/4, Q 1/1, S 1/1; on DXMFPD, which mfPD-r1 made |
+| D56 | dx-ch-history: ch-history-r1 | X4 | `rr-part2` | F 63/63, Q 1/1, S 1/1 |
+| D57 | dx-mf mfHL: mfHL-r1, mfHL-r2 | X2 | `rr-part2` | F 36/36, Q 2/2, S 2/2 |
+| D58 | k2a-on-dx DXMFPD: k2a-DXMFPD | X6 | `rr-part2` | F 16/16, Q 1/1, S 1/1; on DXMFPD, made by mfPD-r1 |
+| D59 | k2a-on-dx DXSAVE: k2a-DXSAVE | X6 | `rr-part2` | F 16/16, Q 1/1, S 1/1; on DXSAVE, made by D01 |
+| D60 | k2a-on-dx DXAES: k2a-DXAES | X6 | `rr-part2` | F 16/16, Q 1/1, S 1/1; on DXAES, made by D03 |
+| D61 | k2a-on-dx DXEDIT: k2a-DXEDIT | X6 | `rr-part2` | F 16/16, Q 1/1, S 1/1; on DXEDIT, made by D08 |
+| D62 | k2a-merge-on-dx: k2a-merge-DXEDIT-DESK | X6 | `rr-part2` | F 16/16, Q 1/1, S 1/1; on DXEDIT; K2AM made again, as the record's |
+| E1 | bg-off a: bg-a-amcoff-r1 | K4 | `rr-part2` | F 27/27, Q 1/1, S 1/1; times: "Merge changes?" 55.0 s after the thaw, outside 45 to 53 s, the miss |
+| E2 | bg-on a: bg-a-amcon-r1 | K4 | `rr-part2` | F 27/27, Q 1/1, S 1/1 |
+| E3 | bg-off b: bg-b-amcoff-r1 | K4 | `rr-part2` | F 27/27, Q 1/1, S 1/1 |
+| E4 | bg-on b: bg-b-amcon-r1, bg-b-amcon-r2 | K4 | `rr-part2` | F 54/54, Q 2/2, S 2/2 |
+| E5 | bg-off c: bg-c-amcoff-r1 | K4 | `rr-part2` | F 27/27, Q 1/1, S 0/1; S: the first screen after the kill FileSelectActivity, PasswordActivity in the record |
+| E6 | bg-on c (and two more): bg-c-amcon-r1, bg-c-amcon-r2, bg-c-amcon-r3 | K4 | `rr-part2` | F 27/27, Q 1/1, S 1/1; and r2, r3 in r1's place: F 455/455, Q 19/19, times 14/14 each; r2's first screen after the kill FileSelectActivity |
+| E7 | bg-off d: bg-d-amcoff-r1 | K4 | `rr-part2` | F 27/27, Q 1/1, S 1/1 |
+| E8 | bg-on d: bg-d-amcon-r1, bg-d-amcon-r2, bg-d-amcon-r3 | K4 | `rr-part2` | F 66/81, Q 1/3, S 1/3; the crash in r2, not r1: read by class, r1 in r2's place 455/455 files, r3 455/455, r2 in r1's 445 of 461, its local backup rewritten |
+| E9 | cancel-a: cancel-A-r1 | K4 | `rr-part2` | F 21/21, Q 1/1, S 1/1 |
+| E10 | cancel-b: cancel-B-r1 | K4 | `rr-part2` | F 15/15, Q 1/1, S 1/1 |
+| E11 | adv: adv-r1 | K5 | `rr-part2` | F 78/78, Q 1/1, S 1/1; turn 2 merged 29.8 s after Save, inside 25 to 33 s |
+| E12 | sftp-s2 (and its host key attempt): sftp-s2-r1, sftp-s2-r1-hostkey | K6 | `rr-part2` | F 12/12, Q 2/2, S 2/2; with its host key attempt; S with the SFTP login's password field set aside, its dots as many as the invented password's characters |
+| E13 | sftp-s4 (and its host key attempt): sftp-s4-merge-r1, sftp-s4-merge-r1-hostkey | K6 | `rr-part2` | F 36/36, Q 2/2, S 2/2; with its host key attempt; run again, the system's "isn't responding" having stopped its first run; S with the password field set aside |
+| F1 | save: add-r1, add-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
+| F2 | source job edit | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`fast\source\recorded\`) |
+| F3 | source job rec | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`fast\source\recorded\`) |
+| F4 | merge: merge-AB-r1, merge-AB-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
+| F5 | merge: merge-BA-r1, merge-BA-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
+| F6 | dav: dav-AB-r1, dav-AB-r2 | gate | `rr-gate2` | F 4/4 blocks, Q 2/2 |
+| F7 | dav: dav-BA-r1, dav-BA-r2 | gate | `rr-gate2` | F 4/4 blocks, Q 2/2 |
