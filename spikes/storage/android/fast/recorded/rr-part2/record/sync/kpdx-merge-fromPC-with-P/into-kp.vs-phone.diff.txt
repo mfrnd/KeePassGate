@@ -1,0 +1,16 @@
+1c1
+< # file kpdx-merge-fromPC-r1.kdbx size=9353 sha256=d042e1f747b5f1259c2c07454fdb9a5a3df51751854ec9c01c65949061e2a460
+---
+> # file into-kp.kdbx size=10037 sha256=6f04b939e440f60d87ffb23f1605f04547045ebc0266e37407ab80c3c0bcbc31
+449c449
+< E Y3 parent G (G)
+---
+> E Y3 parent N (N)
+477c477
+< G G children groups=1 entries=7
+---
+> G G children groups=1 entries=6
+503c503
+< G N children groups=0 entries=1
+---
+> G N children groups=0 entries=2

@@ -1,0 +1,166 @@
+### 2026-12-07T15:17:23.737Z dx-merge-ten kpdx merge-fromCP-r2 flow=kpdx-B-from.flow opened=C arriving=P reset=snapshot state=dx FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r2-src (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.3 s
+device clock 2026-12-07T15:09:18, host 2026-12-07T15:17:26.832Z
+device clock set: Mon Dec  7 15:17:26 UTC 2026
+new session after the load (9.5 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/C.kdbx: 1 file pushed, 0 skipped. 33.8 MB/s (9829 bytes in 0.000s)
+pushed sha256 dc47db7d9f972258d20a7c894fabd708a5bb2d7abe8da8da4b38f402ba74f1cc
+arriving sha256 0f4a23314efd65b76d4d62a934ce4d5ee29d15c3db35453317fe3dc519ba18bd
+[2026-12-07T15:17:36.704Z] kpdx-B-from.flow:5 include kpdx-open.flow
+[2026-12-07T15:17:36.704Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=108ms (0ms mobile, 0ms wifi, 108ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T15:17:37.445Z]   (0.74 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-07T15:17:37.445Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-07T15:17:39.506Z]   (2.06 s: waitfor rid:open_database_button 30)
+[2026-12-07T15:17:39.506Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-07T15:17:39.874Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T15:17:45.312Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T15:17:46.670Z]   desc:Show roots after 2 press(es)
+[2026-12-07T15:17:46.670Z]   (7.16 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-07T15:17:46.670Z] kpdx-open.flow:7 include picker.flow
+[2026-12-07T15:17:46.670Z] picker.flow:4 pick kpdx-merge-fromCP-r2.kdbx
+[2026-12-07T15:17:47.346Z]   tapped (350, 1271) 'kpdx-merge-fromCP-r2.kdbx'
+[2026-12-07T15:17:47.346Z]   (0.68 s: pick kpdx-merge-fromCP-r2.kdbx)
+[2026-12-07T15:17:47.346Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-07T15:17:51.812Z]   (4.47 s: waitfor rid:password_text_view 40)
+[2026-12-07T15:17:51.812Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-07T15:17:54.496Z]   typed 35 characters
+[2026-12-07T15:17:54.496Z]   (2.68 s: typepw rid:password_text_view <the password>)
+[2026-12-07T15:17:54.496Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-07T15:17:54.812Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:18:00.185Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:18:05.717Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:18:10.970Z]   rid:add_button after 3 press(es)
+[2026-12-07T15:18:10.970Z]   (16.47 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-07T15:18:10.970Z] kpdx-B-from.flow:6 adb push <work>/work/base/P.kdbx /sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx
+<home>/kpg-fast/files/bases/P.kdbx: 1 file pushed, 0 skipped. 29.9 MB/s (8309 bytes in 0.000s)
+[2026-12-07T15:18:11.042Z]   (0.07 s: raw push <home>/kpg-fast/files/bases/P.kdbx /sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx)
+[2026-12-07T15:18:11.042Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx
+0f4a23314efd65b76d4d62a934ce4d5ee29d15c3db35453317fe3dc519ba18bd  /sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx
+[2026-12-07T15:18:11.113Z]   (0.07 s: raw shell sha256sum /sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx)
+[2026-12-07T15:18:11.113Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-07T15:18:15.114Z]   (4.00 s: sleep 4)
+[2026-12-07T15:18:15.114Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-07T15:18:37.284Z]   drawer open after 5 attempt(s)
+[2026-12-07T15:18:37.284Z]   (22.17 s: drawer rid:menu_merge_from)
+[2026-12-07T15:18:37.284Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-07T15:18:37.996Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
+[2026-12-07T15:18:37.996Z]   (0.71 s: tap rid:menu_merge_from)
+[2026-12-07T15:18:37.996Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-07T15:18:39.143Z]   (1.15 s: waitfor rid:setup_check_password_edit_text 20)
+[2026-12-07T15:18:39.144Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-07T15:18:42.116Z]   typed 'dumm'
+[2026-12-07T15:18:42.116Z]   (2.97 s: type rid:setup_check_password_edit_text dumm)
+[2026-12-07T15:18:42.116Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-07T15:18:43.261Z]   tapped (887, 1111) 'Check'
+[2026-12-07T15:18:45.176Z]   desc:Show roots after 1 press(es)
+[2026-12-07T15:18:45.176Z]   (3.06 s: tapuntil text:Check desc:Show roots 30)
+[2026-12-07T15:18:45.176Z] kpdx-B-from.flow:14 include picker-src.flow
+[2026-12-07T15:18:45.176Z] picker-src.flow:2 pick kpdx-merge-fromCP-r2-src.kdbx
+[2026-12-07T15:18:45.746Z]   tapped (350, 1271) 'kpdx-merge-fromCP-r2-src.kdbx'
+[2026-12-07T15:18:45.747Z]   (0.57 s: pick kpdx-merge-fromCP-r2-src.kdbx)
+[2026-12-07T15:18:45.747Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-07T15:18:49.223Z]   (3.48 s: waitfor rid:title_database 30)
+[2026-12-07T15:18:49.223Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-07T15:18:52.138Z]   typed 35 characters
+[2026-12-07T15:18:52.138Z]   (2.92 s: typepw rid:password_text_view <the password>)
+[2026-12-07T15:18:52.138Z] mark /sdcard/Download/kpdx-merge-fromCP-r2.kdbx
+[2026-12-07T15:18:52.199Z]   marked /sdcard/Download/kpdx-merge-fromCP-r2.kdbx sha256 dc47db7d9f972258
+[2026-12-07T15:18:52.199Z]   (0.06 s)
+[2026-12-07T15:18:52.199Z] kpdx-B-from.flow:17 tap ^OK$
+[2026-12-07T15:18:52.556Z]   tapped (887, 1173) 'OK'
+[2026-12-07T15:18:52.556Z]   (0.36 s: tap text:OK)
+[2026-12-07T15:18:52.556Z] kpdx-B-from.flow:18 sleep 10
+[2026-12-07T15:19:02.556Z]   (10.00 s: sleep 10)
+[2026-12-07T15:19:02.557Z] kpdx-B-from.flow:19 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.1' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (452, 471)   id=nav_database_name            text='Storage probe (invented)' desc=''
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-merge-fromCP-r2.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='14' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (64, 565)    id=node_child_numbers           text='8' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (247, 559)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 614)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 611)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 611)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='6' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (275, 738)   id=node_text                    text='KPG' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (344, 892)   id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-07T15:19:02.630Z]   (0.07 s: list)
+total 32
+-rw------- 1 u0_a159 u0_a159 8309 2026-12-06 11:39:59.000000000 +0100 kpdx-merge-fromCP-r2-src.kdbx
+-rw------- 1 u0_a159 u0_a159 9321 2026-12-07 16:18:52.408000000 +0100 kpdx-merge-fromCP-r2.kdbx
+
+device kpdx-merge-fromCP-r2-src.kdbx sha256 0f4a23314efd65b76d4d62a934ce4d5ee29d15c3db35453317fe3dc519ba18bd 8309 bytes, mtime 2026-12-06 11:39:59.000000000 +0100
+/sdcard/Download/kpdx-merge-fromCP-r2-src.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (8309 bytes in 0.045s)
+device kpdx-merge-fromCP-r2.kdbx sha256 45686684e735ffe48ea53aa3fa5e06a13205c875d693b70590ca88514892c2d9 9321 bytes, mtime 2026-12-07 16:18:52.408000000 +0100
+/sdcard/Download/kpdx-merge-fromCP-r2.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9321 bytes in 0.051s)
+### flow rc=0 2026-12-07T15:19:04.964Z

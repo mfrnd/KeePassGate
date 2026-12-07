@@ -1,0 +1,67 @@
+--------- beginning of main
+12-07 19:06:34.819 W/t.keepass.libr( 5238): Unexpected CPU variant for X86 using defaults: x86_64
+12-07 19:06:34.937 I/t.keepass.libr( 5238): The ClassLoaderContext is a special shared library.
+12-07 19:06:35.060 D/NetworkSecurityConfig( 5238): No Network Security Config specified, using platform default
+12-07 19:06:35.062 D/NetworkSecurityConfig( 5238): No Network Security Config specified, using platform default
+12-07 19:06:35.068 I/MultiDex( 5238): VM with version 2.1.0 has multidex support
+12-07 19:06:35.068 I/MultiDex( 5238): Installing application
+12-07 19:06:35.068 I/MultiDex( 5238): VM has multidex support, MultiDex support library is disabled.
+12-07 19:06:35.114 D/com.kunzisoft.keepass.activities.stylish.Stylish( 5238): Attaching to com.kunzisoft.keepass.libre
+12-07 19:06:35.201 D/libEGL  ( 5238): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-07 19:06:35.204 D/libEGL  ( 5238): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-07 19:06:35.206 D/libEGL  ( 5238): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-07 19:06:35.231 D/AppCompatDelegate( 5238): Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-07 19:06:35.338 D/com.kunzisoft.keepass.utils.DexUtil( 5238): Failed to check for DeX mode; likely not Samsung device: java.lang.NoSuchFieldException: SEM_DESKTOP_MODE_ENABLED
+12-07 19:06:35.338 D/com.kunzisoft.keepass.utils.MagikeyboardUtil( 5238): Setting service state: true
+12-07 19:06:35.415 I/com.kunzisoft.keepass.viewmodels.DatabaseFilesViewModel( 5238): No default database to prepare
+12-07 19:06:35.661 D/HostConnection( 5238): HostConnection::get() New Host Connection established 0x749eb4889210, tid 5261
+12-07 19:06:35.685 D/HostConnection( 5238): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 19:06:35.706 D/EGL_emulation( 5238): eglCreateContext: 0x749ea48e29e0: maj 3 min 0 rcv 3
+12-07 19:06:35.712 D/EGL_emulation( 5238): eglMakeCurrent: 0x749ea48e29e0: ver 3 0 (tinfo 0x749e448b12c0) (first time)
+12-07 19:06:35.742 I/Gralloc4( 5238): mapper 4.x is not supported
+12-07 19:06:35.745 D/HostConnection( 5238): createUnique: call
+12-07 19:06:35.747 D/HostConnection( 5238): HostConnection::get() New Host Connection established 0x749eb4889990, tid 5261
+12-07 19:06:35.832 D/HostConnection( 5238): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-07 19:06:36.431 I/OpenGLRenderer( 5238): Davey! duration=1341ms; Flags=1, IntendedVsync=95263699482, Vsync=95680366132, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=95694556403, AnimationStart=95694564537, PerformTraversalsStart=95754241620, DrawStart=96021499577, SyncQueued=96060196185, SyncStart=96066344987, IssueDrawCommandsStart=96066601775, SwapBuffers=96558587168, FrameCompleted=96611570395, DequeueBufferDuration=238243, QueueBufferDuration=5969395, GpuCompleted=2563467345148232566, 
+12-07 19:06:36.638 I/Choreographer( 5238): Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-07 19:06:36.723 I/OpenGLRenderer( 5238): Davey! duration=1123ms; Flags=0, IntendedVsync=95780315791, Vsync=96813649083, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=96821087086, AnimationStart=96821088671, PerformTraversalsStart=96821699826, DrawStart=96822389378, SyncQueued=96823398566, SyncStart=96823777214, IssueDrawCommandsStart=96824456066, SwapBuffers=96835790107, FrameCompleted=96904550029, DequeueBufferDuration=1264711, QueueBufferDuration=45660671, GpuCompleted=-502761581221019727, 
+12-07 19:06:36.837 I/t.keepass.libr( 5238): IncrementDisableThreadFlip blocked for 5.877ms
+12-07 19:06:36.996 I/t.keepass.libr( 5238): Background young concurrent copying GC freed 35052(2760KB) AllocSpace objects, 1(20KB) LOS objects, 88% free, 3236KB/27MB, paused 2.672ms total 178.418ms
+12-07 19:06:41.068 D/ProfileInstaller( 5238): Installing profile for com.kunzisoft.keepass.libre
+12-07 19:06:47.290 D/UriUtil ( 5238): Take read permission content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx
+12-07 19:06:47.291 D/UriUtil ( 5238): Take write permission content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx
+12-07 19:06:51.496 I/OpenGLRenderer( 5238): Davey! duration=4210ms; Flags=1, IntendedVsync=107463304480, Vsync=107546637810, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=107558325399, AnimationStart=107558349206, PerformTraversalsStart=107558355278, DrawStart=107619433434, SyncQueued=111603930345, SyncStart=111607571775, IssueDrawCommandsStart=111607813110, SwapBuffers=111645457851, FrameCompleted=111677800198, DequeueBufferDuration=2591582, QueueBufferDuration=560794, GpuCompleted=6690654487202290054, 
+12-07 19:06:51.715 D/DeviceUnlockViewModel( 5238): Connect to device unlock
+12-07 19:06:51.751 D/UriUtil ( 5238): Check URI permission : UriPermission {uri=content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx, modeFlags=3, persistedTime=1796666807292}
+12-07 19:07:10.591 D/com.kunzisoft.keepass.database.file.input.DatabaseInput( 5238): Start retrieving database key...
+12-07 19:07:10.759 D/com.kunzisoft.keepass.database.file.input.DatabaseInput( 5238): Stop retrieving database key... 167 ms
+12-07 19:07:10.760 D/com.kunzisoft.keepass.database.file.input.DatabaseInput( 5238): Start decrypting database content...
+12-07 19:07:11.414 I/t.keepass.libr( 5238): Background concurrent copying GC freed 264883(29MB) AllocSpace objects, 16(620KB) LOS objects, 49% free, 13MB/27MB, paused 150us total 123.070ms
+12-07 19:07:11.702 D/com.kunzisoft.encrypt.aes.NativeAESCipherSpi( 5238): queued cipher context: 128225787849392
+12-07 19:07:11.727 E/com.kunzisoft.keepass.database.element.Database( 5238): Unable to load the database
+12-07 19:07:11.729 E/ActionRunnable( 5238): success=false, message=Invalid end element: Context MetaEnd element: KPGUnknownMeta
+12-07 19:07:11.729 E/ActionRunnable( 5238): com.kunzisoft.keepass.database.exception.XMLMalformedDatabaseException: Invalid end element: Context MetaEnd element: KPGUnknownMeta
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.file.input.DatabaseInputKDBX.endXmlElement(DatabaseInputKDBX.kt:848)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.file.input.DatabaseInputKDBX.readDocumentStreamed(DatabaseInputKDBX.kt:338)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.file.input.DatabaseInputKDBX.openDatabase(DatabaseInputKDBX.kt:222)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.element.Database.loadData$lambda$28(Database.kt:588)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.element.Database.$r8$lambda$3KwVR2SIdHAgVRKxSoxQ4w7MpcU(Unknown Source:0)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.element.Database$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.element.Database.readDatabaseStream(Database.kt:773)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.element.Database.loadData(Database.kt:562)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.database.action.LoadDatabaseRunnable.onActionRun(LoadDatabaseRunnable.kt:62)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.tasks.ActionRunnable.run(ActionRunnable.kt:36)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at com.kunzisoft.keepass.services.DatabaseTaskNotificationService$executeAction$2$1$asyncResult$1.invokeSuspend(DatabaseTaskNotificationService.kt:660)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:584)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:811)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:715)
+12-07 19:07:11.729 E/ActionRunnable( 5238): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:702)
+12-07 19:07:11.741 I/android.content.Context( 5238): Close database after inactivity or manual lock
+12-07 19:07:11.743 D/TimeoutHelper( 5238): TimeoutHelper cancel
+12-07 19:07:11.968 D/UriUtil ( 5238): Check URI permission : UriPermission {uri=content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx, modeFlags=3, persistedTime=1796666807292}
+12-07 19:07:11.968 D/UriUtil ( 5238): Release write permission : content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx
+12-07 19:07:11.970 D/UriUtil ( 5238): Release read permission content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-save-B41unk.kdbx

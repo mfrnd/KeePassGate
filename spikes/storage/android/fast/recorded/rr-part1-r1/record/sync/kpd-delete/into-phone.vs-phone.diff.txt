@@ -1,0 +1,22 @@
+1c1
+< # file kpd-delete.kdbx size=7237 sha256=f20c1e98efd6d3350647e27ff378d5d53c18743dd0d4d6d0438817b601ee803e
+---
+> # file into-phone.kdbx size=7893 sha256=e8616eab85745523da52a8549d9a906185f88f62dc127fa94a11a7402a31802f
+6a7
+> E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+144a146
+> E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+334c336
+< G Bin t.accessed 2026-12-07T21:54:54Z
+---
+> G Bin t.accessed 2026-11-01T10:05:00Z
+340a343
+> G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+347c350
+< G G t.accessed 2026-12-07T21:54:44Z
+---
+> G G t.accessed 2026-11-01T10:00:00Z
+386c389
+< G Root t.accessed 2026-12-07T21:54:54Z
+---
+> G Root t.accessed 2026-11-01T10:00:00Z

@@ -1,0 +1,355 @@
+### 2026-12-07T17:28:53.896Z dx-ow-inplace kpdx ow-inplace-diff-plus5-r1 flow=kpdx-ow-inplace.flow opened=OLD arriving=NEW-diff reset=snapshot state=dx FLOW=kpdx-ow-inplace.flow TYPED=typepwdx MODE=plus5 (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 3.8 s, adb 0.2 s
+device clock 2026-12-07T17:03:41, host 2026-12-07T17:28:59.690Z
+device clock set: Mon Dec  7 17:28:59 UTC 2026
+new session after the load (7.8 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 332.2 MB/s (17349 bytes in 0.000s)
+given 17349 bytes, mtime 2026-12-07 18:19:07.000000000 +0100 sha256 23237e5de12956a90f2fe5456e04cbc621f6c9fc5172fa5672361e529c1a087c
+arriving sha256 7ab738df5b54859088eae514a5b75938fbb4adacd4d58e9115bf21a9ac02d876
+[2026-12-07T17:29:07.829Z] kpdx-ow-inplace.flow:3 include kpdx-open.flow
+[2026-12-07T17:29:07.829Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=86ms (0ms mobile, 0ms wifi, 86ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T17:29:08.486Z]   (0.66 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-07T17:29:08.486Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-07T17:29:10.629Z]   (2.14 s: waitfor rid:open_database_button 30)
+[2026-12-07T17:29:10.629Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-07T17:29:11.589Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T17:29:17.331Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T17:29:19.001Z]   desc:Show roots after 2 press(es)
+[2026-12-07T17:29:19.001Z]   (8.37 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-07T17:29:19.001Z] kpdx-open.flow:7 include picker.flow
+[2026-12-07T17:29:19.001Z] picker.flow:4 pick kpdx-ow-inplace-diff-plus5-r1.kdbx
+[2026-12-07T17:29:19.832Z]   tapped (350, 1271) 'kpdx-ow-inplace-diff-plus5-r1.kdbx'
+[2026-12-07T17:29:19.832Z]   (0.83 s: pick kpdx-ow-inplace-diff-plus5-r1.kdbx)
+[2026-12-07T17:29:19.832Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-07T17:29:24.317Z]   (4.48 s: waitfor rid:password_text_view 40)
+[2026-12-07T17:29:24.317Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-07T17:29:27.132Z]   typed 35 characters
+[2026-12-07T17:29:27.132Z]   (2.82 s: typepw rid:password_text_view <the password>)
+[2026-12-07T17:29:27.132Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-07T17:29:27.743Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T17:29:33.064Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T17:29:38.946Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T17:29:44.776Z]   rid:add_button after 3 press(es)
+[2026-12-07T17:29:44.776Z]   (17.64 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-07T17:29:44.776Z] kpdx-ow-inplace.flow:4 tapuntil node_text@^G$ node_text@^E2$ 40
+[2026-12-07T17:29:45.773Z]   tapped (247, 713) 'G'
+[2026-12-07T17:29:51.943Z]   tapped (247, 713) 'G'
+[2026-12-07T17:29:54.011Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") after 2 press(es)
+[2026-12-07T17:29:54.011Z]   (9.24 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 40)
+[2026-12-07T17:29:54.011Z] kpdx-ow-inplace.flow:5 sleep 3
+[2026-12-07T17:29:57.012Z]   (3.00 s: sleep 3)
+[2026-12-07T17:29:57.012Z] kpdx-ow-inplace.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx <work>/work/base/NEW-diff.kdbx plus5
+[2026-12-07T17:29:57.441Z]   | replace: before 17349 bytes, mtime 2026-12-07 18:19:07.000000000 +0100 sha256 23237e5de12956a90f2fe5456e04cbc621f6c9fc5172fa5672361e529c1a087c
+[2026-12-07T17:29:57.441Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 69.8 MB/s (19541 bytes in 0.000s)
+[2026-12-07T17:29:57.441Z]   | replace: after  19541 bytes, mtime 2026-12-07 18:19:12.000000000 +0100 sha256 7ab738df5b54859088eae514a5b75938fbb4adacd4d58e9115bf21a9ac02d876 (mode plus5, from NEW-diff.kdbx)
+[2026-12-07T17:29:57.441Z]   (0.43 s: host sh <home>/kpg-fast/scripts/kpdx/replace.sh /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx plus5)
+[2026-12-07T17:29:57.441Z] kpdx-ow-inplace.flow:7 sleep 2
+[2026-12-07T17:29:59.441Z]   (2.00 s: sleep 2)
+[2026-12-07T17:29:59.441Z] kpdx-ow-inplace.flow:8 longpressuntil node_text@^E2$ menu_move 60 2000 600
+[2026-12-07T17:30:02.375Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
+[2026-12-07T17:30:10.520Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
+[2026-12-07T17:30:18.701Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
+[2026-12-07T17:30:27.044Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
+[2026-12-07T17:30:27.160Z]   rid:menu_move after 4 press(es)
+[2026-12-07T17:30:27.160Z]   (27.72 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") rid:menu_move 60 2000 600)
+[2026-12-07T17:30:27.160Z] kpdx-ow-inplace.flow:9 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-07T17:30:31.299Z]   textre:(?s).*modified outside.* is not there
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-07T17:30:31.377Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-07T17:30:31.377Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-07T17:30:31.377Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-07T17:30:31.377Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-07T17:30:31.377Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-07T17:30:31.377Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-07T17:30:31.377Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-07T17:30:31.377Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-07T17:30:31.377Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-07T17:30:31.378Z]   TextView            (205, 75)    id=clock                        text='6:30' desc='6:30 PM'
+[2026-12-07T17:30:31.378Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (282, 75)    id=                             text='' desc='Appium Settings notification: '
+[2026-12-07T17:30:31.378Z]   ImageView           (343, 75)    id=                             text='' desc='KeePassDX notification: Database opened'
+[2026-12-07T17:30:31.378Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-07T17:30:31.378Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-07T17:30:31.378Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-07T17:30:31.378Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-07T17:30:31.378Z]   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (540, 1170)  id=content                      text='' desc=''
+[2026-12-07T17:30:31.378Z]   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+[2026-12-07T17:30:31.378Z]   ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+[2026-12-07T17:30:31.378Z]   FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+[2026-12-07T17:30:31.378Z]   ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+[2026-12-07T17:30:31.378Z]   ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+[2026-12-07T17:30:31.378Z]   ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+[2026-12-07T17:30:31.378Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+[2026-12-07T17:30:31.378Z]   TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+[2026-12-07T17:30:31.378Z]   Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+[2026-12-07T17:30:31.378Z]   Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+[2026-12-07T17:30:31.378Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-07T17:30:31.378Z]   ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+[2026-12-07T17:30:31.378Z]   ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+[2026-12-07T17:30:31.378Z]   RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+[2026-12-07T17:30:31.378Z]   LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+[2026-12-07T17:30:31.378Z]   RecyclerView        (540, 409)   id=breadcrumb_list              text='' desc=''
+[2026-12-07T17:30:31.378Z]   CardView       c    (278, 409)   id=breadcrumb_group             text='' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (86, 409)    id=group_icon                   text='' desc='Icon name'
+[2026-12-07T17:30:31.378Z]   TextView            (298, 408)   id=group_name                   text='Storage probe' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (491, 409)   id=group_separator              text='' desc=''
+[2026-12-07T17:30:31.378Z]   CardView       c    (778, 409)   id=breadcrumb_group             text='' desc=''
+[2026-12-07T17:30:31.378Z]   TextView            (558, 388)   id=group_numbers                text='5' desc=''
+[2026-12-07T17:30:31.378Z]   ImageView           (604, 408)   id=group_icon                   text='' desc=''
+[2026-12-07T17:30:31.378Z]   TextView            (844, 383)   id=group_name                   text='G' desc=''
+[2026-12-07T17:30:31.378Z]   RecyclerView   f    (844, 438)   id=group_tags_list_view         text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView       c    (783, 435)   id=tag_name                     text='kpg.reader' desc=''
+[2026-12-07T17:30:31.379Z]   TextView       c    (941, 435)   id=tag_name                     text='team' desc=''
+[2026-12-07T17:30:31.379Z]   FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+[2026-12-07T17:30:31.379Z]   RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+[2026-12-07T17:30:31.379Z]   RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (64, 565)    id=node_child_numbers           text='1' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (127, 585)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (247, 584)   id=node_text                    text='N' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+[2026-12-07T17:30:31.379Z]   ViewGroup      c    (534, 739)   id=node_container               text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (127, 739)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:31.379Z]   LinearLayout        (606, 739)   id=node_container_info          text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (349, 739)   id=node_text                    text='KPG marker' desc=''
+[2026-12-07T17:30:31.379Z]   ViewGroup      c    (534, 900)   id=node_container               text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (127, 901)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:31.379Z]   LinearLayout        (573, 900)   id=node_container_info          text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (257, 856)   id=node_text                    text='E1' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (343, 899)   id=node_subtext                 text='alice-invented' desc=''
+[2026-12-07T17:30:31.379Z]   RecyclerView        (288, 949)   id=node_tags_list_view          text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView       c    (285, 946)   id=tag_name                     text='work' desc=''
+[2026-12-07T17:30:31.379Z]   LinearLayout        (981, 901)   id=node_options                 text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (981, 901)   id=node_attachment_icon         text='' desc=''
+[2026-12-07T17:30:31.379Z]   ViewGroup      c    (534, 1062)  id=node_container               text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (127, 1062)  id=node_icon                    text='' desc=''
+[2026-12-07T17:30:31.379Z]   LinearLayout        (606, 1062)  id=node_container_info          text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (257, 1043)  id=node_text                    text='E2' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (335, 1086)  id=node_subtext                 text='bob-invented' desc=''
+[2026-12-07T17:30:31.379Z]   ViewGroup      c    (534, 1216)  id=node_container               text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageView           (127, 1216)  id=node_icon                    text='' desc=''
+[2026-12-07T17:30:31.379Z]   LinearLayout        (606, 1216)  id=node_container_info          text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (257, 1197)  id=node_text                    text='E3' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (345, 1240)  id=node_subtext                 text='carol-invented' desc=''
+[2026-12-07T17:30:31.379Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+[2026-12-07T17:30:31.379Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-07T17:30:31.379Z]   ViewGroup           (540, 2120)  id=toolbar_action               text='' desc=''
+[2026-12-07T17:30:31.379Z]   TextView            (314, 2120)  id=                             text='1' desc=''
+[2026-12-07T17:30:31.379Z]   Button         c    (771, 2120)  id=menu_move                    text='' desc='Move'
+[2026-12-07T17:30:31.379Z]   Button         c    (903, 2120)  id=menu_copy                    text='' desc='Copy'
+[2026-12-07T17:30:31.379Z]   ImageView      c    (1024, 2120) id=                             text='' desc='More options'
+[2026-12-07T17:30:31.379Z]   (4.22 s: ifthen textre:(?s).*modified outside.* 4)
+[2026-12-07T17:30:31.379Z] kpdx-ow-inplace.flow:10 tapuntil More.options#2 ^Delete$ 30
+[2026-12-07T17:30:31.760Z]   tapped (1024, 2120) 'More options'
+[2026-12-07T17:30:32.757Z]   text:Delete || desc:Delete after 1 press(es)
+[2026-12-07T17:30:32.757Z]   (1.38 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
+[2026-12-07T17:30:32.757Z] kpdx-ow-inplace.flow:11 mark /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx
+[2026-12-07T17:30:32.796Z]   marked /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx sha256 7ab738df5b548590
+[2026-12-07T17:30:32.796Z]   (0.04 s: mark /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx)
+[2026-12-07T17:30:32.796Z] kpdx-ow-inplace.flow:12 tap ^Delete$
+[2026-12-07T17:30:34.142Z]   tapped (799, 1702) 'Delete'
+[2026-12-07T17:30:34.142Z]   (1.35 s: tap text:Delete || desc:Delete)
+[2026-12-07T17:30:34.142Z] kpdx-ow-inplace.flow:13 ifthen modified.outside 6 kpdx-ow-dialog.flow
+[2026-12-07T17:30:40.304Z]   textre:(?s).*modified outside.* is not there
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-07T17:30:40.414Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-07T17:30:40.414Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-07T17:30:40.414Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-07T17:30:40.414Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-07T17:30:40.414Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-07T17:30:40.414Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-07T17:30:40.414Z]   TextView            (205, 75)    id=clock                        text='6:30' desc='6:30 PM'
+[2026-12-07T17:30:40.414Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-07T17:30:40.414Z]   ImageView           (282, 75)    id=                             text='' desc='Appium Settings notification: '
+[2026-12-07T17:30:40.414Z]   ImageView           (343, 75)    id=                             text='' desc='KeePassDX notification: Database opened'
+[2026-12-07T17:30:40.414Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-07T17:30:40.414Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-07T17:30:40.414Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-07T17:30:40.414Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-07T17:30:40.415Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-07T17:30:40.415Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-07T17:30:40.415Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-07T17:30:40.415Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-07T17:30:40.415Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-07T17:30:40.415Z]   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+[2026-12-07T17:30:40.415Z]   FrameLayout         (540, 1170)  id=content                      text='' desc=''
+[2026-12-07T17:30:40.415Z]   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+[2026-12-07T17:30:40.415Z]   FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+[2026-12-07T17:30:40.415Z]   TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+[2026-12-07T17:30:40.415Z]   Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+[2026-12-07T17:30:40.415Z]   Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+[2026-12-07T17:30:40.415Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-07T17:30:40.415Z]   ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+[2026-12-07T17:30:40.415Z]   ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+[2026-12-07T17:30:40.415Z]   ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+[2026-12-07T17:30:40.415Z]   RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+[2026-12-07T17:30:40.415Z]   LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+[2026-12-07T17:30:40.415Z]   RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+[2026-12-07T17:30:40.415Z]   CardView       c    (278, 409)   id=breadcrumb_group             text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (86, 409)    id=group_icon                   text='' desc='Icon name'
+[2026-12-07T17:30:40.415Z]   TextView            (298, 408)   id=group_name                   text='Storage probe' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (491, 409)   id=group_separator              text='' desc=''
+[2026-12-07T17:30:40.415Z]   CardView       c    (778, 409)   id=breadcrumb_group             text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (558, 388)   id=group_numbers                text='4' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (604, 408)   id=group_icon                   text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (844, 383)   id=group_name                   text='G' desc=''
+[2026-12-07T17:30:40.415Z]   RecyclerView        (844, 438)   id=group_tags_list_view         text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView       c    (783, 435)   id=tag_name                     text='kpg.reader' desc=''
+[2026-12-07T17:30:40.415Z]   TextView       c    (941, 435)   id=tag_name                     text='team' desc=''
+[2026-12-07T17:30:40.415Z]   FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+[2026-12-07T17:30:40.415Z]   RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+[2026-12-07T17:30:40.415Z]   RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (64, 565)    id=node_child_numbers           text='1' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (127, 585)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (247, 584)   id=node_text                    text='N' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup      c    (534, 739)   id=node_container               text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (127, 739)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:40.415Z]   LinearLayout        (606, 739)   id=node_container_info          text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (349, 739)   id=node_text                    text='KPG marker' desc=''
+[2026-12-07T17:30:40.415Z]   ViewGroup      c    (534, 900)   id=node_container               text='' desc=''
+[2026-12-07T17:30:40.415Z]   ImageView           (127, 901)   id=node_icon                    text='' desc=''
+[2026-12-07T17:30:40.415Z]   LinearLayout        (573, 900)   id=node_container_info          text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (257, 856)   id=node_text                    text='E1' desc=''
+[2026-12-07T17:30:40.415Z]   TextView            (343, 899)   id=node_subtext                 text='alice-invented' desc=''
+[2026-12-07T17:30:40.415Z]   RecyclerView        (288, 949)   id=node_tags_list_view          text='' desc=''
+[2026-12-07T17:30:40.415Z]   TextView       c    (285, 946)   id=tag_name                     text='work' desc=''
+[2026-12-07T17:30:40.416Z]   LinearLayout        (981, 901)   id=node_options                 text='' desc=''
+[2026-12-07T17:30:40.416Z]   ImageView           (981, 901)   id=node_attachment_icon         text='' desc=''
+[2026-12-07T17:30:40.416Z]   ViewGroup      c    (534, 1062)  id=node_container               text='' desc=''
+[2026-12-07T17:30:40.416Z]   ImageView           (127, 1062)  id=node_icon                    text='' desc=''
+[2026-12-07T17:30:40.416Z]   LinearLayout        (606, 1062)  id=node_container_info          text='' desc=''
+[2026-12-07T17:30:40.416Z]   TextView            (257, 1043)  id=node_text                    text='E3' desc=''
+[2026-12-07T17:30:40.416Z]   TextView            (345, 1086)  id=node_subtext                 text='carol-invented' desc=''
+[2026-12-07T17:30:40.416Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+[2026-12-07T17:30:40.416Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-07T17:30:40.416Z]   (6.27 s: ifthen textre:(?s).*modified outside.* 6)
+[2026-12-07T17:30:40.416Z] kpdx-ow-inplace.flow:14 gone node_text@^E2$ 30
+[2026-12-07T17:30:40.489Z]   (0.07 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 30)
+[2026-12-07T17:30:40.489Z] kpdx-ow-inplace.flow:15 waitchange /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx 45
+[2026-12-07T17:30:43.649Z]   waitchange: /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx changed after 0.0 s, stable, sha256 572d08c027dd342d
+[2026-12-07T17:30:43.649Z]   (3.16 s: waitchange /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx 45)
+[2026-12-07T17:30:43.649Z] kpdx-ow-inplace.flow:16 host sh <work>/scripts/devstat.sh /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx after-save
+[2026-12-07T17:30:43.732Z]   | devstat after-save: 16361 bytes, mtime 2026-12-07 18:30:33.052000000 +0100 sha256 572d08c027dd342dbfe12bb755d9556bdbade47d3c2acd885498d66f7e85cbbf
+[2026-12-07T17:30:43.732Z]   (0.08 s: host sh <home>/kpg-fast/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx after-save)
+[2026-12-07T17:30:43.732Z] sleep 2.5
+[2026-12-07T17:30:46.232Z]   (2.50 s)
+[2026-12-07T17:30:46.233Z] kpdx-ow-inplace.flow:17 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (278, 409)   id=breadcrumb_group             text='' desc=''
+  ImageView           (86, 409)    id=group_icon                   text='' desc='Icon name'
+  TextView            (298, 408)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (491, 409)   id=group_separator              text='' desc=''
+  CardView       c    (778, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (558, 388)   id=group_numbers                text='4' desc=''
+  ImageView           (604, 408)   id=group_icon                   text='' desc=''
+  TextView            (844, 383)   id=group_name                   text='G' desc=''
+  RecyclerView        (844, 438)   id=group_tags_list_view         text='' desc=''
+  TextView       c    (783, 435)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (941, 435)   id=tag_name                     text='team' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (64, 565)    id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (247, 584)   id=node_text                    text='N' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  ViewGroup      c    (534, 739)   id=node_container               text='' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  LinearLayout        (606, 739)   id=node_container_info          text='' desc=''
+  TextView            (349, 739)   id=node_text                    text='KPG marker' desc=''
+  ViewGroup      c    (534, 900)   id=node_container               text='' desc=''
+  ImageView           (127, 901)   id=node_icon                    text='' desc=''
+  LinearLayout        (573, 900)   id=node_container_info          text='' desc=''
+  TextView            (257, 856)   id=node_text                    text='E1' desc=''
+  TextView            (343, 899)   id=node_subtext                 text='alice-invented' desc=''
+  RecyclerView        (288, 949)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (285, 946)   id=tag_name                     text='work' desc=''
+  LinearLayout        (981, 901)   id=node_options                 text='' desc=''
+  ImageView           (981, 901)   id=node_attachment_icon         text='' desc=''
+  ViewGroup      c    (534, 1062)  id=node_container               text='' desc=''
+  ImageView           (127, 1062)  id=node_icon                    text='' desc=''
+  LinearLayout        (606, 1062)  id=node_container_info          text='' desc=''
+  TextView            (257, 1043)  id=node_text                    text='E3' desc=''
+  TextView            (345, 1086)  id=node_subtext                 text='carol-invented' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-07T17:30:46.309Z]   (0.08 s: list)
+total 20
+-rw------- 1 u0_a159 u0_a159 16361 2026-12-07 18:30:33.052000000 +0100 kpdx-ow-inplace-diff-plus5-r1.kdbx
+
+device kpdx-ow-inplace-diff-plus5-r1.kdbx sha256 572d08c027dd342dbfe12bb755d9556bdbade47d3c2acd885498d66f7e85cbbf 16361 bytes, mtime 2026-12-07 18:30:33.052000000 +0100
+/sdcard/Download/kpdx-ow-inplace-diff-plus5-r1.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (16361 bytes in 0.045s)
+### flow rc=0 2026-12-07T17:30:48.544Z

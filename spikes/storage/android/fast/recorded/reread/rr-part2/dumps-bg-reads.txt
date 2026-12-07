@@ -1,0 +1,716 @@
+same      logs\sverdicts-not-counted.txt (2 verdicts)
+DIFFERS   logs\sverdicts.txt (145 verdicts)
+   no recorded verdict for bg-d-amcon-r1/cache-second-save
+   no recorded verdict for bg-d-amcon-r1/server-second-save
+   bg-d-amcon-r1/cache: recorded KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/cache: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/server: recorded KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r1/server: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+   bg-d-amcon-r2/cache-localbackup: recorded KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | <sha> =SOLD
+   bg-d-amcon-r2/cache-localbackup: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+same      runs\adv-r1\SNEW.kdbx.dump.txt (305 lines)
+same      runs\adv-r1\SNEW.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\SNEW.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\adv-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\adv-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (116 removed, 37 added)
+same      runs\adv-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\cache-turn-1.kdbx.dump.txt (226 lines)
+same      runs\adv-r1\cache-turn-1.kdbx.vs-SNEW.diff.txt (116 removed, 37 added)
+same      runs\adv-r1\cache-turn-1.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\cache-turn-2.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\cache-turn-2.kdbx.vs-SNEW.diff.txt (59 removed, 29 added)
+same      runs\adv-r1\cache-turn-2.kdbx.vs-SOLD.diff.txt (10 removed, 59 added)
+same      runs\adv-r1\cache-turn-3.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\cache-turn-3.kdbx.vs-SNEW.diff.txt (59 removed, 29 added)
+same      runs\adv-r1\cache-turn-3.kdbx.vs-SOLD.diff.txt (10 removed, 59 added)
+same      runs\adv-r1\cache-turn-4.kdbx.dump.txt (320 lines)
+same      runs\adv-r1\cache-turn-4.kdbx.vs-SNEW.diff.txt (9 removed, 24 added)
+same      runs\adv-r1\cache-turn-4.kdbx.vs-SOLD.diff.txt (19 removed, 113 added)
+same      runs\adv-r1\cache-turn-5.kdbx.dump.txt (320 lines)
+same      runs\adv-r1\cache-turn-5.kdbx.vs-SNEW.diff.txt (9 removed, 24 added)
+same      runs\adv-r1\cache-turn-5.kdbx.vs-SOLD.diff.txt (19 removed, 113 added)
+same      runs\adv-r1\cache.kdbx.dump.txt (382 lines)
+same      runs\adv-r1\cache.kdbx.vs-SNEW.diff.txt (9 removed, 86 added)
+same      runs\adv-r1\cache.kdbx.vs-SOLD.diff.txt (39 removed, 195 added)
+same      runs\adv-r1\desk-a-in.kdbx.dump.txt (226 lines)
+same      runs\adv-r1\desk-a-in.kdbx.vs-SNEW.diff.txt (116 removed, 37 added)
+same      runs\adv-r1\desk-a-in.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\desk-a.kdbx.dump.txt (260 lines)
+same      runs\adv-r1\desk-a.kdbx.vs-SNEW.diff.txt (80 removed, 35 added)
+same      runs\adv-r1\desk-a.kdbx.vs-SOLD.diff.txt (5 removed, 39 added)
+same      runs\adv-r1\desk-b-in.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\desk-b-in.kdbx.vs-SNEW.diff.txt (59 removed, 29 added)
+same      runs\adv-r1\desk-b-in.kdbx.vs-SOLD.diff.txt (10 removed, 59 added)
+same      runs\adv-r1\desk-b.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\desk-b.kdbx.vs-SNEW.diff.txt (36 removed, 6 added)
+same      runs\adv-r1\desk-b.kdbx.vs-SOLD.diff.txt (31 removed, 80 added)
+same      runs\adv-r1\desk-c-in.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\desk-c-in.kdbx.vs-SNEW.diff.txt (36 removed, 6 added)
+same      runs\adv-r1\desk-c-in.kdbx.vs-SOLD.diff.txt (31 removed, 80 added)
+same      runs\adv-r1\desk-c.kdbx.dump.txt (305 lines)
+same      runs\adv-r1\desk-c.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\desk-c.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\adv-r1\phone-before-c.kdbx.dump.txt (320 lines)
+same      runs\adv-r1\phone-before-c.kdbx.vs-SNEW.diff.txt (9 removed, 24 added)
+same      runs\adv-r1\phone-before-c.kdbx.vs-SOLD.diff.txt (19 removed, 113 added)
+same      runs\adv-r1\phone-before-sync-localbackup.kdbx.dump.txt (226 lines)
+same      runs\adv-r1\phone-before-sync-localbackup.kdbx.vs-SNEW.diff.txt (116 removed, 37 added)
+same      runs\adv-r1\phone-before-sync-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\phone-before-sync.kdbx.dump.txt (337 lines)
+same      runs\adv-r1\phone-before-sync.kdbx.vs-SNEW.diff.txt (10 removed, 42 added)
+same      runs\adv-r1\phone-before-sync.kdbx.vs-SOLD.diff.txt (20 removed, 131 added)
+same      runs\adv-r1\server-turn-1.kdbx.dump.txt (260 lines)
+same      runs\adv-r1\server-turn-1.kdbx.vs-SNEW.diff.txt (80 removed, 35 added)
+same      runs\adv-r1\server-turn-1.kdbx.vs-SOLD.diff.txt (5 removed, 39 added)
+same      runs\adv-r1\server-turn-2.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\server-turn-2.kdbx.vs-SNEW.diff.txt (59 removed, 29 added)
+same      runs\adv-r1\server-turn-2.kdbx.vs-SOLD.diff.txt (10 removed, 59 added)
+same      runs\adv-r1\server-turn-3.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\server-turn-3.kdbx.vs-SNEW.diff.txt (36 removed, 6 added)
+same      runs\adv-r1\server-turn-3.kdbx.vs-SOLD.diff.txt (31 removed, 80 added)
+same      runs\adv-r1\server-turn-4.kdbx.dump.txt (275 lines)
+same      runs\adv-r1\server-turn-4.kdbx.vs-SNEW.diff.txt (36 removed, 6 added)
+same      runs\adv-r1\server-turn-4.kdbx.vs-SOLD.diff.txt (31 removed, 80 added)
+same      runs\adv-r1\server-turn-5.kdbx.dump.txt (305 lines)
+same      runs\adv-r1\server-turn-5.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\server-turn-5.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\adv-r1\server.kdbx.dump.txt (382 lines)
+same      runs\adv-r1\server.kdbx.vs-SNEW.diff.txt (9 removed, 86 added)
+same      runs\adv-r1\server.kdbx.vs-SOLD.diff.txt (39 removed, 195 added)
+same      runs\adv-r1\keepass-sync\SNEW.kdbx.dump.txt (305 lines)
+same      runs\adv-r1\keepass-sync\SNEW.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\adv-r1\keepass-sync\SNEW.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\adv-r1\keepass-sync\kp-phone-open.kdbx.dump.txt (352 lines)
+same      runs\adv-r1\keepass-sync\kp-phone-open.kdbx.vs-SNEW.diff.txt (6 removed, 53 added)
+same      runs\adv-r1\keepass-sync\kp-phone-open.kdbx.vs-SOLD.diff.txt (39 removed, 165 added)
+same      runs\adv-r1\keepass-sync\kp-snew-open.kdbx.dump.txt (352 lines)
+same      runs\adv-r1\keepass-sync\kp-snew-open.kdbx.vs-SNEW.diff.txt (7 removed, 54 added)
+same      runs\adv-r1\keepass-sync\kp-snew-open.kdbx.vs-SOLD.diff.txt (39 removed, 165 added)
+same      runs\bg-a-amcoff-r1\cache-after-return.kdbx.dump.txt (241 lines)
+same      runs\bg-a-amcoff-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-a-amcoff-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-a-amcoff-r1\cache-localbackup.kdbx.dump.txt (241 lines)
+same      runs\bg-a-amcoff-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-a-amcoff-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-a-amcoff-r1\cache-question-left.kdbx.dump.txt (241 lines)
+same      runs\bg-a-amcoff-r1\cache-question-left.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-a-amcoff-r1\cache-question-left.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-a-amcoff-r1\cache-unattended.kdbx.dump.txt (241 lines)
+same      runs\bg-a-amcoff-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-a-amcoff-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-a-amcoff-r1\cache.kdbx.dump.txt (241 lines)
+same      runs\bg-a-amcoff-r1\cache.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-a-amcoff-r1\cache.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-a-amcoff-r1\server-after-return.kdbx.dump.txt (290 lines)
+same      runs\bg-a-amcoff-r1\server-after-return.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-a-amcoff-r1\server-after-return.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-a-amcoff-r1\server-question-left.kdbx.dump.txt (290 lines)
+same      runs\bg-a-amcoff-r1\server-question-left.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-a-amcoff-r1\server-question-left.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-a-amcoff-r1\server-unattended.kdbx.dump.txt (290 lines)
+same      runs\bg-a-amcoff-r1\server-unattended.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-a-amcoff-r1\server-unattended.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-a-amcoff-r1\server.kdbx.dump.txt (290 lines)
+same      runs\bg-a-amcoff-r1\server.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-a-amcoff-r1\server.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-a-amcon-r1\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-a-amcon-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-a-amcon-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-a-amcon-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\bg-a-amcon-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\bg-a-amcon-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\bg-a-amcon-r1\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-a-amcon-r1\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-a-amcon-r1\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-a-amcon-r1\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-a-amcon-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-a-amcon-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-a-amcon-r1\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-a-amcon-r1\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-a-amcon-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-a-amcon-r1\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-a-amcon-r1\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-a-amcon-r1\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-a-amcon-r1\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-a-amcon-r1\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-a-amcon-r1\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-a-amcon-r1\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-a-amcon-r1\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-a-amcon-r1\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-a-amcon-r1\server.kdbx.dump.txt (320 lines)
+same      runs\bg-a-amcon-r1\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-a-amcon-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcoff-r1\cache-after-return.kdbx.dump.txt (241 lines)
+same      runs\bg-b-amcoff-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-b-amcoff-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-b-amcoff-r1\cache-localbackup.kdbx.dump.txt (241 lines)
+same      runs\bg-b-amcoff-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-b-amcoff-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-b-amcoff-r1\cache-question-left.kdbx.dump.txt (241 lines)
+same      runs\bg-b-amcoff-r1\cache-question-left.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-b-amcoff-r1\cache-question-left.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-b-amcoff-r1\cache-unattended.kdbx.dump.txt (241 lines)
+same      runs\bg-b-amcoff-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-b-amcoff-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-b-amcoff-r1\cache.kdbx.dump.txt (241 lines)
+same      runs\bg-b-amcoff-r1\cache.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-b-amcoff-r1\cache.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-b-amcoff-r1\server-after-return.kdbx.dump.txt (290 lines)
+same      runs\bg-b-amcoff-r1\server-after-return.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcoff-r1\server-after-return.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-b-amcoff-r1\server-question-left.kdbx.dump.txt (290 lines)
+same      runs\bg-b-amcoff-r1\server-question-left.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcoff-r1\server-question-left.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-b-amcoff-r1\server-unattended.kdbx.dump.txt (290 lines)
+same      runs\bg-b-amcoff-r1\server-unattended.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcoff-r1\server-unattended.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-b-amcoff-r1\server.kdbx.dump.txt (290 lines)
+same      runs\bg-b-amcoff-r1\server.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcoff-r1\server.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-b-amcon-r1\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\bg-b-amcon-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\bg-b-amcon-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcon-r1\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r1\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r1\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r1\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r1\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r1\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r1\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r1\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r1\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r1\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r1\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r1\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r1\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r1\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r1\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r1\server.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r1\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r2\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r2\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r2\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r2\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\bg-b-amcon-r2\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\bg-b-amcon-r2\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\bg-b-amcon-r2\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r2\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r2\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r2\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r2\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r2\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r2\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r2\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r2\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r2\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r2\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r2\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r2\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r2\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r2\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-b-amcon-r2\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-b-amcon-r2\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-b-amcon-r2\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-b-amcon-r2\server.kdbx.dump.txt (320 lines)
+same      runs\bg-b-amcon-r2\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-b-amcon-r2\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-c-amcoff-r1\cache-after-return.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcoff-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcoff-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcoff-r1\cache-localbackup.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcoff-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcoff-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcoff-r1\cache-question-left.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcoff-r1\cache-question-left.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcoff-r1\cache-question-left.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcoff-r1\cache-unattended.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcoff-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcoff-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcoff-r1\cache.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcoff-r1\cache.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcoff-r1\cache.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcoff-r1\server-after-return.kdbx.dump.txt (290 lines)
+same      runs\bg-c-amcoff-r1\server-after-return.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-c-amcoff-r1\server-after-return.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-c-amcoff-r1\server-question-left.kdbx.dump.txt (290 lines)
+same      runs\bg-c-amcoff-r1\server-question-left.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-c-amcoff-r1\server-question-left.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-c-amcoff-r1\server-unattended.kdbx.dump.txt (290 lines)
+same      runs\bg-c-amcoff-r1\server-unattended.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-c-amcoff-r1\server-unattended.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-c-amcoff-r1\server.kdbx.dump.txt (290 lines)
+same      runs\bg-c-amcoff-r1\server.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-c-amcoff-r1\server.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-c-amcon-r1\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-c-amcon-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-c-amcon-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-c-amcon-r1\cache-localbackup.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcon-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcon-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcon-r1\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-c-amcon-r1\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-c-amcon-r1\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-c-amcon-r1\cache-unattended.kdbx.dump.txt (241 lines)
+same      runs\bg-c-amcon-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-c-amcon-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-c-amcon-r1\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-c-amcon-r1\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-c-amcon-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-c-amcon-r1\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-c-amcon-r1\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-c-amcon-r1\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-c-amcon-r1\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-c-amcon-r1\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-c-amcon-r1\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-c-amcon-r1\server-unattended.kdbx.dump.txt (290 lines)
+same      runs\bg-c-amcon-r1\server-unattended.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-c-amcon-r1\server-unattended.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-c-amcon-r1\server.kdbx.dump.txt (320 lines)
+same      runs\bg-c-amcon-r1\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-c-amcon-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcoff-r1\cache-after-return.kdbx.dump.txt (241 lines)
+same      runs\bg-d-amcoff-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-d-amcoff-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-d-amcoff-r1\cache-localbackup.kdbx.dump.txt (241 lines)
+same      runs\bg-d-amcoff-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-d-amcoff-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-d-amcoff-r1\cache-question-left.kdbx.dump.txt (241 lines)
+same      runs\bg-d-amcoff-r1\cache-question-left.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-d-amcoff-r1\cache-question-left.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-d-amcoff-r1\cache-unattended.kdbx.dump.txt (241 lines)
+same      runs\bg-d-amcoff-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-d-amcoff-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-d-amcoff-r1\cache.kdbx.dump.txt (241 lines)
+same      runs\bg-d-amcoff-r1\cache.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\bg-d-amcoff-r1\cache.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\bg-d-amcoff-r1\server-after-return.kdbx.dump.txt (290 lines)
+same      runs\bg-d-amcoff-r1\server-after-return.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-d-amcoff-r1\server-after-return.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-d-amcoff-r1\server-question-left.kdbx.dump.txt (290 lines)
+same      runs\bg-d-amcoff-r1\server-question-left.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-d-amcoff-r1\server-question-left.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-d-amcoff-r1\server-unattended.kdbx.dump.txt (290 lines)
+same      runs\bg-d-amcoff-r1\server-unattended.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-d-amcoff-r1\server-unattended.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-d-amcoff-r1\server.kdbx.dump.txt (290 lines)
+same      runs\bg-d-amcoff-r1\server.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\bg-d-amcoff-r1\server.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\bg-d-amcon-r1\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r1\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r1\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\bg-d-amcon-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\bg-d-amcon-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.dump.txt
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.vs-SNEW.diff.txt
+NO RECORD runs\bg-d-amcon-r1\cache-second-save.kdbx.vs-SOLD.diff.txt
+same      runs\bg-d-amcon-r1\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r1\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r1\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.dump.txt (305 lines)
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only:    E Q1 history.count 2
+   fresh only:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+   recorded only, added: E Q1 S Password p=1 "q1-desktop"
+   recorded only, added: E Q1 history.count 1
+   recorded only, added: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+same      runs\bg-d-amcon-r1\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r1\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r1\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.dump.txt
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.vs-SNEW.diff.txt
+NO RECORD runs\bg-d-amcon-r1\server-second-save.kdbx.vs-SOLD.diff.txt
+same      runs\bg-d-amcon-r1\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r1\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r1\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.dump.txt (305 lines)
+   recorded only: E Q1 S Password p=1 "q1-desktop"
+   recorded only: E Q1 history.count 1
+   recorded only: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only:    E Q1 history.count 2
+   fresh only:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+   fresh only, removed:    E Q1 S Password p=1 "q1-desktop"
+   fresh only, removed:    E Q1 history.count 1
+   fresh only, removed:    E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+DIFFERS   runs\bg-d-amcon-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+   recorded only, added: E Q1 S Password p=1 "q1-desktop"
+   recorded only, added: E Q1 history.count 1
+   recorded only, added: E Q1 t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z prev -
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.accessed <read>
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z tags []
+   fresh only, added:    E Q1 H2026-11-01T18:00:00Z usage <read>
+   fresh only, added:    E Q1 S Password p=1 "q1-desktop-phone"
+   fresh only, added:    E Q1 history.count 2
+   fresh only, added:    E Q1 t.modified <now>
+same      runs\bg-d-amcon-r2\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r2\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r2\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.dump.txt (226 lines)
+   recorded only: D count 1
+   recorded only: E P1 S Password p=1 "p1-old"
+   recorded only: E P1 history.count 0
+   recorded only: E P1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-old"
+   recorded only: E Q1 history.count 0
+   recorded only: E Q1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q2 S Password p=1 "q2-old"
+   recorded only: E Q2 history.count 0
+   recorded only: E Q2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q3 S Password p=1 "q3-old"
+   recorded only: E Q3 history.count 0
+   recorded only: E Q3 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X1 S Notes p=0 ""
+   recorded only: E X1 S Password p=1 "x1-old"
+   recorded only: E X1 S Title p=0 "X1"
+   recorded only: E X1 S URL p=0 ""
+   recorded only: E X1 S UserName p=0 "user-x1"
+   recorded only: E X1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X1 history.count 0
+   recorded only: E X1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X1 parent PW (Passwords)
+   recorded only: E X1 prev -
+   recorded only: E X1 t.accessed <read>
+   recorded only: E X1 t.created 2026-11-01T10:20:00Z
+   recorded only: E X1 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X1 t.location 2026-11-01T10:20:00Z
+   recorded only: E X1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X1 tags []
+   recorded only: E X1 usage <read>
+   recorded only: F version 4.1
+   recorded only: G KG children groups=0 entries=2
+   recorded only: G PW children groups=0 entries=7
+   recorded only: M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+   fresh only:    D DZ 2026-11-01T18:00:00Z
+   fresh only:    D X1 2026-11-01T18:00:00Z
+   fresh only:    D count 3
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+   recorded only, removed: D DZ 2026-11-01T18:00:00Z
+   recorded only, removed: D X1 2026-11-01T18:00:00Z
+   recorded only, removed: D count 3
+   recorded only, removed: E KG3 S KPG.Revoked.c2 p=0 "{\"kind\":\"revocation\",\"client\":\"client-two\"}"
+   recorded only, removed: E KG3 S Notes p=0 ""
+   recorded only, removed: E KG3 S Password p=1 ""
+   recorded only, removed: E KG3 S Title p=0 "KPG revocation"
+   recorded only, removed: E KG3 S URL p=0 ""
+   recorded only, removed: E KG3 S UserName p=0 ""
+   recorded only, removed: E KG3 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E KG3 history.count 0
+   recorded only, removed: E KG3 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E KG3 parent KG (KeePassGate)
+   recorded only, removed: E KG3 prev -
+   recorded only, removed: E KG3 t.accessed <read>
+   recorded only, removed: E KG3 t.created 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E KG3 t.location 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 t.modified 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 tags []
+   recorded only, removed: E KG3 usage <read>
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Password p=1 "p1-old"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Title p=0 "P1"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S UserName p=0 "user-p1"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.accessed <read>
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z usage <read>
+   recorded only, removed: E P1 S Password p=1 "p1-desktop"
+   recorded only, removed: E P1 history.count 1
+   recorded only, removed: E P1 t.modified 2026-11-01T18:00:00Z
+   recorded only, removed: E Q1 H2026-11-01T10:20:00Z S Notes p=0 ""
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D count 1
+   fresh only, removed:    E P1 S Password p=1 "p1-old"
+   fresh only, removed:    E P1 history.count 0
+   fresh only, removed:    E P1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-old"
+   fresh only, removed:    E Q1 history.count 0
+   fresh only, removed:    E Q1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q2 S Password p=1 "q2-old"
+   fresh only, removed:    E Q2 history.count 0
+   fresh only, removed:    E Q2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q3 S Password p=1 "q3-old"
+   fresh only, removed:    E Q3 history.count 0
+   fresh only, removed:    E Q3 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 S Notes p=0 ""
+   fresh only, removed:    E X1 S Password p=1 "x1-old"
+   fresh only, removed:    E X1 S Title p=0 "X1"
+   fresh only, removed:    E X1 S URL p=0 ""
+   fresh only, removed:    E X1 S UserName p=0 "user-x1"
+   fresh only, removed:    E X1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X1 history.count 0
+   fresh only, removed:    E X1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X1 parent PW (Passwords)
+   fresh only, removed:    E X1 prev -
+   fresh only, removed:    E X1 t.accessed <read>
+   fresh only, removed:    E X1 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X1 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 tags []
+   fresh only, removed:    E X1 usage <read>
+   fresh only, removed:    F version 4.1
+   fresh only, removed:    G KG children groups=0 entries=2
+   fresh only, removed:    G PW children groups=0 entries=7
+   fresh only, removed:    M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 3
+same      runs\bg-d-amcon-r2\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r2\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r2\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r2\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r2\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r2\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r2\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r2\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r2\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r2\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r2\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r2\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r2\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r2\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r2\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r2\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r2\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r2\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r2\server.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r2\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r2\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r3\cache-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r3\cache-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r3\cache-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r3\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\bg-d-amcon-r3\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\bg-d-amcon-r3\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\bg-d-amcon-r3\cache-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r3\cache-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r3\cache-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r3\cache-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r3\cache-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r3\cache-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r3\cache.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r3\cache.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r3\cache.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r3\server-after-return.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r3\server-after-return.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r3\server-after-return.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r3\server-second-save.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r3\server-second-save.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r3\server-second-save.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\bg-d-amcon-r3\server-unattended.kdbx.dump.txt (305 lines)
+same      runs\bg-d-amcon-r3\server-unattended.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\bg-d-amcon-r3\server-unattended.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\bg-d-amcon-r3\server.kdbx.dump.txt (320 lines)
+same      runs\bg-d-amcon-r3\server.kdbx.vs-SNEW.diff.txt (9 removed, 39 added)
+same      runs\bg-d-amcon-r3\server.kdbx.vs-SOLD.diff.txt (37 removed, 131 added)
+same      runs\cancel-A-r1\cache-after-cancel.kdbx.dump.txt (241 lines)
+same      runs\cancel-A-r1\cache-after-cancel.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\cancel-A-r1\cache-after-cancel.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\cancel-A-r1\cache-before-sync.kdbx.dump.txt (241 lines)
+same      runs\cancel-A-r1\cache-before-sync.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\cancel-A-r1\cache-before-sync.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\cancel-A-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\cancel-A-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\cancel-A-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\cancel-A-r1\cache.kdbx.dump.txt (305 lines)
+same      runs\cancel-A-r1\cache.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\cancel-A-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\cancel-A-r1\server-after-cancel.kdbx.dump.txt (290 lines)
+same      runs\cancel-A-r1\server-after-cancel.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\cancel-A-r1\server-after-cancel.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\cancel-A-r1\server-before-sync.kdbx.dump.txt (290 lines)
+same      runs\cancel-A-r1\server-before-sync.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\cancel-A-r1\server-before-sync.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\cancel-A-r1\server.kdbx.dump.txt (305 lines)
+same      runs\cancel-A-r1\server.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\cancel-A-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\cancel-B-r1\cache-after-cancel.kdbx.dump.txt (241 lines)
+same      runs\cancel-B-r1\cache-after-cancel.kdbx.vs-SNEW.diff.txt (101 removed, 52 added)
+same      runs\cancel-B-r1\cache-after-cancel.kdbx.vs-SOLD.diff.txt (5 removed, 20 added)
+same      runs\cancel-B-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\cancel-B-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\cancel-B-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\cancel-B-r1\cache.kdbx.dump.txt (305 lines)
+same      runs\cancel-B-r1\cache.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\cancel-B-r1\cache.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\cancel-B-r1\server-after-cancel.kdbx.dump.txt (290 lines)
+same      runs\cancel-B-r1\server-after-cancel.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\cancel-B-r1\server-after-cancel.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\cancel-B-r1\server.kdbx.dump.txt (305 lines)
+same      runs\cancel-B-r1\server.kdbx.vs-SNEW.diff.txt (6 removed, 21 added)
+same      runs\cancel-B-r1\server.kdbx.vs-SOLD.diff.txt (37 removed, 116 added)
+same      runs\sftp-s2-r1\cache-localbackup.kdbx.dump.txt (290 lines)
+same      runs\sftp-s2-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\sftp-s2-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\sftp-s2-r1\cache.kdbx.dump.txt (226 lines)
+same      runs\sftp-s2-r1\cache.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sftp-s2-r1\cache.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\sftp-s2-r1\server.kdbx.dump.txt (290 lines)
+same      runs\sftp-s2-r1\server.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\sftp-s2-r1\server.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\sftp-s4-merge-r1\SNEW.kdbx.dump.txt (290 lines)
+same      runs\sftp-s4-merge-r1\SNEW.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\sftp-s4-merge-r1\SNEW.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy-localbackup.kdbx.dump.txt (226 lines)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy.kdbx.dump.txt (367 lines)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy.kdbx.vs-SNEW.diff.txt (14 removed, 91 added)
+same      runs\sftp-s4-merge-r1\cache-after-sync-cache-copy.kdbx.vs-SOLD.diff.txt (39 removed, 180 added)
+same      runs\sftp-s4-merge-r1\cache-localbackup.kdbx.dump.txt (226 lines)
+same      runs\sftp-s4-merge-r1\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sftp-s4-merge-r1\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\sftp-s4-merge-r1\cache.kdbx.dump.txt (367 lines)
+same      runs\sftp-s4-merge-r1\cache.kdbx.vs-SNEW.diff.txt (14 removed, 91 added)
+same      runs\sftp-s4-merge-r1\cache.kdbx.vs-SOLD.diff.txt (39 removed, 180 added)
+same      runs\sftp-s4-merge-r1\phone-before-sync-localbackup.kdbx.dump.txt (226 lines)
+same      runs\sftp-s4-merge-r1\phone-before-sync-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sftp-s4-merge-r1\phone-before-sync-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\sftp-s4-merge-r1\phone-before-sync.kdbx.dump.txt (303 lines)
+same      runs\sftp-s4-merge-r1\phone-before-sync.kdbx.vs-SNEW.diff.txt (53 removed, 66 added)
+same      runs\sftp-s4-merge-r1\phone-before-sync.kdbx.vs-SOLD.diff.txt (16 removed, 93 added)
+same      runs\sftp-s4-merge-r1\server.kdbx.dump.txt (367 lines)
+same      runs\sftp-s4-merge-r1\server.kdbx.vs-SNEW.diff.txt (14 removed, 91 added)
+same      runs\sftp-s4-merge-r1\server.kdbx.vs-SOLD.diff.txt (39 removed, 180 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\SNEW.kdbx.dump.txt (290 lines)
+same      runs\sftp-s4-merge-r1\keepass-sync\SNEW.kdbx.vs-SNEW.diff.txt (0 removed, 0 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\SNEW.kdbx.vs-SOLD.diff.txt (32 removed, 96 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-phone-open.kdbx.dump.txt (352 lines)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-phone-open.kdbx.vs-SNEW.diff.txt (9 removed, 71 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-phone-open.kdbx.vs-SOLD.diff.txt (37 removed, 163 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-snew-open.kdbx.dump.txt (352 lines)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-snew-open.kdbx.vs-SNEW.diff.txt (10 removed, 72 added)
+same      runs\sftp-s4-merge-r1\keepass-sync\kp-snew-open.kdbx.vs-SOLD.diff.txt (37 removed, 163 added)
+same      runs\sync-not-counted\sftp-s2-r1-hostkey\server.kdbx.dump.txt (226 lines)
+same      runs\sync-not-counted\sftp-s2-r1-hostkey\server.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sync-not-counted\sftp-s2-r1-hostkey\server.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+same      runs\sync-not-counted\sftp-s4-merge-r1-hostkey\server.kdbx.dump.txt (226 lines)
+same      runs\sync-not-counted\sftp-s4-merge-r1-hostkey\server.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+same      runs\sync-not-counted\sftp-s4-merge-r1-hostkey\server.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+461 files, 445 the same, 16 not; 0 recorded with no fresh counterpart

@@ -1,0 +1,156 @@
+### 2026-12-07T15:41:53.884Z dx-mf kpdx mfPD-r4 flow=kpdx-B-from.flow target=PHONE source=DESK reset=snapshot state=dx NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow TYPED=typepwdx WATCH=150 KEEP=DXMFPD (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 20.1 s, adb 0.4 s
+device clock 2026-12-07T15:09:18, host 2026-12-07T15:42:15.516Z
+device clock set: Mon Dec  7 15:42:15 UTC 2026
+new session after the load (17.3 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/PHONE.kdbx: 1 file pushed, 0 skipped. 105.6 MB/s (16517 bytes in 0.000s)
+target sha256 8dccf2e5ef6893200f3c5e49781fb1acfc5e46a3973a7a985e3e9ff5be738cd9
+arriving sha256 71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283
+[2026-12-07T15:42:33.008Z] kpdx-B-from.flow:5 include kpdx-open.flow
+[2026-12-07T15:42:33.008Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=29ms (0ms mobile, 0ms wifi, 29ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T15:42:33.362Z]   (0.35 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-07T15:42:33.363Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-07T15:42:36.763Z]   (3.40 s: waitfor rid:open_database_button 30)
+[2026-12-07T15:42:36.763Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-07T15:42:37.712Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T15:42:43.248Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-07T15:42:45.339Z]   desc:Show roots after 2 press(es)
+[2026-12-07T15:42:45.339Z]   (8.58 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-07T15:42:45.339Z] kpdx-open.flow:7 include picker.flow
+[2026-12-07T15:42:45.339Z] picker.flow:4 pick kpdx-mfPD.kdbx
+[2026-12-07T15:42:46.115Z]   tapped (347, 1271) 'kpdx-mfPD.kdbx'
+[2026-12-07T15:42:46.115Z]   (0.78 s: pick kpdx-mfPD.kdbx)
+[2026-12-07T15:42:46.115Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-07T15:42:50.182Z]   (4.07 s: waitfor rid:password_text_view 40)
+[2026-12-07T15:42:50.182Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-07T15:42:54.689Z]   typed 35 characters
+[2026-12-07T15:42:54.689Z]   (4.51 s: typepw rid:password_text_view <the password>)
+[2026-12-07T15:42:54.689Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-07T15:42:55.154Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:43:00.662Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:43:06.396Z]   tapped (895, 1435) 'Unlock'
+[2026-12-07T15:43:11.460Z]   rid:add_button after 3 press(es)
+[2026-12-07T15:43:11.460Z]   (16.77 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-07T15:43:11.460Z] kpdx-B-from.flow:6 adb push <work>/work/base/DESK.kdbx /sdcard/Download/kpdx-mfPD-src.kdbx
+<home>/kpg-fast/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 53.9 MB/s (16917 bytes in 0.000s)
+[2026-12-07T15:43:11.525Z]   (0.06 s: raw push <home>/kpg-fast/files/bases/DESK.kdbx /sdcard/Download/kpdx-mfPD-src.kdbx)
+[2026-12-07T15:43:11.525Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-mfPD-src.kdbx
+71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283  /sdcard/Download/kpdx-mfPD-src.kdbx
+[2026-12-07T15:43:11.554Z]   (0.03 s: raw shell sha256sum /sdcard/Download/kpdx-mfPD-src.kdbx)
+[2026-12-07T15:43:11.554Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-07T15:43:15.555Z]   (4.00 s: sleep 4)
+[2026-12-07T15:43:15.555Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-07T15:43:41.707Z]   drawer open after 6 attempt(s)
+[2026-12-07T15:43:41.707Z]   (26.15 s: drawer rid:menu_merge_from)
+[2026-12-07T15:43:41.707Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-07T15:43:42.087Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
+[2026-12-07T15:43:42.088Z]   (0.38 s: tap rid:menu_merge_from)
+[2026-12-07T15:43:42.088Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-07T15:43:43.426Z]   (1.34 s: waitfor rid:setup_check_password_edit_text 20)
+[2026-12-07T15:43:43.427Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-07T15:43:46.467Z]   typed 'dumm'
+[2026-12-07T15:43:46.467Z]   (3.04 s: type rid:setup_check_password_edit_text dumm)
+[2026-12-07T15:43:46.467Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-07T15:43:47.604Z]   tapped (887, 1111) 'Check'
+[2026-12-07T15:43:49.615Z]   desc:Show roots after 1 press(es)
+[2026-12-07T15:43:49.615Z]   (3.15 s: tapuntil text:Check desc:Show roots 30)
+[2026-12-07T15:43:49.615Z] kpdx-B-from.flow:14 include picker-src.flow
+[2026-12-07T15:43:49.615Z] picker-src.flow:2 pick kpdx-mfPD-src.kdbx
+[2026-12-07T15:43:49.878Z]   tapped (350, 1271) 'kpdx-mfPD-src.kdbx'
+[2026-12-07T15:43:49.879Z]   (0.26 s: pick kpdx-mfPD-src.kdbx)
+[2026-12-07T15:43:49.879Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-07T15:43:53.064Z]   (3.19 s: waitfor rid:title_database 30)
+[2026-12-07T15:43:53.064Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-07T15:43:55.910Z]   typed 35 characters
+[2026-12-07T15:43:55.910Z]   (2.85 s: typepw rid:password_text_view <the password>)
+[2026-12-07T15:43:55.910Z] kpdx-B-from.flow:17 mark /sdcard/Download/kpdx-mfPD.kdbx
+[2026-12-07T15:43:55.987Z]   marked /sdcard/Download/kpdx-mfPD.kdbx sha256 8dccf2e5ef689320
+[2026-12-07T15:43:55.988Z]   (0.08 s: mark /sdcard/Download/kpdx-mfPD.kdbx)
+[2026-12-07T15:43:55.988Z] kpdx-B-from.flow:18 tap ^OK$
+[2026-12-07T15:43:56.331Z]   tapped (887, 1173) 'OK'
+[2026-12-07T15:43:56.332Z]   (0.34 s: tap text:OK)
+[2026-12-07T15:43:56.332Z] kpdx-B-from.flow:19 waitchange /sdcard/Download/kpdx-mfPD.kdbx 90
+[2026-12-07T15:44:12.209Z]   watch 15 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-07T15:44:12.732Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-07T15:44:12.732Z]   | 5324 u0_a168       150 S   0:44.16 com.kunzisoft.keepass.libre
+[2026-12-07T15:44:57.415Z]   watch 60 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-07T15:44:57.880Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-07T15:44:57.881Z]   | 5324 u0_a168       131 S   1:42.61 com.kunzisoft.keepass.libre
+[2026-12-07T15:45:27.021Z]   waitchange: /sdcard/Download/kpdx-mfPD.kdbx UNCHANGED after 90 s
+[2026-12-07T15:46:27.233Z]   watch 150 s: the screen in front, then the process
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-07T15:46:27.607Z]   | PID USER         %CPU S     TIME+[ARGS]
+[2026-12-07T15:46:27.607Z]   | 5324 u0_a168       132 S   3:39.47 com.kunzisoft.keepass.libre
+[2026-12-07T15:46:27.607Z]   watch: /sdcard/Download/kpdx-mfPD.kdbx UNCHANGED after 150 s, the bound
+[2026-12-07T15:46:27.631Z]   | logcat: --------- beginning of main
+[2026-12-07T15:46:27.631Z]   | logcat: --------- beginning of kernel
+[2026-12-07T15:46:27.631Z]   | logcat: --------- beginning of system
+[2026-12-07T15:46:27.631Z]   (151.30 s: waitchange /sdcard/Download/kpdx-mfPD.kdbx 90 150.0)
+[2026-12-07T15:46:27.631Z] kpdx-B-from.flow:20 sleep 2
+[2026-12-07T15:46:29.631Z]   (2.00 s: sleep 2)
+[2026-12-07T15:46:29.631Z] kpdx-B-from.flow:21 dialog
+[2026-12-07T15:46:29.839Z]   (0.21 s: dialog)
+[2026-12-07T15:46:29.839Z] kpdx-B-from.flow:22 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1176)  id=custom                       text='' desc=''
+  TextView            (540, 1065)  id=progress_dialog_title        text='Loading database…' desc=''
+  TextView            (540, 1178)  id=progress_dialog_message      text='Decrypting database content…' desc=''
+  TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
+  ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
+[2026-12-07T15:46:29.874Z]   (0.04 s: list)
+total 48
+-rw------- 1 u0_a159 u0_a159 16917 2026-12-06 11:40:26.000000000 +0100 kpdx-mfPD-src.kdbx
+-rw------- 1 u0_a159 u0_a159 16517 2026-12-06 11:40:26.000000000 +0100 kpdx-mfPD.kdbx
+
+device kpdx-mfPD-src.kdbx sha256 71c88d588c558905b01b4b000422cf8a7ed7888b7010ba69ae8dfce56e7dc283 16917 bytes, mtime 2026-12-06 11:40:26.000000000 +0100
+/sdcard/Download/kpdx-mfPD-src.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (16917 bytes in 0.048s)
+device kpdx-mfPD.kdbx sha256 8dccf2e5ef6893200f3c5e49781fb1acfc5e46a3973a7a985e3e9ff5be738cd9 16517 bytes, mtime 2026-12-06 11:40:26.000000000 +0100
+/sdcard/Download/kpdx-mfPD.kdbx: 1 file pulled, 0 skipped. 0.4 MB/s (16517 bytes in 0.043s)
+not kept as the base DXMFPD: mfPD-r1 made it
+### flow rc=0 2026-12-07T15:46:32.153Z

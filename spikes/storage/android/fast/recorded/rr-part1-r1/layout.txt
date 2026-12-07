@@ -1,0 +1,32 @@
+overwrite: 40 cases laid out below <scratch>\p1r1-lay\record\overwrite
+overwrite: 4 base dumps copied from <worktree>\spikes\storage\android\work\base
+overwrite: reading back 40 runs
+  verdict.sh bg-equal-same-overwrite-r1 bg-later-diff-overwrite-r1 bg-later-diff-overwrite-r2 bg-later-diff-overwrite-r3 close-later-diff-r1 close-later-diff-r2 close-later-diff-r3 fg-earlier-diff-overwrite-r1 fg-earlier-same-overwrite-r1 fg-equal-diff-overwrite-r1 fg-equal-same-overwrite-r1 fg-equal-same-overwrite-r2 fg-equal-same-overwrite-r3 fg-later-diff-cancel-r1 fg-later-diff-merge-r1 fg-later-diff-merge-r2 fg-later-diff-merge-r3 fg-later-diff-overwrite-r1 fg-later-diff-overwrite-r2 fg-later-diff-overwrite-r3 fg-later-ident-r1 fg-later-ident-r2 fg-later-ident-r3 fg-later-same-overwrite-r1 look-later-diff-r1 look-later-diff-r2 nocheck-later-diff-overwrite-r1 nocheck-reopen-later-diff-r1 openclose-later-diff-r1 qu-later-diff-overwrite-r1 qu-later-diff-overwrite-r2 sync-later-diff-r1 fg-later-diff-r1 fg-later-diff-r2 fg-later-diff-r3 lock-later-diff-r1: exit 0, 36 lines
+  verdict.sh k2a-nocheck-later-diff-r1-attempt1 k2a-nocheck-later-diff-r1-attempt2 k2a-nocheck-later-diff-r2-attempt1 k2a-nocheck-later-diff-r2-attempt2: exit 0, 4 lines
+first: 17 cases laid out below <scratch>\p1r1-lay\record\
+first: 6 base dumps copied from <worktree>\spikes\storage\android\work\base
+first: reading back 17 runs
+  collect.sh delete S-argon: exit 0
+  collect.sh merge-CP-r1 C: exit 0
+  collect.sh merge-CP-r2 C: exit 0
+  collect.sh merge-CP-r3 C: exit 0
+  collect.sh merge-PC-r1 P: exit 0
+  collect.sh merge-PC-r2 P: exit 0
+  collect.sh merge-PC-r3 P: exit 0
+  collect.sh rename-g S-argon: exit 0
+  collect.sh delete S-argon: exit 0
+  collect.sh edit-carriers S-argon: exit 0
+  collect.sh edit-e1-password-not-typed S-argon: exit 0
+  collect.sh edit-e1 S-argon: exit 0
+  collect.sh menus S-argon: exit 0
+  collect.sh save-aes-nocd S-aes-nocd: exit 0
+  collect.sh save-aes-plain S-aes-plain: exit 0
+  collect.sh save-aes S-aes: exit 0
+  collect.sh save-argon S-argon: exit 0
+synchronize: 15 cases laid out below <scratch>\p1r1-lay\record\k2a-synchronize
+synchronize: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+synchronize: reading back 15 runs
+  sverdict.sh s1-nothing-r1 s2-server-r1 s2-server-r2 s3a-phone-reachable-r1 s3b-phone-serverstopped-r1 s3c-phone-cacheonly-r1 s3c-phone-cacheonly-r2 s5-save-merge-r1 s5-save-merge-r2 s5-save-overwrite-r1 s6-alwaysmerge-r1 s7-nocheck-r1 s8-reopen-r1 s8-reopen-r2 s9-quickunlock-merge-r1: exit 0, 53 lines
+keepassdx: 0 cases laid out below <scratch>\p1r1-lay\record\keepassdx
+keepassdx: 22 base dumps copied from <worktree>\spikes\storage\android\work\keepassdx\base; not made there: DXAES, DXEDIT, DXMFPD, DXSAVE
+keepassdx: reading back 0 runs

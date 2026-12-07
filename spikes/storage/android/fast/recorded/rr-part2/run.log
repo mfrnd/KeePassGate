@@ -1,0 +1,144 @@
+run 20261207T150747Z: 50 cases, reset by snapshot, states dx none
+PART emulator 1257.86 2026-12-07T15:07:47.960Z
+### 2026-12-07T15:07:47.983Z waiting for boot (up to 600 s)
+### 2026-12-07T15:08:26.966Z booted after 39 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Mon Dec  7 15:08:35 UTC 2026
+Mon Dec  7 15:08:36 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 67: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+com.kunzisoft.keepass.libre installed: versionCode=45800 minSdk=19 targetSdk=36 versionName=4.5.8
+com.kunzisoft.keepass.libre installed apk sha256 8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74 (the pinned file)
+PART driver 1312.50 2026-12-07T15:08:42.603Z
+PART prep dx 1323.67 2026-12-07T15:08:53.764Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+appops set
+state dx: all-files access No operations. Default mode: default
+[2026-12-07T15:09:01.745Z] tapuntil rid:open_database_button desc:Show roots 40
+[2026-12-07T15:09:02.563Z]   tapped rid:open_database_button
+[2026-12-07T15:09:08.044Z]   tapped rid:open_database_button
+[2026-12-07T15:09:10.793Z]   desc:Show roots after 2 press(es)
+[2026-12-07T15:09:10.794Z]   (9.05 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs: kdbxeducation.xml
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save dx 1348.79 2026-12-07T15:09:18.889Z
+OK
+PART prep none 1378.59 2026-12-07T15:09:48.689Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-07T15:10:18.866Z] tap rid:start_open_file
+[2026-12-07T15:10:19.064Z]   tapped rid:start_open_file
+[2026-12-07T15:10:19.064Z]   (0.20 s)
+[2026-12-07T15:10:19.064Z] tap text:System file picker
+[2026-12-07T15:10:21.768Z]   tapped text:System file picker
+[2026-12-07T15:10:21.768Z]   (2.70 s)
+[2026-12-07T15:10:21.768Z] waitfor desc:Show roots 30
+[2026-12-07T15:10:23.845Z]   (2.08 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save none 1422.33 2026-12-07T15:10:32.425Z
+OK
+PART cases 1431.31 2026-12-07T15:10:41.408Z
+CASE 2026-12-07T15:12:43.413Z kpdx merge-fromCP-r1: rc=0, 121.8 s: snapshot load 9.6 s, session 10.6 s, the file put in place 0.1 s, the steps 99.1 s, the pull 2.4 s
+CASE 2026-12-07T15:14:32.654Z kpdx merge-fromPC-r1: rc=0, 109.2 s: snapshot load 5.9 s, session 8.2 s, the file put in place 0.1 s, the steps 92.8 s, the pull 2.3 s
+CASE 2026-12-07T15:15:41.997Z kpdx merge-fromPC-r2: rc=1, 69.2 s: snapshot load 4.2 s, session 8.1 s, the file put in place 0.1 s, the steps 54.7 s, the pull 2.2 s
+CASE 2026-12-07T15:17:23.725Z kpdx merge-fromPC-r3: rc=0, 101.6 s: snapshot load 3.3 s, session 9.4 s, the file put in place 0.0 s, the steps 86.7 s, the pull 2.2 s
+CASE 2026-12-07T15:19:04.965Z kpdx merge-fromCP-r2: rc=0, 101.0 s: snapshot load 3.1 s, session 9.5 s, the file put in place 0.1 s, the steps 85.9 s, the pull 2.3 s
+CASE 2026-12-07T15:21:11.267Z kpdx edit-e1: rc=0, 126.2 s: snapshot load 3.6 s, session 8.0 s, the file put in place 0.0 s, the steps 112.3 s, the pull 2.2 s
+CASE 2026-12-07T15:23:50.038Z kpdx edit-carriers: rc=0, 158.7 s: snapshot load 3.4 s, session 8.1 s, the file put in place 0.1 s, the steps 144.9 s, the pull 2.2 s
+CASE 2026-12-07T15:25:46.774Z kpdx merge-fromCP-r3: rc=0, 116.6 s: snapshot load 4.7 s, session 12.0 s, the file put in place 0.2 s, the steps 97.1 s, the pull 2.5 s
+CASE 2026-12-07T15:27:34.317Z kpdx rename-g: rc=0, 107.5 s: snapshot load 19.1 s, session 7.9 s, the file put in place 0.1 s, the steps 78.2 s, the pull 2.2 s
+the base DXSAVE made by save-B41
+CASE 2026-12-07T15:28:45.499Z kpdx save-B41: rc=0, 71.1 s: snapshot load 6.3 s, session 8.4 s, the file put in place 0.2 s, the steps 54.0 s, the pull 2.2 s
+the base DXAES made by save-B41aes
+CASE 2026-12-07T15:29:54.475Z kpdx save-B41aes: rc=0, 68.8 s: snapshot load 4.5 s, session 8.3 s, the file put in place 0.2 s, the steps 53.7 s, the pull 2.1 s
+the base DXEDIT made by ch-entry
+CASE 2026-12-07T15:33:48.734Z kpdx ch-entry: rc=0, 234.1 s: snapshot load 3.4 s, session 8.8 s, the file put in place 0.3 s, the steps 219.5 s, the pull 2.2 s
+the base DXMFPD made by mfPD-r1
+CASE 2026-12-07T15:35:38.481Z kpdx mfPD-r1: rc=0, 109.7 s: snapshot load 5.0 s, session 8.0 s, the file put in place 0.1 s, the steps 94.3 s, the pull 2.4 s
+CASE 2026-12-07T15:37:24.572Z kpdx mfPD-r2: rc=0, 106.0 s: snapshot load 3.9 s, session 9.2 s, the file put in place 0.1 s, the steps 90.5 s, the pull 2.3 s
+CASE 2026-12-07T15:41:53.882Z kpdx mfPD-r3: rc=0, 269.2 s: snapshot load 3.8 s, session 8.2 s, the file put in place 0.1 s, the steps 254.8 s, the pull 2.4 s
+CASE 2026-12-07T15:46:32.153Z kpdx mfPD-r4: rc=0, 278.2 s: snapshot load 21.7 s, session 17.3 s, the file put in place 0.1 s, the steps 236.9 s, the pull 2.3 s
+CASE 2026-12-07T15:50:37.860Z kpdx mfHNESTg-r1: rc=0, 245.6 s: snapshot load 5.7 s, session 8.0 s, the file put in place 0.0 s, the steps 229.7 s, the pull 2.3 s
+CASE 2026-12-07T15:54:45.717Z kpdx mfHNESTg-r2: rc=0, 247.7 s: snapshot load 3.5 s, session 8.2 s, the file put in place 0.1 s, the steps 233.7 s, the pull 2.2 s
+CASE 2026-12-07T15:59:20.869Z kpdx mfPDhang-r1: rc=0, 275.0 s: snapshot load 25.5 s, session 8.2 s, the file put in place 0.1 s, the steps 238.9 s, the pull 2.3 s
+CASE 2026-12-07T16:03:28.919Z kpdx mfPDhang-r2: rc=0, 248.0 s: snapshot load 6.4 s, session 8.0 s, the file put in place 0.1 s, the steps 231.0 s, the pull 2.4 s
+CASE 2026-12-07T16:05:08.355Z kpdx mfDP-r1: rc=0, 99.3 s: snapshot load 3.6 s, session 8.1 s, the file put in place 0.0 s, the steps 85.3 s, the pull 2.3 s
+CASE 2026-12-07T16:06:50.431Z kpdx mfDP-r2: rc=0, 102.0 s: snapshot load 3.8 s, session 8.1 s, the file put in place 0.0 s, the steps 87.8 s, the pull 2.3 s
+CASE 2026-12-07T16:08:35.587Z kpdx mfDP-r3: rc=0, 105.0 s: snapshot load 3.6 s, session 8.0 s, the file put in place 0.1 s, the steps 91.0 s, the pull 2.3 s
+CASE 2026-12-07T16:10:15.390Z kpdx extmPD-r2: rc=0, 99.6 s: snapshot load 4.6 s, session 8.2 s, the file put in place 0.1 s, the steps 84.6 s, the pull 2.1 s
+CASE 2026-12-07T16:12:17.173Z kpdx extmDP-r1: rc=0, 121.7 s: snapshot load 24.5 s, session 8.7 s, the file put in place 0.1 s, the steps 86.2 s, the pull 2.2 s
+CASE 2026-12-07T16:13:52.521Z kpdx extmDP-r2: rc=0, 95.3 s: snapshot load 5.6 s, session 7.9 s, the file put in place 0.0 s, the steps 79.6 s, the pull 2.1 s
+CASE 2026-12-07T16:15:56.689Z kpdx extrPD-r1: rc=0, 124.0 s: snapshot load 3.5 s, session 8.3 s, the file put in place 0.1 s, the steps 110.0 s, the pull 2.2 s
+CASE 2026-12-07T16:18:04.716Z kpdx extrPD-r2: rc=0, 127.9 s: snapshot load 3.3 s, session 8.7 s, the file put in place 0.1 s, the steps 113.7 s, the pull 2.2 s
+CASE 2026-12-07T16:20:53.143Z kpdx extrDP-r1: rc=0, 168.3 s: snapshot load 3.5 s, session 8.0 s, the file put in place 0.1 s, the steps 154.5 s, the pull 2.2 s
+CASE 2026-12-07T16:22:27.412Z kpdx extsPD-r1: rc=0, 94.2 s: snapshot load 3.6 s, session 7.8 s, the file put in place 0.1 s, the steps 80.5 s, the pull 2.2 s
+CASE 2026-12-07T16:24:01.742Z kpdx extsPD-r2: rc=0, 94.1 s: snapshot load 3.1 s, session 7.9 s, the file put in place 0.1 s, the steps 80.9 s, the pull 2.1 s
+CASE 2026-12-07T16:28:00.241Z kpdx extmPD-r3: rc=0, 238.4 s: snapshot load 3.1 s, session 8.2 s, the file put in place 0.0 s, the steps 224.8 s, the pull 2.2 s
+CASE 2026-12-07T16:31:25.304Z kpdx extrPD-r3: rc=0, 204.9 s: snapshot load 22.7 s, session 8.0 s, the file put in place 0.1 s, the steps 172.0 s, the pull 2.2 s
+CASE 2026-12-07T16:33:02.834Z kpdx extsDP-r2: rc=0, 97.4 s: snapshot load 6.7 s, session 8.4 s, the file put in place 0.1 s, the steps 80.1 s, the pull 2.2 s
+CASE 2026-12-07T16:34:41.444Z kpdx mfHATT-r1: rc=0, 98.5 s: snapshot load 3.9 s, session 8.2 s, the file put in place 0.1 s, the steps 84.2 s, the pull 2.2 s
+CASE 2026-12-07T16:36:22.662Z kpdx mfHATT-r2: rc=0, 101.1 s: snapshot load 3.6 s, session 8.4 s, the file put in place 0.0 s, the steps 86.8 s, the pull 2.3 s
+CASE 2026-12-07T16:38:03.870Z kpdx mfHATTrev-r1: rc=0, 101.1 s: snapshot load 3.8 s, session 8.2 s, the file put in place 0.1 s, the steps 86.8 s, the pull 2.2 s
+CASE 2026-12-07T16:39:41.264Z kpdx mfHHIST-r1: rc=0, 97.3 s: snapshot load 4.3 s, session 8.0 s, the file put in place 0.1 s, the steps 79.0 s, the pull 5.8 s
+CASE 2026-12-07T16:41:54.180Z kpdx mfHHIST-r2: rc=0, 132.7 s: snapshot load 27.1 s, session 8.4 s, the file put in place 0.1 s, the steps 94.9 s, the pull 2.3 s
+CASE 2026-12-07T16:46:00.616Z kpdx mfHNESTe-r1: rc=0, 246.4 s: snapshot load 6.5 s, session 7.9 s, the file put in place 0.1 s, the steps 229.7 s, the pull 2.2 s
+CASE 2026-12-07T16:50:02.814Z kpdx mfHNESTe-r2: rc=0, 242.1 s: snapshot load 3.7 s, session 8.2 s, the file put in place 0.1 s, the steps 227.8 s, the pull 2.4 s
+CASE 2026-12-07T16:51:40.455Z kpdx mfHNESTrev-r1: rc=0, 97.5 s: snapshot load 3.5 s, session 8.2 s, the file put in place 0.1 s, the steps 83.5 s, the pull 2.2 s
+CASE 2026-12-07T16:53:17.170Z kpdx mfHL-r1: rc=0, 96.6 s: snapshot load 3.9 s, session 8.1 s, the file put in place 0.1 s, the steps 82.2 s, the pull 2.3 s
+CASE 2026-12-07T16:54:57.845Z kpdx mfHL-r2: rc=0, 100.6 s: snapshot load 3.4 s, session 8.1 s, the file put in place 0.1 s, the steps 86.7 s, the pull 2.3 s
+CASE 2026-12-07T16:57:05.751Z kpdx mfStale-r1: rc=0, 127.7 s: snapshot load 23.0 s, session 8.1 s, the file put in place 0.1 s, the steps 94.3 s, the pull 2.2 s
+CASE 2026-12-07T16:58:12.969Z k2a k2a-DXMFPD: rc=0, 67.1 s: snapshot load 16.1 s, session 7.0 s, the file put in place 0.1 s, the steps 41.7 s, the pull 2.2 s
+CASE 2026-12-07T16:59:10.039Z k2a k2a-DXSAVE: rc=0, 56.9 s: snapshot load 3.8 s, session 8.2 s, the file put in place 0.2 s, the steps 42.4 s, the pull 2.3 s
+CASE 2026-12-07T17:00:07.014Z k2a k2a-DXAES: rc=0, 56.9 s: snapshot load 3.4 s, session 8.0 s, the file put in place 0.2 s, the steps 43.2 s, the pull 2.2 s
+CASE 2026-12-07T17:01:00.649Z k2a k2a-DXEDIT: rc=0, 53.5 s: snapshot load 3.4 s, session 8.0 s, the file put in place 0.2 s, the steps 39.8 s, the pull 2.2 s
+CASE 2026-12-07T17:01:58.612Z k2a k2a-merge-DXEDIT-DESK: rc=0, 57.8 s: snapshot load 3.4 s, session 6.7 s, the file put in place 0.1 s, the steps 45.4 s, the pull 2.2 s
+PART cases-done 8108.51 2026-12-07T17:01:58.612Z
+PART stopped 8117.81 2026-12-07T17:02:07.912Z
+50 cases, 1 failed

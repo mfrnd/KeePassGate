@@ -1,0 +1,16 @@
+12-07 19:40:18.827 D/KP2A    ( 5278): keepass2android.DuplicateUuidsException: Same UUID for entries 'KPG revocation' and 'KPG revocation'.
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup, Boolean checkForDuplicateUuids)
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.Database.PopulateGlobals(PwGroup currentGroup)
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.Database.UpdateGlobals()
+12-07 19:40:18.827 D/KP2A    ( 5278):    at keepass2android.SynchronizeCachedDatabase.Run() (Thread ID: 16)
+12-07 19:40:18.841 D/BackgroundSyncService( 5278): OnDestroy
+12-07 19:40:18.856 D/NLService( 3474): Successfully marked the removed notification identified by 1
+12-07 19:40:22.851 I/system_server(  515): Background young concurrent copying GC freed 315771(16MB) AllocSpace objects, 14(472KB) LOS objects, 48% free, 16MB/33MB, paused 75us total 127.550ms
+12-07 19:40:23.708 D/KP2A    ( 5278): Quit TriggerBackgroundSyncIfNeeded (Thread ID: 12)
+12-07 19:40:25.676 I/Vision  ( 1440): Requesting optional module download of ocr.
+12-07 19:40:25.678 I/Vision  ( 1440): Checking for download completion for 371469 -- ocr
+12-07 19:40:26.907 D/KP2A    ( 5278): Quit TriggerBackgroundSyncIfNeeded (Thread ID: 13)
+12-07 19:40:34.581 I/Dialer  ( 1246): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-07 19:40:34.584 I/Dialer  ( 1246): RetryPolicy - Retry limit for com.android.voicemail.impl.ActivationTask@8e04c73 reached

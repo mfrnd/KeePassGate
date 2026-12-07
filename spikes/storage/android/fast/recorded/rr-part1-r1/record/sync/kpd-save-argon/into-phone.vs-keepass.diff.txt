@@ -1,0 +1,44 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+---
+> # file into-phone.kdbx size=8149 sha256=dfb93fedf1e55fd08118be17e7282a5dac5c2a434f661c0fa363b8282c793f91
+340a341,367
+> E ~c8435306 H2026-12-07T21:49:16Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~c8435306 H2026-12-07T21:49:16Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~c8435306 H2026-12-07T21:49:16Z prev -
+> E ~c8435306 H2026-12-07T21:49:16Z t.accessed 2026-12-07T21:49:16Z
+> E ~c8435306 H2026-12-07T21:49:16Z t.created 2026-12-07T21:49:16Z
+> E ~c8435306 H2026-12-07T21:49:16Z t.expires 0 2026-12-07T21:49:12Z
+> E ~c8435306 H2026-12-07T21:49:16Z t.location 2026-12-07T21:49:12Z
+> E ~c8435306 H2026-12-07T21:49:16Z t.modified 2026-12-07T21:49:16Z
+> E ~c8435306 H2026-12-07T21:49:16Z tags []
+> E ~c8435306 H2026-12-07T21:49:16Z usage 0
+> E ~c8435306 S Notes p=0 ""
+> E ~c8435306 S Password p=1 ""
+> E ~c8435306 S Title p=0 "droid-added"
+> E ~c8435306 S URL p=0 ""
+> E ~c8435306 S UserName p=0 ""
+> E ~c8435306 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~c8435306 history.count 1
+> E ~c8435306 misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~c8435306 parent Root (Storage probe)
+> E ~c8435306 prev -
+> E ~c8435306 t.accessed 2026-12-07T21:49:21Z
+> E ~c8435306 t.created 2026-12-07T21:49:16Z
+> E ~c8435306 t.expires 0 2026-12-07T21:49:12Z
+> E ~c8435306 t.location 2026-12-07T21:49:12Z
+> E ~c8435306 t.modified 2026-12-07T21:49:21Z
+> E ~c8435306 tags []
+> E ~c8435306 usage 0
+343c370
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c426
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+422c449
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-07T22:14:23Z

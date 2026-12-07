@@ -1,0 +1,6 @@
+1c1
+< # file kpd-edit-e1.kdbx size=7349 sha256=91ff69655cec32ba4a155c56d560d2a7823b63828ba6d6e166d967d123472970
+---
+> # file into-phone.kdbx size=7989 sha256=a43f4798094ea1816d1dd8782b5018d13e5c92c9fe147ae1883379a3926c6056
+177a178
+> E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"

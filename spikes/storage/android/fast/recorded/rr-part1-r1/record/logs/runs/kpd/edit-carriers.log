@@ -1,0 +1,225 @@
+### 2026-12-07T21:56:39.946Z kpd-edit-carriers kpd edit-carriers flow=kpd-edit-carriers.flow opened=S-argon arriving=- reset=snapshot state=kpd FLOW=kpd-edit-carriers.flow (versionName=2.7)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.2 s
+device clock 2026-12-07T21:48:10, host 2026-12-07T21:56:43.016Z
+device clock set: Mon Dec  7 21:56:43 UTC 2026
+new session after the load (8.0 s)
+state kpd as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 142.1 MB/s (7941 bytes in 0.000s)
+pushed sha256 ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
+[2026-12-07T21:56:51.237Z] kpd-edit-carriers.flow:3 include kpd-open.flow
+[2026-12-07T21:56:51.237Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=95ms (0ms mobile, 0ms wifi, 95ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T21:56:51.770Z]   (0.53 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
+[2026-12-07T21:56:51.770Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-07T21:56:55.040Z]   (3.27 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
+[2026-12-07T21:56:55.040Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-07T21:56:55.470Z]   tapped (137, 453) 'OPEN'
+[2026-12-07T21:56:57.256Z]   desc:Show roots after 1 press(es)
+[2026-12-07T21:56:57.257Z]   (2.22 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
+[2026-12-07T21:56:57.257Z] kpd-open.flow:7 include picker.flow
+[2026-12-07T21:56:57.257Z] picker.flow:4 pick kpd-edit-carriers.kdbx
+[2026-12-07T21:56:57.992Z]   tapped (350, 1271) 'kpd-edit-carriers.kdbx'
+[2026-12-07T21:56:57.992Z]   (0.74 s: pick kpd-edit-carriers.kdbx)
+[2026-12-07T21:56:57.992Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-07T21:57:00.065Z]   (2.07 s: waitfor rid:pass_ok 40)
+[2026-12-07T21:57:00.065Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-07T21:57:04.057Z]   typed 35 characters
+[2026-12-07T21:57:04.057Z]   (3.99 s: typepw rid:password <the password>)
+[2026-12-07T21:57:04.057Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-07T21:57:04.579Z]   tapped (137, 1045) 'OK'
+[2026-12-07T21:57:07.779Z]   rid:add_entry after 1 press(es)
+[2026-12-07T21:57:07.779Z]   (3.72 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-07T21:57:07.779Z] kpd-edit-carriers.flow:4 tap ^KPG$
+[2026-12-07T21:57:09.191Z]   tapped (524, 575) 'KPG'
+[2026-12-07T21:57:09.191Z]   (1.41 s: tap text:KPG)
+[2026-12-07T21:57:09.191Z] kpd-edit-carriers.flow:5 tap ^KPG.record.1$
+[2026-12-07T21:57:10.280Z]   tapped (598, 694) 'KPG record 1'
+[2026-12-07T21:57:10.280Z]   (1.09 s: tap text:KPG record 1)
+[2026-12-07T21:57:10.280Z] kpd-edit-carriers.flow:6 waitfor entry_edit 30
+[2026-12-07T21:57:11.460Z]   (1.18 s: waitfor rid:entry_edit 30)
+[2026-12-07T21:57:11.460Z] kpd-edit-carriers.flow:7 tapxy 140 2141
+[2026-12-07T21:57:12.058Z]   tapped (137, 2142) 'EDIT'
+[2026-12-07T21:57:12.058Z]   (0.60 s: tapor rid:entry_edit 140 2141)
+[2026-12-07T21:57:12.058Z] kpd-edit-carriers.flow:8 waitfor entry_confpassword 30
+[2026-12-07T21:57:13.425Z]   (1.37 s: waitfor rid:entry_confpassword 30)
+[2026-12-07T21:57:13.425Z] kpd-edit-carriers.flow:9 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (753, 222)   id=menu_toggle_pass             text='SHOW PASS' desc=''
+  Button         c    (982, 222)   id=menu_donate                  text='DONATE' desc=''
+  ScrollView          (540, 1186)  id=entry_scroll                 text='' desc=''
+  TextView            (534, 325)   id=entry_title_label            text='Name:' desc=''
+  EditText       c    (534, 414)   id=entry_title                  text='KPG record 1' desc=''
+  View                (534, 494)   id=divider_title                text='' desc=''
+  TextView            (101, 522)   id=entry_user_name_label        text='User Name:' desc=''
+  EditText       c    (534, 611)   id=entry_user_name              text='kpg-r1' desc=''
+  View                (534, 691)   id=divider_username             text='' desc=''
+  TextView            (39, 719)    id=entry_url_label              text='URL:' desc=''
+  EditText       c    (534, 808)   id=entry_url                    text='kpg://record/1' desc=''
+  View                (534, 888)   id=divider_url                  text='' desc=''
+  TextView            (90, 916)    id=entry_password_label         text='Password:' desc=''
+  EditText       c    (413, 1007)  id=entry_password               text='••••••••••••••' desc=''
+  Button         c    (948, 1009)  id=generate_button              text='…' desc=''
+  View                (534, 1093)  id=divider_password             text='' desc=''
+  TextView            (163, 1121)  id=entry_confpassword_label     text='Confirm password:' desc=''
+  EditText       c    (534, 1212)  id=entry_confpassword           text='••••••••••••••' desc=''
+  View                (534, 1295)  id=divider_confpassword         text='' desc=''
+  TextView            (100, 1323)  id=entry_comment_label          text='Comments:' desc=''
+  EditText       c    (534, 1412)  id=entry_comment                text='{"kind":"record","n":1,"in":"notes"}' desc=''
+  View                (534, 1475)  id=divider_comment              text='' desc=''
+  LinearLayout        (534, 1775)  id=advanced_container           text='' desc=''
+  EditText       c    (242, 1527)  id=title                        text='KPG.20261115T101501Z.c3d4' desc=''
+  CheckBox       ckx  (134, 1622)  id=protection                   text='Protection' desc=''
+  ImageButton    c    (1027, 1619) id=delete                       text='' desc=''
+  EditText       c    (534, 1723)  id=value                        text='{"at":"2026-11-15T10:15:01Z","op":"revoke"}' desc=''
+  ImageView           (534, 1785)  id=divider_comment              text='' desc=''
+  EditText       c    (95, 1836)   id=title                        text='KPG.Secret' desc=''
+  CheckBox       ckx  (134, 1931)  id=protection                   text='Protection' desc=''
+  ImageButton    c    (1027, 1928) id=delete                       text='' desc=''
+  EditText       c    (534, 2021)  id=value                        text='{"key":"invented-secret-v1"}' desc=''
+  View                (540, 2074)  id=entry_divider                text='' desc=''
+  Button         c    (121, 2142)  id=entry_save                   text='SAVE' desc=''
+  Button         c    (363, 2142)  id=entry_cancel                 text='CANCEL' desc=''
+  Toast               None         id=                             text='Select to copy username to clipboard' desc=''
+[2026-12-07T21:57:13.649Z]   (0.22 s: list)
+[2026-12-07T21:57:13.649Z] kpd-edit-carriers.flow:10 append entry_title@.* -phone
+[2026-12-07T21:57:19.034Z]   appended '-phone': 'KPG record 1-phone'
+[2026-12-07T21:57:19.034Z]   (5.39 s: append rid:entry_title -phone KPG record 1-phone)
+[2026-12-07T21:57:19.035Z] kpd-edit-carriers.flow:11 tapor entry_save 140 2141
+[2026-12-07T21:57:19.750Z]   tapped (121, 1457) 'SAVE'
+[2026-12-07T21:57:19.750Z]   (0.72 s: tapor rid:entry_save 140 2141)
+[2026-12-07T21:57:19.750Z] kpd-edit-carriers.flow:12 waitfor entry_edit 60
+[2026-12-07T21:57:22.251Z]   (2.50 s: waitfor rid:entry_edit 60)
+[2026-12-07T21:57:22.251Z] kpd-edit-carriers.flow:13 sleep 5
+[2026-12-07T21:57:23.344Z]   /sdcard/Download/kpd-edit-carriers.kdbx written and steady after 1.1 s: bcb104afd5748737990c4eb9d9e84c84c378d226128ac67dfa1924c9fcad0855
+[2026-12-07T21:57:23.344Z]   (1.09 s: devsaved /sdcard/Download/kpd-edit-carriers.kdbx ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614 60)
+[2026-12-07T21:57:23.344Z] kpd-edit-carriers.flow:14 key BACK
+[2026-12-07T21:57:24.536Z]   (1.19 s: key BACK)
+[2026-12-07T21:57:24.536Z] kpd-edit-carriers.flow:15 waitfor ^KPG.record.2$ 20
+[2026-12-07T21:57:25.408Z]   (0.87 s: waitfor text:KPG record 2 20)
+[2026-12-07T21:57:25.408Z] kpd-edit-carriers.flow:16 key BACK
+[2026-12-07T21:57:26.160Z]   (0.75 s: key BACK)
+[2026-12-07T21:57:26.160Z] kpd-edit-carriers.flow:17 waitfor ^Recycle.Bin$ 20
+[2026-12-07T21:57:26.801Z]   (0.64 s: waitfor text:Recycle Bin 20)
+[2026-12-07T21:57:26.801Z] kpd-edit-carriers.flow:18 tap ^G$
+[2026-12-07T21:57:28.522Z]   tapped (524, 456) 'G'
+[2026-12-07T21:57:28.522Z]   (1.72 s: tap text:G)
+[2026-12-07T21:57:28.522Z] kpd-edit-carriers.flow:19 tap ^KPG.marker$
+[2026-12-07T21:57:30.454Z]   tapped (598, 813) 'KPG marker'
+[2026-12-07T21:57:30.454Z]   (1.93 s: tap text:KPG marker)
+[2026-12-07T21:57:30.454Z] kpd-edit-carriers.flow:20 waitfor entry_edit 30
+[2026-12-07T21:57:30.562Z]   (0.11 s: waitfor rid:entry_edit 30)
+[2026-12-07T21:57:30.562Z] kpd-edit-carriers.flow:21 tapxy 140 2141
+[2026-12-07T21:57:30.830Z]   tapped (137, 2142) 'EDIT'
+[2026-12-07T21:57:30.830Z]   (0.27 s: tapor rid:entry_edit 140 2141)
+[2026-12-07T21:57:30.830Z] kpd-edit-carriers.flow:22 waitfor entry_confpassword 30
+[2026-12-07T21:57:32.472Z]   (1.64 s: waitfor rid:entry_confpassword 30)
+[2026-12-07T21:57:32.472Z] kpd-edit-carriers.flow:23 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (753, 222)   id=menu_toggle_pass             text='SHOW PASS' desc=''
+  Button         c    (982, 222)   id=menu_donate                  text='DONATE' desc=''
+  ScrollView          (540, 1186)  id=entry_scroll                 text='' desc=''
+  TextView            (534, 325)   id=entry_title_label            text='Name:' desc=''
+  EditText       c    (534, 414)   id=entry_title                  text='KPG marker' desc=''
+  View                (534, 494)   id=divider_title                text='' desc=''
+  TextView            (101, 522)   id=entry_user_name_label        text='User Name:' desc=''
+  EditText       c    (534, 611)   id=entry_user_name              text='username' desc=''
+  View                (534, 691)   id=divider_username             text='' desc=''
+  TextView            (39, 719)    id=entry_url_label              text='URL:' desc=''
+  EditText       c    (534, 808)   id=entry_url                    text='url' desc=''
+  View                (534, 888)   id=divider_url                  text='' desc=''
+  TextView            (90, 916)    id=entry_password_label         text='Password:' desc=''
+  EditText       c    (413, 1007)  id=entry_password               text='password' desc=''
+  Button         c    (948, 1009)  id=generate_button              text='…' desc=''
+  View                (534, 1093)  id=divider_password             text='' desc=''
+  TextView            (163, 1121)  id=entry_confpassword_label     text='Confirm password:' desc=''
+  EditText       c    (534, 1212)  id=entry_confpassword           text='confirm password' desc=''
+  View                (534, 1295)  id=divider_confpassword         text='' desc=''
+  TextView            (100, 1323)  id=entry_comment_label          text='Comments:' desc=''
+  EditText       c    (534, 1412)  id=entry_comment                text='comment' desc=''
+  View                (534, 1475)  id=divider_comment              text='' desc=''
+  LinearLayout        (534, 1631)  id=advanced_container           text='' desc=''
+  EditText       c    (99, 1527)   id=title                        text='KPG.Marker' desc=''
+  CheckBox       cx   (134, 1622)  id=protection                   text='Protection' desc=''
+  ImageButton    c    (1027, 1619) id=delete                       text='' desc=''
+  EditText       c    (534, 1723)  id=value                        text='{"marker":"G","rules":{"reader":".R...L.."}}' desc=''
+  ImageView           (534, 1785)  id=divider_comment              text='' desc=''
+  ImageButton    c    (41, 1827)   id=add_advanced                 text='' desc='Add string'
+  View                (540, 2074)  id=entry_divider                text='' desc=''
+  Button         c    (121, 2142)  id=entry_save                   text='SAVE' desc=''
+  Button         c    (363, 2142)  id=entry_cancel                 text='CANCEL' desc=''
+[2026-12-07T21:57:32.583Z]   (0.11 s: list)
+[2026-12-07T21:57:32.583Z] kpd-edit-carriers.flow:24 append entry_title@.* -phone
+[2026-12-07T21:57:39.535Z]   appended '-phone': 'KPG marker-phone'
+[2026-12-07T21:57:39.535Z]   (6.95 s: append rid:entry_title -phone KPG marker-phone)
+[2026-12-07T21:57:39.535Z] kpd-edit-carriers.flow:25 tapor entry_save 140 2141
+[2026-12-07T21:57:40.245Z]   tapped (121, 1457) 'SAVE'
+[2026-12-07T21:57:40.245Z]   (0.71 s: tapor rid:entry_save 140 2141)
+[2026-12-07T21:57:40.245Z] kpd-edit-carriers.flow:26 waitfor entry_edit 60
+[2026-12-07T21:57:42.767Z]   (2.52 s: waitfor rid:entry_edit 60)
+[2026-12-07T21:57:42.767Z] kpd-edit-carriers.flow:27 sleep 6
+[2026-12-07T21:57:43.887Z]   /sdcard/Download/kpd-edit-carriers.kdbx written and steady after 1.1 s: 21d6e211f174efb44abc0ed4fcab10aff78fb55483403ffbe25a2eb54b8c626f
+[2026-12-07T21:57:43.887Z]   (1.12 s: devsaved /sdcard/Download/kpd-edit-carriers.kdbx bcb104afd5748737990c4eb9d9e84c84c378d226128ac67dfa1924c9fcad0855 60)
+[2026-12-07T21:57:43.887Z] kpd-edit-carriers.flow:28 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  RelativeLayout      (540, 1176)  id=parent                       text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (640, 222)   id=menu_lock                    text='' desc='Lock Database'
+  Button         c    (837, 222)   id=menu_toggle_pass             text='SHOW PASS' desc=''
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  LinearLayout        (540, 349)   id=title_block                  text='' desc=''
+  TextView            (496, 349)   id=entry_title                  text='KPG marker-phone' desc=''
+  ImageView           (1030, 349)  id=entry_icon                   text='' desc=''
+  ScrollView          (540, 1237)  id=entry_scroll                 text='' desc=''
+  LinearLayout        (540, 1237)  id=entry_contents               text='' desc=''
+  LinearLayout        (540, 975)   id=entry_table                  text='' desc=''
+  TextView            (540, 421)   id=entry_user_name_label        text='User Name:' desc=''
+  TextView       c    (540, 483)   id=entry_user_name              text='' desc=''
+  TextView            (540, 549)   id=entry_url_label              text='URL:' desc=''
+  TextView       c    (540, 611)   id=entry_url                    text='' desc=''
+  TextView            (540, 677)   id=entry_password_label         text='Password:' desc=''
+  EditText       c    (540, 741)   id=entry_password               text='' desc=''
+  TextView            (540, 808)   id=entry_comment_label          text='Comments:' desc=''
+  TextView       c    (540, 870)   id=entry_comment                text='' desc=''
+  LinearLayout        (540, 978)   id=extra_strings                text='' desc=''
+  TextView            (540, 936)   id=title                        text='KPG.Marker' desc=''
+  TextView       c    (540, 998)   id=value                        text='{"marker":"G","rules":{"reader":".R...L.."}}' desc=''
+  TextView            (540, 1064)  id=entry_created_label          text='Created:' desc=''
+  TextView            (540, 1126)  id=entry_created                text='11/1/26 11:35 AM' desc=''
+  TextView            (540, 1192)  id=entry_modified_label         text='Modified:' desc=''
+  TextView            (540, 1254)  id=entry_modified               text='12/7/26 10:57 PM' desc=''
+  TextView            (540, 1320)  id=entry_accessed_label         text='Accessed:' desc=''
+  TextView            (540, 1382)  id=entry_accessed               text='12/7/26 10:57 PM' desc=''
+  TextView            (540, 1448)  id=entry_expires_label          text='Expires:' desc=''
+  TextView            (540, 1510)  id=entry_expires                text='Never' desc=''
+  ImageView           (540, 2075)  id=entry_divider2               text='' desc=''
+  Button         c    (137, 2142)  id=entry_edit                   text='EDIT' desc=''
+[2026-12-07T21:57:44.101Z]   (0.21 s: list)
+total 12
+-rw------- 1 u0_a159 u0_a159 7525 2026-12-07 22:57:40.676000000 +0100 kpd-edit-carriers.kdbx
+
+device kpd-edit-carriers.kdbx sha256 21d6e211f174efb44abc0ed4fcab10aff78fb55483403ffbe25a2eb54b8c626f 7525 bytes, mtime 2026-12-07 22:57:40.676000000 +0100
+/sdcard/Download/kpd-edit-carriers.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7525 bytes in 0.050s)
+### flow rc=0 2026-12-07T21:57:46.344Z

@@ -1,0 +1,12 @@
+1c1
+< # file kpdx-merge-fromPC-r1.kdbx size=9353 sha256=d042e1f747b5f1259c2c07454fdb9a5a3df51751854ec9c01c65949061e2a460
+---
+> # file into-phone.kdbx size=10101 sha256=4c31924157bd9b6cf6486e3fd5a031f727531cb7d54442a39d0e2f4835c169de
+177c177
+< E M2 S KPG.20261115T130000Z.p p=0 "{\"side\":\"P\",\"cell\":\"equal times\"}"
+---
+> E M2 S KPG.20261115T130000Z.c p=0 "{\"side\":\"C\",\"cell\":\"equal times\"}"
+522c522
+< G Root t.accessed 2026-12-07T15:14:15Z
+---
+> G Root t.accessed 2026-11-01T10:00:00Z

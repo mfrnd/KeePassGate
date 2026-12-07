@@ -1,0 +1,2 @@
+same      not-counted\runs ro-r1-a1 ~ ro-r1-a1: 3 listings (172 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+1 logs, 1 the same, 0 not; 0 recorded with no fresh log

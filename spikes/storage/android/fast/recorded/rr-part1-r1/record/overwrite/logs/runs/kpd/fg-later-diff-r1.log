@@ -1,0 +1,138 @@
+### 2026-12-07T21:57:46.348Z kpd-ow-fg kpd fg-later-diff-r1 flow=kpd-ow-fg.flow opened=OLD arriving=NEW-diff reset=snapshot state=kpd FLOW=kpd-ow-fg.flow TMODE=later ENTRY=phone-fg-later-diff-r1 (versionName=2.7)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.5 s, adb 0.4 s
+device clock 2026-12-07T21:48:10, host 2026-12-07T21:57:49.241Z
+device clock set: Mon Dec  7 21:57:49 UTC 2026
+new session after the load (9.1 s)
+state kpd as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-fast/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 128.2 MB/s (9317 bytes in 0.000s)
+given 9317 bytes, mtime 2026-12-07 22:47:58.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+arriving sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f
+[2026-12-07T21:57:58.707Z] kpd-ow-fg.flow:4 include kpd-open.flow
+[2026-12-07T21:57:58.707Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.android.keepass
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=60ms (0ms mobile, 0ms wifi, 60ms not connected)
+args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.android.keepass"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.android.keepass"
+data="android.intent.category.LAUNCHER"
+[2026-12-07T21:57:59.504Z]   (0.80 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
+[2026-12-07T21:57:59.504Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-07T21:58:02.267Z]   (2.76 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
+[2026-12-07T21:58:02.267Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-07T21:58:02.736Z]   tapped (137, 453) 'OPEN'
+[2026-12-07T21:58:04.611Z]   desc:Show roots after 1 press(es)
+[2026-12-07T21:58:04.611Z]   (2.34 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
+[2026-12-07T21:58:04.611Z] kpd-open.flow:7 include picker.flow
+[2026-12-07T21:58:04.611Z] picker.flow:4 pick kpd-fg-later-diff-r1.kdbx
+[2026-12-07T21:58:05.257Z]   tapped (350, 1271) 'kpd-fg-later-diff-r1.kdbx'
+[2026-12-07T21:58:05.257Z]   (0.65 s: pick kpd-fg-later-diff-r1.kdbx)
+[2026-12-07T21:58:05.257Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-07T21:58:07.965Z]   (2.71 s: waitfor rid:pass_ok 40)
+[2026-12-07T21:58:07.965Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-07T21:58:11.258Z]   typed 35 characters
+[2026-12-07T21:58:11.258Z]   (3.29 s: typepw rid:password <the password>)
+[2026-12-07T21:58:11.258Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-07T21:58:11.797Z]   tapped (137, 1045) 'OK'
+[2026-12-07T21:58:14.528Z]   rid:add_entry after 1 press(es)
+[2026-12-07T21:58:14.528Z]   (3.27 s: tapuntil rid:pass_ok rid:add_entry 60)
+[2026-12-07T21:58:14.528Z] kpd-ow-fg.flow:5 sleep 2
+[2026-12-07T21:58:16.528Z]   (2.00 s: sleep 2)
+[2026-12-07T21:58:16.529Z] kpd-ow-fg.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/kpd-fg-later-diff-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-07T21:58:16.869Z]   | replace: before 9317 bytes, mtime 2026-12-07 22:47:58.000000000 +0100 sha256 398fea378e86b6e122c4d73a7d278df84c009ecb44635f71d4cc563cff07242f
+[2026-12-07T21:58:16.869Z]   | <home>/kpg-fast/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 154.1 MB/s (11621 bytes in 0.000s)
+[2026-12-07T21:58:16.869Z]   | replace: after  11621 bytes, mtime 2026-12-07 22:58:16.560000000 +0100 sha256 12743b4db3cee0bb68d8cdcf2e190ae9f23e985ae0d279f3f95686e109adc56f (mode later, from NEW-diff.kdbx)
+[2026-12-07T21:58:16.869Z]   (0.34 s: host sh <home>/kpg-fast/scripts/k2a/replace.sh /sdcard/Download/kpd-fg-later-diff-r1.kdbx <home>/kpg-fast/files/bases/NEW-diff.kdbx later)
+[2026-12-07T21:58:16.870Z] kpd-ow-fg.flow:7 sleep 3
+[2026-12-07T21:58:19.870Z]   (3.00 s: sleep 3)
+[2026-12-07T21:58:19.870Z] kpd-ow-fg.flow:8 dialog
+[2026-12-07T21:58:20.247Z]   (0.38 s: dialog)
+[2026-12-07T21:58:20.247Z] kpd-ow-fg.flow:9 include kpd-ow-edit.flow
+[2026-12-07T21:58:20.247Z] kpd-ow-edit.flow:4 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-07T21:58:20.465Z]   (0.22 s: list)
+[2026-12-07T21:58:20.465Z] kpd-ow-edit.flow:5 tapor add_entry 415 2141
+[2026-12-07T21:58:21.082Z]   tapped (416, 2142) 'ADD ENTRY'
+[2026-12-07T21:58:21.083Z]   (0.62 s: tapor rid:add_entry 415 2141)
+[2026-12-07T21:58:21.083Z] kpd-ow-edit.flow:6 waitfor entry_save 30
+[2026-12-07T21:58:22.635Z]   (1.55 s: waitfor rid:entry_save 30)
+[2026-12-07T21:58:22.635Z] kpd-ow-edit.flow:7 type entry_title@.* phone-fg-later-diff-r1
+[2026-12-07T21:58:26.096Z]   typed 'phone-fg-later-diff-r1'
+[2026-12-07T21:58:26.097Z]   (3.46 s: type rid:entry_title phone-fg-later-diff-r1)
+[2026-12-07T21:58:26.097Z] kpd-ow-edit.flow:8 tapor entry_save 140 2141
+[2026-12-07T21:58:26.349Z]   tapped (121, 1457) 'SAVE'
+[2026-12-07T21:58:26.349Z]   (0.25 s: tapor rid:entry_save 140 2141)
+[2026-12-07T21:58:26.349Z] kpd-ow-edit.flow:9 sleep 2
+[2026-12-07T21:58:28.351Z]   (2.00 s: sleep 2)
+[2026-12-07T21:58:28.351Z] kpd-ow-edit.flow:10 dialog
+[2026-12-07T21:58:29.156Z]   (0.81 s: dialog)
+[2026-12-07T21:58:29.156Z] kpd-ow-edit.flow:11 waitfor entry_text@^phone-fg-later-diff-r1$ 40
+[2026-12-07T21:58:29.179Z]   (0.02 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("phone-fg-later-diff-r1") 40)
+[2026-12-07T21:58:29.179Z] kpd-ow-edit.flow:12 sleep 5
+[2026-12-07T21:58:34.179Z]   (5.00 s: sleep 5)
+[2026-12-07T21:58:34.179Z] kpd-ow-edit.flow:13 dialog
+[2026-12-07T21:58:34.342Z]   (0.16 s: dialog)
+[2026-12-07T21:58:34.342Z] kpd-ow-edit.flow:14 list
+  LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
+  TextView            (217, 222)   id=                             text='KeePassDroid' desc=''
+  Button         c    (771, 222)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 222)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 222)  id=                             text='' desc='More options'
+  RelativeLayout      (540, 349)   id=group_header                 text='' desc=''
+  TextView            (496, 349)   id=group_name                   text='Storage probe' desc=''
+  ImageView           (1030, 349)  id=icon                         text='' desc=''
+  ListView            (540, 1237)  id=group_list                   text='' desc=''
+  ImageView           (58, 457)    id=group_icon                   text='' desc=''
+  TextView            (524, 456)   id=group_text                   text='G' desc=''
+  TextView            (1006, 457)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 576)    id=group_icon                   text='' desc=''
+  TextView            (524, 575)   id=group_text                   text='KPG' desc=''
+  TextView            (1006, 576)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 695)    id=group_icon                   text='' desc=''
+  TextView            (524, 694)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (1006, 695)  id=group_label                  text='Group' desc=''
+  ImageView           (58, 814)    id=entry_icon                   text='' desc=''
+  TextView            (598, 813)   id=entry_text                   text='phone-fg-later-diff-r1' desc=''
+  ImageView           (540, 2075)  id=divider2                     text='' desc=''
+  Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
+  Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
+[2026-12-07T21:58:34.454Z]   (0.11 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 8741 2026-12-07 22:58:26.588000000 +0100 kpd-fg-later-diff-r1.kdbx
+
+device kpd-fg-later-diff-r1.kdbx sha256 e29291549459f483607b83c94777241a28b817e0c783a313f6fb1e0f6a6c574d 8741 bytes, mtime 2026-12-07 22:58:26.588000000 +0100
+/sdcard/Download/kpd-fg-later-diff-r1.kdbx: 1 file pulled, 0 skipped. 0.5 MB/s (8741 bytes in 0.016s)
+### flow rc=0 2026-12-07T21:58:36.687Z

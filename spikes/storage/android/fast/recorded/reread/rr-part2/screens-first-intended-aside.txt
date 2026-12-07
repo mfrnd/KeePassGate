@@ -1,0 +1,12 @@
+same      runs\kpdx edit-carriers ~ edit-carriers: 1 listings (80 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx edit-e1 ~ edit-e1: 2 listings (126 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx merge-fromCP-r1 ~ merge-fromCP-r1: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   runs\kpdx merge-fromCP-r2 ~ merge-fromCP-r2: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #38: fresh ('group_numbers', '14', ''); recorded ('group_numbers', '13', '')
+DIFFERS   runs\kpdx merge-fromCP-r3 ~ merge-fromCP-r3: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #38: fresh ('group_numbers', '13', ''); recorded ('group_numbers', '14', '')
+same      runs\kpdx merge-fromPC-r1 ~ merge-fromPC-r1: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx merge-fromPC-r2 ~ merge-fromPC-r2: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx merge-fromPC-r3 ~ merge-fromPC-r3: 1 listings (62 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx rename-g ~ rename-g: 2 listings (66 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+9 logs, 7 the same, 2 not; 0 recorded with no fresh log

@@ -1,0 +1,123 @@
+95a96,171
+> E E1 H2026-11-01T14:00:00Z A e1.txt p=0 len=600 sha=259674a04e10f900
+> E E1 H2026-11-01T14:00:00Z CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+> E E1 H2026-11-01T14:00:00Z S Extra p=0 "extra-value-e1"
+> E E1 H2026-11-01T14:00:00Z S Notes p=0 "ordinary notes"
+> E E1 H2026-11-01T14:00:00Z S Password p=1 "pw-e1-not-real"
+> E E1 H2026-11-01T14:00:00Z S Secret p=1 "protected-custom-e1"
+> E E1 H2026-11-01T14:00:00Z S Title p=0 "E1"
+> E E1 H2026-11-01T14:00:00Z S URL p=0 "https://e1.example.invalid/"
+> E E1 H2026-11-01T14:00:00Z S UserName p=0 "alice-invented"
+> E E1 H2026-11-01T14:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E E1 H2026-11-01T14:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E E1 H2026-11-01T14:00:00Z prev -
+> E E1 H2026-11-01T14:00:00Z t.accessed 2026-11-01T14:00:00Z
+> E E1 H2026-11-01T14:00:00Z t.created 2026-11-01T11:00:00Z
+> E E1 H2026-11-01T14:00:00Z t.expires 0 2026-11-01T10:00:00Z
+> E E1 H2026-11-01T14:00:00Z t.location 2026-11-01T11:00:00Z
+> E E1 H2026-11-01T14:00:00Z t.modified 2026-11-01T14:00:00Z
+> E E1 H2026-11-01T14:00:00Z tags [work]
+> E E1 H2026-11-01T14:00:00Z usage 0
+> E E1 H2026-12-07T15:31:43Z A e1.txt p=0 len=600 sha=259674a04e10f900
+> E E1 H2026-12-07T15:31:43Z CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+> E E1 H2026-12-07T15:31:43Z S Extra p=0 "extra-value-e1"
+> E E1 H2026-12-07T15:31:43Z S Notes p=0 "ordinary notes"
+> E E1 H2026-12-07T15:31:43Z S Password p=1 "pw-e1-not-real"
+> E E1 H2026-12-07T15:31:43Z S Secret p=1 "protected-custom-e1"
+> E E1 H2026-12-07T15:31:43Z S Title p=0 "E1"
+> E E1 H2026-12-07T15:31:43Z S URL p=0 "https://e1.example.invalid/"
+> E E1 H2026-12-07T15:31:43Z S UserName p=0 "alice-invented"
+> E E1 H2026-12-07T15:31:43Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E E1 H2026-12-07T15:31:43Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E E1 H2026-12-07T15:31:43Z prev -
+> E E1 H2026-12-07T15:31:43Z t.accessed 2026-12-07T15:31:43Z
+> E E1 H2026-12-07T15:31:43Z t.created 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:31:43Z t.expires 0 2999-11-28T23:59:59Z
+> E E1 H2026-12-07T15:31:43Z t.location 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:31:43Z t.modified 2026-12-07T15:31:43Z
+> E E1 H2026-12-07T15:31:43Z tags [work]
+> E E1 H2026-12-07T15:31:43Z usage 1
+> E E1 H2026-12-07T15:32:15Z A e1.txt p=0 len=600 sha=259674a04e10f900
+> E E1 H2026-12-07T15:32:15Z CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+> E E1 H2026-12-07T15:32:15Z S Extra p=0 "extra-value-e1"
+> E E1 H2026-12-07T15:32:15Z S Notes p=0 "ordinary notes"
+> E E1 H2026-12-07T15:32:15Z S Password p=1 "pw-e1-not-real"
+> E E1 H2026-12-07T15:32:15Z S Secret p=1 "protected-custom-e1"
+> E E1 H2026-12-07T15:32:15Z S Title p=0 "E1-t"
+> E E1 H2026-12-07T15:32:15Z S URL p=0 "https://e1.example.invalid/"
+> E E1 H2026-12-07T15:32:15Z S UserName p=0 "alice-invented"
+> E E1 H2026-12-07T15:32:15Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E E1 H2026-12-07T15:32:15Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E E1 H2026-12-07T15:32:15Z prev -
+> E E1 H2026-12-07T15:32:15Z t.accessed 2026-12-07T15:32:15Z
+> E E1 H2026-12-07T15:32:15Z t.created 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:32:15Z t.expires 0 2999-11-28T23:59:59Z
+> E E1 H2026-12-07T15:32:15Z t.location 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:32:15Z t.modified 2026-12-07T15:32:15Z
+> E E1 H2026-12-07T15:32:15Z tags [work]
+> E E1 H2026-12-07T15:32:15Z usage 2
+> E E1 H2026-12-07T15:32:52Z A e1.txt p=0 len=600 sha=259674a04e10f900
+> E E1 H2026-12-07T15:32:52Z CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+> E E1 H2026-12-07T15:32:52Z S Extra p=0 "extra-value-e1"
+> E E1 H2026-12-07T15:32:52Z S Notes p=0 "ordinary notes"
+> E E1 H2026-12-07T15:32:52Z S Password p=1 "pw-e1-not-real-p"
+> E E1 H2026-12-07T15:32:52Z S Secret p=1 "protected-custom-e1"
+> E E1 H2026-12-07T15:32:52Z S Title p=0 "E1-t"
+> E E1 H2026-12-07T15:32:52Z S URL p=0 "https://e1.example.invalid/"
+> E E1 H2026-12-07T15:32:52Z S UserName p=0 "alice-invented"
+> E E1 H2026-12-07T15:32:52Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E E1 H2026-12-07T15:32:52Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E E1 H2026-12-07T15:32:52Z prev -
+> E E1 H2026-12-07T15:32:52Z t.accessed 2026-12-07T15:32:52Z
+> E E1 H2026-12-07T15:32:52Z t.created 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:32:52Z t.expires 0 2999-11-28T23:59:59Z
+> E E1 H2026-12-07T15:32:52Z t.location 2026-11-01T11:00:00Z
+> E E1 H2026-12-07T15:32:52Z t.modified 2026-12-07T15:32:52Z
+> E E1 H2026-12-07T15:32:52Z tags [work]
+> E E1 H2026-12-07T15:32:52Z usage 3
+97,98c173,174
+< E E1 S Notes p=0 "ordinary notes"
+< E E1 S Password p=1 "pw-e1-not-real"
+---
+> E E1 S Notes p=0 "ordinary notes-n"
+> E E1 S Password p=1 "pw-e1-not-real-p"
+100c176
+< E E1 S Title p=0 "E1"
+---
+> E E1 S Title p=0 "E1-t"
+104c180
+< E E1 history.count 3
+---
+> E E1 history.count 7
+108c184
+< E E1 t.accessed 2026-11-01T14:00:00Z
+---
+> E E1 t.accessed 2026-12-07T15:33:33Z
+110c186
+< E E1 t.expires 0 2026-11-01T10:00:00Z
+---
+> E E1 t.expires 0 2999-11-28T23:59:59Z
+112c188
+< E E1 t.modified 2026-11-01T14:00:00Z
+---
+> E E1 t.modified 2026-12-07T15:33:33Z
+114c190
+< E E1 usage 0
+---
+> E E1 usage 4
+881c957
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-07T15:33:33Z
+885c961
+< G G t.modified 2026-11-01T10:30:00Z
+---
+> G G t.modified 2026-12-07T15:33:33Z
+1024c1100
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-07T15:33:33Z
+1028c1104
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-07T15:33:33Z

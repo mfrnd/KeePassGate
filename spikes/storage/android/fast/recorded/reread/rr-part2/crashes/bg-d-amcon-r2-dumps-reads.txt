@@ -1,0 +1,127 @@
+DIFFERS   logs\sverdicts.txt (143 verdicts)
+   bg-d-amcon-r2/cache-localbackup: recorded KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | <sha> =SOLD
+   bg-d-amcon-r2/cache-localbackup: fresh    KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | <sha>
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.dump.txt (226 lines)
+   recorded only: D count 1
+   recorded only: E P1 S Password p=1 "p1-old"
+   recorded only: E P1 history.count 0
+   recorded only: E P1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E P2 S Password p=1 "p2-old"
+   recorded only: E P2 history.count 0
+   recorded only: E P2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q1 S Password p=1 "q1-old"
+   recorded only: E Q1 history.count 0
+   recorded only: E Q1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q2 S Password p=1 "q2-old"
+   recorded only: E Q2 history.count 0
+   recorded only: E Q2 t.modified 2026-11-01T10:20:00Z
+   recorded only: E Q3 S Password p=1 "q3-old"
+   recorded only: E Q3 history.count 0
+   recorded only: E Q3 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X1 S Notes p=0 ""
+   recorded only: E X1 S Password p=1 "x1-old"
+   recorded only: E X1 S Title p=0 "X1"
+   recorded only: E X1 S URL p=0 ""
+   recorded only: E X1 S UserName p=0 "user-x1"
+   recorded only: E X1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only: E X1 history.count 0
+   recorded only: E X1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only: E X1 parent PW (Passwords)
+   recorded only: E X1 prev -
+   recorded only: E X1 t.accessed <read>
+   recorded only: E X1 t.created 2026-11-01T10:20:00Z
+   recorded only: E X1 t.expires 0 2026-11-01T10:00:00Z
+   recorded only: E X1 t.location 2026-11-01T10:20:00Z
+   recorded only: E X1 t.modified 2026-11-01T10:20:00Z
+   recorded only: E X1 tags []
+   recorded only: E X1 usage <read>
+   recorded only: F version 4.1
+   recorded only: G KG children groups=0 entries=2
+   recorded only: G PW children groups=0 entries=7
+   recorded only: M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+   fresh only:    D DZ 2026-11-01T18:00:00Z
+   fresh only:    D X1 2026-11-01T18:00:00Z
+   fresh only:    D count 3
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.vs-SNEW.diff.txt (96 removed, 32 added)
+   recorded only, removed: D DZ 2026-11-01T18:00:00Z
+   recorded only, removed: D X1 2026-11-01T18:00:00Z
+   recorded only, removed: D count 3
+   recorded only, removed: E KG3 S KPG.Revoked.c2 p=0 "{\"kind\":\"revocation\",\"client\":\"client-two\"}"
+   recorded only, removed: E KG3 S Notes p=0 ""
+   recorded only, removed: E KG3 S Password p=1 ""
+   recorded only, removed: E KG3 S Title p=0 "KPG revocation"
+   recorded only, removed: E KG3 S URL p=0 ""
+   recorded only, removed: E KG3 S UserName p=0 ""
+   recorded only, removed: E KG3 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E KG3 history.count 0
+   recorded only, removed: E KG3 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E KG3 parent KG (KeePassGate)
+   recorded only, removed: E KG3 prev -
+   recorded only, removed: E KG3 t.accessed <read>
+   recorded only, removed: E KG3 t.created 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E KG3 t.location 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 t.modified 2026-11-01T18:00:00Z
+   recorded only, removed: E KG3 tags []
+   recorded only, removed: E KG3 usage <read>
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Notes p=0 ""
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Password p=1 "p1-old"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S Title p=0 "P1"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S URL p=0 ""
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z S UserName p=0 "user-p1"
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z prev -
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.accessed <read>
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z tags []
+   recorded only, removed: E P1 H2026-11-01T10:20:00Z usage <read>
+   recorded only, removed: E P1 S Password p=1 "p1-desktop"
+   recorded only, removed: E P1 history.count 1
+   recorded only, removed: E P1 t.modified 2026-11-01T18:00:00Z
+   recorded only, removed: E Q1 H2026-11-01T10:20:00Z S Notes p=0 ""
+DIFFERS   runs\bg-d-amcon-r2\cache-localbackup.kdbx.vs-SOLD.diff.txt (0 removed, 0 added)
+   fresh only, removed:    D count 1
+   fresh only, removed:    E P1 S Password p=1 "p1-old"
+   fresh only, removed:    E P1 history.count 0
+   fresh only, removed:    E P1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E P2 S Password p=1 "p2-old"
+   fresh only, removed:    E P2 history.count 0
+   fresh only, removed:    E P2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q1 S Password p=1 "q1-old"
+   fresh only, removed:    E Q1 history.count 0
+   fresh only, removed:    E Q1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q2 S Password p=1 "q2-old"
+   fresh only, removed:    E Q2 history.count 0
+   fresh only, removed:    E Q2 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E Q3 S Password p=1 "q3-old"
+   fresh only, removed:    E Q3 history.count 0
+   fresh only, removed:    E Q3 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 S Notes p=0 ""
+   fresh only, removed:    E X1 S Password p=1 "x1-old"
+   fresh only, removed:    E X1 S Title p=0 "X1"
+   fresh only, removed:    E X1 S URL p=0 ""
+   fresh only, removed:    E X1 S UserName p=0 "user-x1"
+   fresh only, removed:    E X1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+   fresh only, removed:    E X1 history.count 0
+   fresh only, removed:    E X1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+   fresh only, removed:    E X1 parent PW (Passwords)
+   fresh only, removed:    E X1 prev -
+   fresh only, removed:    E X1 t.accessed <read>
+   fresh only, removed:    E X1 t.created 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 t.expires 0 2026-11-01T10:00:00Z
+   fresh only, removed:    E X1 t.location 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 t.modified 2026-11-01T10:20:00Z
+   fresh only, removed:    E X1 tags []
+   fresh only, removed:    E X1 usage <read>
+   fresh only, removed:    F version 4.1
+   fresh only, removed:    G KG children groups=0 entries=2
+   fresh only, removed:    G PW children groups=0 entries=7
+   fresh only, removed:    M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+   fresh only, added:    D DZ 2026-11-01T18:00:00Z
+   fresh only, added:    D X1 2026-11-01T18:00:00Z
+   fresh only, added:    D count 3
+455 files, 451 the same, 4 not; 0 recorded with no fresh counterpart

@@ -1,0 +1,52 @@
+5c5,15
+< D X3 2026-11-01T16:00:00Z
+---
+> D DRV2 2026-11-01T18:00:00Z
+> D DZ 2026-11-01T18:00:00Z
+> D GD 2026-11-01T15:00:00Z
+> D GD1 2026-11-01T15:00:00Z
+> D NA 2026-11-01T18:00:00Z
+> D NA1 2026-11-01T18:00:00Z
+> D NB 2026-11-01T18:00:00Z
+> D NB1 2026-11-01T18:00:00Z
+> D NC 2026-11-01T18:00:00Z
+> D NC1 2026-11-01T18:00:00Z
+> D X1 2026-11-01T18:00:00Z
+7c17
+< D count 6
+---
+> D count 16
+963c973
+< E Y3 prev -
+---
+> E Y3 prev PW
+967c977
+< E Y3 t.location 2026-11-01T10:20:00Z
+---
+> E Y3 t.location 2026-11-01T16:00:00Z
+1051a1062,1078
+> E ~e2e1b85f S Notes p=0 ""
+> E ~e2e1b85f S Password p=1 ""
+> E ~e2e1b85f S Title p=0 "k2a-added"
+> E ~e2e1b85f S URL p=0 ""
+> E ~e2e1b85f S UserName p=0 "invented-default-user"
+> E ~e2e1b85f autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~e2e1b85f history.count 0
+> E ~e2e1b85f misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~e2e1b85f parent Root (Storage probe)
+> E ~e2e1b85f prev -
+> E ~e2e1b85f t.accessed 2026-12-07T16:58:06Z
+> E ~e2e1b85f t.created 2026-12-07T16:57:59Z
+> E ~e2e1b85f t.expires 0 2026-12-07T16:57:50Z
+> E ~e2e1b85f t.location 2026-12-07T16:57:59Z
+> E ~e2e1b85f t.modified 2026-12-07T16:58:06Z
+> E ~e2e1b85f tags []
+> E ~e2e1b85f usage 1
+1054c1081
+< F groups 9 entries 42
+---
+> F groups 9 entries 43
+1162c1189
+< G Root children groups=6 entries=0
+---
+> G Root children groups=6 entries=1

@@ -1,0 +1,93 @@
+same      B\kpdx extmDP-r1 ~ extmDP-r1: 2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extmDP-r2 ~ extmDP-r2: 2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extmPD-r2 ~ extmPD-r2: 2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extmPD-r3 ~ extmPD-r3: 2 listings (18 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extrDP-r1 ~ extrDP-r1: 3 listings (152 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extrPD-r1 ~ extrPD-r1: 2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extrPD-r2 ~ extrPD-r2: 2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extrPD-r3 ~ extrPD-r3: 3 listings (132 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extsDP-r2 ~ extsDP-r2: 2 listings (68 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extsPD-r1 ~ extsPD-r1: 2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx extsPD-r2 ~ extsPD-r2: 2 listings (78 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfDP-r1 ~ mfDP-r1: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfDP-r2 ~ mfDP-r2: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   B\kpdx mfDP-r3 ~ mfDP-r3: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #40: fresh ('group_numbers', '43', ''); recorded ('group_numbers', '41', '')
+same      B\kpdx mfHATT-r1 ~ mfHATT-r1: 1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHATT-r2 ~ mfHATT-r2: 1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHATTrev-r1 ~ mfHATTrev-r1: 1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHHIST-r1 ~ mfHHIST-r1: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   B\kpdx mfHHIST-r2 ~ mfHHIST-r2: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #40: fresh ('group_numbers', '42', ''); recorded ('group_numbers', '41', '')
+same      B\kpdx mfHL-r1 ~ mfHL-r1: 1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHL-r2 ~ mfHL-r2: 1 listings (94 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHNESTe-r1 ~ mfHNESTe-r1: 3 listings (252 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHNESTe-r2 ~ mfHNESTe-r2: 3 listings (267 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHNESTg-r1 ~ mfHNESTg-r1: 3 listings (27 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHNESTg-r2 ~ mfHNESTg-r2: 3 listings (27 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfHNESTrev-r1 ~ mfHNESTrev-r1: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfPD-r1 ~ mfPD-r1: 1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfPD-r2 ~ mfPD-r2: 1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfPD-r4 ~ mfPD-r4: 1 listings (9 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   B\kpdx mfPDhang-r1 ~ mfPDhang-r1: 3 listings (237 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #3: fresh ('drawer_layout', '', ''); recorded ('parentPanel', '', '')
+same      B\kpdx mfPDhang-r2 ~ mfPDhang-r2: 3 listings (237 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      B\kpdx mfStale-r1 ~ mfStale-r1: 1 listings (89 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   not-counted\B mfPD-r3 ~ mfPD-r3: 1 listings (79 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #1: #3: fresh ('drawer_layout', '', ''); recorded ('parentPanel', '', '')
+same      runs\k2a k2a-DXAES ~ k2a-DXAES: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a k2a-DXEDIT ~ k2a-DXEDIT: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a k2a-DXMFPD ~ k2a-DXMFPD: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a k2a-DXSAVE ~ k2a-DXSAVE: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\k2a k2a-merge-DXEDIT-DESK ~ k2a-merge-DXEDIT-DESK: 2 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   runs\kpdx ch-copy ~ ch-copy: 1 listings (36 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: fresh <none>; recorded [('action_bar_root', '', ''), ('content', '', ''), ('parentPanel', '', ''), ('customPanel', '', ''), ('custom', '', ''), ('group_edit_icon_button', '', ''), ('group_edit_name_container', '', ''), ('gr
+same      runs\kpdx ch-copy2 ~ ch-copy2: 2 listings (102 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ch-delete ~ ch-delete: 1 listings (30 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ch-entry ~ ch-entry: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ch-group ~ ch-group: 1 listings (23 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   runs\kpdx ch-group2 ~ ch-group2: 1 listings (23 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+   listings #2: fresh <none>; recorded [('action_bar_root', '', ''), ('content', '', ''), ('parentPanel', '', ''), ('customPanel', '', ''), ('custom', '', ''), ('group_edit_icon_button', '', ''), ('group_edit_name_container', '', ''), ('gr
+same      runs\kpdx ch-history-r1 ~ ch-history-r1: 1 listings (40 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ch-move ~ ch-move: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ch-records ~ ch-records: 2 listings (81 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-bg-diff-plus5-r1 ~ ow-bg-diff-plus5-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-bg-diff-plus60-r1 ~ ow-bg-diff-plus60-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-bg-diff-plus60-r2 ~ ow-bg-diff-plus60-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-earlier-r1 ~ ow-fg-diff-earlier-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-equal-r1 ~ ow-fg-diff-equal-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus1-r1 ~ ow-fg-diff-plus1-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus10-r1 ~ ow-fg-diff-plus10-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus10-r2 ~ ow-fg-diff-plus10-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus11-r2 ~ ow-fg-diff-plus11-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus11-r3 ~ ow-fg-diff-plus11-r3: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus15-r2 ~ ow-fg-diff-plus15-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus5-r1 ~ ow-fg-diff-plus5-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus5-r2 ~ ow-fg-diff-plus5-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus60-r1 ~ ow-fg-diff-plus60-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus60-r2 ~ ow-fg-diff-plus60-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-diff-plus9-r1 ~ ow-fg-diff-plus9-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-ident-plus60-r1 ~ ow-fg-ident-plus60-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-same-equal-r1 ~ ow-fg-same-equal-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-same-plus5-r1 ~ ow-fg-same-plus5-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-fg-same-plus60-r1 ~ ow-fg-same-plus60-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-inplace-diff-plus5-r1 ~ ow-inplace-diff-plus5-r1: 1 listings (56 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-inplace-diff-plus60-r1 ~ ow-inplace-diff-plus60-r1: 1 listings (56 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-kill-diff-plus5-r1 ~ ow-kill-diff-plus5-r1: 3 listings (118 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-lock-diff-plus5-r1 ~ ow-lock-diff-plus5-r1: 2 listings (111 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx ow-lock-diff-plus60-r1 ~ ow-lock-diff-plus60-r1: 2 listings (111 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+DIFFERS   runs\kpdx ow-noauto-merge-plus60-r1 ~ ow-noauto-merge-plus60-r1: 3 listings (154 nodes), 0 checks, 2 prefs, 0 device, 0 notif
+   prefs #2: fresh ('after-open', (('enable_auto_save_database_key', 'false'), ('read_only_key', 'false'), ('timeout_backup_key', '1796665477927'))); recorded ('after-open', (('enable_auto_save_database_key', 'false'), ('read_only_key', 'false'), ('timeout_backup_key', '1794843817931')))
+DIFFERS   runs\kpdx ow-noauto-save-plus60-r2 ~ ow-noauto-save-plus60-r2: 3 listings (154 nodes), 0 checks, 2 prefs, 0 device, 0 notif
+   prefs #2: fresh ('after-open', (('enable_auto_save_database_key', 'false'), ('read_only_key', 'false'), ('timeout_backup_key', '1796665933630'))); recorded ('after-open', (('enable_auto_save_database_key', 'false'), ('read_only_key', 'false'), ('timeout_backup_key', '1794845968624')))
+same      runs\kpdx save-B40 ~ save-B40: 1 listings (66 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B40aes ~ save-B40aes: 1 listings (66 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B40id ~ save-B40id: 1 listings (66 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B41 ~ save-B41: 1 listings (69 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B41aes ~ save-B41aes: 1 listings (69 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B41id ~ save-B41id: 1 listings (69 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B41unk-r1 ~ save-B41unk-r1: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-B41unk-r2 ~ save-B41unk-r2: 0 listings (0 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-HATT-r1 ~ save-HATT-r1: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+same      runs\kpdx save-HATT-r2 ~ save-HATT-r2: 1 listings (74 nodes), 0 checks, 0 prefs, 0 device, 0 notif
+84 logs, 76 the same, 8 not; 0 recorded with no fresh log

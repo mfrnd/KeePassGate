@@ -1,0 +1,2 @@
+same      not-counted\runs ro-r1-a1 ~ ro-r1-a1: 0 dialogs no dialog; waits none
+1 logs, 1 the same, 0 not; 0 recorded with no fresh log
