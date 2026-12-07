@@ -1,5 +1,5 @@
 # cspell:ignore cachemark cachesaved cachestable davmark davpw davquick davrequest devsaved
-# cspell:ignore openedsha serversaved sname srcsha textre devsha tmode tapb appendpw typepwck
+# cspell:ignore openedsha serversaved sname srcsha textre devsha tmode tapb appendpw typepwck cancelsync
 """Keepass2Android's emulator cases, in the steps of `steps.py`: the k2a-store measurement's
 (section 17), and below them the first measurement's and the overwrite measurement's on device
 files (sections 5 and 11), and the synchronize measurement's over WebDAV (section 12).
@@ -298,6 +298,9 @@ def answers(answer):
                    (a + '11 dialog', 'dialog'), (a + '12 maybe ^(Yes|Discard|OK)$ 4', 'maybe', 'textre:^(Yes|Discard|OK)$', 4)],
         'none': [*dialog_list(a + '2', a + '3'),
                  (a + '4 assert ^this-case-expected-no-question$', 'fail', 'assert failed: ^this-case-expected-no-question$')],
+        # The background measurement's: a synchronization's question answered Cancel (RUN.md 16).
+        'cancelsync': [(a + '2 dialog', 'dialog'), (a + '3 tap ^Cancel$', 'tap', 'text:Cancel'), (a + '4 sleep 4', 'sleep', 4),
+                       *dialog_list(a + '5', a + '6')],
     }[answer]
 
 
@@ -622,33 +625,36 @@ def sy_sync_early(at):
             *dialog_list(s + '6', s + '7')]
 
 
-def sy_sync(at):
+def sy_sync(at, answer='none'):
     """k2a-sy-sync.flow as it stands: More options, Synchronize database..., a question looked for
-    25 s (none expected), 15 s of events, the screen logged."""
+    25 s and answered as `answer` has it (none expected by default), 15 s of events, the screen
+    logged."""
     s = 'k2a-sy-sync.flow:'
     return [(at + ' include k2a-sy-sync.flow',),
             (s + '4 tap More.options', 'tap', 'desc:More options'),
             (s + '5 tap ^Synchronize.database', 'tap', 'textre:^Synchronize database.*'),
-            (s + '6 ifthen Merge.changes 25 k2a-ans-none.flow', 'ifthen', 'text:Merge changes?', 25, answers('none')),
+            (s + f'6 ifthen Merge.changes 25 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 25, answers(answer)),
             events(s + '7', 15, 'after-synchronize'),
             *dialog_list(s + '8', s + '9')]
 
 
-def sy_pw_p2(at, answer, offline=False):
-    """k2a-sy-pw-P2.flow (or its -offline form): P2's password made p2-old-phone and saved, a
+def sy_pw_p2(at, answer, offline=False, alias='P2'):
+    """k2a-sy-pw-P2.flow (or its -offline form, or the same flow of another entry, `alias`): the
+    entry's password made <alias>-old-phone, SOLD's value with -phone appended, and saved, a
     question answered as `answer` has it (the offline form: 8 s of events first, then 3 s for a
     question, and an OK if a message asks), back to the group view."""
-    p = 'k2a-sy-pw-P2-offline.flow:' if offline else 'k2a-sy-pw-P2.flow:'
-    out = [(at + (' include k2a-sy-pw-P2-offline.flow' if offline else ' include k2a-sy-pw-P2.flow'),),
+    flow = f'k2a-sy-pw-{alias}{"-offline" if offline else ""}.flow'
+    p = flow + ':'
+    out = [(f'{at} include {flow}',),
            (p + '3 tap ^Passwords$', 'tap', 'text:Passwords'),
-           (p + '4 tap ^P2$', 'tap', 'text:P2'),
+           (p + f'4 tap ^{alias}$', 'tap', 'text:' + alias),
            (p + '5 waitfor entry_edit 20', 'waitfor', 'rid:entry_edit', 20),
            (p + '6 tap entry_edit', 'tap', 'rid:entry_edit'),
            (p + '7 waitfor entry_password 20', 'waitfor', 'rid:entry_password', 20),
-           (p + '8 appendpw entry_password -phone', 'typepw', 'rid:entry_password', 'p2-old-phone'),
+           (p + '8 appendpw entry_password -phone', 'typepw', 'rid:entry_password', alias.lower() + '-old-phone'),
            (p + '9 tap menu_save', 'tap', 'rid:menu_save')]
     if offline:
-        out += [events(p + '10', 8, 'save-P2'),
+        out += [events(p + '10', 8, 'save-' + alias),
                 (p + f'11 ifthen Merge.changes 3 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 3, answers(answer)),
                 (p + '12 maybe ^OK$ 3', 'maybe', 'text:OK', 3)]
         n = 13

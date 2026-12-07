@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
 # cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre srcname
-# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV
+# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV RUNSY
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
 
@@ -32,7 +32,8 @@ outcome, as the KeePassDX measurement kept the refusal's. The run:
    `prep_kpd`) the same, its first-start notices answered; Keepass2Android's data cleared,
    for state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP" stored), for
    state `none` nothing stored, as the runs of sections 5 and 11 had it, and each of the two with
-   the screen lock PIN of the QuickUnlock runs set or not (`a-pin`, `none-pin`); all-files access allowed,
+   the screen lock PIN of the QuickUnlock runs set or not (`a-pin`, `none-pin`), for state `b`
+   preferences B (setprefs.sh B, the runs of sections 12 and 16 with PREFS=B); all-files access allowed,
    started, the first-start notices answered, back at its start screen; and the system file picker
    opened once from it and left showing the device's Download folder (by the device's root and
    Download, if it did not open there), then closed with nothing picked, so that the program knows
@@ -57,10 +58,14 @@ The kinds, each as the old run script of its family put the file in place and pu
 device's clock less 600 s and a `given` line with its size, time and hash), `B` (the KeePassDX
 measurement's run-B.sh: a `target sha256` line, the flow pushing the arriving copy, and the
 first line's `target=` and `source=`, as run-B.sh wrote them), `explore`
-(explore.sh: nothing pulled), `dav` (run-dav.sh, on davserve.py) and `sy` (run-sy.sh, on rclone
+(explore.sh: nothing pulled), `dav` (run-dav.sh, on davserve.py), `sy` (run-sy.sh, on rclone
 v1.68.2, the server the synchronize measurement ran: the opened copy put by srv-put.sh, the
-server's file and the cache stated by srv-stat.sh and pulled after). Every file pulled from
-Download gets a `device` line with its hash, size and time, as run-ow.sh wrote it. A case's program
+server's file and the cache stated by srv-stat.sh and pulled after) and `sftp` (the same with
+rclone's SFTP server beside it). A `sy` or `sftp` case keeps the device log's fatal exceptions in
+<tag>.logcat.txt beside its step log, as run-sy2.sh kept them, and writes run-sy2.sh's line
+counting them where its batch line has RUNSY=2; with FLOW, its first line is run-sy.sh's. Every
+file pulled from Download gets a `device` line with its hash, size and time, as run-ow.sh wrote
+it. A case's program
 is its state's (`PROGRAM`), its files under work/runs/kpdx/ for KeePassDX and work/runs/kpd/ for
 KeePassDroid.
 
@@ -82,6 +87,7 @@ from pathlib import Path
 
 FAST = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, FAST)
+import k2a_bg_cases
 import k2a_cases
 import kpd_cases
 import kpdx_cases
@@ -113,11 +119,13 @@ PW = 'dummy-password-for-a-throwaway-file'
 # KeePassDX the same: it asks for no such access, and the device records no allowance for it either
 # way (fast\probe\h3.py), so one state serves the three scripts' cases.
 # KeePassDroid's (`kpd`) the same, all-files access allowed as run-op.sh and run-ow.sh allowed it.
+# State `b`: preferences B written before the first start, as the background and synchronize
+# measurements' runs with PREFS=B had them (RUN.md 12, 16).
 STATES = {'a': ('A', False), 'none': (None, False), 'a-pin': ('A', True), 'none-pin': (None, True),
-          'dx': ('allow', False), 'kpd': ('allow', False)}
+          'b': ('B', False), 'dx': ('allow', False), 'kpd': ('allow', False)}
 PROGRAM = {'dx': 'kpdx', 'kpd': 'kpd'}
 SNAPS = {'a': 'kpg-fast', 'none': 'kpg-fast-none', 'a-pin': 'kpg-fast-a-pin', 'none-pin': 'kpg-fast-none-pin',
-         'dx': 'kpg-fast-dx', 'kpd': 'kpg-fast-kpd'}
+         'b': 'kpg-fast-b', 'dx': 'kpg-fast-dx', 'kpd': 'kpg-fast-kpd'}
 # The words the old run script of each kind wrote on a step log's first line for the opened base and
 # the arriving one: run-B.sh's `target=` and `source=`, which the KeePassDX measurement's check reads
 # (RUN.md 18.11); the other kinds keep this harness's own, which no check reads.
@@ -127,8 +135,13 @@ PIN = '4826'
 # loading the state's snapshot logs, as run-sy.sh logged setprefs.sh's line in each case.
 PREPARED = {}
 # The server each kind of case reaches over WebDAV, and its log of requests: section 17's
-# davserve.py, or the synchronize measurement's rclone (RUN.md 12, 14), both on port 8080.
-SERVERS = {'dav': (K + '/dav.sh', 'dav.log'), 'sy': (FAST + '/rclone.sh', 'rclone.log')}
+# davserve.py, or the synchronize measurement's rclone (RUN.md 12, 14), both on port 8080. A case
+# of the kind `sftp` is a `sy` case over the same rclone's `serve sftp` on port 2022 beside it, as
+# the background measurement ran its SFTP cases (RUN.md 16), the WebDAV server running as well.
+SERVERS = {'dav': (K + '/dav.sh', 'dav.log'), 'sy': (FAST + '/rclone.sh', 'rclone.log'),
+           'sftp': (FAST + '/rclone.sh', 'rclone.log')}
+SY = ('sy', 'sftp')
+PROG = {'dav': 'k2a-dav', 'sy': 'k2a-sy', 'sftp': 'k2a-sy'}
 PORT = 4723
 DAVPW = os.environ.get('KPG_DAV_PASSWORD', '')
 os.environ['PATH'] = NODE + ':' + SDK + '/platform-tools:' + os.environ['PATH']
@@ -302,6 +315,16 @@ def save_again(state, out):
         prep(state['session'], out, s)
         out(f'snapshot {SNAPS[s]} saved again: ' + adb('emu', 'avd', 'snapshot', 'save', SNAPS[s]).strip())
     say(f'the states {" ".join(state["states"])} prepared and saved again in {time.monotonic() - t0:.1f} s')
+
+
+def chmod_probes():
+    """The probes the desktop's writer runs through WSL's interop (mksnew.sh, deskstep.sh), which
+    runs a file only where it may be executed, as a copy through \\\\wsl.localhost\\ may not
+    (stage.ps1)."""
+    for p in ('probe/bin', 'probe/overwrite/bin'):
+        exe = f'{W}/{p}/Release/net48/StoreProbe.exe'
+        if os.path.exists(exe):
+            os.chmod(exe, 0o755)
 
 
 def appium_up():
@@ -582,17 +605,20 @@ def stat(path):
 
 def server_for(state, kind, out):
     """The server a kind of case reaches, running and not frozen, the other server stopped: a case
-    may have stopped or frozen its server and failed before starting or thawing it again."""
-    if state.get('server') not in (None, kind):
-        out(sh(SERVERS[state['server']][0], 'stop'))
+    may have stopped or frozen its server and failed before starting or thawing it again. A case
+    of the kind `sftp` has rclone's SFTP server started beside its WebDAV server."""
     script = SERVERS[kind][0]
-    if state.get('server') == kind:
+    if state.get('server') not in (None, script):
+        out(sh(state['server'], 'stop'))
+    if state.get('server') == script:
         sh(script, 'thaw')
     out(sh(script, 'start'))
-    state['server'] = kind
+    state['server'] = script
+    if kind == 'sftp':
+        out(sh(script, 'sftp-start'))
 
 
-CASES = {**k2a_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
+CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
 
 
 def keep_base(state, tag, work, name, opened_sha, what, out):
@@ -623,7 +649,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
     kind, start, flow = CASES[case]
     program = PROGRAM.get(start, 'k2a')
     pkg = PROGRAMS[program][0]
-    prog = {'dav': 'k2a-dav', 'sy': 'k2a-sy'}.get(kind, program)
+    prog = PROG.get(kind, program)
     work = f'{W}/work/runs/{prog}/{tag}'
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
@@ -643,8 +669,14 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         old = f' flow={given["FLOW"]}' if 'FLOW' in given else ''
         version = f' (versionName={VERSIONS.get(program, "?")})' if 'FLOW' in given else ''
         word, word2 = WORDS.get(kind, ('opened', 'arriving'))
-        out(f'### {utc()} {case} {prog} {tag}{old} {word}={opened} {word2}={arriving} reset={reset} state={start}'
-            + ''.join(f' {k}={v}' for k, v in given.items()) + version)
+        if kind in SY and 'FLOW' in given:
+            # run-sy.sh's words, `sync <tag> flow=<flow> <VAR=value...> (versionName=...)`, which the
+            # background measurement's check reads, then this harness's own.
+            out(f'### {utc()} sync {tag}{old}' + ''.join(f' {k}={v}' for k, v in given.items() if k != 'FLOW')
+                + f'{version} {case} {prog} {word}={opened} {word2}={arriving} reset={reset} state={start}')
+        else:
+            out(f'### {utc()} {case} {prog} {tag}{old} {word}={opened} {word2}={arriving} reset={reset} state={start}'
+                + ''.join(f' {k}={v}' for k, v in given.items()) + version)
         # A base a case of the run makes (KEEP), which a later case opens or merges: the case is
         # not run when no case made it.
         missing = [b for b in (opened, arriving) if b != '-' and not os.path.exists(f'{bases}/{b}.kdbx')]
@@ -723,14 +755,14 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         t1 = time.monotonic()
         # NAME on the batch line: the file's name an attempt of the record had, its tag the
         # attempt's (`<tag>-attempt<n>`) and the file's the run's.
-        name = given.get('NAME') or (f'kpg-{tag}' if kind in ('dav', 'sy') else f'{prog}-{tag}')
+        name = given.get('NAME') or (f'kpg-{tag}' if kind in ('dav', *SY) else f'{prog}-{tag}')
         ctx = {'SNAME': name + '.kdbx', 'PW': PW, 'DAVPW': DAVPW, 'ENTRY': 'phone-entry', 'K': K, 'F': FAST,
                'SRC': f'{bases}/{arriving}.kdbx', 'SRCSHA': sha(f'{bases}/{arriving}.kdbx') if arriving != '-' else '',
                'OPENEDSHA': sha(f'{bases}/{opened}.kdbx'), 'DAVROOT': W + '/server/root',
                'DAVLOG': W + '/out/' + SERVERS.get(kind, SERVERS['dav'])[1], 'BASES': bases, 'TAG': tag,
                'OUT': work, 'ARRIVING': arriving, 'PKG': pkg, **given, 'NAME': name}
         dev = f'/sdcard/Download/{name}.kdbx'
-        if kind not in ('dav', 'sy'):
+        if kind not in ('dav', *SY):
             out(adb('push', f'{bases}/{opened}.kdbx', dev).strip())
             got = adb('shell', 'sha256sum', dev).split(' ')[0]
             if kind == 'B':
@@ -753,7 +785,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             os.makedirs(ctx['DAVROOT'], exist_ok=True)
             for f in os.listdir(ctx['DAVROOT']):
                 os.remove(os.path.join(ctx['DAVROOT'], f))
-            if kind == 'sy':
+            if kind in SY:
                 # run-sy.sh: the opened copy put on the server as the desktop's synchronizer puts
                 # it, written beside and renamed over (srv-put.sh), logged as it logged it.
                 out(sh(K + '/srv-put.sh', name + '.kdbx', f'{bases}/{opened}.kdbx'))
@@ -761,14 +793,23 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 out(sh(K + '/dav.sh', 'put', name + '.kdbx', f'{bases}/{opened}.kdbx'))
             wait_server(out)
             out('the way to the server: ' + ' '.join(adb('shell', 'ip route get 10.0.2.2').split()))
+            if kind == 'sftp':
+                out('the SFTP server from the device: ' + (adb(
+                    'shell', 'toybox nc -w 2 10.0.2.2 2022 </dev/null | head -1', timeout=15).strip() or 'no answer'))
+        if kind in SY:
+            # run-sy2.sh: the device log cleared at the start, its fatal exceptions kept at the end
+            # (G7 a: for every case here, where the record kept them from its later runs only).
+            adb('logcat', '-c')
         if arriving != '-':
             out(f"arriving sha256 {ctx['SRCSHA']}")
         times.append(('the file put in place', time.monotonic() - t1))
         t2 = time.monotonic()
         try:
             # A case carrying its old flow's name logs a press in k.py's form as well, as the
-            # KeePassDX measurement's check reads it (steps.py).
-            steps.Runner(session, adb, out, kpy='FLOW' in given).run(flow(ctx) if callable(flow) else flow, ctx)
+            # KeePassDX measurement's check reads it (steps.py); a `sy` or `sftp` case its waits and
+            # checks in k.py's words, as the background measurement's check reads them.
+            steps.Runner(session, adb, out, kpy='FLOW' in given, waits='FLOW' in given and kind in SY).run(
+                flow(ctx) if callable(flow) else flow, ctx)
         except (steps.Failed, wd.WebDriverError, OSError) as e:
             out(f'[{utc()}] FAILED: {e}')
             rc = 1
@@ -804,14 +845,24 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         got = None
         if kind == 'explore':
             pass
-        elif kind == 'sy':
+        elif kind in SY:
             # run-sy.sh after its flow: 2 s, the server's file and the cache stated, the server's
             # file copied, the cache and the local backup pulled, the server's directory listed.
+            # And run-sy2.sh's device log: its fatal exceptions in <tag>.logcat.txt beside the step
+            # log, kept for every case, and the line counting them written where the record's run
+            # went through run-sy2.sh (RUNSY=2), as the record's step logs have it.
             time.sleep(2)
             server_for(state, kind, out)
             out(sh(K + '/srv-stat.sh', name + '.kdbx', 'end'))
             shutil.copy(f"{ctx['DAVROOT']}/{name}.kdbx", f'{work}/server.kdbx')
             out(sh(K + '/pull-cache.sh', work, 'cache'))
+            fatal = sh('-c', f'"{ADB}" logcat -d -v time | grep -E -A12 "FATAL EXCEPTION|DuplicateUuids" | head -60')
+            with open(f'{W}/out/runs/{prog}/{tag}.logcat.txt', 'w', encoding='utf-8') as f:
+                f.write(fatal + '\n' if fatal else '')
+            n = fatal.count('FATAL EXCEPTION')
+            if given.get('RUNSY') == '2':
+                out(f'logcat: {n} fatal exception(s) in the run')
+            say(f'  {tag}: {n} fatal exception(s) in the device log')
             out(sh('-c', f"ls -la {ctx['DAVROOT']}/"))
         elif kind != 'dav':
             out(adb('shell', 'ls', '-l', '--full-time', '/sdcard/Download/'))
@@ -894,11 +945,12 @@ def run_cases(argv, reset, stamp):
         programs_in_place({PROGRAM.get(CASES[c[0]][1], 'k2a') for c in cases})
         if any(CASES[k[0]][0] in SERVERS for k in cases) and not DAVPW:
             raise RuntimeError('KPG_DAV_PASSWORD is not set')
-        if any(CASES[k[0]][0] == 'sy' for k in cases):
+        if any(CASES[k[0]][0] in SY for k in cases):
             # rclone as fetch-rclone.sh held it, and the SHA256SUMS it was held to, beside the
             # run's server log, where layout.py finds them for the record's `server\`.
             say(sh(FAST + '/rclone.sh', 'version'))
             shutil.copy(W + '/rclone/spikes/storage/android/server/rclone-dl/SHA256SUMS', W + '/out/rclone-SHA256SUMS')
+            chmod_probes()
         part('driver')
         appium = appium_up()
         state['session'] = new_session(CAPS)
@@ -916,7 +968,7 @@ def run_cases(argv, reset, stamp):
             # is run again, the emulator started again first by the next load (RUN.md 18.11).
             why = gone(state) if rc and reset == 'snapshot' else None
             if why:
-                prog = {'dav': 'k2a-dav', 'sy': 'k2a-sy'}.get(CASES[c[0]][0], PROGRAM.get(CASES[c[0]][1], 'k2a'))
+                prog = PROG.get(CASES[c[0]][0], PROGRAM.get(CASES[c[0]][1], 'k2a'))
                 log = f'{W}/out/runs/{prog}/{c[3]}.log'
                 if os.path.exists(log):
                     os.replace(log, log + '.ended')
@@ -936,8 +988,9 @@ def run_cases(argv, reset, stamp):
                 state['session'].quit()
             for p in DRIVER_PACKAGES:
                 adb('uninstall', p)
-            for script, _ in SERVERS.values():
+            for script in sorted({s for s, _ in SERVERS.values()}):
                 sh(script, 'stop')
+            sh(FAST + '/rclone.sh', 'sftp-stop')
         finally:
             if appium is not None:
                 appium.terminate()

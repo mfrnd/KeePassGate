@@ -1,0 +1,5 @@
+# cspell:ignore RUNSY
+# K6 (RUN.md 18.12): Keepass2Android over SFTP (section 16, item 5), rclone's serve sftp as recorded
+# beside its WebDAV server, in the record's order; both runs went through run-sy2.sh.
+sftp-s2 SOLD - sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A RUNSY=2
+sftp-s4 SOLD - sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A RUNSY=2

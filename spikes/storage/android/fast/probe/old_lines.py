@@ -21,14 +21,16 @@ import sys
 
 FAST = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, FAST)
+import k2a_bg_cases
 import k2a_cases
 import kpd_cases
 import kpdx_cases
 import steps
 
 REC = os.path.join(os.path.dirname(FAST), 'recorded')
-SKIP = re.compile(r'^k2a-(sy-)?open\.flow:(4|5) ')
-CASES = {**k2a_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
+SKIP = re.compile(r'^(k2a-(sy-)?open\.flow:(4|5)|k2a-sftp-open\.flow:(3|4)) ')
+CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
+SY = ('sy', 'sftp')
 
 
 def record_of(case, tag):
@@ -50,8 +52,10 @@ def record_of(case, tag):
         if kind == 'ow':
             return os.path.join(REC, 'keepassdx', 'logs', 'runs', 'kpdx', tag + '.log')
         return os.path.join(REC, 'logs', 'runs', 'kpdx', tag + '.log')
-    if k2a_cases.CASES[case][0] == 'sy':
-        return os.path.join(REC, 'k2a-synchronize', 'logs', 'sync', tag + '.log')
+    if CASES[case][0] in SY:
+        # The background measurement's runs (RUN.md 16) or the synchronize measurement's (12).
+        bg = os.path.join(REC, 'k2a-background', 'logs', 'sync', tag + '.log')
+        return bg if os.path.exists(bg) else os.path.join(REC, 'k2a-synchronize', 'logs', 'sync', tag + '.log')
     if tag.startswith('x-'):
         return os.path.join(REC, 'overwrite', 'logs', 'explore', 'k2a-' + tag[2:] + '.log')
     if re.search(r'-attempt\d+$', tag):
@@ -66,7 +70,7 @@ def unroll(seq, ctx, there):
         if st and isinstance(st[0], str) and steps.OLD_LINE.match(st[0]):
             out.append(r.sub(st[0], ctx))
             st = st[1:]
-        if st and st[0] == 'ifthen' and there and there.pop(0):
+        if st and st[0] in ('ifthen', 'ifnot') and there and there.pop(0) == (st[0] == 'ifthen'):
             out += unroll(st[3], ctx, there)
     return out
 
@@ -82,21 +86,21 @@ def main(argv):
             w = ln.split()
             case, _, arriving, tag = w[:4]
             kind, state, flow = CASES[case]
-            if kind not in ('ow', 'sy') and case != 'x-webdav' and case not in kpdx_cases.CASES and \
+            if kind not in ('ow', *SY) and case != 'x-webdav' and case not in kpdx_cases.CASES and \
                     case not in kpd_cases.CASES:
                 continue
             given = dict(x.split('=', 1) for x in w[4:])
             prog = 'kpd' if case in kpd_cases.CASES else 'kpdx' if case in kpdx_cases.CASES and state != 'none' else 'k2a'
-            name = given.get('NAME') or (f'kpg-{tag}' if kind == 'sy' else f'{prog}-{tag}')
+            name = given.get('NAME') or (f'kpg-{tag}' if kind in SY else f'{prog}-{tag}')
             ctx = {'NAME': name, 'SNAME': name + '.kdbx', 'TAG': tag, 'ARRIVING': arriving, 'ENTRY': 'phone-entry',
-                   **given}
+                   'PKG': 'keepass2android.keepass2android', **given}
             with open(record_of(case, tag), encoding='utf-8', errors='replace') as fh:
                 lines = fh.read().splitlines()
             want = [re.sub(r'dummy-password-for-a-throwaway-file|<invented>', '<the password>', m.group(1))
                     for m in (re.match(r'^\[[^]]+\] (\S+\.flow:\d+ .*)$', x) for x in lines) if m]
             want = [x for x in want if not SKIP.search(x)]
             there = [not re.search(r'is not there', lines[i + 1]) for i, x in enumerate(lines)
-                     if re.match(r'^\[[^]]+\] \S+\.flow:\d+ ifthen ', x) and i + 1 < len(lines)]
+                     if re.match(r'^\[[^]]+\] \S+\.flow:\d+ if(then|not) ', x) and i + 1 < len(lines)]
             got = unroll(flow(ctx) if callable(flow) else flow, ctx, there)
             # A recorded case that failed stopped at its failing step, as the case stops at it; a
             # case that ports a failed run's counted steps alone (a chain) stops at its last.
