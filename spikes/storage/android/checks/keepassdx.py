@@ -1,12 +1,13 @@
-"""Holds every table of `papers\\ground\\measured-keepassdx.md` to its record: written on the branch.
+"""Holds every table of `papers\\ground\\measured-keepassdx.md` to the ground: written on the branch.
 
-The emulator runs cannot be repeated here, so what is checked is what they left under
-`recorded\\keepassdx\\`: the dumps of the given files (`base\\`), the read-back of every file the
+What is checked is what the emulator's cases left in the ground's KeePassDX part,
+`ground\\keepassdx\\`: the dumps of the given files (`base\\`), the read-back of every file the
 program left (`runs\\`, `B\\`), the synchronizations into KeePass (`sync\\`, `expect\\`), the step
-logs (`logs\\`), the batch summaries and `final-verdicts.txt`. Each claim below is one cell of a
-table, or one number of the prose around it, named by its section and case; the check states it
-over the lines that decide it, prints `holds` or `DOES NOT HOLD` with those lines, and exits 0 when
-exactly the claims listed in `KNOWN` do not hold.
+logs (`logs\\`), the batch summary and `final-verdicts.txt`, and the run logs of the sessions the
+cases ran in (`ground\\sessions\\`). Each claim below is one cell of a table, or one number of the
+prose around it, named by its section and case; the check states it over the lines that decide it,
+prints `holds` or `DOES NOT HOLD` with those lines, and exits 0 when exactly the claims listed in
+`scripts\\expect\\keepassdx.txt` do not hold.
 
 These readings are this checker's, not the paper's, and are applied everywhere:
 
@@ -14,23 +15,28 @@ These readings are this checker's, not the paper's, and are applied everywhere:
   `X`), a parent line without the parent's name, which a rename of the parent changes; "every
   line as given" and "nothing else changed" compare item lines, and the raw file is compared on its
   own where a cell names it;
-- a time "moved" is a time of the run's own day, where the base holds 2026-11-01: a day the
-  record's step logs begin on, 2026-11-16 for the record and a fresh record's own for a fresh one;
+- a time "moved" is a time of the run's own day, where the base holds 2026-11-01: a day the step
+  logs begin on, 2026-12-08 for the ground and a run's own for another record;
 - in the chains, what showing a node changes (a group's access time, an entry's access time and
-  usage count) is set aside where a cell names no such change, since a step's flow opens groups on
-  its way to the node it changes; where a cell names the change, it is checked;
-- a time from a press to a write is the `waitchange` line's, the only measure the logs hold: the
-  driver logs a press after making it;
+  usage count) is set aside where a cell names no such change, since a step opens groups on its
+  way to the node it changes; where a cell names the change, it is checked;
+- a time from a press to a write is the `waitchange` line's where the case waits for the write,
+  and else the written file's time against the press: the harness logs a press after making it,
+  and the device's clock is set to the host's to the second at each load;
+- a merge of the main pair that never ended leaves the file as it was before the answer: the open
+  copy after "Merge from ...", the arriving copy pushed over it before Merge data; a run is of that
+  class when its file is that copy line for line, and ended otherwise, as `compare_classes.py`
+  reads it;
 - a file of KDBX 3.1 holds no `SettingsChanged`, so its dumps' `M settingsChanged` lines answer the
   moment of reading and are compared without it;
 - a merge's items (which copy's password, which group, which record) are read off the dump by the
-  rules of the probe's `mverdict` (`probe\\keepassdx\\DX.cs`), and the recorded verdict lines are held
-  to that reading of the dumps they name, so that both stand on the dumps;
+  rules of the probe's `mverdict` (`probe\\keepassdx\\DX.cs`), and the verdict lines the layout wrote
+  are held to that reading of the dumps they name, so that both stand on the dumps;
 - "the phone's entry" is the entry with an identifier no base fixes, printed `~...`;
-- a case's runs are the run directories and logs the batch summaries give that case; a run whose
+- a case's runs are the run directories and logs the batch summary gives that case; a run whose
   file has no read-back is held to its log's hash where the log decides the cell.
 
-`-v` prints the lines behind every claim, `--reads` the record's files each claim read (the swap
+`-v` prints the lines behind every claim, `--reads` the ground's files each claim read (the swap
 test runs it so), and `--root` points it at another record of the same layout.
 
     uv run --no-project python -I -X utf8 spikes\\storage\\android\\checks\\keepassdx.py [-v] [--reads] [--root <dir>]
@@ -48,46 +54,19 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RECORDED = os.path.join(HERE, '..', 'recorded', 'keepassdx')
+sys.path.insert(0, HERE)
+import expected
+
+GROUND = os.path.join(HERE, '..', 'ground', 'keepassdx')
 MD5PAIR = os.path.join(HERE, '..', 'md5pair', 'recorded', 'md5pair.log')
 
-# Claims the record does not bear out, by identifier, each with why.
-KNOWN = {
-    # 1.1 names logs\check.txt for the installed base.apk's hash; no carried file holds it
-    # (RUN.md 15.6).
-    '1.1-installed',
-    # 4.1: ow-lock-diff-plus5-r1 left no read-back and no owverdict line: its log holds only the
-    # file's hash and size, so neither its file nor "kept" can be read from the record.
-    '4.1-lock-plus5-file',
-    '4.1-lock-plus5-changes',
-    # 4.1, after the table: "4 of 4" kept rests on that run too.
-    '4.1-kept-4-of-4',
-    # 3.1: the three Merge from runs of PD that ended hold no wait for the write; the time of a file
-    # against the press the driver logs after pressing cannot give 1.1 to 1.2 s.
-    '3.1-mfPD-written',
-    # 5 and 10: the switch read Write-protected in three of the six attempts (ro-r1-a1, ro-r2-a1,
-    # ro-r2-a2), not in one of five.
-    '5-switch',
-    # 6.1: no KeePass Synchronize of HATTo with HATTa is in the record (no expect set for it).
-    '6.1-keepass',
-    # 6.3: of the three runs of the main pair that never ended, extmPD-r3 left the desktop's copy
-    # byte for byte (the arriving copy pushed over the file), not the phone's copy.
-    '6.3-pair-file',
-    # 8.1: the record holds 17 synchronize labels of the pair's merges and 24 of the overwrites
-    # (23 counted runs), against the paper's 12 and 17.
-    '8.1-count-merges',
-    '8.1-count-overwrites',
-    # 8.1: in 3 of the 6 history-limit labels (the chain's s02, s03 and last files) KeePass's result
-    # keeps the phone's own s01 version of HL1 among its three history items, both directions.
-    '8.1-limits',
-    # 10: logs\not-counted\ holds 33 logs: the 32 attempts and a byte copy of the counted refusal
-    # save-B41unk-r1.
-    '10-not-counted-dir',
-}
-
-# The days the record's runs ran on, read off its step logs' first lines when the record is read
-# (`run_days`): 2026-11-16 for the record, a fresh record's own days for a fresh record.
-RUN_DAY = ('2026-11-16',)
+# The days the cases ran on, read off their step logs' first lines when a record is read
+# (`run_days`): 2026-12-08 for the ground, a run's own days for another record.
+RUN_DAY = ('2026-12-08',)
+# The session run logs of the ground's KeePassDX cases (`ground\\sessions\\`): the pins, the emulator.
+SESSIONS = ('g2', 'g3', 'again')
+# The sessions that drive Keepass2Android as well (section 8.2, and the first measurement's in g2).
+K2A_SESSIONS = ('g2', 'again')
 DIALOG_HEAD = 'The information contained in your database has been modified outside the app.'
 DIALOG_TAIL = ('Merge the data, overwrite the external modifications by saving the database or reload '
                'it with the latest changes.')
@@ -252,20 +231,24 @@ class Log:
     def waits(self):
         return [x for x in self.lines if '  waitchange: ' in x]
 
-    def cpu(self):
-        """{seconds after OK: %CPU of the KeePassDX process} from the watched runs' top lines."""
+    def samples(self):
+        """{seconds after the answer: (%CPU, CPU time) of the KeePassDX process}: the hang routine's
+        samples (`log <n> s after OK`, then `top`) and the bounded watch's (`watch <n> s: ...`, then
+        the process's line)."""
         out = {}
-        for i in self.all(r'flow:\d+ log (\d+) s after OK$'):
-            secs = int(re.search(r'log (\d+) s after OK', self.lines[i]).group(1))
-            j = self.find(r'\s\S+ com\.kunzisoft\.keepass\.libre$', i)
+        for i, y in enumerate(self.lines):
+            m = re.search(r'flow:\d+ log (\d+) s after OK$', y) or re.search(r'\]   watch (\d+) s: the screen in front', y)
+            if not m:
+                continue
+            j = self.find(r'\s\d+\s+\S+\s+[\d.]+\s+[RSD]\s+\S+\s+com\.kunzisoft\.keepass\.libre\s*$', i)
             if j > 0:
-                out[secs] = float(self.lines[j].split()[2])
+                w = self.lines[j].split('|')[-1].split()
+                out[int(m.group(1))] = (float(w[2]), w[4])
         return out
 
-    def lists_after(self, rx_line):
-        """The lines of every `list` from line rx_line on."""
-        return self.lines[rx_line:] if rx_line >= 0 else []
-
+    def cpu(self):
+        """{seconds after the answer: %CPU of the KeePassDX process} of `samples`."""
+        return {k: v[0] for k, v in self.samples().items()}
 
 def all_of(*checks):
     notes = []
@@ -281,8 +264,8 @@ def check(cond, note_ok, note_bad=None):
 
 
 # What showing a node changes: a group's access time, an entry's access time and usage count. The
-# chains set these aside where a cell names no such change, since a step's flow opens groups on its
-# way to the node it changes.
+# chains set these aside where a cell names no such change, since a step opens groups on its way to
+# the node it changes.
 SHOWN = r'^(G \S+ t\.accessed |E \S+ (t\.accessed|usage) )'
 
 
@@ -411,7 +394,7 @@ def mverdict(d, keys):
 
 
 def verdict_blocks(path):
-    """{file name: {label: value}} of a recorded mverdict output."""
+    """{file name: {label: value}} of an mverdict output the layout wrote."""
     out, cur = {}, None
     for x in read(path):
         m = re.match(r'^== (\S+)$', x)
@@ -438,14 +421,13 @@ def phone_titles(d):
     return sorted(re.search(r'"(.*)"$', x).group(1) for x in d.get(r'^E ~\S+ S Title p=\d "phone-'))
 
 
-# ------------------------------------------------------------------ the record
+# ------------------------------------------------------------------ the ground
 
 def run_days(root):
-    """The days of the runs of the record at root: each step log's first line, `### <time> ...`,
-    under logs\\ at any depth, as both harnesses write it. A fresh record holding only this
-    measurement's console steps over the first measurement's files (item 8, RUN.md 18.13) has no
-    step logs of its own: the days of the first measurement's part beside it, whose files item 8
-    read."""
+    """The days of the cases of the record at root: each step log's first line, `### <time> ...`,
+    under logs\\ at any depth. A record holding only this measurement's console steps over the
+    first measurement's files (item 8) has no step logs of its own: the days of the first
+    measurement's part beside it, whose files item 8 read."""
     days = set()
     for where in (os.path.join(root, 'logs'), os.path.join(root, '..', 'logs')):
         for d, _, files in os.walk(where):
@@ -546,8 +528,8 @@ class Ctx:
 
     def read_summaries(self):
         out = {}
-        # A fresh record holding only the measurement's console steps over another part's files
-        # (item 8 over the first measurement's, RUN.md 18.13) has no step logs and no summaries.
+        # A record holding only the measurement's console steps over another part's files (item 8
+        # over the first measurement's) has no step logs and no summary.
         if not os.path.isdir(self.path('logs')):
             return out
         for f in sorted(os.listdir(self.path('logs'))):
@@ -571,10 +553,6 @@ def claim(cid, where_, text):
     return wrap
 
 
-# The run the measurement made by hand before its first batch, so no batch summary names it.
-BY_HAND = {'mfPD-r1'}
-
-
 def names_run(lg, run):
     """The log's first line names the run it is the log of."""
     op, r = re.match(r'^(.*?)(?:-(r\d+))?$', run).groups()
@@ -587,8 +565,7 @@ def counted_b(x, runs):
     out = []
     for r in runs:
         lg = x.blog(r)
-        listed = r in BY_HAND or 0 in x.summaries.get(r, [])
-        out.append(check(lg.ok() and listed and names_run(lg, r) and x.exists('B', 'kpdx', r),
+        out.append(check(lg.ok() and 0 in x.summaries.get(r, []) and names_run(lg, r) and x.exists('B', 'kpdx', r),
                          '', f'{r}: {lg.rc()}, {len(lg.failed())} failures, first line {lg.first[:60]}'))
     out.append(check(True, f'{len(runs)} runs: rc=0, no failure, a summary line, a read-back'))
     return all_of(*out)
@@ -604,77 +581,101 @@ def counted_r(x, tags):
     return all_of(*out)
 
 
-# ------------------------------------------------------------------ 1 how the runs were made
+# ------------------------------------------------------------------ 1 how the cases run
+
+KPDX_PIN = ('kpdx-4.5.8/KeePassDX-4.5.8-libre.apk', '8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74',
+            '7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04', '45800', 'com.kunzisoft.keepass.libre',
+            '4.5.8')
+K2A_PIN = ('k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk',
+           '5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d',
+           '0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939', '254', 'keepass2android.keepass2android',
+           '1.15-r6')
+
+
+def session(x, name):
+    """A session's run log, beside the record's parts (`ground\\sessions\\<name>.log`)."""
+    return read(os.path.join(os.path.dirname(os.path.abspath(x.root)), 'sessions', name + '.log'))
+
 
 @claim('1.1-apks', '1.1, the table', 'KeePassDX 4.5.8 libre 8aaac6a0...5f74, signer 7d55b8af...2f04, versionCode 45800; '
-       'Keepass2Android 1.15-r6 5c446a4f...891d, signer 0bf8056d...2939, versionCode 254; each verifying with one '
-       'signer, the pinned one (SIGNER MATCH), KeePassDX by the v1 and v2 schemes')
+       'Keepass2Android 1.15-r6 5c446a4f...891d, signer 0bf8056d...2939, versionCode 254; at the start of each session '
+       'each held to its pinned hash and verifying with one signer, the pinned one (SIGNER MATCH), KeePassDX by the v1 '
+       'and v2 schemes')
 def _(x):
-    a = read(x.path('logs', 'apksigner.txt'))
-    v = read(x.path('logs', 'verify.txt'))
     out = []
-    for name, sha, signer, code, pkg in (
-            ('kpdx-4.5.8/KeePassDX-4.5.8-libre.apk',
-             '8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74',
-             '7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04', '45800', 'com.kunzisoft.keepass.libre'),
-            ('k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk',
-             '5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d',
-             '0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939', '254',
-             'keepass2android.keepass2android')):
-        i = a.index('=== dl/' + name)
-        block = a[i + 1:i + 30]
-        end = block.index('SIGNER MATCH') if 'SIGNER MATCH' in block else -1
-        block = block[:end + 1]
-        out.append(check(block[0] == sha and 'Verifies' in block and 'Number of signers: 1' in block and end > 0 and
-                         any(signer in y for y in block) and any(f"versionCode='{code}'" in y and pkg in y
-                                                                 for y in block),
-                         f'{pkg} {sha[:8]}..., signer {signer[:8]}..., {code}', name))
-        if 'KeePassDX' in name:
-            out.append(check('Verified using v1 scheme (JAR signing): true' in block and
-                             'Verified using v2 scheme (APK Signature Scheme v2): true' in block, 'v1 and v2'))
-    out.append(check(v.count('SIGNER MATCH') == 2 and v.count('Verifies') == 2, 'verify.txt: 2 Verifies, 2 SIGNER MATCH'))
+    for s in SESSIONS:
+        a = [y.strip() for y in session(x, s)]
+        for name, _sha, signer, code, pkg, _v in (KPDX_PIN, K2A_PIN):
+            i = a.index('=== dl/' + name)
+            block = a[i + 1:i + 30]
+            end = block.index('SIGNER MATCH') if 'SIGNER MATCH' in block else -1
+            block = block[:end + 1]
+            out.append(check('Verifies' in block and 'Number of signers: 1' in block and end > 0 and
+                             not any('MISMATCH' in y or 'NOT FETCHED' in y for y in block) and
+                             any(signer in y for y in block) and any(f"versionCode='{code}'" in y and pkg in y
+                                                                     for y in block),
+                             f'{s}: {pkg}, signer {signer[:8]}..., {code}', f'{s}: {name}'))
+            if 'KeePassDX' in name:
+                out.append(check('Verified using v1 scheme (JAR signing): true' in block and
+                                 'Verified using v2 scheme (APK Signature Scheme v2): true' in block, 'v1 and v2'))
+        out.append(check(a.count('SIGNER MATCH') == 2 and a.count('Verifies') == 2 and not any('MISMATCH' in y for y in a),
+                         f'{s}: 2 Verifies, 2 SIGNER MATCH, no MISMATCH'))
     return all_of(*out)
 
 
-@claim('1.1-installed', '1.1', 'the package the emulator runs, versionName 4.5.8, versionCode 45800, runs from a '
-       'base.apk of the same SHA-256 (logs\\check.txt)')
-def _(x):
-    p = x.path('logs', 'check.txt')
-    return check(os.path.exists(p), 'logs\\check.txt', 'no logs\\check.txt in the record, and no other file holds '
-                 'the installed base.apk\'s hash')
-
-
-@claim('1.1-versions', '1.1', 'every counted run of KeePassDX ran versionName 4.5.8, every Keepass2Android run 1.15-r6')
+@claim('1.1-installed', '1.1', 'the package the emulator runs, versionName 4.5.8, versionCode 45800, runs from an APK '
+       'of the pinned SHA-256 in each session (the session\'s run log); Keepass2Android\'s 1.15-r6, versionCode 254, '
+       'likewise in the sessions that drive it')
 def _(x):
     out = []
-    for sub in (('runs', 'kpdx'), ('B', 'kpdx'), ('runs', 'k2a')):
+    for s in SESSIONS:
+        a = session(x, s)
+        for _name, sha, _signer, code, pkg, version in (KPDX_PIN, K2A_PIN):
+            ver = [y for y in a if y.startswith(pkg + ' installed: ')]
+            apk = [y for y in a if y.startswith(pkg + ' installed apk sha256 ')]
+            if pkg == K2A_PIN[4] and s not in K2A_SESSIONS:
+                continue
+            out.append(check(len(ver) == 1 and f'versionCode={code} ' in ver[0] and ver[0].endswith(f'versionName={version}')
+                             and apk == [f'{pkg} installed apk sha256 {sha} (the pinned file)'],
+                             f'{s}: {pkg} {version}, the pinned file', f'{s}: {ver} {apk}'))
+    return all_of(*out)
+
+
+@claim('1.1-versions', '1.1', 'every case of KeePassDX ran versionName 4.5.8')
+def _(x):
+    out = []
+    for sub in (('runs', 'kpdx'), ('B', 'kpdx'), ('not-counted', 'B'), ('not-counted', 'runs')):
         d = x.path('logs', *sub)
-        want = '1.15-r6' if sub[1] == 'k2a' else '4.5.8'
         for f in sorted(os.listdir(d)):
             lg = Log(os.path.join(d, f))
-            out.append(check(f'(versionName={want})' in lg.first, '', f'{f}: {lg.first[-40:]}'))
+            out.append(check('(versionName=4.5.8)' in lg.first, '', f'{f}: {lg.first[-40:]}'))
     out.append(check(True, f'{len(out)} logs'))
     return all_of(*out)
 
 
-@claim('1.2-emulator', '1.2', 'Android emulator 37.2.13.0, snapshots disabled (-no-snapshot); every run clears '
-       'KeePassDX\'s data first (pm clear); the device in Europe/Berlin, file times at +0100 and the dialog\'s '
-       'times an hour ahead of UTC')
+@claim('1.2-emulator', '1.2', 'Android 11, API 30, emulator 37.2.13.0 (build 16740729); every KeePassDX case from the '
+       'snapshot of the state dx, every Keepass2Android case from the state none\'s, the device\'s clock set to the '
+       'host\'s after the load; the device an hour ahead of UTC, file times at +0100 and the dialog\'s times an hour '
+       'ahead of UTC')
 def _(x):
-    emu = [f for f in os.listdir(x.path('logs')) if f.startswith('emu-')]
-    e = read(x.path('logs', emu[0])) if emu else []
-    out = [check(any('Android emulator version 37.2.13.0' in y for y in e) and
-                 any('Snapshots have been disabled by the user' in y for y in e), 'emulator 37.2.13.0, no snapshots',
-                 f'emulator log: {emu}')]
+    out = []
+    for s in SESSIONS:
+        e = session(x, s)
+        out.append(check(any('Android emulator version 37.2.13.0 (build_id 16740729)' in y for y in e) and
+                         any(y.startswith('android 11 api 30 ') for y in e) and 'reset by snapshot' in e[0],
+                         f'{s}: Android 11, API 30, emulator 37.2.13.0, cases reset by snapshot', f'{s}: {e[0]}'))
     n = 0
-    for sub in (('runs', 'kpdx'), ('B', 'kpdx'), ('runs', 'k2a')):
+    for sub, state in ((('runs', 'kpdx'), 'dx'), (('B', 'kpdx'), 'dx'), (('runs', 'k2a'), 'none')):
         d = x.path('logs', *sub)
         for f in sorted(os.listdir(d)):
             lg = Log(os.path.join(d, f))
-            if not lg.ok():
+            if not f.endswith('.log') or not lg.ok():
                 continue
             n += 1
-            out.append(check(len(lg.lines) > 1 and lg.lines[1] == 'Success', '', f'{f}: no pm clear Success'))
+            out.append(check(f' reset=snapshot state={state} ' in lg.first and
+                             any(y.startswith('device clock set: ') for y in lg.lines[:8]) and
+                             any(y.startswith(f'state {state} as its preparation left it: ') for y in lg.lines[:9]), '',
+                             f'{f}: not from the state {state}\'s snapshot'))
             rp = lg.replace()
             if rp:
                 out.append(check(rp['mtime'].endswith('+0100'), '', '{}: {}'.format(f, rp['mtime'])))
@@ -694,8 +695,8 @@ def _(x):
                            t).total_seconds() \
                         if t and m else 0
                     out.append(check(3300 <= off <= 3900, '', f'{f}: dialog {shown}, pushed at {t}'))
-    out.append(check(True, f'{n} counted logs: pm clear Success; every replacement at +0100, every dialog\'s new '
-                     'time an hour ahead of UTC'))
+    out.append(check(True, f'{n} logs of cases that ended without a failure: from their state\'s snapshot, the clock '
+                     'set; every replacement at +0100, every dialog\'s new time an hour ahead of UTC'))
     return all_of(*out)
 
 
@@ -864,7 +865,7 @@ def _(x):
               not p.has(r'^M CD KPG\.NewKey '), 'nothing of DESK\'s'))
 
 
-@claim('1.3-overwrite-set', '1.3, the overwrite set', 'OLD is B41 with X1\'s notes padded, 17,365 bytes; NEW-diff is OLD '
+@claim('1.3-overwrite-set', '1.3, the overwrite set', 'OLD is B41 with X1\'s notes padded, 17,349 bytes; NEW-diff is OLD '
        'with RV2, its key and its record, P1\'s password and X1 deleted with its record, at +8 h; NEW-same the same '
        'changes at OLD\'s length; NEW-ident OLD\'s bytes')
 def _(x):
@@ -876,7 +877,7 @@ def _(x):
                       check(is_entry(d, 'RV2') and key(d, k.revoked) and rec(d, 'DRV2') and
                             value(d, 'P1', 'Password') == 'p1-desktop' and not is_entry(d, 'X1') and rec(d, 'X1') and
                             d.has(r'^D X1 %s$' % (T % 18)), 'RV2 with key and record, P1, X1 deleted at 18:00'))
-    return all_of(only(b, o, r'^E X1 S Notes ', 'OLD against B41: '), check(o.size == 17365, 'OLD 17365 bytes',
+    return all_of(only(b, o, r'^E X1 S Notes ', 'OLD against B41: '), check(o.size == 17349, 'OLD 17349 bytes',
                                                                            f'OLD {o.size} bytes'),
                   new_changes(n), new_changes(s), check(s.size == o.size, 'NEW-same OLD\'s length'),
                   check(i.sha == o.sha and i.lines == o.lines, 'NEW-ident OLD\'s bytes'))
@@ -1030,18 +1031,12 @@ def step_pulled(lg, name):
     return i
 
 
-def counted_steps(x, chain, log, names, failed_at=None):
+def counted_steps(x, chain, log, names):
     lg = x.rlog(log)
     pulls = [step_pulled(lg, n) for n in names]
     out = [check(all(p >= 0 for p in pulls) and pulls == sorted(pulls), f'{log}: {len(names)} steps pulled in order',
                  f'{log}: pulls at {pulls}')]
-    if failed_at:
-        f = [i for i, y in enumerate(lg.lines) if 'FAILED' in y]
-        s = lg.step(rf'log {failed_at} ')
-        out.append(check(f and s > pulls[-1] and f[0] > s and lg.rc().startswith('### flow rc=1'),
-                         f'failed at {failed_at}, after the last counted step', f'{log}: fail {f}, step {s}'))
-    else:
-        out.append(check(lg.ok(), f'{log} ended without a failure'))
+    out.append(check(lg.ok() and 0 in x.summaries.get(log, []), f'{log} ended without a failure'))
     out.append(check(all(x.exists('runs', 'kpdx', chain, n + '.kdbx.dump.txt') for n in names), 'every step read back'))
     return all_of(*out)
 
@@ -1085,13 +1080,9 @@ E_STEPS = [('s01-nochange', None, None), ('s02-title', 'S Title ', ('Title', 'E1
            ('s04-notes', 'S Notes ', ('Notes', 'ordinary notes-n'))]
 
 
-@claim('2.2-runs', '2.2, counted runs', 'chain E: s01 to s04 one counted run each; s05 to s12 not counted (the chain '
-       'stopped at s05, three further chains at the first of these steps)')
+@claim('2.2-runs', '2.2, counted runs', 'chain E: s01 to s04, one counted run, the file pulled after each step')
 def _(x):
-    nc = [Log(x.path('logs', 'not-counted', 'runs', n + '.log')) for n in ('ch-entry2-a1', 'ch-entry2-a2', 'ch-entry3-a3')]
-    return all_of(counted_steps(x, 'ch-entry', 'ch-entry', [s[0] for s in E_STEPS], 's05'),
-                  check(all(lg.failed() and not [i for i in lg.all(r'  pulled ')] for lg in nc),
-                        'three further chains failed with no step pulled'))
+    return counted_steps(x, 'ch-entry', 'ch-entry', [s[0] for s in E_STEPS])
 
 
 def e_step(name, field, change):
@@ -1146,11 +1137,11 @@ for _s in R_STEPS:
     r_step(*_s)
 
 
-@claim('2.4-runs', '2.4, counted runs', 'chain G: s01 and s02 counted (stopped at s03, the icon); a second chain s04 '
-       'counted (stopped at s05, the expiry)')
+@claim('2.4-runs', '2.4, counted runs', 'chain G: s01 and s02, one counted run; a second chain from the base, s04, one '
+       'counted run')
 def _(x):
-    return all_of(counted_steps(x, 'ch-group', 'ch-group', ['s01-rename', 's02-notes'], 's03'),
-                  counted_steps(x, 'ch-group2', 'ch-group2', ['s04-tags'], 's05'))
+    return all_of(counted_steps(x, 'ch-group', 'ch-group', ['s01-rename', 's02-notes']),
+                  counted_steps(x, 'ch-group2', 'ch-group2', ['s04-tags']))
 
 
 @claim('2.4-s01', '2.4, s01 rename G', '-r appended to the name; G\'s expiry 2999-11-28 (off); G\'s and the root\'s '
@@ -1163,15 +1154,17 @@ def _(x):
                   moved_on(cur, prev, r'^G G t\.modified '), moved_on(cur, prev, r'^G Root t\.modified '))
 
 
-@claim('2.4-s02', '2.4, s02 G\'s notes', '-n landed before the last two characters of the JSON, so the notes no longer '
-       'parse; G\'s and the root\'s times moved; tags and custom data as given')
+@claim('2.4-s02', '2.4, s02 G\'s notes', '-n after the JSON\'s last brace, so the notes do not parse; G\'s and the '
+       'root\'s times moved; tags, group custom data and flags as given')
 def _(x):
     prev, cur = x.step('ch-group', 's01-rename'), x.step('ch-group', 's02-notes')
     before = prev.one(r'^G G notes "(.*)"$')
     after = cur.one(r'^G G notes "(.*)"$')
     return all_of(chain_only(prev, cur, r'^G (G (notes|t\.(modified|accessed)) |Root t\.(modified|accessed) )'),
-                  check(before and after == before[:-2] + '-n' + before[-2:], 'notes: ...{}'.format((after or '')[-12:]),
-                        f'notes {before!r} -> {after!r}'),
+                  check(before and before.endswith('}') and after == before + '-n', 'notes: ...{}'.format(
+                      (after or '')[-12:]), f'notes {before!r} -> {after!r}'),
+                  check(cur.get(r'^G G (tags|CD|flags) ') == prev.get(r'^G G (tags|CD|flags) ') and
+                        cur.has(r'^G G CD ') and cur.has(r'^G G flags '), 'tags, custom data, flags as given'),
                   moved_on(cur, prev, r'^G G t\.modified '), moved_on(cur, prev, r'^G Root t\.modified '))
 
 
@@ -1263,9 +1256,9 @@ def _(x):
                         all(rec(cur, a) for a in ('AD1', 'GD', 'GD1')), 'AD1, GD, GD1 gone, a record each'))
 
 
-@claim('2.6-runs', '2.6, counted runs', 'chain M: s01 counted, the chain stopped at s02')
+@claim('2.6-runs', '2.6, counted runs', 'chain M: s01, one counted run')
 def _(x):
-    return counted_steps(x, 'ch-move', 'ch-move', ['s01-e1-into-n'], 's02')
+    return counted_steps(x, 'ch-move', 'ch-move', ['s01-e1-into-n'])
 
 
 @claim('2.6-s01', '2.6, s01 E1 into N', 'E1 in N; its modification time moved, previous parent G and location time '
@@ -1279,9 +1272,9 @@ def _(x):
                   moved_on(cur, prev, r'^G Root t\.modified '))
 
 
-@claim('2.7-runs', '2.7, counted runs', 'chain C: s01 and s02 counted (stopped at s03); a second chain s03 to s05')
+@claim('2.7-runs', '2.7, counted runs', 'chain C: s01 and s02, one counted run; a second chain from the base, s03 to s05')
 def _(x):
-    return all_of(counted_steps(x, 'ch-copy', 'ch-copy', ['s01-e1-copied', 's02-new-entry-kg'], 's03'),
+    return all_of(counted_steps(x, 'ch-copy', 'ch-copy', ['s01-e1-copied', 's02-new-entry-kg']),
                   counted_steps(x, 'ch-copy2', 'ch-copy2', ['s03-new-group-kg', 's04-new-group-root', 's05-new-entry-root']))
 
 
@@ -1348,8 +1341,8 @@ new_node_step('ch-copy2', 's04-new-group-root', 'G', 'phone-group-root', 'Root')
 new_node_step('ch-copy2', 's05-new-entry-root', 'E', 'phone-entry-root', 'Root')
 
 
-@claim('2-step-diffs', '2.2 to 2.7, the record', 'every recorded step diff is the difference of the dump before it and its '
-       'own')
+@claim('2-step-diffs', '2.2 to 2.7, the ground', 'every step diff the layout wrote is the difference of the dump before it '
+       'and its own')
 def _(x):
     out, n = [], 0
     for chain, start in (('ch-entry', 'B41'), ('ch-records', 'B41'), ('ch-group', 'B41'), ('ch-group2', 'B41'),
@@ -1378,9 +1371,10 @@ MF_DP = ['mfDP-r1', 'mfDP-r2', 'mfDP-r3']
 EXTM_PD, EXTM_DP = ['extmPD-r2', 'extmPD-r3'], ['extmDP-r1', 'extmDP-r2']
 EXTR_PD, EXTR_DP = ['extrPD-r1', 'extrPD-r2', 'extrPD-r3'], ['extrDP-r1']
 EXTS_PD, EXTS_DP = ['extsPD-r1', 'extsPD-r2'], ['extsDP-r2']
-NEVER_ENDED = {'mfPD-r4': 90, 'mfPDhang-r1': 150, 'extmPD-r3': 90}
-PD_MERGED = ['mfPD-r1', 'mfPD-r2', 'mfPDhang-r2', 'extmPD-r2']
-DP_MERGED = MF_DP + EXTM_DP
+# The main pair's merges with the phone's copy open, and with the desktop's: which of them never end
+# is read off their files (`ended`), since it is not the same runs from one run of the batches to
+# the next.
+PD_RUNS, DP_RUNS = MF_PD + EXTM_PD, MF_DP + EXTM_DP
 
 
 def progress_shown(lg, start=0):
@@ -1388,56 +1382,87 @@ def progress_shown(lg, start=0):
     return bool(seen) and any(PROGRESS[1] in y for y in lg.lines[seen[-1]:seen[-1] + 3])
 
 
-def written_after_ok(lg, name):
-    """Seconds from the press on OK (or on the answer) to the file's mtime as the last listing shows it."""
+def answered(lg):
+    """The line of the last press on OK or on the overflow menu's answer."""
     ok = list(lg.all(r"  tapped \(\d+, \d+\) '(OK|Merge data|Save data)'$"))
-    m = lg.mtime(name)
-    if not ok or m is None:
+    return ok[-1] if ok else -1
+
+
+def written_after_ok(lg, name):
+    """Seconds from the press on OK (or on the answer) to the time of the file the case pulled."""
+    i, dev = answered(lg), lg.device(name)
+    if i < 0 or not dev or not dev['mtime']:
         return None
-    return (m - at(lg.lines[ok[-1]])).total_seconds()
+    return (utc(dev['mtime']) - at(lg.lines[i])).total_seconds()
+
+
+def left_as(run):
+    """The copy a merge of the main pair that never ended leaves the file as: the open copy after
+    "Merge from ...", the arriving copy pushed over it before Merge data."""
+    pd = 'PD' in run
+    if run.startswith('ext'):
+        return 'DESK' if pd else 'PHONE'
+    return 'PHONE' if pd else 'DESK'
 
 
 def ended(x, run):
-    return x.b(run).lines != x.base('PHONE' if 'PD' in run else 'DESK').lines
+    return x.b(run).lines != x.base(left_as(run)).lines
+
+
+def merged(x, runs):
+    """The runs of `runs` the ground holds whose merge ended."""
+    return [r for r in runs if x.exists('B', 'kpdx', r) and ended(x, r)]
+
+
+def never_watched(lg, run, bound):
+    """A merge watched to its bound and never ended: the file unchanged at the bound, the progress
+    dialog at every look, KeePassDX busy at every sample."""
+    looks = [i for i, y in enumerate(lg.lines) if i > answered(lg) and
+             (re.search(r'flow:\d+ list$', y) or re.search(r'\]   watch \d+ s: the screen in front', y))]
+    samples = lg.samples()
+    shown = bool(looks) and all(any(PROGRESS[0] in y for y in lg.lines[i + 1:i + 14]) for i in looks)
+    return check(any(f'UNCHANGED after {bound} s' in y for y in lg.lines) and shown and bool(samples) and
+                 all(c > 50 for c, _ in samples.values()), '',
+                 f'{run}: never ended? unchanged after {bound} s, progress at {len(looks)} looks {shown}, '
+                 f'samples {samples}')
 
 
 @claim('3.1-mfPD', '3.1, Merge from ..., PD', '5 counted runs; no dialog; the drawer item, the check of the open '
        'database\'s first password characters, the picker, the arriving file\'s password; 3 runs a merge, 2 never '
-       'ended: the progress dialog for 90 and 150 s, the process at 113 to 163 % CPU in the watched run, nothing written')
+       'ended: the progress dialog at every look until the watch ended, 148 s after the answer, the process at 120 to '
+       '141 % CPU at 15 and 60 s, nothing written')
 def _(x):
     out = [counted_b(x, MF_PD)]
-    phone = x.base('PHONE')
+    cpu = []
     for r in MF_PD:
         lg = x.blog(r)
         out.append(check(not lg.messages() and lg.step(r'tap menu_merge_from$') >= 0 and
                          lg.step(r'type setup_check_password_edit_text dumm$') >= 0 and
                          lg.step(r'include picker-src\.flow$') >= 0 and lg.step(r'typepw password_text_view ') >= 0,
                          '', f'{r}: the steps or a dialog'))
-        if r in NEVER_ENDED:
-            out.append(check(x.b(r).lines == phone.lines and progress_shown(lg),
-                             '', f'{r}: the file or the progress dialog'))
-        else:
-            out.append(check(ended(x, r) and x.b(r).lines != x.base('DESK').lines, '', f'{r}: not a merge'))
-    cpu = x.blog('mfPDhang-r1').cpu()
-    w4 = [y for y in x.blog('mfPD-r4').waits() if 'UNCHANGED after 90 s' in y]
-    out.append(check(sorted(cpu) == [15, 60, 150] and min(cpu.values()) >= 113 and max(cpu.values()) <= 163 and w4,
-                     f'never ended: r4 unchanged after 90 s; hang-r1 at {sorted(cpu.values())} % CPU',
-                     f'cpu {cpu}, r4 {w4}'))
-    out.append(check(sorted(r for r in MF_PD if ended(x, r)) == ['mfPD-r1', 'mfPD-r2', 'mfPDhang-r2'], '3 merged, 2 not'))
+        if ended(x, r):
+            out.append(check(x.b(r).lines != x.base('DESK').lines, '', f'{r}: not a merge'))
+            continue
+        out.append(never_watched(lg, r, 138))
+        end = lg.find(r'UNCHANGED after 138 s, the bound')
+        secs = (at(lg.lines[end]) - at(lg.lines[answered(lg)])).total_seconds() if end > 0 else 0
+        out.append(check(148 <= secs < 149, '', f'{r}: the watch ended {secs:.1f} s after the answer'))
+        cpu += [v for k, v in lg.cpu().items() if k in (15, 60)]
+    never = [r for r in MF_PD if not ended(x, r)]
+    out.append(check(len(never) == 2 and len(cpu) == 4 and round(min(cpu)) == 120 and round(max(cpu)) == 141,
+                     f'3 merged, never ended: {", ".join(never)}, at {sorted(cpu)} % CPU', f'never {never}, cpu {cpu}'))
     return all_of(*out)
 
 
-@claim('3.1-mfPD-written', '3.1, Merge from ..., PD', 'the 3 merges written 1.1 to 1.2 s after the answer')
+@claim('3.1-mfPD-written', '3.1, Merge from ..., PD', 'the 3 merges written at once, the file\'s time within a second of '
+       'the answer')
 def _(x):
     out = []
-    for r in ('mfPD-r1', 'mfPD-r2', 'mfPDhang-r2'):
-        lg = x.blog(r)
-        w = [float(re.search(r'changed after ([\d.]+) s', y).group(1)) for y in lg.waits() if 'changed after' in y]
-        out.append(check(len(w) == 1 and 1.1 <= w[0] <= 1.2, f'{r}: {w} s',
-                         '{}: no wait for the write; the file\'s time is {:.2f} s from the logged press on OK, which the '
-                         'driver logs after the press'.format(r, written_after_ok(lg, 'kpdx-{}.kdbx'.format(re.sub(
-                             r'-r\d+$', '', r))) or 0)))
-    return all_of(*out)
+    for r in merged(x, MF_PD):
+        w = written_after_ok(x.blog(r), 'kpdx-{}.kdbx'.format(re.sub(r'-r\d+$', '', r)))
+        out.append(check(w is not None and -1 <= w <= 1, f'{r}: {w:+.2f} s' if w is not None else '',
+                         f'{r}: the file\'s time {w} s from the logged press on OK'))
+    return all_of(*out, check(len(out) == 3, f'{len(out)} merges'))
 
 
 @claim('3.1-mfDP', '3.1, Merge from ..., DP', '3 counted runs; no dialog; a merge every run')
@@ -1477,16 +1502,22 @@ def ext_rows(x, runs, answer):
 
 
 @claim('3.1-extmPD', '3.1, external change, Merge data, PD', '2 counted runs; the dialog at the return; after OK the '
-       'overflow menu; Merge data; 1 run line for line the Merge from result but the root group\'s access time, 1 run '
-       'never ended, nothing written')
+       'overflow menu; Merge data; both never ended: the progress dialog at every look, still 161 s after the answer, '
+       'the process busy (103 to 133 % CPU at 15, 60 and 150 s), nothing written, the arriving copy left as pushed')
 def _(x):
     out = ext_rows(x, EXTM_PD, 'Merge')
-    out.append(same_items(x.b('mfPD-r1'), x.b('extmPD-r2'), r'^G Root t\.accessed ', 'r2 against mfPD-r1: '))
-    lg = x.blog('extmPD-r3')
-    out.append(check(x.b('extmPD-r3').lines == x.base('DESK').lines and progress_shown(lg) and
-                     any('UNCHANGED after 90 s' in y for y in lg.waits()), 'r3: never ended, the arriving copy left as '
-                     'pushed, the progress dialog'))
-    return all_of(*out)
+    cpu = []
+    for r in EXTM_PD:
+        lg = x.blog(r)
+        out.append(never_watched(lg, r, 150))
+        last = lg.all(r'flow:\d+ list$')[-1]
+        late = (at(lg.lines[last]) - at(lg.lines[answered(lg)])).total_seconds()
+        out.append(check(161 <= late < 162 and any(PROGRESS[0] in y for y in lg.lines[last:last + 14]) and
+                         x.b(r).lines == x.base('DESK').lines, '', f'{r}: the last look {late:.1f} s after the answer'))
+        cpu += list(lg.cpu().values())
+    never = [r for r in EXTM_PD if not ended(x, r)]
+    return all_of(*out, check(never == EXTM_PD and len(cpu) == 6 and round(min(cpu)) == 103 and round(max(cpu)) == 133,
+                              f'never ended: {", ".join(never)}, at {sorted(cpu)} % CPU', f'never ended: {never}, cpu {cpu}'))
 
 
 @claim('3.1-extmDP', '3.1, external change, Merge data, DP', '2 counted runs; the same as Merge from DP')
@@ -1562,13 +1593,14 @@ def _(x):
 def _(x):
     runs = MF_PD + MF_DP + EXTM_PD + EXTM_DP + EXTR_PD + EXTR_DP + EXTS_PD + EXTS_DP
     main = [r for r in os.listdir(x.path('B', 'kpdx')) if re.match(r'^(mf(PD|DP|PDhang)|ext[mrs](PD|DP))-r\d$', r)]
-    return check(len(runs) == 19 and sorted(main) == sorted(runs), '19 runs, every one of the main pair the record holds',
-                 f'named {len(runs)}, record {sorted(set(main) ^ set(runs))}')
+    return check(len(runs) == 19 and sorted(main) == sorted(runs), '19 runs, every one of the main pair the ground holds',
+                 f'named {len(runs)}, the ground {sorted(set(main) ^ set(runs))}')
 
 
-# 3.2: each column's files and what the paper's cell is, as the merge reading prints it.
-COLUMNS = (('KeePassDX, PD', 'dx', PD_MERGED), ('KeePass, phone open', 'kp', ('PHONE', 'DESK')),
-           ('KeePassDX, DP', 'dx', DP_MERGED), ('KeePass, desktop open', 'kp', ('DESK', 'PHONE')))
+# 3.2: each column's files and what the paper's cell is, as the merge reading prints it; a KeePassDX
+# column is every merge of its direction that ended.
+COLUMNS = (('KeePassDX, PD', 'dx', PD_RUNS), ('KeePass, phone open', 'kp', ('PHONE', 'DESK')),
+           ('KeePassDX, DP', 'dx', DP_RUNS), ('KeePass, desktop open', 'kp', ('DESK', 'PHONE')))
 PRESENT = ('in KG', 'in KG', 'in KG', 'present', 'in KG', 'present')
 ROWS = [
     ('RV2', 'RV2 revocation entry', ('in KG',) * 4),
@@ -1613,10 +1645,10 @@ ROWS = [
 
 
 def column_dumps(x, kind, files):
-    """A column's files; a KeePassDX result is one only where it is a merge, neither copy as given."""
+    """A column's files: the KeePassDX results of the merges that ended, neither copy as given."""
     if kind == 'dx':
         out = []
-        for r in files:
+        for r in merged(x, files):
             d = x.b(r)
             if d.lines in (x.base('PHONE').lines, x.base('DESK').lines):
                 raise ValueError(f'{r} left a copy as given, no merge')
@@ -1640,7 +1672,8 @@ def row32(name, labels, cells):
                 v = mverdict(d, x.keys)
                 got = tuple(v[k] for k in labels)
                 out.append(check(got == want, '', '{}, {}: {}'.format(col, run, ' | '.join(got))))
-        out.append(check(True, f'every column: {len(PD_MERGED) + len(DP_MERGED)} KeePassDX results and KeePass\'s two'))
+        n = len(merged(x, PD_RUNS)) + len(merged(x, DP_RUNS))
+        out.append(check(True, f'every column: {n} KeePassDX results and KeePass\'s two'))
         return all_of(*out)
 
 
@@ -1651,15 +1684,16 @@ for _row in ROWS:
 @claim('3.2-NewKey-time', '3.2, KPG.NewKey', 'with the phone\'s copy open, KeePassDX keeps KPG.NewKey with its per-key '
        'time')
 def _(x):
-    return all_of(*[check(x.b(r).has(r'^M CD KPG\.NewKey = .*@%s$' % (T % 18)), '', f'{r}: no time') for r in PD_MERGED],
-                  check(True, f'{len(PD_MERGED)} results'))
+    pd = merged(x, PD_RUNS)
+    return all_of(*[check(x.b(r).has(r'^M CD KPG\.NewKey = .*@%s$' % (T % 18)), '', f'{r}: no time') for r in pd],
+                  check(bool(pd), f'{len(pd)} results'))
 
 
 @claim('3.2-Y3-Y6-places', '3.2, Y3 and Y6', 'Y3 with the phone\'s copy open: previous parent dropped, location time not '
        'moved; Y6 with the desktop\'s copy open: previous parent and location time differ from KeePass\'s')
 def _(x):
     kp = x.expect('PD', 'DESK', 'PHONE')
-    pd, dp = column_dumps(x, 'dx', PD_MERGED), column_dumps(x, 'dx', DP_MERGED)
+    pd, dp = column_dumps(x, 'dx', PD_RUNS), column_dumps(x, 'dx', DP_RUNS)
     out = [check(d.one(r'^E Y3 t\.location (\S+)$') == x.base('PHONE').one(r'^E Y3 t\.location (\S+)$'), '',
                  '{}: Y3 location {}'.format(r, d.one(r'^E Y3 t\.location (\S+)$'))) for r, d in pd]
     out += [check(d.get(r'^E Y6 (prev|t\.location) ') != kp.get(r'^E Y6 (prev|t\.location) '), '',
@@ -1671,30 +1705,35 @@ def _(x):
 def _(x):
     return all_of(*[check(x.b(r).has(r'^G NA children groups=1 entries=0$') and
                           x.b(r).has(r'^G NB children groups=1 entries=0$') and
-                          x.b(r).has(r'^G NC children groups=0 entries=0$'), '', r) for r in DP_MERGED],
-                  check(True, f'NA, NB, NC empty in {len(DP_MERGED)} results'))
+                          x.b(r).has(r'^G NC children groups=0 entries=0$'), '', r) for r in merged(x, DP_RUNS)],
+                  check(True, f'NA, NB, NC empty in {len(merged(x, DP_RUNS))} results'))
 
 
-@claim('3.2-alike', '3.2, the first paragraph', 'KeePassDX\'s results within each direction read back alike in every run, '
-       'Merge from and Merge data alike, but for the root group\'s access time')
+@claim('3.2-alike', '3.2, the first paragraph', 'KeePassDX\'s results within each direction read back alike in every run '
+       'that ended, but for the root group\'s access time: with the phone\'s copy open only Merge from ended, with the '
+       'desktop\'s Merge from and Merge data alike')
 def _(x):
     out = []
-    for runs in (PD_MERGED, DP_MERGED):
+    pd, dp = merged(x, PD_RUNS), merged(x, DP_RUNS)
+    for runs in (pd, dp):
         out += [same_items(x.b(runs[0]), x.b(r), r'^G Root t\.accessed ', f'{r} against {runs[0]}: ')
                 for r in runs[1:]]
-    return all_of(*out, check(True, '4 PD results and 5 DP results alike'))
+    return all_of(*out, check(not set(pd) & set(EXTM_PD) and set(EXTM_DP) <= set(dp),
+                              f'{len(pd)} PD results (Merge from) and {len(dp)} DP results alike', f'PD {pd}, DP {dp}'))
 
 
-@claim('3.2-verdict-lines', '3.2, the record', 'the recorded verdict lines of KeePassDX\'s and KeePass\'s results '
-       '(verdicts-dx.txt, expect\\PD\\verdict.txt) are the reading of their dumps, but the deletion order')
+@claim('3.2-verdict-lines', '3.2, the ground', 'the verdict lines the layout wrote of KeePassDX\'s and KeePass\'s results '
+       '(verdicts-dx.txt, expect\\PD\\verdict.txt) are the reading of their dumps, each KeePassDX block of every run of its '
+       'file name that ended, but the deletion order; the block of kpdx-mfPD.kdbx reads DXMFPD, mfPD-r4\'s file')
 def _(x):
     out = []
     dx = verdict_blocks(x.path('expect', 'PD', 'verdicts-dx.txt'))
-    for f, runs in (('kpdx-mfPD.kdbx', PD_MERGED[:2]), ('kpdx-mfDP.kdbx', MF_DP), ('kpdx-extrDP.kdbx', EXTR_DP),
-                    ('kpdx-extsPD.kdbx', EXTS_PD)):
+    for f, dumps in (('kpdx-mfPD.kdbx', [x.base('DXMFPD')] + [x.b(r) for r in merged(x, MF_PD)]),
+                     ('kpdx-mfDP.kdbx', [x.b(r) for r in MF_DP]), ('kpdx-extrDP.kdbx', [x.b(r) for r in EXTR_DP]),
+                     ('kpdx-extsPD.kdbx', [x.b(r) for r in EXTS_PD])):
         want = {k: v for k, v in dx.get(f, {}).items() if k != 'deletion order'}
-        got = mverdict(x.b(runs[0]), x.keys)
-        out.append(check(bool(want) and all(mverdict(x.b(r), x.keys) == want for r in runs), '',
+        got = mverdict(dumps[0], x.keys)
+        out.append(check(bool(want) and all(mverdict(d, x.keys) == want for d in dumps), '',
                          f'{f}: {[(k, got.get(k), want[k]) for k in want if got.get(k) != want[k]][:2]}'))
     kp = verdict_blocks(x.path('expect', 'PD', 'verdict.txt'))
     for o, a in (('PHONE', 'DESK'), ('DESK', 'PHONE')):
@@ -1880,7 +1919,7 @@ for _row in OW:
     ow_row(*_row)
 
 
-@claim('4.1-readbacks', '4.1, the record', 'where a run has both, its run directory\'s dump and its synchronize label\'s '
+@claim('4.1-readbacks', '4.1, the ground', 'where a run has both, its run directory\'s dump and its synchronize label\'s '
        'phone dump are the same file; the final verdict lines read the logged files')
 def _(x):
     out, n = [], 0
@@ -1939,7 +1978,7 @@ def _(x):
         if (d is not None and owverdict(d, x.keys) == 'KEPT') or "NEW's changes KEPT" in fv or \
                 (dev and dev['sha'] == x.base('NEW-diff').sha):
             kept.append(t)
-    return check(len(runs) == 4 and kept == runs, '4 of 4', f'kept read from the record for {kept} of {runs}')
+    return check(len(runs) == 4 and kept == runs, '4 of 4', f'kept read from the ground for {kept} of {runs}')
 
 
 @claim('4-counts', '4.1 and 11', 'the boundary on screen 17 counted runs; from the background 3, without a screen change '
@@ -1960,25 +1999,13 @@ def _(x):
 
 # ------------------------------------------------------------------ 5 write-protected opening
 
-RO = ['ro-r1-a1', 'ro-r1-a2', 'ro-r1-a3', 'ro-r2-a1', 'ro-r2-a2', 'ro-r2-a3']
-
-
 def nc(x, name, sub='runs'):
     return Log(x.path('logs', 'not-counted', sub, name + '.log'))
 
 
-@claim('5-switch', '5 and 10', 'the switch from Modifiable to Write-protected took the driver\'s taps in one of five '
-       'attempts, ro-r1-a1')
-def _(x):
-    took = [n for n in RO if any("id=menu_open_file_read_mode_key" in y and "desc='Write-protected'" in y
-                                 for y in nc(x, n).lines)]
-    return check(took == ['ro-r1-a1'], 'only ro-r1-a1', 'the switch read Write-protected in {} of {} attempts: {}'.format(
-        len(took), len(RO), ', '.join(took)))
-
-
 @claim('5-ro-r1-a1', '5', 'in ro-r1-a1: Write-protected before the unlock; the group screen offered no add button and a '
-       'toolbar of Search, Sort and Reload data only; the file byte for byte as given for the 15 s watched; the flow '
-       'stopped on its assumption of an add button; not counted')
+       'toolbar of Search, Sort and Reload data only; the file byte for byte as given for the 15 s watched; the case '
+       'fails at the add button the screen does not offer; not counted')
 def _(x):
     lg = nc(x, 'ro-r1-a1')
     g = lg.step(r'log the group screen$')
@@ -2035,11 +2062,18 @@ def _(x):
                         'the open copy\'s own b.bin replaced'))
 
 
-@claim('6.1-keepass', '6.1, KeePass', 'KeePass\'s Synchronize of HATTo and HATTa, either direction: both bodies kept')
+@claim('6.1-keepass', '6.1, KeePass', 'KeePass\'s Synchronize with KeePassDX\'s saved HATT open and HATT arriving (8.1): '
+       'both bodies kept, each of the four attachments its own bytes')
 def _(x):
-    sets = [s for s in os.listdir(x.path('expect')) if 'HATT' in s]
-    return check(bool(sets), f'expect sets {sets}', 'no KeePass Synchronize of HATTo with HATTa in the record (expect '
-                 'holds {})'.format(', '.join(sorted(os.listdir(x.path('expect'))))))
+    h = x.base('HATT')
+    want = {(a, n): a_sha(h, a, n) for a, n in (('A1', 'a.bin'), ('A2', 'b.bin'), ('A3', 'first-a.bin'),
+                                                ('A3', 'second-b.bin'))}
+    out = []
+    for lb in labels(x, L_HATT):
+        d = x.back(lb, 'into-phone')
+        got = {k: a_sha(d, *k) for k in want}
+        out.append(check(got == want and len(set(want.values())) == 2, '', f'{lb}: {got}'))
+    return all_of(*out, check(len(out) == 2, f'{len(out)} synchronizations, both bodies in each', f'{len(out)} labels'))
 
 
 @claim('6.1-bodies', '6.1', 'a.bin and b.bin: 48 bytes each, SHA-256 prefixes a9467b6b and 9b0f7af0, MD5 digests '
@@ -2083,19 +2117,21 @@ def cpu_of(x, run):
     return x.blog(run).cpu()
 
 
-@claim('6.3-HNESTg', '6.3, HNESTg open', '2 counted runs; the progress dialog for the whole 150 s; 92 % and 191 % CPU at '
-       '15 s, still busy at 60 and 150 s; unchanged, nothing written; KeePass: NA, NB, NC kept (NC with its change), '
-       'the three entries deleted')
+@claim('6.3-HNESTg', '6.3, HNESTg open', '2 counted runs; the progress dialog for the whole 150 s; 116 % and 138 % CPU '
+       'at 15 s, 129 to 148 % at 60 and 150 s; unchanged, nothing written; KeePass: NA, NB, NC kept (NC with its '
+       'change), the three entries deleted')
 def _(x):
     out = [counted_b(x, ['mfHNESTg-r1', 'mfHNESTg-r2'])]
-    c15 = []
+    c15, later = [], []
     for r in ('mfHNESTg-r1', 'mfHNESTg-r2'):
         lg, c = x.blog(r), cpu_of(x, r)
         c15.append(c.get(15))
+        later += [v for k, v in c.items() if k in (60, 150)]
         last = lg.step(r'log 150 s after OK$')
         out.append(check(x.b(r).lines == x.base('HNESTg').lines and progress_shown(lg, last) and
                          sorted(c) == [15, 60, 150] and min(c.values()) > 50, '', f'{r}: cpu {c}'))
-    out.append(check(sorted(round(v) for v in c15) == [92, 191], '92 % and 191 % at 15 s', f'at 15 s {c15}'))
+    out.append(check(sorted(round(v) for v in c15) == [116, 138] and len(later) == 4 and round(min(later)) == 129 and
+                     round(max(later)) == 148, f'{c15} % at 15 s, {later} % at 60 and 150 s', f'at 15 s {c15}, later {later}'))
     kp = x.expect('HNESTg', 'HNESTg', 'HNESTa')
     out.append(check(gparent(kp, 'NA') == 'Root' and gparent(kp, 'NB') == 'NA' and gparent(kp, 'NC') == 'NB' and
                      kp.has(r'^G NC t\.modified %s$' % (T % 19)) and
@@ -2135,56 +2171,84 @@ def _(x):
                         not any(rec(kp, a) for a in ('NA', 'NB', 'NC')), 'KeePass: the groups back, no records'))
 
 
-@claim('6.3-pair', '6.3, the main pair', 'three runs with the phone\'s copy open (two Merge from, one Merge data) never '
-       'ended: the progress dialog for 90 or 150 s; the watched run (mfPDhang-r1) at 134 %, 163 % and 113 % at 15, 60 '
-       'and 150 s, its CPU time 1:53 to 4:53; mfPD-r3, not counted, pulled 14 s after the answer with nothing written')
+PAIR_NEVER = ['mfPD-r1', 'mfPD-r2', 'extmPD-r2', 'extmPD-r3']
+PAIR_ENDED = ['mfPD-r4', 'mfPDhang-r1', 'mfPDhang-r2']
+
+
+@claim('6.3-pair', '6.3, the main pair', 'mfPD-r1 and mfPD-r2 (Merge from) and extmPD-r2 and extmPD-r3 (Merge data), the '
+       'phone\'s copy open, never ended: the progress dialog at every look, still 161 s after the answer in the Merge data '
+       'runs; mfPD-r1 and mfPD-r2 at 120 to 141 % CPU at 15 and 60 s, the Merge data runs at 103 to 133 % at 15, 60 and '
+       '150 s, their CPU time from 0:31 and 0:36 to 3:01 and 3:30; mfPD-r4, mfPDhang-r1 and mfPDhang-r2 wrote their '
+       'result at once; mfPD-r3, not counted, pulled 12.6 s after the answer: ended, the file written within a second of '
+       'the answer, the same merge as the three')
 def _(x):
-    lg = x.blog('mfPDhang-r1')
-    c = lg.cpu()
-    times = [y.split()[4] for y in lg.lines if y.endswith(' com.kunzisoft.keepass.libre') and re.match(r'^\s*\d+ u0_', y)]
+    never = [r for r in PD_RUNS if x.exists('B', 'kpdx', r) and not ended(x, r)]
+    cpu = [v for r in PAIR_NEVER[:2] for k, v in x.blog(r).cpu().items() if k in (15, 60)]
+    late, ext, times = [], [], []
+    for r in EXTM_PD:
+        lg = x.blog(r)
+        last = lg.all(r'flow:\d+ list$')[-1]
+        if any(PROGRESS[0] in y for y in lg.lines[last:last + 14]):
+            late.append(round((at(lg.lines[last]) - at(lg.lines[answered(lg)])).total_seconds(), 1))
+        s = lg.samples()
+        ext += [s[k][0] for k in sorted(s)]
+        times.append((s[15][1], s[150][1]))
     r3 = nc(x, 'mfPD-r3', 'B')
-    ok3 = [i for i in r3.all(r"  tapped \(\d+, \d+\) 'OK'$")]
     end = stamp(re.search(r'rc=\d (\S+)Z', r3.rc()).group(1)[:23], STAMP + '.%f')
-    pulled = (end - at(r3.lines[ok3[-1]])).total_seconds() if ok3 else -1
+    pulled = (end - at(r3.lines[answered(r3)])).total_seconds() if answered(r3) >= 0 else -1
+    w3 = written_after_ok(r3, 'kpdx-mfPD.kdbx')
     nc3 = Dump(x.path('not-counted', 'mfPD-r3-pulled-before-the-save', 'kpdx-mfPD.kdbx.dump.txt'))
-    return all_of(check(sorted(NEVER_ENDED) == ['extmPD-r3', 'mfPD-r4', 'mfPDhang-r1'] and
-                        all(progress_shown(x.blog(r)) for r in NEVER_ENDED), 'three never ended, the progress dialog'),
-                  check([round(c.get(k, -1)) for k in (15, 60, 150)] == [134, 163, 113], 'CPU 134, 163, 113'),
-                  check(times[0].startswith('1:53') and times[-1].startswith('4:53'), f'CPU time {times[0]} to {times[-1]}', f'CPU time {times}'),
-                  check(14 <= pulled < 15 and nc3.lines == x.base('PHONE').lines, f'mfPD-r3 pulled {pulled:.1f} s after OK, '
-                        'nothing written', f'mfPD-r3: {pulled:.1f} s'))
+    return all_of(check(never == PAIR_NEVER and merged(x, PD_RUNS) == PAIR_ENDED, 'never ended: ' + ', '.join(never),
+                        f'never ended: {never}, ended {merged(x, PD_RUNS)}'),
+                  *[never_watched(x.blog(r), r, 138 if r.startswith('mf') else 150) for r in never],
+                  check(len(late) == 2 and all(161 <= t < 162 for t in late),
+                        f'Merge data: the progress dialog {late} s after the answer', f'Merge data: {late} s'),
+                  check(len(cpu) == 4 and round(min(cpu)) == 120 and round(max(cpu)) == 141, f'Merge from at {cpu} %'),
+                  check(len(ext) == 6 and round(min(ext)) == 103 and round(max(ext)) == 133 and
+                        [(a[:4], b[:4]) for a, b in times] == [('0:31', '3:01'), ('0:36', '3:30')],
+                        f'Merge data at {ext} %, CPU time {times}', f'Merge data at {ext} %, CPU time {times}'),
+                  check(12.5 <= pulled < 12.7 and w3 is not None and -1 <= w3 <= 1 and
+                        nc3.lines != x.base('PHONE').lines and nc3.sha == r3.device('kpdx-mfPD.kdbx')['sha'],
+                        f'mfPD-r3 pulled {pulled:.1f} s after OK, written {w3:+.2f} s after it' if w3 is not None else '',
+                        f'mfPD-r3: pulled {pulled:.1f} s, written {w3}'),
+                  same_items(x.b(PAIR_ENDED[0]), nc3, r'^G Root t\.accessed ', f'mfPD-r3 against {PAIR_ENDED[0]}: '))
 
 
-@claim('6.3-pair-file', '6.3, the main pair', 'the three runs that never ended left the file as the phone\'s copy')
+@claim('6.3-pair-file', '6.3, the main pair', 'the runs that never ended left the file byte for byte as it was before the '
+       'answer: the phone\'s copy after Merge from, the desktop\'s copy pushed over it before Merge data')
 def _(x):
-    left = {r: ('PHONE' if x.b(r).lines == x.base('PHONE').lines else
-                'DESK' if x.b(r).lines == x.base('DESK').lines else 'other') for r in NEVER_ENDED}
-    return check(set(left.values()) == {'PHONE'}, 'the phone\'s copy in all three',
-                 f'left: {left} (the Merge data run\'s file is the arriving copy pushed over the open one)')
+    out = []
+    for r in PD_RUNS:
+        if not x.exists('B', 'kpdx', r) or ended(x, r):
+            continue
+        dev = x.blog(r).device(f'kpdx-{re.sub(r"-r[0-9]+$", "", r)}.kdbx')
+        out.append(check(bool(dev) and dev['sha'] == x.base(left_as(r)).sha, f'{r}: {left_as(r)} byte for byte',
+                         f'{r}: {dev}'))
+    return all_of(*out, check(len(out) > 0, f'{len(out)} runs'))
 
 
-@claim('6.3-order', '6.3', 'KeePassDX writes the arriving set in the order ... NB NB1 NC NC1 ... NA ..., NB before NC '
-       '(its own save of DESK)')
+@claim('6.3-order', '6.3', 'KeePassDX writes DESK\'s set in the order DRV2 D1 NC D2 DRT1 DRV1 DZ X1 X2 NB GD1 GD NB1 NA1 '
+       'NC1 NA (its own save of DESK, mfDP-r1\'s file)')
 def _(x):
     dx = verdict_blocks(x.path('expect', 'PD', 'verdicts-dx.txt'))
     order = (dx.get('kpdx-mfDP.kdbx', {}).get('deletion order') or '').split()
-    i = {a: order.index(a) if a in order else -1 for a in ('NB', 'NB1', 'NC', 'NC1', 'NA')}
-    return check(0 <= i['NB'] < i['NB1'] < i['NC'] < i['NC1'] < i['NA'], ' '.join(order), f'order {order}')
+    want = ['DRV2', 'D1', 'NC', 'D2', 'DRT1', 'DRV1', 'DZ', 'X1', 'X2', 'NB', 'GD1', 'GD', 'NB1', 'NA1', 'NC1', 'NA']
+    return check(order == want, ' '.join(order), f'order {order}')
 
 
-@claim('6.3-3-of-7', '6.3 and 10', 'a merge of the main pair with the phone\'s copy open never ended in 3 of 7 runs of the '
-       'same two copies; with a surviving child group (HNESTg) in 2 of 2')
+@claim('6.3-4-of-7', '6.3, 10 and 12', 'a merge of the main pair with the phone\'s copy open never ended in 4 of 7 runs of '
+       'the same two copies, both of Merge data\'s and 2 of 5 of Merge from\'s; with a surviving child group (HNESTg) in 2 '
+       'of 2')
 def _(x):
-    pd = ['mfPD-r1', 'mfPD-r2', 'mfPD-r4', 'mfPDhang-r1', 'mfPDhang-r2', 'extmPD-r2', 'extmPD-r3']
-    never = [r for r in pd if not ended(x, r) or x.b(r).lines == x.base('DESK').lines]
+    never = [r for r in PD_RUNS if not ended(x, r)]
     g = [r for r in ('mfHNESTg-r1', 'mfHNESTg-r2') if x.b(r).lines == x.base('HNESTg').lines]
-    return check(sorted(never) == sorted(NEVER_ENDED) and len(g) == 2, f'{len(never)} of {len(pd)}; HNESTg 2 of 2',
-                 f'never ended: {never}; HNESTg {g}')
+    return check(len(PD_RUNS) == 7 and len(never) == 4 and set(EXTM_PD) <= set(never) and len(g) == 2,
+                 f'{len(never)} of {len(PD_RUNS)}: {", ".join(never)}; HNESTg 2 of 2', f'never ended: {never}; HNESTg {g}')
 
 
-@claim('6-verdict-lines', '6, 7 and 8.2, the record', 'the recorded verdict lines of KeePass\'s results of the hazard, '
-       'history and Keepass2Android sets (expect\\<set>\\verdict.txt) are the reading of their dumps, but the deletion '
-       'order')
+@claim('6-verdict-lines', '6, 7 and 8.2, the ground', 'the verdict lines the layout wrote of KeePass\'s results of the '
+       'hazard, history and Keepass2Android sets (expect\\<set>\\verdict.txt) are the reading of their dumps, but the '
+       'deletion order')
 def _(x):
     out, n = [], 0
     for s in ('HHIST', 'HL', 'HNESTe', 'HNESTg', 'K2AM'):
@@ -2205,7 +2269,11 @@ STALE = ('X1 desk-deleted', 'NA tree desk-deleted', 'NA1 NB1 NC1', 'GD group des
        'back at its old value; the NA tree all back; GD and GD1 back, GD1 at its old value; DRV2 and DZ absent; RV2 and '
        'its key present; X4 stays deleted')
 def _(x):
-    out = []
+    p = x.back('stale-mfPD', 'phone')
+    out = [check(p.lines == x.base('DXMFPD').lines, 'the phone side is KeePassDX\'s merge result DXMFPD',
+                 'the label\'s phone file is not KeePassDX\'s merge result DXMFPD but {}'.format(
+                     'the phone\'s copy as given, mfPD-r1\'s file of a merge that never ended'
+                     if p.lines == x.base('PHONE').lines else 'another file'))]
     for r in ('into-kp', 'into-phone'):
         v = mverdict(x.back('stale-mfPD', r), x.keys)
         out.append(check(v['X1 desk-deleted'] == 'x1-old in PW' and
@@ -2215,7 +2283,6 @@ def _(x):
                          and v['RV2 record DRV2'] == 'ABSENT' and v['DZ record (no entry)'] == 'ABSENT' and
                          v['RV2 revocation entry'] == 'in KG' and v['RV2 key KPG.Revoked.c3'] == 'present' and
                          v['X4 phone-deleted'].startswith('absent'), '', f'{r}: {[v[k] for k in STALE]}'))
-    out.append(check(x.back('stale-mfPD', 'phone').lines == x.b('mfPD-r1').lines, 'the phone side is mfPD-r1\'s file'))
     return all_of(*out, check(True, 'both directions'))
 
 
@@ -2238,7 +2305,7 @@ def _(x):
     return all_of(*out, check(True, 'both directions'))
 
 
-@claim('6.5-device', '6.5, on the device', 'KeePassDX\'s own mfPD-r1 result open, B41 arriving, Merge from, 1 counted run: '
+@claim('6.5-device', '6.5, on the device', 'KeePassDX\'s own mfPD-r4 result open, B41 arriving, Merge from, 1 counted run: '
        'X1 back, the whole NA tree back, GD and GD1 back at their old values, DRV2 and DZ absent: the same items as '
        'KeePass\'s headless result')
 def _(x):
@@ -2246,8 +2313,8 @@ def _(x):
     k = mverdict(x.back('stale-mfPD', 'into-phone'), x.keys)
     first = x.blog('mfStale-r1').first
     return all_of(counted_b(x, ['mfStale-r1']),
-                  check('target=DXMFPD source=B41' in first and x.base('DXMFPD').lines == x.b('mfPD-r1').lines,
-                        'DXMFPD is mfPD-r1\'s file'),
+                  check('target=DXMFPD source=B41' in first and x.base('DXMFPD').lines == x.b('mfPD-r4').lines,
+                        'DXMFPD is mfPD-r4\'s file'),
                   check(all(v[a] == k[a] for a in STALE[:7]) and v['X1 desk-deleted'] == 'x1-old in PW',
                         'the same items', f'device {[v[a] for a in STALE[:7]]}, KeePass {[k[a] for a in STALE[:7]]}'))
 
@@ -2306,7 +2373,7 @@ def labels(x, rx):
 
 
 L_SAVES = r'^back-save-B4\d\w*-'
-L_CHAINS = r'^back-ch-(entry|records|group|delete|copy)-s\d\d-'
+L_CHAINS = r'^back-ch-(entry|records|group2?|delete|move|copy2?)-s\d\d-'
 L_PAIR = r'^back-(mf(PD|DP|PDhang)|ext[mrs](PD|DP))-r\d-'
 L_OW = r'^back-ow-'
 L_HATT = r'^back-save-HATT-'
@@ -2358,7 +2425,7 @@ def _(x):
             bad, entries = extra_history(x, lb, which)
             out.append(check(not bad, '', f'{lb} {which}: {bad[:3]}'))
             more += ['{} {}'.format(lb.split('-', 3)[3] if lb.count('-') > 2 else lb, e) for e in entries if which == 'into-kp']
-    return all_of(*out, check(len(labels(x, L_CHAINS)) == 17, '{} labels; one history item more: {}'.format(
+    return all_of(*out, check(len(labels(x, L_CHAINS)) == 22, '{} labels; one history item more: {}'.format(
         len(labels(x, L_CHAINS)), ', '.join(more))))
 
 
@@ -2368,9 +2435,10 @@ def _(x):
        'lost')
 def _(x):
     out = []
+    pd, dp = merged(x, PD_RUNS), merged(x, DP_RUNS)
     for lb in labels(x, L_PAIR):
         run = re.match(r'^back-(\S+?-r\d)-', lb).group(1)
-        if run not in PD_MERGED + DP_MERGED:
+        if run not in pd + dp:
             continue
         v = mverdict(x.back(lb, 'into-kp'), x.keys)
         d = x.back(lb, 'into-kp')
@@ -2379,11 +2447,12 @@ def _(x):
                   v['X1 desk-deleted'] == 'absent (record)' and v['NA tree desk-deleted'] ==
                   'absent, record; NB absent, record; NC absent, record' and v['Y3 desk move PW->N'] == 'in N prev=PW' and
                   '(record too)' not in v['X2 desk-del, phone-later'] + v['X3 phone-del, desk-later'] +
-                  v['GD1 phone-later'] and (run not in PD_MERGED or not d.has(r'"gd1-phone"')))
-        lost = 'q3-desktop' if run in PD_MERGED else 'q3-phone'
+                  v['GD1 phone-later'] and (run not in pd or not d.has(r'"gd1-phone"')))
+        lost = 'q3-desktop' if run in pd else 'q3-phone'
         out.append(check(common and not d.has(rf'"{lost}"'), '', '{}: {}'.format(lb, [v[k] for k in (
             'RV2 record DRV2', 'X1 desk-deleted', 'Y3 desk move PW->N', 'GD1 phone-later', 'Q3 equal times')])))
-    return all_of(*out, check(len(out) == 9, f'{len(out)} merged results'))
+    return all_of(*out, check(len(out) == len(pd + dp), f'{len(out)} merged results',
+                              f'{len(out)} labels of {len(pd + dp)} merged results'))
 
 
 @claim('8.1-overwrites', '8.1, the overwrites', 'both directions: every desktop change back (the revocation\'s entry, key '
@@ -2400,7 +2469,7 @@ def _(x):
             mine = phone_titles(own) == phone_titles(d) and (not phone_titles(own) or phone_titles(d))
             e2 = parent(own, 'E2') != 'Bin' or parent(d, 'E2') == 'Bin'
             out.append(check(owverdict(d, x.keys) == 'KEPT' and mine and e2, '', f'{lb} {which}: {owverdict(d, x.keys)}, phone {phone_titles(d)}'))
-    return all_of(*out, check(n == 23, f'{n} labels, both directions', f'{n} labels'))
+    return all_of(*out, check(n == 26, f'{n} labels, both directions', f'{n} labels'))
 
 
 @claim('8.1-collision', '8.1, the attachment collision', 'into KeePass\'s copy the wrong bytes arrive: A2\'s and A3\'s '
@@ -2445,42 +2514,53 @@ def versions(d, a):
     return {re.search(r' t\.modified (\S+)$', y).group(1) for y in d.get(rf'^E {a} (H\S+ )?t\.modified ')}
 
 
-@claim('8.1-limits', '8.1, the history limits', 'both directions: the desktop copy\'s history')
+@claim('8.1-limits', '8.1, the history limits', 'both directions: the newer version current, and in history the newest of '
+       'the other versions the two copies hold, to the limits (3 for HL1, 1 for HL2): after the chain\'s s02, HL1\'s '
+       'history the desktop copy\'s 16:00 and 16:10 and the phone\'s own version of its s01 edit')
 def _(x):
-    bad = []
+    bad, n = [], 0
     for lb in labels(x, L_LIMITS):
-        k = x.back(lb, 'keepass')
+        p, k = x.back(lb), x.back(lb, 'keepass')
         for which in ('into-kp', 'into-phone'):
             d = x.back(lb, which)
-            for a in ('HL1', 'HL2'):
-                hist = {re.search(rf'^E {a} H(\S+) ', y).group(1) for y in d.get(rf'^E {a} H\S+ t\.modified ')}
-                if not hist <= versions(k, a):
-                    bad.append(f'{lb[5:]} {which} {a}: {sorted(hist - versions(k, a))} not the desktop copy\'s')
-    return check(not bad and len(labels(x, L_LIMITS)) == 6,
-                 f'{len(labels(x, L_LIMITS))} labels: every history item a version the desktop copy holds',
-                 '; '.join(bad))
+            for a, keep in (('HL1', 3), ('HL2', 1)):
+                every = versions(p, a) | versions(k, a)
+                cur = d.one(rf'^E {a} t\.modified (\S+)$')
+                hist = sorted(re.search(rf'^E {a} H(\S+) ', y).group(1) for y in d.get(rf'^E {a} H\S+ t\.modified '))
+                n += 1
+                if cur != max(every) or hist != sorted(every - {cur})[-keep:]:
+                    bad.append(f'{lb[5:]} {which} {a}: current {cur}, history {hist}')
+    s02 = x.back('back-ch-history-r1-s02-hl1-b', 'into-kp')
+    own = x.back('back-ch-history-r1-s01-hl1-a').one(r'^E HL1 t\.modified (\S+)$')
+    want = ['2026-11-01T16:00:00Z', '2026-11-01T16:10:00Z', own]
+    got = sorted(re.search(r'^E HL1 H(\S+) ', y).group(1) for y in s02.get(r'^E HL1 H\S+ t\.modified '))
+    return all_of(check(not bad and n > 0, f'{n} entries of {len(labels(x, L_LIMITS))} labels, both directions',
+                        '; '.join(bad)),
+                  check(got == want, f's02 into KeePass\'s copy: HL1\'s history {" ".join(got)}', f's02: {got}'))
 
 
-for _name, _rx, _n in (('saves', L_SAVES, 6), ('chains', L_CHAINS, 17), ('merges', L_PAIR, 12), ('overwrites', L_OW, 17),
+for _name, _rx, _n in (('saves', L_SAVES, 6), ('chains', L_CHAINS, 22), ('merges', L_PAIR, 17), ('overwrites', L_OW, 27),
                        ('collision', L_HATT, 2), ('history-attachments', L_HHIST, 2), ('nested', L_HNESTE, 2),
                        ('limits', L_LIMITS, 6)):
     def _count(name, rx, n):
         @claim(f'8.1-count-{name}', f'8.1, {name}, files', str(n))
         def _(x):
             ls = labels(x, rx)
-            return check(len(ls) == n, f'{n} labels', f'{len(ls)} labels in the record')
+            return check(len(ls) == n, f'{n} labels', f'{len(ls)} labels in the ground')
     _count(_name, _rx, _n)
 
 
 K2A_RUNS = [('k2a-DXMFPD', 'DXMFPD'), ('k2a-DXSAVE', 'DXSAVE'), ('k2a-DXAES', 'DXAES'), ('k2a-DXEDIT', 'DXEDIT')]
 
 
-@claim('8.2-bases', '8.2', 'the files given to Keepass2Android are KeePassDX\'s: the PD merge mfPD-r1, the save of B41, the '
-       'save of B41aes, the edits of E1 (s01 to s04)')
+@claim('8.2-bases', '8.2', 'the files given to Keepass2Android are KeePassDX\'s: the PD merge mfPD-r4, the first that '
+       'ended, the save of B41, the save of B41aes, the edits of E1 (s01 to s04)')
 def _(x):
-    pairs = (('DXMFPD', x.b('mfPD-r1')), ('DXSAVE', x.run('save-B41')), ('DXAES', x.run('save-B41aes')),
+    pairs = (('DXMFPD', x.b('mfPD-r4')), ('DXSAVE', x.run('save-B41')), ('DXAES', x.run('save-B41aes')),
              ('DXEDIT', x.step('ch-entry', 's04-notes')))
     return all_of(*[check(x.base(n).sha == d.sha and x.base(n).lines == d.lines, '', n) for n, d in pairs],
+                  check(merged(x, MF_PD)[:1] == ['mfPD-r4'], 'mfPD-r4 the first Merge from of the pair that ended',
+                        f'the first that ended: {merged(x, MF_PD)[:1]}'),
                   check(True, 'DXMFPD, DXSAVE, DXAES, DXEDIT byte for byte'))
 
 
@@ -2511,7 +2591,7 @@ def restored(x, lb):
     return all_of(*out)
 
 
-@claim('8.2-saves', '8.2, mfPD-r1, B41, B41aes and E1\'s edits through Keepass2Android', 'the given file and the new entry; '
+@claim('8.2-saves', '8.2, mfPD-r4, B41, B41aes and E1\'s edits through Keepass2Android', 'the given file and the new entry; '
        'every per-key time dropped; the generator emptied; 4.1 kept; into KeePass both directions: the phone\'s file with '
        'the per-key times restored, and for the PD merge the records KeePassDX had dropped put back from DESK')
 def _(x):
@@ -2543,10 +2623,14 @@ def _(x):
                   restored(x, 'back-' + run))
 
 
-@claim('8.2-counts', '8.2 and 11', 'Keepass2Android: open, add, save 4; merge on save 1: 5 on the emulator')
+@claim('8.2-counts', '8.2 and 11', 'Keepass2Android: open, add, save 4; merge on save 1: 5 on the emulator, each '
+       'running versionName 1.15-r6')
 def _(x):
-    return check(sorted(f[:-4] for f in os.listdir(x.path('logs', 'runs', 'k2a'))) ==
-                 sorted([r for r, _ in K2A_RUNS] + ['k2a-merge-DXEDIT-DESK']), '5 logs')
+    d = x.path('logs', 'runs', 'k2a')
+    logs = sorted(f[:-4] for f in os.listdir(d))
+    return all_of(check(logs == sorted([r for r, _ in K2A_RUNS] + ['k2a-merge-DXEDIT-DESK']), '5 logs', f'logs {logs}'),
+                  *[check('(versionName=1.15-r6)' in Log(os.path.join(d, f + '.log')).first, '', f'{f}: not 1.15-r6')
+                    for f in logs])
 
 
 # ------------------------------------------------------------------ 9 two gaps of the first measurement
@@ -2557,8 +2641,9 @@ ITEM8 = [('k2a', 'rename-g', 'S-argon'), ('k2a', 'delete', 'S-argon'), ('k2a', '
          ('kpdx', 'save-aes-plain', 'S-aes-plain')]
 
 
-@claim('9-inputs', '9', 'the files the programs saved on 2026-11-15, their SHA-256 in item8\\inputs.sha256, are the '
-       'first measurement\'s files; each synchronized with the base it was given')
+@claim('9-inputs', '9', 'the files of the first measurement\'s part of the ground, their SHA-256 in item8\\inputs.sha256: '
+       'Keepass2Android\'s rename and delete from the emulator, the moves and the AES-KDF saves of both programs from the '
+       'source harness; each synchronized with the base it was given')
 def _(x):
     sums = {}
     for y in read(x.path('item8', 'inputs.sha256')):
@@ -2566,20 +2651,24 @@ def _(x):
         if m:
             sums[m.group(3)] = m.group(1)
     out = []
+    top = os.path.dirname(os.path.abspath(x.root))
     for prog, tag, base in ITEM8:
         name = f'{prog}-{tag}'
         f = Dump(x.path('item8', 'files', name + '.kdbx.dump.txt'))
-        # The first measurement's part beside this one, as a record lays them out: `recorded\\` for
-        # the record, and a fresh record's own first part for a fresh record (RUN.md 18.13).
-        first = Dump(os.path.join(os.path.dirname(os.path.abspath(x.root)), 'runs', prog, tag, name + '.kdbx.dump.txt'))
+        # The first measurement's part beside this one, as a record lays them out.
+        first = Dump(os.path.join(top, 'runs', prog, tag, name + '.kdbx.dump.txt'))
+        made = Log(os.path.join(top, 'logs', 'runs', prog, tag + '.log')).first
+        emulator = prog == 'k2a' and tag in ('rename-g', 'delete')
         lb = 'item8-' + name
         inp = read(x.path('sync', lb, 'inputs.txt'))[0]
         # A KDBX 3.1 file holds no SettingsChanged, and every read of it answers the moment of reading.
         def body(d):
             return [y for y in d.lines if not (y.startswith('M settingsChanged ') and d.has(r'^F version 3\.1$'))]
         out.append(check(f.sha == sums.get(name) == first.sha and f'keepass={base}.kdbx' in inp and
-                         body(x.back(lb)) == body(f), '', f'{name}: {f.sha} {sums.get(name)} {first.sha}'))
-    return all_of(*out, check(True, '10 files'))
+                         body(x.back(lb)) == body(f) and
+                         (' reset=snapshot state=none' in made if emulator else ' source harness cell ' in made),
+                         '', f'{name}: {f.sha} {sums.get(name)} {first.sha}; {made[:80]}'))
+    return all_of(*out, check(True, '10 files: 2 of the emulator, 8 of the source harness'))
 
 
 def item8_row(prog, tag, base):
@@ -2641,55 +2730,26 @@ for _row in ITEM8:
 
 # ------------------------------------------------------------------ 10 and 11 what was counted
 
-ATTEMPTS = {
-    'the first Merge from PD run pulled before its save': [('B', 'mfPD-r3')],
-    'the password lost at unlock': [('B', 'extmPD-r1'), ('B', 'extsDP-r1')],
-    'the external-change dialog not expected in the entry editor': [
-        ('runs', n) for n in ('ow-fg-diff-plus11-r1-a1', 'ow-fg-diff-plus11-r2-a1', 'ow-fg-diff-plus15-r1-a1',
-                              'ow-fg-diff-plus60-r1-a1', 'ow-fg-diff-plus60-r2-a1', 'ow-fg-ident-plus60-r1-a1',
-                              'ow-fg-same-plus60-r1-a1', 'ow-noauto-merge-plus60-r1-a1', 'ow-noauto-save-plus60-r1-a1')],
-    'its second showing on the group screen': [('runs', 'ow-fg-diff-plus11-r1-a2')],
-    'a title typed only in part': [('runs', 'ow-fg-diff-plus15-r1-a2')],
-    'the autosave-off answers': [('runs', n) for n in ('ow-noauto-merge-plus60-r1-a2', 'ow-noauto-save-plus60-r1-a2',
-                                                       'ow-noauto-save-plus60-r1-a3')],
-    'the lock tap ignored': [('runs', n) for n in ('ow-lock-diff-plus5-r1-a1', 'ow-lock-diff-plus5-r1-a2',
-                                                   'ow-lock-diff-plus60-r1-a1', 'ow-lock-diff-plus60-r1-a2')],
-    'the write-protected switch': [('runs', n) for n in RO],
-    'the entry chain': [('runs', n) for n in ('ch-entry-a1', 'ch-entry2-a1', 'ch-entry2-a2', 'ch-entry3-a3')],
-    'the move chain pasting in place': [('runs', 'ch-move-a1')],
-}
-ATTEMPT_COUNTS = {'the first Merge from PD run pulled before its save': 1, 'the password lost at unlock': 2,
-                  'the external-change dialog not expected in the entry editor': 9,
-                  'its second showing on the group screen': 1, 'a title typed only in part': 1,
-                  'the autosave-off answers': 3, 'the lock tap ignored': 4, 'the write-protected switch': 6,
-                  'the entry chain': 4, 'the move chain pasting in place': 1}
+DELIBERATE = [('B', 'mfPD-r3'), ('runs', 'ro-r1-a1')]
+REFUSAL = ['save-B41unk-r1', 'save-B41unk-r2']
 
 
-@claim('10-attempts', '10', 'attempts not counted, 32: pulled before its save 1; the password lost at unlock 2; the '
-       'dialog not expected in the editor 9, on the group screen 1, a title typed in part 1; the autosave-off answers 3; '
-       'the lock tap ignored 4; the write-protected switch 6; the entry chain 4; the move chain 1; each failed or cut')
+@claim('10-not-counted', '10 and 11', 'not counted: the two deliberate cases, mfPD-r3 (at its pace, the screen listed 10 s '
+       'after the answer and the file pulled after it) and ro-r1-a1 (failing at the add button the write-protected screen '
+       'does not offer), their logs alone '
+       'under logs\\not-counted\\; every other case ended without a failure but the two refusals of B41unk, counted as '
+       'that result')
 def _(x):
-    out = []
-    for what, logs in ATTEMPTS.items():
-        out.append(check(len(logs) == ATTEMPT_COUNTS[what], '', f'{what}: {len(logs)}'))
-        for sub, n in logs:
-            lg = nc(x, n, sub)
-            cut = n == 'mfPD-r3' and x.exists('not-counted', 'mfPD-r3-pulled-before-the-save')
-            out.append(check(lg.failed() or cut, '', f'{n}: neither failed nor cut'))
-    lost = [nc(x, n, 'B') for n in ('extmPD-r1', 'extsDP-r1')]
-    out.append(check(all(any('never reached add_button' in y for y in lg.failed()) for lg in lost), 'the unlock never took'))
-    total = sum(len(v) for v in ATTEMPTS.values())
-    return all_of(*out, check(total == 32, '32 attempts, each with its failure', f'{total} attempts'))
-
-
-@claim('10-not-counted-dir', '10', 'the attempts\' logs are under not-counted\\, 32 of them')
-def _(x):
-    logs = [(s, f[:-4]) for s in ('runs', 'B') for f in os.listdir(x.path('logs', 'not-counted', s)) if f.endswith('.log')]
-    named = {(s, n) for v in ATTEMPTS.values() for s, n in v}
-    extra = sorted(n for s, n in logs if (s, n) not in named)
-    return check(len(logs) == 32 and not extra, '32 logs', '{} logs; beyond the 32 attempts: {}{}'.format(
-        len(logs), ', '.join(extra), ' (byte for byte the counted save-B41unk-r1.log)' if extra == ['save-B41unk-a1'] and
-        read(x.path('logs', 'not-counted', 'runs', 'save-B41unk-a1.log')) == x.rlog('save-B41unk-r1').lines else ''))
+    top = x.path('logs', 'not-counted')
+    logs = sorted((s, f[:-4]) for s in os.listdir(top) for f in os.listdir(os.path.join(top, s)) if f.endswith('.log'))
+    paced = nc(x, 'mfPD-r3', 'B')
+    failed = sorted(t for t, rcs in x.summaries.items() if rcs != [0] and t not in REFUSAL + [n for _, n in DELIBERATE])
+    return all_of(check(logs == sorted(DELIBERATE), 'not counted: ' + ', '.join(n for _, n in logs), f'not counted: {logs}'),
+                  check('PACE=keepassdx/mfPD-r3' in paced.first and paced.ok(), 'mfPD-r3 at its pace'),
+                  check(any('no node matches add_button' in y for y in nc(x, 'ro-r1-a1').failed()),
+                        'ro-r1-a1 failed at the add button'),
+                  check(all(x.summaries.get(t) == [1] for t in REFUSAL) and not failed,
+                        f'{len(x.summaries)} cases in the summary, every other one rc=0', f'failed: {failed}'))
 
 
 CHAIN_RUNS = ['ch-entry', 'ch-records', 'ch-group', 'ch-group2', 'ch-delete', 'ch-move', 'ch-copy', 'ch-copy2']
@@ -2718,9 +2778,10 @@ def _(x):
 # ------------------------------------------------------------------ the run
 
 def main(argv):
-    root = RECORDED
+    root = GROUND
     if '--root' in argv:
         root = os.path.abspath(argv[argv.index('--root') + 1])
+    known = expected.known('keepassdx', [c[0] for c in CLAIMS])
     try:
         x = Ctx(root)
     except (OSError, IndexError, ValueError, AttributeError) as e:
@@ -2742,12 +2803,13 @@ def main(argv):
         if '--reads' in argv:
             inside = sorted(os.path.relpath(p, top) for p in READS if p.startswith(top + os.sep))
             print('{:>15} reads {}'.format('', ' '.join(inside)))
-    unexpected = set(bad) - KNOWN
-    missing = KNOWN - set(bad)
+    unexpected = set(bad) - known
+    missing = known - set(bad)
     print('== {} claims, {} hold, {} do not: {}'.format(len(CLAIMS), len(CLAIMS) - len(bad), len(bad),
                                                        ', '.join(bad) or 'none'))
     if unexpected or missing:
-        print(f'== UNEXPECTED: {sorted(unexpected)}; listed in KNOWN but held: {sorted(missing)}')
+        print(f'== UNEXPECTED: {sorted(unexpected)}; listed in scripts\\expect\\keepassdx.txt but held: '
+              f'{sorted(missing)}')
         return 1
     return 0
 
