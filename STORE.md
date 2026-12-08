@@ -6239,7 +6239,7 @@ reports it cites hold the runs.
 | --- | --- | --- |
 | KeePass 2.62 with the plugin | Compatible, with conditions, and the reference | Synchronize is the only way two copies are brought together. Answering "Overwrite" when KeePass reports a changed file loses the other writer's changes, and Save As over the same path writes without asking. A database that keeps little or no history is named as a condition |
 | KeePassXC 2.8.0 | Compatible, with conditions | Its merge carries no deletion record, so what was deleted comes back. "Overwrite", or "Ignore" and then a save, loses the other writer's changes. Its window was measured for 2.8.0 only; four releases were measured through `keepassxc-cli` |
-| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Every run was on an emulator, with the store as built in `measured-k2a-store` |
+| Keepass2Android 1.15-r6 | Compatible, with conditions | "No, overwrite" is the only losing sequence found. "Always merge on conflict" removes the question and is a setting of the installation. Changes saved while the server is unreachable wait in the phone's cache until a synchronize is run. Saves and merges ran on an emulator with the store as built, and an edit and a record edited by hand in its own code compiled for the desktop, in `measured-k2a-store` |
 | KeePassDX 4.5.8 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file at its next save with no question that could stop it, and its merge keeps no deletion record. Saving alone in it keeps every place the store uses |
 | KeePassDroid 2.7 | Incompatible, as measured, by criteria 2 and 3 | It writes over a changed file without asking and has no merge. Measured on an emulator |
 | Every other program and release | Not measured | Whatever puts an older copy over the file has the effect of the first sequence of §639 |
@@ -7192,8 +7192,10 @@ record leaves a record and an item for each answer (§649). A version record is 
 format and for each release that stated itself, and the summary entry states a single pair
 (§650).
 
-**How long a string a program keeps.** The longest string at 1,000 writes is 13 times the longest
-string any run on an emulator carried. Keepass2Android and KeePassDX, each as its own code
+**How long a string a program keeps.** The longest string at 1,000 writes is 1.5 times the longest
+string any run on an emulator carried, the 25,032 characters of Keepass2Android's runs over the
+store as built, and 13 times the 2,861 characters of KeePassDroid's and KeePassDX's runs.
+Keepass2Android and KeePassDX, each as its own code
 compiled for the desktop, kept strings of up to 262,144 characters through load, save, edit and
 merge (`measured-source-harness` 4.1); on a device that was not measured (§644). The plugin's
 own reader has ceilings as well (§607).
