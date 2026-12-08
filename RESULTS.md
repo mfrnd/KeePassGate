@@ -1952,9 +1952,10 @@ sizes.
   a loss stood, which ends wider in every mode; and it made three decisions taken at another gate
   narrower.
 - **The head as a single gate writes**: after 1,000 writes it holds 81,551 bytes of strings in 272
-  strings and names 1,144 replaced heads, and its longest string has 37,830 characters, 13 times the
-  longest string any emulator run of section 2.3 carried; the read took 13.9 and 16.3 ms over 285
-  entries and 2,008 deletion records.
+  strings and names 1,144 replaced heads, and its longest string has 37,830 characters, 1.5 times
+  the longest string any emulator run of section 2.3 carried, the ledger's 25,032 characters in
+  Keepass2Android's runs over the store as built; the read took 13.9 and 16.3 ms over 285 entries
+  and 2,008 deletion records.
 - **The model held to the files** at every step, 1,416 steps over 300 random histories besides the
   steps above: no disagreement changed whether a client is admitted, a name is on the list or a node
   gives a verb.
@@ -3583,10 +3584,13 @@ the composed store, a window, the emulator, or something else.
   measurement held the records of the store the final evaluation recommended at the time, write-once
   entries with `KPG.` strings in a group of the plugin's own, keys of the database's custom data and
   deletion records naming no entry; the harness of section 2.7 ran the composed store's records
-  through both phone programs' code, strings of up to 262,144 characters among them. On a device no
-  string longer than 2,861 characters, no head and no rule version was run, and the first phone
-  bases hold no empty custom string, no custom data on the root group and no string named `KPG`
-  alone.
+  through both phone programs' code, strings of up to 262,144 characters among them. On a device the
+  store as built went through Keepass2Android alone (section 2.3, `measured-k2a-store`): strings of
+  up to 25,032 characters, its summary entry, which is its head, and its seven rule versions,
+  through a save, the merge at a save and the WebDAV synchronization, the last two both ways.
+  Through KeePassDroid and KeePassDX no string longer than 2,861 characters, no head and no rule
+  version was run, and the first phone bases hold no empty custom string, no custom data on the
+  root group and no string named `KPG` alone.
 
 ### 7.2 What needs a KeePass or KeePassXC window
 
