@@ -989,6 +989,18 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
     return rc
 
 
+def guarded(state, reset, c):
+    """A case, as `one_case` runs it; where the device leaves an adb call of the case unanswered past
+    its bound, the emulator hung under the case: the case failed, which the run's loop answers as for
+    any case the emulator ended or hung under (RUN.md 5.7)."""
+    try:
+        return one_case(state, reset, *c)
+    except subprocess.TimeoutExpired as e:
+        say(f'CASE {utc()} {c[3]}: rc=1, the device left `adb {" ".join(e.cmd[1:3])}` unanswered for '
+            f'{e.timeout:.0f} s')
+        return 1
+
+
 def main(argv):
     global LOG
     reset = 'snapshot'
@@ -1058,7 +1070,7 @@ def run_cases(argv, reset, stamp):
                 say(adb('emu', 'avd', 'snapshot', 'save', SNAPS[s]).strip())
         part('cases')
         for c in cases:
-            rc = one_case(state, reset, *c)
+            rc = guarded(state, reset, c)
             # A case that failed with the emulator ended or hung under it is the emulator's
             # failure, not the program's answer: its log kept beside as <tag>.log.ended, the case
             # is run again, the emulator started again first by the next load (RUN.md 5.7).
@@ -1069,7 +1081,7 @@ def run_cases(argv, reset, stamp):
                 if os.path.exists(log):
                     os.replace(log, log + '.ended')
                 say(f'the emulator {why} in the case {c[3]}: the case run again')
-                rc = one_case(state, reset, *c)
+                rc = guarded(state, reset, c)
             failed += rc
         part('cases-done')
     finally:
