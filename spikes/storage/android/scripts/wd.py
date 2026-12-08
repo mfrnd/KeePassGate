@@ -1,7 +1,7 @@
 # cspell:ignore appium textre metastate
 """A WebDriver client of the standard library alone, for the Appium server's UiAutomator2 driver.
 
-Enough for the flows here: a session, finding an element by id, text or a UiSelector, waiting for
+Enough for the cases here: a session, finding an element by id, text or a UiSelector, waiting for
 one, clicking, typing, reading text, the page source, and keys. Every call is logged with its
 time when a log function is given.
 """

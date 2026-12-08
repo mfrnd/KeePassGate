@@ -1,9 +1,8 @@
 # The first measurement's and the overwrite measurement's Keepass2Android cases on device files
-# that need the screen (RUN.md 5 and 11, ported in 18.8), each run as often as the record ran it
-# and in the record's order: the first measurement's rename, delete and six merges (scripts\batches\
-# k2a-ops.txt and k2a-redo.txt), the overwrite measurement's two explorations, then its counted
-# runs (scripts\batches-ow\k2a-first.txt, k2a-main.txt and k2a-window.txt). Every case starts from
-# the state `none`, as those runs did. The bases are run.ps1's, staged from work\base\.
+# that need the screen, each run as often as the measurement ran it and in its order: the first
+# measurement's rename, delete and six merges, the overwrite measurement's two explorations, then
+# its counted runs. Every case starts from the state `none`, as those runs did. The bases are
+# run.ps1's, staged from work\base\.
 #   <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 # cspell:ignore tmode
 rename-g S-argon - rename-g

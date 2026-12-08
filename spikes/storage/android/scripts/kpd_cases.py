@@ -1,24 +1,23 @@
 # cspell:ignore textre typepwck appendpw tapor tapxy devsaved OPENEDSHA SRCSHA DEVSHA confpassword TMODE
 """KeePassDroid's emulator cases, in the steps of `steps.py`: the first measurement's KeePassDroid
-cases (RUN.md 5) and the overwrite measurement's (RUN.md 11).
+cases and the overwrite measurement's.
 
-Each case is the old flow's presses in the old flow's order, as the recorded step log of its tag has
-them, every step under the old flow's line it stands for (steps.py), as the KeePassDX cases are
-written (`kpdx_cases.py`), from KeePassDroid's own starting state `kpd` (`run.prep_kpd`: cleared and
-never started, touch and hold at Android's default, as run-op.sh and run-ow.sh left it). The changes
-are those of the cases before: the screen read through the session; the file pressed in the system
-file picker, where k.py walked its list by keys; a `list` the window in front listed in k.py's
-format; and the first measurement's last fixed sleep after a save the wait for the write
-(`devsaved`), as K1's cases have it, where the overwrite measurement's stays a fixed sleep, when
-the program writes against the replacement being what it measures (RUN.md 18.14). KeePassDroid's
-bottom buttons, which a dump gave no bounds, are pressed through the session where it finds their
-bounds and tapped at the old flow's place where it does not (`tapor`, scripts\\probe\\h3b.py), for
-`tapxy` as for `tapor`.
+Each case makes the measurement's presses in the measurement's order, every step under its step
+label (steps.py), as the KeePassDX cases are written (`kpdx_cases.py`), from KeePassDroid's own
+starting state `kpd` (`run.prep_kpd`: cleared and never started, touch and hold at Android's
+default). The changes are those of the cases before: the screen read through the session; the file
+pressed in the system file picker by the session; a `list` the window in front listed in the
+listing's format; and the first measurement's last fixed sleep after a save the wait for the write
+(`devsaved`), as the first measurement's Keepass2Android cases have it, where the overwrite
+measurement's stays a fixed sleep, when the program writes against the replacement being what it
+measures. KeePassDroid's bottom buttons, which `uiautomator dump` gives no bounds, are pressed
+through the session where it finds their bounds and tapped at the place in the step where it does
+not (`tapor`, scripts\\probe\\h3b.py), for a step labeled `tapxy` as for `tapor`.
 
-One thing is the port's own: **the edit the first measurement meant** in its attempt at step 2 that
-it did not count (A-D09, `measured-android.md` 3.3): the old driver's keys meant for E1's password
-and its confirmation went to a label, and the editor was saved with nothing typed; the case types
-them, as the maintainer ruled, and the record's cell stays what the old driver did (RUN.md 18.11).
+The harness has a thing of its own: **the edit the first measurement meant** in its attempt at
+step 2 that it did not count (`measured-android.md` 3.3): that attempt's keys meant for E1's
+password and its confirmation went to a label, and the editor was saved with nothing typed; the
+case types them, as the maintainer ruled.
 
 ${NAME} is the file's name on the device, ${ENTRY} the entry the overwrite cases add, ${OUT} the
 case's work directory, ${PW} the database password.
@@ -32,7 +31,7 @@ MONKEY_LINE = f' sh monkey -p {PKG} -c android.intent.category.LAUNCHER 1'
 
 
 def text(t):
-    """k.py's ^<text>$ on a node of KeePassDroid's lists."""
+    """`^<text>$` in a step label, on a node of KeePassDroid's lists."""
     return 'text:' + t
 
 
@@ -76,7 +75,7 @@ def add(ctx):
 
 def edit(first, at, cmd, group, entry, appends):
     """An entry opened in the editor by EDIT, the editor listed, the appends, SAVE, the entry shown
-    again: kpd-edit-e1.flow's and kpd-edit-carriers.flow's lines, from `at`."""
+    again: kpd-edit-e1.flow's and kpd-edit-carriers.flow's steps, from `at`."""
     def ln(i, t):
         return f'{first}{at + i} {t}'
     out = [(ln(0, f'tap ^{group}$'), 'tap', text(group)),
@@ -94,9 +93,9 @@ def edit(first, at, cmd, group, entry, appends):
 
 def edit_e1(ctx):
     """kpd-edit-e1.flow (step 2): E1's password and its confirmation with -phone appended. With
-    OLDER=1 on the batch line, the flow as the first attempt ran it (its patterns without `@.*`,
-    one line earlier), the attempt whose keys the old driver lost, made as it meant (the module's
-    comment)."""
+    OLDER=1 on the batch line, the routine as the first attempt ran it (its patterns without `@.*`,
+    its step numbers lower by 1), the attempt whose keys went to a label, made with the edit it
+    means (the module's comment)."""
     e = 'kpd-edit-e1.flow:'
     older = bool(ctx.get('OLDER'))
     at = 3 if older else 4
@@ -170,7 +169,7 @@ def menus(ctx):
 
 def ow_edit(at):
     """kpd-ow-edit.flow of the overwrite measurement, included at `at`: ADD ENTRY, ${ENTRY}, SAVE,
-    what the screen showed, the entry listed, the old flow's fixed 5 s, the screen."""
+    what the screen showed, the entry listed, a fixed 5 s, the screen."""
     e = 'kpd-ow-edit.flow:'
     return [(at + ' include kpd-ow-edit.flow',),
             (e + '4 list', 'list'),
@@ -230,7 +229,7 @@ def ow_lock(ctx):
 
 
 # <case>: (kind, starting state, steps or a function of the context giving them), as
-# k2a_cases.CASES: `op` the first measurement's run-op.sh, `ow` the overwrite measurement's run-ow.sh
+# k2a_cases.CASES: `op` for the first measurement's cases, `ow` for the overwrite measurement's
 # (the file's time set to the device's clock less 600 s), both from KeePassDroid's state `kpd`.
 CASES = {
     'kpd-add': ('op', 'kpd', add), 'kpd-edit-e1': ('op', 'kpd', edit_e1),

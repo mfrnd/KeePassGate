@@ -1,11 +1,11 @@
 # cspell:ignore RUNSY RETURND amcoff amcon cancelsync
-# K4 (RUN.md 18.12): Keepass2Android's background synchronization (section 16's items 1 and 2) and
-# the synchronize measurement's case 5 B (section 12), on rclone as recorded, in the record's order
-# and with its repeats: bg-smoke, bg-main, bg-more, then 5 B. RUNSY=2 marks the runs the record
-# made through run-sy2.sh; RETURND=old the two of state d that ran return-d before its ifnot. Every
-# case at the record's pace (PACE, RUN.md 18.14), its outcome a race inside the program. 5 B's attempt
-# the record did not count, the question left standing, comes before its run, as in the record:
-# 3-5-B-showed reads it (RUN.md 18.14).
+# Keepass2Android's background synchronization (the background measurement's items 1 and 2) and
+# the synchronize measurement's case 5 B, on rclone, in the measurements' order and with their
+# repeats: bg-smoke, bg-main, bg-more, then 5 B. RUNSY=2 marks the runs whose step log counts the
+# fatal exceptions; RETURND=old the two of state d that run return-d without its ifnot. Every case
+# at its pace (PACE, RUN.md 5.2), its outcome a race inside the program. 5 B's attempt the
+# measurement did not count, the question left standing, comes before its run, as the measurement
+# made it: 3-5-B-showed reads it.
 bg-off SOLD - bg-b-amcoff-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
 bg-on SOLD - bg-b-amcon-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-b-amcon-r1
 bg-off SOLD - bg-a-amcoff-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-a-amcoff-r1

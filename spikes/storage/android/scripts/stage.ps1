@@ -11,8 +11,8 @@
     `verify-apks.sh`, `install.sh`, `devstat.sh`, `replace.sh`, `kpdx-prefs.sh`, `fetch-kpdx.sh`
     and `env.sh`) and `kpd\` (the first measurement's pins of the three programs, `verify-apks.sh`,
     `install.sh`, `env.sh` and the setup's `fetch.sh`, `sdk-setup.sh` and `avd-create.sh`), each
-    `env.sh`'s work directory the run's. What is read on the Windows side alone stays here: every
-    `recorded\`, `scopes\`, `expect\`, `source\`, `timing\`, the console steps of `keepassdx\` and
+    `env.sh`'s work directory the run's. What is read on the Windows side alone stays here:
+    `scopes\`, `expect\`, `source\`, `timing\`, the console steps of `keepassdx\` and
     `k2a-background\`, and this script. Besides: the two probes the background measurement's
     scripts run through WSL's interop into `~/kpg-emulator/probe/`, the synchronize pair into
     `~/kpg-emulator/sync/base/`, the bases named by -Bases into `~/kpg-emulator/files/bases/`
@@ -21,7 +21,7 @@
     text file with LF line ends.
 
 .DESCRIPTION
-    WSL's drive mounts do not work under a basic user token on this machine (`RUN.md` 17.3), so the
+    WSL's drive mounts do not work under a basic user token on this machine (`RUN.md` 5.1), so the
     files cross through `\\wsl.localhost\`. `<home>/k2a-store` in the k2a-store family's scripts, and
     each measurement's own work directory in its `env.sh`, become the work directory, and
     `<invented>`, the WebDAV password in `dav.sh`, the environment variable `$KPG_DAV_PASSWORD`,
@@ -54,7 +54,7 @@ foreach ($f in Get-ChildItem -Recurse -File $here | Where-Object { $_.Extension 
     if ($rel -notmatch $windowsOnly -and $rel -notmatch '\\__pycache__\\|^__pycache__\\') { Put $f.FullName "$work\scripts\$rel" }
 }
 # The probes' builds where the background measurement's deskstep.sh and mksnew-bg.sh and the
-# synchronize measurement's mksnew.sh run them through WSL's interop (RUN.md 16, 18.12),
+# synchronize measurement's mksnew.sh run them through WSL's interop,
 # `<work>/probe/bin/` and `<work>/probe/overwrite/bin/`, and the synchronize pair where they read SOLD.
 foreach ($p in @(@('k2a-background', 'probe\bin\Release\net48'), @('overwrite', 'probe\overwrite\bin\Release\net48'))) {
     New-Item -ItemType Directory -Force "$work\$($p[1])" | Out-Null

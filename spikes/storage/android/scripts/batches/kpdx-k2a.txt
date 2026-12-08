@@ -1,8 +1,8 @@
 # cspell:ignore DXMFPD DXSAVE DXAES DXEDIT
-# X6: Keepass2Android 1.15-r6 on KeePassDX's files (RUN.md 15, keepassdx 8.2; inventory D58 to
-# D62), from Keepass2Android with nothing stored, both programs on the one device, in the record's
-# order (batch-rest.sh). The DX* bases are made earlier in the same run (kpdx-bases.txt and
-# kpdx-hang.txt); a case whose base no case made is not run.
+# Keepass2Android 1.15-r6 on KeePassDX's files (keepassdx 8.2), from Keepass2Android with nothing
+# stored, both programs on the same device, in the measurement's order. The DX* bases are made
+# earlier in the same run (kpdx-bases.txt and kpdx-hang.txt); a case whose base no case made is not
+# run.
 k2a-on-dx DXMFPD - k2a-DXMFPD FLOW=k2a-A.flow ENTRY=k2a-added
 k2a-on-dx DXSAVE - k2a-DXSAVE FLOW=k2a-A.flow ENTRY=k2a-added
 k2a-on-dx DXAES - k2a-DXAES FLOW=k2a-A.flow ENTRY=k2a-added

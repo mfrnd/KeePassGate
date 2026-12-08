@@ -1,10 +1,10 @@
 # cspell:ignore OLDER TMODE
-# R1: KeePassDroid 2.7 (RUN.md 5 and 11; inventory A-D01 to A-D09, B-D1, B-D3b), every counted run
-# in the record's order (scripts\batches\kpd-all.txt and kpd-redo.txt, scripts\batches-ow\
-# kpd-main.txt), from KeePassDroid's own state `kpd`. edit-e1-password-not-typed is the first
-# measurement's attempt at step 2 it did not count, its file and log named as the record names them,
-# made with the edit its flow meant (OLDER: the flow's lines as that attempt ran them). The bases are
-# run.ps1's, staged from work\base\: the first measurement's and the overwrite measurement's.
+# KeePassDroid 2.7, the first measurement's and the overwrite measurement's cases, every counted
+# run in the measurements' order, from KeePassDroid's own state `kpd`. edit-e1-password-not-typed
+# is the first measurement's attempt at step 2 it did not count, its file and log named as the
+# measurement names them, made with the edit its routine means (OLDER: the routine's steps as that
+# attempt ran them). The bases are run.ps1's, staged from work\base\: the first measurement's and
+# the overwrite measurement's.
 #   <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 kpd-add S-argon - save-argon FLOW=kpd-A.flow
 kpd-add S-aes - save-aes FLOW=kpd-A.flow

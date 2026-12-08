@@ -1,9 +1,10 @@
 # cspell:ignore RUNSY amcon
-# The race inside Keepass2Android run more times: E11's case, the six alternating turns, three times
-# more than k2a-desk.txt runs it, and E8's state, the background synchronization with the merge
-# setting on and the screen off, five times more than k2a-background.txt runs it, each at its case's
-# pace (PACE), for how often the program meets the DuplicateUuidsException and how often it crashes
-# on it. Laid out apart from the measurement's runs and read each in the place of the run of its case.
+# The race inside Keepass2Android run more times: the six alternating turns (adv), three times more
+# than k2a-desk.txt runs them, and the background synchronization with the merge setting on and the
+# screen off (state d), five times more than k2a-background.txt runs it, each at its case's pace
+# (PACE), for how often the program meets the DuplicateUuidsException and how often it crashes on
+# it (RUN.md 5.8). Laid out apart from the measurement's runs and read each in the place of the run
+# of its case.
 adv SOLD - adv-r2 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
 adv SOLD - adv-r3 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
 adv SOLD - adv-r4 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1

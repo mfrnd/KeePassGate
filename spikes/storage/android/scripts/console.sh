@@ -1,28 +1,28 @@
 #!/bin/sh
 # cspell:ignore mfStale DXMFPD DXSAVE DXAES DXEDIT kpPD
 # The console steps that follow the cases of a fresh record, each through its family's own scripts
-# unchanged, in Git Bash on the Windows side (RUN.md 18.10):
+# unchanged, in Git Bash on the Windows side (RUN.md 5.4):
 #
 # - the first measurement's step 8, `sync-all.sh` over the fresh `runs\`: the labels whose phone
 #   file the fresh runs hold, the others named as not made. It writes into the branch's
 #   `work\sync\`, which must not be there; the labels are moved into the fresh record's `sync\`.
 # - the KeePassDX measurement's way back (keepassdx 8.1 and 8.2, 6.5), into `keepassdx\sync\`:
-#   `item7.sh` over every fresh run but the stale merge `mfStale-r<n>`, for which the record made
-#   no way back; `sync.sh` for Keepass2Android's five runs on the DX bases and for the two stale
-#   labels, each with the phone file, KeePass's copy and the base the record's `inputs.txt` names.
+#   `item7.sh` over every fresh run but the stale merge `mfStale-r<n>`, for which the measurement
+#   made no way back; `sync.sh` for Keepass2Android's five runs on the DX bases and for the two
+#   stale labels, each with the phone file, KeePass's copy and the base the measurement gave it.
 #   The scripts read the bases' files from their work directory, which a fresh record does not
 #   hold: <work> is made with the probe's bases (`work\keepassdx\base\`), the DX bases the run made
 #   and the runs' files, and only the labels' text files are put into the fresh record.
-# - the KeePassDX measurement's `final-verdicts.sh`, its part about the two overwrite runs it read
-#   back (`ow-lock-diff-plus60-r1`, `ow-noauto-save-plus60-r2`), into `keepassdx\logs\`.
+# - the KeePassDX measurement's verdicts of the two overwrite runs it read back
+#   (`ow-lock-diff-plus60-r1`, `ow-noauto-save-plus60-r2`), into `keepassdx\logs\`.
 # - the KeePassDX measurement's item 8 (its paper's section 9), `item8.sh` over the first
-#   measurement's files the fresh `runs\` holds, those it lacks named as not made (RUN.md 18.13):
-#   its labels' text files into `keepassdx\sync\item8-*`, its inputs' dumps and their list into
-#   `keepassdx\item8\`, the list's paths written `<work>/work` as the record writes them.
-# - the synchronize and background measurements' `expect.sh` (RUN.md 18.12): KeePass 2.62's own
-#   Synchronize of the phone's copy before the synchronize and the run's own SNEW, both ways, for
-#   every fresh run that holds both, into the run's `keepass-sync\`, after `layout.py --dump`; the
-#   background measurement's printed lines into `logs\expect-<run>.txt`, where its record has them.
+#   measurement's files the fresh `runs\` holds, those it lacks named as not made: its labels'
+#   text files into `keepassdx\sync\item8-*`, its inputs' dumps and their list into
+#   `keepassdx\item8\`, the list's paths written `<work>/work` as the ground writes them.
+# - the synchronize and background measurements' `expect.sh`: KeePass 2.62's own Synchronize of
+#   the phone's copy before the synchronize and the run's own SNEW, both ways, for every fresh run
+#   that holds both, into the run's `keepass-sync\`, after `layout.py --dump`; the background
+#   measurement's printed lines into `logs\expect-<run>.txt`, where the ground has them.
 #
 #   sh console.sh <fresh record> <work>
 A=$(cd "$(dirname "$0")/.." && pwd)
@@ -79,9 +79,9 @@ if [ -d "$K" ]; then
   fi
   echo "sync.sh: $(el "$t0")"
   labels "$W/sync" "$K/sync"
-  # final-verdicts.sh's overwrite part, for the two overwrite runs it read back (the KeePassDX
-  # measurement's check reads its verdict and devstat lines and its count of dialogs): written as it
-  # wrote them, from the fresh step log and the probe's owverdict of the fresh file.
+  # The verdicts of the two overwrite runs the KeePassDX measurement read back (its check reads
+  # the verdict and devstat lines and the count of dialogs), from the fresh step log and the
+  # probe's owverdict of the fresh file.
   fv=$K/logs/final-verdicts.txt
   : > "$fv.new"
   for r in ow-lock-diff-plus60-r1 ow-noauto-save-plus60-r2; do

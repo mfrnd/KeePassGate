@@ -1,8 +1,8 @@
 #!/bin/sh
-# Added on the branch: step 8 for every label the record holds, each through sync.sh unchanged.
-# The labels, the phone file each used (run 1 of a merge cell) and the KeePass copy are read off
-# the first line of each recorded dump under recorded/sync/<label>/; the measurement ran them one
-# by one. Windows side, Git Bash. The phone files are where run-op.sh pulls them and the KeePass
+# Added on the branch: step 8 for every label of the first measurement, each through sync.sh
+# unchanged. The labels, the phone file each used (run 1 of a merge cell) and the KeePass copy are
+# listed below, as the measurement made them; the measurement ran them one by one. Windows side,
+# Git Bash. The phone files are where a run pulls them (work/runs/<program>/<tag>/) and the KeePass
 # copies are the bases, unless two directories laid out the same way are given. A label whose
 # phone file the runs directory lacks is named and passed over, so that a directory holding some
 # programs' files only (the source harness writes no KeePassDroid file) leaves the others' labels

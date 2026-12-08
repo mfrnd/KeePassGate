@@ -1,8 +1,8 @@
 # cspell:ignore DXSAVE DXAES DXEDIT typepwdx
-# The KeePassDX measurement's cases whose files its batch-rest.sh made bases for Keepass2Android
-# (RUN.md 15, keepassdx 8.2): the save of B41 (DXSAVE), the save of B41aes (DXAES) and chain E's
-# s01 to s04, s04's file being DXEDIT. They are inventory rows D01, D03 and D08, of batch X4; here
-# they make the bases the later cases open, and are held to their record beside them.
+# The KeePassDX measurement's cases whose files it made bases of for Keepass2Android (keepassdx
+# 8.2): the save of B41 (DXSAVE), the save of B41aes (DXAES) and chain E's s01 to s04, s04's file
+# being DXEDIT. Here they make the bases the later cases open (KEEP), and are read as the
+# measurement's cases as well.
 dx-save B41 - save-B41 FLOW=kpdx-save.flow TYPED=typepwdx KEEP=DXSAVE
 dx-save B41aes - save-B41aes FLOW=kpdx-save.flow TYPED=typepwdx KEEP=DXAES
 dx-ch-entry B41 - ch-entry FLOW=kpdx-ch-entry.flow TYPED=typepwdx KEEP=DXEDIT:s04-notes.kdbx

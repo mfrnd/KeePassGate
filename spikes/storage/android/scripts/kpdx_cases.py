@@ -1,31 +1,29 @@
 # cspell:ignore textre typepwdx typepwck kunzisoft tapuntil longpressuntil appendto mfPD mfDP DXMFPD
 # cspell:ignore DXEDIT DXSAVE DXAES dumm SRCNAME logcat nochange devsaved OPENEDSHA SRCSHA noauto
 """KeePassDX's emulator cases, and Keepass2Android's on KeePassDX's files, in the steps of
-`steps.py`: the first measurement's KeePassDX cases (RUN.md 5) and the KeePassDX measurement's
-(RUN.md 15).
+`steps.py`: the first measurement's KeePassDX cases and the KeePassDX measurement's.
 
-Each case is the old flow's presses in the old flow's order, as the recorded step log of its tag has
-them, every step under the old flow's line it stands for, as the overwrite and synchronize
-measurements' cases are written (`k2a_cases.py`), since the KeePassDX measurement's check finds a
-step by that line. Several flows changed while the measurements ran, the password typed by
-`typepw`, then `typepwck`, then `typepwdx`, and "Merge from ..." first waiting a fixed 10 s, then
-for the write; each case follows its own log, the variant given by the batch line (TYPED, the open
-flow's line 9 as the log has it). The changes are those section 17's cases made: the screen read
-through the session; the system file picker's row pressed by the session, which opens the file,
-where k.py walked the list by keys (`scripts\\probe\\h3.py`); and k.py's `append` and `appendto` of a
-text to a field the field typed whole, its value known (E1's title `E1` becoming `E1-t`).
+Each case makes the measurement's presses in the measurement's order, every step under its step
+label, as the overwrite and synchronize measurements' cases are written (`k2a_cases.py`), since the
+KeePassDX measurement's check finds a step by its label. The routines changed while the
+measurements ran, the password typed by `typepw`, then `typepwck`, then `typepwdx`, and "Merge from
+..." first waiting a fixed 10 s, then for the write; each case runs the form its measurement's run
+had, the variant given by the batch line (TYPED, the open routine's step 9). The changes are those
+of section 17's cases: the screen read through the session; the system file picker's row pressed
+by the session, which opens the file (`scripts\\probe\\h3.py`); and a step labeled `append` or
+`appendto` of a text to a field the field typed whole, its value known (E1's title `E1` becoming
+`E1-t`).
 
-Three things are the port's own and named where they are:
+Three things are the harness's own and named where they are:
 
-- **the edit the first measurement meant** in its step 2 (A-X07): the old flow appended `-phone` to
-  E1's password and the old driver's keystrokes landed in the title; the case types the password,
-  as the maintainer ruled, and the record's cell stays what the old driver did (RUN.md 18.10);
-- **the bounded watch** of a merge that may never end (D16, D17, D19, D52, D53): the old flow's wait
-  for the write bounded at 150 s, as the watched runs were (steps.py's `waitchange` with a bound,
-  WATCH on the batch line); the old flow that waited a fixed 10 s gets the watch after its
-  listing;
-- **the DX\\* bases**: a case that made such a base in the record makes it here (KEEP on the batch line,
-  run.py), and the cases opening it come after.
+- **the edit the first measurement meant** in its step 2: its run appended `-phone` to E1's
+  password and the keystrokes landed in the title (`measured-android.md` 4.4); the case types the
+  password, as the maintainer ruled;
+- **the bounded watch** of a merge that may never end: the wait for the write bounded at 150 s, as
+  the KeePassDX measurement's watched runs were (steps.py's `waitchange` with a bound, WATCH on the
+  batch line); a case that waits a fixed 10 s gets the watch after its listing;
+- **the DX\\* bases**: a case whose run made such a base in the KeePassDX measurement makes it here
+  (KEEP on the batch line, run.py), and the cases opening it come after.
 
 ${NAME} is the file's name on the device, ${SRCNAME} the arriving copy's beside it, ${SRC} the
 arriving base, ${ARRIVING} its name, ${PW} the database password, ${OUT} the case's work directory,
@@ -38,26 +36,27 @@ FILE = '/sdcard/Download/${NAME}.kdbx'
 SRCFILE = '/sdcard/Download/${SRCNAME}.kdbx'
 MONKEY = ('raw', 'shell', 'monkey', '-p', DX, '-c', 'android.intent.category.LAUNCHER', '1')
 MONKEY_LINE = f' sh monkey -p {DX} -c android.intent.category.LAUNCHER 1'
-# The second "More options" (k.py's More.options#2): the selection's own menu, below the toolbar's.
+# The second "More options" (`More.options#2` in a step label): the selection's own menu, below
+# the toolbar's.
 MORE2 = 'ui:new UiSelector().description("More options").instance(1)'
 # KeePassDX's "modified outside the app" message runs over several lines.
 OUTSIDE = 'textre:(?s).*modified outside.*'
-# k.py's ^Delete$ matched a node's text or its description: the selection's Delete is an item of
-# its overflow menu for an entry and an icon of its toolbar, described Delete, for a group; and the
-# recycle bin's "Empty the recycle bin" is an icon of its toolbar (RUN.md 18.11).
+# `^Delete$` in a step label matches a node's text or its description: the selection's Delete is an
+# item of its overflow menu for an entry and an icon of its toolbar, described Delete, for a group;
+# and the recycle bin's "Empty the recycle bin" is an icon of its toolbar.
 DELETE = 'text:Delete || desc:Delete'
 EMPTY = 'text:Empty the recycle bin || desc:Empty the recycle bin'
 STAT = "stat -c '%s bytes, mtime %y' "
 
 
 def node(text):
-    """k.py's node_text@^<text>$: a row of the group list by its title."""
+    """`node_text@^<text>$` in a step label: a row of the group list by its title."""
     return f'ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("{text}")'
 
 
 def node_from(text):
-    """k.py's node_text@^<text>, open at its end: a row whose title begins so, as a chain finds its
-    entry again once an earlier step appended to its title (E1 becoming E1-t)."""
+    """`node_text@^<text>` in a step label, open at its end: a row whose title begins so, as a chain
+    finds its entry again once an earlier step appended to its title (E1 becoming E1-t)."""
     return f'ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("{text}")'
 
 
@@ -68,7 +67,7 @@ def field(text):
 
 def dx_open(at, typed):
     """kpdx-open.flow, included at `at`: started from the launcher, "Open existing vault" pressed
-    until the picker shows, the file, the password (`typed`, the old line's own command), Unlock
+    until the picker shows, the file, the password (`typed`, the step label's own command), Unlock
     pressed until the group view shows."""
     o = 'kpdx-open.flow:'
     return [
@@ -87,7 +86,7 @@ def dx_open(at, typed):
 
 
 def typed(ctx):
-    """The open flow's line 9 as the case's log has it: `typepw password_text_view <the password>`
+    """The open routine's step 9 as the case runs it: `typepw password_text_view <the password>`
     by default, TYPED=typepwdx or TYPED=typepwck on the batch line."""
     return {'typepwdx': 'typepwdx <the password>',
             'typepwck': 'typepwck password_text_view <the password>'}.get(ctx.get('TYPED'),
@@ -100,7 +99,7 @@ def watch(ctx):
 
 
 def merge_from(at, first):
-    """kpdx-B-from.flow's lines from `first` (the push of the arriving copy beside the open file)
+    """kpdx-B-from.flow's steps from `first` (the push of the arriving copy beside the open file)
     to the arriving copy's password: the drawer's "Merge from ...", the check of the open
     database's first characters, the picker, the arriving file."""
     def ln(i, text):
@@ -160,7 +159,7 @@ def b_from(ctx):
 def b_from_hang(ctx):
     """kpdx-B-from-hang.flow: "Merge from ..." as kpdx-B-from.flow, then the screen and the
     program's process at 15, 60 and 150 s after OK, the file's time and hash, and the program's
-    lines of the device log; the watch is the old flow's own."""
+    lines of the device log; the watch is the routine's own fixed sleeps."""
     h = 'kpdx-B-from-hang.flow:'
     top = 'top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS'
     out = dx_open(h + '4', typed(ctx)) + merge_from(h, 5) + [
@@ -315,8 +314,8 @@ def edit_validate(at):
 
 
 def ch_entry(ctx):
-    """kpdx-ch-entry.flow's counted steps, s01 to s04 (the record's run stopped at s05): E1 in G
-    opened in the editor and validated with nothing changed, then its title, its password and its
+    """kpdx-ch-entry.flow's counted steps, s01 to s04 (the measurement's run stopped at s05): E1 in
+    G opened in the editor and validated with nothing changed, then its title, its password and its
     notes each with a letter appended, the file pulled after each. s04's file is the base DXEDIT."""
     c = 'kpdx-ch-entry.flow:'
     out = dx_open(c + '3', typed(ctx)) + [
@@ -342,8 +341,8 @@ def ch_entry(ctx):
     return out
 
 
-# ---- the KeePassDX measurement's overwrite (RUN.md 15, item 3; inventory X3): run-ow.sh's cases,
-# OLD given at the device's clock less 600 s, replace.sh putting ${ARRIVING} over it at ${MODE}
+# ---- the KeePassDX measurement's overwrite (item 3): cases of the kind `ow`, OLD given at the
+# device's clock less 600 s, replace.sh putting ${ARRIVING} over it at ${MODE}
 
 def replace(at):
     """replace.sh, the KeePassDX measurement's: the arriving copy over the open file, its time the
@@ -357,15 +356,14 @@ def devstat(at, label):
             label)
 
 
-# The listing after the write: k.py's dump of it began 0.2 to 0.4 s after the write was seen and took
-# about 2.5 s, where the session lists the screen at once, so the case pauses as K1's cases pause
-# before a listing that followed a dump (k2a_cases.PAUSE, RUN.md 18.8): the listing is of the
-# record's moment (RUN.md 18.14).
+# The listing after the write, about 2.5 s after it, as the measurement's runs listed the screen,
+# where the session lists the screen at once: the case pauses as the Keepass2Android cases pause
+# before a listing that follows a `dialog` (k2a_cases.PAUSE).
 PAUSE = ('sleep', 2.5)
 
 
 def saved_list(at_stat, label, at_list):
-    """The file's state after the write and the screen listed at the record's moment."""
+    """The file's state after the write and the screen listed 2.5 s later (PAUSE)."""
     return [devstat(at_stat, label), PAUSE, (at_list + ' list', 'list')]
 
 
@@ -377,10 +375,10 @@ def dialog_if(at, secs):
 
 def ow_add(at, ctx):
     """kpdx-ow-add.flow, included at `at`: an entry ${TITLE} added through the editor and saved, the
-    dialog answered wherever it shows. ADD=1 on the batch line is the flow as the measurement's
-    first overwrite runs ran it, its title `phone-<tag>`; else the flow as it stands, which waits
-    for the dialog as well as for the editor (the record's later runs, `phone-ow` but where TITLE
-    names another)."""
+    dialog answered wherever it shows. ADD=1 on the batch line is the routine as the measurement's
+    first overwrite runs ran it, its title `phone-<tag>`; else the routine as its later runs ran
+    it, which waits for the dialog as well as for the editor (`phone-ow` but where TITLE names
+    another title)."""
     a = 'kpdx-ow-add.flow:'
     title = ctx.get('TITLE', 'phone-ow')
     head = [(at + ' include kpdx-ow-add.flow',),
@@ -409,7 +407,7 @@ def ow_add(at, ctx):
 
 
 def unlock_again(at):
-    """The lines a flow unlocks the file again with after a stop or a lock, from `at`: the file
+    """The steps a routine unlocks the file again with after a stop or a lock, from `at`: the file
     chosen again if the start screen shows (kpdx-ow-reopen.flow), the password, Unlock until the
     group view, 2 s, the dialog if it shows."""
     r = 'kpdx-ow-reopen.flow:'
@@ -495,8 +493,7 @@ def ow_noauto(ctx):
     """kpdx-ow-noauto.flow: autosave off, the stored preference written before KeePassDX starts; open
     OLD; the replacement; an entry added through the editor (nothing written); then the overflow
     menu's ${ANSWER} (Save data or Merge data), opened by the menu key. The preference is written
-    before KeePassDX's first start, the starting state leaving it cleared and never started, as
-    run-ow.sh's `pm clear` left it (RUN.md 18.11, 18.14)."""
+    before KeePassDX's first start, the starting state leaving it cleared and never started."""
     n = 'kpdx-ow-noauto.flow:'
     answer = ctx['ANSWER']
     w = f'kpdx-ow-answer-{answer}.flow:'
@@ -520,10 +517,10 @@ def ow_noauto(ctx):
 
 def write_protected(ctx):
     """kpdx-ro.flow as its first attempt ran it (ro-r1-a1, the KeePassDX measurement's item 4, its
-    paper's section 5; RUN.md 18.14): open, the password typed and the mode pressed until it reads
-    Write-protected as k.py typed and pressed (its typepwdx, and adb's input tap: by the session's
-    typing and press, part 1's run of this case saw the mode take no press, RUN.md 18.14), listed,
-    the file marked, Unlock until the group view, the group screen listed,
+    paper's section 5): open, the password typed by adb (`typepwdx`) and the mode pressed by adb's
+    input tap until it reads Write-protected, the mode having been seen to take no press made by
+    the session's typing and press, listed, the file marked, Unlock until the group view, the group
+    screen listed,
     the overflow menu opened until Reload data shows and listed, Save data looked for, the file
     watched 15 s, the screen's views logged, BACK, and the press on the add button that the
     write-protected screen does not offer, which fails the case as it failed the attempt."""
@@ -545,8 +542,8 @@ def write_protected(ctx):
         (r + '15 sleep 3', 'sleep', 3),
         (r + '16 log the group screen', 'log', 'the group screen'),
         (r + '17 list', 'list'),
-        # k.py's pattern found a description as well: the write-protected group screen's toolbar
-        # shows Reload data as its button's description, and the old step ended on it unpressed.
+        # The label's pattern matches a description as well: the write-protected group screen's
+        # toolbar shows Reload data as its button's description, and the step ends on it unpressed.
         (r + '18 tapuntil More.options ^Reload.data$ 15', 'tapuntil', 'desc:More options',
          'desc:Reload data || text:Reload data', 15),
         (r + '19 log the overflow menu', 'log', 'the overflow menu'),
@@ -561,15 +558,14 @@ def write_protected(ctx):
     ]
 
 
-# ---- the KeePassDX measurement's chains (RUN.md 15, item 1; inventory X4): the counted steps, the
-# file pulled after each
+# ---- the KeePassDX measurement's chains (item 1): the counted steps, the file pulled after each
 
 def pull(at, name):
     return (f'{at} pull <work>/work/runs/kpdx/${{TAG}}/{name}.kdbx {FILE}', 'pull', '${OUT}/' + name + '.kdbx', FILE)
 
 
 def sel(at, flow, pattern, spec, then):
-    """kpdx-sel-edit.flow or kpdx-sel-group.flow, included at `at`: the node `spec` (the old flow's
+    """kpdx-sel-edit.flow or kpdx-sel-group.flow, included at `at`: the node `spec` (the routine's
     SEL `pattern`) selected by a 2 s hold at x=600 on its row, the selection's second "More
     options", Edit, then `then` (the user verification and the editor, or the group dialog)."""
     s = f'{flow}:'
@@ -641,10 +637,11 @@ def ch_records(ctx):
 
 
 def ch_group(ctx):
-    """kpdx-ch-group.flow (2.4), s01 and s02 (the record's run stopped at s03): G renamed G-r, then
-    G's notes with -n appended. s02 makes the edit the flow meant, -n at the end of the notes, where
-    the old driver's MOVE_END went to the end of the visible line of the wrapping field and put -n
-    before the last two characters (the module's comment; RUN.md 18.11)."""
+    """kpdx-ch-group.flow (2.4), s01 and s02 (the measurement's run stopped at s03): G renamed G-r,
+    then G's notes with -n appended. s02 makes the edit the routine means, -n at the end of the
+    notes (steps.py's `append` with `end`), where MOVE_END alone goes to the end of the visible line
+    of the wrapping field and puts -n before the last two characters, as in the measurement's
+    run."""
     c = 'kpdx-ch-group.flow:'
     notes = '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}'
     return dx_open(c + '2', typed(ctx)) + [
@@ -668,11 +665,11 @@ def ch_group(ctx):
 
 
 def ch_group2(ctx):
-    """kpdx-ch-group2.flow (2.4), s04 (the record's run stopped at s05): G's tags with `added,`
-    appended by keys at the end of the field, the edit the flow meant. The record's run left `team`
-    out, which the paper put down to the old driver's keys; typed at the end, the keys leave it out
-    as well, KeePassDX's field turning what is typed into tags (RUN.md 18.11). What the field then
-    holds is taken as it is and logged, and the file shows what came of it."""
+    """kpdx-ch-group2.flow (2.4), s04 (the measurement's run stopped at s05): G's tags with `added,`
+    appended by keys at the end of the field, the edit the routine means. The measurement's run left
+    `team` out, which the paper puts down to its keys; typed at the end, the keys leave it out as
+    well, KeePassDX's field turning what is typed into tags. What the field then holds is taken as
+    it is and logged, and the file shows what came of it."""
     c = 'kpdx-ch-group2.flow:'
     return dx_open(c + '3', typed(ctx)) + [
         (c + '4 waitfor node_text@^G$ 20', 'waitfor', node('G'), 20), (c + '5 sleep 2', 'sleep', 2),
@@ -745,7 +742,8 @@ def ch_delete(ctx):
 
 
 def ch_move(ctx):
-    """kpdx-ch-move.flow (2.6), s01 (the record's run stopped at s02): E1 moved from G into N."""
+    """kpdx-ch-move.flow (2.6), s01 (the measurement's run stopped at s02): E1 moved from G into
+    N."""
     c = 'kpdx-ch-move.flow:'
     m = 'kpdx-move-to.flow:'
     return dx_open(c + '4', typed(ctx)) + [
@@ -780,8 +778,8 @@ def new_entry(c, at, title):
 
 
 def ch_copy(ctx):
-    """kpdx-ch-copy.flow (2.7), s01 and s02 (the record's run stopped at s03): E1 copied into N, then
-    a new entry in KeePassGate."""
+    """kpdx-ch-copy.flow (2.7), s01 and s02 (the measurement's run stopped at s03): E1 copied into
+    N, then a new entry in KeePassGate."""
     c = 'kpdx-ch-copy.flow:'
     return dx_open(c + '3', typed(ctx)) + [
         (c + '4 tapuntil node_text@^G$ node_text@^E1$ 40', 'tapuntil', node('G'), node('E1'), 40),
@@ -876,7 +874,7 @@ def ch_history(ctx):
     return out + [(c + '27 list', 'list')]
 
 
-# ---- the first measurement's KeePassDX edits (RUN.md 5): steps 2 to 4
+# ---- the first measurement's KeePassDX edits: steps 2 to 4
 
 def edit_entry(c, at, group, until, sel, old, value, first):
     """An entry of the first measurement's edit flows: the group opened until `until` shows, 3 s,
@@ -903,8 +901,8 @@ def edit_entry(c, at, group, until, sel, old, value, first):
 
 
 def edit_e1(ctx):
-    """kpdx-edit-e1.flow as its log has it (step 2): E1's password with -phone appended, the edit
-    the flow meant (the module's comment), the editor listed before and the group view after."""
+    """kpdx-edit-e1.flow (step 2): E1's password with -phone appended, the edit the routine means
+    (the module's comment), the editor listed before and the group view after."""
     c = 'kpdx-edit-e1.flow:'
     return dx_open(c + '5', typed(ctx)) + edit_entry(c, 6, 'G', 'Y3', 'E1', '^pw-e1-not-real$', 'pw-e1-not-real', True) + [
         (c + '16 sleep 6', 'sleep', 6),
@@ -947,10 +945,10 @@ def rename_g(ctx):
     ]
 
 
-# ---- Keepass2Android on KeePassDX's files (RUN.md 15, keepassdx 8.2): the measurement's own
+# ---- Keepass2Android on KeePassDX's files (keepassdx 8.2): the measurement's own routines
 # k2a-A.flow and k2a-merge.flow, from Keepass2Android with nothing stored (state `none`), as its
-# run-ow.sh started them. The open is k2a_cases.open_file, the same k2a-open.flow. Its last fixed
-# sleep is the wait for the write, as K1's cases have it.
+# runs started them. The open is k2a_cases.open_file, the same k2a-open.flow. Its last fixed sleep
+# is the wait for the write, as the first measurement's Keepass2Android cases have it.
 
 def k2a_add(at, written):
     a = 'k2a-add.flow:'
@@ -996,11 +994,11 @@ def k2a_merge(ctx):
 
 
 # <case>: (kind, starting state, steps or a function of the context giving them), as
-# k2a_cases.CASES. The kinds are the old run scripts': `op` the first measurement's run-op.sh, `ow`
-# the KeePassDX measurement's run-ow.sh (the file's time set to the device's clock less 600 s), `B`
-# its run-B.sh (the target alone; the flow pushes the arriving copy). KeePassDX's state is `dx`:
-# run-op.sh and run-ow.sh allowed it all-files access and run-B.sh did not, which leaves KeePassDX
-# the same, since it asks for no such access (scripts\\probe\\h3.py).
+# k2a_cases.CASES. The kinds (run.py): `op` for the first measurement's cases, `ow` for the
+# KeePassDX measurement's (the file's time set to the device's clock less 600 s), `B` for its merge
+# paths (the target alone; the case's steps push the arriving copy). KeePassDX's state is `dx`,
+# all-files access allowed, which leaves KeePassDX as it is without, since it asks for no such
+# access (scripts\\probe\\h3.py).
 CASES = {
     'dx-merge-ten': ('op', 'dx', b_from_ten), 'dx-edit-e1': ('op', 'dx', edit_e1),
     'dx-edit-carriers': ('op', 'dx', edit_carriers), 'dx-rename-g': ('op', 'dx', rename_g),

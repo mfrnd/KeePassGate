@@ -2,25 +2,23 @@
 # cspell:ignore openedsha serversaved sname srcsha textre devsha tmode tapb appendpw typepwck cancelsync
 """Keepass2Android's emulator cases, in the steps of `steps.py`: the k2a-store measurement's
 (section 17), and below them the first measurement's and the overwrite measurement's on device
-files (sections 5 and 11), and the synchronize measurement's over WebDAV (section 12).
+files, and the synchronize measurement's over WebDAV.
 
-Each of section 17's is what the family's flow of the same name did on the screen, from the
+Each of section 17's does on the screen what the k2a-store measurement's runs did, from the
 snapshot's state (Keepass2Android at its start screen, the first-start notices gone, the system
-file picker left in Download, preferences A), with three things changed and nothing else: the
-screen is read through the live session instead of a dump per step; a fixed sleep that waited for
-something is a wait for that thing (the file written, the server's file written, a request
-reaching the server); and the accessibility events the old flows logged after a press are not
-taken, since a second UiAutomation connection would end the session's (they logged window titles
-only in the record). What the program was asked and answered, and the order of every press, are
-the old flows'.
+file picker left in Download, preferences A): the screen is read through the live session, not by
+a dump per step; a wait is for the thing it waits for (the file written, the server's file
+written, a request reaching the server), not a fixed sleep; and no accessibility events are taken
+after a press, since a second UiAutomation connection would end the session's. What the program is
+asked and answers, and the order of every press, are as the measurement's runs were made.
 
 ${NAME} is the file's name on the device, ${SRC} the arriving base, ${PW} the database password,
 ${DAVPW} the WebDAV password, ${K} the family's scripts, ${F} the harness's own, ${SNAME} the
 file's name on the server, ${BASES} the staged bases, ${TAG} the case's tag.
 """
 
-# k2a-open.flow and picker.flow: Open file..., System file picker, the file (the picker is in
-# Download already), the password, Unlock.
+# The routines k2a-open.flow and picker.flow: Open file..., System file picker, the file (the
+# picker is in Download already), the password, Unlock.
 OPEN = [
     ('tap', 'rid:start_open_file'),
     ('tap', 'text:System file picker'),
@@ -40,7 +38,7 @@ ADD = [
 ]
 
 # k2a-merge.flow: open, the arriving copy pushed over the file, an entry added, saved, the
-# question recorded and answered "Yes, merge", then the file written.
+# question logged and answered "Yes, merge", then the file written.
 MERGE = OPEN + [
     ('adb', 'push', '${SRC}', '/sdcard/Download/${NAME}.kdbx'),
     ('adb', 'shell', 'sha256sum /sdcard/Download/${NAME}.kdbx'),
@@ -78,7 +76,7 @@ DAV_OPEN = [
 # k2a-ow-edit-offline.flow (an entry added and saved, to the cache only), the arriving copy put on
 # the server, k2a-sy-online.flow (More options, Synchronize cache copy with source, the question
 # answered "Yes, merge", the server's file written), k2a-sy-sync.flow (More options, Synchronize
-# database..., a question answered if one comes; the request reaching the server and 5 s more).
+# database..., a question answered if it comes; the request reaching the server and 5 s more).
 DAV_MERGE = DAV_OPEN + [
     ('tap', 'desc:More options'),
     ('checkstate', 'Work on internal cache only'),
@@ -89,10 +87,10 @@ DAV_MERGE = DAV_OPEN + [
     ('maybe', 'text:OK', 3),
     ('waitfor', 'rid:fabAddNew', 60),
     ('cachesaved', 60),
-    # The old flow's pauses before the synchronization, kept: started within about a second of
-    # the save to the cache, the synchronization ended with the program back at its unlock screen
-    # in 4 of 15 cases run without them, and its log showed a crash in PwGroupListAdapter.getView,
-    # in a layout pass, where it was read (RUN.md 18.5).
+    # Pauses before the synchronization, as the measurement's runs were made: started within
+    # about a second of the save to the cache, the synchronization ends at times with the program
+    # back at its unlock screen, its log showing a crash in PwGroupListAdapter.getView, in a layout
+    # pass, where it was read (RUN.md 5.8).
     ('sleep', 4),
     ('dialog',),
     ('host', 'sh', '${K}/dav.sh', 'put', '${SNAME}', '${SRC}'),
@@ -119,17 +117,16 @@ DAV_MERGE = DAV_OPEN + [
 # release still has that crash (batches/k2a-crash.txt), not for the measurement.
 DAV_QUICK = [s for s in DAV_MERGE if s[0] != 'sleep']
 
-# ---- The first measurement (RUN.md 5) and the overwrite measurement (RUN.md 11), on device files.
-# Each case is the legacy flow's presses in the legacy flow's order, as the recorded step logs
-# have them, every step under the line of the old flow it stands for (steps.py), from the starting
-# state `none` (nothing stored in the program's preferences, as those runs had it, the program
-# cleared and started by the flow), with the changes section 17's cases made and three more: a
-# `list` is the screen listed in k.py's format; k.py's `append` of `-phone` to a field is the field
-# typed whole, `G` becoming `G-phone` (the same value); and a `list` straight after a `dialog` waits
-# as long as k.py's `dialog` took (PAUSE; RUN.md 18.8). The first measurement's last fixed sleep
-# after a save is the wait for the write (`devsaved`), what it measures being the file written and
-# not the moment; the overwrite measurement's stay fixed sleeps, when the program writes against
-# the replacement being what it measures (RUN.md 18.14). ${OUT} is the case's work directory,
+# ---- The first measurement and the overwrite measurement, on device files. Each case makes the
+# measurement's presses in the measurement's order, every step under its step label (steps.py),
+# from the starting state `none` (nothing stored in the program's preferences, as those runs had
+# it, the program cleared and started by the case's routine), with the changes of section 17's
+# cases and three more: a `list` is the screen listed in the listing's format; a step labeled
+# `append` of `-phone` to a field is the field typed whole, `G` becoming `G-phone` (the same
+# value); and a `list` straight after a `dialog` waits 2.5 s (PAUSE). The first measurement's last
+# fixed sleep after a save is the wait for the write (`devsaved`), what it measures being the file
+# written and not the moment; the overwrite measurement's stay fixed sleeps, when the program
+# writes against the replacement being what it measures. ${OUT} is the case's work directory,
 # ${ENTRY}, ${TMODE} and ${ANSWER} come from the batch line.
 FILE = '/sdcard/Download/${NAME}.kdbx'
 
@@ -214,24 +211,23 @@ def storages(ctx):
             (x + '4 tap start_open_file', 'tap', 'rid:start_open_file'), (x + '5 sleep 2', 'sleep', 2),
             (x + '6 list', 'list')]
 
-# The old flows' `dialog` followed by `list`. k.py's `dialog` was a screen dump of its own, 2.3 to
-# 2.6 s (18.1), so the listing after it was taken that much later; the session's `dialog` takes a
-# fraction of a second, and a listing taken at once saw what the old one came too late to see: on
-# the program's restart, "Updated internal cache copy of database file." for a few seconds, in 2 of
-# 4 listings taken 4.7 to 5.5 s after the launcher where the record's, 7.2 to 8.0 s after it,
-# show it in none (RUN.md 18.8). The pause keeps the listing at the old one's moment.
+# A `dialog` followed by `list`, 2.5 s apart, as the measurements' runs listed the screen: the
+# session's `dialog` takes a fraction of a second, and a listing taken at once sees what the
+# measurements' listings, about 2.5 s after the `dialog`, came too late to see: on the program's
+# restart, "Updated internal cache copy of database file." for a few seconds after the launcher.
+# The pause keeps the listing at the moment the measurements' runs listed the screen.
 PAUSE = ('sleep', 2.5)
 
 
 def dialog_list(at_dialog, at_list):
-    """An old flow's `dialog` and `list` at their two lines, the pause between them."""
+    """A `dialog` and a `list` at their two step labels, the pause between them."""
     return [(at_dialog + ' dialog', 'dialog'), PAUSE, (at_list + ' list', 'list')]
 
 
 def open_file(at):
-    """k2a-open.flow and picker.flow, included at the old flow's line `at`: the program started from
-    the launcher and its change log answered, as the starting state leaves it never started, Open
-    file..., the system file picker, the file, the password, Unlock."""
+    """The routines k2a-open.flow and picker.flow, included at the step label `at`: the program
+    started from the launcher and its change log answered, as the starting state leaves it never
+    started, Open file..., the system file picker, the file, the password, Unlock."""
     o = 'k2a-open.flow:'
     return [
         (at + ' include k2a-open.flow',),
@@ -302,7 +298,7 @@ def after_qu(at):
 
 
 # k2a-ans-<ANSWER>.flow: what the question is answered with, if it comes. `none` fails the case as
-# the old flow's assert of a text no screen holds did, with its words.
+# an assert of a text no screen holds fails, in the words of its step label.
 def answers(answer):
     a = f'k2a-ans-{answer}.flow:'
     return {
@@ -316,7 +312,7 @@ def answers(answer):
                    (a + '11 dialog', 'dialog'), (a + '12 maybe ^(Yes|Discard|OK)$ 4', 'maybe', 'textre:^(Yes|Discard|OK)$', 4)],
         'none': [*dialog_list(a + '2', a + '3'),
                  (a + '4 assert ^this-case-expected-no-question$', 'fail', 'assert failed: ^this-case-expected-no-question$')],
-        # The background measurement's: a synchronization's question answered Cancel (RUN.md 16).
+        # The background measurement's: a synchronization's question answered Cancel.
         'cancelsync': [(a + '2 dialog', 'dialog'), (a + '3 tap ^Cancel$', 'tap', 'text:Cancel'), (a + '4 sleep 4', 'sleep', 4),
                        *dialog_list(a + '5', a + '6')],
     }[answer]
@@ -324,7 +320,7 @@ def answers(answer):
 
 def ow_edit(ctx, at):
     """k2a-ow-edit.flow, included at `at`: an entry added and saved, the question answered as
-    ${ANSWER} has it, the old flow's fixed 4 s, and the group view listed: when the program writes
+    ${ANSWER} has it, a fixed 4 s, and the group view listed: when the program writes
     against the replacement is what the measurement measures (the module's comment)."""
     answer = ctx['ANSWER']
     e = 'k2a-ow-edit.flow:'
@@ -452,9 +448,9 @@ def prefs(at, label):
 
 
 def to_file_handling(at, first):
-    """The settings flows' way to the File handling screen from the group view, `first` being the
-    old flow's line of its first step (prefs.sh before-settings): More options, Settings, App, File
-    handling, the stored preferences logged before and on the screen."""
+    """The settings routines' way to the File handling screen from the group view, `first` being
+    the step number of its first step (prefs.sh before-settings) in the labels: More options,
+    Settings, App, File handling, the stored preferences logged before and on the screen."""
     def ln(i, text):
         return f'{at}{first + i} {text}'
     return [prefs(f'{at}{first}', 'before-settings'),
@@ -477,10 +473,10 @@ def back_three(at, first):
 
 
 def setting(at, first, name, listed):
-    """The setting `name` found on the File handling screen the way k.py found it (its swipes, then
-    the old flow's extra swipe), its state logged, the row pressed and its state logged again, as
-    the settings flows from `first` (the scroll) on: k2a-ow-setting.flow's lines 17 to 25 when
-    `listed` (the screen listed before the press), k2a-setting.flow's 12 to 19 otherwise."""
+    """The setting `name` found on the File handling screen by swipes (`scrollto`, then a swipe
+    more), its state logged, the row pressed and its state logged again, as the settings routines'
+    steps from `first` (the scroll) on: k2a-ow-setting.flow's steps 17 to 25 when `listed` (the
+    screen listed before the press), k2a-setting.flow's 12 to 19 otherwise."""
     rx = '^' + name.replace(' ', '.') + '$'
     out = [(f'{at}{first} scrollto {rx}', 'scrollto', 'text:' + name),
            (f'{at}{first + 1} sh input swipe 540 1500 540 1000 400', 'adb', 'shell', 'input', 'swipe', '540', '1500', '540',
@@ -496,9 +492,9 @@ def setting(at, first, name, listed):
 
 
 def ow_setting(ctx):
-    """k2a-ow-setting.flow (overwrite 2.5, case 6a, and the two attempts that turned the setting
-    off and stopped at the question, B-6c): "Check for modifications" turned off on the File
-    handling screen, back, replaced, the edit, 3 s, the file's state."""
+    """k2a-ow-setting.flow (the overwrite measurement's 2.5, case 6a, and its two attempts that
+    turned the setting off and stopped at the question): "Check for modifications" turned off on
+    the File handling screen, back, replaced, the edit, 3 s, the file's state."""
     s = 'k2a-ow-setting.flow:'
     return open_file(s + '6') + [(s + '7 sleep 2', 'sleep', 2)] + to_file_handling(s, 8) + \
         setting(s, 17, 'Check for modifications', True) + back_three(s, 26) + [
@@ -510,10 +506,10 @@ def ow_setting(ctx):
 
 
 def ow_setting_shown(ctx):
-    """k2a-ow-setting.flow as the two attempts that showed the screen and pressed no line ran it
-    (B-6d): the screen shown, the setting's state logged twice with nothing pressed between, back,
-    replaced, the edit with no answer expected. Their press landed on a copy of the row with no
-    place on the screen; here nothing is pressed, which is what that press did."""
+    """k2a-ow-setting.flow as the overwrite measurement's two attempts at its 2.5 whose press
+    landed on no line made it: the screen shown, the setting's state logged twice with nothing
+    pressed between, back, replaced, the edit with no answer expected. Their press landed on a copy
+    of the row with no place on the screen and pressed nothing, so nothing is pressed here."""
     s = 'k2a-ow-setting.flow:'
     name, rx = 'Check for modifications', '^Check.for.modifications$'
     return open_file(s + '6') + [(s + '7 sleep 2', 'sleep', 2)] + to_file_handling(s, 8) + [
@@ -555,7 +551,7 @@ def ow_qu(ctx):
         *dialog_list(q + '11', q + '12'),
         replace(q + '13'),
         (q + '14 sleep 2', 'sleep', 2),
-        # The old flow's own three characters, the end of the database password.
+        # The routine's own three characters, the end of the database password.
         (q + '15 typepw QuickUnlock_password ile', 'typepw', 'rid:QuickUnlock_password', 'ile'),
         (q + '16 tap QuickUnlock_button$', 'tap', 'rid:QuickUnlock_button'),
     ] + after_qu(q + '17') + [
@@ -565,17 +561,18 @@ def ow_qu(ctx):
     ] + look_kpg(q + '21') + ow_edit(ctx, q + '22')
 
 
-# ---- The synchronize measurement (RUN.md 12), over WebDAV through rclone, as run-sy.sh ran it: the
-# opened copy SOLD put on the server as kpg-<tag>.kdbx (run.py's kind `sy`), the flow's presses,
-# then the server's file and the cache stated and pulled. Cases 1 to 5 ran earlier states of
-# k2a-sy-sync.flow and k2a-sy-online.flow than the later cases (RUN.md 13), and each case follows
-# its own log. The accessibility events events.sh logged are the `events` step (steps.py). k.py's
-# `appendpw entry_password -phone` is the password typed whole, p2-old becoming p2-old-phone.
+# ---- The synchronize measurement, over WebDAV through rclone: the opened copy SOLD put on the
+# server as kpg-<tag>.kdbx (run.py's kind `sy`), the case's presses, then the server's file and the
+# cache stated and pulled. Cases 1 to 5 run earlier forms of the routines k2a-sy-sync.flow and
+# k2a-sy-online.flow than the later cases, as the measurement's runs were made. The accessibility
+# events events.sh logs are the `events` step (steps.py). A step labeled `appendpw entry_password
+# -phone` is the password typed whole, p2-old becoming p2-old-phone.
 
 def sy_open(at, sname='${SNAME}'):
     """k2a-sy-open.flow, included at `at`: the program started from the launcher and its change log
-    answered, as run-sy.sh left it never started, Open file..., HTTP (WebDav), the address, user and
-    password, OK, the program's browser listed, the file, the password screen listed, Unlock."""
+    answered, as the starting state leaves it never started, Open file..., HTTP (WebDav), the
+    address, user and password, OK, the program's browser listed, the file, the password screen
+    listed, Unlock."""
     o = 'k2a-sy-open.flow:'
     return [
         (at + ' include k2a-sy-open.flow',),
@@ -616,7 +613,7 @@ def sy_look(at):
 
 
 def srv(at, script, *args):
-    """srv-stat.sh or srv-put.sh, the synchronize measurement's, at the old flow's line `at`."""
+    """srv-stat.sh or srv-put.sh, the synchronize measurement's, at the step label `at`."""
     old = {'srv-put.sh': ' <work>/sync/base/SNEW-fixed.kdbx'}.get(script, ' ' + ' '.join(args[1:]))
     new = {'srv-put.sh': ('${BASES}/SNEW-fixed.kdbx',)}.get(script, args[1:])
     return (f'{at} host sh <work>/scripts/{script} {args[0]}{old}', 'host', 'sh', '${K}/' + script, args[0], *new)
@@ -759,7 +756,7 @@ def sy_s6(ctx):
     by ${SETTING}): the setting pressed on the File handling screen (k2a-setting.flow), SNEW-fixed
     put, P2 edited and saved, the question answered as ${ANSWER} has it, 8 s of events."""
     s, t = 'k2a-sy-s6.flow:', 'k2a-setting.flow:'
-    name = ctx['SETTING'].strip('^$').replace('.', ' ')     # the old batch line's pattern
+    name = ctx['SETTING'].strip('^$').replace('.', ' ')     # SETTING is the row's pattern
     return sy_open(s + '4') + [(s + '5 include k2a-setting.flow',)] + to_file_handling(t, 3) + \
         setting(t, 12, name, False) + back_three(t, 20) + [srv_put(s + '6')] + \
         sy_pw_p2(s + '7', ctx['ANSWER']) + [events(s + '8', 8, 'after-save'), srv_stat(s + '9', 'after-save')]
@@ -803,12 +800,12 @@ def x_webdav(ctx):
 
 
 # <case>: (kind, starting state, steps or a function of the context giving them). The kind decides
-# how the opened file is put in place and what is pulled after (run.py): `main` as section 17's
-# run-m.sh, `op` as the first measurement's run-op.sh, `ow` as the overwrite measurement's run-ow.sh
-# (the file's time set to the device's clock less 600 s), `explore` as its explore.sh (nothing
-# pulled), `dav` as section 17's run-dav.sh, `sy` as the synchronize measurement's run-sy.sh. The
-# state is run.STATES': section 17's `a`, or the legacy runs' `none` and `none-pin` (sections 5
-# and 11) and `sa` and `sa-pin` (section 12, PREFS=A).
+# how the opened file is put in place and what is pulled after (run.py): `main` for section 17's
+# cases on device files, `dav` for its WebDAV cases, `op` for the first measurement's, `ow` for the
+# overwrite measurement's (the file's time set to the device's clock less 600 s), `explore` for its
+# explorations (nothing pulled), `sy` for the synchronize measurement's. The state is
+# run.STATES': section 17's `a`, or `none` and `none-pin` (the first and overwrite measurements')
+# and `sa` and `sa-pin` (the synchronize measurement's, PREFS=A).
 CASES = {'save': ('main', 'a', SAVE), 'merge': ('main', 'a', MERGE), 'dav': ('dav', 'a', DAV_MERGE),
          'davquick': ('dav', 'a', DAV_QUICK),
          'rename-g': ('op', 'none', rename_g), 'delete': ('op', 'none', delete),

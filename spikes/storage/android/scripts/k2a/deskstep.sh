@@ -1,5 +1,5 @@
 #!/bin/sh
-# One of the desktop's turns (probe deskstep a, b or c) on the server's file as it is now: the file
+# One of the desktop's turns (probe deskstep a, b or c) on the server's file as it stands: the file
 # copied, the step applied by KeePassLib 2.62, and the result put back on the server written beside
 # the served file and renamed over it (srv-put.sh). Step c reads the phone's edit times from its
 # cached copy, pulled first. The server's process need not run: the file is changed on its disk.

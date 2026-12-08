@@ -4,12 +4,12 @@
 # that measurement's working directory with the bases they were given, each synchronized back into
 # KeePass (KeePassLib 2.62) in both directions with the base KeePass would hold, by sync.sh.
 #   sh item8.sh <runs dir, as work/runs> [<base dir, as work/base>]
-# The runs directory holds <program>/<run>/<program>-<run>.kdbx, as recorded/runs/ does, and the
+# The runs directory holds <program>/<run>/<program>-<run>.kdbx, as a record's runs/ does, and the
 # base directory the first measurement's bases, which run.ps1 makes in work/base/. Results go to
 # <W>/item8/ and <W>/sync/item8-*/, where W is $KPDX_WORK or work/keepassdx/ of this family. Added
 # on the branch: a file the runs directory lacks is named and passed over, as sync-all.sh passes
-# over a label, so that a fresh record holding some of the first measurement's runs makes the labels
-# of those (RUN.md 18.13).
+# over a label, so that a record holding some of the first measurement's runs makes the labels of
+# those.
 M=$(cd "$(dirname "$0")/../.." && pwd)
 S=$1; SB=${2:-$M/work/base}
 X="$M/probe/keepassdx/bin/Release/net48/StoreProbe.exe"

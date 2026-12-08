@@ -1,11 +1,9 @@
 # cspell:ignore typepwdx LOGCAT
-# X4: the KeePassDX measurement's saves, the refusal, the chains and the history limits (RUN.md 15,
-# items 1 and 6; inventory D01 to D15, D48, D56), every counted run in the record's order
-# (batch-all1.sh's item1-saves.txt and batch-item56.sh, batch-rest.sh, batch-chains.sh and
-# batch-after.sh), but the three that made the DX bases, D01, D03 and D08, which kpdx-bases.txt runs
-# (RUN.md 18.10). A chain runs its counted steps. B41unk is refused at the unlock in both runs, as in
-# the record; the second keeps the program's lines of the device log (LOGCAT). The bases are the
-# KeePassDX measurement's, staged from work\keepassdx\base\.
+# The KeePassDX measurement's saves, the refusal, the chains and the history limits (its items 1
+# and 6), every counted run in the measurement's order, but the three that made the DX bases, which
+# kpdx-bases.txt runs. A chain runs its counted steps. B41unk is refused at the unlock in both runs,
+# as the measurement found; the second keeps the program's lines of the device log (LOGCAT). The
+# bases are the KeePassDX measurement's, staged from work\keepassdx\base\.
 #   <case> <opened base> - <tag> [<VAR>=<value> ...]
 dx-save B41id - save-B41id FLOW=kpdx-save.flow TYPED=typepwdx
 dx-save B40 - save-B40 FLOW=kpdx-save.flow TYPED=typepwdx

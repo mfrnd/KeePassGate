@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pull Keepass2Android's cached copies (as root) into a directory, each .cache as <prefix>.kdbx
-# (a second one as <prefix>-2.kdbx), and log the version files beside them.
+# (a second copy as <prefix>-2.kdbx), and log the version files beside them.
 #   sh pull-cache.sh <dir> <prefix>
 . "$(dirname "$0")/env.sh"
 n=0

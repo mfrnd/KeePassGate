@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build this run's SNEW (the desktop's later save) from SOLD and the phone's cached copy as it is now
+# Build this run's SNEW (the desktop's later save) from SOLD and the phone's cached copy as it is
 # (so that Q2 is an hour after the phone's edit of Q2 and Q3 at the phone's edit of Q3 exactly),
 # and put it on the server over the run's file.
 #   sh mksnew.sh <run dir> <served name>

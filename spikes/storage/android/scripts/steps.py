@@ -3,8 +3,7 @@
 """The steps a case is written in, over one live WebDriver session, each logged with its UTC time.
 
 A case is a list of steps; `run(steps, ctx)` runs them in order and raises `Failed` at the first
-that does not hold. The vocabulary is the old k.py's, as far as the cases here use it, with the
-screen read through the session rather than a dump per step:
+that does not hold. The screen is read through the session, not by a dump per step:
 
   ('tap', SPEC[, secs])          wait for the element (default 15 s), click it
   ('maybe', SPEC, secs)          click it if it appears within secs, else go on
@@ -12,117 +11,117 @@ screen read through the session rather than a dump per step:
   ('type', SPEC, TEXT)           click the field, type TEXT, check the field holds it
   ('typepw', SPEC, TEXT)         the same for a password field, checked by its length
   ('dialog',)                    log the title, the message and the buttons on screen
-  ('list',)                      log every node of the window in front, as k.py's list did
-  ('longpress', SPEC[, ms])      hold the element's center for ms (default 1200, k.py's), by adb
+  ('list',)                      log every node of the window in front (the listing, below)
+  ('longpress', SPEC[, ms])      hold the element's center for ms (default 1200, below), by adb
   ('key', NAME)                  adb's input keyevent KEYCODE_NAME (BACK, HOME, ...)
   ('gone', SPEC, secs)           wait until nothing matches, else fail
-  ('assert', SPEC)               fail unless something matches now
+  ('assert', SPEC)               fail unless something matches at that moment
   ('fail', TEXT)                 fail
   ('host', ARGV...)              run a command on this side, log its output, fail on non-zero
   ('adb', ARGV...)               adb ARGV, logged
   ('ifthen', SPEC, secs, STEPS)  run STEPS if SPEC appears within secs
   ('ifnot', SPEC, secs, STEPS)   run STEPS unless SPEC appears within secs
-  ('scrollto', SPEC[, n])        swipe up as k.py's scrollto did until SPEC is on screen (n swipes)
+  ('scrollto', SPEC[, n])        swipe up until SPEC is on screen (n swipes)
   ('events', secs, LABEL)        watch secs for toasts, window titles and notifications (below)
   ('sleep', secs)                wait
   ('log', TEXT)
 
-and the steps the KeePassDX measurements' flows take, each as their k.py did it:
+and the steps the KeePassDX measurements' cases take:
 
-  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows, in
-                                 k.py's order: SPEC waited for up to 10 s, then TARGET looked
-                                 for, SPEC pressed only where it is not there; an x
-                                 of `adb` taps its center by adb's input tap, as k.py pressed
-  ('typepwdx', SPEC, TEXT)       k.py's typepwdx: the field emptied, TEXT typed by adb, the first
-                                 "Show password" icon pressed, the field read back; five attempts
+  ('tapuntil', SPEC, TARGET, secs[, x])   tap SPEC (at x on its line) until TARGET shows: SPEC
+                                 waited for up to 10 s, then TARGET looked for, SPEC pressed
+                                 only where it is not there; an x of `adb` taps its center by
+                                 adb's input tap
+  ('typepwdx', SPEC, TEXT)       the field emptied, TEXT typed by adb, the first "Show password"
+                                 icon pressed, the field read back; five attempts
   ('longpressuntil', SPEC, TARGET, secs, ms, x)   hold SPEC's line at x for ms until TARGET shows
   ('drawer', TARGET)             the navigation drawer opened (an edge swipe or its button) until
                                  TARGET shows
   ('pick', NAME)                 the file NAME pressed in the system file picker
   ('mark', PATH)                 the device file's hash at this point, for waitchange
-  ('waitchange', PATH, secs[, bound])   the file written (its hash other than the marked one's) and the same
-                                 for 3 s; with a bound past secs, watched on to the bound (below)
-  ('watch', PATH, bound)         the bounded watch alone, for an old flow that waited a fixed time
-  ('append', SPEC, TEXT, VALUE)  k.py's append: the field pressed, the focus checked to be on it,
-                                 the cursor at its end, TEXT typed by keys, and the field then
-                                 holding VALUE; up to four attempts
+  ('waitchange', PATH, secs[, bound])   the file written (its hash other than the marked hash)
+                                 and the same for 3 s; with a bound past secs, watched on to the
+                                 bound (below)
+  ('watch', PATH, bound)         the bounded watch alone, for a case that waits a fixed time first
+  ('append', SPEC, TEXT, VALUE)  the field pressed, the focus checked to be on it, the cursor at
+                                 its end, TEXT typed by keys, and the field then holding VALUE;
+                                 up to four attempts
   ('pull', OUT, PATH)            the device file's size, time and hash, and the file pulled to OUT
-  ('raw', ARGV...)               adb ARGV, its output logged as k.py's `sh` and `adb` printed it,
-                                 with no prefix
+  ('raw', ARGV...)               adb ARGV, its output logged as adb gives it, with no time and no
+                                 prefix
 
-and the KeePassDroid flows' (RUN.md 18.11):
+and KeePassDroid's cases':
 
   ('clear', SPEC, TARGET, secs)  press what SPEC matches (a first-start notice's button) until
                                  TARGET shows
   ('tapxy', X, Y)                adb's input tap at X, Y
-  ('tapor', SPEC, X, Y)          press the element where it has bounds, else tap at X, Y, as k.py did
-                                 for a node its dump gave no bounds
+  ('tapor', SPEC, X, Y)          press the element where it has bounds, else tap at X, Y, for a
+                                 node `uiautomator dump` gives no bounds
   ('appendpw', SPEC, TEXT)       append for a password field, its text read as its length
 
 A TARGET of `tapuntil`, `waitfor` and `clear` may be several specs joined by ` || `, any of which
-shows (k.py's `(a|b)`). `append` with a fifth element `end` moves to the end of the whole text
-(ctrl and MOVE_END) where k.py's MOVE_END went to the end of the line, for a field whose text wraps
-(RUN.md 18.11).
+shows (a step label writes them `(a|b)`). `append` with a fifth element `end` moves to the end of
+the whole text (ctrl and MOVE_END), for a field whose text wraps, where MOVE_END alone goes to the
+end of the line (`scripts\\probe\\h3b.py`).
 
-The bounded watch of a merge that may never end (inventory G11): where the file has not changed when
-the old flow's secs are over, k.py's line for that is logged (`UNCHANGED after <secs> s`) and the
-watch goes on to the bound, polling the file every second, the screen in front and the program's
-process (`top`) logged at 15, 60 and 150 s while nothing is written, and the program's own lines of
-the device log at the end, as the KeePassDX measurement's watched flow logged them. The samples are
-the watch's own lines, not `list` steps, so that a comparison of a case's listings reads the old
-flow's listings alone.
+The bounded watch of a merge that may never end: where the file has not changed when the step's
+secs are over, the line `UNCHANGED after <secs> s` is logged and the watch goes on to the bound,
+polling the file every second, the screen in front and the program's process (`top`) logged at 15,
+60 and 150 s while nothing is written, and the program's own lines of the device log at the end, as
+the KeePassDX measurement's watched runs logged them. The samples are the watch's own lines, not
+`list` steps, so that a comparison of a case's listings reads the listings of its `list` steps
+alone.
 
-With `kpy`, a press is logged as k.py logged it as well, `tapped (x, y) 'label'`, its center and the
-first of its text, description and id: the KeePassDX measurement's check finds an answer by that
-line. With `waits` as well, a wait (`ifthen`, `ifnot`) and a `checkstate` carrying the old flow's
-line are logged in k.py's words alone, the old line's pattern and sub-flow named: `'Merge.changes'
+With `kpy`, a press is logged with its center and label as well, `tapped (x, y) 'label'`, the label
+the first of its text, description and id: the KeePassDX measurement's check finds an answer by
+that line. With `waits` as well, a wait (`ifthen`, `ifnot`) and a `checkstate` carrying a step label
+are logged in the label's words alone, its pattern and the routine it runs named: `'Merge.changes'
 is there: running k2a-bg-pending.flow`, `'fabAddNew' is not there: k2a-bg-second.flow skipped`,
 `'^Always.merge.on.conflict$' checked=true`, by which the background measurement's check reads an
-answer (RUN.md 18.12). A `checkstate` SPEC `textre:<regex>` finds its row by the regex, as k.py did.
+answer. A `checkstate` SPEC `textre:<regex>` finds its row by the regex.
 
 SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `desc:<exact>`,
 `ui:<UiSelector>`. `${VAR}` in any string is replaced from ctx.
 
-A step may begin with the line of the old flow it stands for, `<flow>.flow:<n> <k.py command>`, as
-the record's step log has it: the step is then logged under that line, in k.py's form, and its own
-form closes it with its time (`  (0.42 s: tap rid:menu_save)`), so that the checks, which find a
-step by its old flow's line and read what a step printed up to the next timed line, read a fresh
-step log as they read the record's. A step that is that line alone is the old flow's `include`,
-which marks where a sub-flow began, or a press the next step makes as well (k.py's `tap` on a
-field before `text`, a press the session's `type` makes itself). A password in an old line is written
-`<the password>`, as every typed password is here.
+A step may begin with its step label, `<routine>.flow:<n> <command>`: the name of the routine the
+step belongs to, the step's number in it, and the command in the label's own words. The step is
+then logged under its label, and its own form closes it with its time (`  (0.42 s: tap
+rid:menu_save)`), so that the checks, which find a step by its label and read what a step printed
+up to the next timed line, find every step where they look for it. A step that is a label alone is
+an `include`, which marks where a routine run from another begins, or a press the next step makes
+as well (a `tap` on a field before `text`, a press the session's `type` makes itself). A password
+in a label is written `<the password>`, as every typed password is here.
 
-`list` and a failure's listing print k.py's format, so that the checks and `compare_screens.py`
-read either harness's listing alike: each node with a text, a description or an id, its class, its
-flags (c clickable, k checked, f focused, x checkable, D disabled), its center, its id, text and
-description. `list` reads the window in front only, as `uiautomator dump` did: the session reads
+`list` and a failure's listing print the listing's format, which the checks and
+`compare_screens.py` read: each node with a text, a description or an id, its class, its flags (c
+clickable, k checked, f focused, x checkable, D disabled), its center, its id, text and
+description. `list` reads the window in front only, as `uiautomator dump` does: the session reads
 every window for its finds (`run.new_session`), and is set to the window in front for the listing
 and back after it (`scripts\\probe\\h1.py` measured both).
 
-A long press is held for 1.2 s, as k.py held it: every starting state of a legacy case keeps touch
-and hold at Android's default, 0.4 s, as the legacy runs had it (`run.prep`, RUN.md 18.14). Section
-17's state sets 1.5 s, where 1.2 s would be a tap (`scripts\\probe\\h1.py`), and none of its cases
-holds an element.
+A long press is held for 1.2 s, as the measurements' runs held it: every starting state but section
+17's keeps touch and hold at Android's default, 0.4 s (`run.prep`, RUN.md 5.2). Section 17's state
+sets 1.5 s, where 1.2 s would be a tap (`scripts\\probe\\h1.py`), and none of its cases holds an
+element.
 
 `pick` presses the file where the picker shows it; a picker that does not show it within 10 s is
-taken to Download by the device's root first, as k.py's pick went by the device's root when the
-picker was not already there.
+taken to Download by the device's root first.
 
-With `pace` (a pace file's moments, `pace.py`), a step carrying an old flow's line waits before it
-begins until as long has passed since the last paced step as passed in the record between the same
-two steps, the wait logged as `paced: ...`, so that a case whose outcome is a race inside the
-program runs at the record's pace, never faster (RUN.md 18.14). A step the record's log does not
-have is not paced; the record's steps are matched in order, by their flow's line and command.
+With `pace` (a pace file's moments, `pace.py`), a step carrying a step label waits before it begins
+until as long has passed since the last paced step as the pace file has between the same two
+steps, the wait logged as `paced: ...`, so that a case whose outcome is a race inside the program
+keeps its pace and never runs faster (RUN.md 5.2). A step the pace file does not have is not paced;
+the file's steps are matched in order, by their label and command.
 
-`events` stands for the old harness's `events.sh`, which read the device's accessibility events for
-a number of seconds through a UiAutomation connection of its own, the connection the session's
-driver holds (RUN.md 18.4). It reads what those events carried from what the session and adb see
-while the driver holds it, polling until the seconds are over: a toast from the page source, where
-the driver keeps a toast's text for 3.5 s; a window's title from the accessibility windows
-(`dumpsys accessibility`); a notification from `dumpsys notification`, by the time it was posted.
-Each is logged as a line in events.sh's form, `events <label>: <event type> PackageName: <package>
-Text: [<text>]`, sorted and once each, as events.sh printed them (`scripts\\probe\\h2.py` measured it
-against events.sh, RUN.md 18.9).
+`events` stands for the family's `events.sh`, which reads the device's accessibility events for a
+number of seconds through a UiAutomation connection of its own, the connection the session's
+driver holds. It reads what those events carry from what the session and adb see while the driver
+holds it, polling until the seconds are over: a toast from the page source, where the driver keeps
+a toast's text for 3.5 s; a window's title from the accessibility windows (`dumpsys
+accessibility`); a notification from `dumpsys notification`, by the time it was posted. Each is
+logged as a line in events.sh's form, `events <label>: <event type> PackageName: <package> Text:
+[<text>]`, sorted and once each, as events.sh prints them (`scripts\\probe\\h2.py` measured it
+against events.sh).
 """
 import json
 import os
@@ -148,7 +147,7 @@ CACHE_DIR = '/data/data/keepass2android.keepass2android/no_backup/OfflineCache'
 # or types nothing twice.
 STALE_AGAIN = ('tap', 'maybe', 'waitfor', 'type', 'typepw', 'dialog', 'list', 'assert', 'gone', 'pick', 'tapor',
                'checkstate')
-# The line of an old flow a step stands for, as k.py logged it: `<flow>.flow:<n>`, then its command.
+# A step label: `<routine>.flow:<n>`, a routine's name and the step's number, then its command.
 OLD_LINE = re.compile(r'^\S+\.flow:\d+(?: |$)')
 
 
@@ -162,7 +161,7 @@ def sha256(path):
 
 
 def center(bounds):
-    """The center of `[x1,y1][x2,y2]`, as k.py printed it, or None."""
+    """The center of `[x1,y1][x2,y2]`, as a listing prints it, or None."""
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', bounds or '')
     if not m:
         return None
@@ -175,13 +174,13 @@ class Runner:
         self.wd, self.adb, self.out, self.kpy, self.waits = wd, adb, out, kpy, waits
         self.old = None
         self.polls = (0, 0)
-        # The record's moments (pace.py), the first moment a step may match, and the last paced
-        # step's moment here and in the record.
+        # The pace's moments (pace.py), the first moment a step may match, and the last paced
+        # step's moment here and in the pace file.
         self.pace, self.pi, self.paced_at = pace, 0, None
 
     def paced(self, old):
-        """The wait before a step carrying the old line `old`, to the record's interval since the
-        last paced step (the module's comment)."""
+        """The wait before a step carrying the step label `old`, to the pace file's interval since
+        the last paced step (the module's comment)."""
         w = old.split()
         key = ' '.join(w[:2])
         hit = next((j for j in range(self.pi, min(len(self.pace), self.pi + 60)) if self.pace[j][1] == key), None)
@@ -198,11 +197,11 @@ class Runner:
         self.pi = hit + 1
 
     def old_words(self):
-        """The old flow's command words of the step running, when it carries its old line."""
+        """The command words of the running step's label, when it carries a label."""
         return self.old.split()[1:] if self.waits and self.old else None
 
     def where(self, el):
-        """An element's center and its label as k.py named a node it pressed: its text, else its
+        """An element's center and its label, as a press is logged with them: its text, else its
         description, else its resource id."""
         r = self.wd.rect(el)
         label = ''
@@ -216,7 +215,7 @@ class Runner:
         return (r['x'] + r['width'] // 2, r['y'] + r['height'] // 2), label
 
     def pressed(self, el, spec, maybe=False):
-        """A press on el: clicked through the session, logged in k.py's form with kpy."""
+        """A press on el: clicked through the session, logged with its center and label with kpy."""
         if self.kpy:
             (x, y), label = self.where(el)
             self.wd.click(el)
@@ -227,13 +226,13 @@ class Runner:
 
     def sha(self, path):
         """The device file's SHA-256, or None where adb answered no hash (an error, a file not
-        there): an answer's words are never read as a hash (RUN.md 18.13)."""
+        there): an answer's words are never read as a hash."""
         got = self.adb('shell', 'sha256sum', path).split(' ')[0].strip()
         return got if re.fullmatch(r'[0-9a-f]{64}', got) else None
 
     def expect(self, cmd, a, got):
-        """An `adb` or `raw` step that produced nothing the case expects fails (RUN.md 18.13): a pull
-        that left no file, a push adb did not answer as pushed, a hash that is not one."""
+        """An `adb` or `raw` step that produced nothing the case expects fails: a pull that left no
+        file, a push adb did not answer as pushed, a hash that is no hash."""
         if a[0] == 'pull' and len(a) > 2 and not (os.path.isfile(a[2]) and os.path.getsize(a[2])):
             raise Failed(f'{cmd} pull: nothing pulled to {a[2]}: {got.strip()[:160]}')
         if a[0] == 'push' and 'pushed' not in got:
@@ -242,7 +241,7 @@ class Runner:
             raise Failed(f'{cmd} {a[1]}: no hash: {got.strip()[:160]}')
 
     def raw(self, text):
-        """Output as k.py printed a command's, with no time and no prefix."""
+        """A command's output as it is, with no time and no prefix."""
         for ln in text.rstrip('\n').splitlines():
             self.out(ln.rstrip('\r'))
 
@@ -261,9 +260,10 @@ class Runner:
         return ' '.join(out.split()) or 'none'
 
     def screen(self, front=False):
-        """Every node of the screen with a text, a description or an id, in k.py's format: with
-        front, of the window in front only and unprefixed, as k.py's list printed it; without, of
-        every window and each line with its time, a diagnostic that no comparison reads."""
+        """Every node of the screen with a text, a description or an id, in the listing's format
+        (the module's comment): with front, of the window in front only and unprefixed, as `list`
+        prints it; without, of every window and each line with its time, a diagnostic that no
+        comparison reads."""
         import xml.etree.ElementTree as ET
         try:
             if front:
@@ -282,8 +282,8 @@ class Runner:
         for n in root.iter():
             t, d, r = n.get('text', ''), n.get('content-desc', ''), n.get('resource-id', '')
             # The session's page source gives a progress bar its value as its text, which
-            # `uiautomator dump` does not: KeePassDX's editor lists its password's strength bar
-            # here and in no listing of the record (RUN.md 18.10).
+            # `uiautomator dump` does not and the screen shows nowhere: kept, it would list
+            # KeePassDX's password strength bar in the editor as a text.
             if (n.get('class') or n.tag).endswith('.ProgressBar') and re.fullmatch(r'[\d.]+', t):
                 t = ''
             if not (t or d or r):
@@ -336,14 +336,15 @@ class Runner:
         return self.wd.find('-android uiautomator', 'new UiSelector().focused(true).className("android.widget.EditText")')
 
     def append(self, spec, text, value, where='line'):
-        """k.py's append and appendto, its keys and its checks: KeePassDX's editor was seen to keep
-        the focus on the title after a press on another field, and the keys then wrote the title
-        (the first measurement's step 2), so the keys are typed only once the field pressed holds the
-        focus, and the field must then hold `value`. The session's typing of a whole value (`type`)
-        lost the field it typed into on KeePassDX's password field (scripts\\probe\\h3.py).
+        """A text appended to a field by keys (the step labels' `append` and `appendto`), with its
+        checks: KeePassDX's editor was seen to keep the focus on the title after a press on another
+        field, and the keys then wrote the title (the first measurement's step 2), so the keys are
+        typed only once the field pressed holds the focus, and the field must then hold `value`.
+        The session's typing of a whole value (`type`) lost the field it typed into on KeePassDX's
+        password field (scripts\\probe\\h3.py).
 
         `value` `*` takes whatever the field then holds, logged, for a field that reformats what is
-        typed. `value` None is k.py's appendpw: a password field, whose text the session reads as one
+        typed. `value` None is `appendpw`: a password field, whose text the session reads as a
         character for each of the password's, held to its length grown by the text's. `where`
         `end`: the cursor put at the end of the whole text by ctrl and MOVE_END, which a field whose
         text wraps needs (scripts\\probe\\h3b.py); MOVE_END alone goes to the end of the line. A text
@@ -378,8 +379,8 @@ class Runner:
             got = self.wd.text_of(f) if f is not None else None
             if value == '*':
                 # What the program made of the keys, taken as it is: a field that reformats what
-                # is typed into it (KeePassDX's tags, RUN.md 18.11). A field holding what it held
-                # before took none of them, which is no append (RUN.md 18.13).
+                # is typed into it (KeePassDX's tags). A field holding what it held before took none
+                # of them, which is no append.
                 if got is not None and got != before:
                     self.log(f'  appended {text!r}: {got!r}')
                     return
@@ -400,7 +401,8 @@ class Runner:
         raise Failed('append: gave up on ' + spec)
 
     def waitchange(self, path, secs, bound, ctx):
-        """k.py's waitchange, and past it the bounded watch of the module's comment."""
+        """The file written (its hash other than the marked hash) and the same for 3 s, and past
+        secs the bounded watch of the module's comment."""
         mark = ctx.get('MARKS', {}).get(path)
         start = time.monotonic()
         last, since, said, sampled, unread = None, None, False, set(), 0
@@ -408,7 +410,7 @@ class Runner:
             t = time.monotonic() - start
             h = self.sha(path)
             if h is None:
-                # adb answered no hash: nothing is read as a change (RUN.md 18.13).
+                # adb answered no hash: nothing is read as a change.
                 unread += 1
                 if unread == 1:
                     self.log(f'  {path}: no hash read at {t:.1f} s, read again')
@@ -477,16 +479,15 @@ class Runner:
                     raise
                 except RuntimeError as e:
                     # The driver's "stale element reference": the screen laid out again between a
-                    # find and a press, so nothing was pressed or typed; the step made again, once
-                    # (it stopped case 4's first run and adv-r2, RUN.md 18.12 and 18.13).
+                    # find and a press, so nothing was pressed or typed; the step made again, once.
                     if 'stale element reference' not in str(e) or st[0] not in STALE_AGAIN:
                         raise
                     self.log(f'  stale element, the step made again: {str(e)[:120]}')
                     self.step(st, ctx)
             except Failed as e:
-                # k.py named a target never reached as its flow wrote it, `tapuntil: never reached
-                # add_button`, which the KeePassDX measurement's check reads (RUN.md 18.11), and a
-                # press on nothing `tap: no node matches add_button` (RUN.md 18.14).
+                # A target never reached is named as its step label writes it, `tapuntil: never
+                # reached add_button`, which the KeePassDX measurement's check reads, and a press on
+                # nothing as `tap: no node matches add_button`.
                 w = (old or '').split()
                 if st[0] in ('tapuntil', 'longpressuntil') and len(w) > 3 and w[1] == st[0] and \
                         str(e).startswith(st[0] + ': never reached '):
@@ -513,13 +514,12 @@ class Runner:
             else:
                 self.pressed(el, a[0], maybe=True)
         elif cmd in ('tapuntil', 'longpressuntil'):
-            # k.py's, in k.py's order: the element waited for (up to 10 s), the target then looked
-            # for on the screen as it stands, the element pressed only where the target is not
-            # there, and again every few seconds until the target shows. KeePassDX was seen to take
-            # no notice of a press while a screen opens. The target looked for before the element
-            # would end the step at once where k.py waited for the element first (the
-            # write-protected opening's overflow menu, 10.3 s in the record), and would press an
-            # element that came with its target (RUN.md 18.15).
+            # The element waited for (up to 10 s), the target then looked for on the screen as it
+            # stands, the element pressed only where the target is not there, and again every few
+            # seconds until the target shows. KeePassDX was seen to take no notice of a press while
+            # a screen opens. The target looked for before the element would end the step at once
+            # where the element is to be waited for first (the write-protected opening's overflow
+            # menu), and would press an element that comes with its target.
             end = time.monotonic() + float(a[2])
             n = 0
             while True:
@@ -560,8 +560,8 @@ class Runner:
                     self.screen()
                     raise Failed(f'{cmd}: never reached {a[1]}')
         elif cmd == 'drawer':
-            # k.py's: an edge swipe and the toolbar's drawer button in turn, either having been seen
-            # to be ignored at times, until the target shows.
+            # An edge swipe and the toolbar's drawer button in turn, either having been seen to be
+            # ignored at times, until the target shows.
             for attempt in range(8):
                 if attempt % 2 == 0:
                     self.adb('shell', 'input', 'swipe', '1', '1100', '750', '1100', '400')
@@ -576,10 +576,9 @@ class Runner:
             raise Failed('drawer: never showed ' + a[0])
         elif cmd == 'pick':
             # The file pressed in the system file picker, which the starting state left in
-            # Download; k.py walked its list by keys, where the session's press reaches the row
-            # (scripts\\probe\\h3.py). A picker elsewhere is taken to Download by the device's root
-            # first, each press made again until its next screen shows, as run.picker_in_download
-            # does (the module's comment).
+            # Download, by the session's press on its row (scripts\\probe\\h3.py). A picker
+            # elsewhere is taken to Download by the device's root first, each press made again
+            # until its next screen shows, as run.picker_in_download does (the module's comment).
             el = wd.wait('text:' + a[0], 10)
             if el is None:
                 self.log('  the picker not in Download: by the device\'s root')
@@ -606,7 +605,7 @@ class Runner:
         elif cmd == 'appendpw':
             self.append(a[0], a[1], None)
         elif cmd == 'clear':
-            # k.py's clear: a first-start notice's button pressed until the target shows.
+            # A first-start notice's button pressed until the target shows.
             end = time.monotonic() + float(a[2])
             while self.find_any(a[1]) is None:
                 el = wd.find(*wd.by(a[0]))
@@ -620,9 +619,9 @@ class Runner:
             self.adb('shell', 'input', 'tap', str(a[0]), str(a[1]))
             self.log(f'  tapped ({a[0]}, {a[1]})')
         elif cmd == 'tapor':
-            # k.py's tapor: the element's center where its dump gave it bounds, else the place given
-            # (KeePassDroid's bottom buttons, whose bounds the dump gave as [0,0][0,0]). An element
-            # that never shows is a failure, not a press at the old place (RUN.md 18.13).
+            # The element pressed where the session finds its bounds, else a tap at the place given
+            # (KeePassDroid's bottom buttons, whose bounds `uiautomator dump` gives as [0,0][0,0]).
+            # An element that never shows is a failure, not a press at the place given.
             el = wd.wait(a[0], 15)
             if el is None:
                 self.screen()
@@ -663,9 +662,9 @@ class Runner:
                 self.log(f'  {cmd}: the field holds {len(got)} characters (attempt {attempt + 1})')
             raise Failed(f'{cmd}: gave up on {a[0]}')
         elif cmd == 'typepwdx':
-            # k.py's typepwdx, by adb as k.py typed: the field pressed, emptied with fifty deletes
-            # from its end, the password typed by adb's input, the first "Show password" icon
-            # pressed once, and the field read back whole; up to five attempts.
+            # The password typed by adb: the field pressed, emptied with fifty deletes from its
+            # end, the password typed by adb's input, the first "Show password" icon pressed once,
+            # and the field read back whole; up to five attempts.
             eye = False
             for attempt in range(5):
                 el = wd.wait(a[0], 20)
@@ -740,7 +739,7 @@ class Runner:
             go = (el is None) == (cmd == 'ifnot')
             w = self.old_words()
             if w and len(w) > 3 and w[0] == cmd:
-                # k.py's words, the pattern and the sub-flow as the old line names them.
+                # The label's words: the pattern and the routine as the step label names them.
                 self.log(f'  {w[1]!r} is {"not " if el is None else ""}there: '
                          + (f'running {w[3]}' if go else f'{w[3]} skipped'))
             else:
@@ -768,14 +767,14 @@ class Runner:
                             break
                         m = parent.get(m)
                     break
-            # k.py's words where it found nothing to check, so that no state is read off them; with
-            # `waits`, the old line's pattern in place of the row's text.
+            # Words of their own where nothing is found to check, so that no state is read off
+            # them; with `waits`, the step label's pattern in place of the row's text.
             w = self.old_words()
             name = w[1] if w and len(w) > 1 and w[0] == 'checkstate' else a[0]
             self.log(f'  {name!r} checked={state}' if state else f'  checkstate: no checkable node found for {name!r}')
         elif cmd == 'devsaved':
-            # The device's file written: its hash no longer the one given, and the same twice, 1 s
-            # apart. The hash it settled on is ${DEVSHA}, for a later save of the same case.
+            # The device's file written: its hash other than the hash given, and the same twice,
+            # 1 s apart. The hash it settled on is ${DEVSHA}, for a later save of the same case.
             ctx['DEVSHA'] = self.stable(lambda: self.sha(a[0]), a[1], float(a[2]), a[0])
         elif cmd == 'serversaved':
             path = ctx['DAVROOT'] + '/' + a[0]
@@ -802,8 +801,8 @@ class Runner:
                 time.sleep(0.25)
             raise Failed('davrequest: no request reached the server' if not seen else 'davrequest: still busy')
         elif cmd == 'scrollto':
-            # k.py's scrollto: the screen swiped up from (540, 1700) to (540, 900) in 0.5 s, 1.2 s
-            # after each swipe, until something matches, at most n swipes.
+            # The screen swiped up from (540, 1700) to (540, 900) in 0.5 s, 1.2 s after each swipe,
+            # until something matches, at most n swipes.
             for i in range(int(a[1]) if len(a) > 1 else 8):
                 if wd.find(*wd.by(a[0])) is not None:
                     self.log(f'  {a[0]} on screen after {i} swipe(s)')
@@ -817,7 +816,7 @@ class Runner:
             for ln in self.events(float(a[0]), a[1]):
                 self.log('  | ' + ln)
             # A poll that read no page source saw no toast: written in the step log, and a watch whose
-            # every poll failed saw nothing at all, which fails (RUN.md 18.13).
+            # every poll failed saw nothing at all, which fails.
             failed, polls = self.polls
             if failed:
                 self.log(f'  events {a[1]}: {failed} of {polls} polls read no page source')
@@ -876,10 +875,10 @@ class Runner:
         return (app[0][0], app[0][1]) if app else ('', ''), pkg.group(1) if pkg else ''
 
     def events(self, secs, label):
-        """What events.sh would have printed over the next secs seconds: the module's comment.
+        """What events.sh prints over the next secs seconds: the module's comment.
 
         A window's state: the window in front when the watch begins, as events.sh's own connection
-        made the device report it (measured: with nothing pressed, events.sh logged the window in
+        makes the device report it (measured: with nothing pressed, events.sh logs the window in
         front), and each window that comes to the front after, by its title, with the package the
         window manager has focused. A toast or a notification: every text the driver kept from a
         notification event, polled at least every 1.5 s of the 3.5 s it keeps such a text; its package

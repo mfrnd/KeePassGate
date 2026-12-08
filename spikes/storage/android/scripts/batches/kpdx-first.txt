@@ -1,8 +1,7 @@
 # cspell:ignore SRCNAME typepwck
-# X1: the first measurement's KeePassDX cases with a screen or a storage-layer claim (RUN.md 5,
-# inventory A-X05 to A-X09), every counted run in the record's order (batches kpdx-save-merge.txt,
-# kpdx-ops.txt and kpdx-redo.txt). Each line's FLOW is the old flow its log ran; TYPED the open
-# flow's password line where the log has another than typepw.
+# The first measurement's KeePassDX cases with a screen or a storage-layer claim, every counted run
+# in the measurement's order. Each line's FLOW is the routine its run ran; TYPED the open routine's
+# password step where the run had another step than typepw.
 dx-merge-ten C P merge-fromCP-r1 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r1-src
 dx-merge-ten P C merge-fromPC-r1 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromPC-r1-src
 dx-merge-ten P C merge-fromPC-r2 FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromPC-r2-src

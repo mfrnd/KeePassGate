@@ -1,8 +1,8 @@
-# K5 (RUN.md 18.12): the desktop writing between two presses, the synchronize measurement's cases 4,
-# 4b and 4 B (section 12) and the background measurement's six alternating turns (section 16, item
-# 3), on rclone as recorded, in the record's order and with its repeats. The desktop's writes are
-# the measurements' own mksnew.sh and deskstep.sh, their probe run through WSL's interop. Every case
-# at the record's pace (PACE, RUN.md 18.14), the desktop's writes between the presses as recorded.
+# The desktop writing between two presses, the synchronize measurement's cases 4, 4b and 4 B and
+# the background measurement's six alternating turns (its item 3), on rclone, in the measurements'
+# order and with their repeats. The desktop's writes are the measurements' own mksnew.sh and
+# deskstep.sh, their probe run through WSL's interop. Every case at its pace (PACE, RUN.md 5.2),
+# the desktop's writes between the presses as the measurements made them.
 sy-s4 SOLD - s4-both-cacheonly-merge-r1 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r1
 sy-s4 SOLD - s4-both-cacheonly-merge-r2 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r2
 sy-s4 SOLD - s4-both-cacheonly-overwrite-r1 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=overwrite ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-overwrite-r1

@@ -39,8 +39,8 @@ case "$1" in
     APPIUM_HOME=$T/appium; export APPIUM_HOME
     cd "$T/appium"
     # Appium keeps the driver's install path in a manifest of its own, which a tools directory moved
-    # elsewhere (RUN.md 18.16) leaves naming the old place: taken away, Appium writes it again from
-    # what npm installed, at the listing below.
+    # elsewhere leaves naming the place it was moved from: taken away, Appium writes it again from
+    # what npm installed, at the listing below (RUN.md 5.1).
     rm -f node_modules/.cache/appium/extensions.yaml
     [ -f package.json ] || echo '{"name":"kpg-appium-home","private":true}' > package.json
     npm install --no-audit --no-fund --save-exact appium@4.0.0 appium-uiautomator2-driver@9.2.0
@@ -54,9 +54,9 @@ case "$1" in
     npx appium driver list --installed 2>&1 | tail -3
     ;;
   emulator)
-    # Another emulator release beside the SDK's own, for the snapshot measurement only (RUN.md
-    # 18.3): Google publishes a SHA-1 for each archive in its SDK repository, which the line in
-    # tools.sha256 holds beside the SHA-256 of the file that arrived.
+    # Another emulator release beside the SDK's own, for measuring the snapshot's load only: Google
+    # publishes a SHA-1 for each archive in its SDK repository, which the line in tools.sha256 holds
+    # beside the SHA-256 of the file that arrived.
     fetch emulator-37.3.10/emulator-linux_x64-16970787.zip
     sha1=$(sha1sum "$T/dl/emulator-37.3.10/emulator-linux_x64-16970787.zip" | cut -d' ' -f1)
     pub=$(curl -fsSL https://dl.google.com/android/repository/repository2-3.xml | python3 -c '

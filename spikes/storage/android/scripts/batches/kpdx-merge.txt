@@ -1,9 +1,8 @@
 # cspell:ignore DXMFPD SRCNAME typepwdx HHIST HHISTa Trev HATTrev HNESTrev HNESTe HNESTa HNESTg
-# X2: KeePassDX's "Merge from ..." that ends and the external-change path (RUN.md 15, inventory
-# D18 to D25, D49 to D51, D53 to D55, D57), every counted run in the record's order
-# (batch-item2.sh, batch-big.sh, batch-item56.sh, batch-rest.sh). The external-change merge of the
-# main pair may never end (D19): its wait bounded at 150 s (WATCH). D55 opens DXMFPD, which a case
-# of kpdx-hang.txt makes, and is not run when none of them did.
+# KeePassDX's "Merge from ..." that ends and the external-change path, every counted run in the
+# measurement's order. The external-change merge of the main pair may never end: its wait bounded
+# at 150 s (WATCH). The case opening DXMFPD, which a case of kpdx-hang.txt makes, is not run when
+# none of them did.
 dx-mf-ten DESK PHONE mfDP-r1 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow
 dx-mf DESK PHONE mfDP-r2 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow
 dx-mf DESK PHONE mfDP-r3 NAME=kpdx-mfDP SRCNAME=kpdx-mfDP-src FLOW=kpdx-B-from.flow

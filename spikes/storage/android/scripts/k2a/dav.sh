@@ -29,7 +29,7 @@ case "$1" in
     kill -CONT "$(cat "$PID")" && echo "server thawed ($(cat "$PID")) $(ts)"
     ;;
   mark)
-    # The server log's length now, for wait-put.sh.
+    # The server log's length at the mark, for wait-put.sh.
     wc -l < "$D/out/dav.log" > "$D/out/slow-mark"; echo "marked $(cat "$D/out/slow-mark") $(ts)"
     ;;
   slow)

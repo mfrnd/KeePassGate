@@ -1,9 +1,8 @@
 # cspell:ignore typepwdx noauto inplace
-# X3: the KeePassDX measurement's overwrite (RUN.md 15, item 3; inventory D26 to D47), every counted
-# run in the record's order (batch-all1.sh's item3.txt, batch-all2.sh's item3-redo.txt,
-# batch-after.sh and batch-final.sh). OLD is opened, given at the device's clock less 600 s, and the
-# arriving copy put over it at MODE; ADD=1 is kpdx-ow-add.flow as the first runs ran it, TITLE the
-# entry's title as each log typed it. The bases are the KeePassDX measurement's OLD and NEW-*, staged
+# The KeePassDX measurement's overwrite (its item 3), every counted run in the measurement's order.
+# OLD is opened, given at the device's clock less 600 s, and the arriving copy put over it at MODE;
+# ADD=1 is kpdx-ow-add.flow as the first runs ran it, TITLE the entry's title as each run typed
+# it. The bases are the KeePassDX measurement's OLD and NEW-*, staged
 # from work\keepassdx\base\, which share their names with the overwrite measurement's: a run of this
 # batch stages them alone.
 #   <case> <opened base> <arriving base> <tag> [<VAR>=<value> ...]

@@ -1,25 +1,23 @@
 # cspell:ignore amcoff amcon cancelsync deskstep keyguard notif sname typepwck appendpw tapb devstate RUNSY RETURND
 # cspell:ignore RUNDIR textre DAVPW hostkey
-"""Keepass2Android's emulator cases of the background measurement (RUN.md 16) and the synchronize
-measurement's cases where the desktop writes between two presses (RUN.md 12), in the steps of
-`steps.py`: K4, K5 and K6 of the port (RUN.md 18.12).
+"""Keepass2Android's emulator cases of the background measurement and the synchronize
+measurement's cases where the desktop writes between two presses, in the steps of `steps.py`.
 
-Each case is the old flow's presses in the old flow's order, as the record's step log of its tag
-has them, every step under the line of the old flow it stands for, from the starting state the run
-had (`sa`, preferences A, or `b`, preferences B, run.STATES), over rclone as recorded (run.py's kinds
-`sy` and `sftp`). The background measurement's host scripts run unchanged through the `host` step
-(`watch.sh`, `notif.sh`, `devstate.sh`, `snap.sh`, `keep.sh`, `kill9.sh`, `deskstep.sh`,
-`mksnew.sh`), each in its old line as `<work>/scripts/<script>`, its run directory `${OUT}`;
-`server.sh` is `rclone.sh`, the same server and flags (RUN.md 18.9). As in section 12's cases
-(k2a_cases.py), k.py's `appendpw entry_password -phone` is the password typed whole where the value
-before is SOLD's, and k.py's own append where it is a merge's (the second save, `-phone` appended
-to Q1 as the merge left it). A sub-flow an `ifthen` or `ifnot` runs logs no `include` line, as k.py
-ran it.
+Each case makes the measurement's presses in the measurement's order, every step under its step
+label, from the starting state the measurement's run had (`sa`, preferences A, or `b`, preferences
+B, run.STATES), over rclone as the measurements ran it (run.py's kinds `sy` and `sftp`). The
+background measurement's host scripts run unchanged through the `host` step (`watch.sh`,
+`notif.sh`, `devstate.sh`, `snap.sh`, `keep.sh`, `kill9.sh`, `deskstep.sh`, `mksnew.sh`), each
+named in its step label as `<work>/scripts/<script>`, its run directory `${OUT}`; `server.sh` in a
+label is `rclone.sh`, the same server and flags. As in the synchronize measurement's cases
+(k2a_cases.py), a step labeled `appendpw entry_password -phone` is the password typed whole where
+the value before is SOLD's, and an append by keys where it is a merge's (the second save, `-phone`
+appended to Q1 as the merge left it). A routine an `ifthen` or `ifnot` runs logs no `include` line.
 
-The batch line names what the old batch line handed the flow (FLOW, ALWAYSMERGE, SETTING, ANSWER,
-SANSWER, PREFS, ENTRY), RUNSY=2 for a run the record made through run-sy2.sh, and RETURND=old for
-the two runs of state d that ran `k2a-bg-return-d.flow` before its `ifnot` was added
-(bg-d-amcoff-r1, bg-d-amcon-r1).
+The batch line names what the case's routine takes (FLOW, ALWAYSMERGE, SETTING, ANSWER, SANSWER,
+PREFS, ENTRY), RUNSY=2 for a run whose step log counts its fatal exceptions (run.py), and
+RETURND=old for the two runs of state d that run `k2a-bg-return-d.flow` without its `ifnot`, as the
+measurement's runs bg-d-amcoff-r1 and bg-d-amcon-r1 were made.
 """
 import re
 
@@ -47,7 +45,7 @@ RUNDIR = '<work>/work/sync/${TAG}'
 
 
 def hs(at, script, *args, real=None):
-    """A host script of the measurement at the old flow's line `at`: `server.sh` is `rclone.sh`, the
+    """A host script of the measurement at the step label `at`: `server.sh` is `rclone.sh`, the
     run directory `<work>/work/sync/<tag>` the case's `${OUT}`, and `real` the staged name of a script
     two families both call `mksnew.sh` (stage.ps1)."""
     path = '${F}/rclone.sh' if script == 'server.sh' else '${K}/' + (real or script)
@@ -64,8 +62,9 @@ def snap(at, label):
 
 
 def bg_setting(name):
-    """The background measurement's k2a-setting.flow: as section 12's, with "Synchronize in
-    background" checked on the File handling screen before the scroll (its line 12)."""
+    """The background measurement's k2a-setting.flow: as the synchronize measurement's, with
+    "Synchronize in background" checked on the File handling screen before the scroll (its step
+    12)."""
     t = 'k2a-setting.flow:'
     return to_file_handling(t, 3) + [(t + '12 checkstate ^Synchronize.in.background', 'checkstate',
                                       'textre:^Synchronize.in.background')] + \
@@ -142,8 +141,8 @@ def back():
 
 
 def returns(at, s, ctx):
-    """k2a-bg-return-<s>.flow: back to the program as the state has it. State d's before its `ifnot`
-    was added (RETURND=old) and after."""
+    """k2a-bg-return-<s>.flow: back to the program as the state has it. State d's without its
+    `ifnot` (RETURND=old) and with it."""
     f = f'k2a-bg-return-{s}.flow:'
     head = [(f'{at} include k2a-bg-return-{s}.flow',)]
     if s == 'a':
@@ -175,7 +174,8 @@ def pending():
 
 
 def second():
-    """k2a-bg-second.flow: Q1's password saved again, k.py's append to the value the merge left."""
+    """k2a-bg-second.flow: Q1's password saved again, an append by keys to the value the merge
+    left."""
     s = 'k2a-bg-second.flow:'
     return [(s + '3 tap ^Passwords$', 'tap', 'text:Passwords'), (s + '4 tap ^Q1$', 'tap', 'text:Q1'),
             (s + '5 waitfor entry_edit 20', 'waitfor', 'rid:entry_edit', 20), (s + '6 tap entry_edit', 'tap', 'rid:entry_edit'),
@@ -308,12 +308,12 @@ def both_changed(f, opening, ctx, mksnew):
 
 
 def sy_s4(ctx):
-    """k2a-sy-s4.flow (case 4, both changed, cache only; C6, C7, and C9 from preferences B)."""
+    """k2a-sy-s4.flow (case 4, both changed, cache only; from preferences A, or B for sy-s4-b)."""
     return both_changed('k2a-sy-s4.flow:', sy_open('k2a-sy-s4.flow:6'), ctx, 'mksnew.sh')
 
 
 def sy_s4b(ctx):
-    """k2a-sy-s4b.flow (case 4b, C8): as case 4 with the server stopped in place of cache only."""
+    """k2a-sy-s4b.flow (case 4b): as case 4 with the server stopped in place of cache only."""
     b = 'k2a-sy-s4b.flow:'
     ans = ctx['ANSWER']
     return sy_open(b + '3') + [hs(b + '4', 'server.sh', 'stop')] + sy_pw_p2(b + '5', ans, True) + \
@@ -324,10 +324,11 @@ def sy_s4b(ctx):
 
 def sftp_open(at):
     """k2a-sftp-open.flow, included at `at`: the program started from the launcher and its change
-    log answered, as run-sy.sh left it never started, Open file..., SFTP (SSH File Transfer), the
-    login dialog listed (host, port, user, password), OK, the two host key questions each answered
-    Yes if it comes, the program's browser, the file, the password screen, Unlock. The port's old
-    text is pressed away by keys as k.py pressed it and the session's typing sets the field."""
+    log answered, as the starting state leaves it never started, Open file..., SFTP (SSH File
+    Transfer), the login dialog listed (host, port, user, password), OK, the two host key questions
+    each answered Yes if it comes, the program's browser, the file, the password screen, Unlock.
+    The port's prefilled text is pressed away by keys, as the measurement's runs pressed it, and
+    the session's typing sets the field."""
     o = 'k2a-sftp-open.flow:'
     return [
         (at + ' include k2a-sftp-open.flow',),
@@ -353,12 +354,12 @@ def sftp_open(at):
 
 
 def sftp_hostkey(ctx):
-    """k2a-sftp-open.flow as the first run of each SFTP case ran it, the attempts the record did not
-    count (`1-not-counted`, RUN.md 18.14): the login as above, the first host key question answered
-    by the old flow's one `maybe` and the second, "...known_hosts does not exist...", left standing,
+    """k2a-sftp-open.flow as the background measurement's first run of each SFTP case made it, the
+    runs it did not count (`1-not-counted`): the login as above, the first host key question
+    answered by a single `maybe` and the second, "...known_hosts does not exist...", left standing,
     the screen logged and listed, and the press on the file failing where the question stands, as
-    the attempts failed. Included at the line of the case's flow, FLOW on the batch line, that
-    includes it."""
+    those runs failed. Included at the step label of the case's routine, FLOW on the batch line,
+    that includes it."""
     o = 'k2a-sftp-open.flow:'
     login = sftp_open(f'{ctx["FLOW"]}:' + {'k2a-sftp-s2.flow': '3', 'k2a-sftp-s4.flow': '6'}[ctx['FLOW']])
     upto = next(i for i, s in enumerate(login) if s[0].startswith(o + '23 '))
@@ -384,7 +385,7 @@ def sftp_s4(ctx):
 
 # <case>: (kind, starting state, steps), as k2a_cases.CASES. The background measurement's runs with
 # the setting off started from preferences B, those with it on from A (the setting then pressed),
-# each as run-sy.sh left the program (run.HOW).
+# each from the program as the state's `sync` preparation leaves it (run.HOW).
 CASES = {'bg-off': ('sy', 'b', bg_run), 'bg-on': ('sy', 'sa', bg_run),
          'cancel-a': ('sy', 'sa', cancel_a), 'cancel-b': ('sy', 'b', cancel_b), 'adv': ('sy', 'sa', adv),
          'sftp-s2': ('sftp', 'sa', sftp_s2), 'sftp-s4': ('sftp', 'sa', sftp_s4), 'sftp-hostkey': ('sftp', 'sa', sftp_hostkey),
