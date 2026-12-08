@@ -1,11 +1,12 @@
-"""Holds every table of `papers\\ground\\measured-overwrite.md` to its record: written on the branch.
+"""Holds every table of `papers\\ground\\measured-overwrite.md` to the ground: written on the branch.
 
-The emulator runs cannot be repeated here, so what is checked is what they left under
-`recorded\\overwrite\\`: the dumps of the four given files, the read-back of every file a phone left,
-its diffs, the verdict lines and the step logs. Each claim below is one cell of a table, or one
-number of the prose around it, named by its section and case; the check states it over the lines
-that decide it, prints `holds` or `DOES NOT HOLD` with those lines, and exits 0 when exactly the
-claims listed in `KNOWN` do not hold.
+What is checked is what the emulator's cases left under `ground\\overwrite\\`: the dumps of the four
+given files, the read-back of every file a phone left, its diffs, the verdict lines and the step
+logs, and beside them the session's run log, `ground\\sessions\\g1.log`, with the programs' pins,
+the starting states and every case's outcome and times. Each claim below is one cell of a table, or
+one number of the prose around it, named by its section and case; the check states it over the
+lines that decide it, prints `holds` or `DOES NOT HOLD` with those lines, and exits 0 when exactly
+the claims listed in `scripts\\expect\\overwrite.txt` do not hold.
 
 Three readings are this checker's, not the paper's, and are applied everywhere:
 
@@ -23,12 +24,13 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RECORDED = os.path.join(HERE, '..', 'recorded', 'overwrite')
-FIRST_BASE = os.path.join(HERE, '..', 'recorded', 'base')
-PINS = os.path.join(HERE, '..', 'scripts', 'kpd', 'android.sha256')
+sys.path.insert(0, HERE)
+import expected
 
-# Claims the record does not bear out, by identifier, each named in RUN.md.
-KNOWN = {'1.1-installed', '2.2-3b-sequence'}
+GROUND = os.path.join(HERE, '..', 'ground', 'overwrite')
+PINS = os.path.join(HERE, '..', 'scripts', 'kpd', 'android.sha256')
+# The session this measurement's cases ran in, its run log beside the part in `sessions\`.
+SESSION = 'g1'
 
 MERGE_TITLE = 'Merge changes?'
 MERGE_TEXT = ('The database file was modified externally. Do you want to load and merge the changes before '
@@ -95,10 +97,16 @@ class Log:
         return [i for i, x in enumerate(self.lines) if r.search(x)]
 
     def step(self, rx, start=0):
-        """The index of a flow step whose command matches rx."""
+        """The index of the step whose command, after its step label, matches rx."""
         return self.find(r'^\[[^]]+\] \S+\.flow:\d+ ' + rx, start)
 
+    def first_step(self):
+        """The UTC time of the case's first step."""
+        i = self.find(r'^\[\S+Z\] ')
+        return datetime.strptime(self.lines[i][1:24], STAMP + '.%f')
+
     def rc(self):
+        """The case's last line, its outcome."""
         got = [x for x in self.lines if x.startswith('### flow rc=')]
         return got[-1] if got else ''
 
@@ -135,10 +143,6 @@ class Log:
         i = self.find(r'^given ')
         m = re.search(r'given (\d+) bytes, mtime (\S+ \S+ \S+) sha256 (\w+)', self.lines[i]) if i >= 0 else None
         return None if not m else {'size': int(m.group(1)), 'mtime': m.group(2), 'sha': m.group(3)}
-
-    def start(self):
-        m = re.match(r'^### (\S+)Z ', self.lines[0])
-        return datetime.strptime(m.group(1)[:19], STAMP)
 
     def pulled(self):
         got = [x for x in self.lines if x.startswith('device ')]
@@ -222,13 +226,13 @@ def only_changes(b, r, allowed):
     gone, new = list((a - c).elements()), list((c - a).elements())
     ok_rx = re.compile(allowed) if allowed else None
     bad = [x for x in gone + new if not (ok_rx and ok_rx.search(x))]
-    return check(not bad, '%d lines differ, all of them %s' % (len(gone) + len(new), allowed or 'none'),
+    return check(not bad, f'{len(gone) + len(new)} lines differ, all of them {allowed or "none"}',
                  'also differs: ' + ' | '.join(x[:100] for x in bad[:4]))
 
 
 def phone_entry(r, title):
     got = r.get(r'^E ~\S+ S Title p=. "' + re.escape(title) + '"$')
-    return check(len(got) == 1, 'the phone\'s entry "%s" is there' % title, 'no entry "%s"' % title)
+    return check(len(got) == 1, f'the phone\'s entry "{title}" is there', f'no entry "{title}"')
 
 
 def no_phone_entry(r):
@@ -238,7 +242,7 @@ def no_phone_entry(r):
 def per_key_dropped(b, r):
     x, y = b.get(PER_KEY), r.get(PER_KEY)
     return check(x and y and not x[0].endswith('@none') and y[0].endswith('@none'),
-                 'the per-key time dropped: %s' % (y[0][-30:] if y else ''), 'per-key line: %s' % (y[:1],))
+                 'the per-key time dropped: ' + (y[0][-30:] if y else ''), f'per-key line: {y[:1]}')
 
 
 class Ctx:
@@ -248,11 +252,18 @@ class Ctx:
         self.verdicts = self.read_verdicts('verdicts.txt')
         self.verdicts_nc = self.read_verdicts('verdicts-not-counted.txt')
 
+    def session(self):
+        """The session's run log, beside the part as the ground lays it out."""
+        p = os.path.join(self.root, '..', 'sessions', SESSION + '.log')
+        if p not in self.cache:
+            self.cache[p] = read(p)
+        return self.cache[p]
+
     def read_verdicts(self, name):
         out = {}
         path = os.path.join(self.root, 'logs', name)
-        # A fresh record laid out from a run of the harness holds no attempts not counted (RUN.md 18.8): no
-        # verdicts of them, and the claims about them do not hold there.
+        # A layout of batches without the attempts has no verdicts of them, and the claims about them
+        # do not hold there.
         if not os.path.exists(path):
             return out
         for x in read(path):
@@ -272,7 +283,7 @@ class Ctx:
         return self.dump('base', name + '.kdbx.dump.txt')
 
     def run(self, prog, tag):
-        return self.dump('runs', prog, tag, '%s-%s.kdbx.dump.txt' % (prog, tag))
+        return self.dump('runs', prog, tag, f'{prog}-{tag}.kdbx.dump.txt')
 
     def log(self, prog, tag):
         p = os.path.join(self.root, 'logs', 'runs', prog, tag + '.log')
@@ -285,7 +296,7 @@ class Ctx:
 
     def verdict(self, prog, tag):
         v = self.verdicts.get(tag)
-        return v if v and v['name'] == '%s-%s' % (prog, tag) else None
+        return v if v and v['name'] == f'{prog}-{tag}' else None
 
 
 CLAIMS = []
@@ -299,7 +310,7 @@ def claim(cid, where, text):
 
 
 def runs(base, n):
-    return [base + '-r%d' % i for i in range(1, n + 1)]
+    return [f'{base}-r{i}' for i in range(1, n + 1)]
 
 
 # ------------------------------------------------------------------ the cases and their runs
@@ -328,14 +339,22 @@ K2A_OTHER = {
     '3d': runs('qu-later-diff-overwrite', 2),
 }
 KPD = {'1': runs('fg-later-diff', 3), '3b': runs('lock-later-diff', 1)}
+K2A_COUNTED = [t for c in K2A_21 for t in c[5]] + [t for v in K2A_OTHER.values() for t in v]
+KPD_COUNTED = [t for v in KPD.values() for t in v]
 OVERWRITE_ANSWERED = ([t for c in K2A_21 if c[4] == 'overwrite' for t in c[5]] + K2A_OTHER['6a'] +
                       K2A_OTHER['6b'] + K2A_OTHER['3d'])
+# The four deliberate attempts of section 2.5, by their names below `not-counted\`: the screen shown
+# and nothing pressed (attempt1), the setting turned off (attempt2), each expecting no question.
 NOT_COUNTED = {
-    'cancel': ['k2a-fg-later-diff-cancel-r1-attempt1'],
-    'missed': ['k2a-nocheck-later-diff-r1-attempt1', 'k2a-nocheck-later-diff-r2-attempt1'],
+    'shown': ['k2a-nocheck-later-diff-r1-attempt1', 'k2a-nocheck-later-diff-r2-attempt1'],
     'off': ['k2a-nocheck-later-diff-r1-attempt2', 'k2a-nocheck-later-diff-r2-attempt2'],
-    'qu': ['k2a-qu-later-diff-overwrite-r1-attempt1', 'k2a-qu-later-diff-overwrite-r2-attempt1'],
 }
+EXPLORATIONS = ('x-storages', 'x-menu', 'x-webdav')
+
+
+def state_of(prog, tag):
+    """The starting state a case of this measurement loads: none-pin for QuickUnlock, kpd for KeePassDroid."""
+    return 'kpd' if prog == 'kpd' else 'none-pin' if tag in K2A_OTHER['3d'] else 'none'
 
 
 def counted(x, prog, tags):
@@ -343,8 +362,8 @@ def counted(x, prog, tags):
     for t in tags:
         lg = x.log(prog, t)
         out.append(check(lg.rc().startswith('### flow rc=0') and not lg.failed() and x.verdict(prog, t) is not None,
-                         '%s: rc=0, no failure, read back' % t, '%s: %s, %d failures' % (t, lg.rc(), len(lg.failed()))))
-    out.append(check(True, '%d runs' % len(tags)))
+                         f'{t}: rc=0, no failure, read back', f'{t}: {lg.rc()}, {len(lg.failed())} failures'))
+    out.append(check(True, f'{len(tags)} runs'))
     return all_of(*out)
 
 
@@ -352,41 +371,41 @@ def replaced(x, prog, tag, arriving, mode, where):
     lg = x.log(prog, tag)
     rp = lg.replace()
     if rp is None:
-        return False, '%s: no replacement logged' % tag
+        return False, f'{tag}: no replacement logged'
     tb, _ = local_time(rp['before_mtime'])
     ta, _ = local_time(rp['mtime'])
     want = x.base(arriving)
     out = [check(rp['from'] == arriving and rp['sha'] == want.sha and rp['size'] == want.size,
-                 '%s: %s arrived, %d bytes' % (tag, rp['from'], rp['size']), '%s: from %s' % (tag, rp['from'])),
+                 f"{tag}: {rp['from']} arrived, {rp['size']} bytes", f"{tag}: from {rp['from']}"),
            check(rp['mode'] == mode, 'mode ' + mode)]
     if mode == 'later':
-        out.append(check((ta - tb).total_seconds() >= 600, 'the time moved on %d s' % (ta - tb).total_seconds(),
-                         '%s: moved %s s only' % (tag, (ta - tb).total_seconds())))
+        out.append(check((ta - tb).total_seconds() >= 600, f'the time moved on {int((ta - tb).total_seconds())} s',
+                         f'{tag}: moved {(ta - tb).total_seconds()} s only'))
     elif mode == 'equal':
         out.append(check(rp['mtime'] == rp['before_mtime'], 'the time to the nanosecond: ' + rp['mtime'],
-                         '%s: %s against %s' % (tag, rp['mtime'], rp['before_mtime'])))
+                         f"{tag}: {rp['mtime']} against {rp['before_mtime']}"))
     else:
         out.append(check((tb - ta).total_seconds() == 3600, 'an hour earlier: ' + rp['mtime'],
-                         '%s: %s against %s' % (tag, rp['mtime'], rp['before_mtime'])))
+                         f"{tag}: {rp['mtime']} against {rp['before_mtime']}"))
     home = lg.step(r'key HOME$')
     if where == 'bg':
         back = lg.step(r'sh monkey ', rp['at'])
         out.append(check(0 <= home < rp['at'] < back, 'HOME before it, the launcher after it',
-                         '%s: HOME %d, replacement %d, launcher %d' % (tag, home, rp['at'], back)))
+                         f"{tag}: HOME {home}, replacement {rp['at']}, launcher {back}"))
     else:
-        out.append(check(home < 0, 'the program in front', '%s: HOME pressed' % tag))
+        out.append(check(home < 0, 'the program in front', f'{tag}: HOME pressed'))
     return all_of(*out)
 
 
 def dialog_at_save(lg, tag):
     save = lg.step(r'tap menu_save$')
     md = lg.merge_dialogs()
-    return check(save >= 0 and md and md[0] > save, '%s: the dialog after Save' % tag,
-                 '%s: Save at %d, dialogs at %s' % (tag, save, md[:3]))
+    return check(save >= 0 and md and md[0] > save, f'{tag}: the dialog after Save',
+                 f'{tag}: Save at {save}, dialogs at {md[:3]}')
 
 
 def no_merge_dialog(lg, tag):
-    return check(not lg.merge_dialogs(), '%s: no "Merge changes?"' % tag, '%s: the dialog came' % tag)
+    return check(not lg.merge_dialogs(), f'{tag}: no "Merge changes?"', f'{tag}: the dialog came')
 
 
 def file_is(x, prog, tag, base, answer, entry, extra_allowed=''):
@@ -394,7 +413,7 @@ def file_is(x, prog, tag, base, answer, entry, extra_allowed=''):
     v = x.verdict(prog, tag)
     if answer == 'cancel':
         return all_of(check(v['same'] == 'NEW-diff' and r.sha == x.base('NEW-diff').sha,
-                            '%s: NEW-diff byte for byte' % tag, '%s: %s' % (tag, v['line'][-40:])),
+                            f'{tag}: NEW-diff byte for byte', f"{tag}: {v['line'][-40:]}"),
                       check(v['phone'] == 'none', 'phone: none'), no_phone_entry(r))
     allowed = PER_KEY + extra_allowed
     out = [phone_entry(r, entry), only_changes(x.base(base), r, allowed)]
@@ -405,8 +424,8 @@ def file_is(x, prog, tag, base, answer, entry, extra_allowed=''):
 
 def verdict_is(x, prog, tag, want):
     v = x.verdict(prog, tag)
-    return check(v is not None and v['new'] == want, '%s: NEW\'s changes %s (%s)' % (tag, want, v['items'] if v else ''),
-                 '%s: %s' % (tag, v['line'] if v else 'no verdict'))
+    return check(v is not None and v['new'] == want, f"{tag}: NEW's changes {want} ({v['items'] if v else ''})",
+                 f"{tag}: {v['line'] if v else 'no verdict'}")
 
 
 def entry_of(tag):
@@ -415,64 +434,120 @@ def entry_of(tag):
 
 # ------------------------------------------------------------------ 1.1 and 1.4
 
-@claim('1.1-apks', '1.1', 'verify-apks.sh passed for all three: the hash, a verifying signature, the one pinned signer')
-def _(x):
-    v = read(os.path.join(x.root, 'logs', 'verify.txt'))
-    a = read(os.path.join(x.root, 'logs', 'apksigner.txt'))
-    pins = {}
+def pins():
+    """The pinned APKs by name: the file's SHA-256, the file, the signing certificate's SHA-256."""
+    out = {}
     for line in read(PINS):
         f = line.split()
-        if line and not line.startswith('#') and len(f) >= 4:
-            pins[f[1]] = f[0]
-    out = [check(v.count('SIGNER MATCH') == 3 and v.count('Verifies') == 3 and v.count('Number of signers: 1') == 3,
-                 'verify.txt: 3 Verifies, 3 one signer, 3 SIGNER MATCH')]
-    for name, short in (('k2a-1.15-r6', '5c446a4f'), ('kpd-2.7', '513b2555'), ('kpdx-4.5.8', '8aaac6a0')):
-        f = [k for k in pins if k.startswith(name + '/')][0]
-        i = a.index('=== dl/' + f)
-        out.append(check(a[i + 1] == pins[f] and pins[f].startswith(short), '%s %s...' % (name, a[i + 1][:8]),
-                         '%s: %s against %s' % (name, a[i + 1][:16], pins[f][:16])))
+        if line and not line.startswith('#') and len(f) >= 4 and f[1].endswith('.apk'):
+            out[f[1].split('/')[0]] = (f[0], f[1].split('/', 1)[1], f[2])
+    return out
+
+
+def apk_blocks(lines):
+    """verify-apks.sh's lines in the session's run log, by the pinned name each block opens with."""
+    out, name = {}, None
+    for y in lines:
+        m = re.match(r'^\s+=== dl/([^/]+)/(\S+)$', y)
+        if m:
+            name = m.group(1)
+            out[name] = [m.group(2)]
+        elif name and y.startswith('  '):
+            out[name].append(y.strip())
+        else:
+            name = None
+    return out
+
+
+def case_lines(x):
+    """The session's CASE lines by program and tag: (end, rc, seconds)."""
+    out = {}
+    for y in x.session():
+        m = re.match(r'^CASE (\S+)Z (\S+) (\S+): rc=(\d+), ([\d.]+) s:', y)
+        if m:
+            out[(m.group(2), m.group(3))] = (datetime.strptime(m.group(1)[:19], STAMP), int(m.group(4)), float(m.group(5)))
+    return out
+
+
+@claim('1.1-emulator', '1.1', 'session g1 on 2026-12-08, from 00:52 to 03:26 UTC: Android 11, API 30, x86_64, '
+       'emulator 37.2.13.0 (build 16740729)')
+def _(x):
+    s = x.session()
+    first = [y for y in s if y.startswith('PART emulator ')]
+    last = [y for y in s if y.startswith('PART stopped ')]
+    return all_of(check(first and first[0].endswith(' 2026-12-08T00:52:34.116Z') and last and
+                        last[0].split()[-1].startswith('2026-12-08T03:26:'),
+                        f'from {first and first[0].split()[-1]} to {last and last[0].split()[-1]}'),
+                  check(any(y.startswith('android 11 api 30 abi x86_64,') for y in s), 'Android 11, API 30, x86_64'),
+                  check('emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)' in s,
+                        'emulator 37.2.13.0, build 16740729'))
+
+
+@claim('1.1-apks', '1.1', 'verify-apks.sh passed for all three pinned APKs: the hash, a verifying signature, the one '
+       'pinned signer')
+def _(x):
+    blocks, out = apk_blocks(x.session()), []
+    for name, (_, f, signer) in sorted(pins().items()):
+        b = blocks.get(name, [])
+        out.append(check(b[:1] == [f] and 'Verifies' in b and 'Number of signers: 1' in b and
+                         any(y.endswith('certificate SHA-256 digest: ' + signer) for y in b) and 'SIGNER MATCH' in b and
+                         not [y for y in b if 'MISMATCH' in y or 'NOT FETCHED' in y],
+                         f'{name}: Verifies, one signer, {signer[:8]}..., SIGNER MATCH', f'{name}: {b[:3]}'))
+    out.append(check(len(blocks) == 3, 'three APKs held'))
     return all_of(*out)
 
 
-@claim('1.1-installed', '1.1', 'the APK each installed package runs from hashed to the pinned value')
+@claim('1.1-installed', '1.1', 'the APK each installed package runs from hashed to its pinned file: Keepass2Android '
+       '1.15-r6 (versionCode 254) 5c446a4f...891d, KeePassDroid 2.7 (versionCode 223) 513b2555...a762')
 def _(x):
-    hits = []
-    for top, _, files in os.walk(x.root):
-        for f in files:
-            for line in read(os.path.join(top, f)):
-                if re.search(r'installed \S+ sha256 ', line):
-                    hits.append(line)
-    return check(bool(hits), '%d lines' % len(hits),
-                 'no line of the record holds an installed file\'s hash: check.sh printed them to its console')
-
-
-@claim('1.1-timezone', '1.1', 'the logs print file times at +0100; every run cleared the program\'s data first')
-def _(x):
-    out = []
-    for prog, tags in (('k2a', [t for c in K2A_21 for t in c[5]] + [t for v in K2A_OTHER.values() for t in v]),
-                       ('kpd', [t for v in KPD.values() for t in v])):
-        for t in tags:
-            lg = x.log(prog, t)
-            rp = lg.replace()
-            out.append(check(rp and rp['mtime'].endswith('+0100') and lg.lines[1] == 'Success',
-                             '', '%s: %s, %s' % (t, rp and rp['mtime'], lg.lines[1])))
-    out.append(check(True, '%d runs: pm clear answered Success, every time +0100' % (len(out))))
+    s, p, out = x.session(), pins(), []
+    for pkg, name, code, version, short in (('keepass2android.keepass2android', 'k2a-1.15-r6', '254', '1.15-r6',
+                                             ('5c446a4f', '891d')),
+                                            ('com.android.keepass', 'kpd-2.7', '223', '2.7', ('513b2555', 'a762'))):
+        got = [y for y in s if y.startswith(pkg + ' installed apk sha256 ')]
+        ver = [y for y in s if y.startswith(pkg + ' installed: ')]
+        h = got[0].split()[4] if got else ''
+        out.append(check(h == p[name][0] and h.startswith(short[0]) and h.endswith(short[1]) and
+                         got[0].endswith(' (the pinned file)') and ver and
+                         re.search(rf'versionCode={code} .*versionName={re.escape(version)}$', ver[0]),
+                         f'{name}: {h[:8]}...{h[-4:]}, the pinned file, versionCode {code}',
+                         f'{name}: {got}; {ver}'))
     return all_of(*out)
 
 
-@claim('1.3-given', '1.3', 'the opened file given the device clock less 600 s; each replacement and the pull logged')
+@claim('1.1-timezone', '1.1', 'every case loaded its state\'s snapshot (none, none-pin for 3d, kpd for KeePassDroid) '
+       'and set the device\'s clock to the host\'s; the logs print file times at +0100')
 def _(x):
     out = []
-    for prog, tags in (('k2a', [t for c in K2A_21 for t in c[5]] + [t for v in K2A_OTHER.values() for t in v]),
-                       ('kpd', [t for v in KPD.values() for t in v])):
+    logs = ([('k2a', t, x.log('k2a', t)) for t in K2A_COUNTED] + [('kpd', t, x.log('kpd', t)) for t in KPD_COUNTED] +
+            [('k2a', n, x.nc_log(n)) for n in NOT_COUNTED['shown'] + NOT_COUNTED['off']])
+    for prog, t, lg in logs:
+        rp, g, p = lg.replace(), lg.given(), lg.pulled()
+        want = state_of(prog, t)
+        out.append(check(f' reset=snapshot state={want} ' in lg.lines[0] and lg.lines[1] == 'OK' and
+                         lg.find(r'^device clock set: ') > 0 and
+                         all(y and y['mtime'].endswith(' +0100') for y in (rp, g, p)),
+                         '', f"{t}: {lg.lines[0][-60:]}; {rp and rp['mtime']}"))
+    out.append(check(True, f'{len(out)} cases: the snapshot of their state loaded, the clock set, every time +0100'))
+    return all_of(*out)
+
+
+@claim('1.3-given', '1.3', 'the opened file given the device clock less 600 s as it is pushed, just before the first '
+       'step; each replacement and the pull logged')
+def _(x):
+    out = []
+    lags = []
+    for prog, tags in (('k2a', K2A_COUNTED), ('kpd', KPD_COUNTED)):
         for t in tags:
             lg = x.log(prog, t)
             g, rp, p = lg.given(), lg.replace(), lg.pulled()
             gt, _ = local_time(g['mtime'])
-            lag = (lg.start() - gt).total_seconds()
-            out.append(check(590 <= lag <= 610 and rp and p and rp['before_sha'] == g['sha'],
-                             '', '%s: given %s, run started %s' % (t, g['mtime'], lg.start())))
-    out.append(check(True, '%d runs: given 600 s before the run began, before, after and pull logged' % len(out)))
+            lag = (lg.first_step() - gt).total_seconds()
+            lags.append(lag)
+            out.append(check(600 <= lag < 603 and rp and p and rp['before_sha'] == g['sha'],
+                             '', f"{t}: given {g['mtime']}, first step {lg.first_step()}"))
+    out.append(check(True, f'{len(lags)} runs: the first step {min(lags):.1f} to {max(lags):.1f} s after the given time; '
+                           'before, after and pull logged'))
     return all_of(*out)
 
 
@@ -486,52 +561,87 @@ def _(x):
     d = sorted(t for t in x.verdicts if x.verdicts[t]['name'].startswith('kpd-'))
     logs_k = len(os.listdir(os.path.join(x.root, 'logs', 'runs', 'k2a')))
     logs_d = len(os.listdir(os.path.join(x.root, 'logs', 'runs', 'kpd')))
-    named = set(t for c in K2A_21 for t in c[5]) | set(t for v in K2A_OTHER.values() for t in v)
+    named = set(K2A_COUNTED)
     return all_of(check((k21, k22, k25, k26) == (21, 7, 2, 2), 'the cases name 21, 7, 2 and 2 runs',
-                        'the cases name %d, %d, %d, %d' % (k21, k22, k25, k26)),
+                        f'the cases name {k21}, {k22}, {k25}, {k26}'),
                   check(len(k) == 32 and set(k) == named and logs_k == 32, '32 Keepass2Android read-backs and logs',
-                        '%d read-backs, %d logs' % (len(k), logs_k)),
+                        f'{len(k)} read-backs, {logs_k} logs'),
                   check(len(d) == 4 and logs_d == 4, '4 KeePassDroid read-backs and logs'))
 
 
-@claim('1.4-not-counted', '1.4', 'seven attempts not counted, each repeated, each attempt leaving NEW-diff byte for '
-       'byte: the first Cancel run, two presses that landed on no line, two that turned the setting off and '
-       'stopped at the dialog, two QuickUnlock runs stopped by the home screen')
+@claim('1.4-not-counted', '1.4', 'four deliberate attempts not counted, each failing at the dialog it did not expect '
+       'and leaving NEW-diff byte for byte: two that show the screen and press nothing (checked before and after, '
+       'stored true), two that turn the setting off (checked, then not, stored false)')
 def _(x):
-    out = [check(len(x.verdicts_nc) == 7 and all(v['same'] == 'NEW-diff' for v in x.verdicts_nc.values()),
-                 '7 read-backs, all =NEW-diff')]
-    lg = x.nc_log(NOT_COUNTED['cancel'][0])
-    out.append(check(lg.step(r'tap \^Cancel\$') >= 0 and any('waitfor: timed out on fabAddNew' in f for f in lg.failed()),
-                     'the Cancel attempt waited for the group view'))
-    for n in NOT_COUNTED['missed']:
+    names = NOT_COUNTED['shown'] + NOT_COUNTED['off']
+    out = [check(sorted(x.verdicts_nc) == sorted(names) and all(v['same'] == 'NEW-diff' and v['phone'] == 'none'
+                                                                for v in x.verdicts_nc.values()),
+                 '4 read-backs, all =NEW-diff', f'read-backs {sorted(x.verdicts_nc)}')]
+    for n in names:
         lg = x.nc_log(n)
-        out.append(check(lg.check_states() == ['true', 'true'] and lg.merge_dialogs(),
-                         '%s: checked stayed true, the dialog came' % n, '%s: %s' % (n, lg.check_states())))
-    for n in NOT_COUNTED['off']:
-        lg = x.nc_log(n)
-        out.append(check(lg.check_states() == ['true', 'false'] and lg.merge_dialogs() and
-                         any('this-case-expected-no-question' in f for f in lg.failed()),
-                         '%s: turned off, stopped at the dialog' % n, '%s: %s' % (n, lg.check_states())))
-    for n in NOT_COUNTED['qu']:
-        lg = x.nc_log(n)
-        q = lg.step(r'tap QuickUnlock_button')
-        out.append(check(q >= 0 and lg.find(r'id=launcher', q) > q and
-                         any('timed out on fabAddNew' in f for f in lg.failed()),
-                         '%s: the home screen after QuickUnlock' % n, '%s: no launcher seen' % n))
+        off = n in NOT_COUNTED['off']
+        states, stored = (['true', 'false'], 'false') if off else (['true', 'true'], 'true')
+        out.append(check(lg.check_states() == states and (lg.step(r'tapb ') >= 0) == off and
+                         (lg.prefs('after-tap') or {}).get('CheckForFileChangesOnSave') == stored and
+                         dialog_at_save(lg, n)[0] and lg.rc().startswith('### flow rc=1') and
+                         [f for f in lg.failed() if 'this-case-expected-no-question' in f],
+                         f'{n}: checked ' + ' then '.join(states) + f', stored {stored}, the dialog at Save, failed there',
+                         f"{n}: {lg.check_states()}, {lg.prefs('after-tap')}, {lg.failed()}"))
     return all_of(*out)
+
+
+@claim('1.4-session', '1.4', 'in session g1 between 01:23 and 03:06 UTC: Keepass2Android\'s counted runs 62.4 to '
+       '130.1 s each, KeePassDroid\'s 47.3 to 65.4 s; every counted run rc=0, the four attempts and the WebDAV '
+       'exploration rc=1')
+def _(x):
+    c = case_lines(x)
+    attempts = [n[4:] for n in NOT_COUNTED['shown'] + NOT_COUNTED['off']]
+    mine = ([('k2a', t) for t in K2A_COUNTED + attempts + list(EXPLORATIONS)] + [('kpd', t) for t in KPD_COUNTED])
+    missing = [k for k in mine if k not in c]
+    if missing:
+        return False, f'no CASE line for {missing}'
+    begin = min(c[k][0] - timedelta(seconds=c[k][2]) for k in mine)
+    end = max(c[k][0] for k in mine)
+    k2a = [c[('k2a', t)][2] for t in K2A_COUNTED]
+    kpd = [c[('kpd', t)][2] for t in KPD_COUNTED]
+    failed = sorted(t for (p, t), v in c.items() if (p, t) in mine and v[1] != 0)
+    return all_of(check(begin.strftime('%H:%M') == '01:23' and end.strftime('%H:%M') == '03:06',
+                        f'from {begin.strftime(STAMP)} to {end.strftime(STAMP)}'),
+                  check((min(k2a), max(k2a)) == (62.4, 130.1), f'Keepass2Android {min(k2a):.1f} to {max(k2a):.1f} s'),
+                  check((min(kpd), max(kpd)) == (47.3, 65.4), f'KeePassDroid {min(kpd):.1f} to {max(kpd):.1f} s'),
+                  check(failed == sorted(attempts + ['x-webdav']), 'rc=1: ' + ', '.join(failed)))
+
+
+@claim('1.4-explorations', '1.4', 'the storage list and the group view\'s menu, which offers "Synchronize '
+       'database...", end without a failure; the open over WebDAV with nothing stored is refused as cleartext and '
+       'fails at the file the browser does not list')
+def _(x):
+    def log(name):
+        return Log(os.path.join(x.root, 'logs', 'explore', f'k2a-{name}.log'))
+    st, menu, dav = log('storages'), log('menu'), log('webdav')
+    refused = ('Cannot connect to file provider service  Cleartext HTTP is disabled by user preference. Go to app '
+               'settings/File handling if you really want to use HTTP.')
+    return all_of(check(st.rc().startswith('### flow rc=0') and menu.rc().startswith('### flow rc=0'),
+                        'the storage list and the menu: rc=0'),
+                  check(menu.find(r"id=title\s+text='Synchronize database") > 0, 'the menu offers Synchronize database'),
+                  check(any(f"dialog message: '{refused}'" in y for y in dav.lines), f'WebDAV: "{refused[:60]}"'),
+                  check(dav.failed() and dav.failed()[-1].endswith('FAILED: tap: no node matches ^x-explore.kdbx$') and
+                        dav.rc().startswith('### flow rc=1'), 'failed at the file the browser does not list',
+                        f'WebDAV: {dav.failed()}'))
 
 
 # ------------------------------------------------------------------ 1.2 the databases
 
 @claim('1.2-OLD', '1.2, OLD', "the main base S-argon (Argon2d, KDBX 4.1), X1's notes 1500 random characters; 9301 bytes")
 def _(x):
-    b, s = x.base('OLD'), Dump(os.path.join(FIRST_BASE, 'S-argon.kdbx.dump.txt'))
+    # The first measurement's bases, at the ground's root beside this part.
+    b, s = x.base('OLD'), Dump(os.path.join(x.root, '..', 'base', 'S-argon.kdbx.dump.txt'))
     diff = Counter(s.lines) - Counter(b.lines), Counter(b.lines) - Counter(s.lines)
-    return all_of(check(b.size == 9301, '9301 bytes', '%s bytes' % b.size),
+    return all_of(check(b.size == 9301, '9301 bytes', f'{b.size} bytes'),
                   check(b.has(r'^F kdf Argon2d ') and b.has(r'^F version 4\.1$'), 'Argon2d, KDBX 4.1'),
                   check(list(diff[0]) == ['E X1 S Notes p=0 ""'] and len(diff[1]) == 1 and
-                        re.match(r'^E X1 S Notes p=0 len=1500 ', list(diff[1])[0]),
-                        "S-argon's lines but X1's notes, 1500 characters", 'differs from S-argon: %s' % (diff,)))
+                        re.match(r'^E X1 S Notes p=0 len=1500 ', next(iter(diff[1]))),
+                        "S-argon's lines but X1's notes, 1500 characters", f'differs from S-argon: {diff}'))
 
 
 def new_changes(b, n, notes):
@@ -540,7 +650,7 @@ def new_changes(b, n, notes):
         check(n.has(r'^E RV parent GKPG \(KPG\)$') and n.has(r'^E RV S Title p=0 "KPG revocation"$') and
               n.has(r'^E RV S KPG\.Revoked\.c2 ') and n.has(r'^E RV t\.created 2026-11-01T18:00:00Z$'),
               'RV "KPG revocation" in KPG with KPG.Revoked.c2, at 18:00Z'),
-        check(n.has(r'^E RV S Notes p=0 len=%d ' % notes), "RV's notes %d characters" % notes),
+        check(n.has(rf'^E RV S Notes p=0 len={notes} '), f"RV's notes {notes} characters"),
         check(n.has(r'^E M1 S KPG\.base p=0 "\{\\"v\\":1,\\"by\\":\\"KeePass\\"\}"$') and
               n.has(r'^E M1 H\S+ S KPG\.base p=0 "\{\\"v\\":0\}"$') and n.has(r'^E M1 history\.count 1$') and
               n.has(r'^E M1 t\.modified 2026-11-01T18:00:00Z$'),
@@ -551,16 +661,16 @@ def new_changes(b, n, notes):
 @claim('1.2-NEW-diff', '1.2, NEW-diff', "OLD with RV, M1's v1 and X1 deleted, all at 18:00Z; RV's notes 4000 characters; 11621 bytes")
 def _(x):
     n = x.base('NEW-diff')
-    return all_of(check(n.size == 11621, '11621 bytes', '%s bytes' % n.size), new_changes(x.base('OLD'), n, 4000))
+    return all_of(check(n.size == 11621, '11621 bytes', f'{n.size} bytes'), new_changes(x.base('OLD'), n, 4000))
 
 
-@claim('1.2-NEW-same', '1.2, NEW-same', "the same changes, RV's notes 1309 characters, exactly OLD's length; one line from NEW-diff's")
+@claim('1.2-NEW-same', '1.2, NEW-same', "the same changes, RV's notes 1313 characters, exactly OLD's length; one line from NEW-diff's")
 def _(x):
     s, d = x.base('NEW-same'), x.base('NEW-diff')
     diff = Counter(s.lines) - Counter(d.lines)
     return all_of(check(s.size == x.base('OLD').size == 9301, '9301 bytes, OLD\'s length'),
-                  new_changes(x.base('OLD'), s, 1309),
-                  check(len(diff) == 1 and list(diff)[0].startswith('E RV S Notes '), 'one line from NEW-diff\'s'))
+                  new_changes(x.base('OLD'), s, 1313),
+                  check(len(diff) == 1 and next(iter(diff)).startswith('E RV S Notes '), 'one line from NEW-diff\'s'))
 
 
 @claim('1.2-NEW-ident', '1.2, NEW-ident', "OLD's bytes exactly; 9301 bytes")
@@ -574,12 +684,12 @@ def _(x):
 def row21(case, arriving, mode, where, answer, tags):
     label = '2.1-' + case
 
-    @claim(label + '-replacement', '2.1, case %s, replacement' % case,
-           '%s, %s, %s' % (arriving, mode, 'in the background' if where == 'bg' else 'on screen'))
+    @claim(label + '-replacement', f'2.1, case {case}, replacement',
+           f'{arriving}, {mode}, ' + ('in the background' if where == 'bg' else 'on screen'))
     def _(x):
         return all_of(*[replaced(x, 'k2a', t, arriving, mode, where) for t in tags])
 
-    @claim(label + '-runs', '2.1, case %s, counted runs' % case, '%d' % len(tags))
+    @claim(label + '-runs', f'2.1, case {case}, counted runs', str(len(tags)))
     def _(x):
         return counted(x, 'k2a', tags)
 
@@ -592,7 +702,7 @@ def row21(case, arriving, mode, where, answer, tags):
     else:
         showed = 'the dialog at Save'
 
-    @claim(label + '-showed', '2.1, case %s, what the program showed' % case, showed)
+    @claim(label + '-showed', f'2.1, case {case}, what the program showed', showed)
     def _(x):
         out = []
         for t in tags:
@@ -608,12 +718,12 @@ def row21(case, arriving, mode, where, answer, tags):
                 out.append(check(back > lg.replace()['at'] > lg.step(r'key HOME$') >= 0 and
                                  not [i for i in lg.all("dialog alertTitle") if back < i < lg.step(r'tap menu_save$')]
                                  and g.get('KPG') == 4 and g.get('G') == 9 and d > back,
-                                 '%s: nothing on return; KPG 4 entries, G 9' % t, '%s: %s' % (t, g)))
+                                 f'{t}: nothing on return; KPG 4 entries, G 9', f'{t}: {g}'))
             if answer == 'cancel':
                 c = lg.step(r'tap \^Cancel\$')
                 out.append(check(lg.step(r'assert entry_title@', c) > c and lg.step(r'tap menu_cancel$', c) > c and
                                  not lg.failed() and lg.pulled()['sha'] == x.base('NEW-diff').sha,
-                                 '%s: the editor still open, its cancel taken, the file NEW-diff' % t))
+                                 f'{t}: the editor still open, its cancel taken, the file NEW-diff'))
         return all_of(*out)
 
     if answer in ('overwrite', 'none'):
@@ -623,14 +733,14 @@ def row21(case, arriving, mode, where, answer, tags):
     else:
         after = "NEW-diff byte for byte; the phone's entry nowhere"
 
-    @claim(label + '-file', '2.1, case %s, the file afterwards' % case, after)
+    @claim(label + '-file', f'2.1, case {case}, the file afterwards', after)
     def _(x):
         base = 'NEW-diff' if answer == 'merge' else 'OLD'
         return all_of(*[file_is(x, 'k2a', t, base, answer, entry_of(t)) for t in tags])
 
     want = {'overwrite': 'LOST', 'merge': 'KEPT', 'cancel': 'KEPT', 'none': 'LOST'}[answer]
 
-    @claim(label + '-new', "2.1, case %s, NEW's changes" % case,
+    @claim(label + '-new', f"2.1, case {case}, NEW's changes",
            {'overwrite': 'lost', 'merge': 'kept', 'cancel': 'kept; the entry not saved',
             'none': 'nothing to lose: the arriving file held no change'}[answer])
     def _(x):
@@ -657,9 +767,9 @@ def _(x):
             for i in md:
                 d = lg.dialog_text(i)
                 out.append(check(d == {'alertTitle': MERGE_TITLE, 'message': MERGE_TEXT, 'button3': 'Cancel',
-                                       'button2': 'No, overwrite', 'button1': 'Yes, merge'}, '', '%s: %s' % (t, d)))
+                                       'button2': 'No, overwrite', 'button1': 'Yes, merge'}, '', f'{t}: {d}'))
     out.insert(0, check(len(shown) == 18 and sorted(without) == sorted(K2A_21[8][5]),
-                        '18 runs showed it; the three without are 2f\'s', 'shown %d, without %s' % (len(shown), without)))
+                        '18 runs showed it; the three without are 2f\'s', f'shown {len(shown)}, without {without}'))
     return all_of(*out)
 
 
@@ -680,9 +790,9 @@ def _(x):
     want = ['System file picker', 'Dropbox', 'Google Drive', 'OneDrive', 'SFTP', 'FTP', 'WebDav', 'OwnCloud',
             'Nextcloud', 'Samba', 'PCloud', 'MEGA']
     missing = [w for w in want if not any(n.lower().startswith(w.lower()) or w.lower() in n.lower() for n in names)]
-    local = [n for n in names if re.search(r'local|internal|device', n, re.I)]
-    return check(not missing and not local, '%d buttons: %s' % (len(names), ', '.join(names)),
-                 'missing %s, local %s' % (missing, local))
+    local = [n for n in names if re.search(r'local|internal|device', n, re.IGNORECASE)]
+    return check(not missing and not local, f'{len(names)} buttons: ' + ', '.join(names),
+                 f'missing {missing}, local {local}')
 
 
 # ------------------------------------------------------------------ 2.2 to 2.4
@@ -698,10 +808,14 @@ def _(x):
     return all_of(*out)
 
 
-def lock_screen_close(lg, tag):
-    lock = lg.step(r'tap menu_lock$')
-    close = lg.find(r"tapped \(\d+, \d+\) 'Close database'", lock)
-    return lock, close
+def listing(lg, i):
+    """The lines a `list` step at line i printed, up to the next timed line."""
+    out = []
+    for y in lg.lines[i + 1:]:
+        if y.startswith('['):
+            break
+        out.append(y)
+    return out
 
 
 @claim('2.2-3b-runs', '2.2, case 3b, counted runs', '1')
@@ -709,19 +823,37 @@ def _(x):
     return counted(x, 'k2a', K2A_OTHER['3b'])
 
 
-@claim('2.2-3b-sequence', '2.2, case 3b, sequence', 'replacement while open; the lock; the lock screen shows '
-       '"Password-based QuickUnlock not available" and offers Close database, pressed; started again; unlocked')
+@claim('2.2-3b-sequence', '2.2, case 3b, sequence', 'replacement while open; the lock; on the lock screen Close '
+       'database pressed; the program started again; the password screen for the same file; unlocked; entry added '
+       'and saved')
 def _(x):
     t = K2A_OTHER['3b'][0]
     lg = x.log('k2a', t)
     rp = lg.replace()
-    lock, close = lock_screen_close(lg, t)
-    text_at = lg.find(r'Password-based QuickUnlock not available|blocked because screen lock is not activated')
-    return all_of(check(rp and rp['at'] < lock < close, 'replacement, lock, Close database pressed'),
-                  check(lg.step(r'waitfor password_edit', close) > close, 'the password screen again, unlocked'),
-                  check(text_at >= 0, 'the lock screen\'s text', 'the record holds no such text on the lock screen: '
-                        'it logged the buttons only, %s' % ', '.join(
-                            y.split('dialog ')[1] for y in lg.lines[lock:close] if ' dialog QuickUnlock' in y)))
+    lock = lg.step(r'tap menu_lock$')
+    close = lg.step(r'tap QuickUnlock_buttonLock$', lock)
+    start = lg.step(r'sh monkey ', close)
+    shown = listing(lg, lg.step(r'list$', start))
+    unlock = lg.step(r'tap pass_ok$', start)
+    return all_of(check(rp and 0 <= rp['at'] < lock < close < start, 'replacement, lock, Close database, started again'),
+                  check(any(re.search(rf"id=filename\s+text='content://k2a-{re.escape(t)}\.kdbx'", y) for y in shown) and
+                        any('id=password_edit' in y for y in shown), f'the password screen for k2a-{t}.kdbx',
+                        'the listing after the start: ' + ' | '.join(shown[:8])),
+                  check(start < unlock < lg.step(r'waitfor fabAddNew', unlock) < lg.step(r'tap menu_save$', unlock),
+                        'unlocked, the entry saved'))
+
+
+@claim('2.2-quickunlock-default', '2.2 and 2.6', '"Enable QuickUnlock" checked on the password screen, in every '
+       'listing of it (the reopens of 3b, 3c and 6b)')
+def _(x):
+    out = []
+    for t in K2A_OTHER['3b'] + K2A_OTHER['3c'] + K2A_OTHER['6b']:
+        lg = x.log('k2a', t)
+        # A listing's line, or the same line in the screen a wait logs when what it waits for is not there.
+        boxes = [re.match(r"^(?:\[\S+\])?\s*CheckBox\s+(\w+)\s", y) for y in lg.lines if "id=enable_quickunlock " in y]
+        out.append(check(boxes and all(b and 'k' in b.group(1) for b in boxes), f'{t}: {len(boxes)} listings, checked',
+                         f'{t}: {[b and b.group(1) for b in boxes]}'))
+    return all_of(*out)
 
 
 def kept_after_reopen(x, tags):
@@ -729,7 +861,7 @@ def kept_after_reopen(x, tags):
     for t in tags:
         lg = x.log('k2a', t)
         k = lg.kpg_entries() or []
-        out.append(check('KPG revocation' in k, '%s: KPG listed KPG revocation' % t, '%s: KPG listed %s' % (t, k)))
+        out.append(check('KPG revocation' in k, f'{t}: KPG listed KPG revocation', f'{t}: KPG listed {k}'))
         out.append(no_merge_dialog(lg, t))
     return all_of(*out)
 
@@ -765,7 +897,7 @@ def _(x):
         close = lg.step(r'tap QuickUnlock_buttonLock$', lock)
         rp = lg.replace()
         out.append(check(0 <= lock < close < rp['at'] < lg.step(r'waitfor password_edit', rp['at']) <
-                         lg.step(r'tap menu_save$'), '%s: lock, close, replace, unlock, save' % t))
+                         lg.step(r'tap menu_save$'), f'{t}: lock, close, replace, unlock, save'))
     return all_of(*out)
 
 
@@ -799,7 +931,7 @@ def _(x):
         idx = [lg.step(rx, r) for rx in (r'tap \^G\$', r'tap \^E1\$', r'key BACK', r'tap \^KPG\$', r'tap menu_lock$',
                                          r'tap QuickUnlock_buttonLock$')]
         out.append(check(all(i > r for i in idx) and idx == sorted(idx) and lg.step(r'tap menu_save$') < 0,
-                         '%s: in that order, nothing saved by the flow' % t, '%s: %s' % (t, idx)))
+                         f'{t}: in that order, nothing saved by the case', f'{t}: {idx}'))
     return all_of(*out)
 
 
@@ -810,7 +942,7 @@ def _(x):
         lg, v = x.log('k2a', t), x.verdict('k2a', t)
         p, rp = lg.pulled(), lg.replace()
         out.append(check(v['same'] == 'NEW-diff' and p['sha'] == rp['sha'] and p['mtime'] == rp['mtime'],
-                         '%s: =NEW-diff, mtime %s' % (t, p['mtime']), '%s: %s %s' % (t, p, rp['mtime'])))
+                         f"{t}: =NEW-diff, mtime {p['mtime']}", f"{t}: {p} {rp['mtime']}"))
     return all_of(*out)
 
 
@@ -828,9 +960,9 @@ def _(x):
     g = lg.groups(s)
     d, rp = lg.devstat('after-sync'), lg.replace()
     return all_of(check(s > rp['at'], 'Synchronize database... after the replacement'),
-                  check(g.get('KPG') == 5 and g.get('G') == 8, 'KPG 5 entries, G 8', 'counts %s' % g),
+                  check(g.get('KPG') == 5 and g.get('G') == 8, 'KPG 5 entries, G 8', f'counts {g}'),
                   check(d and d['sha'] == rp['sha'] and d['mtime'] == rp['mtime'],
-                        'after it the file is the replacement\'s bytes and time', 'after-sync %s' % d),
+                        'after it the file is the replacement\'s bytes and time', f'after-sync {d}'),
                   no_merge_dialog(lg, t))
 
 
@@ -848,18 +980,18 @@ def _(x):
 # ------------------------------------------------------------------ 2.5 Check for modifications off
 
 def turned_off(lg, t):
-    return check(lg.check_states() == ['true', 'false'], '%s: checkbox true, then false' % t,
-                 '%s: %s' % (t, lg.check_states()))
+    return check(lg.check_states() == ['true', 'false'], f'{t}: checkbox true, then false',
+                 f'{t}: {lg.check_states()}')
 
 
 for _case, _tags, _seq in (('6a', K2A_OTHER['6a'], 'the setting pressed; back; replacement; entry saved; "No, overwrite"'),
                            ('6b', K2A_OTHER['6b'], 'as 6a, with lock, Close database, start, unlock before the replacement')):
     def _make(case, tags, seq):
-        @claim('2.5-%s-runs' % case, '2.5, case %s, counted runs' % case, '1')
+        @claim(f'2.5-{case}-runs', f'2.5, case {case}, counted runs', '1')
         def _(x):
             return counted(x, 'k2a', tags)
 
-        @claim('2.5-%s-sequence' % case, '2.5, case %s, sequence' % case, seq)
+        @claim(f'2.5-{case}-sequence', f'2.5, case {case}, sequence', seq)
         def _(x):
             t = tags[0]
             lg = x.log('k2a', t)
@@ -872,63 +1004,82 @@ for _case, _tags, _seq in (('6a', K2A_OTHER['6a'], 'the setting pressed; back; r
                                  'lock, close, unlock between the press and the replacement'))
             return all_of(*out)
 
-        @claim('2.5-%s-pref' % case, '2.5, case %s, stored preference' % case,
+        @claim(f'2.5-{case}-pref', f'2.5, case {case}, stored preference',
                'CheckForFileChangesOnSave false' + (', before and after the reopen' if case == '6b' else ''))
         def _(x):
             lg = x.log('k2a', tags[0])
             labels = ['after-tap'] + (['after-reopen'] if case == '6b' else [])
-            return all_of(*[check((lg.prefs(lb) or {}).get('CheckForFileChangesOnSave') == 'false', '%s: false' % lb,
-                                  '%s: %s' % (lb, lg.prefs(lb))) for lb in labels])
+            return all_of(*[check((lg.prefs(lb) or {}).get('CheckForFileChangesOnSave') == 'false', f'{lb}: false',
+                                  f'{lb}: {lg.prefs(lb)}') for lb in labels])
 
-        @claim('2.5-%s-showed' % case, '2.5, case %s, what the program showed' % case, 'the dialog all the same')
+        @claim(f'2.5-{case}-showed', f'2.5, case {case}, what the program showed', 'the dialog all the same')
         def _(x):
             return dialog_at_save(x.log('k2a', tags[0]), tags[0])
 
-        @claim('2.5-%s-file' % case, '2.5, case %s, the file afterwards' % case, "OLD with the phone's entry")
+        @claim(f'2.5-{case}-file', f'2.5, case {case}, the file afterwards', "OLD with the phone's entry")
         def _(x):
             return file_is(x, 'k2a', tags[0], 'OLD', 'overwrite', entry_of(tags[0]))
 
-        @claim('2.5-%s-new' % case, "2.5, case %s, NEW's changes" % case, 'lost (by the answer)')
+        @claim(f'2.5-{case}-new', f"2.5, case {case}, NEW's changes", 'lost (by the answer)')
         def _(x):
             return verdict_is(x, 'k2a', tags[0], 'LOST')
     _make(_case, _tags, _seq)
 
 
-@claim('2.5-four-false', '2.5, after the table', 'two earlier attempts of 6a stored false and showed the dialog, the file '
-       'left as NEW-diff: four runs that stored it false, all four asked')
+@claim('2.5-four-false', '2.5, after the table', 'the two attempts that turn the setting off stored false and showed '
+       'the dialog, the file left as NEW-diff: four cases that stored it false, all four asked')
 def _(x):
     out = []
     for n in NOT_COUNTED['off']:
         lg = x.nc_log(n)
         out.append(check((lg.prefs('after-tap') or {}).get('CheckForFileChangesOnSave') == 'false' and lg.merge_dialogs()
-                         and x.verdicts_nc[n]['same'] == 'NEW-diff', '%s: false, the dialog, NEW-diff' % n))
+                         and x.verdicts_nc[n]['same'] == 'NEW-diff', f'{n}: false, the dialog, NEW-diff'))
     for t in K2A_OTHER['6a'] + K2A_OTHER['6b']:
         lg = x.log('k2a', t)
         out.append(check((lg.prefs('after-tap') or {}).get('CheckForFileChangesOnSave') == 'false' and lg.merge_dialogs(),
-                         '%s: false, the dialog' % t))
+                         f'{t}: false, the dialog'))
     return all_of(*out)
 
 
-@claim('2.5-side-effect', '2.5, the second paragraph', 'in all six runs that showed the screen: nothing stored before '
-       'it; UseOfflineCache, SyncOfflineCacheInBackground_key, CheckForFileChangesOnSave, UseFileTransactions true and '
-       'AlwaysMergeOnConflict false once shown, with nothing pressed; the dialog in all six')
+@claim('2.5-side-effect', '2.5, the second paragraph', 'in all six cases that showed the screen (6a, 6b, the four '
+       'attempts): nothing stored before it; UseOfflineCache, SyncOfflineCacheInBackground_key, '
+       'CheckForFileChangesOnSave, UseFileTransactions true and AlwaysMergeOnConflict false once shown, with nothing '
+       'pressed; the dialog in all six')
 def _(x):
     want = {'UseOfflineCache': 'true', 'SyncOfflineCacheInBackground_key': 'true', 'CheckForFileChangesOnSave': 'true',
             'UseFileTransactions': 'true', 'AlwaysMergeOnConflict': 'false'}
     logs = [x.log('k2a', t) for t in K2A_OTHER['6a'] + K2A_OTHER['6b']] + \
-           [x.nc_log(n) for n in NOT_COUNTED['missed'] + NOT_COUNTED['off']]
+           [x.nc_log(n) for n in NOT_COUNTED['shown'] + NOT_COUNTED['off']]
     out = []
     for lg in logs:
         n = os.path.basename(lg.path)
         out.append(check(lg.prefs('before-settings') == {} and lg.prefs('on-file-handling-screen') == want and
                          lg.find(r'on-file-handling-screen') < lg.step(r'checkstate ') and lg.merge_dialogs(),
-                         '', '%s: before %s, on the screen %s' % (n, lg.prefs('before-settings'),
-                                                                 lg.prefs('on-file-handling-screen'))))
-    out.append(check(len(logs) == 6, 'six runs, all alike'))
+                         '', f"{n}: before {lg.prefs('before-settings')}, on the screen "
+                             f"{lg.prefs('on-file-handling-screen')}"))
+    out.append(check(len(logs) == 6, 'six cases, all alike'))
     return all_of(*out)
 
 
 # ------------------------------------------------------------------ 2.6 QuickUnlock
+
+@claim('2.6-pin', '2.6, the first paragraph', 'the state none-pin prepared with the screen lock PIN set, none '
+       'without it; the QuickUnlock runs start from none-pin, every other Keepass2Android case from none')
+def _(x):
+    s = x.session()
+
+    def pin_of(state):
+        i = next((n for n, y in enumerate(s) if re.match(rf'^PART prep {state} ', y)), -1)
+        got = next((y for y in s[i + 1:] if y.startswith('screen lock PIN set: ')), '') if i >= 0 else ''
+        return got.rsplit(' ', 1)[-1]
+    states = {t: re.search(r' state=(\S+)', x.log('k2a', t).lines[0]).group(1) for t in K2A_COUNTED}
+    others = len(states) - len(K2A_OTHER['3d'])
+    return all_of(check(pin_of('none-pin') == 'True' and pin_of('none') == 'False',
+                        f"none-pin: PIN set {pin_of('none-pin')}; none: PIN set {pin_of('none')}"),
+                  check(sorted(t for t, v in states.items() if v == 'none-pin') == sorted(K2A_OTHER['3d']) and
+                        set(states.values()) == {'none', 'none-pin'}, f'3d from none-pin, the other {others} from none',
+                        f'states {states}'))
+
 
 @claim('2.6-3d-runs', '2.6, case 3d, counted runs', '2')
 def _(x):
@@ -947,7 +1098,7 @@ def _(x):
         out.append(check(any("text='Enter last 3 characters of your password:'" in y for y in screen) and
                          any("text='QuickUnlock!'" in y for y in screen) and any("text='Close database'" in y for y in screen)
                          and lock < lg.replace()['at'] < lg.step(r'typepw QuickUnlock_password ile$') < q,
-                         '%s: the screen, the replacement while locked, three characters, QuickUnlock!' % t))
+                         f'{t}: the screen, the replacement while locked, three characters, QuickUnlock!'))
     return all_of(*out)
 
 
@@ -962,8 +1113,8 @@ def _(x):
         g = lg.groups(back)
         k = lg.kpg_entries() or []
         out.append(check(q < lg.find(r'id=launcher', q) < back and g.get('KPG') == 4 and g.get('G') == 9 and
-                         'KPG revocation' not in k and k, '%s: launcher, KPG 4, G 9, KPG: %s' % (t, ', '.join(k)),
-                         '%s: %s %s' % (t, g, k)))
+                         'KPG revocation' not in k and k, f'{t}: launcher, KPG 4, G 9, KPG: ' + ', '.join(k),
+                         f'{t}: {g} {k}'))
         out.append(dialog_at_save(lg, t))
     return all_of(*out)
 
@@ -985,10 +1136,10 @@ KPD_ALLOWED = r'|^(E \S+ CD |G \S+ CD |M settingsChanged )'
 
 def kpd_custom_data_gone(x, t):
     r, lg = x.run('kpd', t), x.log('kpd', t)
-    s = [y for y in r.lines if y.startswith('M settingsChanged ')][0].split()[-1]
+    s = next((y for y in r.lines if y.startswith('M settingsChanged ')), '').split()[-1]
     end = re.search(r'rc=\d+ (\S+)Z', lg.rc()).group(1)[:19]
-    return all_of(check(not r.has(r'^(E \S+|G \S+) CD '), '%s: no entry or group custom data' % t),
-                  check(s[:19] > end, '%s: SettingsChanged %s, after the run ended %s' % (t, s, end)))
+    return all_of(check(not r.has(r'^(E \S+|G \S+) CD '), f'{t}: no entry or group custom data'),
+                  check(s[:19] > end, f'{t}: SettingsChanged {s}, after the case ended {end}'))
 
 
 @claim('3-1-replacement', '3, case 1, replacement', 'NEW-diff, later, on screen')
@@ -1008,8 +1159,8 @@ def _(x):
     for t in KPD['1']:
         lg = x.log('kpd', t)
         last = lg.all(r'flow:\d+ list$')[-1]
-        out.append(check(not lg.any_dialog_titles() and any("text='%s'" % entry_of(t) in y for y in lg.lines[last:]),
-                         '%s: no dialog, the entry listed' % t))
+        out.append(check(not lg.any_dialog_titles() and any(f"text='{entry_of(t)}'" in y for y in lg.lines[last:]),
+                         f'{t}: no dialog, the entry listed'))
     return all_of(*out)
 
 
@@ -1051,10 +1202,10 @@ def _(x):
     lock = lg.step(r'tap Lock\.Database$')
     nxt = lg.lines[lock:lg.step(r'list$', lock) + 40]
     k = lg.kpg_entries() or []
-    return all_of(check(any('password' in y.lower() for y in nxt) and any(entry_of(t)[6:] in y or 'kpd-%s' % t in y
+    return all_of(check(any('password' in y.lower() for y in nxt) and any(entry_of(t)[6:] in y or f'kpd-{t}' in y
                                                                            for y in nxt),
-                        'the password screen for kpd-%s.kdbx' % t, 'after the lock: ' + ' | '.join(nxt[:6])),
-                  check('KPG revocation' in k, 'KPG listed KPG revocation', 'KPG listed %s' % k),
+                        f'the password screen for kpd-{t}.kdbx', 'after the lock: ' + ' | '.join(nxt[:6])),
+                  check('KPG revocation' in k, 'KPG listed KPG revocation', f'KPG listed {k}'),
                   check(not lg.any_dialog_titles(), 'no dialog'))
 
 
@@ -1077,8 +1228,8 @@ def _(x):
     k = {t: v for t, v in x.verdicts.items() if v['name'].startswith('k2a-')}
     lost = sorted(t for t, v in k.items() if v['new'] == 'LOST')
     want_lost = sorted(OVERWRITE_ANSWERED + K2A_21[8][5])
-    return all_of(check(lost == want_lost, '%d lost: the 18 "No, overwrite" runs and the 3 of 2f, which had nothing '
-                        'to lose' % len(lost), 'lost: %s' % lost),
+    return all_of(check(lost == want_lost, f'{len(lost)} lost: the 18 "No, overwrite" runs and the 3 of 2f, which had '
+                        'nothing to lose', f'lost: {lost}'),
                   check(all(k[t]['new'] == 'KEPT' for t in K2A_21[1][5] + K2A_OTHER['5'] + K2A_OTHER['3b'] +
                             K2A_OTHER['3c'] + K2A_OTHER['4']), '3 + 2 + 4 + 1 kept'))
 
@@ -1090,26 +1241,28 @@ def _(x):
 
 
 def main(argv):
-    root = RECORDED
+    root = GROUND
     if '--root' in argv:
         root = os.path.abspath(argv[argv.index('--root') + 1])
     x = Ctx(root)
+    known = expected.known('overwrite', [c[0] for c in CLAIMS])
     bad = []
     for cid, where, text, fn in CLAIMS:
         try:
             ok, note = fn(x)
         except (OSError, IndexError, ValueError, AttributeError, TypeError, KeyError) as e:
-            ok, note = False, 'cannot check: %s: %s' % (type(e).__name__, e)
+            ok, note = False, f'cannot check: {type(e).__name__}: {e}'
         if not ok:
             bad.append(cid)
-        print('%-15s %-24s %s' % ('holds' if ok else 'DOES NOT HOLD', cid, text[:150]))
+        print(f'{"holds" if ok else "DOES NOT HOLD":<15} {cid:<24} {text[:150]}')
         if not ok or '-v' in argv:
-            print('%15s %s' % ('', note[:400]))
-    unexpected = set(bad) - KNOWN
-    missing = KNOWN - set(bad)
-    print('== %d claims, %d hold, %d do not: %s' % (len(CLAIMS), len(CLAIMS) - len(bad), len(bad), ', '.join(bad) or 'none'))
+            print(f'{"":15} {note[:400]}')
+    unexpected = set(bad) - known
+    missing = known - set(bad)
+    print(f'== {len(CLAIMS)} claims, {len(CLAIMS) - len(bad)} hold, {len(bad)} do not: ' + (', '.join(bad) or 'none'))
     if unexpected or missing:
-        print('== UNEXPECTED: %s; listed in KNOWN but held: %s' % (sorted(unexpected), sorted(missing)))
+        print(f'== UNEXPECTED: {sorted(unexpected)}; listed in scripts\\expect\\overwrite.txt but held: '
+              f'{sorted(missing)}')
         return 1
     return 0
 

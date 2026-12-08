@@ -1,93 +1,114 @@
 # Measured: when Keepass2Android and KeePassDroid write an older copy over a newer file
 
-Run 2026-11-15 on an Android emulator, for the storage rethink (`EVALUATION-final.md` 2.3 A and
-section 8, run 1). The question: a phone program holds a copy it opened earlier, the file on the
-phone's storage is meanwhile replaced by a newer one (a synchronizer bringing KeePass's later save),
-and the phone program then saves. Exactly when does it write its older copy over the newer file,
-losing everything KeePass wrote since, and when does it notice?
+Measured on an Android emulator on 2026-12-08, for the storage rethink (`EVALUATION-final.md` 2.3 A
+and section 8, run 1). The question: a phone program holds a copy it opened earlier, the file on the
+phone's storage is meanwhile replaced by a newer copy (a synchronizer bringing KeePass's later
+save), and the phone program then saves. Exactly when does it write its older copy over the newer
+file, losing everything KeePass wrote since, and when does it notice?
 
-**The evidence** is in `spikes\storage\android\recorded\overwrite\`: `base\` the dumps of the
-four given files; `runs\<program>\<run>\` each pulled file's dump and its diffs against NEW-diff and
-OLD (`runs\not-counted\` for the attempts not counted); `logs\runs\<program>\<run>.log` every step a
-run pressed, every dialog's text and buttons, the file's size, time and hash before and after the
-replacement and at the pull, the stored preferences where a run logged them; `logs\verdicts*.txt`
-the read-back line of every file; `spikes\storage\android\scripts\flows\`, `spikes\storage\android\scripts\` and `spikes\storage\android\probe\overwrite\` as they stood at the end. Machine
-paths are written `<work>`. No database is copied.
+**The evidence** is the ground's overwrite part, `spikes\storage\android\ground\overwrite\`: `base\`
+the dumps of the four given files; `runs\<program>\<case>\` each pulled file's dump and its diffs
+against NEW-diff and OLD (`runs\not-counted\` for the four attempts of section 2.5);
+`logs\runs\<program>\<case>.log` every step a case took with its UTC time, every dialog's text and
+buttons, the file's size, time and hash as given, before and after the replacement and at the pull,
+and the stored preferences where a case logs them (`logs\not-counted\` for the attempts);
+`logs\verdicts.txt` and `logs\verdicts-not-counted.txt` the read-back line of every file;
+`logs\explore\` the three explorations (1.4). The session's run log,
+`spikes\storage\android\ground\sessions\g1.log`, holds the programs' pins, the starting states and
+every case's outcome and times. Machine paths are written `<home>` and `<work>`. No database is
+copied.
 
 **Everything in the tables is measured**: a file a program left on the emulator, pulled back and
-read with KeePassLib 2.62. What is read from a program's source is said so in prose and marked
-**read**; nothing read is in a table. Two of the project's decisions arrived while this ran and shape
-it: KeePassDroid is no longer one of the Android programs in scope and is incompatible, as measured, with a
-synchronized or merged database, so its part was cut to the baseline and its lock (section 3); and
-the weight moved to Keepass2Android, whose own synchronization is measured in the companion report
-`measured-k2a-synchronize.md`.
+read with KeePassLib 2.62. What is read from a program's source is marked **read** in the prose;
+nothing read is in a table. Two of the project's decisions shape it: KeePassDroid is not among the
+Android programs in scope and is incompatible, as measured, with a synchronized or merged database,
+so its part is the baseline and its lock (section 3); and the weight is on Keepass2Android, whose
+own synchronization is measured in the companion report `measured-k2a-synchronize.md`.
 
-## 1. How the runs were made
+## 1. How the cases run
 
 ### 1.1 Programs and emulator
 
-The APKs of `measured-android.md` 1.1, installed on the emulator `kpg30` by that measurement and
-held to their pins again before the first run: `verify-apks.sh` (each file's SHA-256, a verifying
-signature, the one pinned signer) passed for all three, and the APK each installed package runs
-from hashed to the pinned value: Keepass2Android 1.15-r6 `5c446a4f...`, KeePassDroid 2.7
-`513b2555...`, KeePassDX 4.5.8 `8aaac6a0...` (`logs\verify.txt`; `spikes\storage\android\scripts\check.sh` prints the
-installed files' hashes). Android 11, API 30, x86_64, headless, as in
-`measured-android.md` 1.2; started without wiping, and every run clears the program's data
-(`pm clear`) first. The device's time zone is Europe/Berlin, so the logs print file times at
-+0100. No window was shown on the desktop.
+The ground's session g1, on 2026-12-08 from 00:52 to 03:26 UTC, on the emulator `kpg30`: Android
+11, API 30, the `google_apis` x86_64 image, emulator 37.2.13.0 (build 16740729), headless, started
+cold and without wiping; no window is shown on the desktop. At the session's start `verify-apks.sh`
+holds each of the three pinned APKs to its SHA-256, a verifying signature and the one pinned signer.
+It passed for all three, and the APK each installed package runs from hashed to its pinned file:
+Keepass2Android 1.15-r6 (versionCode 254) `5c446a4f...891d`, KeePassDroid 2.7 (versionCode 223)
+`513b2555...a762` (the session's run log). Every case starts from its starting state's snapshot
+(1.4), and the device's clock is set to the host's after each load. The device's time zone is an
+hour ahead of UTC, so the logs print file times at +0100 and the steps' times in UTC.
 
 ### 1.2 The databases
 
-Made by the probe of `measured-android.md` 1.3 over **KeePassLib 2.62**, with one command added
-(`makeow`, `spikes\storage\android\probe\overwrite\Store.cs`), invented content, the invented password of that report, no window:
+Made by `run.ps1` with the probe of `measured-android.md` 1.3 over **KeePassLib 2.62**, with one
+command added (`makeow`, `spikes\storage\android\probe\overwrite\Store.cs`), invented content, the
+invented password of that report, no window:
 
 | file | what it is | size |
 | --- | --- | --- |
 | `OLD` | the main base `S-argon` of `measured-android.md` 1.3 (Argon2d, KDBX 4.1), X1's notes holding 1500 random characters | 9301 bytes |
 | `NEW-diff` | OLD with three changes standing for what KeePass wrote later, all at 2026-11-01T18:00:00Z: **RV** "KPG revocation", a new entry in the plugin's group `KPG` with the custom string `KPG.Revoked.c2` (a revocation record); **M1**'s custom string `KPG.base` changed from `{"v":0}` to `{"v":1,"by":"KeePass"}`, the old version put into history first as KeePass's dialog does; **X1** deleted, with its deletion record. RV's notes hold 4000 random characters | 11621 bytes |
-| `NEW-same` | the same three changes with RV's notes cut to 1309 characters, so that the file is **exactly OLD's length** (found by search; its dump differs from NEW-diff's in that one line) | 9301 bytes |
+| `NEW-same` | the same three changes with RV's notes cut to 1313 characters, so that the file is **exactly OLD's length** (found by search; its dump differs from NEW-diff's in that one line) | 9301 bytes |
 | `NEW-ident` | OLD's bytes exactly: a replacement that changes the file's time and nothing else | 9301 bytes |
 
-The read-back (`verdict.sh`) dumps a pulled file with the probe and says for NEW's three changes
-whether they are there: **kept** is RV present, M1 at `v1`, X1 gone with its record; **lost** is RV
-absent, M1 at `v0`, X1 present with no record. It names the entry the phone added and says when the
-bytes are exactly one of the given files. Each dump is diffed against NEW-diff's and OLD's
-(`runs\<program>\<run>\*.vs-NEW.diff.txt`, `*.vs-OLD.diff.txt`).
+The read-back (`verdict.sh`) dumps a pulled file with the probe and reports, for NEW's three
+changes, whether they are there: **kept** is RV present, M1 at `v1`, X1 gone with its record;
+**lost** is RV absent, M1 at `v0`, X1 present with no record. It names the entry the phone added
+and notes when the bytes are exactly those of a given file. Each dump is diffed against NEW-diff's
+and OLD's (`runs\<program>\<case>\*.vs-NEW.diff.txt`, `*.vs-OLD.diff.txt`).
 
 ### 1.3 The replacement
 
-`replace.sh` stands for a synchronizer bringing KeePass's later save: `adb push` of the arriving
-copy over the **same path** in `/sdcard/Download`, then the file's modification time set with the
-device's own `touch`. The file the program opens is given the device clock less 600 s when it is
-pushed. **Later** is the device clock at the replacement (at least 600 s past the opened file's
-time); **equal** is the opened file's time exactly, nanoseconds included (copied with `touch -r`
-through a reference file taken just before the push); **earlier** is the opened file's time less
-3600 s. Every replacement logs the file's size, time and SHA-256 before and after, and the pull
-logs them again; the logs show every time came out as the case names. **On screen**: the
-replacement made with the program in front. **In the background**: HOME, the replacement, then the
-program brought back by its launcher.
+`replace.sh` (`spikes\storage\android\scripts\k2a\`) stands for a synchronizer bringing KeePass's
+later save: `adb push` of the arriving copy over the **same path** in `/sdcard/Download`, then the
+file's modification time set with the device's own `touch`. The file the program opens is given the
+device clock less 600 s when it is pushed. **Later** is the device clock at the replacement (at
+least 600 s past the opened file's time); **equal** is the opened file's time exactly, nanoseconds
+included (copied with `touch -r` through a reference file taken just before the push); **earlier**
+is the opened file's time less 3600 s. Every replacement logs the file's size, time and SHA-256
+before and after, and the pull logs them again; the logs show every time came out as the case
+names. **On screen**: the replacement made with the program in front. **In the background**: HOME,
+the replacement, then the program brought back by its launcher.
 
-### 1.4 The flows and what was counted
+### 1.4 The cases and what is counted
 
-`run-ow.sh` runs one case from cleared data: the program's data cleared, OLD pushed alone, a flow
-run by `k.py` (the driver of `measured-android.md`, given commands to run the replacement on this
-side, to log a dialog's title, message and buttons, to scroll a settings list and to read a
-checkbox), and every file left in `Download` pulled. The flows are in `spikes\storage\android\scripts\flows\` (`k2a-ow-*.flow`,
-`kpd-ow-*.flow`, `k2a-ans-*.flow` for the answers). Counted: runs whose flow ended without a
-failure. Not counted, each repeated with its flow corrected (`logs\not-counted\`, read-backs in
-`runs\not-counted\`), and every one of them leaving the file as NEW-diff byte for byte:
+The emulator's harness, `spikes\storage\android\scripts\run.py` over a live Appium session, runs
+each case from its starting state's snapshot. Keepass2Android's state is `none`: nothing stored in
+its preferences, all-files access allowed, the system file picker opened once and left in Download,
+then the program cleared again and never started; `none-pin` is the same with a screen lock PIN set
+on the device (section 2.6). KeePassDroid's is `kpd`, prepared the same way with its first-start
+notices answered. A case pushes OLD alone into Download with its time set (1.3), takes its steps,
+and 2 s after the last pulls every file left in Download. The steps are those of `k2a_cases.py` and
+`kpd_cases.py`, in the vocabulary of `steps.py`, which runs the replacement on this side, logs a
+dialog's title, message and buttons, scrolls a settings list and reads a checkbox; every step is
+logged with its UTC time. The cases are lines of three batches of `scripts\batches\`, in the
+measurement's order: `k2a-device.txt` (sections 2.1 to 2.4), `k2a-settings.txt` (2.5 and 2.6) and
+`kpd.txt` (section 3). In session g1 they ran between 01:23 and 03:06 UTC among the other
+measurements' cases; Keepass2Android's counted runs took 62.4 to 130.1 s each, KeePassDroid's 47.3
+to 65.4 s.
 
-- the first Keepass2Android "Cancel" run, whose flow expected the group view after Cancel and found
-  the entry editor still open;
-- two attempts at section 2.5 whose press on the setting landed on no line (the checkbox stayed
-  checked; the dialog came at the save, as with the setting on);
-- two attempts at section 2.5 that did turn the setting off, whose flow then expected no question
-  and stopped at the dialog it got (section 2.5 reports what they showed);
-- the first two attempts at section 2.6, whose flow did not expect the program to leave for the
-  home screen after QuickUnlock.
+Counted: the runs that end without a failure, each read back. Not counted: the four deliberate
+attempts of section 2.5, cases of their own in `k2a-settings.txt` under attempt tags, each on the
+file name of the run it stands beside (`k2a-nocheck-later-diff-r1.kdbx`, `-r2`). Each expects no
+question and fails at the dialog it gets, and each left the file as NEW-diff byte for byte
+(`logs\not-counted\`, read-backs in `runs\not-counted\`):
 
-Counted: **Keepass2Android 32 runs** (21 in section 2.1, 7 in 2.2 to 2.4, 2 in 2.5 and
-2 in 2.6), **KeePassDroid 4 runs**. KeePassDX was not run (section 4).
+- two that show the File handling screen and press nothing (`nocheck-later-diff-r1-attempt1`,
+  `nocheck-later-diff-r2-attempt1`): the checkbox read checked before and after, the preference
+  stored true; the dialog came at the save, as with the setting on;
+- two that turn the setting off (`nocheck-later-diff-r1-attempt2`,
+  `nocheck-later-diff-r2-attempt2`): the checkbox true, then false, the preference stored false; the
+  dialog came all the same (section 2.5 reports what they showed).
+
+Counted: **Keepass2Android 32 runs** (21 in section 2.1, 7 in 2.2 to 2.4, 2 in 2.5 and 2 in 2.6),
+**KeePassDroid 4 runs**. KeePassDX is not run (section 4). The three explorations count nothing:
+the storage list (`x-storages`, section 2.1) and the group view's menu (`x-menu`, which offers
+**Synchronize database...**, section 2.4), both in `k2a-device.txt`, and an open over WebDAV with
+nothing stored (`x-webdav`, in `k2a-webdav.txt`), which the program refuses as cleartext ("Cannot
+connect to file provider service Cleartext HTTP is disabled by user preference. Go to app
+settings/File handling if you really want to use HTTP.") and which therefore fails at the file its
+browser does not list.
 
 ## 2. Keepass2Android 1.15-r6
 
@@ -95,8 +116,9 @@ Counted: **Keepass2Android 32 runs** (21 in section 2.1, 7 in 2.2 to 2.4, 2 in 2
 
 The file opened through the system file picker (the program's list of storage types offers no
 local file on this device: System file picker, Dropbox, Google Drive, OneDrive, SFTP, FTP, WebDAV,
-ownCloud, Nextcloud, Samba, pCloud, MEGA; measured on its screen), unlocked, the replacement made,
-then an entry `phone-<run>` added at the root and saved by the editor's Save.
+ownCloud, Nextcloud, Samba, pCloud, MEGA; measured on its screen, `logs\explore\k2a-storages.log`),
+unlocked, the replacement made, then an entry `phone-<run>` added at the root and saved by the
+editor's Save.
 
 | case | replacement | counted runs | what the program showed | the file afterwards | NEW's changes |
 | --- | --- | --- | --- | --- | --- |
@@ -138,16 +160,17 @@ nothing (2g, 2h); the group view went on showing the copy in memory until the sa
 | case | counted runs | sequence | what the program showed | the file afterwards | NEW's changes |
 | --- | --- | --- | --- | --- | --- |
 | 3a, open and unlocked | (2.1) | as 2.1 | the dialog at Save | by the answer | by the answer |
-| 3b, its own lock, on a device with no screen lock | 1 | open; replacement (NEW-diff, later) while open; the lock button; the lock screen then says "Password-based QuickUnlock not available" ("QuickUnlock using a part of your password is blocked because screen lock is not activated on your device"), offering **Close database**, which was pressed; the program started again; the password screen for the same file; unlocked; entry added and saved | after unlocking, KPG listed **KPG revocation** (NEW's); **no dialog** at Save | NEW with the phone's entry | **kept** |
+| 3b, its own lock, on a device with no screen lock | 1 | open; replacement (NEW-diff, later) while open; the lock button; on the lock screen **Close database**, pressed; the program started again; the password screen for the same file; unlocked; entry added and saved | after unlocking, KPG listed **KPG revocation** (NEW's); **no dialog** at Save | NEW with the phone's entry | **kept** |
 | 3c, closed and reopened | 3 | open; lock; Close database; replacement (NEW-diff, later) while closed; started again, unlocked, entry added and saved | KPG listed KPG revocation; no dialog at Save | NEW with the phone's entry | **kept**, in every run |
 | 3d, its own lock with **QuickUnlock** (a screen lock set) | see 2.6 | | | | |
 
 So unlocking with the password after "Close database" reads the file again: what the program then
 holds is NEW, and a save keeps it. **Read**: with QuickUnlock enabled (its default, a checkbox on
-the password screen, checked) the lock keeps the database in memory
-(`src/keepass2android-app/app/App.cs:128-147`); only when QuickUnlock cannot be used is it unloaded
-(`:148-158`). On this device QuickUnlock was refused because no screen lock was set, so the lock
-screen offered only Close database. Section 2.5 has the lock with a screen lock set.
+the password screen, checked in every listing of that screen here) the lock keeps the database in
+memory (`src/keepass2android-app/app/App.cs:128-147`); only when QuickUnlock cannot be used is it
+unloaded (`:148-158`). These cases run with no screen lock set on the device and press Close
+database on the lock screen; what else that screen shows is not logged. Section 2.6 has the lock
+with a screen lock set, where the lock screen offers QuickUnlock.
 
 ### 2.3 Nothing changed on the phone
 
@@ -172,7 +195,7 @@ ask about. Its own synchronization of a remote file, with changes on both sides,
 
 The setting is on its screen under More options, Settings, App, **File handling**: "Check for
 modifications", "Check whether the file was modified externally before saving changes", checked by
-default. The flow opens the screen, scrolls to the line, presses it, reads the checkbox before and
+default. The case opens the screen, scrolls to the line, presses it, reads the checkbox before and
 after, and logs the program's stored preferences (read as root from its own SharedPreferences file)
 before the screen, on it, and after the press.
 
@@ -181,33 +204,31 @@ before the screen, on it, and after the press.
 | 6a, check turned off | 1 | open; the setting pressed (checkbox true, then false); back; replacement (NEW-diff, later); entry added and saved; "No, overwrite" | `CheckForFileChangesOnSave` false | **the "Merge changes?" dialog all the same** | OLD with the phone's entry | lost (by the answer) |
 | 6b, check turned off, then the database closed and opened again | 1 | as 6a, with lock, Close database, start, unlock between the press and the replacement | false, before and after the reopen | **the dialog all the same** | OLD with the phone's entry | lost (by the answer) |
 
-Two earlier attempts of 6a ended at the dialog (their flow expected no question and stopped there,
-so they are not counted); both stored false and both showed the dialog, the file left as NEW-diff.
-So **on this release, turning "Check for modifications" off did not stop the question for a file
-from the system picker**, in all four runs that stored it false (6a, 6b and the two attempts).
-**This contradicts the read**: at `v1.15-r6`
-the save skips the check when that preference is false (`SaveDB.cs:138-146`, the preference read
-at `app/App.cs:512-513` with the key the screen stores). What makes the release ask anyway was not
-found. The setting therefore neither helps nor hurts here; for a remote file see
-`measured-k2a-synchronize.md`.
+The two attempts that turn the setting off (section 1.4) end at the dialog, since they expect no
+question, and are not counted; both stored false and both showed the dialog, the file left as
+NEW-diff. So **on this release, turning "Check for modifications" off did not stop the question for
+a file from the system picker**, in all four cases that stored it false (6a, 6b and the two
+attempts). **This contradicts the read**: at `v1.15-r6` the save skips the check when that
+preference is false (`SaveDB.cs:138-146`, the preference read at `app/App.cs:512-513` with the key
+the screen stores). What makes the release ask anyway was not found. The setting therefore neither
+helps nor hurts here; for a remote file see `measured-k2a-synchronize.md`.
 
-**A side effect of merely opening that screen**, measured in all six runs that showed it (6a, 6b,
-the two attempts above and the two whose press missed, section 1.4): before it,
-the program had stored none of these preferences; once the File handling screen had been shown,
-it had stored `UseOfflineCache` true, **`SyncOfflineCacheInBackground_key` true** ("Synchronize in
-background"), `CheckForFileChangesOnSave` true, `UseFileTransactions` true and
-`AlwaysMergeOnConflict` false, with nothing pressed. The program's own code reads "Synchronize in
-background" as false when nothing is stored (read: `app/App.cs:1331-1336`), and the screen's
-declared default is true (`Resources/xml/pref_app_file_handling.xml:16-22`): **showing the screen
-once turns it on**. For a file from the system picker it changed nothing measured here (the dialog
-came in all six runs that had shown the screen); what it does to a remote file is in
-`measured-k2a-synchronize.md`.
+**A side effect of merely opening that screen**, measured in all six cases that showed it (6a, 6b
+and the four attempts of section 1.4): before it, the program had stored none of these
+preferences; once the File handling screen had been shown, it had stored `UseOfflineCache` true,
+**`SyncOfflineCacheInBackground_key` true** ("Synchronize in background"),
+`CheckForFileChangesOnSave` true, `UseFileTransactions` true and `AlwaysMergeOnConflict` false,
+with nothing pressed. The program's own code reads "Synchronize in background" as false when
+nothing is stored (read: `app/App.cs:1331-1336`), and the screen's declared default is true
+(`Resources/xml/pref_app_file_handling.xml:16-22`): **showing the screen once turns it on**. For a
+file from the system picker it changed nothing measured here (the dialog came in all six cases that
+had shown the screen); what it does to a remote file is in `measured-k2a-synchronize.md`.
 
 ### 2.6 Its own lock with QuickUnlock
 
-With a screen lock PIN set on the device for these runs (`spikes\storage\android\scripts\pin.sh`, taken away again after
-them), which is what makes the program offer QuickUnlock (QuickUnlock itself is on by default:
-"Enable QuickUnlock" checked on the password screen).
+From the starting state `none-pin`: `none` with a screen lock PIN set on the device, which every
+other state of these cases lacks, and which is what makes the program offer QuickUnlock
+(QuickUnlock itself is on by default: "Enable QuickUnlock" checked on the password screen).
 
 | case | counted runs | sequence | what the program showed | the file afterwards | NEW's changes |
 | --- | --- | --- | --- | --- | --- |
@@ -218,11 +239,11 @@ the save then asks, as in 2.1. Only Close database and a full unlock (2.2) read 
 
 ## 3. KeePassDroid 2.7
 
-Cut to the baseline and its lock when KeePassDroid was found incompatible with a synchronized or
-merged database; what is here is the evidence for that finding. The file opened through
-its Open button (the system file picker; on Android 11 the program offers no field for a path:
-read, `res/layout-v30/file_selection_filename.xml`; on its screen only the Open button), unlocked,
-the replacement made, an entry added at the root by ADD ENTRY and saved by the editor's SAVE.
+The baseline and its lock only, KeePassDroid being incompatible with a synchronized or merged
+database; what is here is the evidence for that finding. The file opened through its Open button
+(the system file picker; on Android 11 the program offers no field for a path: read,
+`res/layout-v30/file_selection_filename.xml`; on its screen only the Open button), unlocked, the
+replacement made, an entry added at the root by ADD ENTRY and saved by the editor's SAVE.
 
 | case | replacement | counted runs | what the program showed | the file afterwards | NEW's changes |
 | --- | --- | --- | --- | --- | --- |
@@ -233,15 +254,15 @@ the replacement made, an entry added at the root by ADD ENTRY and saved by the e
 (`app/src/main/java/com/keepassdroid/database/edit/SaveDB.java:54-75`), and its lock clears the
 loaded database (`fragments/PasswordFragment.java:398-403`), every unlock loading afresh
 (`:740-756`). Its application timeout (five minutes by default) goes through the same lock
-(`timeout/TimeoutHelper.java`; not run). Cases 2 to 5 were not run, since KeePassDroid is incompatible.
+(`timeout/TimeoutHelper.java`; not run). Cases 2 to 5 are not run, since KeePassDroid is
+incompatible.
 
 ## 4. Not run, and why
 
-- **KeePassDX**: only if both programs were complete with time left; the time went to
-  Keepass2Android's synchronization instead. What is known is the spike's: a replacement whose time
-  did not move on by ten seconds was saved over without a dialog (`spikes/revocation-merge`
-  `RESULTS.md` 6, keepPC; read: `DatabaseTaskNotificationService.kt:219` compares the time only).
-- **KeePassDroid cases 2 to 5**: cut when KeePassDroid was found incompatible (section 3).
+- **KeePassDX**: not run here; its overwrite is measured in `measured-keepassdx.md` 4, with the
+  replacement of section 1.3 on its own bases (read: `DatabaseTaskNotificationService.kt:219`
+  compares the time only).
+- **KeePassDroid cases 2 to 5**: not run, KeePassDroid being incompatible (section 3).
 - **Keepass2Android, a file reached by a path** (`file://`): its storage list offers none on this
   device, so a phone cannot reach a file that way except through another program's
   intent. **Read**: such a file would be checked by its time first (more than one second later)
@@ -250,8 +271,8 @@ loaded database (`fragments/PasswordFragment.java:398-403`), every unlock loadin
 - **Keepass2Android's application timeout**: not run; **read**, it locks through the same
   `App.Lock` as the button.
 - **KeePass holding the database open over the overwritten file** (does its next save offer
-  Synchronize, and does it put the entries back?): it needs KeePass's window, which this run does
-  not start.
+  Synchronize, and does it put the entries back?): it needs KeePass's window, which the emulator's
+  harness does not start.
 - **Any device but this emulator**, any Android but 11.
 
 ## 5. What the operator can rely on
@@ -271,13 +292,14 @@ for modifications" turned off (2.5).
 
 - **"Yes, merge"**: the file afterwards holds NEW's changes and the phone's (3 of 3).
 - **"Cancel"**: nothing is written; the phone's change stays unsaved in the editor.
-- **Doing nothing but look**: opening, browsing, viewing, locking and closing write nothing (2 of 2).
+- **Doing nothing but look**: opening, browsing, viewing, locking and closing write
+  nothing (2 of 2).
 - **"Close database" and a full unlock with the password**, before or after the file changes: the
   program reads the file afresh, and a save then keeps NEW (4 of 4).
 - **"Synchronize database..."** before an edit, on a picked file: the program takes up the file's
   changes, and the following save asks nothing and keeps them (1 of 1).
 - The question does not depend on times or sizes: any change of content is caught, whatever the
-  file's time says (equal, earlier) and whatever its length. A replacement that changes nothing is,
+  file's time (equal, earlier) and whatever its length. A replacement that changes nothing is,
   rightly, not asked about.
 
 **The shortest operating rule**: *Never answer "No, overwrite": when Keepass2Android asks "Merge
