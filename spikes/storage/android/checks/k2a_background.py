@@ -19,7 +19,7 @@ the paper's, and are applied everywhere:
 
 - a time is the difference of two time stamps of the step log, rounded to the whole second as the
   paper writes its times: from the event's own line (a press by its `tapped` line, the thaw by the
-  line `server thawed` that `server.sh` prints) to the first `watch` line that shows the change.
+  line `server thawed` that `rclone.sh` prints) to the first `watch` line that shows the change.
   `watch.sh` polls every 2 s and logs a line only when something changed, so the change happened
   between that line and the line before it; "within N s" holds when the line showing it is at most
   N s after the event, and the ground places a change no closer than its poll;
@@ -88,6 +88,11 @@ SECTION2 = ALL_OFF + ALL_ON
 # on return; in the other off runs the question stood.
 B_OFF = 'bg-b-amcoff-r1'
 STOOD = [t for t in ALL_OFF if t != B_OFF]
+# State b with the setting off twice more (k2a-bg-off.txt, session g6): r3 as B_OFF, r2 with its
+# synchronization at the server and the question standing, as the other off runs.
+B_REPEATS = ['bg-b-amcoff-r2', 'bg-b-amcoff-r3']
+B_NO_QUESTION = 'bg-b-amcoff-r3'
+B_STOOD = 'bg-b-amcoff-r2'
 # The run whose device log holds the race's exception.
 CAUGHT = 'bg-b-amcon-r2'
 CANCEL = {'A': 'cancel-A-r1', 'B': 'cancel-B-r1'}
@@ -99,16 +104,18 @@ NOT_COUNTED = ['sftp-s2-r1-hostkey', 'sftp-s4-merge-r1-hostkey']
 C_REPEATS = ['bg-c-amcon-r2', 'bg-c-amcon-r3']
 D_REPEATS = [f'bg-d-amcon-r{n}' for n in range(4, 9)]
 ADV_REPEATS = ['adv-r2', 'adv-r3', 'adv-r4']
-REPEATS = C_REPEATS + ADV_REPEATS + D_REPEATS
+REPEATS = C_REPEATS + ADV_REPEATS + D_REPEATS + B_REPEATS
+ON_REPEATS = C_REPEATS + ADV_REPEATS + D_REPEATS
 PACE_OF = dict({t: 'bg-c-amcon-r1' for t in C_REPEATS}, **{t: 'bg-d-amcon-r2' for t in D_REPEATS},
-               **{t: ADV for t in ADV_REPEATS})
+               **{t: ADV for t in ADV_REPEATS}, **{t: B_OFF for t in B_REPEATS})
 # The sessions the cases ran in, by batch: (session, batch, cases, UTC from, UTC to, shortest,
 # longest).
 SESSIONS = [('g4', 'k2a-background', SECTION2 + list(CANCEL.values()), '06:21', '07:54', 269.1, 516.2),
             ('g4', 'k2a-bg-restart', C_REPEATS, '08:01', '08:17', 484.9, 492.1),
             ('g5', 'k2a-desk', [ADV], '09:10', '09:22', 701.1, 701.1),
             ('g5', 'k2a-sftp', NOT_COUNTED + list(SFTP.values()), '09:22', '09:42', 152.7, 626.5),
-            ('g5', 'k2a-race', ADV_REPEATS + D_REPEATS, '09:42', '10:53', 410.2, 721.0)]
+            ('g5', 'k2a-race', ADV_REPEATS + D_REPEATS, '09:42', '10:53', 410.2, 721.0),
+            ('g6', 'k2a-bg-off', B_REPEATS, '14:58', '15:14', 470.6, 499.3)]
 STATE_FLOW = {'a': 'k2a-bg-a.flow', 'b': 'k2a-bg-b.flow', 'c': 'k2a-bg-c.flow', 'd': 'k2a-bg-d.flow'}
 ON_POINTS = ['unattended', 'after-return', 'second-save', '']
 STAMP = '%Y-%m-%dT%H:%M:%S.%f'
@@ -117,7 +124,7 @@ STAMP = '%Y-%m-%dT%H:%M:%S.%f'
 def off_points(t):
     """The named points of an off run: a run where the question stood keeps `question-left`, the run
     where it did not keeps its second save."""
-    if t == B_OFF:
+    if t in (B_OFF, B_NO_QUESTION):
         return ['unattended', 'after-return', 'second-save', '']
     return ['unattended', 'question-left', 'after-return', '']
 
@@ -587,11 +594,11 @@ def apk_block(lines, name):
     return out
 
 
-@claim('1-installed', '1, the program', 'at the start of g4 and g5 the installed package runs from the pinned file, '
+@claim('1-installed', '1, the program', 'at the start of g4, g5 and g6 the installed package runs from the pinned file, '
        '5c446a4f...891d, versionCode 254, versionName 1.15-r6; the pinned APK verifies, its one signer matching')
 def _(x):
     out = []
-    for g in ('g4', 'g5'):
+    for g in ('g4', 'g5', 'g6'):
         s = x.session(g)
         b = apk_block(s, 'k2a-1.15-r6')
         out.append(check(f'keepass2android.keepass2android installed apk sha256 {K2A_APK} (the pinned file)' in s and
@@ -599,7 +606,7 @@ def _(x):
                              y.endswith(' versionName=1.15-r6') for y in s) and
                          'Verifies' in b and 'Number of signers: 1' in b and 'SIGNER MATCH' in b,
                          '', f'{g}: {b[:3]}'))
-    return all_of(*out, check(True, 'g4, g5: the installed APK the pinned file, 254, 1.15-r6, the APK verified'))
+    return all_of(*out, check(True, 'g4, g5, g6: the installed APK the pinned file, 254, 1.15-r6, the APK verified'))
 
 
 @claim('1-version', '1, the program', 'version 1.15-r6 in every step log, counted, not counted and repeated')
@@ -609,11 +616,11 @@ def _(x):
                 f'{len(logs)} logs name versionName=1.15-r6')
 
 
-@claim('1-booted', '1, the program', 'the emulator, Android 11 (API 30) on emulator 37.2.13.0, booted in 66 s in g4 '
-       'and 50 s in g5; before the first case of g5 the harness started it again, cold')
+@claim('1-booted', '1, the program', 'the emulator, Android 11 (API 30) on emulator 37.2.13.0, booted in 66 s in g4, '
+       '50 s in g5 and 38 s in g6; before the first case of g5 the harness started it again, cold')
 def _(x):
     out = []
-    for g, secs in (('g4', 66), ('g5', 50)):
+    for g, secs in (('g4', 66), ('g5', 50), ('g6', 38)):
         s = x.session(g)
         got = [int(m.group(1)) for m in (re.search(r'^### \S+ booted after (\d+) s$', y) for y in s) if m]
         out.append(check(got == [secs] and any(y.startswith('android 11 api 30 ') for y in s) and
@@ -647,7 +654,7 @@ def _(x):
 
 
 @claim('1-pace', '1, the pace', 'every case at its pace, scripts\\pace\\k2a-background\\<case>.txt, a repeat at the '
-       'pace of bg-c-amcon-r1, bg-d-amcon-r2 or adv-r1')
+       'pace of bg-b-amcoff-r1, bg-c-amcon-r1, bg-d-amcon-r2 or adv-r1')
 def _(x):
     out = []
     logs = [(t, t, x.log(t)) for t in COUNTED] + [(t, t, x.nc_log(t)) for t in NOT_COUNTED] + \
@@ -752,8 +759,8 @@ def _(x):
 
 
 def outcomes_in_sessions(x):
-    """Every case's CASE line in g4 and g5, by tag."""
-    return {**case_lines(x, 'g4'), **case_lines(x, 'g5')}
+    """Every case's CASE line in g4, g5 and g6, by tag."""
+    return {**case_lines(x, 'g4'), **case_lines(x, 'g5'), **case_lines(x, 'g6')}
 
 
 @claim('1-counted', '1, counted', '16 runs: 11 in section 2, 2 in section 3, 1 in section 4, 2 in section 5; each '
@@ -776,7 +783,8 @@ def _(x):
 
 
 @claim('1-repeats', '1, the repeats', 'state c with the setting on twice more, state d with it on five times more, the '
-       'six turns three times more; laid out apart; all ten ended without a failure')
+       'six turns three times more, state b with the setting off twice more; laid out apart; all twelve ended without '
+       'a failure')
 def _(x):
     logs = sorted(f[:-4] for f in os.listdir(os.path.join(x.repeats, 'logs', 'sync')) if f.endswith('.log'))
     c = outcomes_in_sessions(x)
@@ -830,7 +838,7 @@ def device_logs(x):
 def _(x):
     kept = device_logs(x)
     counted = [t for t, _ in kept if any(re.match(rf'^  {re.escape(t)}: \d+ fatal exception\(s\) in the device log$', y)
-                                         for g in ('g4', 'g5') for y in x.session(g))]
+                                         for g in ('g4', 'g5', 'g6') for y in x.session(g))]
     return check(len(kept) == len(COUNTED) + len(NOT_COUNTED) + len(REPEATS) and len(counted) == len(kept),
                  f'{len(kept)} cases, each with its logcat.txt and its count in the session\'s run log',
                  f'counted in the sessions: {len(counted)} of {len(kept)}')
@@ -1530,6 +1538,41 @@ def _(x):
     return all_of(*out)
 
 
+def b_stood_cell(x, col, t):
+    """State b with the setting off where the synchronization reached the server: read as the off
+    runs where the question stood, state d's cells but the return, which is a start from the
+    launcher, as state a's."""
+    return cell(x, 'a' if col == 'return' else 'd', 'off', col, t)
+
+
+@claim('2-b-off-repeats', '2, each run', 'state b with the setting off twice more: bg-b-amcoff-r3 as bg-b-amcoff-r1 '
+       '(the notification "Synchronizing cached database..." / "Loading source file..." at the thaw and gone 41 s after '
+       'it, 62 s after the save; no request of the program at the server from the open to the second save; no '
+       'question, the group list on return; the second save asked, the dialog 31 s after the press); bg-b-amcoff-r2 '
+       'as the off runs where the question stood (the request in the second of the thaw, "User interaction required" '
+       'within 2 s, the dialog on return, BACK, HOME 30 s, force-stopped, started and unlocked: the dialog again, no '
+       'second save); in both the server\'s file SNEW-fixed and the cache the phone\'s copy throughout')
+def _(x):
+    out = []
+    for t in B_REPEATS:
+        out.append(state_is(x.rep, 'b', t))
+        for col in ('started', 'asked', 'server', 'cache', 'return', 'left'):
+            out.append(b_off_cell(x.rep, col, t) if t == B_NO_QUESTION else b_stood_cell(x.rep, col, t))
+    r3 = x.rep.log(B_NO_QUESTION)
+    second = r3.time(r3.tapped('Save', r3.find(r'\] k2a-bg-second\.flow:\d+ '))).replace(microsecond=0)
+    gets = [w for w, m in file_requests(x.rep, B_NO_QUESTION) if m == 'GET']
+    out.append(check(len(gets) >= 2 and gets[0] < r3.freeze()[0] and not [w for w in gets[1:] if w < second] and
+                     gets[1] - second <= timedelta(seconds=1),
+                     f'{B_NO_QUESTION}: no request from the open to the second save',
+                     f'{B_NO_QUESTION}: requests {[str(w.time()) for w in gets]}'))
+    r2 = x.rep.log(B_STOOD)
+    sec = r2.thaw()[0].replace(microsecond=0)
+    gets = [w for w, m in file_requests(x.rep, B_STOOD) if m == 'GET']
+    out.append(check(any(sec <= w <= sec + timedelta(seconds=1) for w in gets),
+                     f'{B_STOOD}: the request in the second of the thaw', f'{B_STOOD}: requests {gets}'))
+    return all_of(*out)
+
+
 # ------------------------------------------------------------------ 3 Cancel at the question
 
 def in_order(lg, rxs):
@@ -2036,23 +2079,27 @@ def _(x):
 
 # ------------------------------------------------------------------ 7 not run, and why
 
-@claim('7-more-repeats', '7, more repeats', 'each state with the setting off once, state a with it on once; with it on, '
-       'state b twice, state c three times (two repeats), state d eight times (five repeats)')
+@claim('7-more-repeats', '7, more repeats', 'with the setting off, state b three times (two repeats) and every other '
+       'state once; with it on, state a once, state b twice, state c three times (two repeats), state d eight times '
+       '(five repeats)')
 def _(x):
-    runs = {(s, 'off'): len(OFF[s]) for s in 'abcd'}
+    runs = {(s, 'off'): len(OFF[s]) + sum(1 for t in REPEATS if t.startswith(f'bg-{s}-amcoff-')) for s in 'abcd'}
     runs.update({(s, 'on'): len(ON[s]) + sum(1 for t in REPEATS if t.startswith(f'bg-{s}-amcon-')) for s in 'abcd'})
-    want = {('a', 'off'): 1, ('b', 'off'): 1, ('c', 'off'): 1, ('d', 'off'): 1, ('a', 'on'): 1, ('b', 'on'): 2,
+    want = {('a', 'off'): 1, ('b', 'off'): 3, ('c', 'off'): 1, ('d', 'off'): 1, ('a', 'on'): 1, ('b', 'on'): 2,
             ('c', 'on'): 3, ('d', 'on'): 8}
     logs = {f[:-4] for f in os.listdir(os.path.join(x.repeats, 'logs', 'sync')) if f.endswith('.log')}
-    return check(runs == want and set(C_REPEATS + D_REPEATS) <= logs, f'{runs}', f'runs {runs}, repeats {sorted(logs)}')
+    return check(runs == want and set(C_REPEATS + D_REPEATS + B_REPEATS) <= logs, f'{runs}',
+                 f'runs {runs}, repeats {sorted(logs)}')
 
 
-@claim('7-question-stands', '7, a second save while the question stands', 'BACK left the dialog in all three off runs '
-       'where it stood, and after a restart the open raised it again before the group list could be reached, 3 runs of '
-       '3; in bg-b-amcoff-r1 no question stood on return, and the second save asked it itself')
+@claim('7-question-stands', '7, a second save while the question stands', 'BACK left the dialog in all four off runs '
+       'where it stood, bg-b-amcoff-r2 among them, and after a restart the open raised it again before the group list '
+       'could be reached, 4 runs of 4; in bg-b-amcoff-r1 and r3 no question stood on return, and the second save '
+       'asked it itself')
 def _(x):
-    return all_of(each(STOOD, lambda t: off_question_left(x, t), '3 of 3'),
-                  cell(x, 'b', 'off', 'return', B_OFF), cell(x, 'b', 'off', 'left', B_OFF))
+    return all_of(each(STOOD, lambda t: off_question_left(x, t), '3 of 3'), off_question_left(x.rep, B_STOOD),
+                  cell(x, 'b', 'off', 'return', B_OFF), cell(x, 'b', 'off', 'left', B_OFF),
+                  b_off_cell(x.rep, 'return', B_NO_QUESTION), b_off_cell(x.rep, 'left', B_NO_QUESTION))
 
 
 @claim('7-screen-off', '7, a long time with the screen off', 'the screen off for 50 to 56 s per run')
@@ -2079,7 +2126,7 @@ def _(x):
        'section 2 and 1 in section 4, or in the 10 repeats; every such run showed and stored "Synchronize in '
        'background" on')
 def _(x):
-    runs = [(t, x) for t in [*ALL_ON, ADV]] + [(t, x.rep) for t in REPEATS]
+    runs = [(t, x) for t in [*ALL_ON, ADV]] + [(t, x.rep) for t in ON_REPEATS]
     return each(runs, lambda tp: all_of(no_merge_question(tp[1], tp[0]),
                                         check(screen_shown_on(tp[1].log(tp[0])), '', f'{tp[0]}: the screen')),
                 f'{len(runs)} runs')

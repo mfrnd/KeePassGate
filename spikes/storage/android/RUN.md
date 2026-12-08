@@ -25,8 +25,9 @@ Everything behind them is here: the database builders and readers (`probe\`), th
 full run of every batch of the harness, laid out as the papers name their evidence, which every
 paper cites and every check of `checks\` reads. A later run is held to the ground (5.6).
 
-The ground ran on 2026-12-08: 226 cases in six sessions on the emulator (5.5), laid out into
-`ground\`, where every claim of the five checks holds (section 3).
+The ground ran on 2026-12-08: 226 cases in six sessions on the emulator, and in a seventh, g6, four
+cases more and one case again (5.5), laid out into `ground\`, where every claim of the five checks
+holds (section 3).
 
 ## 1. Where the papers' evidence is
 
@@ -55,8 +56,8 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 
 | Run | Command, from the branch root | Writes | Takes |
 | --- | --- | --- | --- |
-| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 67 s |
-| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's six sessions, 10.9 hours (5.5) |
+| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 59 s |
+| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's seven sessions, 11.3 hours (5.5) |
 | R3, a run laid out | section 5.4 | a record of the ground's layout | the ground's, 33 minutes |
 | R4, a record held to the ground | section 5.6 | `<out>\`, and prints | the ground against itself, 60 s |
 
@@ -76,11 +77,11 @@ exits 0 when exactly the claims its list in `scripts\expect\` names do not hold,
 
 | Paper | Check | Claims | Hold on the ground | Its list |
 | --- | --- | ---: | ---: | --- |
-| measured | `checks\tables.py` | 391 | 391 | `expect\tables.txt`: none |
-| overwrite | `checks\overwrite.py` | 122 | 122 | `expect\overwrite.txt`: none |
+| measured | `checks\tables.py` | 394 | 394 | `expect\tables.txt`: none |
+| overwrite | `checks\overwrite.py` | 123 | 123 | `expect\overwrite.txt`: none |
 | synchronize | `checks\k2a_synchronize.py` | 209 | 209 | `expect\k2a-synchronize.txt`: none |
 | keepassdx | `checks\keepassdx.py` | 276 | 276 | `expect\keepassdx.txt`: none |
-| background | `checks\k2a_background.py` | 157 | 157 | `expect\k2a-background.txt`: none |
+| background | `checks\k2a_background.py` | 158 | 158 | `expect\k2a-background.txt`: none |
 
 `checks\tables.py --bases` holds measured 1.3's three base claims on the bases `run.ps1` makes
 again, and `scripts\compare_times.py` the background paper's 16 times on the ground. k2a-store's
@@ -327,7 +328,7 @@ second question, the write-protected mode's missing add button).
 | `k2a-device.txt` | first, `measured-android.md` 2; overwrite, `measured-overwrite.md` 2 | Keepass2Android on device files: the rename of G, the delete, the six merges of C and P; the storage list and the group menu; every overwrite of OLD by an arriving copy, in the foreground, in the background, at a close, a look and a synchronize | 38 | `none` |
 | `k2a-settings.txt` | overwrite 2.5, 2.6; synchronize 6, 7, 9 | Keepass2Android's File handling settings and QuickUnlock: the check for modifications turned off, reopened, the two attempts at the setting (shown, turned off with the question left), "Always merge on conflict", and QuickUnlock over a replaced file | 11 | `none`, `none-pin`, `sa`, `sa-pin` |
 | `k2a-webdav.txt` | synchronize 2, 3, 5, 8; overwrite's WebDAV exploration | Keepass2Android over WebDAV with no desktop writer: cases 1 to 3c, 5 and 8, and the storage's refusal of cleartext with nothing stored | 13 | `none`, `sa` |
-| `kpd.txt` | first, `measured-android.md` 3; overwrite 3 | KeePassDroid: the four saves, the edits, the delete, the menus, the edit at step 2 with its password not typed; the overwrite in the foreground and at a lock | 13 | `kpd` |
+| `kpd.txt` | first, `measured-android.md` 3; overwrite 3 | KeePassDroid: the four saves, the edits, the delete, the menus, the edit at step 2 with its password not typed, E1's editor saved with nothing changed (twice); the overwrite in the foreground and at a lock | 15 | `kpd` |
 | `k2a-crash.txt` | the k2a-store measurement's race (5.8) | twelve WebDAV cases (`davquick`) with no pause before "Synchronize cache copy with source", for whether a release still has the crash there | 12 | `a` |
 | `kpdx-first.txt` | first, `measured-android.md` 4 | KeePassDX: the six "Merge from ..." of C and P, the edits, the rename of G | 9 | `dx` |
 | `kpdx-bases.txt` | `measured-keepassdx.md` 2.1, 8.2 | KeePassDX's save of B41 and of B41aes and chain E's first four steps, whose files are the bases DXSAVE, DXAES and DXEDIT of the cases after them | 3 | `dx` |
@@ -342,8 +343,9 @@ second question, the write-protected mode's missing add button).
 | `k2a-desk.txt` | synchronize 4; background 4 | the desktop writing between two presses (`mksnew.sh`, `deskstep.sh`): cases 4, 4b and 4 B, and the six alternating turns | 6 | `sa`, `b` |
 | `k2a-sftp.txt` | background 5 | Keepass2Android over SFTP, with the first run of each case, whose host key question stands | 4 | `sa` |
 | `k2a-race.txt` | 5.8 | the six alternating turns three times more and state d with the merge setting on five times more, at their cases' pace, for the rate of the race | 8 | `sa` |
+| `k2a-bg-off.txt` | background 2 | state b with the merge setting off twice more, at its case's pace, for whether the synchronization the save starts reaches the server | 2 | `b` |
 
-226 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
+230 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.
@@ -387,9 +389,10 @@ measurement's way back (`item7.sh`, `sync.sh`) and item 8 (`item8.sh`), the part
 verdicts about the two overwrite runs it read back, and KeePass 2.62's own Synchronize of the
 synchronize and background runs that changed both sides (`expect.sh`).
 
-The runs beyond a measurement's batches (`k2a-race.txt`, `k2a-bg-restart.txt`) are laid out alone,
-as the background family, into a record of their own (`repeats\`), so that the checks count the
-measurement's runs and nothing else; each repeat is read in the place of its case's run (5.6). The
+The runs beyond a measurement's batches (`k2a-race.txt`, `k2a-bg-restart.txt`, `k2a-bg-off.txt`)
+are laid out alone, as the background family, into a record of their own (`repeats\`), so that the
+checks count the measurement's runs and nothing else; each repeat is read in the place of its case's
+run (5.6). The
 k2a-store measurement's files (`files/pulled/`) are read by the product's reader,
 `run-test.ps1 -Test Read_the_runs -Files <files>` in a product tree at `master` `7a728d2d`, into
 `read.txt`; its step logs are kept as they are. The source harness's cells of the first measurement
@@ -403,8 +406,9 @@ throwaway files' password `<the password>`.
 
 ### 5.5 The ground
 
-Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, WSL's page
-cache dropped before and after each (5.7), the programs, the emulator and the tools the pinned ones
+Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, and its
+four lines the six did not run in a seventh, g6 (below), WSL's page cache dropped before and after
+each (5.7), the programs, the emulator and the tools the pinned ones
 of 5.1, each held to its pin at the start of each session, the bases `run.ps1`'s of that day. The
 harness ran as it stands but for one guard: sessions g1 to g3 ran without `guarded` in `run.py`,
 which fails a case under which the device leaves an adb call unanswered past its bound, where
@@ -418,6 +422,7 @@ without it the session ended (g2, below). Each session's run log is `ground\sess
 | g4 | 06:19 to 08:17 | `k2a-background`, `k2a-bg-restart` | 17 | 5 B's attempt, the question shown, as synchronize 2 reports it |
 | g5 | 08:17 to 10:53 | `k2a-desk`, `k2a-sftp`, `k2a-race` | 18 | the two first runs of the SFTP cases, the second host key question left standing, as background 1 reports them |
 | again | 10:56 to 11:46 | the cases run again, in their batches' order | 22 | `ro-r1-a1`, the write-protected opening, which offers no add button (keepassdx 5) |
+| g6 | 14:51 to 15:14 | `kpd`'s two saves with nothing changed, `k2a-device`'s case 3b again, `k2a-bg-off` | 5 | none |
 
 **What ran again**, in the session `again`, each ending without a failure but the deliberate
 `ro-r1-a1`: KeePassDX's `edit-carriers`; `kpdx-merge.txt` from `extmPD-r3` on (14 cases),
@@ -427,10 +432,20 @@ session's step log of each beside the later one's, `<tag>.log.<session>`: `edit-
 `extmPD-r3.log.g2`, the case the emulator hung under, cut off there, and `dav-AB-r2.log.g1`, the
 crash.
 
-226 cases in all, 228 with the two run again, in 10.9 hours of sessions. Loads of a state's
-snapshot: 228, 42 of them over 15 s (5.7); the emulator was started again, cold, once, before the
-first case of g5, the device leaving adb unanswered before the load, and every state prepared and
-saved again in 41.2 s.
+**The session g6**, the same day, ran the cases the six sessions did not have, each ending without
+a failure: KeePassDroid's E1 editor saved with nothing changed, twice (`edit-e1-unchanged-r1` and
+`r2`, `measured-android.md` 3.4); state b of the background measurement with the merge setting off
+twice more (`bg-b-amcoff-r2` and `r3`, background 2), laid out as repeats; and the overwrite
+measurement's case 3b again (`openclose-later-diff-r1`), its lock screen listed before Close
+database is pressed. The ground keeps g6's run of case 3b in the place of g1's. Its bases: the
+KeePassDroid and background cases were given the ground's `S-argon`, `SOLD` and `SNEW-fixed`, case
+3b the `OLD` and `NEW-diff` `run.ps1` made again that day, whose dumps are the ground's but the first
+line (overwrite 1.4).
+
+230 cases in all, 233 with the two run again and case 3b, in 11.3 hours of sessions. Loads of a
+state's snapshot: 233, 43 of them over 15 s (5.7); the emulator was started again, cold, once,
+before the first case of g5, the device leaving adb unanswered before the load, and every state
+prepared and saved again in 41.2 s.
 
 **Laid out** (5.4) into `ground\`: the source harness's cells first, then each session's cases in
 turn, a later session's tag over an earlier one's; `ground\sessions\layout.txt` and `console.txt`
@@ -495,7 +510,7 @@ aside changed holds (every moment moved alike; two runs of the same kind exchang
 On the ground: 48 tests, 48 as they must.
 
 **The ground against itself**, `reread.py <out> ground`: every part the same as itself (the first
-measurement's 300 files and 39 step logs, the overwrite measurement's 122 and 43, the synchronize
+measurement's 304 files and 41 step logs, the overwrite measurement's 122 and 43, the synchronize
 measurement's 338 and 22, the KeePassDX measurement's 1,869 and 85 with its 11 classes, the
 background measurement's 461 and 18 with its 16 times, the k2a-store measurement's 14 and 18 blocks
 and 10 step logs), and every check's claims as its list has them. The repeats read in their cases'
@@ -558,9 +573,9 @@ a page when the guest touches it, is refused while `QuickbootFileBacked` is on, 
 and needs `userfaultfd`, which `vm.unprivileged_userfaultfd = 0` denies a user here.
 
 **A slow load.** On the ground a case's load, from the program stopped to the device answering
-after the snapshot, took 4.1 s at the median and 2.5 s at the least, and 42 of the 228 took over 15
-s, up to 52.9 s: 20 of the 50 loads of the states `sa` and `b`, those of the synchronize and
-background measurements, and 22 of the other 178. `snapload-repeat.sh` loads the
+after the snapshot, took 4.1 s at the median and 2.5 s at the least, and 43 of the 233 took over 15
+s, up to 52.9 s: 20 of the 52 loads of the states `sa` and `b`, those of the synchronize and
+background measurements, and 23 of the other 181. `snapload-repeat.sh` loads the
 snapshot over and over with nothing running and dumps every thread of a load still going after 4 s
 and after 8 s: 1 slow load in 60, 32.9 s (`snapload-repeat-1.txt`, `snapload-repeat-2.txt`). In it,
 the stretch of the emulator's own lines from the boot properties to the multi-display pipe, 0.2 s in
@@ -589,7 +604,7 @@ answered after 1.7 to 3.4 s and the kept connection was gone, with D of 145, 200
 no answer in 12 s, and with D of 290 s it was answered after 3.2 s. So a case failed when its
 connection came, by the device's clock, in the second half of a turn after the connection of the
 WebDAV case before it. **`run.py` stops the program before every load**, which closes its
-connections while the device still knows them. On the ground no case met it: no step log of the 67
+connections while the device still knows them. On the ground no case met it: no step log of the 69
 loads of a case on a server, over WebDAV or SFTP, holds "The server could not be reached".
 
 **A load that ends or hangs the emulator.** `run.py` starts the emulator again, cold, up to three
@@ -653,7 +668,7 @@ reach the synchronization and 2 crash there, with the same exception from the sa
 set after a merge, throws "Same UUID for entries ... and ..." from `Database.PopulateGlobals` when
 it meets an identifier twice; in `SynchronizeCachedDatabase.Run()` the program catches and logs it.
 Every case of the synchronize and background measurements keeps its device log's exceptions
-(`<tag>.logcat.txt` beside its step log), 50 runs on the ground: the exception came in 1,
+(`<tag>.logcat.txt` beside its step log), 52 runs on the ground: the exception came in 1,
 `bg-b-amcon-r2` ("Same UUID for entries 'Q3' and 'Q3'", in `SynchronizeCachedDatabase.Run()`, caught
 and not fatal), and no run crashed. The two cases the race's batch repeats met neither: state d with
 the merge setting on in its eight runs (`bg-d-amcon-r1` to `r8`) and the six alternating turns in
@@ -664,13 +679,13 @@ their four (`adv-r1` to `r4`).
 - `ruff` passes over every Python file of this directory
   (`uv run --no-project --with ruff ruff check --no-cache spikes\storage\android`, ruff 0.17.6 with
   its defaults).
-- `run.ps1` ends green on the ground, in 67 s: the bases made again are the ground's line for line
+- `run.ps1` ends green on the ground, in 59 s: the bases made again are the ground's line for line
   but the first, every check holds every claim, and `compare.py` finds nothing that differs.
 - The tools' own tests, `scripts\proofs.py`: 48 of 48 as they must (5.6).
 - The ground read against itself, `reread.py <out> ground`: every part and every check as 5.6 has
   it.
 - The k2a-store measurement's batch on the emulator, run on 2026-12-08 from 12:47 to 13:00 UTC with
-  the harness as it stands, staged by `stage.ps1`: 10 of 10 cases ended, and held to the ground, its
+  the steps its cases run as they stand, staged by `stage.ps1`: 10 of 10 cases ended, and held to the ground, its
   reading 14 blocks of 14 the same and its questions 10 logs of 10.
 
 ## 6. `md5pair\`: KeePassDX's 32-bit attachment identity

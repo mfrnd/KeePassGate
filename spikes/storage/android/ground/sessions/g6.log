@@ -1,0 +1,136 @@
+run 20261208T145126Z: 5 cases, reset by snapshot, states kpd none b
+PART emulator 39.61 2026-12-08T14:51:26.410Z
+### 2026-12-08T14:51:26.435Z waiting for boot (up to 600 s)
+### 2026-12-08T14:52:04.994Z booted after 38 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Tue Dec  8 14:52:22 UTC 2026
+Tue Dec  8 14:52:23 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 436: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/kpd-2.7/app-general-release.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5
+  package: name='com.android.keepass' versionCode='223' versionName='2.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+com.android.keepass installed: versionCode=223 minSdk=16 targetSdk=36 versionName=2.7
+com.android.keepass installed apk sha256 513b2555dbebf8324d81455642f1b709c3692e7558110b576f90f715035ca762 (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 103.40 2026-12-08T14:52:30.199Z
+PART prep kpd 113.22 2026-12-08T14:52:40.016Z
+screen lock PIN set: False
+long press after 400 ms
+<home>/kpg-emulator/files/bases/B40.kdbx: 1 file pushed, 0 skipped. 13.3 MB/s (15941 bytes in 0.001s)
+Success
+appops set
+[2026-12-08T14:52:47.390Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-08T14:52:47.626Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-08T14:52:49.303Z]   desc:Show roots after 1 press(es)
+[2026-12-08T14:52:49.304Z]   (1.91 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+[2026-12-08T14:52:51.796Z] pick kpd-prep.kdbx
+[2026-12-08T14:52:52.113Z]   tapped text:kpd-prep.kdbx
+[2026-12-08T14:52:52.114Z]   (0.32 s)
+[2026-12-08T14:52:52.114Z] waitfor rid:pass_ok 30
+[2026-12-08T14:52:53.873Z]   (1.76 s)
+Success
+appops set
+[2026-12-08T14:52:59.179Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-08T14:52:59.510Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-08T14:53:01.318Z]   desc:Show roots after 1 press(es)
+[2026-12-08T14:53:01.319Z]   (2.14 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+state kpd: all-files access No operations. Default mode: default
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save kpd 143.51 2026-12-08T14:53:10.308Z
+OK
+PART prep none 165.12 2026-12-08T14:53:31.921Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-08T14:53:58.584Z] tap rid:start_open_file
+[2026-12-08T14:53:58.765Z]   tapped rid:start_open_file
+[2026-12-08T14:53:58.765Z]   (0.18 s)
+[2026-12-08T14:53:58.765Z] tap text:System file picker
+[2026-12-08T14:54:01.493Z]   tapped text:System file picker
+[2026-12-08T14:54:01.493Z]   (2.73 s)
+[2026-12-08T14:54:01.493Z] waitfor desc:Show roots 30
+[2026-12-08T14:54:04.295Z]   (2.80 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save none 204.84 2026-12-08T14:54:11.640Z
+OK
+PART prep b 212.41 2026-12-08T14:54:19.207Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state b: prefs set B:  <boolean name="permit_cleartext_traffic" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+PART snapshot-save b 215.45 2026-12-08T14:54:22.245Z
+OK
+PART cases 219.98 2026-12-08T14:54:26.777Z
+CASE 2026-12-08T14:55:29.439Z kpd edit-e1-unchanged-r1: rc=0, 62.5 s: snapshot load 16.6 s, session 9.9 s, the file put in place 0.1 s, the steps 33.7 s, the pull 2.3 s
+CASE 2026-12-08T14:56:13.920Z kpd edit-e1-unchanged-r2: rc=0, 44.4 s: snapshot load 2.9 s, session 8.1 s, the file put in place 0.1 s, the steps 31.0 s, the pull 2.4 s
+CASE 2026-12-08T14:58:18.806Z k2a openclose-later-diff-r1: rc=0, 124.8 s: snapshot load 5.4 s, session 8.2 s, the file put in place 0.1 s, the steps 108.8 s, the pull 2.3 s
+  bg-b-amcoff-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-08T15:06:09.479Z k2a-sy bg-b-amcoff-r2: rc=0, 470.6 s: snapshot load 6.4 s, session 8.2 s, the file put in place 2.8 s, the steps 450.4 s, the pull 2.7 s
+  bg-b-amcoff-r3: 0 fatal exception(s) in the device log
+CASE 2026-12-08T15:14:28.943Z k2a-sy bg-b-amcoff-r3: rc=0, 499.3 s: snapshot load 3.6 s, session 8.1 s, the file put in place 0.7 s, the steps 484.4 s, the pull 2.5 s
+PART cases-done 1422.15 2026-12-08T15:14:28.943Z
+PART stopped 1431.88 2026-12-08T15:14:38.679Z
+5 cases, 0 failed

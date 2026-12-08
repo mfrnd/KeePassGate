@@ -43,6 +43,8 @@ K2A_CASES = ('rename-g', 'delete', 'merge-CP-r1', 'merge-PC-r1', 'merge-CP-r2', 
              'merge-CP-r3', 'merge-PC-r3')
 KPD_CASES = ('save-argon', 'save-aes', 'save-aes-nocd', 'save-aes-plain', 'edit-e1-password-not-typed',
              'delete', 'menus', 'edit-e1', 'edit-carriers')
+# KeePassDroid's two saves with nothing changed (3.4), in session g6.
+KPD_FILL = ('edit-e1-unchanged-r1', 'edit-e1-unchanged-r2')
 # KeePassDX's cases in session g2, and its step 3 (edit-carriers), which ran in the session `again`.
 KDX_CASES = ('merge-fromCP-r1', 'merge-fromPC-r1', 'merge-fromPC-r2', 'merge-fromPC-r3', 'merge-fromCP-r2',
              'edit-e1', 'merge-fromCP-r3', 'rename-g')
@@ -59,7 +61,7 @@ PINS = (
      '0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939', '254', ('g1',)),
     ('KeePassDroid', 'com.android.keepass', 'kpd-2.7',
      '513b2555dbebf8324d81455642f1b709c3692e7558110b576f90f715035ca762',
-     '692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5', '223', ('g1',)),
+     '692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5', '223', ('g1', 'g6')),
     ('KeePassDX', 'com.kunzisoft.keepass.libre', 'kpdx-4.5.8',
      '8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74',
      '7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04', '45800', ('g2', 'again')),
@@ -269,8 +271,8 @@ def apk_block(log, dl):
 
 
 @claim('1.1-pins', '1.1, the table', "each program held at its sessions' start (Keepass2Android and KeePassDroid "
-       "in g1, KeePassDX in g2 and again): the file's SHA-256, a verifying signature, one signer with the pinned "
-       'digest, the versionCode, and the installed APK the pinned file')
+       "in g1, KeePassDroid in g6, KeePassDX in g2 and again): the file's SHA-256, a verifying signature, one signer "
+       'with the pinned digest, the versionCode, and the installed APK the pinned file')
 def _(x):
     out = []
     for name, pkg, dl, sha, signer, code, sessions in PINS:
@@ -307,16 +309,19 @@ def part_time(log, part):
 
 
 @claim('1.2-sessions', '1.2 and 1.4', 'sessions g1 on 2026-12-08 from 00:52 to 03:26 UTC, g2 from 03:26 UTC, '
-       'again from 10:56 to 11:46 UTC: Android 11, API 30, x86_64, emulator 37.2.13.0 (build 16740729); '
-       'Keepass2Android\'s and KeePassDroid\'s cases in g1 from 01:09 to 03:02, KeePassDX\'s merges, step 2 and the '
-       'rename in g2 from 03:29 to 03:47, its step 3 in again from 10:58 to 11:01; every one ended')
+       'again from 10:56 to 11:46 UTC, g6 from 14:51 to 15:14 UTC: Android 11, API 30, x86_64, emulator 37.2.13.0 '
+       '(build 16740729); Keepass2Android\'s and KeePassDroid\'s cases in g1 from 01:09 to 03:02, KeePassDX\'s merges, '
+       'step 2 and the rename in g2 from 03:29 to 03:47, its step 3 in again from 10:58 to 11:01, KeePassDroid\'s two '
+       'saves with nothing changed in g6 from 14:54 to 14:56; every one ended')
 def _(x):
     out = []
-    windows = {'g1': ('01:09', '03:02'), 'g2': ('03:29', '03:47'), 'again': ('10:58', '11:01')}
+    windows = {'g1': ('01:09', '03:02'), 'g2': ('03:29', '03:47'), 'again': ('10:58', '11:01'),
+               'g6': ('14:54', '14:56')}
     for session, start, stop, cases in (('g1', '00:52', '03:26', [('k2a', t) for t in K2A_CASES] +
                                          [('kpd', t) for t in KPD_CASES]),
                                         ('g2', '03:26', None, [('kpdx', t) for t in KDX_CASES]),
-                                        ('again', '10:56', '11:46', [('kpdx', t) for t in KDX_AGAIN])):
+                                        ('again', '10:56', '11:46', [('kpdx', t) for t in KDX_AGAIN]),
+                                        ('g6', '14:51', '15:14', [('kpd', t) for t in KPD_FILL])):
         log = x.session(session)
         lines = case_lines(log)
         got = [lines.get(c) for c in cases]
@@ -488,7 +493,7 @@ def _(x):
 
 @claim('1.5-counted', '1.5', 'counted: Keepass2Android 15 (4 saves, 5 operations, 6 merges), KeePassDroid 8 '
        '(4 saves, 3 operations, 1 menu listing), KeePassDX 15 (4, 5, 6), every one ended without a failure; the '
-       "deliberate case edit-e1-password-not-typed alone below not-counted\\")
+       "deliberate cases edit-e1-password-not-typed and edit-e1-unchanged-r1 and r2 alone below not-counted\\")
 def _(x):
     k, p, d = counted(x, 'k2a'), counted(x, 'kpd'), counted(x, 'kpdx')
     ok_k = len(k) == 15 and sum(t.startswith('save-') for t in k) == 4 and sum(t.startswith('merge-') for t in k) == 6
@@ -502,8 +507,9 @@ def _(x):
             p_nc = os.path.join(x.root, sub)
             if os.path.isdir(p_nc):
                 nc += [os.path.join(sub, f) for f in sorted(os.listdir(p_nc))]
-    want = [os.path.join('logs', 'runs', 'kpd', 'not-counted', 'edit-e1-password-not-typed.log'),
-            os.path.join('runs', 'kpd', 'not-counted', 'edit-e1-password-not-typed')]
+    deliberate = ('edit-e1-password-not-typed',) + KPD_FILL
+    want = ([os.path.join('logs', 'runs', 'kpd', 'not-counted', t + '.log') for t in deliberate] +
+            [os.path.join('runs', 'kpd', 'not-counted', t) for t in deliberate])
     return all_of(check(ok_k, f'k2a: {len(k)} logs'), check(ok_p, f'kpd: {len(p)} logs'),
                   check(ok_d, f'kpdx: {len(d)} logs'),
                   check(not failed, 'every counted log ends with flow rc=0', 'not rc=0: ' + ', '.join(failed)),
@@ -892,6 +898,66 @@ def masked(d):
     def one(m):
         return '<now>' if m.group(0) >= NOW else m.group(0)
     return [re.sub(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', one, y) for y in d.lines]
+
+
+UNCHANGED = ('edit-e1-unchanged-r1', 'edit-e1-unchanged-r2')
+
+
+def unchanged_run(x, t):
+    """A run of 3.4: its step log, the file the session pushed and the file pulled, and its dump."""
+    log = x.log('runs', 'kpd', 'not-counted', t + '.log')
+    pushed = [m.group(1) for m in (re.search(r'^pushed sha256 ([0-9a-f]{64})$', y) for y in log) if m]
+    dev = [m.group(1) for m in (re.search(r'^device \S+ sha256 ([0-9a-f]{64}) ', y) for y in log) if m]
+    return log, pushed, dev, x.d('runs', 'kpd', 'not-counted', t, f'kpd-{t}.kdbx.dump.txt')
+
+
+@claim('3.4-written', '3.4', 'E1 opened in the editor by EDIT and saved by SAVE with nothing typed, twice: both runs '
+       'ended without a failure, and in both the program wrote the file at the press on SAVE, the file\'s time within '
+       'a second of the press')
+def _(x):
+    out = []
+    for t in UNCHANGED:
+        log, pushed, dev, _ = unchanged_run(x, t)
+        typed = [y for y in log if re.search(r'kpd-edit-unchanged\.flow:\d+ (append|appendpw|type) ', y)]
+        save = next((i for i, y in enumerate(log) if re.search(r'kpd-edit-unchanged\.flow:\d+ tapor entry_save ', y)), -1)
+        tap = next((y for y in log[save + 1:] if re.search(r"tapped .*'SAVE'$", y)), '') if save >= 0 else ''
+        pressed = datetime.fromisoformat(tap[1:24]) if tap else None
+        m = [re.search(r' mtime (\S+) (\d\d:\d\d:\d\d\.\d{6})\d* \+0100$', y) for y in log if y.startswith('device ')]
+        written = (datetime.fromisoformat(f'{m[-1].group(1)}T{m[-1].group(2)}') - timedelta(hours=1)) if m and m[-1] \
+            else None
+        gap = abs((written - pressed).total_seconds()) if written and pressed else 99.0
+        out.append(check(outcome(log).startswith('### flow rc=0 ') and not typed and pushed and dev and
+                         dev[-1] != pushed[0] and gap <= 1,
+                         f'{t}: rc=0, nothing typed, the file written {gap:.1f} s from the press on SAVE '
+                         f'({pushed[:1] and pushed[0][:8]} to {dev[-1:] and dev[-1][:8]})',
+                         f'{t}: {outcome(log)}; {pushed[:1]} {dev[-1:]}; {gap:.1f} s'))
+    return all_of(*out)
+
+
+@claim('3.4-file', '3.4', "in both runs E1's every field as it was; E1's modification time moved and one history item "
+       "added holding the version before the save, the same strings, attachment and tags; G's and the root's "
+       "modification times moved, KPG's, R1's and the marker's kept; and, as at every KeePassDroid save, the node "
+       'custom data deleted and SettingsChanged not written; nothing else')
+def _(x):
+    b = x.base('S-argon')
+    out = []
+    for t in UNCHANGED:
+        _, _, _, r = unchanged_run(x, t)
+        cur = [y for y in b.get(r'^E E1 (S|A|tags) ')]
+        out += [check(cur and all(y in r.lines for y in cur), f'{t}: E1\'s {len(cur)} strings, attachment and tags as '
+                      'given', f'{t}: E1 differs'),
+                version_added(b, r, 'E1', 'H2026-11-01T14:00:00Z', False),
+                moved(b, r, 'E E1', 't.modified'), moved(b, r, 'G G', 't.modified'), moved(b, r, 'G Root', 't.modified'),
+                same(b, r, 'G GKPG', 't.modified'), same(b, r, 'E R1', 't.modified'), same(b, r, 'E Gm', 't.modified'),
+                only_changes(b, r, r'^(E E1 (H2026-11-01T14:00:00Z |history\.count |t\.(modified|accessed) |usage |CD )'
+                                   r'|G (G|Root) t\.(modified|accessed) |E R1 CD |G G CD |M settingsChanged )')]
+    return all_of(*out)
+
+
+@claim('3.4-alike', '3.4', 'the two runs read back alike, the moments of the run set aside')
+def _(x):
+    a, c = (Counter(masked(unchanged_run(x, t)[3])) for t in UNCHANGED)
+    return check(a == c, 'the two files alike but for the moments of the run', delta_text(a, c))
 
 
 @claim('3.3', '3.3', 'the deliberate case edit-e1-password-not-typed ended without a failure and made step 2\'s edit: '

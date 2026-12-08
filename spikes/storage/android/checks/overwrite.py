@@ -2,8 +2,9 @@
 
 What is checked is what the emulator's cases left under `ground\\overwrite\\`: the dumps of the four
 given files, the read-back of every file a phone left, its diffs, the verdict lines and the step
-logs, and beside them the session's run log, `ground\\sessions\\g1.log`, with the programs' pins,
-the starting states and every case's outcome and times. Each claim below is one cell of a table, or
+logs, and beside them the sessions' run logs, `ground\\sessions\\g1.log` and `g6.log`, where case
+3b ran again with its lock screen listed, with the programs' pins, the starting states and every
+case's outcome and times. Each claim below is one cell of a table, or
 one number of the prose around it, named by its section and case; the check states it over the
 lines that decide it, prints `holds` or `DOES NOT HOLD` with those lines, and exits 0 when exactly
 the claims listed in `scripts\\expect\\overwrite.txt` do not hold.
@@ -29,8 +30,10 @@ import expected
 
 GROUND = os.path.join(HERE, '..', 'ground', 'overwrite')
 PINS = os.path.join(HERE, '..', 'scripts', 'kpd', 'android.sha256')
-# The session this measurement's cases ran in, its run log beside the part in `sessions\`.
+# The session this measurement's cases ran in, and the session that ran case 3b again with its lock
+# screen listed, their run logs beside the part in `sessions\`.
 SESSION = 'g1'
+FILL = 'g6'
 
 MERGE_TITLE = 'Merge changes?'
 MERGE_TEXT = ('The database file was modified externally. Do you want to load and merge the changes before '
@@ -252,9 +255,9 @@ class Ctx:
         self.verdicts = self.read_verdicts('verdicts.txt')
         self.verdicts_nc = self.read_verdicts('verdicts-not-counted.txt')
 
-    def session(self):
-        """The session's run log, beside the part as the ground lays it out."""
-        p = os.path.join(self.root, '..', 'sessions', SESSION + '.log')
+    def session(self, name=SESSION):
+        """A session's run log, beside the part as the ground lays it out."""
+        p = os.path.join(self.root, '..', 'sessions', name + '.log')
         if p not in self.cache:
             self.cache[p] = read(p)
         return self.cache[p]
@@ -459,13 +462,22 @@ def apk_blocks(lines):
     return out
 
 
-def case_lines(x):
-    """The session's CASE lines by program and tag: (end, rc, seconds)."""
+def case_lines(x, name=SESSION):
+    """A session's CASE lines by program and tag: (end, rc, seconds)."""
     out = {}
-    for y in x.session():
+    for y in x.session(name):
         m = re.match(r'^CASE (\S+)Z (\S+) (\S+): rc=(\d+), ([\d.]+) s:', y)
         if m:
             out[(m.group(2), m.group(3))] = (datetime.strptime(m.group(1)[:19], STAMP), int(m.group(4)), float(m.group(5)))
+    return out
+
+
+def counted_lines(x):
+    """The CASE line of every run the part holds: case 3b's from the session that ran it again,
+    every other from the measurement's session."""
+    out = case_lines(x)
+    later = case_lines(x, FILL)
+    out.update({('k2a', t): later[('k2a', t)] for t in K2A_OTHER['3b'] if ('k2a', t) in later})
     return out
 
 
@@ -483,35 +495,40 @@ def _(x):
                         'emulator 37.2.13.0, build 16740729'))
 
 
-@claim('1.1-apks', '1.1', 'verify-apks.sh passed for all three pinned APKs: the hash, a verifying signature, the one '
-       'pinned signer')
+@claim('1.1-apks', '1.1', 'verify-apks.sh passed for all three pinned APKs, in g1 and in g6: the hash, a verifying '
+       'signature, the one pinned signer')
 def _(x):
-    blocks, out = apk_blocks(x.session()), []
-    for name, (_, f, signer) in sorted(pins().items()):
-        b = blocks.get(name, [])
-        out.append(check(b[:1] == [f] and 'Verifies' in b and 'Number of signers: 1' in b and
-                         any(y.endswith('certificate SHA-256 digest: ' + signer) for y in b) and 'SIGNER MATCH' in b and
-                         not [y for y in b if 'MISMATCH' in y or 'NOT FETCHED' in y],
-                         f'{name}: Verifies, one signer, {signer[:8]}..., SIGNER MATCH', f'{name}: {b[:3]}'))
-    out.append(check(len(blocks) == 3, 'three APKs held'))
+    out = []
+    for session in (SESSION, FILL):
+        blocks = apk_blocks(x.session(session))
+        for name, (_, f, signer) in sorted(pins().items()):
+            b = blocks.get(name, [])
+            out.append(check(b[:1] == [f] and 'Verifies' in b and 'Number of signers: 1' in b and
+                             any(y.endswith('certificate SHA-256 digest: ' + signer) for y in b) and
+                             'SIGNER MATCH' in b and not [y for y in b if 'MISMATCH' in y or 'NOT FETCHED' in y],
+                             f'{session} {name}: Verifies, one signer, {signer[:8]}..., SIGNER MATCH',
+                             f'{session} {name}: {b[:3]}'))
+        out.append(check(len(blocks) == 3, f'{session}: three APKs held'))
     return all_of(*out)
 
 
-@claim('1.1-installed', '1.1', 'the APK each installed package runs from hashed to its pinned file: Keepass2Android '
-       '1.15-r6 (versionCode 254) 5c446a4f...891d, KeePassDroid 2.7 (versionCode 223) 513b2555...a762')
+@claim('1.1-installed', '1.1', 'the APK each installed package runs from hashed to its pinned file, in g1 and in g6: '
+       'Keepass2Android 1.15-r6 (versionCode 254) 5c446a4f...891d, KeePassDroid 2.7 (versionCode 223) 513b2555...a762')
 def _(x):
-    s, p, out = x.session(), pins(), []
-    for pkg, name, code, version, short in (('keepass2android.keepass2android', 'k2a-1.15-r6', '254', '1.15-r6',
-                                             ('5c446a4f', '891d')),
-                                            ('com.android.keepass', 'kpd-2.7', '223', '2.7', ('513b2555', 'a762'))):
-        got = [y for y in s if y.startswith(pkg + ' installed apk sha256 ')]
-        ver = [y for y in s if y.startswith(pkg + ' installed: ')]
-        h = got[0].split()[4] if got else ''
-        out.append(check(h == p[name][0] and h.startswith(short[0]) and h.endswith(short[1]) and
-                         got[0].endswith(' (the pinned file)') and ver and
-                         re.search(rf'versionCode={code} .*versionName={re.escape(version)}$', ver[0]),
-                         f'{name}: {h[:8]}...{h[-4:]}, the pinned file, versionCode {code}',
-                         f'{name}: {got}; {ver}'))
+    p, out = pins(), []
+    for session in (SESSION, FILL):
+        s = x.session(session)
+        for pkg, name, code, version, short in (('keepass2android.keepass2android', 'k2a-1.15-r6', '254', '1.15-r6',
+                                                 ('5c446a4f', '891d')),
+                                                ('com.android.keepass', 'kpd-2.7', '223', '2.7', ('513b2555', 'a762'))):
+            got = [y for y in s if y.startswith(pkg + ' installed apk sha256 ')]
+            ver = [y for y in s if y.startswith(pkg + ' installed: ')]
+            h = got[0].split()[4] if got else ''
+            out.append(check(h == p[name][0] and h.startswith(short[0]) and h.endswith(short[1]) and
+                             got[0].endswith(' (the pinned file)') and ver and
+                             re.search(rf'versionCode={code} .*versionName={re.escape(version)}$', ver[0]),
+                             f'{session} {name}: {h[:8]}...{h[-4:]}, the pinned file, versionCode {code}',
+                             f'{session} {name}: {got}; {ver}'))
     return all_of(*out)
 
 
@@ -590,23 +607,29 @@ def _(x):
     return all_of(*out)
 
 
-@claim('1.4-session', '1.4', 'in session g1 between 01:23 and 03:06 UTC: Keepass2Android\'s counted runs 62.4 to '
-       '130.1 s each, KeePassDroid\'s 47.3 to 65.4 s; every counted run rc=0, the four attempts and the WebDAV '
-       'exploration rc=1')
+@claim('1.4-session', '1.4', 'in session g1 between 01:23 and 03:06 UTC, case 3b again in session g6 from 14:56 to '
+       '14:58 UTC: Keepass2Android\'s counted runs 62.4 to 130.1 s each, KeePassDroid\'s 47.3 to 65.4 s; every '
+       'counted run rc=0, the four attempts and the WebDAV exploration rc=1')
 def _(x):
-    c = case_lines(x)
+    c = counted_lines(x)
     attempts = [n[4:] for n in NOT_COUNTED['shown'] + NOT_COUNTED['off']]
     mine = ([('k2a', t) for t in K2A_COUNTED + attempts + list(EXPLORATIONS)] + [('kpd', t) for t in KPD_COUNTED])
     missing = [k for k in mine if k not in c]
     if missing:
         return False, f'no CASE line for {missing}'
-    begin = min(c[k][0] - timedelta(seconds=c[k][2]) for k in mine)
-    end = max(c[k][0] for k in mine)
+    later = [('k2a', t) for t in K2A_OTHER['3b']]
+    g1 = [k for k in mine if k not in later]
+    begin = min(c[k][0] - timedelta(seconds=c[k][2]) for k in g1)
+    end = max(c[k][0] for k in g1)
+    b3 = c[later[0]]
     k2a = [c[('k2a', t)][2] for t in K2A_COUNTED]
     kpd = [c[('kpd', t)][2] for t in KPD_COUNTED]
     failed = sorted(t for (p, t), v in c.items() if (p, t) in mine and v[1] != 0)
     return all_of(check(begin.strftime('%H:%M') == '01:23' and end.strftime('%H:%M') == '03:06',
-                        f'from {begin.strftime(STAMP)} to {end.strftime(STAMP)}'),
+                        f'g1: from {begin.strftime(STAMP)} to {end.strftime(STAMP)}'),
+                  check(later[0] in case_lines(x, FILL) and
+                        (b3[0] - timedelta(seconds=b3[2])).strftime('%H:%M') == '14:56' and
+                        b3[0].strftime('%H:%M') == '14:58', f'3b in {FILL}: {b3[2]} s to {b3[0].strftime(STAMP)}'),
                   check((min(k2a), max(k2a)) == (62.4, 130.1), f'Keepass2Android {min(k2a):.1f} to {max(k2a):.1f} s'),
                   check((min(kpd), max(kpd)) == (47.3, 65.4), f'KeePassDroid {min(kpd):.1f} to {max(kpd):.1f} s'),
                   check(failed == sorted(attempts + ['x-webdav']), 'rc=1: ' + ', '.join(failed)))
@@ -841,6 +864,39 @@ def _(x):
                         'the listing after the start: ' + ' | '.join(shown[:8])),
                   check(start < unlock < lg.step(r'waitfor fabAddNew', unlock) < lg.step(r'tap menu_save$', unlock),
                         'unlocked, the entry saved'))
+
+
+LOCK_SCREEN = [('collapsing_toolbar', 'desc', 'QuickUnlock'), ('filename_label', 'text', 'Storage probe (invented)'),
+               ('quick_unlock_blocked_title', 'text', 'Password-based QuickUnlock not available'),
+               ('alert_message', 'text', ('QuickUnlock using a part of your password is blocked because screen lock '
+                                          'is not activated on your device. This behavior is to protect you in case '
+                                          'somebody watched you entering your QuickUnlock key.')),
+               ('QuickUnlock_buttonEnableLock', 'text', 'Enable screen lock'),
+               ('QuickUnlock_buttonLock', 'text', 'Close database'), ('QuickUnlock_button', 'text', 'QuickUnlock!')]
+
+
+@claim('2.2-3b-lock-screen', '2.2, case 3b, the lock screen', 'listed before Close database is pressed: the '
+       'QuickUnlock screen, the database named "Storage probe (invented)", "Password-based QuickUnlock not available", '
+       '"QuickUnlock using a part of your password is blocked because screen lock is not activated on your device. '
+       'This behavior is to protect you in case somebody watched you entering your QuickUnlock key.", the buttons '
+       'Enable screen lock, Close database and QuickUnlock!, and no field for the password\'s characters')
+def _(x):
+    lg = x.log('k2a', K2A_OTHER['3b'][0])
+    lock = lg.step(r'tap menu_lock$')
+    at = lg.step(r'list$', lock)
+    close = lg.step(r'tap QuickUnlock_buttonLock$', lock)
+    if not 0 <= lock < at < close:
+        return False, f'no listing between the lock ({lock}) and Close database ({close})'
+    nodes = {}
+    for y in listing(lg, at):
+        m = re.search(r"id=(\S*)\s+text='(.*)' desc='(.*)'$", y)
+        if m and m.group(1):
+            nodes.setdefault(m.group(1), (m.group(2), m.group(3)))
+    out = [check(rid in nodes and nodes[rid][0 if kind == 'text' else 1] == want, f'{rid} {want[:40]}',
+                 f'{rid}: {nodes.get(rid)}') for rid, kind, want in LOCK_SCREEN]
+    edits = [y for y in listing(lg, at) if y.lstrip().startswith('EditText')]
+    out.append(check(not edits, f'{len(nodes)} nodes, no field', f'a field: {edits[:1]}'))
+    return all_of(*out)
 
 
 @claim('2.2-quickunlock-default', '2.2 and 2.6', '"Enable QuickUnlock" checked on the password screen, in every '

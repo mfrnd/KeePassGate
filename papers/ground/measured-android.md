@@ -23,7 +23,8 @@ certificate that signed it and the address it is downloaded from. At the start o
 `verify-apks.sh` (`apksigner`) holds every pinned APK to its SHA-256, a verifying signature and
 exactly one signer whose certificate digest is the pinned digest, and the APK each installed
 package runs from is hashed against its pinned file. All three held: Keepass2Android and
-KeePassDroid in session g1, KeePassDX in sessions g2 and `again` (the sessions' run logs, 1.4).
+KeePassDroid in session g1, KeePassDroid again in session g6, KeePassDX in sessions g2 and `again`
+(the sessions' run logs, 1.4).
 
 | program | release | file | SHA-256 of the file | signer certificate SHA-256 |
 | --- | --- | --- | --- | --- |
@@ -116,7 +117,8 @@ merge pushes it beside the open file.
 Keepass2Android's and KeePassDroid's cases ran in session g1 (2026-12-08, 00:52 to 03:26 UTC) from
 01:09 to 03:02 UTC, among the other measurements' cases; KeePassDX's six merges, its step 2 and its
 rename in session g2 (from 03:26 UTC) from 03:29 to 03:47 UTC, and its step 3 in session `again`
-(10:56 to 11:46 UTC) from 10:58 to 11:01 UTC.
+(10:56 to 11:46 UTC) from 10:58 to 11:01 UTC. KeePassDroid's two saves with nothing changed (3.4)
+ran in session g6 (14:51 to 15:14 UTC) from 14:54 to 14:56 UTC.
 
 **The source harness's cells.** Where a save, an edit or a move leaves a file and the screen shows
 nothing this report uses, the cell comes from the program's own database code run on Windows by the
@@ -150,11 +152,12 @@ arriving), run on Windows over the ground's files by `scripts\sync-all.sh`.
 **The evidence** is the ground's first part, at the root of `spikes\storage\android\ground\`:
 `base\` the dumps of the files the programs were given; `runs\<program>\<case>\` each pulled file's
 dump and its diff against the base (the merges' diffs against the open copy, C or P), the deliberate
-case of 1.5 below `runs\kpd\not-counted\`; `sync\<label>\` step 8's dumps and diffs (against the
+cases of 1.5 below `runs\kpd\not-counted\`; `sync\<label>\` step 8's dumps and diffs (against the
 base, the phone's file and KeePass's copy); `logs\runs\<program>\<case>.log` every step a case took,
 every screen and dialog listed, the hashes pushed and pulled (`logs\runs\kpd\not-counted\` for the
-deliberate case); and beside them `sessions\g1.log`, `sessions\g2.log` and `sessions\again.log`, the
-sessions' run logs, with the programs' pins, the starting states and every case's outcome and times.
+deliberate cases); and beside them `sessions\g1.log`, `sessions\g2.log`, `sessions\again.log` and
+`sessions\g6.log`, the sessions' run logs, with the programs' pins, the starting states and every
+case's outcome and times.
 Machine paths in the logs are written `<home>` and `<work>`, the password `<the password>`. The
 ground holds no database.
 
@@ -165,9 +168,10 @@ it asks for. Counted: Keepass2Android 15 (4 saves, 5 operations, 6 merges), KeeP
 3 operations, 1 menu listing), KeePassDX 15 (4 saves, 5 operations, 6 merges); 7 of
 Keepass2Android's and 6 of KeePassDX's are the source harness's cells (1.4).
 
-One more KeePassDroid case is deliberate and not counted: `edit-e1-password-not-typed`, the
-measurement's attempt at step 2, a case of its own beside step 2 and laid out below
-`not-counted\`. Section 3.3 reports its file.
+Three more KeePassDroid runs are deliberate and not counted, each laid out below `not-counted\`:
+`edit-e1-password-not-typed`, the measurement's attempt at step 2, a case of its own beside step 2;
+and `edit-e1-unchanged-r1` and `r2`, E1's editor saved with nothing typed. Sections 3.3 and 3.4
+report their files.
 
 ## 2. Keepass2Android 1.15-r6
 
@@ -287,6 +291,29 @@ SAVE. It ended without a failure, and its file reads back as step 2's line for l
 moments of the run: the new password, one history item added holding the version before the edit,
 E1's, G's and the root's modification times moved, the node custom data deleted. So step 2's
 result is the same in both runs.
+
+### 3.4 An editor saved with nothing changed
+
+The deliberate case `edit-e1-unchanged`, run twice (`edit-e1-unchanged-r1` and `r2`, 1.5;
+`runs\kpd\not-counted\edit-e1-unchanged-r<n>\`, their step logs in `logs\runs\kpd\not-counted\`):
+G, E1, EDIT, nothing typed into any field, SAVE, the file pulled 12 s after the press. Both runs
+ended without a failure, and in both **KeePassDroid wrote the file** at the press on SAVE (the
+file's time within a second of the press, its hash another than the base's). Read back, both runs
+alike but for the moments of the run:
+
+| what | both runs |
+| --- | --- |
+| E1's fields: every string, its protection flag, `e1.txt`, the tag | as given |
+| E1's modification time | **moved** to the moment of the save |
+| E1's history | **one item added**, at the base's modification time (+4 h), holding the version before the save: the same strings, attachment and tags, no custom data |
+| G's and the root's modification times | **moved** to the moment of the save |
+| KPG's, R1's and the marker's modification times | kept |
+| node custom data (E1, R1, G), `SettingsChanged` | deleted, not written, as at every KeePassDroid save (3.2) |
+| every other line | as given |
+
+So KeePassDroid's editor saves a new version whether or not anything changed: an entry merely
+opened in the editor and saved becomes newer than every other copy of it, with its parents, and a
+KeePass merge then takes it as the newer version, as section 5.2 found for step 2's edit.
 
 ## 4. KeePassDX 4.5.8
 

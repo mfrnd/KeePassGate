@@ -13,10 +13,10 @@ against NEW-diff and OLD (`runs\not-counted\` for the four attempts of section 2
 buttons, the file's size, time and hash as given, before and after the replacement and at the pull,
 and the stored preferences where a case logs them (`logs\not-counted\` for the attempts);
 `logs\verdicts.txt` and `logs\verdicts-not-counted.txt` the read-back line of every file;
-`logs\explore\` the three explorations (1.4). The session's run log,
-`spikes\storage\android\ground\sessions\g1.log`, holds the programs' pins, the starting states and
-every case's outcome and times. Machine paths are written `<home>` and `<work>`. No database is
-copied.
+`logs\explore\` the three explorations (1.4). The sessions' run logs,
+`spikes\storage\android\ground\sessions\g1.log` and `g6.log` (case 3b, 1.4), hold the programs'
+pins, the starting states and every case's outcome and times. Machine paths are written `<home>`
+and `<work>`. No database is copied.
 
 **Everything in the tables is measured**: a file a program left on the emulator, pulled back and
 read with KeePassLib 2.62. What is read from a program's source is marked **read** in the prose;
@@ -35,7 +35,9 @@ cold and without wiping; no window is shown on the desktop. At the session's sta
 holds each of the three pinned APKs to its SHA-256, a verifying signature and the one pinned signer.
 It passed for all three, and the APK each installed package runs from hashed to its pinned file:
 Keepass2Android 1.15-r6 (versionCode 254) `5c446a4f...891d`, KeePassDroid 2.7 (versionCode 223)
-`513b2555...a762` (the session's run log). Every case starts from its starting state's snapshot
+`513b2555...a762` (the session's run log). Case 3b ran again, with its lock screen listed, in the
+ground's session g6, on 2026-12-08 from 14:51 to 15:14 UTC on the same emulator, where both checks
+passed the same way (`sessions\g6.log`). Every case starts from its starting state's snapshot
 (1.4), and the device's clock is set to the host's after each load. The device's time zone is an
 hour ahead of UTC, so the logs print file times at +0100 and the steps' times in UTC.
 
@@ -85,8 +87,12 @@ dialog's title, message and buttons, scrolls a settings list and reads a checkbo
 logged with its UTC time. The cases are lines of three batches of `scripts\batches\`, in the
 measurement's order: `k2a-device.txt` (sections 2.1 to 2.4), `k2a-settings.txt` (2.5 and 2.6) and
 `kpd.txt` (section 3). In session g1 they ran between 01:23 and 03:06 UTC among the other
-measurements' cases; Keepass2Android's counted runs took 62.4 to 130.1 s each, KeePassDroid's 47.3
-to 65.4 s.
+measurements' cases, and case 3b again in session g6 from 14:56 to 14:58 UTC, its lock screen
+listed (the run the ground keeps); Keepass2Android's counted runs took 62.4 to 130.1 s each,
+KeePassDroid's 47.3 to 65.4 s. Case 3b's run in g6 was given OLD and NEW-diff as `run.ps1` made
+them that day: each dump the ground's line for line but the first, which names the file's size and
+hash, OLD's 9,317 bytes where the ground's base has 9,301 (a save's random IVs move the compressed
+size by a block).
 
 Counted: the runs that end without a failure, each read back. Not counted: the four deliberate
 attempts of section 2.5, cases of their own in `k2a-settings.txt` under attempt tags, each on the
@@ -160,7 +166,7 @@ nothing (2g, 2h); the group view went on showing the copy in memory until the sa
 | case | counted runs | sequence | what the program showed | the file afterwards | NEW's changes |
 | --- | --- | --- | --- | --- | --- |
 | 3a, open and unlocked | (2.1) | as 2.1 | the dialog at Save | by the answer | by the answer |
-| 3b, its own lock, on a device with no screen lock | 1 | open; replacement (NEW-diff, later) while open; the lock button; on the lock screen **Close database**, pressed; the program started again; the password screen for the same file; unlocked; entry added and saved | after unlocking, KPG listed **KPG revocation** (NEW's); **no dialog** at Save | NEW with the phone's entry | **kept** |
+| 3b, its own lock, on a device with no screen lock | 1 | open; replacement (NEW-diff, later) while open; the lock button; on the lock screen (below) **Close database**, pressed; the program started again; the password screen for the same file; unlocked; entry added and saved | after unlocking, KPG listed **KPG revocation** (NEW's); **no dialog** at Save | NEW with the phone's entry | **kept** |
 | 3c, closed and reopened | 3 | open; lock; Close database; replacement (NEW-diff, later) while closed; started again, unlocked, entry added and saved | KPG listed KPG revocation; no dialog at Save | NEW with the phone's entry | **kept**, in every run |
 | 3d, its own lock with **QuickUnlock** (a screen lock set) | see 2.6 | | | | |
 
@@ -169,8 +175,18 @@ holds is NEW, and a save keeps it. **Read**: with QuickUnlock enabled (its defau
 the password screen, checked in every listing of that screen here) the lock keeps the database in
 memory (`src/keepass2android-app/app/App.cs:128-147`); only when QuickUnlock cannot be used is it
 unloaded (`:148-158`). These cases run with no screen lock set on the device and press Close
-database on the lock screen; what else that screen shows is not logged. Section 2.6 has the lock
-with a screen lock set, where the lock screen offers QuickUnlock.
+database on the lock screen. Case 3b lists that screen before the press: the QuickUnlock screen,
+titled QuickUnlock and naming the database "Storage probe (invented)", with no field for the
+password's characters, its text
+
+> **Password-based QuickUnlock not available**
+> QuickUnlock using a part of your password is blocked because screen lock is not activated on
+> your device. This behavior is to protect you in case somebody watched you entering your
+> QuickUnlock key.
+> [Enable screen lock] [Close database] [QuickUnlock!]
+
+Section 2.6 has the lock with a screen lock set, where the same screen asks for the password's last
+characters.
 
 ### 2.3 Nothing changed on the phone
 

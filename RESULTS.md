@@ -260,10 +260,10 @@ base's line.
 | Entry strings, plain and protected, with their flags; a value of 2,861 characters; names built from a time | kept | kept | kept |
 | Attachments, two entries holding the same bytes among them | kept | kept | kept |
 | Entry tags; a group's notes and tags | kept | kept | kept |
-| History | kept; an edit adds an item holding the whole earlier version, custom data included | kept; an edit adds an item holding the whole earlier version, without custom data | kept; an edit adds an item, custom data included |
+| History | kept; an edit adds an item holding the whole earlier version, custom data included | kept; an edit adds an item holding the whole earlier version, without custom data, and so does the editor saved with nothing changed (2 runs of 2) | kept; an edit adds an item, custom data included |
 | Deletion records | kept; a recycle writes none, a delete inside the bin writes a record | the same | kept; emptying the bin writes a record |
 | A node's place | a move keeps everything; no previous parent recorded | no move | a move keeps everything, records the previous parent and moves the entry's modification time |
-| Times of nodes not edited | a rename moves the group's and the root's modification times | an entry edit moves every parent group's modification time | every edit moves the parents' modification times and rewrites the edited node's expiry time |
+| Times of nodes not edited | a rename moves the group's and the root's modification times | an entry edit moves every parent group's modification time, and so does the editor saved with nothing changed | every edit moves the parents' modification times and rewrites the edited node's expiry time |
 | `SettingsChanged` | kept in a 4.x file | not written: the file reads back as changed at the moment of reading | kept |
 | Format | 4.1 kept; an AES-KDF file with no group tag and no node custom data comes back as KDBX 3.1, every carrier it held kept | as given | as given |
 
@@ -362,8 +362,8 @@ entries both copies held were in every file of every run.
   two copies holds; at the equal second it kept the phone's version with the desktop's as a history
   item, where KeePass keeps one side; and it held one more history item, a copy of the phone's own
   current version. KDBX 4.0, the per-key time dropped. Three repeats of the six turns, not counted,
-  ended with the same final file and no dialog. `checks\k2a_background.py` holds 157 claims of
-  `measured-k2a-background.md` on the ground, and 157 hold (`spikes\storage\android\RUN.md`
+  ended with the same final file and no dialog. `checks\k2a_background.py` holds 158 claims of
+  `measured-k2a-background.md` on the ground, and 158 hold (`spikes\storage\android\RUN.md`
   section 3).
 - **Over SFTP** (2 runs): the same as over WebDAV, case for case, the cache included.
 - Not run: any server but WebDAV over HTTP and SFTP; history at its limit.
@@ -788,7 +788,10 @@ a custom string changed on an existing entry, and an entry deleted with its dele
 - **When it compares is at the save.** Coming back from the background to a changed file showed
   nothing.
 - **A lock with QuickUnlock keeps the copy the program held** and reads nothing from the file;
-  only "Close database" and a full unlock read the file afresh.
+  only "Close database" and a full unlock read the file afresh. With no screen lock set on the
+  device, the program's own lock shows the same screen with no field for the password:
+  "Password-based QuickUnlock not available", blocked "because screen lock is not activated on
+  your device", and the buttons Enable screen lock, Close database and QuickUnlock! (1 run).
 - **The setting did not stop the question** for a file from the system's picker, which contradicts
   the reading of the source at `v1.15-r6`, where the save skips the check when that preference is
   false. What makes the release ask anyway was not found.
@@ -844,12 +847,15 @@ was in the state named; then, the request released, 45 s were watched with nothi
 | the screen off | off | 1 | an ongoing notification, "User interaction required. Please open the app.", with no action; the dialog when woken | the same |
 | each of the four states | on | 7: 1, 2, 1 and 3 | no question; a merge within 3 s of the release, for the killed process within 5 s of the unlock | one merged file on both, every desktop item and the phone's change |
 
-- **The question cannot be dismissed.** With the setting off, BACK left it standing in the 3 runs
-  of 3 where it stood; HOME for 30 s wrote nothing; after a force-stop, a start and an unlock it was
-  there again before the group list could be reached, so no second save could be made. Nothing of
-  either side was lost while it stood, and nothing of the phone's reached the server. In the
-  background run no question stood: the synchronization's request never reached the server, and it
-  ended with nothing sent and no message; the next save asked.
+- **The question cannot be dismissed.** With the setting off, BACK left it standing in the 4 runs
+  of 4 where it stood, a repeat of the background state among them; HOME for 30 s wrote nothing;
+  after a force-stop, a start and an unlock it was there again before the group list could be
+  reached, so no second save could be made. Nothing of either side was lost while it stood, and
+  nothing of the phone's reached the server. In the
+  background state the run was made twice more, not counted: in 2 of the 3 runs, the counted run
+  and a repeat, no question stood, the synchronization's request never reached the server, and it
+  ended with nothing sent and no message; the next save asked. In the third the request reached the
+  server and the question stood, as in the other states. What decides which was not found.
 - **"Cancel"**, at "Synchronize database..." (1 run) and at a background synchronization after a
   save (1 run): nothing written in the 15 s watched; the next synchronize asked again, and "Yes,
   merge" then merged.
@@ -3017,7 +3023,7 @@ run, where a family has a second run, ran there.
 | `store-as-a-whole` | **downloads**, as above | twice, line for line but what `compare.py` masks and the file sizes; the store as decided, the two readings and each of the five wider readings of a copy twice as well, every output of the second run the same as its record line for line but the running times |
 | `kdbx-places` | **downloads**: KeePass 2.62 and 2.47, the four KeePassXC releases, kdbxweb from npm, pykeepass and Python packages through `uv` | twice: of 297 comparison files 288 alike line for line, 7 a file size 16 bytes apart, 2 in the record only; no outcome differs |
 | `source-harness` | **downloads**, each held to a SHA-256: both programs' sources at their tags, a JDK, the Kotlin compiler, jars, an Argon2 library; KeePass 2.62 | the calibration two or three times, its KeePassDX merges of the main pair ending in 4, 3 and 2 of 5 in three runs; the places and the version table twice; the bulk runs not again |
-| `spikes\storage\android`, the emulator's measurements | **a device**: the emulator under WSL 2, Appium and its driver, the pinned APKs, a server, each held to a SHA-256 | every case of every batch once, on 2026-12-08 in six sessions: the ground, which every paper of the family cites (`RUN.md` 5.5); the k2a-store measurement's batch once more the same day, held to the ground, its reading 14 blocks of 14 and its questions 10 logs of 10 the same (`RUN.md` 5.9) |
+| `spikes\storage\android`, the emulator's measurements | **a device**: the emulator under WSL 2, Appium and its driver, the pinned APKs, a server, each held to a SHA-256 | every case of every batch once, on 2026-12-08 in seven sessions: the ground, which every paper of the family cites (`RUN.md` 5.5); the k2a-store measurement's batch once more the same day, held to the ground, its reading 14 blocks of 14 and its questions 10 logs of 10 the same (`RUN.md` 5.9) |
 
 **The store as decided is a second configuration of `store-as-a-whole`.** From the branch root, in
 Windows PowerShell 5.1, `run.ps1 -Decided` runs its parts into `out\decided\`, and
@@ -3083,16 +3089,17 @@ run again after each addition printed their records line for line.
 **What was run again in another way.**
 
 - **The emulator's measurements of `spikes\storage\android` were run once more in full.** Every
-  case of every batch under its `scripts\batches\`, 226 cases, ran on 2026-12-08 in six sessions on
-  the emulator, the programs, the emulator and the tools held to their pins at the start of each
-  (`RUN.md` 5.5); where a save, an edit or a move leaves a file and the screen shows nothing a paper
-  uses, the cell is a harness cell, made the same day (section 2.3). That run, the ground, laid out
+  case of every batch under its `scripts\batches\` ran on 2026-12-08 on the emulator: 226 cases in
+  six sessions, and in a seventh four cases more and one case again, the programs, the emulator and
+  the tools held to their pins at the start of each (`RUN.md` 5.5); where a save, an edit or a move
+  leaves a file and the screen shows nothing a paper uses, the cell is a harness cell, made the
+  same day (section 2.3). That run, the ground, laid out
   as `spikes\storage\android\ground\`, is the evidence the six Android papers report. Each paper's
-  check holds its claims there (`RUN.md` section 3): `checks\tables.py` 391 claims of
-  `measured-android.md` over the ground's read-backs, diffs and step logs, and 391 hold;
-  `checks\overwrite.py` 122 of 122 of `measured-overwrite.md`; `checks\k2a_synchronize.py` 209 of
+  check holds its claims there (`RUN.md` section 3): `checks\tables.py` 394 claims of
+  `measured-android.md` over the ground's read-backs, diffs and step logs, and 394 hold;
+  `checks\overwrite.py` 123 of 123 of `measured-overwrite.md`; `checks\k2a_synchronize.py` 209 of
   209 of `measured-k2a-synchronize.md`; `checks\keepassdx.py` 276 of 276 of
-  `measured-keepassdx.md`; `checks\k2a_background.py` 157 of 157 of `measured-k2a-background.md`;
+  `measured-keepassdx.md`; `checks\k2a_background.py` 158 of 158 of `measured-k2a-background.md`;
   each with an empty list in `scripts\expect\` of the claims that do not hold.
   `measured-k2a-store.md`'s tables are the product's reading of the files, which a later run is
   held to block by block.
