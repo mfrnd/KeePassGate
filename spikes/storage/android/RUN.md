@@ -32,6 +32,12 @@ merge do to the file from the program's source, the emulator for what only the s
 snapshot per run, and the screen driven over a live connection. Section 18 is that way, with the
 time split before it and the timings after, and the proof that each case it replaced matches.
 
+On 2026-12-08 that way took the old way's place (section 18.16). Every measurement's cases run on
+it, each proven against its record (18.7 to 18.15), and it stands in `scripts\`, where the old
+drivers stood. The old drivers are in git at `b2c202f4`; the flows they ran are kept beside the
+records whose step lines name them, in `recorded\flows\` and its siblings. Where an earlier section
+gives a place the move changed, a note there gives the new place.
+
 **What ran again from the branch on 2026-11-16, and what came out:**
 
 - **The probe builds against the pinned KeePass and makes the six bases again**, and every base's
@@ -73,8 +79,8 @@ its claims no output here shows, and sections 11.5 and 12.5 the same for the lat
 | `android-evidence\sync\<label>\` | `recorded\sync\<label>\` |
 | `android-evidence\logs\`, with `logs\runs\<program>\` and `not-counted\` | `recorded\logs\` |
 | `android-evidence\keepasslib-memprot-reset.txt`, and `logs\keepasslib-memprot-reset.txt` in a comment of `Store.cs` | `recorded\keepasslib-memprot-reset.txt` |
-| `android-evidence\flows\` | `scripts\flows\` |
-| `android-evidence\scripts\`, and `scripts\` in measured 1.4 | `scripts\` |
+| `android-evidence\flows\` | `recorded\flows\` (`scripts\flows\` until 18.16) |
+| `android-evidence\scripts\`, and `scripts\` in measured 1.4 | `scripts\`, what the harness and its console steps run of them, in the places 18.16 lists; the rest in git at `b2c202f4` |
 | `android-evidence\probe\` | `probe\` |
 | `spikes\storage\android\work\runs\` and `work\base\` in the draft evaluation and in `papers\options\rules-linked\critique-survival.md` | `recorded\runs\` and `recorded\base\`; a fresh run writes `work\` |
 | `spikes\storage\probes\ground-android\src\` in ground 0 | not carried: the clones, listed in section 10 |
@@ -83,14 +89,15 @@ its claims no output here shows, and sections 11.5 and 12.5 the same for the lat
 | `<dl>` | the APK directory inside WSL, `$HOME/storage-measure/dl` |
 | `spikes\storage\android\recorded\overwrite\` and `recorded\k2a-synchronize\` in the two later papers, which `tools\Copy-Papers.ps1` wrote for their `android-evidence\overwrite\` and `android-evidence\k2a-synchronize\`, with `base\`, `runs\`, `logs\` and `server\` below as the papers name them | `recorded\overwrite\` and `recorded\k2a-synchronize\` |
 | `server\` in synchronize 1.3, "the rclone log, the fetch script and the published `SHA256SUMS`" | the log and the checksums in `recorded\k2a-synchronize\server\`; the fetch script `server\fetch-rclone.sh` (section 14) |
-| `spikes\storage\android\scripts\`, `scripts\flows\` and `probe\overwrite\` in the two later papers | the same places: the later scripts beside the first measurement's, the later state of the probe in `probe\overwrite\` (section 13) |
+| `spikes\storage\android\scripts\`, `scripts\flows\` and `probe\overwrite\` in the two later papers | `scripts\` as the row above has it, the flows in `recorded\flows\`, the later state of the probe in `probe\overwrite\` (section 13) |
 | `<wsl-home>` in `recorded\k2a-synchronize\server\rclone.log`, `<home>` in the emulator logs | the WSL user's home directory |
 | `<invented>` | the WebDAV password, invented for the runs (section 14) |
 
-The layout is the measurement's own, because the scripts depend on it: `env.sh` finds the flows
-in `scripts\flows\`, and `collect.sh` and `sync.sh` find the probe in `probe\` and the bases in
-`work\base\` beside them. The earlier spike keeps its scripts and `flows\` together in
-`spikes/revocation/android` in the same way.
+The layout is the measurement's own, because the scripts depend on it: `collect.sh` and `sync.sh`
+find the probe in `probe\` and the bases in `work\base\` beside them, and stand in `scripts\` for
+that reason. `env.sh` found the flows in `scripts\flows\`; since 18.16 they are kept in
+`recorded\flows\`, beside the records whose step lines name them. The earlier spike keeps its
+scripts and `flows\` together in `spikes/revocation/android` in the same way.
 
 ## 2. The runs
 
@@ -113,7 +120,8 @@ and makes and dumps the later bases with it, runs `checks\overwrite.py` and
 differs. What a run needs: Windows PowerShell 5.1, the .NET SDK, `uv`, and KeePass 2.62, which
 `tools\KeePass.ps1` provides. Step 8 and R8 need Git Bash and the files the phones saved, which
 only a run of the emulator flows makes; here both were given copies of the files the measurements
-pulled. Nothing shows a window.
+pulled. Nothing shows a window. R5 to R7 ran the old drivers, which are in git at `b2c202f4`; every
+case of theirs runs on the harness of section 18 (18.16 has its commands).
 
 `out\` and `work\` are gitignored, and so are `sync\`, `server\rclone-dl\` and `server\root\`, by
 this directory's `.gitignore`. Every database a run makes is in `work\` or `sync\`: the ten bases,
@@ -127,8 +135,8 @@ claim, as `checks\tables.py` (R4) states it.
 
 | Claims | Quoted in | Probe | Command | Reproduced | The record | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| the three APKs: file hashes, signer digests, version codes; `apksigner` of build-tools 37.0.0 | measured 1.1 | `scripts\verify-apks.sh` | R5 | not run | holds | `recorded\logs\apksigner.txt`, three `SIGNER MATCH`; section 5 |
-| the emulator and the device | measured 1.2 | `scripts\emu-start.sh`, `wait-boot.sh` | R5 | not run | in part | section 9 |
+| the three APKs: file hashes, signer digests, version codes; `apksigner` of build-tools 37.0.0 | measured 1.1 | `scripts\kpd\verify-apks.sh` | R5 | not run | holds | `recorded\logs\apksigner.txt`, three `SIGNER MATCH`; section 5 |
+| the emulator and the device | measured 1.2 | `emu-start.sh` (in git at `b2c202f4`), `scripts\k2a\wait-boot.sh` | R5 | not run | in part | section 9 |
 | the bases, the AES variants, the merge pair: 3 claims | measured 1.3 | `probe\`, `make` | R1 | yes | holds | every base dump the record but its first line; section 4 |
 | the side fact: "protect user name" lost by KeePassLib's open and save, 42 lines | measured 1.3 | an earlier `Store.cs`, not kept | none | not run | holds | section 8.4 |
 | "Merge changes?" answered "Yes, merge" | measured 1.4 | the flows | R5 | not run | holds | 1 claim |
@@ -145,7 +153,8 @@ claim, as `checks\tables.py` (R4) states it.
 | the claims marked "measured (spike)" | ground 1.1, 1.2, 1.4, 2, 3.3, 4.1, 4.2, 5.5, 6 | `spikes/revocation-merge` | | not run | | section 9 |
 
 Every other statement of `ground-android.md` is marked read or assumed: a source read at the
-releases in section 10, which no probe here makes.
+releases in section 10, which no probe here makes. The flows the table names are kept in
+`recorded\flows\`, and `runs-alike.sh` is in git at `b2c202f4` (18.16).
 
 `checks\tables.py` states each claim as the lines of the dumps that decide it: a carrier is "kept"
 when its lines in the read-back are its lines in the base, the entry the run added set aside, and a
@@ -220,9 +229,19 @@ file left there. `scripts\` holds:
 
 The later measurements' scripts and flows are beside these, sections 11 to 13.
 
-**How it is run from the branch.** The bases come first, from `run.ps1` on the Windows side. Then,
-under Linux, from this directory, since the batch files name the bases relative to it: once, the
-SDK, the device `kpg30` and the three APKs; then the runs.
+**Where they are since 18.16.** Every case of this section runs on the harness of section 18, from
+the commands 18.16 gives, and these scripts went where it lists them: the flows to
+`recorded\flows\`; `env.sh`, `android.sha256`, `verify-apks.sh`, `install.sh`, `fetch.sh`,
+`sdk-setup.sh` and `avd-create.sh` to `scripts\kpd\`; `root-setup.sh` and `wait-boot.sh` are
+`scripts\k2a\`'s, the same bytes; `collect.sh`, `sync.sh` and `sync-all.sh` stay in `scripts\`;
+`emu-start.sh`, `teardown.sh`, `stage-apks.sh`, `run-op.sh`, `batch.sh`, `run-A.sh`, `run-B.sh`,
+`prep.sh`, `k.sh`, `k.py`, `evidence.sh`, `runs-alike.sh` and the batch files are in git at
+`b2c202f4`. `env.sh` in `scripts\kpd\` finds its work directory one level lower than below; it
+runs as `stage.ps1` stages it, with the run's work directory written in.
+
+**How it ran.** The bases came first, from `run.ps1` on the Windows side. Then, under Linux, from
+this directory, since the batch files named the bases relative to it: once, the SDK, the device
+`kpg30` and the three APKs; then the runs.
 
 ```sh
 cd spikes/storage/android
@@ -256,8 +275,8 @@ The measurement itself did not fetch: `stage-apks.sh` copied the APKs from the d
 of the earlier measurement, `sh scripts/stage-apks.sh <that directory>`, and `fetch.sh` takes its
 place for anybody without that directory. Both leave the same files in the same place.
 
-**The pins.** `scripts\android.sha256` is the measurement's copy, holding the three programs it ran
-and the SDK; its four lines are lines of the root `android.sha256`, character for character, and
+**The pins.** `scripts\kpd\android.sha256` is the measurement's copy, holding the three programs it
+ran and the SDK; its four lines are lines of the root `android.sha256`, character for character, and
 `fetch.sh`, `verify-apks.sh` and `install.sh` read it, so `fetch.sh` fetches the three releases
 this branch measures and no other. `recorded\logs\apksigner.txt` is what `verify-apks.sh`
 printed: each file's hash, a verifying signature, exactly one signer, and that signer's digest,
@@ -289,7 +308,8 @@ shell can run:
 And one file added: `.gitattributes`, which keeps `scripts\android.sha256` and
 `scripts\batches\*.txt` at LF, since they are read under Linux and the root rules reach only
 `*.sh`, `*.flow`, `*.py` and the root's `android.sha256`, and marks `*.bin` binary. `k.py`, the
-flows, the batch files' other lines and every other script are unchanged.
+flows, the batch files' other lines and every other script are unchanged. Since 18.16 the rule
+keeps the pins in `scripts\kpd\`, and `scripts\batches\` holds the harness's batch files.
 
 ## 6. `md5pair\`: KeePassDX's 32-bit attachment identity
 
@@ -350,8 +370,8 @@ And for the later two measurements:
 - `.gitignore`, for what the later scripts write outside `work\` and `out\`: `sync\`,
   `server\rclone-dl\` and `server\root\`.
 - In `.gitattributes`, `scripts/batches-ow/*.txt` at LF, since `batch-ow.sh` and `batch-sy.sh`
-  read them under Linux, and the record's `SHA256SUMS` kept from normalization, since it is a
-  signed text whose bytes stay as rclone published them.
+  read them under Linux (gone with them in 18.16), and the record's `SHA256SUMS` kept from
+  normalization, since it is a signed text whose bytes stay as rclone published them.
 
 ## 8. Where the record and the papers differ
 
@@ -387,7 +407,7 @@ What the papers state as measured that nothing under this directory shows:
 | Claim | Quoted in | What there is |
 | --- | --- | --- |
 | system image revision 16, platform-tools 37.0.1, Linux 6.18.58.1 in WSL 2 | measured 1.2 | nothing recorded; the emulator logs name the image `android-30/google_apis/x86_64` and the emulator 37.2.13.0, and `apksigner.txt` build-tools 37.0.0 |
-| `kpg30` is a pixel_5 with 4 cores, 3072 MB, 6 GB of data and a hardware keyboard | measured 1.2 | the device was made by `avd-create.sh` of `spikes/revocation-merge`, carried here as `scripts\avd-create.sh`, which sets exactly these; its configuration was not recorded here. The emulator log shows `kpg30`, 1080 x 2340 at 440 dpi |
+| `kpg30` is a pixel_5 with 4 cores, 3072 MB, 6 GB of data and a hardware keyboard | measured 1.2 | the device was made by `avd-create.sh` of `spikes/revocation-merge`, carried here as `scripts\avd-create.sh` (`scripts\kpd\avd-create.sh` since 18.16), which sets exactly these; its configuration was not recorded here. The emulator log shows `kpg30`, 1080 x 2340 at 440 dpi |
 | started with its user data wiped, driven as root with animations off | measured 1.2 | what `emu-start.sh ... wipe` and `wait-boot.sh` do; their output was not recorded, and the emulator log shows a full startup |
 | the second emulator exhausted WSL's memory (91 MB free) and raised "System UI isn't responding" | measured 1.2 | its emulator log, `recorded\logs\emu-kpg30b-*.log`, shows a boot of 194 s and nothing about memory |
 | Keepass2Android's group menu lists Advanced Search, Settings, Synchronize database, Work on internal cache only, Sort by, Open another database, and offers no "empty the recycle bin" | measured 2.1, 6 | no log of this measurement lists it; KeePassDroid's menus are recorded, `recorded\logs\runs\kpd\menus.log`. The later records do list it, for the same release on the same device: `recorded\overwrite\logs\explore\k2a-menu.log` and the menu before "Work on internal cache only" in `recorded\k2a-synchronize\logs\sync\s3c-phone-cacheonly-r1.log` hold exactly these six items |
@@ -446,11 +466,16 @@ alone, runs a flow that opens it, has `replace.sh` put an arriving copy over it 
 names, and does what the case names on the device; every file left in `Download` is pulled and
 read back by `verdict.sh` on the Windows side.
 
-### 11.2 Its commands
+### 11.2 Its commands, as they ran
+
+The emulator's commands below ran the old drivers, which are in git at `b2c202f4`; every case of
+this section runs on the harness of section 18 from the commands of 18.16, `replace.sh`,
+`devstat.sh` and `prefs.sh` among its tools in `scripts\k2a\`, the flows kept in
+`recorded\flows\`. `verdict.sh` stays in `scripts\`, and it and the check run as written here.
 
 The bases come from R1, which writes them into `work\base\` beside the first measurement's. The
 emulator runs, recorded on 2026-11-15 and 16 and **not run again here**, the emulator being in use,
-go under Linux from this directory, after the setup of section 5 (the device was started without
+went under Linux from this directory, after the setup of section 5 (the device was started without
 wiping, with the three APKs already installed):
 
 ```sh
@@ -566,12 +591,18 @@ section 14; the two given copies, SOLD and SNEW-fixed, are the later probe's `ma
 `newsync`, and a run that changes both sides builds its own SNEW with `mksnew.sh`, from the phone's
 cached copy as it is then.
 
-### 12.2 Its commands
+### 12.2 Its commands, as they ran
+
+The emulator's commands below ran the old drivers and `server.sh`, which are in git at
+`b2c202f4`; every case of this section runs on the harness of section 18 from the commands of
+18.16, rclone through its `rclone.sh`, `srv-put.sh`, `srv-stat.sh`, `mksnew.sh`, `setprefs.sh`
+and `pull-cache.sh` among its tools in `scripts\k2a\`, the flows kept in `recorded\flows\`.
+`sverdict.sh` and `expect.sh` stay in `scripts\`, and they, R8 and the check run as written here.
 
 The bases come from R1, which writes them into `sync\base\`. The server needs rclone, fetched once
 with `sh server/fetch-rclone.sh` (section 14), and the WebDAV password of `server.sh` and
 `k2a-sy-open.flow`. The emulator runs, recorded on 2026-11-15 and 16 and **not run again here**,
-go under Linux from this directory:
+went under Linux from this directory:
 
 ```sh
 cd spikes/storage/android
@@ -678,7 +709,9 @@ makes.
 The two later measurements ran in one working directory, which started at 20:57 UTC as a copy of
 the first measurement's scripts and flows, so they share every script, flow and the probe. Both
 reports name `flows\`, `scripts\` and `probe\` "as they stood at the end"; what is carried is the
-working directory's last state, beside the first measurement's.
+working directory's last state, beside the first measurement's. Since 18.16 the flows are kept in
+`recorded\flows\`, the scripts the harness and its console steps run are in the places 18.16
+lists, and the rest, both `k.py` among them, is in git at `b2c202f4`.
 
 **What is in two versions, and why.**
 
@@ -790,7 +823,10 @@ pins the three releases this branch measures and the SDK, so it fetches those th
 so were `emu-start.sh`, with its `wipe` argument added, and `install.sh` and `verify-apks.sh`,
 reading from `$DL`. Nothing a run of this family calls is on that branch any more.
 `sdk-setup.sh` installs the newest build-tools `sdkmanager` lists; the measurements ran 37.0.0, as
-`apksigner.txt` records, and that version is not pinned.
+`apksigner.txt` records, and that version is not pinned. Since 18.16 `sdk-setup.sh`,
+`avd-create.sh`, `fetch.sh`, `install.sh`, `verify-apks.sh`, `env.sh` and the pins are in
+`scripts\kpd\`, `root-setup.sh` and `wait-boot.sh` in `scripts\k2a\`, and `emu-start.sh` and
+`teardown.sh` in git at `b2c202f4`, `run.py` starting and stopping the emulator itself.
 
 **The server.** `server\fetch-rclone.sh` fetches rclone v1.68.2 for linux-amd64 into
 `server\rclone-dl\`, which `server.sh` serves `server\root\` with. Its archive is pinned in the
@@ -809,7 +845,10 @@ it into the program's login dialog. It was an invented password, written `<inven
 the record and the paper, so `server.sh start` and that flow need a password of their own in those
 three places before a run: as written, the shell reads `<invented>` as a redirection. The user,
 `kpg`, is the project's abbreviation, as in the device's name `kpg30`, and is kept. The screen lock
-PIN `pin.sh` sets for the QuickUnlock runs is the emulator's, invented, and kept.
+PIN `pin.sh` sets for the QuickUnlock runs is the emulator's, invented, and kept. `server.sh` and
+`pin.sh` are in git at `b2c202f4` since 18.16: the harness's `rclone.sh` runs rclone with
+`server.sh`'s flags and a password `session.sh` invents for each run, and `run.py` sets and takes
+away the same PIN.
 
 ## 15. KeePassDX measured again
 
@@ -832,8 +871,8 @@ The paper names its evidence's parts relative to it:
 | `work\<dir>\` (`B`, `base`, `expect`, `item8`, `not-counted`, `runs`, `sync`), and `item8\` | `recorded\keepassdx\<dir>\` |
 | `logs\`, with `logs\runs\`, `logs\B\` and `not-counted\runs\` | `recorded\keepassdx\logs\`, `not-counted\` below it |
 | `release-notes.txt` | `recorded\keepassdx\release-notes.txt` |
-| `scripts\`, and the pin file `android.sha256` | `scripts\keepassdx\`, `scripts\keepassdx\android.sha256` |
-| `flows\` | `scripts\keepassdx\flows\` |
+| `scripts\`, and the pin file `android.sha256` | since 18.16: its console steps in `scripts\keepassdx\`, its pins and the scripts the harness runs of it in `scripts\kpdx\` (`scripts\kpdx\android.sha256`), the rest in git at `b2c202f4` |
+| `flows\` | `recorded\keepassdx\flows\` (`scripts\keepassdx\flows\` until 18.16) |
 | `probe\` | `probe\keepassdx\` |
 | `md5pair\recorded\` | the same place in this family (section 6) |
 | `<work>`, `<dl>`, `<home>` in the record and the scripts | the measurement's work directory, its APK directory inside WSL, the WSL user's home |
@@ -857,9 +896,16 @@ and the five patterns that matched the temporary directory the measurement ran i
 `<scratch-wsl>`, `<scratch-bash>` and `<scratch-win>`; in `Probe.csproj` the `HintPath` of
 `KeePass` (to `$(KeePassExe)`) and its comment, as section 4 did for the first.
 
+Since 18.16 its cases run on the harness, and these went where 18.16 lists them: the flows to
+`recorded\keepassdx\flows\`; `android.sha256`, `env.sh`, `verify-apks.sh`, `install.sh`,
+`devstat.sh`, `replace.sh`, `kpdx-prefs.sh` and `fetch-kpdx.sh` to `scripts\kpdx\`, which
+`stage.ps1` stages with the run's work directory written into `env.sh`; `chain.sh`, `collect.sh`,
+`item7.sh`, `item8.sh`, `mexpect.sh` and `sync.sh` stay in `scripts\keepassdx\`, from the branch
+as phase 0 made them run (18.7); the rest are in git at `b2c202f4`.
+
 ### 15.4 The pins
 
-`scripts\keepassdx\android.sha256` is the measurement's copy of the pins: KeePassDX 4.5.8 libre,
+`scripts\kpdx\android.sha256` is the measurement's copy of the pins: KeePassDX 4.5.8 libre,
 Keepass2Android 1.15-r6 and the SDK's command-line tools, each with the hash, signer and URL of
 the root `android.sha256`. `fetch-kpdx.sh` downloaded the KeePassDX APK again into a directory of
 the measurement's own; `logs\apksigner.txt` holds its hash and `logs\verify.txt` what `apksigner`
@@ -868,10 +914,11 @@ reported of its signature. Nothing new is pinned; no APK is carried.
 ### 15.5 The record
 
 `recorded\keepassdx\` is the evidence byte for byte: 1,804 files of `work\` (dumps, diffs and
-verdicts of every pulled file and every synchronize), 139 of `logs\` and `release-notes.txt`. No
-database was in it. Not carried: `notes\`, the measurement's working notes, which no paper quotes,
-with a second copy of `release-notes.txt`; and the evidence's top `android.sha256`, the same bytes
-as `scripts\keepassdx\android.sha256`. Searched afterwards, no carried file holds a path of this
+verdicts of every pulled file and every synchronize), 139 of `logs\` and `release-notes.txt`, and
+since 18.16 the measurement's flows in `flows\`, where its paper names them. No database was in it.
+Not carried: `notes\`, the measurement's working notes, which no paper quotes, with a second copy
+of `release-notes.txt`; and the evidence's top `android.sha256`, the same bytes as
+`scripts\kpdx\android.sha256`. Searched afterwards, no carried file holds a path of this
 machine, a user's directory or a session's identifier; the emulator's log names the device serial
 `EMULATOR37X2X13X0`, as in section 13.4.
 
@@ -902,8 +949,8 @@ rclone (background 5).
 | --- | --- |
 | `android-evidence\k2a-background\` beside it, with `base\`, `runs\` and `logs\` | `recorded\k2a-background\`, with the same three |
 | `server\`, "the servers' logs, the fetch script and the published `SHA256SUMS`" | the logs in `recorded\k2a-background\server\`; the fetch script as section 14 carries it, from the same file, and the checksums `recorded\k2a-synchronize\server\SHA256SUMS`, byte for byte the measurement's |
-| `scripts\` | `scripts\k2a-background\` |
-| `flows\` | `scripts\k2a-background\flows\` |
+| `scripts\` | since 18.16: its console steps in `scripts\k2a-background\`, its observers and the desktop's writer in `scripts\k2a\`, the rest in git at `b2c202f4` |
+| `flows\` | `recorded\k2a-background\flows\` (`scripts\k2a-background\flows\` until 18.16) |
 | `probe\` | `probe\k2a-background\` |
 | `<work>`, `<user>`, `<wsl-home>` | the measurement's work directory, the WSL user, its home |
 | `<invented>` | the WebDAV and SFTP passwords, invented for the runs |
@@ -915,16 +962,24 @@ line endings; 11 scripts, the four batch files in `batches-ow\` and 29
 flows are new; `env.sh`, `expect.sh`, `k.py`, `mksnew.sh`, `run-sy.sh`, `server.sh`,
 `sverdict.sh`, `k2a-setting.flow`, `k2a-sy-open.flow`, `Store.cs` and `Probe.csproj` differ from
 the family's. `env.sh` reads the pins from an `android.sha256` beside it, which the evidence did
-not copy; the family's `scripts\android.sha256` pins the release of Keepass2Android it ran, with
-the hash `background 1` names. Not adapted to run from the branch, as in section 15.3. Replaced
-here, each counted: in `evidence-bg.sh` the evidence directory `E` (to
-`$M/out/evidence/k2a-background`), the words of its comment naming where the evidence went, and
-the three patterns that matched the temporary directory, written as in section 15.3; in
-`Probe.csproj` the `HintPath` and its comment.
+not copy; the family's `scripts\android.sha256` (`scripts\kpd\android.sha256` since 18.16) pins
+the release of Keepass2Android it ran, with the hash `background 1` names. Not adapted to run from
+the branch, as in section 15.3. Replaced here, each counted: in `evidence-bg.sh` the evidence
+directory `E` (to `$M/out/evidence/k2a-background`), the words of its comment naming where the
+evidence went, and the three patterns that matched the temporary directory, written as in section
+15.3; in `Probe.csproj` the `HintPath` and its comment.
+
+Since 18.16 its cases run on the harness, and these went where 18.16 lists them: the flows to
+`recorded\k2a-background\flows\`; `notif.sh`, `watch.sh`, `devstate.sh`, `snap.sh`, `keep.sh`,
+`kill9.sh`, `deskstep.sh` and `mksnew.sh` (as `mksnew-bg.sh`) to `scripts\k2a\`, beside
+k2a-store's `env.sh`, as `stage.ps1` had staged them; `expect.sh` and `sverdict.sh` stay in
+`scripts\k2a-background\`; the rest, `server.sh`, `server-sftp.sh`, `env.sh` and the byte for byte
+copies of the family's scripts among them, are in git at `b2c202f4`.
 
 ### 16.4 What was replaced in the record
 
-`recorded\k2a-background\` is the evidence byte for byte, the machine's paths written `<work>`,
+`recorded\k2a-background\` is the evidence byte for byte, since 18.16 with the measurement's flows
+in `flows\`, where its paper names them, the machine's paths written `<work>`,
 `<user>` and `<wsl-home>` by the measurement, with a replacement here: the WebDAV password and
 the SFTP password, each invented for these runs, written `<invented>`, 14 and 4 times in 18 step
 logs, and 3 and 2 times in `server.sh`, `server-sftp.sh`, `k2a-sy-open.flow` and
@@ -960,17 +1015,21 @@ product's reader (k2a-store 1.4).
 | --- | --- |
 | `k2a-store\probe\K2aStoreFilesTests.cs` | the explicit host-tier fixture: `Write_the_bases` writes the two files and `made.txt`, `Read_the_runs` reads what the program left and writes `read.txt`. It is compiled in a product tree at `7a728d2d`, copied into `tests\KeePassGate.Host.Tests\`, and is not compiled here |
 | `k2a-store\probe\run-test.ps1` | one test of it by name, run from that tree's root with the files directory named |
-| `k2a-store\scripts\session.sh` | one emulator session, run as root inside WSL: KVM opened to the user, then as that user the emulator started headless without wiping, booted, the program's version and installed APK checked, each batch file run, everything stopped |
-| `k2a-store\scripts\` | what the session calls: the family's `env.sh`, `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `install.sh`, `teardown.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh` and `k.py` (the overwrite measurement's, with the commands the later runs added); `run-m.sh` and `batch-m.sh` for a run on the device's storage, `run-dav.sh`, `batch-dav.sh`, `dav.sh` and `davserve.py` for a run over WebDAV |
-| `k2a-store\scripts\flows\` | the 14 flows the runs used, `k2a-removed.flow` new, the rest the earlier runs' |
-| `k2a-store\batches\` | `main.txt`, the ten runs on the device's storage; `dav.txt`, the four over WebDAV |
-| `k2a-store\recorded\` | `made.txt`, `read-main.txt`, `read-dav.txt`; `logs\` with every step log (`k2a\`, `k2a-dav\`), the batch summaries, the server's log, the emulator's logs and the three session logs |
+| `k2a-store\scripts\session.sh` | one emulator session, run as root inside WSL: KVM opened to the user, then as that user the emulator started headless without wiping, booted, the program's version and installed APK checked, each batch file run, everything stopped; in git at `b2c202f4` since 18.16 |
+| `k2a-store\scripts\` | what the session calls: the family's `env.sh`, `root-setup.sh`, `emu-start.sh`, `wait-boot.sh`, `install.sh`, `teardown.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh` and `k.py` (the overwrite measurement's, with the commands the later runs added); `run-m.sh` and `batch-m.sh` for a run on the device's storage, `run-dav.sh`, `batch-dav.sh`, `dav.sh` and `davserve.py` for a run over WebDAV. Since 18.16 what the harness runs of them, `env.sh`, `root-setup.sh`, `wait-boot.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh`, `dav.sh`, `davserve.py` and `android.sha256`, is in `scripts\k2a\`, the rest in git at `b2c202f4` |
+| `k2a-store\recorded\flows\` | the 14 flows the runs used, `k2a-removed.flow` new, the rest the earlier runs' (`k2a-store\scripts\flows\` until 18.16) |
+| `k2a-store\batches\` | `main.txt`, the ten runs on the device's storage; `dav.txt`, the four over WebDAV; in git at `b2c202f4` since 18.16 |
+| `k2a-store\recorded\` | `made.txt`, `read-main.txt`, `read-dav.txt`; `logs\` with every step log (`k2a\`, `k2a-dav\`), the batch summaries, the server's log, the emulator's logs and the three session logs; and the flows |
 
 The scripts, `davserve.py` and the WebDAV scripts and flows among them, are those of a run made on
 2026-11-18 over an earlier state of the product, from a working directory inside WSL that no paper
 reports; this run copied them into `~/k2a-store` and changed their work directory there.
 
-### 17.3 How it is run
+### 17.3 How it ran
+
+The fixture's two steps below run as written. The sessions between them ran the old scripts, in
+git at `b2c202f4`; section 17's cases run on the harness, from the commands of 18.16 (18.4 decided
+which of them need the emulator).
 
 The files first, on Windows, in a product tree at `7a728d2d` with the fixture copied in and
 KeePass 2.62 under `.keepass\2.62`, unelevated:
@@ -1038,15 +1097,18 @@ maintainer's decisions of 2026-12-05, criteria 1 and 3 (what a save and a merge 
 through the source harness, the emulator keeps criterion 2 (whether the program asks before writing
 over a changed file) and what only the screen shows, every case of a run starts from one emulator
 snapshot, and the screen is driven over a live connection instead of a screen dump per step. This
-section is that way, for section 17's cases. `fast\` holds it; the old scripts stay, section 18.6.
+section is that way, for section 17's cases. `fast\` held it, beside the old scripts (18.6), until
+18.16 moved it into `scripts\`, in their place; the paths below give its places since then.
 
 ### 18.1 Where the time went
 
-Measured before anything changed (`fast\timing\`). `ktime.py` runs `k.py` unchanged, with its adb
-calls, its sleeps and its flow lines timed; `run-m-timed.sh` and `run-dav-timed.sh` are the family's
-`run-m.sh` and `run-dav.sh` command for command, with a mark before each part; `session-timed.sh`
-ran add-r1, merge-AB-r1 and dav-AB-r1 in one session. `split.py` splits a run, and
-`recorded_split.py` splits section 17's recorded step logs. Their output is `fast\timing\recorded\`.
+Measured before anything changed (`fast\timing\`, `scripts\timing\` since 18.16). `ktime.py` ran
+`k.py` unchanged, with its adb calls, its sleeps and its flow lines timed; `run-m-timed.sh` and
+`run-dav-timed.sh` were the family's `run-m.sh` and `run-dav.sh` command for command, with a mark
+before each part; `session-timed.sh` ran add-r1, merge-AB-r1 and dav-AB-r1 in one session. The
+four drove the old path and are in git at `b2c202f4` with it (18.16). `split.py` splits a run, and
+`recorded_split.py` splits section 17's recorded step logs. Their output is
+`scripts\timing\recorded\`.
 
 | Part | add-r1 | merge-AB-r1 | dav-AB-r1 |
 | --- | --- | --- | --- |
@@ -1074,11 +1136,11 @@ emulator booted in 59 s, and wait-boot's settings took 10 s more.
 ### 18.2 Which driver, measured
 
 Both were fetched into WSL as the user, with no elevation and nothing installed system-wide
-(`fast\fetch-tools.sh`, pins in `fast\tools.sha256`): Maestro 2.12.1, its archive held to the hash
-in its release's `checksums_sha256.txt`; Node.js 24.22.3, held to its release's `SHASUMS256.txt`,
-then Appium 4.0.0 and its UiAutomator2 driver 9.2.0 through npm, whose lock file's integrity values
-for the two packages are the registry's, pinned. Measured on the same emulator
-(`fast\probe\probe_tools.py`, output `fast\probe\recorded\`):
+(`scripts\fetch-tools.sh`, pins in `scripts\tools.sha256`): Maestro 2.12.1, its archive held to
+the hash in its release's `checksums_sha256.txt`; Node.js 24.22.3, held to its release's
+`SHASUMS256.txt`, then Appium 4.0.0 and its UiAutomator2 driver 9.2.0 through npm, whose lock file's
+integrity values for the two packages are the registry's, pinned. Measured on the same emulator
+(`scripts\probe\probe_tools.py`, output `scripts\probe\recorded\`):
 
 | What | Maestro 2.12.1 | Appium 4.0.0, UiAutomator2 9.2.0 |
 | --- | --- | --- |
@@ -1104,13 +1166,14 @@ is installed on the device at the start of a run, 6.6 to 13 s, and uninstalled a
 `run.py` starts the emulator as section 17 did but able to take snapshots (without
 `-no-snapshot`; `-no-snapshot-load -no-snapshot-save` keep the boot cold and the quick-boot state
 unwritten) and with `ANDROID_SNAPSHOT_COMPRESS=0` in its environment, brings the program to the
-state every case starts from, and saves it as `kpg-fast`. **A load takes 1.2 to 3.5 s that way**
+state every case starts from, and saves it as `kpg-fast` (`kpg-a` since 18.16). **A load takes 1.2
+to 3.5 s that way**
 (runs 7 to 11; about one load in ten took 16 to 33 s, below), **and took 38 to 65 s without the
 variable** (runs 1 to 6). A save took 3.5 to 24 s with compression and 6 to 12 s without.
 
-**Where the 40 s went**, found on 2026-12-06 with the probes of `fast\probe\` (output
-`fast\probe\recorded\`), each run as root inside WSL, where gdb, strace and gcc come from Ubuntu's
-archive: `snapload-threads.sh` (the emulator's threads during a load, with gdb and strace),
+**Where the 40 s went**, found on 2026-12-06 with the probes of `scripts\probe\` (output
+`scripts\probe\recorded\`), each run as root inside WSL, where gdb, strace and gcc come from
+Ubuntu's archive: `snapload-threads.sh` (the emulator's threads during a load, with gdb and strace),
 `snapload-variant.sh` (a load timed, with the emulator's own counters) and `handoff.sh` (the
 loader's loop outside the emulator, `handoff.c`).
 
@@ -1171,7 +1234,7 @@ What was tried then stays measured, each with the compressed snapshot: with `-fe
 -MultiDisplay` 39.4 and 39.0 s; loaded at startup (`-snapshot kpg-probe -no-snapshot-save`, the
 same loader) 42.9 s to adb answering at the launcher, where a cold boot took 36 to 89 s; emulator
 37.3.10, fetched unelevated and held to the SHA-1 Google's SDK repository publishes and a pinned
-SHA-256 (`fast\tools.sha256`, `fetch-tools.sh emulator`), 39.6 and 38.8 s (`snapload.sh`, the
+SHA-256 (`scripts\tools.sha256`, `fetch-tools.sh emulator`), 39.6 and 38.8 s (`snapload.sh`, the
 `snapload-*.txt` of 2026-12-05); and, not recorded, the same with guest rendering, with Wi-Fi
 off, with the vsock pipe off and with the adb server stopped. The loader's other way, loading a
 page when the guest touches it (`OnDemandSnapshotLoad`), was named among those;
@@ -1198,7 +1261,7 @@ the console's and adb's waits (`recorded\10-snapshot\loads.txt`, and the step lo
 file was wholly in the page cache before every load, slow or not, and no load read more than 7 MB
 from the disk: **the time is not the disk.**
 
-`fast\probe\snapload-repeat.sh` loads the snapshot over and over with nothing running and dumps
+`scripts\probe\snapload-repeat.sh` loads the snapshot over and over with nothing running and dumps
 every thread of a load still going after 4 s and after 8 s: 1 slow load in 60, load 24 of the
 first run, 32.9 s (`snapload-repeat-1.txt`, `snapload-repeat-2.txt`). In it, the stretch of the
 emulator's own lines from the boot properties to the multi-display pipe, 0.2 s in a fast load, took
@@ -1215,7 +1278,7 @@ was slow. It is left open: it costs 15 to 30 s in a run of 11 minutes.
 
 ### 18.4 The way of running
 
-**Criteria 1 and 3, from source.** `fast\source\k2a-store.jobs` is section 17's seven
+**Criteria 1 and 3, from source.** `scripts\source\k2a-store.jobs` is section 17's seven
 configurations as jobs of the source harness's Keepass2Android driver (`spikes\storage\probes\
 source-harness\k2a\Driver.cs`, its `RUN.md` 5): add, edit (P1 shown, its password appended), rec
 (the removed name's record shown, `PHONE` appended to its `KPG.Data`), merge-AB and merge-BA (an
@@ -1227,15 +1290,15 @@ the product's reader reads both alike. From the branch root, unelevated, the har
 holding section 17's `bases\`:
 
 ```powershell
-powershell.exe -NoProfile -File spikes\storage\android\fast\source\run-source.ps1 -Files <files>
+powershell.exe -NoProfile -File spikes\storage\android\scripts\source\run-source.ps1 -Files <files>
 powershell.exe -NoProfile -File spikes\storage\android\k2a-store\probe\run-test.ps1 -Test Read_the_runs -Files <files>
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt
 ```
 
 The second command runs in the product tree at `7a728d2d`, as section 17.3 has it. The 14 jobs
 took 2.0 s and the reading 35 s.
 
-**Criterion 2 and the screen, on the emulator.** `fast\batches\k2a-store.txt` names the cases:
+**Criterion 2 and the screen, on the emulator.** `scripts\batches\k2a-store.txt` names the cases:
 merge-AB, merge-BA, dav-AB and dav-BA twice each, the configurations that meet a changed file, and
 add twice, as the measure of what the plainest case costs. Edit and rec ask nothing and show nothing
 the files do not, so they are not on the emulator any more. `run.py` is the run, its docstring step
@@ -1262,30 +1325,31 @@ and `KPG_EMULATOR_FLAGS` adds emulator flags to one run. The accessibility event
 are not taken: `uiautomator events` would take the device's one UiAutomation connection from the
 session, and in section 17's record they hold window titles only.
 
-From Windows, once: the family's setup of section 5 (the SDK, `kpg30`, the APK), then
+From Windows, once: the setup (the SDK, `kpg30`, the APKs, with the commands of 18.16), then
 
 ```powershell
-powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <files>\bases
-wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-fast/scripts/fetch-tools.sh appium
+powershell.exe -NoProfile -File spikes\storage\android\scripts\stage.ps1 -Bases <files>\bases
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/fetch-tools.sh appium
 ```
 
 and for each run
 
 ```powershell
-powershell.exe -NoProfile -File spikes\storage\android\fast\stage.ps1 -Bases <files>\bases
-wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-fast/scripts/session.sh <user> <home>/kpg-fast/scripts/batches/k2a-store.txt
+powershell.exe -NoProfile -File spikes\storage\android\scripts\stage.ps1 -Bases <files>\bases
+wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-emulator/scripts/session.sh <user> <home>/kpg-emulator/scripts/batches/k2a-store.txt
 ```
 
-`stage.ps1` copies `fast\` and the family scripts it uses into `~/kpg-fast/scripts/` through
-`\\wsl.localhost\`, as section 17.3 had to. `session.sh` opens KVM to the user and runs `run.py` as
+`stage.ps1` copies `scripts\` as it stands, the measurements' scripts the harness runs among it in
+`k2a\`, `kpdx\` and `kpd\`, into `~/kpg-emulator/scripts/` through `\\wsl.localhost\`, as section
+17.3 had to. `session.sh` opens KVM to the user and runs `run.py` as
 that user with a WebDAV password it invents for the run, which `dav.sh` and the flow take from the
-environment, so that none is written anywhere. Then, with `~/kpg-fast/files/pulled/` copied into
+environment, so that none is written anywhere. Then, with `~/kpg-emulator/files/pulled/` copied into
 `<files>\pulled\`, the reading and the two comparisons:
 
 ```powershell
 powershell.exe -NoProfile -File spikes\storage\android\k2a-store\probe\run-test.ps1 -Test Read_the_runs -Files <files>
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dialogs.py <the run's out\runs> spikes\storage\android\k2a-store\recorded\logs
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_dialogs.py <the run's out\runs> spikes\storage\android\k2a-store\recorded\logs
 ```
 
 `compare_dialogs.py` holds each case's "Merge changes?" (title, message, buttons) and its waits for
@@ -1295,13 +1359,13 @@ a question (there, or not there, in order) to the recorded log of the same tag.
 
 **Criteria 1 and 3.** The source harness's 18 files (7 configurations twice, the WebDAV ones as
 the server's file and the cache) read, block by block, as section 17's 18 recorded files read:
-every line the same but each file's size (`fast\source\recorded\compare.txt`), which is about
+every line the same but each file's size (`scripts\source\recorded\compare.txt`), which is about
 9 KB smaller than the device's and changes nothing the product reads. That `compare_read.py`
 discriminates: a reading with two blocks' headers exchanged finds no record for either.
 
 **Criterion 2 and the files, on the emulator.** Eleven runs of the batch, each kept under
-`fast\recorded\<n>\` (`run.log`, every case's step log under `logs\`, the product's reading of the
-files left, and both comparisons), the WSL home written `<home>`; no database is carried, and no
+`scripts\recorded\<n>\` (`run.log`, every case's step log under `logs\`, the product's reading of
+the files left, and both comparisons), the WSL home written `<home>`; no database is carried, and no
 password: the steps log a typed password as `<the password>`.
 
 | Run | Reset | Runner as | Cases ended without a failure | Files read as the record | Question as the record |
@@ -1351,19 +1415,20 @@ or a crash of the program, none a different answer of the program**, of three ki
   5 on, make it rarer and do not prevent it. Section 17's recorded runs never met it. **On
   1.16-r2**, the newest release on 2026-12-06, whose `SynchronizeCachedDatabase.cs` is 1.15-r6's
   line for line and whose lookup in `App.cs` is the same code: installed for this question alone by
-  `fast\probe\k2a-release.sh`, with 1.15-r6 put back after (`fast\probe\recorded\k2a-release.txt`),
-  twelve WebDAV cases without the pauses (`batches\k2a-crash.txt`, the case `davquick`) had 11 reach
-  the synchronization and 2 crash there, with the same exception from the same place
-  (`recorded\crash-1.16-r2\`). The program's issue 1936, "Synchronizing/reloading database causes a
-  crash", opened 2022-02-21 with this stack and closed 2026-11-18 as "should be fixed", is this
-  crash. It is a finding about Keepass2Android, not about the store: what the program wrote in the
-  cases that did not crash is what the record has. - **"Cannot connect to file provider service"**
-  when the WebDAV file was to be chosen (runs 1, 2, 5, 7 and 8, 6 cases): **a connection the
-  emulator kept across a snapshot load.** The words are the program's file chooser's, around "The
-  server could not be reached", which the program shows for a connection that timed out, and its log
-  has the timeout (run 8, `recorded\8-snapshot\dav-AB-r2-failure.txt`): "failed to connect to
-  /10.0.2.2 (port 8080) from /10.0.2.16 (port 43868) after 25000ms", the device's connection
-  tracking holding that connection as sent and never answered. What happens, each step measured:
+  `scripts\probe\k2a-release.sh`, with 1.15-r6 put back after
+  (`scripts\probe\recorded\k2a-release.txt`), twelve WebDAV cases without the pauses
+  (`batches\k2a-crash.txt`, the case `davquick`) had 11 reach the synchronization and 2 crash there,
+  with the same exception from the same place (`recorded\crash-1.16-r2\`). The program's issue 1936,
+  "Synchronizing/reloading database causes a crash", opened 2022-02-21 with this stack and closed
+  2026-11-18 as "should be fixed", is this crash. It is a finding about Keepass2Android, not about
+  the store: what the program wrote in the cases that did not crash is what the record has.
+- **"Cannot connect to file provider service"** when the WebDAV file was to be chosen (runs 1, 2, 5,
+  7 and 8, 6 cases): **a connection the emulator kept across a snapshot load.** The words are the
+  program's file chooser's, around "The server could not be reached", which the program shows for a
+  connection that timed out, and its log has the timeout (run 8,
+  `recorded\8-snapshot\dav-AB-r2-failure.txt`): "failed to connect to /10.0.2.2 (port 8080) from
+  /10.0.2.16 (port 43868) after 25000ms", the device's connection tracking holding that connection
+  as sent and never answered. What happens, each step measured:
 
   1. A WebDAV case ends with the program holding its connection to the server open. The load
      that starts the next case takes the device back to a state that knows nothing of that
@@ -1381,7 +1446,7 @@ or a crash of the program, none a different answer of the program**, of three ki
      connection closed one second before the new one opens. Where they start below, the
      emulator discards the packet and every repeat of it, and the program gives up after its
      25 s.
-  4. `fast\probe\stale-syn.sh` does this on purpose (`fast\probe\recorded\stale-syn.txt`): a
+  4. `scripts\probe\stale-syn.sh` does this on purpose (`scripts\probe\recorded\stale-syn.txt`): a
      connection held, the snapshot loaded, the device's clock set D seconds on, a connection
      from the same port. With D of 30, 100 and 130 s it was answered after 1.7 to 3.4 s and the
      kept connection was gone; with D of 145, 200 and 260 s there was no answer in 12 s and the
@@ -1464,6 +1529,8 @@ about 6 s).
   altogether) has no case in `k2a_cases.py` yet, and KeePassDroid has no source harness at all. Each
   such case would be written the way 18.4 writes section 17's, and proved the way 18.5 proves them.
 
+18.7 to 18.15 wrote and proved every such case, and 18.16 took the old path away.
+
 ### 18.7 Phase 0 of the port: what a fresh record is held by, without the emulator
 
 <!-- cspell:ignore notif sverdict sverdicts textre makedx mexpect deskstep StoreProbeBg DXMFPD -->
@@ -1479,7 +1546,7 @@ each piece was proven on the record before any fresh run, as section 7 proved th
 record against itself, and on copies with files swapped between cases, where every swapped cell
 has to fail. The proofs' own scripts were run from a scratch directory and are not carried.
 
-**The fresh record, `fast\layout.py`.** A fast run leaves each case's files in
+**The fresh record, `scripts\layout.py`.** A fast run leaves each case's files in
 `work\runs\<program>\<tag>\` and its step log in `out\runs\<program>\<tag>.log`; `layout.py`
 writes them below a fresh record where each family's record keeps them (`runs\<program>\<tag>\`
 and `logs\runs\` for sections 5 and 11, `runs\<tag>\` and `logs\sync\` for 12 and 16,
@@ -1495,12 +1562,12 @@ record's; and with `--dump`, the source harness's files of 61 calibration cells 
 31 of section 15), 162 of 162 the record's.
 
 ```powershell
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\layout.py <fast work> <fresh record> --family <family>[:<tag regex>]... --dump
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\layout.py <fast work> <fresh record> --family <family>[:<tag regex>]... --dump
 ```
 
-**The files, `fast\compare_dumps.py`.** Every dump, diff and verdict file of a fresh record against
-the recorded file at the same path, `--tag` holding a later run to the first run's record. Set
-aside, and nothing else: a dump's first line; an identifier a program made at random; a time of
+**The files, `scripts\compare_dumps.py`.** Every dump, diff and verdict file of a fresh record
+against the recorded file at the same path, `--tag` holding a later run to the first run's record.
+Set aside, and nothing else: a dump's first line; an identifier a program made at random; a time of
 the moment of a run (any time from 2026-11-15T12:00Z outside a quoted value that the probe-made
 bases of both records do not hold, a base a program wrote, such as DXMFPD, fixing none, and such a
 time printed in base64 in a raw line of the KeePassDX probe); a line in which a fresh base differs
@@ -1516,7 +1583,7 @@ crashed before its second save); and with files swapped between cases, of 357 pa
 580 of diffs and 145 of verdict lines, every swapped file differs but those of 92 pairs whose
 lines differ only in run moments, new identifiers or a diff's line numbers.
 
-**The questions, `fast\compare_dialogs.py --all`.** Without `--all` it holds section 17's "Merge
+**The questions, `scripts\compare_dialogs.py --all`.** Without `--all` it holds section 17's "Merge
 changes?" and its waits as it did, and reads step logs at any depth, so a family's record layout
 as well. With `--all`: every dialog a run met (title, message, buttons, in order; a dialog both
 listed and logged counted once) and every wait for something to come or not, the old harness's
@@ -1527,7 +1594,7 @@ kept comparison was made with `--tag -r3=-r1`); each record against itself, 275 
 two cases swapped, 164 of 164 swapped logs differ; and each record's logs written in the new
 harness's form, all the same.
 
-**The screens, `fast\compare_screens.py`.** The facts the checks read off the screen and the
+**The screens, `scripts\compare_screens.py`.** The facts the checks read off the screen and the
 device, in order, from either harness's log: every listing (each node's id, text and description;
 menus, a dialog's fields, a group's count, what a group lists and the launcher are read off
 these), every `checkstate`, and the `prefs`, `device` and `notif` lines of the host scripts, with
@@ -1537,9 +1604,9 @@ logs, 516 listings and 20120 nodes read; the logs of two cases swapped, 228 of 2
 record's logs written in the new harness's form, all the same.
 
 ```powershell
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dumps.py <fresh record part> <recorded part> [--tag -r2=-r1] [--reads] [--bases <dir>]
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dialogs.py <fresh logs> <recorded logs> --all
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_screens.py <fresh logs> <recorded logs>
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_dumps.py <fresh record part> <recorded part> [--tag -r2=-r1] [--reads] [--bases <dir>]
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_dialogs.py <fresh logs> <recorded logs> --all
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_screens.py <fresh logs> <recorded logs>
 ```
 
 **The KeePassDX record, `checks\keepassdx.py`.** `measured-keepassdx.md` held to
@@ -1633,7 +1700,7 @@ is a base or KeePassLib's merge of two (60 of 60 files), held by `compare.py` it
 the source harness's files of the cells above, the same steps made 16 of step 8's 20 labels
 (KeePassDroid's 4 have no harness), 99 of the 102 way-back labels, all 6 of KeePass's own merges
 of the pairs with `verdicts-dx.txt`, and the background's two runs where both sides changed, in
-about 11 minutes, `item7.sh` 466 s of it; `fast\compare_dumps.py` holds 2898 of their 2914 files
+about 11 minutes, `item7.sh` 466 s of it; `scripts\compare_dumps.py` holds 2898 of their 2914 files
 to the record, and 2913 with `--reads`. The rest is not an answer of a program: Keepass2Android's
 usage counts in `adv-r1` (15 files), which `--reads` sets aside, and the order in which
 KeePassDX's merge writes its deletion records (1 line of `verdicts-dx.txt`), which differs between
@@ -1692,13 +1759,13 @@ preferences, as those runs did.
   `k2a-rename-g.flow`, `k2a-delete.flow` and `k2a-merge.flow`), `x-storages` and `x-menu` (the
   overwrite measurement's two explorations), and `ow-fg`, `ow-bg`, `ow-close`, `ow-openclose`,
   `ow-look` and `ow-sync` (its `k2a-ow-*.flow` with `k2a-ans-<ANSWER>.flow`), and the batch
-  `fast\batches\k2a-device.txt`: every counted run of those rows and the two explorations, in the
+  `scripts\batches\k2a-device.txt`: every counted run of those rows and the two explorations, in the
   record's order, 38 cases. Where the old flow listed the screen right after its `dialog` step,
   the case pauses 2.5 s between them, as below.
 
-**What was measured** (`fast\probe\h1.py`; its output `fast\probe\recorded\h1.txt`, the listings
-under `h1-listings\` and their comparisons in `h1-screens.txt`), once, before the batch rested on
-it:
+**What was measured** (`scripts\probe\h1.py`; its output `scripts\probe\recorded\h1.txt`, the
+listings under `h1-listings\` and their comparisons in `h1-screens.txt`), once, before the batch
+rested on it:
 
 1. **The two states.** With nothing written, the program stores one preference of its own when its
    change log is answered, `LastInfoVersion`; with preferences A, that and
@@ -1724,14 +1791,14 @@ it:
    replaced file's time to the nanosecond and `earlier` 3600 s back, in the device's zone, +0100.
 
 **The gate after each change**: section 17's batch, read and compared as 18.4 has it. After the
-groundwork, `fast\recorded\12-snapshot\`: 10 of 10 cases ended, the files read as the record (14
+groundwork, `scripts\recorded\12-snapshot\`: 10 of 10 cases ended, the files read as the record (14
 of 14 blocks) and the questions as the record (10 of 10), in 13.0 minutes; its add-r1 took 82 s,
 27 s of them in the wait for "Add templates?", a find the driver did not answer sooner, and one load
 took 27 s, the slow load of 18.3. After the pause of the cases below,
-`fast\recorded\13-snapshot\`: 10 of 10 ended, 14 of 14 blocks and 10 of 10 questions as the
+`scripts\recorded\13-snapshot\`: 10 of 10 ended, 14 of 14 blocks and 10 of 10 questions as the
 record, in 11.9 minutes.
 
-**K1, the run** (`fast\recorded\k2a-device-1\`, 2026-12-06 11:21 to 12:04 UTC, 42.4 minutes, boot
+**K1, the run** (`scripts\recorded\k2a-device-1\`, 2026-12-06 11:21 to 12:04 UTC, 42.4 minutes, boot
 and preparation 1.7 minutes): 37 of 38 cases ended. The comparisons below held every file of
 both measurements, every question and listing of the first measurement's cases, and of the
 overwrite measurement's every question but one case's and every listing but three cases'; two
@@ -1753,7 +1820,7 @@ differences, both the harness's:
   Cancel case's editor and the synchronization's screen), so that a listing is taken when the old
   listing was.
 
-**Run again** (`fast\recorded\k2a-device-2\`, 12:06 to 12:24 UTC, 17.0 minutes): the 10 cases the
+**Run again** (`scripts\recorded\k2a-device-2\`, 12:06 to 12:24 UTC, 17.0 minutes): the 10 cases the
 pause changes and the case that stopped, 11 of 11 ended. The record of the 38 cases, run 1's with
 run 2's in place of those it ran again, is `k2a-device-2\record\` (the first measurement's part at
 its root, the overwrite measurement's below `overwrite\`), as `layout.py --dump` left it, every
@@ -1871,7 +1938,7 @@ that the checks find a step by its old flow's line, which 18.8 left them unable 
   record. The other way, a reader of the fast form in the checks, would have changed the checks,
   whose results on the record would then have needed showing unchanged; this way leaves them as
   they were. A password in an old line is written `<the password>`, as every typed password is
-  here. Before any run, `fast\probe\old_lines.py` held the lines to the record (`old-lines.txt`):
+  here. Before any run, `scripts\probe\old_lines.py` held the lines to the record (`old-lines.txt`):
   every case of K1, K2 and K3 unrolled with the record's answers to its waits, 50 of 52 cases'
   lines are the record's step lines in order, a failed case's up to its failing step; the two
   others are B-6d's, short of the press that landed on no line.
@@ -1882,7 +1949,7 @@ that the checks find a step by its old flow's line, which 18.8 left them unable 
 - **rclone, as recorded, for the synchronize measurement's cases** (the kind `sy`, as `run-sy.sh`
   ran them): `server\fetch-rclone.sh` staged where it finds the root `android.sha256`, so that it
   runs unchanged and holds the archive to the published `SHA256SUMS` and to the pin;
-  `fast\rclone.sh` runs it with `server.sh`'s flags and starts, stops, freezes and thaws it; the
+  `scripts\rclone.sh` runs it with `server.sh`'s flags and starts, stops, freezes and thaws it; the
   opened copy put with `srv-put.sh`, the server's file and the cache stated with `srv-stat.sh`
   and pulled after; the run's `rclone.log` and that `SHA256SUMS` laid out as the record's
   `server\`. Section 17's cases stay on `davserve.py`; a run starts the server a case needs and
@@ -1896,8 +1963,8 @@ that the checks find a step by its old flow's line, which 18.8 left them unable 
   `ow-setting` with no answer (the setting turned off, the question left) and `ow-setting-shown`
   (the screen shown, nothing pressed); `sy-s1` to `sy-s9` for the cases of section 12 with no
   desktop writer, each following its own log's flows; and `x-webdav`, the exploration that met
-  the cleartext refusal, from nothing stored. The batches `fast\batches\k2a-settings.txt` (K2) and
-  `k2a-webdav.txt` (K3), in the record's order and with its repeats.
+  the cleartext refusal, from nothing stored. The batches `scripts\batches\k2a-settings.txt` (K2)
+  and `k2a-webdav.txt` (K3), in the record's order and with its repeats.
 - **The fresh record**: `layout.py` lays an attempt out where the record keeps its attempts
   (`logs\not-counted\`, `runs\not-counted\`, its verdict line in `verdicts-not-counted.txt`), and
   the synchronize measurement's cases with the run's `rclone.log` and `SHA256SUMS`.
@@ -1906,7 +1973,7 @@ that the checks find a step by its old flow's line, which 18.8 left them unable 
   the run saved them, and makes the load again, once; a running emulator is waited for 240 s,
   where the wait was 60 s.
 
-**What was measured** (`fast\probe\h2.py`; its output `fast\probe\recorded\h2-2.txt` to
+**What was measured** (`scripts\probe\h2.py`; its output `scripts\probe\recorded\h2-2.txt` to
 `h2-4.txt`, the File handling screens it listed under `h2-listings\` and the events step's raw
 polls under `h2-events\`), once, before a batch rested on it:
 
@@ -1964,16 +2031,16 @@ and 10.5 minutes (`k2a-device-3\gate\` and `k2a-device-4\gate\`, the logs among 
 
 **The runs.** Three, the emulator ending in a snapshot load twice on the way:
 
-1. `fast\recorded\k2a-settings-1\`, 13:30 to 14:00 UTC: K2 and K3 as a single run, its four
+1. `scripts\recorded\k2a-settings-1\`, 13:30 to 14:00 UTC: K2 and K3 as a single run, its four
    states prepared and saved in 3.5 minutes; 14 of its 24 cases, K2's 11 and K3's first three, and
    then it stopped: at the 15th case's load adb did not answer within the 60 s `run.py` waited.
-2. `fast\recorded\k2a-device-3\`, 14:05 to 14:29 UTC: the gate, then K1 and the rest of K3. K1's
+2. `scripts\recorded\k2a-device-3\`, 14:05 to 14:29 UTC: the gate, then K1 and the rest of K3. K1's
    first 5 cases ended, and at the 6th case's load the run stopped as the first had. Its emulator
    log has the emulator's crash handler writing "no stack mapping" at that moment, and the
    process had ended, as the first run's had at its 15th load: an emulator that ended in the load,
    twice in 31 loads, where the runs of 18.5 and 18.8 had loaded over a hundred times without it.
    Why was not found.
-3. `fast\recorded\k2a-device-4\`, 14:31 to 15:40 UTC, with the restart in place: the gate again,
+3. `scripts\recorded\k2a-device-4\`, 14:31 to 15:40 UTC, with the restart in place: the gate again,
    K1's 33 cases left and K3's 10 left, 53 of 53 ended in 66.5 minutes, the boot and two states
    2.3 minutes. No emulator ended in its 53 loads, and the restart was not needed.
 
@@ -1984,7 +2051,7 @@ K1's 38, fg-equal-same-overwrite-r3 among them, which 18.8's first run lost to t
 dialog.
 
 **The proof, per row** (the inventory's rows). The three runs' cases were laid out as a single
-fresh record, `fast\recorded\k2a-device-4\record\` (the first measurement's part at its root, the
+fresh record, `scripts\recorded\k2a-device-4\record\` (the first measurement's part at its root, the
 overwrite measurement's below `overwrite\` with K1's and K2's runs, the synchronize measurement's
 below `k2a-synchronize\` with K2's and K3's), every database left out, and held to the record, the
 comparisons and checks beside it. Files: every dump, diff and verdict line by `compare_dumps.py`,
@@ -2132,10 +2199,10 @@ tag has them.
   allowed as `run-op.sh` and `run-ow.sh` allowed it, started at "Open existing vault", and the
   system file picker opened once from that button and left in Download with nothing picked. A
   run that drives KeePassDX first has the KeePassDX measurement's own `verify-apks.sh` hold both
-  pinned APKs (`scripts\keepassdx\android.sha256`) to their hashes and their one pinned signer, and
+  pinned APKs (`scripts\kpdx\android.sha256`) to their hashes and their one pinned signer, and
   a program whose installed APK is not the pinned file is installed from it by the same
   measurement's `install.sh`; `stage.ps1` stages the two with their `env.sh` into
-  `~/kpg-fast/scripts/kpdx/`. Both programs are on the one device in every state, as in the
+  `~/kpg-emulator/scripts/kpdx/`. Both programs are on the one device in every state, as in the
   record.
 - **The run scripts' ways, as case kinds**: `B` as the KeePassDX measurement's `run-B.sh` (the
   target alone in Download, a `target sha256` line, the flow pushing the arriving copy beside it
@@ -2168,7 +2235,7 @@ tag has them.
   record's order and with its repeats: `kpdx-first.txt` (X1, 9 cases), `kpdx-bases.txt` (the
   three cases whose files made DXSAVE, DXAES and DXEDIT: rows D01, D03 and D08, batch X4's),
   `kpdx-hang.txt` (X5, 7), `kpdx-merge.txt` (X2, 25) and `kpdx-k2a.txt` (X6, 5). Before any run
-  `fast\probe\old_lines.py` held the old lines to the record: 49 of 49 cases' lines are the
+  `scripts\probe\old_lines.py` held the old lines to the record: 49 of 49 cases' lines are the
   record's step lines in order, chain E's up to s04, its last counted step.
 - **The fresh record**: `layout.py` reads a DX\* base the run made back into the record's `base\`
   with the measurement's own probe, and writes `logs\batch-fast.txt`, each case's line as `run-B.sh`
@@ -2188,7 +2255,7 @@ tag has them.
   running, as it did where the emulator had ended (18.9), and reads an ended emulator's disk reads
   as none.
 
-**What was measured** (`fast\probe\h3.py`; its output `fast\probe\recorded\h3-1.txt` to
+**What was measured** (`scripts\probe\h3.py`; its output `scripts\probe\recorded\h3-1.txt` to
 `h3-3.txt`, each part's step log under `h3-logs\`), once, before a batch rested on it:
 
 1. **The pins.** `verify-apks.sh` read KeePassDX 4.5.8 libre `8aaac6a0...5f74` and
@@ -2236,7 +2303,7 @@ section 17's batch ended 10 of 10, its files as the record (14 of 14 blocks) and
 the record (10 of 10), the crash not met (`kpdx-1\gate\` and `kpdx-3\gate\`, K1's fresh record and
 its comparisons in `kpdx-1\k1\`).
 
-**The runs.** Four, kept under `fast\recorded\`:
+**The runs.** Four, kept under `scripts\recorded\`:
 
 1. `kpdx-1\`, 17:03 to 18:00 UTC: the gate and K1, 48 cases, as above. At the 49th case's load,
    the first KeePassDX case's, adb did not answer within 240 s while the emulator ran, and
@@ -2261,7 +2328,7 @@ single fresh record, `kpdx-3\record\` (the first measurement's part at its root,
 measurement's below `keepassdx\`), every database left out, read back with the families' scripts,
 the console steps made over it, and held to the record, the comparisons and checks beside it. Its
 230 files that are the record's byte for byte are named with their hashes in `same.sha256` in
-place of a copy since 18.11, and `fast\thin.py fill` puts them back.
+place of a copy since 18.11, and `scripts\thin.py fill` puts them back.
 
 - **Files**: every dump, diff, verdict line and synchronize label by `compare_dumps.py`, with `-v`
   and without it alike. The first measurement's part, 100 files with step 8's labels: 91 the same,
@@ -2355,7 +2422,7 @@ record's run `edit-e1` holds a title edit, and so do the cells that rest on it:
 `measured-android.md` 4.4's column 2 for E1 and the paragraph before its table ("step 2 changed
 E1's title and not its password"), and the claims `4.4-e1-2` and `4.4-steps`. As the maintainer
 ruled, the case makes the edit the flow meant, and those cells are **superseded** by it; the record
-stays as what the old driver did. `fast\intended.py` writes the record as the flow meant it, the
+stays as what the old driver did. `scripts\intended.py` writes the record as the flow meant it, the
 lines of the accident put right and nothing else (E1's title and password in the run's dump and
 diff and in step 8's label `kpdx-edit-e1`, E1's title in the listing after the save, and the
 append's message, 20 lines), and the case is held to that intended record by the three
@@ -2493,9 +2560,9 @@ them.
    the external-change classes read at each other's tags, holds 80 where it held 79. The three
    readings are kept beside it (`keepassdx-fix1.txt`, `keepassdx-fix1-words.txt`,
    `keepassdx-reading-fix1.txt`), and 18.10's lines on this are corrected.
-2. **The emulator ending in a load**, looked at for an hour (`fast\probe\h3b.py`, `h3b-1.txt`),
-   then its start again made to hold (`fast\probe\kill-in-load.sh`, its two runs in
-   `fast\probe\recorded\h3b-restart\`). What was found:
+2. **The emulator ending in a load**, looked at for an hour (`scripts\probe\h3b.py`, `h3b-1.txt`),
+   then its start again made to hold (`scripts\probe\kill-in-load.sh`, its two runs in
+   `scripts\probe\recorded\h3b-restart\`). What was found:
    - **At the end** the emulator's log holds a load's ordinary lines ("warning: on load, stale
      colorbuffers", which most loads log, and fourteen "Failed to create process resource for
      puid", which every load logs) and then its crash handler's "no stack mapping"; the process
@@ -2536,7 +2603,7 @@ them.
    again every state of the run is prepared and saved again; and a case that failed with the
    emulator ended or hung under it is run again, once, its first log kept as `<tag>.log.ended`. A
    run stops only where three starts in a row do not boot or three loads in a row end.
-3. **The size of a fresh record.** `fast\thin.py` takes away every file of a fresh record that is
+3. **The size of a fresh record.** `scripts\thin.py` takes away every file of a fresh record that is
    the record's byte for byte, line ends read as the repository holds them, and names it with its
    SHA-256 in `same.sha256` at the record's root; `thin.py fill` copies each back from the record,
    held to its hash, so that every comparison runs again from the branch, and was so run on
@@ -2563,7 +2630,7 @@ them.
   `verify-apks.sh` and `android.sha256`, which pin KeePassDroid 2.7 (`513b2555...a762`, its single
   signer `692ed2f0...`) beside the two others, and installs a program whose installed APK is not
   the pinned file from it by the same measurement's `install.sh`; `stage.ps1` stages the four into
-  `~/kpg-fast/scripts/kpd/`. KeePassDroid was not on the device, and was installed so.
+  `~/kpg-emulator/scripts/kpd/`. KeePassDroid was not on the device, and was installed so.
 - **The steps KeePassDroid's flows take** (`steps.py`): `clear`, `tapor` and `tapxy`, a press on
   the element where the session finds bounds and at the old flow's place where it does not, and
   `appendpw`, `k.py`'s append to a password field, held to the field's length. A target may be
@@ -2583,9 +2650,9 @@ them.
   measurement's five KeePassDroid flows and the overwrite measurement's two. The batches
   `kpdx-overwrite.txt` (X3, 27 cases), `kpdx-chains.txt` (X4, 16) and `kpd.txt` (R1, 13), each in
   the record's order and with its repeats; X4 leaves out D01, D03 and D08, which 18.10 ran for the
-  DX bases. Before any run `fast\probe\old_lines.py` held the old lines to the record: 56 of 56
+  DX bases. Before any run `scripts\probe\old_lines.py` held the old lines to the record: 56 of 56
   cases' lines are the record's step lines in order, a chain's up to its last counted step
-  (`fast\probe\recorded\old-lines-h3b.txt`).
+  (`scripts\probe\recorded\old-lines-h3b.txt`).
 - **Autosave off before the start** (D46, D47): KeePassDX's preference written by the
   measurement's own `kpdx-prefs.sh`, staged with its `replace.sh`, with KeePassDX stopped first,
   which the snapshot's state left running at its start screen, as `run-ow.sh`'s `pm clear` had it
@@ -2605,7 +2672,7 @@ them.
 - **The accidents, as their flows meant them**: `intended.py` writes A-D09 and D10 beside A-X07
   (below).
 
-**What was measured** (`fast\probe\h3b.py`; its output `fast\probe\recorded\h3b-1.txt` and
+**What was measured** (`scripts\probe\h3b.py`; its output `scripts\probe\recorded\h3b-1.txt` and
 `h3b-2.txt`, each part's step log under `h3b-logs\`), once, before a batch rested on it:
 
 1. **The pins and KeePassDroid's state.** The first measurement's `verify-apks.sh` held the three
@@ -2634,7 +2701,7 @@ them.
 5. **The loads** (fix 2, above).
 
 **The gate after the fixes**: section 17's batch and K1's, as the first run
-(`fast\recorded\kpdx-5\`, 2026-12-06 22:04 to 22:57 UTC, 52.3 minutes, the boot and two states
+(`scripts\recorded\kpdx-5\`, 2026-12-06 22:04 to 22:57 UTC, 52.3 minutes, the boot and two states
 2.3): all 48 cases ended, the emulator ending in none of their 48 loads. Section 17's ten in 10.4
 minutes, their files read as the record (14 of 14 blocks) and their questions as the record (10 of
 10); K1's 38 in 39.4 minutes, held as in 18.10: files 18 of 18 and 85 of 85, questions 8 of 8 and
@@ -2646,7 +2713,7 @@ adb and a failing `tapuntil`'s words, which act only where the emulator ends, a 
 unanswered or a target is never reached, none of which the gate's run met; and KeePassDX's and
 KeePassDroid's cases, of which the gate holds none.
 
-**The runs.** Kept under `fast\recorded\`:
+**The runs.** Kept under `scripts\recorded\`:
 
 1. `kpdx-5\`, 22:04 to 22:57 UTC: the gate, as above.
 2. `kpdx-6\`, 23:01 to 23:36 UTC: R1's 13 cases, then X4's, the states `kpd` and `dx`, the boot
@@ -2664,8 +2731,8 @@ KeePassDroid's cases, of which the gate holds none.
    `ch-delete.log.C.failed`, `.D.failed` and `.E.failed`.
 
 The restart probe's two runs (01:02 to 01:21 UTC, five X3 cases each, not counted) are kept as a
-probe, `fast\probe\recorded\h3b-restart\`: in the first, the defect of fix 2 stopped the run; in the
-second, the start again, the state prepared and saved again, and four loads that held.
+probe, `scripts\probe\recorded\h3b-restart\`: in the first, the defect of fix 2 stopped the run; in
+the second, the start again, the state prepared and saved again, and four loads that held.
 
 **R1, KeePassDroid** (`kpdx-6\record\`: the first measurement's part at its root, the overwrite
 measurement's below `overwrite\`). Files: every dump, diff and verdict line by `compare_dumps.py`,
@@ -2751,7 +2818,7 @@ record's and the fresh run's; with those, every listing and every preference is 
 **The accidents, as their flows meant them: the record's cells superseded.** As the maintainer
 ruled for A-X07 in 18.10, the results the old driver made by accident are made as their flows meant
 them, their cells superseded by the cases, the record kept as what the old driver did;
-`fast\intended.py` writes each into the intended record beside A-X07's, the lines of the accident
+`scripts\intended.py` writes each into the intended record beside A-X07's, the lines of the accident
 put right and nothing else, and the cases are held to it:
 
 - **A-D09**, KeePassDroid's step 2 in the attempt the first measurement did not count
@@ -2895,9 +2962,9 @@ them, over rclone v1.68.2 as recorded, from the preferences each run had.
   `watch.sh`, `devstate.sh`, `snap.sh`, `keep.sh`, `kill9.sh` and `deskstep.sh`, the synchronize
   measurement's `mksnew.sh` and the background measurement's as `mksnew-bg.sh`, each run through
   the `host` step; the two probes they run and the synchronize pair they read, staged where they
-  look for them (`~/kpg-fast/probe/`, `~/kpg-fast/sync/base/`), the probes made executable at the
-  run's start. Each reaches the desktop's probe as the old scripts reached it, through WSL's interop
-  with its files named by `wslpath -w` (below).
+  look for them (`~/kpg-emulator/probe/`, `~/kpg-emulator/sync/base/`), the probes made executable
+  at the run's start. Each reaches the desktop's probe as the old scripts reached it, through WSL's
+  interop with its files named by `wslpath -w` (below).
 - **The device log kept for every case** of the kinds `sy` and `sftp`, as `run-sy2.sh` kept it:
   cleared before the steps, its fatal exceptions in `<tag>.logcat.txt` beside the step log, and
   `run-sy2.sh`'s line counting them written where the record's run went through that script
@@ -2920,11 +2987,11 @@ them, over rclone v1.68.2 as recorded, from the preferences each run had.
   checks "Synchronize in background" before the scroll, a line section 12's runs did not have.
   k.py's `appendpw` is the password typed whole where the value before is SOLD's, as in 18.9's
   cases, and k.py's own append in the second save, whose value is the merge's. The batches
-  `fast\batches\k2a-background.txt` (K4, 14 cases), `k2a-desk.txt` (K5, 6) and `k2a-sftp.txt` (K6,
-  2), in the record's order and with its repeats, and `k2a-bg-crash.txt`, E8's state five times
-  more. Before any run `fast\probe\old_lines.py` held the old lines to the record: 22 of 22 cases'
-  lines are the record's step lines in order (`old-lines-h4.txt`), and the 157 cases of the earlier
-  batches as before, 155.
+  `scripts\batches\k2a-background.txt` (K4, 14 cases), `k2a-desk.txt` (K5, 6) and `k2a-sftp.txt`
+  (K6, 2), in the record's order and with its repeats, and `k2a-bg-crash.txt`, E8's state five times
+  more. Before any run `scripts\probe\old_lines.py` held the old lines to the record: 22 of 22
+  cases' lines are the record's step lines in order (`old-lines-h4.txt`), and the 157 cases of the
+  earlier batches as before, 155.
 - **The fresh record**: `layout.py` lays the background measurement's cases out with the run's
   `rclone.log` and `rclone-sftp.log` as its record's `server\`; `console.sh` runs each family's
   `expect.sh` over every fresh run that holds the phone's copy before the synchronize and the run's
@@ -2937,14 +3004,14 @@ them, over rclone v1.68.2 as recorded, from the preferences each run had.
   device line whose activity in front is none, the screen off, as no activity, where it compared the
   whole line, the program's process number in it; each record held to itself is still the same,
   281 logs.
-- **The timing comparison**, `fast\compare_times.py`: each of the paper's times read off a fresh
+- **The timing comparison**, `scripts\compare_times.py`: each of the paper's times read off a fresh
   run's step log as the check reads it off the record's, from the event's own line to the first
   `watch` line showing the change, held to the paper's number with the maintainer's tolerance of
   4 s, two of `watch.sh`'s polls ("within N s" to N + 4 s, "N s" to N plus or minus 4 s), and to
   its order (after the event, inside the window watched), the recorded run's time beside it. On the
   record against itself, 14 of 14 hold.
 
-**What was measured** (`fast\probe\h4.py`; its output `fast\probe\recorded\h4-1.txt` and
+**What was measured** (`scripts\probe\h4.py`; its output `scripts\probe\recorded\h4-1.txt` and
 `h4-2.txt`, the step logs under `h4-logs\`), before a batch rested on it:
 
 1. **The desktop's writer.** The old `mksnew.sh` and `deskstep.sh` ran the Windows probe from
@@ -2986,15 +3053,15 @@ them, over rclone v1.68.2 as recorded, from the preferences each run had.
    answered Yes, and the database open.
 
 **The gate after this stage's harness**: section 17's batch and K1's, as in 18.11
-(`fast\recorded\h4-gate\`, 2026-12-07 02:27 to 03:19 UTC, the boot and two states 2.2 minutes): all
-48 cases ended, the emulator ending in none of their loads. Section 17's ten in 10.6 minutes, their
-files read as the record (14 of 14 blocks) and their questions as the record (10 of 10); K1's 38 in
-38.9 minutes, held as in 18.11: files 18 of 18 and 85 of 85, questions 8 of 8 and 30 of 30, screens
-8 of 8 and 30 of 30, `tables.py` the same 65 claims and `overwrite.py` 75 of 117. The changes after
-it touch no step either batch takes but the waits and checks, which log in k.py's words only where
-a case carries FLOW, as no case of the two does.
+(`scripts\recorded\h4-gate\`, 2026-12-07 02:27 to 03:19 UTC, the boot and two states 2.2 minutes):
+all 48 cases ended, the emulator ending in none of their loads. Section 17's ten in 10.6 minutes,
+their files read as the record (14 of 14 blocks) and their questions as the record (10 of 10); K1's
+38 in 38.9 minutes, held as in 18.11: files 18 of 18 and 85 of 85, questions 8 of 8 and 30 of 30,
+screens 8 of 8 and 30 of 30, `tables.py` the same 65 claims and `overwrite.py` 75 of 117. The
+changes after it touch no step either batch takes but the waits and checks, which log in k.py's
+words only where a case carries FLOW, as no case of the two does.
 
-**The runs.** Kept under `fast\recorded\k2a-bg\`, five sessions in a row, the emulator
+**The runs.** Kept under `scripts\recorded\k2a-bg\`, five sessions in a row, the emulator
 ending in none of their loads:
 
 1. K4 (`run.log`, 03:20 to 04:17 UTC, the boot and the states `b` and `a` 2.3 minutes): 14 of 14
@@ -3213,7 +3280,7 @@ runs every batch again on what is built here.
 | M7, the time mask | `compare_dumps.py`'s `Mask.times` | yes |
 | M8, two claims half ported | `3-5-B-showed` on the union record; E8's five claims on `k2a-bg` | no, the next stage's |
 | M9, an earlier run's pulled file | `run.py` at `fa572c0d` | yes |
-| M10, the starting state of sections 12 and 16 | `scripts\run-sy.sh` and its background copy: `pm clear` alone; `run.py`'s `prep` | no, the next stage's |
+| M10, the starting state of sections 12 and 16 | `scripts\run-sy.sh` and its background copy (in git at `b2c202f4`): `pm clear` alone; `run.py`'s `prep` | no, the next stage's |
 | L1, the stale kept comparison | `kpdx-3\compare-dumps-first-intended.txt`, 30 of 100 | rebuilt: 100 of 100 |
 | L2, readings not kept | as listed | in part: the re-read and the proofs carried, their outputs kept |
 | L3, two checks weakened | `cancel_showed`, `RUN_DAY` | the first held to the save's own day; the second's reach stated |
@@ -3224,18 +3291,18 @@ runs every batch again on what is built here.
 | L8, the 13 source rows' claims | `tables.py` over no fresh record | yes: over the source harness's files |
 | L9, attempts no case reproduces | `6.3-pair`, `1-not-counted` | the next stage's |
 | L10, latent harness defects | `steps.py`, `layout.py`, `run.py` | yes, each |
-| L11, the tags probe stopped at Unlock | `fast\probe\recorded\h3b-logs\dx-tags.log` line 215 | stated: 18.11's "G's notes and tags" measured the notes; D11's conclusion rests on the case |
+| L11, the tags probe stopped at Unlock | `scripts\probe\recorded\h3b-logs\dx-tags.log` line 215 | stated: 18.11's "G's notes and tags" measured the notes; D11's conclusion rests on the case |
 
 **What is missing (H1).** Every comparison holds a fresh record to the record in both directions:
 a recorded dump, diff, verdict file, verdict key, step 8 label, step log or reading block with no
 fresh counterpart is a failure, printed `MISSING`, and so is a fresh file or log with no record,
 printed `NO RECORD`, unless named as something the record never kept. What a
-fresh record is meant to hold is its **scope**, `fast\scope.py`: a file of `expect <glob>` and
+fresh record is meant to hold is its **scope**, `scripts\scope.py`: a file of `expect <glob>` and
 `key <file>:<glob>` lines for the recorded paths and verdict keys, made from the batch files (each
 case's run directory, step log, verdict keys and way back, where `layout.py` lays them), with by
 hand the console steps' labels and the named exceptions, `not <glob> <why>` and
 `unrecorded <glob> <why>`, each printed with its reason when met. The scopes of every batch and
-console step are kept in `fast\scopes\`; `compare_dumps.py`, `compare_dialogs.py --all` and
+console step are kept in `scripts\scopes\`; `compare_dumps.py`, `compare_dialogs.py --all` and
 `compare_screens.py` read any number of them (`--scope`), and with none every recorded file of the
 part compared is expected. `compare_read.py` expects the blocks of the batch it is given
 (`--batch`), and `compare_times.py` the runs the record holds. The harness's `adb`, `raw` and
@@ -3247,10 +3314,10 @@ X3's and X4's runs and way back that the record never kept (19 overwrite run dir
 refusals', the way back of chains C2, G2 and M and of the four lock and autosave-off runs), the
 menus case's file, and the chain verdicts of `final-verdicts.sh`, which `console.sh` does not write.
 
-Proved by `fast\probe\proofs.py` (output `fast\probe\recorded\proofs.txt`, 45 of 45 as they must):
-each comparison on a kept record as it holds, then on a copy with one thing taken away or added,
-each of which fails: a dump, a diff, a step 8 label (10 files), a fresh dump with no record, a
-step log (by the dialogs and by the screens), a dialog of a log (the dialogs fail, the screens
+Proved by `scripts\probe\proofs.py` (output `scripts\probe\recorded\proofs.txt`, 45 of 45 as they
+must): each comparison on a kept record as it holds, then on a copy with one thing taken away or
+added, each of which fails: a dump, a diff, a step 8 label (10 files), a fresh dump with no record,
+a step log (by the dialogs and by the screens), a dialog of a log (the dialogs fail, the screens
 hold), a listing of a log (the other way), a verdict key, a block of a reading, a run of the
 background measurement's times.
 
@@ -3259,12 +3326,12 @@ the first measurement's files the fresh record's `runs\` holds, `item8.sh` passi
 it lacks as `sync-all.sh` passes over a label, its labels' text and its inputs' dumps into the
 fresh record's `keepassdx\`. The ruling put step 8's inputs on the source harness's files for
 Keepass2Android and KeePassDX and the emulator's for KeePassDroid (inventory Q14), and item 8 reads
-the same files: `fast\source_work.py` lays the source harness's files of the first measurement's 30
-cells (`calibrate.py k2a kpdx`, run again: k2a and kpdx 33 of 34 agreeing as before) out as a fast
-run's work directory, each base they opened held by its dump to `run.ps1`'s, beside KeePassDroid's
-9 runs of section 5 from the kept KeePassDroid run (`kpdx-6`), and `layout.py --dump` and
-`console.sh` read them as an emulator run: 20 step 8 labels in 49 s, 10 item 8 labels in 41 s.
-Kept as `fast\recorded\source-1\` (no database; 37 files the record's byte for byte, named in its
+the same files: `scripts\source_work.py` lays the source harness's files of the first measurement's
+30 cells (`calibrate.py k2a kpdx`, run again: k2a and kpdx 33 of 34 agreeing as before) out as a
+fast run's work directory, each base they opened held by its dump to `run.ps1`'s, beside
+KeePassDroid's 9 runs of section 5 from the kept KeePassDroid run (`kpdx-6`), and `layout.py --dump`
+and `console.sh` read them as an emulator run: 20 step 8 labels in 49 s, 10 item 8 labels in 41 s.
+Kept as `scripts\recorded\source-1\` (no database; 37 files the record's byte for byte, named in its
 `same.sha256`). Over it:
 
 - **the files**: 296 of 298 against the record with the moments held by their order alone (the
@@ -3322,12 +3389,12 @@ change of a case in a single moment, where the emulator took seconds between the
 read with the order alone (`--near` past any distance): with equality, 100 of its 298 files fail,
 for that reason alone.
 
-**What each step does (M3).** `fast\probe\old_lines.py` holds every step that carries an old line
+**What each step does (M3).** `scripts\probe\old_lines.py` holds every step that carries an old line
 to the line's `k.py` command: its kind (a `k.py` command may become the kinds `KINDS` names), its
 target (a name among those the command's pattern names, an id, a text or a description, read as
 letters and digits) and its numbers. A step unlike its line in any of the three, and a step with no
 old line between steps that carry theirs, must be a named substitution; any other fails. Over every
-batch but section 17's and the crash batches (`fast\probe\recorded\old-lines-steps.txt`): 177 of
+batch but section 17's and the crash batches (`scripts\probe\recorded\old-lines-steps.txt`): 177 of
 179 cases, the two others B-6d's attempts, short of the press that landed on no line, as before
 (18.9). The substitutions, as it prints them:
 
@@ -3368,9 +3435,9 @@ with no bounds; a run that drives Keepass2Android alone holds its APK to the pin
 names the emulator's version (L10). None of these acts on a kept run; the next stage's runs are
 their first.
 
-**The claims expected not to hold (L5).** `fast\claims.py` holds a check's output to a list of the
-claims expected not to hold on that record, each glob with why, and fails on a claim not listed and
-on a listed claim that holds. The gate's K1 lists are `fast\expect\k1-tables.txt` and
+**The claims expected not to hold (L5).** `scripts\claims.py` holds a check's output to a list of
+the claims expected not to hold on that record, each glob with why, and fails on a claim not listed
+and on a listed claim that holds. The gate's K1 lists are `scripts\expect\k1-tables.txt` and
 `k1-overwrite.txt`: on the three kept gate readings of K1 (`kpdx-1`, `kpdx-5`, `h4-gate`), 0
 unexpected each. 18.8's record of K1 predates the old flows' lines, and 18 claims more do not hold
 there (18.8), so the lists are not read over it.
@@ -3386,14 +3453,15 @@ to the recorded run's: two runs of the same kind exchanged whole, logs and files
 setting-off run's log in a setting-on run's place makes 3 misses; within its tolerance "within 2 s"
 holds at 6 s. Its docstring states so.
 
-**The re-read.** `fast\reread.py` reads every kept fresh record again from the branch: each copied
-into a scratch directory and filled, its parts held by every comparison under the scopes of the
-batches it ran, its checks pointed at it, and each dumps reading again with equality to the second
-(`-near0`). Its outputs are kept in `fast\recorded\reread\` (`summary.txt`, a directory per record).
-The record held to itself: every part's files, logs, classes and times the same (2980, 131, 386,
-1674 and 455 files; 62, 48, 31, 121 and 19 logs; 11 of 11 runs; 14 of 14 times), and the checks as
-before, as changed here (`tables.py` 386 of 388, `overwrite.py` 115 of 117, `k2a_synchronize.py`
-203 of 204, `keepassdx.py` 266 of 278, `k2a_background.py` 149 of 154). Against 18.8 to 18.12:
+**The re-read.** `scripts\reread.py` reads every kept fresh record again from the branch: each
+copied into a scratch directory and filled, its parts held by every comparison under the scopes of
+the batches it ran, its checks pointed at it, and each dumps reading again with equality to the
+second (`-near0`). Its outputs are kept in `scripts\recorded\reread\` (`summary.txt`, a directory
+per record). The record held to itself: every part's files, logs, classes and times the same (2980,
+131, 386, 1674 and 455 files; 62, 48, 31, 121 and 19 logs; 11 of 11 runs; 14 of 14 times), and the
+checks as before, as changed here (`tables.py` 386 of 388, `overwrite.py` 115 of 117,
+`k2a_synchronize.py` 203 of 204, `keepassdx.py` 266 of 278, `k2a_background.py` 149 of 154). Against
+18.8 to 18.12:
 
 | Record | Reading | 18.8 to 18.12 | 18.13 |
 | --- | --- | --- | --- |
@@ -3435,25 +3503,28 @@ M8, M10, L7 and L9.
 the reading and the scope to the questions:
 
 ```powershell
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt --batch k2a-store.txt
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dialogs.py <the run's out\runs> spikes\storage\android\k2a-store\recorded\logs --scope spikes\storage\android\fast\scopes\k2a-store-store.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_read.py <files>\read.txt spikes\storage\android\k2a-store\recorded\read-main.txt spikes\storage\android\k2a-store\recorded\read-dav.txt --batch k2a-store.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_dialogs.py <the run's out\runs> spikes\storage\android\k2a-store\recorded\logs --scope spikes\storage\android\scripts\scopes\k2a-store-store.txt
 ```
 
-and a family's reading as `fast\reread.py`'s recipes have it, each comparison with the scope files
-of the batches the record ran and the checks held to their lists where a list is kept:
+and a family's reading as `scripts\reread.py`'s recipes have it, each comparison with the scope
+files of the batches the record ran and the checks held to their lists where a list is kept:
 
 ```powershell
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\scope.py <family> <batch file>[:<tag regex>]... > <scope file>
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\compare_dumps.py <fresh part> <recorded part> --scope <scope file>...
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\claims.py <check output> spikes\storage\android\fast\expect\<list>.txt
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\reread.py <scratch> [<record>...]
-uv run --no-project python -I -X utf8 spikes\storage\android\fast\probe\proofs.py <scratch>
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\scope.py <family> <batch file>[:<tag regex>]... > <scope file>
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\compare_dumps.py <fresh part> <recorded part> --scope <scope file>...
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\claims.py <check output> spikes\storage\android\scripts\expect\<list>.txt
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\reread.py <out> [<record>...]
+uv run --no-project python -I -X utf8 spikes\storage\android\scripts\probe\proofs.py
 ```
 
+(Since 18.16 `reread.py`'s `<out>` holds its outputs alone and both make their copies below a short
+directory of their own; `proofs.py` takes no directory.)
+
 **What these rest on.** The re-read, the proofs and the old lines' probe are carried with their
-outputs (`fast\recorded\reread\`, `fast\probe\recorded\proofs.txt`, `old-lines-steps.txt`), so each
-reading here can be made again from the branch. Still not carried (L2): 18.7's proofs, the script
-behind `kpdx-3\screens-any-*.txt`, 18.8's K1-only readings and the union records of 18.11 and
+outputs (`scripts\recorded\reread\`, `scripts\probe\recorded\proofs.txt`, `old-lines-steps.txt`), so
+each reading here can be made again from the branch. Still not carried (L2): 18.7's proofs, the
+script behind `kpdx-3\screens-any-*.txt`, 18.8's K1-only readings and the union records of 18.11 and
 18.12, whose outputs are kept.
 
 ### 18.14 The legacy conditions, and the final runs, part 1
@@ -3471,7 +3542,7 @@ their crashes come at the record's rate. X1 to X6, K4 to K6 and the rest of sect
 
 | Finding | What changed | Where |
 | --- | --- | --- |
-| H3, L7, the pace | a case whose outcome is a race inside the program waits before each step until as long has passed since its last paced step as passed in the record between the same two steps | `fast\pace.py`, `steps.py`'s `pace`, PACE on the batch lines |
+| H3, L7, the pace | a case whose outcome is a race inside the program waits before each step until as long has passed since its last paced step as passed in the record between the same two steps | `scripts\pace.py`, `steps.py`'s `pace`, PACE on the batch lines |
 | M2, the fixed sleeps | the overwrite measurement's fixed sleeps after a save are fixed sleeps again; the first measurement's stay waits for the write, named in `old_lines.py`'s table for those flows alone; the waits for the open are the old flows' 60 and 90 s; the run scripts' 2 s before a device file's pull | `k2a_cases.py`, `kpd_cases.py`, `k2a_bg_cases.py`, `old_lines.py`, `run.py` |
 | M6, touch and hold | Android's default, 0.4 s, in every legacy state; a long press held 1.2 s, as `k.py` held it; section 17's state keeps 1.5 s | `run.py`, `steps.py` |
 | M10, the starting states | every legacy state leaves the program cleared and never started, the case's flow starting it as the run scripts' flows did; the states of sections 12 and 16 are `pm clear` and the preferences alone, no access allowed and no picker opened | `run.py`'s `HOW` and `not_started`, every open flow's first lines in the cases |
@@ -3481,16 +3552,16 @@ their crashes come at the record's rate. X1 to X6, K4 to K6 and the rest of sect
 | L9, two attempts no case made | `mfPD-r3`, pulled after the old flow's 10 s, and the two SFTP runs whose second host key question stood | `batches\kpdx-hang.txt`, `k2a_bg_cases.py`'s `sftp_hostkey`, `batches\k2a-sftp.txt` |
 | M4, the harness not run on most families | the final runs on this harness: part 1 below, part 2 next | below |
 
-**The record's pace (H3, L7).** `fast\pace.py` reads a recorded step log into the moment of each
+**The record's pace (H3, L7).** `scripts\pace.py` reads a recorded step log into the moment of each
 step: a press or a typing at its last timed line, where the press or the text landed (`k.py` dumped
 the screen first, about 2.5 s after the step's own line); a look at the screen (`dialog`, `list`,
 `checkstate`) at the line of the step after it, when `k.py`'s dump had ended; any other step (a
 wait, a sleep, a key, a host script, the desktop's writer) at its own line. A case with
-`PACE=<name>` on its batch line is held to `fast\pace\<name>.txt`: before each step that carries an
-old flow's line, it waits until as long has passed since its last paced step as passed in the record
-between the same two steps, the record's steps matched in order by their flow's line and command,
-the wait logged as `paced: <s> s waited, the record's interval <s> s`. A step the case runs faster
-is held back to the record's interval, and a step it runs slower is not made up for, so every
+`PACE=<name>` on its batch line is held to `scripts\pace\<name>.txt`: before each step that carries
+an old flow's line, it waits until as long has passed since its last paced step as passed in the
+record between the same two steps, the record's steps matched in order by their flow's line and
+command, the wait logged as `paced: <s> s waited, the record's interval <s> s`. A step the case runs
+faster is held back to the record's interval, and a step it runs slower is not made up for, so every
 interval is at least the record's; a step the record's log does not have is not paced. The case's
 own moment of a step is when the step begins, its press following within the fraction of a second
 the session takes to find the element. `pace.py --check` makes every pace file again from the log
@@ -3579,10 +3650,10 @@ that failed before its file was there names what it did not pull and fails once.
 
 **What each step does, every case.** The first measurement's Keepass2Android cases of K1
 (`rename-g`, `delete`, `merge-first`) and the two explorations carry their old flows' lines, as
-every other legacy case does, so `fast\probe\old_lines.py` holds every case of every batch but
+every other legacy case does, so `scripts\probe\old_lines.py` holds every case of every batch but
 section 17's, which carry no old lines and keep the waits 18.4 decided. Over every batch but
 section 17's, the crash batches and the pace batch, whose runs are other batches' cases
-(`fast\probe\recorded\old-lines-steps.txt`): 194 cases, 192 the same, the two others B-6d's
+(`scripts\probe\recorded\old-lines-steps.txt`): 194 cases, 192 the same, the two others B-6d's
 attempts, short of the press that landed on no line, as in 18.9 and 18.13. The write-protected
 opening's `typepwdx` and its press by adb are its old lines' own commands. The substitutions, as it
 prints them:
@@ -3603,10 +3674,10 @@ prints them:
 | the file marked before the merge, for the bounded watch (a step with no old line) | RUN.md 18.10 | 10 | 10 |
 | the bounded watch after a merge the old flow waited a fixed time for (a step with no old line) | RUN.md 18.10 | 2 | 2 |
 
-18.13's proofs of the tools, made again (`fast\probe\recorded\proofs.txt`): 47 of 47 as they must,
-the old lines' proofs following the table: a sleep of the overwrite measurement made a wait, which
-18.13's proof held as named, fails; the first measurement's holds; and a wait for the open at 120 s
-fails as at 90 s.
+18.13's proofs of the tools, made again (`scripts\probe\recorded\proofs.txt`): 47 of 47 as they
+must, the old lines' proofs following the table: a sleep of the overwrite measurement made a wait,
+which 18.13's proof held as named, fails; the first measurement's holds; and a wait for the open at
+120 s fails as at 90 s.
 
 Against 18.13's table: the fixed sleep's wait stays for 24 steps of the first measurement's flows,
 where 48 steps of 46 case runs had it, the overwrite measurement's sleeps being steps as their lines
@@ -3616,7 +3687,7 @@ where it counted 161, KeePassDX's listings after the write and the attempts' amo
 before KeePassDX's autosave-off case is gone.
 
 **The gate**, section 17's batch on the corrected harness, read and compared with 18.13's commands
-(`fast\recorded\rr-gate\`, 2026-12-07 09:46 to 10:00 UTC, 13.5 minutes, the boot and the state
+(`scripts\recorded\rr-gate\`, 2026-12-07 09:46 to 10:00 UTC, 13.5 minutes, the boot and the state
 1.7): 10 of 10 cases ended, their files read as the record (14 of 14 blocks, none recorded with no
 fresh block) and their questions as the record (10 of 10 logs, none missing). Section 17's state
 and cases are as they were; what the corrections change under them is the run's own: the line a
@@ -3628,27 +3699,27 @@ attempts where the record keeps them, which 18.12's and 18.10's fresh records (`
 were made without: read again, `k2a-bg` lacked the three attempts' 15 dumps and diffs, their
 verdict file in both parts and their 3 step logs, and `kpdx-3` `mfPD-r3`'s 4 files and its log, and
 nothing else. A scope file of `not` lines names them for those two records' readings alone
-(`fast\scopes\made-before-1814.txt`, in `reread.py`'s recipes of the two), and both read as in
+(`scripts\scopes\made-before-1814.txt`, in `reread.py`'s recipes of the two), and both read as in
 18.13: `k2a-bg` 441 of 454 and 169 of 169 files, 15 of 16 and 6 of 6 questions, 11 of 16 and 6 of 6
 screens, nothing missing; `kpdx-3` 691 of 736 files, 39 of 40 questions, nothing missing. Part 2's
 records of those batches make the attempts and name none.
 
-**Part 1** (`fast\recorded\rr-part1\`: the run's log, every step log, the laid-out record's text
+**Part 1** (`scripts\recorded\rr-part1\`: the run's log, every step log, the laid-out record's text
 files thinned to what is not the record's byte for byte; 2026-12-07 10:02 to 12:07 UTC, 125
 minutes, of which the boot and the six states took 4.1). K1 (`k2a-device`), K2 (`k2a-settings`),
 K3 (`k2a-webdav`), R1 (`kpd`) and the write-protected opening (`kpdx-ro`), 76 cases on the
 corrected harness, laid out as a single record with item 8's console steps over it and read by
-`reread.py`'s recipe `rr-part1` (`fast\recorded\reread\rr-part1\`): each comparison with the scopes
-of the batches it ran and nothing set aside but the write-protected opening's password field, each
-check held to its list (`fast\expect\rr-part1-*.txt`, every group with why). The emulator hung
-once, in the load of `delete`, and the harness started it again. 70 cases ended; the 6 that failed
-failed where their record failed or as they failed before: the four attempts of B-6c and B-6d at
-the assert their attempts failed at, `x-webdav` at the file its WebDAV browser does not list, as in
-18.9, and `ro-r1-a1`, below.
+`reread.py`'s recipe `rr-part1` (`scripts\recorded\reread\rr-part1\`): each comparison with the
+scopes of the batches it ran and nothing set aside but the write-protected opening's password field,
+each check held to its list (`scripts\expect\rr-part1-*.txt`, every group with why). The emulator
+hung once, in the load of `delete`, and the harness started it again. 70 cases ended; the 6 that
+failed failed where their record failed or as they failed before: the four attempts of B-6c and B-6d
+at the assert their attempts failed at, `x-webdav` at the file its WebDAV browser does not list, as
+in 18.9, and `ro-r1-a1`, below.
 
 - **Files**: the first measurement's 114 of 116, the 2 others A-D09's dump and diff, which the
   intended record holds (116 of 116 against it, Keepass2Android's 18 named as not its part:
-  `fast\scopes\rr-part1-intended.txt`); the overwrite measurement's 122 of 122; the synchronize
+  `scripts\scopes\rr-part1-intended.txt`); the overwrite measurement's 122 of 122; the synchronize
   measurement's 160 of 160, with `--reads` and without; KeePassDX's, item 8's 34 of 34, the
   write-protected opening writing no file; none recorded with no fresh counterpart, and the menus
   case's 2 named as the record keeps none.
@@ -3706,7 +3777,7 @@ failed at the add button, as the attempt did. `5-ro-r1-a1` holds over it, which 
 held before (M5); `5-switch`, which counts the record's six attempts, is not read over the first
 alone and is listed so.
 
-**The pace measurement** (`fast\recorded\rr-pace\`, 2026-12-07 12:10 to 13:56 UTC, 106
+**The pace measurement** (`scripts\recorded\rr-pace\`, 2026-12-07 12:10 to 13:56 UTC, 106
 minutes): E11's case four times and E8's state eight times, each at its record's pace
 (`batches\k2a-pace.txt`: E11 held to the record's adv-r1, E8's first run to the record's first with
 its old return flow and the other seven to the record's second), the cases 18.12 ran at the fast
@@ -3744,7 +3815,7 @@ runs of 4 and a crash in 3 where the record's pace met both in 1 of 4; in E8 the
 crashed in none of 8, the fast pace in 1 of 8 and the record in 1 of 3.
 
 Each paced run is read in its recorded run's place, and 18.12's runs of the same tags were read the
-same way beside them (`fast\recorded\reread\rr-pace\`, with the counts and the intervals). E11's
+same way beside them (`scripts\recorded\reread\rr-pace\`, with the counts and the intervals). E11's
 four runs: files 455 of 455 each, the crashed adv-r4's merge written before its crash; questions 19
 of 19 each; screens 19 of 19 but adv-r4's 18, its crash; times 14 of 14 each, where 18.12's
 crashed adv-r1 met 13. **Turn 2's miss is the pace's**: the merge came by the first look 29.8 to
@@ -3802,13 +3873,13 @@ write-protected opening's line 18 in 18.14. Keepass2Android's cases take no such
 write-protected opening's line 18 took 10.2 s, the record's 10.3 s.
 
 **The gate**, section 17's batch after the correction, read and compared with 18.13's commands
-(`fast\recorded\rr-gate2\`, 14:53 to 15:06 UTC, 12.2 minutes): 10 of 10 cases ended, their files
+(`scripts\recorded\rr-gate2\`, 14:53 to 15:06 UTC, 12.2 minutes): 10 of 10 cases ended, their files
 read as the record (14 of 14 blocks, none recorded with no fresh block) and their questions as the
 record (10 of 10 logs, none missing). Section 17's cases take a `tapuntil` only on the picker's way
 to Download, which their state, the picker left in Download, never needs.
 
 **The sessions**, each from the batches' scripts as they stood after the correction
-(`fast\recorded\rr-part2\`, its run logs):
+(`scripts\recorded\rr-part2\`, its run logs):
 
 | Session | UTC | Batches | Cases | Not ended |
 | --- | --- | --- | --- | --- |
@@ -3841,13 +3912,13 @@ synchronize measurements' below `k2a-background\` and `k2a-synchronize\`, each l
 the earlier's), read back with the families' scripts, every console step made over it (step 8,
 item 8, the way back, the stale labels, `final-verdicts.sh`'s part, `expect.sh`, and KeePass's own
 merges of the KeePassDX pairs as 18.10 made them), and read by `reread.py`'s recipe `rr-part2`
-(`fast\recorded\reread\rr-part2\`): every comparison under the scopes of the batches it ran, both
+(`scripts\recorded\reread\rr-part2\`): every comparison under the scopes of the batches it ran, both
 ways, nothing missing in any; KeePassDX's screens with nothing set aside and with 18.10's set-aside;
-the classes by file and signs; the times; each check held to its list (`fast\expect\rr-part2-*.txt`,
-every group with why, 0 unexpected in each). D22's diff is made against DESK, as the record made it
-(18.10). State c's two more runs are laid out alone (`rr-part2\restart\`) and read in the place of
-the record's run of the state (`reread.py restart`); E8's three in the place of a recorded run of
-their class (`reread.py crashes`, below).
+the classes by file and signs; the times; each check held to its list
+(`scripts\expect\rr-part2-*.txt`, every group with why, 0 unexpected in each). D22's diff is made
+against DESK, as the record made it (18.10). State c's two more runs are laid out alone
+(`rr-part2\restart\`) and read in the place of the record's run of the state (`reread.py restart`);
+E8's three in the place of a recorded run of their class (`reread.py crashes`, below).
 
 - **X1** (the first measurement's KeePassDX cases): files 91 of 100, the 9 A-X07's, and 100 of 100
   against the intended record; questions 9 of 9; screens with 18.10's set-aside 6 of 9, A-X07's the
@@ -3922,7 +3993,7 @@ bg-c-amcon-r2, PasswordActivity in bg-c-amcon-r1 and r3 and in both of the recor
 45 s later PasswordActivity in every run. So the varying first screen of 18.12 is not the earlier
 kill's. The two more runs read in the record's run's place: files 455 of 455 each, questions 19 of
 19, times 14 of 14; screens 19 of 19 and, for r2, 18 of 19, its first screen
-(`fast\recorded\reread\rr-part2\restart\`).
+(`scripts\recorded\reread\rr-part2\restart\`).
 
 **E8's crash and the race at the record's pace.** bg-d-amcon-r2 crashed: its device log holds the
 `DuplicateUuidsException` for 'KPG grant 1' and `FATAL EXCEPTION: main`, the process gone at
@@ -3944,8 +4015,8 @@ where the record's found the copy as given: its file reads as the recorded mfPD-
 scratch reading kept beside the rest (`attempt-mfPD-r3-as-mfPD-r1.txt`), so `6.3-pair` reads it as a
 merge that ended. The write-protected opening, below.
 
-**R1 and the write-protected opening again** (`fast\recorded\rr-part1-r1\`: session r1-1's run log
-and step logs, and part 1's record laid out again with those cases in place of part 1's, read by
+**R1 and the write-protected opening again** (`scripts\recorded\rr-part1-r1\`: session r1-1's run
+log and step logs, and part 1's record laid out again with those cases in place of part 1's, read by
 `reread.py`'s recipe `rr-part1-r1`, which is `rr-part1`'s, into `reread\rr-part1-r1\`): every
 reading as 18.14's of part 1, line for line in its counts, each check held to part 1's lists with 0
 unexpected. The write-protected opening failed at the add button, as the attempt, its line 18 taking
@@ -3990,7 +4061,7 @@ A-K09, A-X01 to A-X04, A-X10, A-X11; `source-1`, 18.13) and section 17's edit an
 F counts a row's files (dumps, diffs, verdict files, way back, synchronize labels), Q its logs'
 questions and S its listings, against the record of the same tags; S of KeePassDX's rows is with
 18.10's set-aside, and every claim of a row holds but those its check's list names
-(`fast\expect\rr-part1-*.txt`, `rr-part2-*.txt`).
+(`scripts\expect\rr-part1-*.txt`, `rr-part2-*.txt`).
 
 | Row | Case | Batch | Run | Proof |
 | --- | --- | --- | --- | --- |
@@ -4142,9 +4213,230 @@ questions and S its listings, against the record of the same tags; S of KeePassD
 | E12 | sftp-s2 (and its host key attempt): sftp-s2-r1, sftp-s2-r1-hostkey | K6 | `rr-part2` | F 12/12, Q 2/2, S 2/2; with its host key attempt; S with the SFTP login's password field set aside, its dots as many as the invented password's characters |
 | E13 | sftp-s4 (and its host key attempt): sftp-s4-merge-r1, sftp-s4-merge-r1-hostkey | K6 | `rr-part2` | F 36/36, Q 2/2, S 2/2; with its host key attempt; run again, the system's "isn't responding" having stopped its first run; S with the password field set aside |
 | F1 | save: add-r1, add-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
-| F2 | source job edit | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`fast\source\recorded\`) |
-| F3 | source job rec | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`fast\source\recorded\`) |
+| F2 | source job edit | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`scripts\source\recorded\`) |
+| F3 | source job rec | source | source jobs | no emulator case: the source harness's job, held to the record in 18.5 (`scripts\source\recorded\`) |
 | F4 | merge: merge-AB-r1, merge-AB-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
 | F5 | merge: merge-BA-r1, merge-BA-r2 | gate | `rr-gate2` | F 2/2 blocks, Q 2/2 |
 | F6 | dav: dav-AB-r1, dav-AB-r2 | gate | `rr-gate2` | F 4/4 blocks, Q 2/2 |
 | F7 | dav: dav-BA-r1, dav-BA-r2 | gate | `rr-gate2` | F 4/4 blocks, Q 2/2 |
+
+### 18.16 The move into place
+
+<!-- cspell:ignore typepwck typepwdx kpdx kpd devstate notif davserve mksnew sverdict mexpect -->
+<!-- cspell:ignore subfolder reread xrun -->
+
+On 2026-12-08 the harness took the old way's place, on the maintainer's request that it be the
+drop-in replacement for the legacy measurements as well: "instead of just dropping or retiring the
+legacy parts, make sure that we take over any legacy part that we did not yet cover in the fast
+part, and when that is done, move the fast part in place of the legacy. I don't need just a
+subfolder fast, because that is somewhat confusing." The take-over was done in 18.14 and 18.15:
+every batch on the corrected harness, 138 of the inventory's 154 rows run and proven, 15 held by
+the source harness by design, and A-X12 with no counted run or claim in its record. This section
+is the move: the harness into the old drivers' place, the old drivers taken away, the records and
+the references the proofs read kept as records; two leftovers of 18.15; and the final gate, from
+the new layout.
+
+**The layout.**
+
+| Place | What it holds |
+| --- | --- |
+| `scripts\` | the harness (`run.py`, `steps.py`, `wd.py`, `k2a_cases.py`, `k2a_bg_cases.py`, `kpdx_cases.py`, `kpd_cases.py`, `pace.py`, `session.sh`, `stage.ps1`, `env.sh`, `rclone.sh`, `fetch-tools.sh`, `tools.sha256`), its proof tools (`layout.py`, `console.sh`, `compare_*.py`, `scope.py`, `claims.py`, `thin.py`, `reread.py`, `intended.py`, `source_work.py`), and the first measurement's console steps `collect.sh`, `sync.sh`, `sync-all.sh`, `verdict.sh`, `sverdict.sh` and `expect.sh`, where they stood |
+| `scripts\batches\`, `pace\`, `scopes\`, `expect\`, `probe\`, `source\`, `timing\` | as under `fast\` |
+| `scripts\recorded\` | the kept runs and readings, as under `fast\recorded\` |
+| `scripts\k2a\` | the scripts the harness runs on the device's side for Keepass2Android: the k2a-store family's `env.sh`, `root-setup.sh`, `wait-boot.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh`, `dav.sh`, `davserve.py` and `android.sha256`, the overwrite and synchronize measurements' `replace.sh`, `devstat.sh`, `prefs.sh`, `srv-put.sh`, `srv-stat.sh` and `mksnew.sh`, the background measurement's `notif.sh`, `watch.sh`, `devstate.sh`, `snap.sh`, `keep.sh`, `kill9.sh`, `deskstep.sh` and its `mksnew.sh` as `mksnew-bg.sh` |
+| `scripts\kpdx\` | the KeePassDX measurement's pins, `env.sh`, `verify-apks.sh`, `install.sh`, `devstat.sh`, `replace.sh`, `kpdx-prefs.sh` and `fetch-kpdx.sh` |
+| `scripts\kpd\` | the first measurement's pins of the three programs, `env.sh`, `verify-apks.sh`, `install.sh` and the setup's `fetch.sh`, `sdk-setup.sh` and `avd-create.sh` |
+| `scripts\keepassdx\`, `scripts\k2a-background\` | those measurements' console steps: `chain.sh`, `collect.sh`, `item7.sh`, `item8.sh`, `mexpect.sh`, `sync.sh`; `expect.sh`, `sverdict.sh` |
+| `recorded\flows\`, `recorded\keepassdx\flows\`, `recorded\k2a-background\flows\`, `k2a-store\recorded\flows\` | the flows of the first, overwrite and synchronize measurements, of the KeePassDX measurement, of the background measurement and of section 17 |
+| the rest, unchanged | `recorded\`, `checks\`, `probe\`, `md5pair\`, `server\fetch-rclone.sh`, `k2a-store\probe\`, `k2a-store\recorded\`, `compare.py`, `run.ps1` |
+
+`fast\` stood at `scripts\`'s depth, so every path inside it that climbs to this directory holds
+unchanged. `k2a\`, `kpdx\` and `kpd\` are the layout `stage.ps1` staged them in inside WSL, so the
+repository's layout and the staged layout are the same and each of the three is whole: its scripts
+call only one another and source the `env.sh` beside them. The first measurement's `env.sh` went to
+`kpd\` with the scripts that source it, so the harness's `env.sh` keeps its name. The console steps
+find this directory from where they stand (`$M`), so none moved.
+
+**What went where**, of the 13,708 files under this directory (the list, a line a file with its
+place, was made from `git ls-files` before anything moved):
+
+| Of them | Files | Where |
+| --- | ---: | --- |
+| the harness's code, batch files, pace files, scopes and claim lists | 146 | `fast\` to `scripts\` |
+| the kept runs and the probes' kept outputs | 9,667 | `fast\` to `scripts\`, each `recorded\` as it was |
+| the scripts of the device's side, and the setup | 38 | to `scripts\k2a\` (23), `scripts\kpdx\` (8) and `scripts\kpd\` (7) |
+| the flows | 224 | to `recorded\flows\` (99), `recorded\keepassdx\flows\` (49), `recorded\k2a-background\flows\` (62), `k2a-store\recorded\flows\` (14) |
+| the console steps | 14 | stay |
+| the legacy records, the console part and the proof tools, RUN.md and the two rules | 3,480 | stay |
+| removed | 139 | in git at `b2c202f4` |
+
+Every move is a rename alone (`git mv`, commits `c4e945bd` and `c611aca3`, each file the same
+bytes), so `git log --follow` finds each file's history; the paths followed in commits of their own.
+
+**What was removed, and the last commit holding it: `b2c202f4`** (removed in `acf5162a`).
+
+- the drivers and flow runners: the five `k.py` (the first measurement's, the overwrite
+  measurement's later state, the KeePassDX, background and k2a-store measurements'), `k.sh`,
+  `kk.sh`, `prep.sh`, `xrun.sh`, `explore.sh`;
+- the run scripts and batch runners of the four families, every `run-*.sh` and `batch*.sh`,
+  k2a-store's `session.sh`, `kill-batch.sh`, and their batch files (`scripts\batches\`,
+  `scripts\batches-ow\`, `scripts\keepassdx\batches\`, `scripts\k2a-background\batches-ow\`,
+  `k2a-store\batches\`);
+- what `run.py` does itself: `emu-start.sh`, `teardown.sh`, `check.sh`, `pin.sh`, `server.sh` and
+  `server-sftp.sh` (`rclone.sh` runs rclone with their flags), `interop-test.sh`, `ls-k2a.sh`,
+  `wsl-tools.sh`, `wsl-tidy.sh`, `stage-apks.sh`;
+- the old way's evidence writers (`evidence.sh`, `evidence-ow.sh`, `evidence-sy.sh`,
+  `evidence-bg.sh`), `final-verdicts.sh`, whose part `console.sh` writes itself (18.11), and
+  `runs-alike.sh`, which nothing runs;
+- the copies of a kept script, each the same bytes (held by hash before): the other
+  `root-setup.sh`, `wait-boot.sh`, `setprefs.sh`, `pull-cache.sh`, `events.sh` and `install.sh`,
+  the background measurement's `prefs.sh`, `srv-put.sh` and `srv-stat.sh`, and its `env.sh`, which
+  no script left in its directory sources;
+- 18.1's timing runners, `ktime.py`, `run-m-timed.sh`, `run-dav-timed.sh` and `session-timed.sh`,
+  which ran the old drivers.
+
+The retirement of `edeb042c` (reverted in `9fdc3463`) was the list this removal was checked against:
+it removed the same drivers, and the flows and the KeePassDX measurement's console steps besides,
+which 18.7 to 18.15 made the proofs' references and steps; those stay.
+
+**What stayed as a record, and why.**
+
+- **The flows.** Every step of a ported case carries the line of its old flow,
+  `<flow>.flow:<n>` and `k.py`'s command, as the record's step log has it (18.9);
+  `scripts\probe\old_lines.py` holds each case's lines to those step logs, and a reader holds a
+  step to its flow by that line. Nothing runs them; they are kept beside the records whose logs
+  name them, as each paper's evidence held `flows\` beside its runs and logs. No tool walks those
+  places for a `*.flow` (the checks' and comparisons' walks read dumps, diffs, verdicts and logs by
+  name; the record held to itself reads as before, below).
+- **The legacy records** (`recorded\`, `k2a-store\recorded\`, `md5pair\recorded\`), the papers'
+  evidence: what every proof reads.
+- **The kept runs and readings, the probes' outputs, the pace files, the scopes and the claim
+  lists**: what the proofs of 18.7 to 18.15 read, each where it was under `fast\`.
+- **`scripts\timing\split.py` and `recorded_split.py`**, with 18.1's output: `recorded_split.py`
+  reads section 17's record and runs; `split.py` reads the logs of the timing runners, which went,
+  and stays as the provenance of `old-*.txt` beside them.
+- **`k2a-store\probe\`**, the fixture that writes section 17's bases and reads every run of its
+  batch.
+
+**What changed in the code** (`72256f9f`, and the fix the gate needed). Every path that named
+`fast\` names `scripts\`; `checks\overwrite.py` reads the first measurement's pins in
+`scripts\kpd\`; `.gitattributes` keeps the pins, the batch files and the pace at LF in their
+places; the pace files were made again by `pace.py`, their first line naming `scripts\pace.py`,
+the rest the same (`--check` 28 of 28). `stage.ps1` copies `scripts\` as it stands and leaves out
+what the Windows side alone reads (every `recorded\`, the scopes, the claim lists, the source
+jobs, the timing tools, the console steps of `keepassdx\` and `k2a-background\`), where it copied
+`fast\` whole, about 10,000 files of kept runs at every stage; and it replaces the staged
+`scripts\` whole, so that nothing staged before and since taken away stays there. Nothing is named
+for the speed: the WSL work directory is `~/kpg-emulator` (it was `~/kpg-fast`), moved whole with
+its tools, server, files and outputs; its variable `KPG_EMULATOR_WORK`, beside `KPG_EMULATOR_FLAGS`
+(`KPG_ANDROID_WORK` is the old `env.sh` files' own); each state's snapshot `kpg-<state>` (it was
+`kpg-fast` for `a` and `kpg-fast-<state>` for the others); `layout.py` writes `logs\batch-run.txt`
+(the kept records keep their `batch-fast.txt`) and calls its input a run's work directory; the
+modules name their directory `HERE` or `SCRIPTS`. "The fast pace" stays where it stands: it names
+the harness's own pace against the record's (18.14), a real distinction. The emulator's image
+keeps `kpg-fast-a-pin`, a snapshot of a state `a-pin` that an earlier run saved and did not take
+away, made before this stage: left as it is.
+
+**The leftovers of 18.15.**
+
+1. **k.py's typing with a check.** `old_lines.py` took `typepwck` and `typepwdx` for the kind of
+   `typepw`, so the session's typing in their place passed as the line's own command. `k.py`'s
+   two typed the password by adb's keys and read the field back, `typepwdx` emptying it first and
+   showing its text; the session sets the field whole and holds its length. Each is a kind of its
+   own, and the session's typing in their place a named substitution: "a password typed whole by
+   the session and held to its length, where k.py's typepwck and typepwdx typed it by adb's keys
+   and read the field back", 184 steps of 167 case runs. Every case of every batch holds as
+   before, 194 cases and 192 the same (`scripts\probe\recorded\old-lines-steps.txt`, made again),
+   and `proofs.py` holds both ways: that substitution holds, and a `typepwck` line made `typepwdx`
+   fails.
+2. **Paths over 260 characters.** `reread.py` and `proofs.py` make their copies of the records,
+   and `reread.py` the intended record, below a directory of their own in the system's temporary
+   directory, taken away at the end; `reread.py`'s output directory holds its outputs alone, and
+   `proofs.py` takes no directory. A reading with its outputs below a directory of 198 characters,
+   where 18.15's copies would have passed 260, gave the kept summaries line for line (below).
+3. **The stale snapshot** `kpg-fast-a-pin`: named above, left alone.
+
+**Found on the way: a checkout's line ends.** The root `.gitattributes` checks a text file out
+with CRLF on Windows. The kept runs in this worktree had been written LF by the scripts that kept
+them; a reset that redid this stage's moves as renames alone checked them out again with CRLF,
+and `proofs.py`'s edits of a copy, which
+read with the line ends kept, then found no `\n` to match and stopped. Its edits read a copy's line
+ends as LF and write LF; every comparison reads either alike. A fresh clone on Windows has the same
+CRLF files, so before the move `proofs.py` held only in a worktree whose kept runs were LF.
+
+**Found at the gate: Appium's manifest.** Appium keeps its driver's install path in a manifest of
+its own (`node_modules\.cache\appium\extensions.yaml` below the tools' `appium\`), which the moved
+work directory left naming `~/kpg-fast`: the gate's first run stopped at its first session, "Could
+not find a driver for automationName 'UiAutomator2'" (kept as `run-attempt-1.log`).
+`fetch-tools.sh` takes the manifest away before Appium lists its drivers, which writes it again
+from what npm installed; run again in the moved directory, it held Node.js and both npm packages to
+their pins as at its first run, and the gate's second run drove the emulator.
+
+**How it is run, from here on.** Once, the setup, from the branch root and inside WSL (the
+setup's scripts moved unchanged and were not run again here: this machine's SDK, device and APKs
+are the measurements'):
+
+```powershell
+powershell.exe -NoProfile -File spikes\storage\android\run.ps1
+powershell.exe -NoProfile -File spikes\storage\android\scripts\stage.ps1 -Bases <files>\bases
+wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-emulator/scripts/k2a/root-setup.sh <user> install
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/kpd/sdk-setup.sh
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/kpd/avd-create.sh
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/kpd/fetch.sh
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/kpdx/fetch-kpdx.sh 4.5.8
+wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/scripts/fetch-tools.sh appium
+```
+
+`kpd\fetch.sh` fetches the three pinned APKs into `~/storage-measure/dl`, which `kpd\verify-apks.sh`
+and `install.sh` read; the KeePassDX measurement's `kpdx\verify-apks.sh` reads its own
+`~/kpdx-measure/dl`, where `fetch-kpdx.sh` fetches KeePassDX and Keepass2Android's file is a copy of
+the first directory's, as on this machine. `run.py` holds each program a run drives to its pin and
+installs it from that file where the device's is another.
+
+Each run: `run.ps1`, whose probe builds and synchronize pair `stage.ps1` stages, then the stage and
+a session over the batch files of the run (`scripts\batches\`, a file or several):
+
+```powershell
+powershell.exe -NoProfile -File spikes\storage\android\scripts\stage.ps1 -Bases <files>\bases
+wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-emulator/scripts/session.sh <user> <home>/kpg-emulator/scripts/batches/<batch>.txt...
+```
+
+The run leaves its step logs in `~/kpg-emulator/out/runs/`, its files in
+`~/kpg-emulator/work/runs/` and section 17's in `~/kpg-emulator/files/pulled/`. Section 17's batch
+is read and compared with the gate's commands of 18.13; a family's batches are laid out with
+`layout.py --dump` and `console.sh` (18.7, 18.10) and read with the comparisons, scopes and claim
+lists of 18.13, as `reread.py`'s recipes read the kept runs.
+
+**The final gate, from the new layout.**
+
+- **ruff** over the 33 Python files of `scripts\`: clean, as `c67b0e0e` left `fast\`.
+- **`run.ps1`** and its five checks: exit 0 in 68 s; `tables.py` 386 of 388, and its base claims
+  3 of 3 on the fresh bases, `overwrite.py` 115 of 117, `k2a_synchronize.py` 203 of 204,
+  `keepassdx.py` 266 of 278, `k2a_background.py` 149 of 154, each short by its known claims alone;
+  `compare.py`, nothing differs.
+- **The proof tools.** `proofs.py`, 18.13's takings away, exchanges and moved moments with 18.14's
+  steps and this section's two: 49 of 49 as they must (`scripts\probe\recorded\proofs.txt`, made
+  again). `pace.py --check`: 28 of 28. The record held to itself by every comparison and check
+  (`reread.py self`): its 27 lines as kept, every part's files, logs, classes and times the same
+  and each check's count as before.
+- **`old_lines.py`** over every case of every batch but section 17's, the crash batches and the
+  pace batch: 194 cases, 192 the same, the other two B-6d's attempts, short of the press that
+  landed on no line, as in 18.14 and 18.15; its table with the new line above.
+- **A kept run read again**: `reread.py rr-part2 restart crashes`, its outputs below a directory
+  of 198 characters: all 77 lines as 18.15 kept them (KeePassDX's files 1480 and 1503 of 1523, the
+  background part's 445 of 461 and the synchronize part's 179 of 179, the classes 11 of 11, the
+  times 13 of 14, the checks 94, 241, 129 and 82, each list 0 unexpected); the four readings with
+  `self` in 113 s.
+- **Section 17's batch on the emulator** (`scripts\recorded\move-gate\`, 2026-12-07 23:54 to
+  2026-12-08 00:08 UTC): the first attempt stopped at its first session (Appium's manifest,
+  above). The second: 10 of 10 cases ended, the files read as the record (14 of 14 blocks, none
+  recorded with no fresh block) and the questions as the record (10 of 10 logs, none missing), in
+  13.8 minutes, 11.8 of them the cases (18.15's gate took 12.2). No emulator ended or hung in a
+  load; a load took 19.3 s, the slow load of 18.3. Nothing ran after it: no emulator, Appium
+  server, WebDAV server or adb server; WSL's caches dropped; and the image holds
+  `kpg-fast-a-pin` alone, the run's `kpg-a` taken away at its end.
+
+**The commits**, after `b2c202f4`: `acf5162a` (the old path removed), `c4e945bd` (the tools laid
+out as staged, the flows beside the records), `c611aca3` (the harness into `scripts\`), `72256f9f`
+(the paths and names), `35db75bd` (the leftovers), `e1ecdd41` (Appium's manifest, and the gate's
+run kept) and this section's.
