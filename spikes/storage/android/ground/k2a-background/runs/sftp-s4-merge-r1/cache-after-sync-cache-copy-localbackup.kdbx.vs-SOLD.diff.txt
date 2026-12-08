@@ -1,0 +1,4 @@
+1c1
+< # file SOLD.kdbx size=2165 sha256=0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+---
+> # file cache-after-sync-cache-copy-localbackup.kdbx size=2165 sha256=0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf

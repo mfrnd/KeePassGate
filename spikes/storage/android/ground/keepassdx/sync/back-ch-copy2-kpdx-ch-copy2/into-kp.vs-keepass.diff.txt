@@ -1,0 +1,73 @@
+855a856,872
+> E ~4740c257 S Notes p=0 ""
+> E ~4740c257 S Password p=1 ""
+> E ~4740c257 S Title p=0 "phone-entry-root"
+> E ~4740c257 S URL p=0 ""
+> E ~4740c257 S UserName p=0 "invented-default-user"
+> E ~4740c257 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~4740c257 history.count 0
+> E ~4740c257 misc icon=49 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~4740c257 parent Root (Storage probe)
+> E ~4740c257 prev -
+> E ~4740c257 t.accessed 2026-12-08T06:17:08Z
+> E ~4740c257 t.created 2026-12-08T06:17:08Z
+> E ~4740c257 t.expires 0 2999-11-28T23:59:59Z
+> E ~4740c257 t.location 2026-12-08T06:17:08Z
+> E ~4740c257 t.modified 2026-12-08T06:17:08Z
+> E ~4740c257 tags []
+> E ~4740c257 usage 1
+858c875
+< F groups 13 entries 41
+---
+> F groups 15 entries 42
+927c944
+< G KG children groups=0 entries=14
+---
+> G KG children groups=1 entries=14
+933c950
+< G KG t.accessed 2026-11-01T10:05:00Z
+---
+> G KG t.accessed 2026-12-08T06:16:17Z
+937c954
+< G KG t.modified 2026-11-01T10:05:00Z
+---
+> G KG t.modified 2026-12-08T06:16:16Z
+1018c1035
+< G Root children groups=8 entries=0
+---
+> G Root children groups=9 entries=1
+1024c1041
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T06:17:08Z
+1028c1045
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T06:17:08Z
+1030a1048,1073
+> G ~b24c19ac children groups=0 entries=0
+> G ~b24c19ac flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+> G ~b24c19ac name "phone-group-in-kg"
+> G ~b24c19ac notes ""
+> G ~b24c19ac parent KG (KeePassGate)
+> G ~b24c19ac prev -
+> G ~b24c19ac t.accessed 2026-12-08T06:16:16Z
+> G ~b24c19ac t.created 2026-12-08T06:16:05Z
+> G ~b24c19ac t.expires 0 2999-11-28T23:59:59Z
+> G ~b24c19ac t.location 2026-12-08T06:16:16Z
+> G ~b24c19ac t.modified 2026-12-08T06:16:16Z
+> G ~b24c19ac tags []
+> G ~b24c19ac usage 0
+> G ~b44d65de children groups=0 entries=0
+> G ~b44d65de flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+> G ~b44d65de name "phone-group-root"
+> G ~b44d65de notes ""
+> G ~b44d65de parent Root (Storage probe)
+> G ~b44d65de prev -
+> G ~b44d65de t.accessed 2026-12-08T06:16:48Z
+> G ~b44d65de t.created 2026-12-08T06:16:38Z
+> G ~b44d65de t.expires 0 2999-11-28T23:59:59Z
+> G ~b44d65de t.location 2026-12-08T06:16:48Z
+> G ~b44d65de t.modified 2026-12-08T06:16:48Z
+> G ~b44d65de tags []
+> G ~b44d65de usage 0

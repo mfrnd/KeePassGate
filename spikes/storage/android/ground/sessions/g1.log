@@ -1,0 +1,296 @@
+run 20261208T005234Z: 97 cases, reset by snapshot, states a none sa none-pin sa-pin kpd
+PART emulator 60.80 2026-12-08T00:52:34.116Z
+### 2026-12-08T00:52:34.142Z waiting for boot (up to 600 s)
+### 2026-12-08T00:53:13.242Z booted after 39 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Tue Dec  8 00:53:19 UTC 2026
+Tue Dec  8 00:53:19 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 66: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/kpd-2.7/app-general-release.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5
+  package: name='com.android.keepass' versionCode='223' versionName='2.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+com.android.keepass installed: versionCode=223 minSdk=16 targetSdk=36 versionName=2.7
+com.android.keepass installed apk sha256 513b2555dbebf8324d81455642f1b709c3692e7558110b576f90f715035ca762 (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 114.16 2026-12-08T00:53:27.473Z
+PART prep a 136.00 2026-12-08T00:53:49.311Z
+screen lock PIN set: False
+long press after 1500 ms
+Success
+state a: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+appops set
+  answered 'Change log' with OK
+[2026-12-08T00:54:01.804Z] tap rid:start_open_file
+[2026-12-08T00:54:01.945Z]   tapped rid:start_open_file
+[2026-12-08T00:54:01.945Z]   (0.14 s)
+[2026-12-08T00:54:01.945Z] tap text:System file picker
+[2026-12-08T00:54:04.928Z]   tapped text:System file picker
+[2026-12-08T00:54:04.928Z]   (2.98 s)
+[2026-12-08T00:54:04.928Z] waitfor desc:Show roots 30
+[2026-12-08T00:54:07.821Z]   (2.89 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254 permit_cleartext_traffic=true
+PART snapshot-save a 161.28 2026-12-08T00:54:14.589Z
+OK
+PART prep none 176.89 2026-12-08T00:54:30.201Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-08T00:54:54.330Z] tap rid:start_open_file
+[2026-12-08T00:54:54.751Z]   tapped rid:start_open_file
+[2026-12-08T00:54:54.752Z]   (0.42 s)
+[2026-12-08T00:54:54.752Z] tap text:System file picker
+[2026-12-08T00:54:57.571Z]   tapped text:System file picker
+[2026-12-08T00:54:57.571Z]   (2.82 s)
+[2026-12-08T00:54:57.571Z] waitfor desc:Show roots 30
+[2026-12-08T00:55:00.345Z]   (2.77 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save none 214.36 2026-12-08T00:55:07.672Z
+OK
+PART prep sa 218.43 2026-12-08T00:55:11.738Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state sa: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+PART snapshot-save sa 221.45 2026-12-08T00:55:14.766Z
+OK
+PART prep none-pin 239.99 2026-12-08T00:55:33.305Z
+screen lock: Pin set to '4826'
+screen lock PIN set: True
+long press after 400 ms
+Success
+state none-pin: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-08T00:55:56.576Z] tap rid:start_open_file
+[2026-12-08T00:55:56.736Z]   tapped rid:start_open_file
+[2026-12-08T00:55:56.736Z]   (0.16 s)
+[2026-12-08T00:55:56.736Z] tap text:System file picker
+[2026-12-08T00:55:59.305Z]   tapped text:System file picker
+[2026-12-08T00:55:59.305Z]   (2.57 s)
+[2026-12-08T00:55:59.306Z] waitfor desc:Show roots 30
+[2026-12-08T00:56:01.924Z]   (2.62 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save none-pin 275.88 2026-12-08T00:56:09.189Z
+OK
+PART prep sa-pin 281.41 2026-12-08T00:56:14.722Z
+screen lock PIN set: True
+long press after 400 ms
+Success
+state sa-pin: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+PART snapshot-save sa-pin 284.16 2026-12-08T00:56:17.474Z
+OK
+PART prep kpd 294.99 2026-12-08T00:56:28.307Z
+screen lock: Lock credential cleared
+screen lock PIN set: False
+long press after 400 ms
+<home>/kpg-emulator/files/bases/C.kdbx: 1 file pushed, 0 skipped. 5.9 MB/s (9845 bytes in 0.002s)
+Success
+appops set
+[2026-12-08T00:56:38.903Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-08T00:56:39.233Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-08T00:56:41.224Z]   desc:Show roots after 1 press(es)
+[2026-12-08T00:56:41.225Z]   (2.32 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+[2026-12-08T00:56:41.557Z] pick kpd-prep.kdbx
+[2026-12-08T00:56:41.780Z]   tapped text:kpd-prep.kdbx
+[2026-12-08T00:56:41.780Z]   (0.22 s)
+[2026-12-08T00:56:41.780Z] waitfor rid:pass_ok 30
+[2026-12-08T00:56:43.691Z]   (1.91 s)
+Success
+appops set
+[2026-12-08T00:56:49.282Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-08T00:56:49.641Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-08T00:56:50.912Z]   desc:Show roots after 1 press(es)
+[2026-12-08T00:56:50.912Z]   (1.63 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+state kpd: all-files access No operations. Default mode: default
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save kpd 324.84 2026-12-08T00:56:58.151Z
+OK
+PART cases 329.69 2026-12-08T00:57:02.999Z
+CASE 2026-12-08T00:57:57.799Z k2a add-r1: rc=0, 54.6 s: snapshot load 6.3 s, session 15.8 s, the file put in place 0.1 s, the steps 32.3 s, the pull 0.2 s
+CASE 2026-12-08T00:58:44.537Z k2a merge-AB-r1: rc=0, 46.6 s: snapshot load 4.2 s, session 8.2 s, the file put in place 0.1 s, the steps 33.8 s, the pull 0.3 s
+CASE 2026-12-08T00:59:29.958Z k2a merge-BA-r1: rc=0, 45.3 s: snapshot load 3.1 s, session 8.0 s, the file put in place 0.2 s, the steps 33.8 s, the pull 0.2 s
+CASE 2026-12-08T01:01:08.065Z k2a-dav dav-AB-r1: rc=0, 98.0 s: snapshot load 2.7 s, session 12.1 s, the file put in place 1.8 s, the steps 81.0 s, the pull 0.4 s
+CASE 2026-12-08T01:02:50.847Z k2a-dav dav-BA-r1: rc=0, 102.7 s: snapshot load 17.4 s, session 8.5 s, the file put in place 0.2 s, the steps 76.1 s, the pull 0.4 s
+CASE 2026-12-08T01:03:37.401Z k2a add-r2: rc=0, 46.4 s: snapshot load 4.6 s, session 8.1 s, the file put in place 0.1 s, the steps 33.4 s, the pull 0.2 s
+CASE 2026-12-08T01:04:45.377Z k2a merge-AB-r2: rc=0, 67.8 s: snapshot load 3.3 s, session 15.6 s, the file put in place 0.1 s, the steps 48.6 s, the pull 0.3 s
+CASE 2026-12-08T01:05:38.617Z k2a merge-BA-r2: rc=0, 53.1 s: snapshot load 8.0 s, session 8.5 s, the file put in place 0.1 s, the steps 36.2 s, the pull 0.2 s
+CASE 2026-12-08T01:08:14.963Z k2a-dav dav-AB-r2: rc=1, 156.2 s: snapshot load 2.8 s, session 9.7 s, the file put in place 0.7 s, the steps 142.7 s, the pull 0.3 s
+CASE 2026-12-08T01:09:42.814Z k2a-dav dav-BA-r2: rc=0, 87.6 s: snapshot load 3.3 s, session 8.2 s, the file put in place 0.7 s, the steps 75.2 s, the pull 0.3 s
+CASE 2026-12-08T01:13:28.678Z k2a rename-g: rc=0, 225.7 s: snapshot load 9.6 s, session 16.1 s, the file put in place 0.4 s, the steps 196.6 s, the pull 3.0 s
+CASE 2026-12-08T01:16:45.837Z k2a delete: rc=0, 196.7 s: snapshot load 8.4 s, session 11.6 s, the file put in place 0.3 s, the steps 174.2 s, the pull 2.2 s
+CASE 2026-12-08T01:18:08.625Z k2a merge-CP-r1: rc=0, 82.7 s: snapshot load 19.3 s, session 8.3 s, the file put in place 0.1 s, the steps 52.8 s, the pull 2.2 s
+CASE 2026-12-08T01:19:08.766Z k2a merge-PC-r1: rc=0, 60.0 s: snapshot load 3.7 s, session 8.3 s, the file put in place 0.1 s, the steps 45.8 s, the pull 2.2 s
+CASE 2026-12-08T01:20:07.811Z k2a merge-CP-r2: rc=0, 59.0 s: snapshot load 3.2 s, session 7.9 s, the file put in place 0.0 s, the steps 45.7 s, the pull 2.2 s
+CASE 2026-12-08T01:21:06.965Z k2a merge-PC-r2: rc=0, 59.0 s: snapshot load 3.2 s, session 8.2 s, the file put in place 0.2 s, the steps 45.0 s, the pull 2.3 s
+CASE 2026-12-08T01:22:04.195Z k2a merge-CP-r3: rc=0, 57.2 s: snapshot load 3.2 s, session 8.2 s, the file put in place 0.0 s, the steps 43.6 s, the pull 2.2 s
+CASE 2026-12-08T01:23:03.661Z k2a merge-PC-r3: rc=0, 59.3 s: snapshot load 3.3 s, session 8.2 s, the file put in place 0.1 s, the steps 45.6 s, the pull 2.1 s
+CASE 2026-12-08T01:23:26.519Z k2a x-storages: rc=0, 22.7 s: snapshot load 3.2 s, session 7.9 s, the file put in place 0.0 s, the steps 11.6 s, the pull 0.0 s
+CASE 2026-12-08T01:24:09.117Z k2a x-menu: rc=0, 42.5 s: snapshot load 3.2 s, session 8.1 s, the file put in place 0.1 s, the steps 31.1 s, the pull 0.0 s
+CASE 2026-12-08T01:25:14.058Z k2a fg-later-diff-overwrite-r1: rc=0, 64.8 s: snapshot load 3.3 s, session 8.0 s, the file put in place 0.3 s, the steps 51.0 s, the pull 2.2 s
+CASE 2026-12-08T01:26:30.299Z k2a fg-later-diff-overwrite-r2: rc=0, 76.2 s: snapshot load 3.4 s, session 7.0 s, the file put in place 0.2 s, the steps 63.3 s, the pull 2.2 s
+CASE 2026-12-08T01:27:37.335Z k2a fg-later-diff-overwrite-r3: rc=0, 66.9 s: snapshot load 5.8 s, session 8.2 s, the file put in place 0.1 s, the steps 50.6 s, the pull 2.2 s
+CASE 2026-12-08T01:28:43.216Z k2a fg-later-diff-merge-r1: rc=0, 65.8 s: snapshot load 3.0 s, session 7.9 s, the file put in place 0.2 s, the steps 52.5 s, the pull 2.2 s
+CASE 2026-12-08T01:29:46.510Z k2a fg-later-diff-merge-r2: rc=0, 63.2 s: snapshot load 3.1 s, session 7.8 s, the file put in place 0.2 s, the steps 49.8 s, the pull 2.2 s
+CASE 2026-12-08T01:31:04.588Z k2a fg-later-diff-merge-r3: rc=0, 78.0 s: snapshot load 3.5 s, session 8.2 s, the file put in place 0.2 s, the steps 63.8 s, the pull 2.2 s
+CASE 2026-12-08T01:32:56.788Z k2a fg-later-diff-cancel-r1: rc=0, 112.0 s: snapshot load 16.6 s, session 24.2 s, the file put in place 0.2 s, the steps 68.9 s, the pull 2.2 s
+CASE 2026-12-08T01:34:05.600Z k2a fg-equal-same-overwrite-r1: rc=0, 68.7 s: snapshot load 6.3 s, session 7.8 s, the file put in place 0.1 s, the steps 52.2 s, the pull 2.3 s
+CASE 2026-12-08T01:35:13.119Z k2a fg-equal-same-overwrite-r2: rc=0, 67.4 s: snapshot load 3.0 s, session 7.8 s, the file put in place 0.1 s, the steps 54.2 s, the pull 2.2 s
+CASE 2026-12-08T01:36:20.985Z k2a fg-equal-same-overwrite-r3: rc=0, 67.8 s: snapshot load 3.1 s, session 8.2 s, the file put in place 0.2 s, the steps 54.0 s, the pull 2.2 s
+CASE 2026-12-08T01:37:49.219Z k2a fg-later-ident-r1: rc=0, 88.1 s: snapshot load 3.6 s, session 8.0 s, the file put in place 0.2 s, the steps 74.1 s, the pull 2.2 s
+CASE 2026-12-08T01:39:17.589Z k2a fg-later-ident-r2: rc=0, 88.3 s: snapshot load 3.5 s, session 7.9 s, the file put in place 0.4 s, the steps 74.4 s, the pull 2.2 s
+CASE 2026-12-08T01:40:45.694Z k2a fg-later-ident-r3: rc=0, 88.0 s: snapshot load 3.7 s, session 7.9 s, the file put in place 0.2 s, the steps 74.0 s, the pull 2.2 s
+CASE 2026-12-08T01:41:51.011Z k2a fg-earlier-same-overwrite-r1: rc=0, 65.2 s: snapshot load 3.4 s, session 8.0 s, the file put in place 0.2 s, the steps 51.5 s, the pull 2.2 s
+CASE 2026-12-08T01:42:54.644Z k2a fg-earlier-diff-overwrite-r1: rc=0, 63.5 s: snapshot load 3.2 s, session 7.9 s, the file put in place 0.2 s, the steps 50.1 s, the pull 2.2 s
+CASE 2026-12-08T01:43:59.885Z k2a fg-equal-diff-overwrite-r1: rc=0, 65.2 s: snapshot load 3.4 s, session 7.8 s, the file put in place 0.2 s, the steps 51.4 s, the pull 2.3 s
+CASE 2026-12-08T01:45:02.447Z k2a fg-later-same-overwrite-r1: rc=0, 62.4 s: snapshot load 2.7 s, session 8.0 s, the file put in place 0.2 s, the steps 49.4 s, the pull 2.2 s
+CASE 2026-12-08T01:46:32.083Z k2a bg-later-diff-overwrite-r1: rc=0, 89.5 s: snapshot load 3.1 s, session 12.5 s, the file put in place 0.2 s, the steps 71.6 s, the pull 2.2 s
+CASE 2026-12-08T01:48:09.494Z k2a bg-later-diff-overwrite-r2: rc=0, 97.3 s: snapshot load 23.5 s, session 8.2 s, the file put in place 0.2 s, the steps 63.1 s, the pull 2.2 s
+CASE 2026-12-08T01:49:28.886Z k2a bg-later-diff-overwrite-r3: rc=0, 79.2 s: snapshot load 5.0 s, session 7.7 s, the file put in place 0.3 s, the steps 64.0 s, the pull 2.2 s
+CASE 2026-12-08T01:50:45.320Z k2a bg-equal-same-overwrite-r1: rc=0, 76.3 s: snapshot load 3.3 s, session 8.0 s, the file put in place 0.1 s, the steps 62.7 s, the pull 2.2 s
+CASE 2026-12-08T01:52:44.121Z k2a close-later-diff-r1: rc=0, 118.7 s: snapshot load 3.2 s, session 8.0 s, the file put in place 0.2 s, the steps 105.2 s, the pull 2.1 s
+CASE 2026-12-08T01:54:42.115Z k2a close-later-diff-r2: rc=0, 117.9 s: snapshot load 3.6 s, session 7.9 s, the file put in place 0.2 s, the steps 104.0 s, the pull 2.2 s
+CASE 2026-12-08T01:56:40.352Z k2a close-later-diff-r3: rc=0, 118.2 s: snapshot load 3.2 s, session 8.0 s, the file put in place 0.2 s, the steps 104.6 s, the pull 2.2 s
+CASE 2026-12-08T01:58:39.895Z k2a openclose-later-diff-r1: rc=0, 119.4 s: snapshot load 3.4 s, session 8.0 s, the file put in place 0.1 s, the steps 105.7 s, the pull 2.2 s
+CASE 2026-12-08T01:59:53.212Z k2a look-later-diff-r1: rc=0, 73.2 s: snapshot load 3.0 s, session 8.0 s, the file put in place 0.2 s, the steps 59.9 s, the pull 2.2 s
+CASE 2026-12-08T02:01:11.650Z k2a look-later-diff-r2: rc=0, 78.4 s: snapshot load 2.5 s, session 8.2 s, the file put in place 0.1 s, the steps 65.3 s, the pull 2.3 s
+CASE 2026-12-08T02:03:21.924Z k2a sync-later-diff-r1: rc=0, 130.1 s: snapshot load 17.4 s, session 8.1 s, the file put in place 0.2 s, the steps 102.2 s, the pull 2.1 s
+CASE 2026-12-08T02:04:52.321Z k2a nocheck-later-diff-r1-attempt1: rc=1, 90.3 s: snapshot load 4.0 s, session 8.2 s, the file put in place 0.3 s, the steps 75.7 s, the pull 2.1 s
+CASE 2026-12-08T02:06:22.662Z k2a nocheck-later-diff-r2-attempt1: rc=1, 90.2 s: snapshot load 3.1 s, session 8.2 s, the file put in place 0.1 s, the steps 76.7 s, the pull 2.2 s
+CASE 2026-12-08T02:07:57.607Z k2a nocheck-later-diff-r1-attempt2: rc=1, 94.8 s: snapshot load 3.2 s, session 8.2 s, the file put in place 0.2 s, the steps 81.0 s, the pull 2.2 s
+CASE 2026-12-08T02:09:31.307Z k2a nocheck-later-diff-r2-attempt2: rc=1, 93.6 s: snapshot load 3.2 s, session 7.8 s, the file put in place 0.2 s, the steps 80.2 s, the pull 2.2 s
+CASE 2026-12-08T02:11:12.266Z k2a nocheck-later-diff-overwrite-r1: rc=0, 100.9 s: snapshot load 3.3 s, session 7.9 s, the file put in place 0.1 s, the steps 87.3 s, the pull 2.2 s
+CASE 2026-12-08T02:13:18.567Z k2a nocheck-reopen-later-diff-r1: rc=0, 126.1 s: snapshot load 3.4 s, session 8.0 s, the file put in place 0.2 s, the steps 112.4 s, the pull 2.2 s
+  s6-alwaysmerge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:17:54.338Z k2a-sy s6-alwaysmerge-r1: rc=0, 275.7 s: snapshot load 8.3 s, session 8.0 s, the file put in place 3.9 s, the steps 253.0 s, the pull 2.5 s
+  s7-nocheck-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:22:43.119Z k2a-sy s7-nocheck-r1: rc=0, 288.7 s: snapshot load 38.5 s, session 8.2 s, the file put in place 0.3 s, the steps 239.2 s, the pull 2.5 s
+CASE 2026-12-08T02:24:30.177Z k2a qu-later-diff-overwrite-r1: rc=0, 106.9 s: snapshot load 12.4 s, session 8.0 s, the file put in place 0.2 s, the steps 84.0 s, the pull 2.3 s
+CASE 2026-12-08T02:26:12.545Z k2a qu-later-diff-overwrite-r2: rc=0, 102.2 s: snapshot load 6.7 s, session 8.4 s, the file put in place 0.3 s, the steps 84.7 s, the pull 2.2 s
+  s9-quickunlock-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:28:18.899Z k2a-sy s9-quickunlock-merge-r1: rc=0, 126.1 s: snapshot load 5.2 s, session 8.0 s, the file put in place 0.4 s, the steps 110.0 s, the pull 2.6 s
+CASE 2026-12-08T02:29:18.495Z k2a x-webdav: rc=1, 59.4 s: snapshot load 4.5 s, session 8.0 s, the file put in place 0.1 s, the steps 46.9 s, the pull 0.0 s
+  s1-nothing-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:31:13.382Z k2a-sy s1-nothing-r1: rc=0, 114.7 s: snapshot load 6.0 s, session 7.8 s, the file put in place 0.3 s, the steps 98.1 s, the pull 2.5 s
+  s2-server-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:33:16.321Z k2a-sy s2-server-r1: rc=0, 122.8 s: snapshot load 20.5 s, session 8.0 s, the file put in place 0.8 s, the steps 90.9 s, the pull 2.6 s
+  s2-server-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:34:59.405Z k2a-sy s2-server-r2: rc=0, 102.9 s: snapshot load 3.3 s, session 8.1 s, the file put in place 0.7 s, the steps 88.3 s, the pull 2.5 s
+  s3a-phone-reachable-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:36:59.406Z k2a-sy s3a-phone-reachable-r1: rc=0, 119.9 s: snapshot load 3.0 s, session 8.1 s, the file put in place 0.7 s, the steps 105.6 s, the pull 2.5 s
+  s3c-phone-cacheonly-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:39:39.103Z k2a-sy s3c-phone-cacheonly-r1: rc=0, 159.6 s: snapshot load 3.2 s, session 8.3 s, the file put in place 0.2 s, the steps 145.1 s, the pull 2.7 s
+  s3c-phone-cacheonly-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:42:21.096Z k2a-sy s3c-phone-cacheonly-r2: rc=0, 161.9 s: snapshot load 3.3 s, session 7.7 s, the file put in place 0.7 s, the steps 147.7 s, the pull 2.6 s
+  s3b-phone-serverstopped-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:44:25.826Z k2a-sy s3b-phone-serverstopped-r1: rc=0, 124.6 s: snapshot load 3.8 s, session 7.9 s, the file put in place 0.8 s, the steps 109.6 s, the pull 2.6 s
+  s5-save-merge-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:46:01.478Z k2a-sy s5-save-merge-r1: rc=0, 95.4 s: snapshot load 3.5 s, session 7.9 s, the file put in place 0.7 s, the steps 80.8 s, the pull 2.5 s
+  s5-save-merge-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:47:53.417Z k2a-sy s5-save-merge-r2: rc=0, 111.7 s: snapshot load 21.1 s, session 8.1 s, the file put in place 0.7 s, the steps 79.2 s, the pull 2.6 s
+  s5-save-overwrite-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:49:32.598Z k2a-sy s5-save-overwrite-r1: rc=0, 99.1 s: snapshot load 3.2 s, session 8.0 s, the file put in place 0.7 s, the steps 84.6 s, the pull 2.6 s
+  s8-reopen-r1: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:52:17.469Z k2a-sy s8-reopen-r1: rc=0, 164.8 s: snapshot load 4.2 s, session 7.9 s, the file put in place 0.3 s, the steps 149.8 s, the pull 2.6 s
+  s8-reopen-r2: 0 fatal exception(s) in the device log
+CASE 2026-12-08T02:55:01.589Z k2a-sy s8-reopen-r2: rc=0, 164.1 s: snapshot load 3.2 s, session 7.9 s, the file put in place 0.7 s, the steps 149.6 s, the pull 2.7 s
+CASE 2026-12-08T02:55:44.541Z kpd save-argon: rc=0, 42.9 s: snapshot load 8.2 s, session 8.2 s, the file put in place 0.0 s, the steps 24.2 s, the pull 2.2 s
+CASE 2026-12-08T02:56:26.482Z kpd save-aes: rc=0, 41.8 s: snapshot load 6.8 s, session 7.9 s, the file put in place 0.0 s, the steps 25.0 s, the pull 2.2 s
+CASE 2026-12-08T02:57:05.384Z kpd save-aes-nocd: rc=0, 38.8 s: snapshot load 2.5 s, session 8.2 s, the file put in place 0.0 s, the steps 25.8 s, the pull 2.2 s
+CASE 2026-12-08T02:57:43.175Z kpd save-aes-plain: rc=0, 37.7 s: snapshot load 2.5 s, session 8.0 s, the file put in place 0.1 s, the steps 24.8 s, the pull 2.2 s
+CASE 2026-12-08T02:58:31.487Z kpd edit-e1-password-not-typed: rc=0, 48.1 s: snapshot load 2.5 s, session 7.8 s, the file put in place 0.1 s, the steps 35.5 s, the pull 2.2 s
+CASE 2026-12-08T02:59:15.874Z kpd delete: rc=0, 44.3 s: snapshot load 3.0 s, session 8.2 s, the file put in place 0.0 s, the steps 30.7 s, the pull 2.3 s
+CASE 2026-12-08T03:00:06.968Z kpd menus: rc=0, 50.9 s: snapshot load 3.0 s, session 14.2 s, the file put in place 0.1 s, the steps 31.5 s, the pull 2.2 s
+CASE 2026-12-08T03:00:52.943Z kpd edit-e1: rc=0, 45.9 s: snapshot load 3.8 s, session 6.9 s, the file put in place 0.1 s, the steps 32.9 s, the pull 2.2 s
+CASE 2026-12-08T03:02:30.911Z kpd edit-carriers: rc=0, 97.9 s: snapshot load 29.9 s, session 8.1 s, the file put in place 0.1 s, the steps 57.7 s, the pull 2.2 s
+CASE 2026-12-08T03:03:31.252Z kpd fg-later-diff-r1: rc=0, 60.3 s: snapshot load 8.1 s, session 14.8 s, the file put in place 0.2 s, the steps 34.9 s, the pull 2.2 s
+CASE 2026-12-08T03:04:20.286Z kpd fg-later-diff-r2: rc=0, 48.9 s: snapshot load 4.7 s, session 8.1 s, the file put in place 0.3 s, the steps 33.5 s, the pull 2.2 s
+CASE 2026-12-08T03:05:07.715Z kpd fg-later-diff-r3: rc=0, 47.3 s: snapshot load 3.0 s, session 8.1 s, the file put in place 0.2 s, the steps 33.9 s, the pull 2.2 s
+CASE 2026-12-08T03:06:13.246Z kpd lock-later-diff-r1: rc=0, 65.4 s: snapshot load 2.7 s, session 7.9 s, the file put in place 0.2 s, the steps 52.5 s, the pull 2.2 s
+CASE 2026-12-08T03:07:42.007Z k2a-dav crash-AB-01: rc=0, 88.7 s: snapshot load 11.2 s, session 8.1 s, the file put in place 2.8 s, the steps 66.4 s, the pull 0.2 s
+CASE 2026-12-08T03:09:08.609Z k2a-dav crash-BA-02: rc=0, 86.5 s: snapshot load 7.3 s, session 8.3 s, the file put in place 0.7 s, the steps 69.9 s, the pull 0.3 s
+CASE 2026-12-08T03:10:29.601Z k2a-dav crash-AB-03: rc=0, 80.9 s: snapshot load 3.6 s, session 8.2 s, the file put in place 0.7 s, the steps 68.1 s, the pull 0.3 s
+CASE 2026-12-08T03:13:04.663Z k2a-dav crash-BA-04: rc=1, 155.0 s: snapshot load 11.8 s, session 7.7 s, the file put in place 0.3 s, the steps 134.9 s, the pull 0.3 s
+CASE 2026-12-08T03:14:26.735Z k2a-dav crash-AB-05: rc=0, 81.9 s: snapshot load 5.3 s, session 8.1 s, the file put in place 0.7 s, the steps 67.4 s, the pull 0.3 s
+CASE 2026-12-08T03:15:47.045Z k2a-dav crash-BA-06: rc=0, 80.2 s: snapshot load 3.3 s, session 8.1 s, the file put in place 0.6 s, the steps 68.0 s, the pull 0.3 s
+CASE 2026-12-08T03:17:17.199Z k2a-dav crash-AB-07: rc=0, 90.1 s: snapshot load 3.3 s, session 8.3 s, the file put in place 0.6 s, the steps 77.4 s, the pull 0.4 s
+CASE 2026-12-08T03:20:38.570Z k2a-dav crash-BA-08: rc=1, 201.2 s: snapshot load 52.9 s, session 8.0 s, the file put in place 0.7 s, the steps 139.3 s, the pull 0.4 s
+CASE 2026-12-08T03:22:04.325Z k2a-dav crash-AB-09: rc=0, 85.6 s: snapshot load 8.2 s, session 8.3 s, the file put in place 0.7 s, the steps 68.1 s, the pull 0.3 s
+CASE 2026-12-08T03:23:25.727Z k2a-dav crash-BA-10: rc=0, 81.2 s: snapshot load 3.2 s, session 8.0 s, the file put in place 0.2 s, the steps 69.5 s, the pull 0.3 s
+CASE 2026-12-08T03:24:49.737Z k2a-dav crash-AB-11: rc=0, 83.8 s: snapshot load 3.6 s, session 8.1 s, the file put in place 0.7 s, the steps 71.1 s, the pull 0.3 s
+CASE 2026-12-08T03:26:11.438Z k2a-dav crash-BA-12: rc=0, 81.6 s: snapshot load 3.6 s, session 8.2 s, the file put in place 0.2 s, the steps 69.2 s, the pull 0.4 s
+PART cases-done 9278.13 2026-12-08T03:26:11.445Z
+screen lock PIN set: False
+PART stopped 9289.56 2026-12-08T03:26:22.877Z
+97 cases, 8 failed

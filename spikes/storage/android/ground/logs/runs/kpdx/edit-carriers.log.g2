@@ -1,0 +1,83 @@
+### 2026-12-08T03:41:34.296Z dx-edit-carriers kpdx edit-carriers flow=kpdx-edit-carriers.flow opened=S-argon arriving=- reset=snapshot state=dx FLOW=kpdx-edit-carriers.flow (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.9 s, adb 0.3 s
+device clock 2026-12-08T03:28:26, host 2026-12-08T03:41:38.074Z
+device clock set: Tue Dec  8 03:41:38 UTC 2026
+new session after the load (8.1 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 51.4 MB/s (7941 bytes in 0.000s)
+pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+[2026-12-08T03:41:46.505Z] kpdx-edit-carriers.flow:3 include kpdx-open.flow
+[2026-12-08T03:41:46.505Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=86ms (0ms mobile, 0ms wifi, 86ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-08T03:41:47.214Z]   (0.71 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-08T03:41:47.214Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T03:41:49.468Z]   (2.25 s: waitfor rid:open_database_button 30)
+[2026-12-08T03:41:49.468Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T03:41:50.425Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T03:41:56.102Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T03:41:57.717Z]   desc:Show roots after 2 press(es)
+[2026-12-08T03:41:57.718Z]   (8.25 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-08T03:41:57.718Z] kpdx-open.flow:7 include picker.flow
+[2026-12-08T03:41:57.718Z] picker.flow:4 pick kpdx-edit-carriers.kdbx
+[2026-12-08T03:41:58.434Z]   tapped (350, 1271) 'kpdx-edit-carriers.kdbx'
+[2026-12-08T03:41:58.434Z]   (0.72 s: pick kpdx-edit-carriers.kdbx)
+[2026-12-08T03:41:58.434Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T03:42:01.768Z]   (3.33 s: waitfor rid:password_text_view 40)
+[2026-12-08T03:42:01.768Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T03:42:04.867Z]   typed 35 characters
+[2026-12-08T03:42:04.868Z]   (3.10 s: typepw rid:password_text_view <the password>)
+[2026-12-08T03:42:04.868Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T03:42:06.363Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T03:42:11.829Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T03:42:17.803Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T03:42:22.937Z]   rid:add_button after 3 press(es)
+[2026-12-08T03:42:22.937Z]   (18.07 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-08T03:42:22.937Z] kpdx-edit-carriers.flow:4 tapuntil node_text@^KPG$ node_text@^KPG.record.2$ 40
+[2026-12-08T03:42:23.770Z]   tapped (275, 738) 'KPG'
+[2026-12-08T03:42:29.276Z]   tapped (275, 738) 'KPG'
+[2026-12-08T03:42:31.060Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 2") after 2 press(es)
+[2026-12-08T03:42:31.060Z]   (8.12 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 2") 40)
+[2026-12-08T03:42:31.060Z] kpdx-edit-carriers.flow:5 sleep 3
+[2026-12-08T03:42:34.061Z]   (3.00 s: sleep 3)
+[2026-12-08T03:42:34.061Z] kpdx-edit-carriers.flow:6 longpressuntil node_text@^KPG.record.1$ menu_move 60 2000 600
+[2026-12-08T03:42:37.501Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
+[2026-12-08T03:42:45.584Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
+[2026-12-08T03:42:53.784Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
+[2026-12-08T03:43:28.089Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
+[2026-12-08T03:43:28.524Z]   rid:menu_move after 4 press(es)
+[2026-12-08T03:43:28.524Z]   (54.46 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 1") rid:menu_move 60 2000 600)
+[2026-12-08T03:43:28.524Z] kpdx-edit-carriers.flow:7 tap More.options#2
+[2026-12-08T03:43:29.191Z]   tapped (1024, 2120) 'More options'
+[2026-12-08T03:43:29.191Z]   (0.67 s: tap ui:new UiSelector().description("More options").instance(1))
+[2026-12-08T03:43:29.191Z] kpdx-edit-carriers.flow:8 tap ^Edit$
+[2026-12-08T03:43:32.040Z]   tapped (799, 1966) 'Edit'
+[2026-12-08T03:43:32.040Z]   (2.85 s: tap text:Edit)
+[2026-12-08T03:43:32.041Z] kpdx-edit-carriers.flow:9 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T03:43:32.482Z]   rid:setup_check_password_edit_text is there
+[2026-12-08T03:43:32.482Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T03:43:35.905Z]   stale element, the step made again: POST /session/da67be44-bae8-4814-b570-1f76cef9ff4b/element/00000000-0000-0020-ffff-ffff000001d0/value: stale element ref
+[2026-12-08T03:43:51.003Z] FAILED: type: no field rid:setup_check_password_edit_text
+  logcat: 12-08 04:43:34.735 E/ActivityManager(  522):   0.4% 181/lmkd: 0% user + 0.4% kernel
+  logcat: 12-08 04:43:34.735 E/ActivityManager(  522):   2.8% 181/lmkd: 0% user + 2.8% kernel
+  memory: MemTotal: 3057296 kB MemFree: 311772 kB MemAvailable: 1718304 kB
+total 12
+-rw------- 1 u0_a159 u0_a159 7941 2026-12-08 01:49:56.000000000 +0100 kpdx-edit-carriers.kdbx
+
+device kpdx-edit-carriers.kdbx sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6 7941 bytes, mtime 2026-12-08 01:49:56.000000000 +0100
+/sdcard/Download/kpdx-edit-carriers.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7941 bytes in 0.047s)
+### flow rc=1 2026-12-08T03:43:54.294Z

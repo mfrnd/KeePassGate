@@ -1,0 +1,30 @@
+339a340,356
+> E ~5d13be86 S Notes p=0 ""
+> E ~5d13be86 S Password p=1 ""
+> E ~5d13be86 S Title p=0 "droid-added"
+> E ~5d13be86 S URL p=0 ""
+> E ~5d13be86 S UserName p=0 ""
+> E ~5d13be86 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~5d13be86 history.count 0
+> E ~5d13be86 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~5d13be86 parent Root (Storage probe)
+> E ~5d13be86 prev -
+> E ~5d13be86 t.accessed 2026-12-08T00:54:14Z
+> E ~5d13be86 t.created 2026-12-08T00:54:14Z
+> E ~5d13be86 t.expires 0 2026-12-08T00:54:14Z
+> E ~5d13be86 t.location 2026-12-08T00:54:14Z
+> E ~5d13be86 t.modified 2026-12-08T00:54:14Z
+> E ~5d13be86 tags []
+> E ~5d13be86 usage 1
+342c359
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+398c415
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+411c428
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

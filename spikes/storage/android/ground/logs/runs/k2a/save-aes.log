@@ -1,0 +1,5 @@
+### 2026-12-08T11:56:54.311Z source harness cell k2a/first-save-aes k2a save-aes opened=S-aes
+  open {base}/S-aes.kdbx
+  add Root droid-added
+  save {out}/k2a-save-aes.kdbx
+### flow rc=0 2026-12-08T11:56:54.311Z

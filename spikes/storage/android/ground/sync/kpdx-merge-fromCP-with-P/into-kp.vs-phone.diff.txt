@@ -1,0 +1,16 @@
+1c1
+< # file kpdx-merge-fromCP-r1.kdbx size=9321 sha256=43cab073c8d94529b447f6865605fa2df2d8e5b9a36ab3a952ab10c5e5538e53
+---
+> # file into-kp.kdbx size=10037 sha256=28c9455060419e1624d557f6cdb7cce282dfca1110ed06a8166f5ba063fb21cd
+4c4
+< D X2 2026-11-01T15:00:00Z
+---
+> D X1 2026-11-01T16:00:00Z
+450c450
+< E Y3 prev -
+---
+> E Y3 prev G
+454c454
+< E Y3 t.location 2026-11-01T10:55:00Z
+---
+> E Y3 t.location 2026-11-01T16:00:00Z

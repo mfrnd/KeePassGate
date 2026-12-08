@@ -1,0 +1,50 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file kpd-save-argon.kdbx size=7381 sha256=cf60d33cbc5df96d2e220e76e05cb824f43bc609e40f65524a76adf4ab33e1aa
+6d5
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+162d160
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+340a339,365
+> E ~544e757c H2026-12-08T02:55:32Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~544e757c H2026-12-08T02:55:32Z misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~544e757c H2026-12-08T02:55:32Z prev -
+> E ~544e757c H2026-12-08T02:55:32Z t.accessed 2026-12-08T02:55:32Z
+> E ~544e757c H2026-12-08T02:55:32Z t.created 2026-12-08T02:55:32Z
+> E ~544e757c H2026-12-08T02:55:32Z t.expires 0 2026-12-08T02:55:29Z
+> E ~544e757c H2026-12-08T02:55:32Z t.location 2026-12-08T02:55:29Z
+> E ~544e757c H2026-12-08T02:55:32Z t.modified 2026-12-08T02:55:32Z
+> E ~544e757c H2026-12-08T02:55:32Z tags []
+> E ~544e757c H2026-12-08T02:55:32Z usage 0
+> E ~544e757c S Notes p=0 ""
+> E ~544e757c S Password p=1 ""
+> E ~544e757c S Title p=0 "droid-added"
+> E ~544e757c S URL p=0 ""
+> E ~544e757c S UserName p=0 ""
+> E ~544e757c autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~544e757c history.count 1
+> E ~544e757c misc icon=1 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~544e757c parent Root (Storage probe)
+> E ~544e757c prev -
+> E ~544e757c t.accessed 2026-12-08T02:55:38Z
+> E ~544e757c t.created 2026-12-08T02:55:32Z
+> E ~544e757c t.expires 0 2026-12-08T02:55:29Z
+> E ~544e757c t.location 2026-12-08T02:55:29Z
+> E ~544e757c t.modified 2026-12-08T02:55:38Z
+> E ~544e757c tags []
+> E ~544e757c usage 0
+343c368
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+359d383
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+399c423
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+422c446
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-08T11:58:08Z

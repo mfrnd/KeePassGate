@@ -1,0 +1,54 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file mid-moved-e1.kdbx size=7397 sha256=7a0dc3c1ff9e27516b948974aa1989b8898fc069f769ff83824a45d6ece698e9
+64,66c64,66
+< E E1 parent G (G)
+< E E1 prev -
+< E E1 t.accessed 2026-11-01T14:00:00Z
+---
+> E E1 parent N (N)
+> E E1 prev G
+> E E1 t.accessed 2026-12-08T00:54:27Z
+69,70c69,70
+< E E1 t.location 2026-11-01T11:00:00Z
+< E E1 t.modified 2026-11-01T14:00:00Z
+---
+> E E1 t.location 2026-12-08T00:54:27Z
+> E E1 t.modified 2026-12-08T00:54:27Z
+72c72
+< E E1 usage 0
+---
+> E E1 usage 2
+360c360
+< G G children groups=1 entries=8
+---
+> G G children groups=1 entries=7
+366c366
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-08T00:54:27Z
+370c370
+< G G t.modified 2026-11-01T10:30:00Z
+---
+> G G t.modified 2026-12-08T00:54:27Z
+386c386
+< G N children groups=0 entries=1
+---
+> G N children groups=0 entries=2
+392c392
+< G N t.accessed 2026-11-01T10:20:00Z
+---
+> G N t.accessed 2026-12-08T00:54:27Z
+396c396
+< G N t.modified 2026-11-01T10:20:00Z
+---
+> G N t.modified 2026-12-08T00:54:27Z
+405c405
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T00:54:27Z
+409c409
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T00:54:27Z

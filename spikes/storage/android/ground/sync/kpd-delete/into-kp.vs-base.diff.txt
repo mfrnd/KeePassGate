@@ -1,0 +1,56 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file into-kp.kdbx size=7781 sha256=dbc515e867b291586c932614d43ede02ac3c750172d6daa1010d7288c0951789
+4c4,5
+< D count 2
+---
+> D E2 2026-12-08T02:59:10Z
+> D count 3
+6d6
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+73,89d72
+< E E2 S Notes p=0 ""
+< E E2 S Password p=1 "pw-e2-not-real"
+< E E2 S Title p=0 "E2"
+< E E2 S URL p=0 ""
+< E E2 S UserName p=0 "bob-invented"
+< E E2 autotype enabled=1 obfuscation=0 seq="" assoc=0
+< E E2 history.count 0
+< E E2 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+< E E2 parent G (G)
+< E E2 prev -
+< E E2 t.accessed 2026-11-01T10:45:00Z
+< E E2 t.created 2026-11-01T10:45:00Z
+< E E2 t.expires 0 2026-11-01T10:00:00Z
+< E E2 t.location 2026-11-01T10:45:00Z
+< E E2 t.modified 2026-11-01T10:45:00Z
+< E E2 tags []
+< E E2 usage 0
+162d144
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+343c325
+< F groups 5 entries 13
+---
+> F groups 5 entries 12
+352c334
+< G Bin t.accessed 2026-11-01T10:05:00Z
+---
+> G Bin t.accessed 2026-12-08T02:59:10Z
+359,360c341
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+< G G children groups=1 entries=8
+---
+> G G children groups=1 entries=7
+366c347
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-08T02:59:01Z
+405c386
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T02:59:10Z
+422c403
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-08T12:15:17Z

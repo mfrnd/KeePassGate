@@ -1,0 +1,76 @@
+### 2026-12-08T01:23:26.520Z x-menu k2a x-menu opened=OLD arriving=- reset=snapshot state=none NAME=k2a-x
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.4 s
+device clock 2026-12-08T00:54:52, host 2026-12-08T01:23:29.653Z
+device clock set: Tue Dec  8 01:23:29 UTC 2026
+new session after the load (8.1 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 61.6 MB/s (9301 bytes in 0.000s)
+pushed sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
+[2026-12-08T01:23:38.020Z] x-k2a-menu.flow:2 include k2a-open.flow
+[2026-12-08T01:23:38.020Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:23:38.707Z]   |   bash arg: -p
+[2026-12-08T01:23:38.707Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T01:23:38.707Z]   |   bash arg: -c
+[2026-12-08T01:23:38.707Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T01:23:38.707Z]   |   bash arg: 1
+[2026-12-08T01:23:38.708Z]   | Events injected: 1
+[2026-12-08T01:23:38.708Z]   | ## Network stats: elapsed time=108ms (0ms mobile, 0ms wifi, 108ms not connected)
+[2026-12-08T01:23:38.708Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T01:23:38.708Z]   |  arg: "-p"
+[2026-12-08T01:23:38.708Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T01:23:38.708Z]   |  arg: "-c"
+[2026-12-08T01:23:38.708Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T01:23:38.708Z]   |  arg: "1"
+[2026-12-08T01:23:38.708Z]   | data="keepass2android.keepass2android"
+[2026-12-08T01:23:38.708Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T01:23:38.709Z]   (0.69 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T01:23:38.709Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T01:23:43.165Z]   tapped text:OK
+[2026-12-08T01:23:46.281Z]   (7.57 s: clear text:OK rid:start_open_file 40)
+[2026-12-08T01:23:46.281Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T01:23:46.590Z]   tapped rid:start_open_file
+[2026-12-08T01:23:46.590Z]   (0.31 s: tap rid:start_open_file)
+[2026-12-08T01:23:46.590Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T01:23:49.076Z]   tapped text:System file picker
+[2026-12-08T01:23:49.077Z]   (2.49 s: tap text:System file picker)
+[2026-12-08T01:23:49.077Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T01:23:51.498Z]   (2.42 s: waitfor desc:Show roots 20)
+[2026-12-08T01:23:51.499Z] k2a-open.flow:9 include picker.flow
+[2026-12-08T01:23:51.499Z] picker.flow:4 pick k2a-x.kdbx
+[2026-12-08T01:23:52.131Z]   tapped text:k2a-x.kdbx
+[2026-12-08T01:23:52.131Z]   (0.63 s: pick k2a-x.kdbx)
+[2026-12-08T01:23:52.131Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T01:23:56.635Z]   (4.50 s: waitfor rid:password_edit 30)
+[2026-12-08T01:23:56.635Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T01:23:59.011Z]   typed 35 characters
+[2026-12-08T01:23:59.011Z]   (2.38 s: typepw rid:password_edit <the password>)
+[2026-12-08T01:23:59.011Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T01:23:59.393Z]   tapped rid:pass_ok
+[2026-12-08T01:23:59.393Z]   (0.38 s: tap rid:pass_ok)
+[2026-12-08T01:23:59.393Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:24:04.670Z]   (5.28 s: waitfor rid:fabAddNew 60)
+[2026-12-08T01:24:04.670Z] x-k2a-menu.flow:3 tap More.options
+[2026-12-08T01:24:04.905Z]   tapped desc:More options
+[2026-12-08T01:24:04.905Z]   (0.24 s: tap desc:More options)
+[2026-12-08T01:24:04.905Z] x-k2a-menu.flow:4 sleep 2
+[2026-12-08T01:24:06.905Z]   (2.00 s: sleep 2)
+[2026-12-08T01:24:06.906Z] x-k2a-menu.flow:5 list
+  LinearLayout        (737, 256)   id=content                      text='' desc=''
+  TextView            (737, 255)   id=title                        text='Advanced Search' desc=''
+  LinearLayout        (737, 388)   id=content                      text='' desc=''
+  TextView            (737, 387)   id=title                        text='Settings' desc=''
+  LinearLayout        (737, 520)   id=content                      text='' desc=''
+  TextView            (737, 519)   id=title                        text='Synchronize database…' desc=''
+  LinearLayout        (737, 652)   id=content                      text='' desc=''
+  TextView            (737, 651)   id=title                        text='Work on internal cache only' desc=''
+  LinearLayout        (737, 784)   id=content                      text='' desc=''
+  TextView            (737, 783)   id=title                        text='Sort by...' desc=''
+  LinearLayout        (737, 916)   id=content                      text='' desc=''
+  TextView            (737, 915)   id=title                        text='Open another database…' desc=''
+[2026-12-08T01:24:07.208Z]   (0.30 s: list)
+[2026-12-08T01:24:07.208Z] x-k2a-menu.flow:6 key BACK
+[2026-12-08T01:24:08.117Z]   (0.91 s: key BACK)
+[2026-12-08T01:24:08.117Z] x-k2a-menu.flow:7 sleep 1
+[2026-12-08T01:24:09.117Z]   (1.00 s: sleep 1)
+### flow rc=0 2026-12-08T01:24:09.117Z

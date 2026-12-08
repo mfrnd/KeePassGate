@@ -1,0 +1,206 @@
+### 2026-12-08T04:40:42.709Z dx-ext-reload kpdx extrPD-r2 flow=kpdx-ext-reload.flow target=PHONE source=DESK reset=snapshot state=dx NAME=kpdx-extrPD FLOW=kpdx-ext-reload.flow (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.2 s
+device clock 2026-12-08T03:28:26, host 2026-12-08T04:40:45.467Z
+device clock set: Tue Dec  8 04:40:45 UTC 2026
+new session after the load (8.3 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/PHONE.kdbx: 1 file pushed, 0 skipped. 199.4 MB/s (16517 bytes in 0.000s)
+target sha256 c804b7575244fa4b76b63286f471bc5bb3a1bfc54f6e7f80ce314602ba5b2151
+arriving sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a
+[2026-12-08T04:40:54.072Z] kpdx-ext-reload.flow:3 include kpdx-open.flow
+[2026-12-08T04:40:54.072Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=93ms (0ms mobile, 0ms wifi, 93ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-08T04:40:54.510Z]   (0.44 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-08T04:40:54.510Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T04:40:56.634Z]   (2.12 s: waitfor rid:open_database_button 30)
+[2026-12-08T04:40:56.634Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T04:40:57.765Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T04:41:03.300Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T04:41:04.997Z]   desc:Show roots after 2 press(es)
+[2026-12-08T04:41:04.997Z]   (8.36 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-08T04:41:04.997Z] kpdx-open.flow:7 include picker.flow
+[2026-12-08T04:41:04.997Z] picker.flow:4 pick kpdx-extrPD.kdbx
+[2026-12-08T04:41:05.718Z]   tapped (350, 1271) 'kpdx-extrPD.kdbx'
+[2026-12-08T04:41:05.718Z]   (0.72 s: pick kpdx-extrPD.kdbx)
+[2026-12-08T04:41:05.718Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T04:41:08.619Z]   (2.90 s: waitfor rid:password_text_view 40)
+[2026-12-08T04:41:08.619Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T04:41:12.811Z]   typed 35 characters
+[2026-12-08T04:41:12.812Z]   (4.19 s: typepw rid:password_text_view <the password>)
+[2026-12-08T04:41:12.812Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T04:41:14.246Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T04:41:19.805Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T04:41:25.469Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T04:41:31.302Z]   rid:add_button after 3 press(es)
+[2026-12-08T04:41:31.302Z]   (18.49 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-08T04:41:31.302Z] kpdx-ext-reload.flow:4 sleep 11
+[2026-12-08T04:41:42.303Z]   (11.00 s: sleep 11)
+[2026-12-08T04:41:42.303Z] kpdx-ext-reload.flow:5 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx
+16517 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
+[2026-12-08T04:41:42.369Z]   (0.07 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.369Z] kpdx-ext-reload.flow:6 adb push <work>/work/base/DESK.kdbx /sdcard/Download/kpdx-extrPD.kdbx
+<home>/kpg-emulator/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 124.4 MB/s (16917 bytes in 0.000s)
+[2026-12-08T04:41:42.402Z]   (0.03 s: raw push <home>/kpg-emulator/files/bases/DESK.kdbx /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.402Z] kpdx-ext-reload.flow:7 sh touch /sdcard/Download/kpdx-extrPD.kdbx
+[2026-12-08T04:41:42.429Z]   (0.03 s: raw shell touch /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.429Z] kpdx-ext-reload.flow:8 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx
+16917 bytes, mtime 2026-12-08 05:41:41.916000000 +0100
+[2026-12-08T04:41:42.474Z]   (0.04 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.474Z] kpdx-ext-reload.flow:9 sh sha256sum /sdcard/Download/kpdx-extrPD.kdbx
+ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a  /sdcard/Download/kpdx-extrPD.kdbx
+[2026-12-08T04:41:42.510Z]   (0.04 s: raw shell sha256sum /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.510Z] kpdx-ext-reload.flow:10 mark /sdcard/Download/kpdx-extrPD.kdbx
+[2026-12-08T04:41:42.524Z]   marked /sdcard/Download/kpdx-extrPD.kdbx sha256 ff6623cfc332fafc
+[2026-12-08T04:41:42.524Z]   (0.01 s: mark /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:41:42.524Z] kpdx-ext-reload.flow:11 key HOME
+[2026-12-08T04:41:43.349Z]   (0.83 s: key HOME)
+[2026-12-08T04:41:43.349Z] kpdx-ext-reload.flow:12 sleep 2
+[2026-12-08T04:41:45.350Z]   (2.00 s: sleep 2)
+[2026-12-08T04:41:45.350Z] kpdx-ext-reload.flow:13 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=117ms (0ms mobile, 0ms wifi, 117ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-08T04:41:46.413Z]   (1.06 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-08T04:41:46.414Z] kpdx-ext-reload.flow:14 waitfor modified.outside 40
+[2026-12-08T04:41:48.151Z]   (1.74 s: waitfor textre:(?s).*modified outside.* 40)
+[2026-12-08T04:41:48.151Z] kpdx-ext-reload.flow:15 dialog
+[2026-12-08T04:41:49.020Z]   dialog message: 'The information contained in your database has been modified outside the app.\n\nDec 8, 2026 4:26:24 AM, 16.52 kB\n→\nDec 8, 2026 5:41:41 AM, 16.92 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.'
+[2026-12-08T04:41:49.159Z]   dialog button1: 'OK'
+[2026-12-08T04:41:49.160Z]   (1.01 s: dialog)
+[2026-12-08T04:41:49.160Z] kpdx-ext-reload.flow:16 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  FrameLayout         (540, 1099)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1099)  id=scrollView                   text='' desc=''
+  View                (540, 806)   id=textSpacerNoTitle            text='' desc=''
+  TextView            (540, 1124)  id=message                      text='The information contained in your database has been modified outside the app.\n\nDec 8, 2026 4:26:24 AM, 16.52 kB\n→\nDec 8, 2026 5:41:41 AM, 16.92 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.' desc=''
+  ScrollView     f    (540, 1495)  id=buttonPanel                  text='' desc=''
+  Button         c    (887, 1495)  id=button1                      text='OK' desc=''
+[2026-12-08T04:41:49.267Z]   (0.11 s: list)
+[2026-12-08T04:41:49.267Z] kpdx-ext-reload.flow:17 tap ^OK$
+[2026-12-08T04:41:50.510Z]   tapped (887, 1495) 'OK'
+[2026-12-08T04:41:50.510Z]   (1.24 s: tap text:OK)
+[2026-12-08T04:41:50.510Z] kpdx-ext-reload.flow:18 sleep 3
+[2026-12-08T04:41:53.511Z]   (3.00 s: sleep 3)
+[2026-12-08T04:41:53.511Z] kpdx-ext-reload.flow:19 tapuntil More.options ^Reload.data$ 30
+[2026-12-08T04:41:54.045Z]   tapped (1024, 233) 'More options'
+[2026-12-08T04:41:59.522Z]   tapped (1024, 233) 'More options'
+[2026-12-08T04:42:00.577Z]   text:Reload data after 2 press(es)
+[2026-12-08T04:42:00.577Z]   (7.07 s: tapuntil desc:More options text:Reload data 30)
+[2026-12-08T04:42:00.577Z] kpdx-ext-reload.flow:20 tap ^Reload.data$
+[2026-12-08T04:42:02.563Z]   tapped (799, 519) 'Reload data'
+[2026-12-08T04:42:02.563Z]   (1.99 s: tap text:Reload data)
+[2026-12-08T04:42:02.563Z] kpdx-ext-reload.flow:21 sleep 3
+[2026-12-08T04:42:05.564Z]   (3.00 s: sleep 3)
+[2026-12-08T04:42:05.564Z] kpdx-ext-reload.flow:22 dialog
+[2026-12-08T04:42:05.690Z]   dialog message: 'Reloading the database will delete the locally modified data.'
+[2026-12-08T04:42:05.723Z]   dialog button2: 'Cancel'
+[2026-12-08T04:42:05.786Z]   dialog button1: 'OK'
+[2026-12-08T04:42:05.786Z]   (0.22 s: dialog)
+[2026-12-08T04:42:05.786Z] kpdx-ext-reload.flow:23 maybe ^OK$ 5
+[2026-12-08T04:42:06.005Z]   maybe tapped (887, 1257) 'OK'
+[2026-12-08T04:42:06.005Z]   (0.22 s: maybe text:OK 5)
+[2026-12-08T04:42:06.005Z] kpdx-ext-reload.flow:24 waitchange /sdcard/Download/kpdx-extrPD.kdbx 30
+[2026-12-08T04:42:36.505Z]   waitchange: /sdcard/Download/kpdx-extrPD.kdbx UNCHANGED after 30 s
+[2026-12-08T04:42:36.505Z]   (30.50 s: waitchange /sdcard/Download/kpdx-extrPD.kdbx 30)
+[2026-12-08T04:42:36.505Z] kpdx-ext-reload.flow:25 sleep 10
+[2026-12-08T04:42:46.505Z]   (10.00 s: sleep 10)
+[2026-12-08T04:42:46.505Z] kpdx-ext-reload.flow:26 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx
+16917 bytes, mtime 2026-12-08 05:41:41.916000000 +0100
+[2026-12-08T04:42:46.566Z]   (0.06 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extrPD.kdbx)
+[2026-12-08T04:42:46.566Z] kpdx-ext-reload.flow:27 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView        (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='41' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='19' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='7' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='11' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (318, 1200)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (344, 1354)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-08T04:42:46.723Z]   (0.16 s: list)
+total 24
+-rw------- 1 u0_a159 u0_a159 16917 2026-12-08 05:41:41.916000000 +0100 kpdx-extrPD.kdbx
+
+device kpdx-extrPD.kdbx sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a 16917 bytes, mtime 2026-12-08 05:41:41.916000000 +0100
+/sdcard/Download/kpdx-extrPD.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (16917 bytes in 0.046s)
+### flow rc=0 2026-12-08T04:42:48.907Z

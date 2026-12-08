@@ -1,0 +1,1237 @@
+### 2026-12-08T08:20:13.539Z sync s4-both-cacheonly-merge-r1 flow=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A (versionName=1.15-r6) sy-s4 k2a-sy opened=SOLD arriving=- reset=snapshot state=sa PACE=k2a-synchronize/s4-both-cacheonly-merge-r1
+the emulator adb did not answer before the load of s4-both-cacheonly-merge-r1: started again (1 of 3)
+### 2026-12-08T08:20:44.198Z waiting for boot (up to 300 s)
+### 2026-12-08T08:21:32.040Z booted after 48 s
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Tue Dec  8 08:21:53 UTC 2026
+Tue Dec  8 08:21:54 UTC 2026
+screen lock PIN set: False
+long press after 400 ms
+Success
+state sa: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+snapshot kpg-sa saved again: OK
+screen lock PIN set: False
+long press after 400 ms
+Success
+state b: prefs set B:  <boolean name="permit_cleartext_traffic" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+snapshot kpg-b saved again: OK
+OK
+load: ram.bin 100% in the page cache before, 9 MB read from the disk, console 2.0 s, adb 0.7 s
+device clock 2026-12-08T08:22:00, host 2026-12-08T08:22:39.694Z
+device clock set: Tue Dec  8 08:22:39 UTC 2026
+new session after the load (10.4 s)
+state sa as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts, long press after 400 ms, process none
+server started (96322) PROPFIND 207
+server kpg-s4-both-cacheonly-merge-r1.kdbx after:  2165 bytes, mtime 2026-12-08 09:22:52.638148486 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf (from SOLD.kdbx)
+the server reached from the device after 0.2 s: HTTP/1.0 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+paced to the steps of pace/k2a-synchronize/s4-both-cacheonly-merge-r1.txt, 139 steps
+[2026-12-08T08:22:53.078Z] k2a-sy-s4.flow:6 include k2a-sy-open.flow
+[2026-12-08T08:22:53.078Z] k2a-sy-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T08:22:54.831Z]   |   bash arg: -p
+[2026-12-08T08:22:54.831Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T08:22:54.831Z]   |   bash arg: -c
+[2026-12-08T08:22:54.831Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T08:22:54.831Z]   |   bash arg: 1
+[2026-12-08T08:22:54.831Z]   | Events injected: 1
+[2026-12-08T08:22:54.831Z]   | ## Network stats: elapsed time=211ms (0ms mobile, 0ms wifi, 211ms not connected)
+[2026-12-08T08:22:54.831Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T08:22:54.831Z]   |  arg: "-p"
+[2026-12-08T08:22:54.831Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T08:22:54.831Z]   |  arg: "-c"
+[2026-12-08T08:22:54.831Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T08:22:54.831Z]   |  arg: "1"
+[2026-12-08T08:22:54.831Z]   | data="keepass2android.keepass2android"
+[2026-12-08T08:22:54.831Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T08:22:54.831Z]   (1.75 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T08:22:54.831Z]   paced: 5.38 s waited, the interval 7.13 s
+[2026-12-08T08:23:00.211Z] k2a-sy-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T08:23:04.032Z]   tapped (832, 1311) 'OK'
+[2026-12-08T08:23:07.335Z]   (7.12 s: clear text:OK rid:start_open_file 40)
+[2026-12-08T08:23:07.335Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-08T08:23:07.807Z]   tapped (540, 1025) 'Open file...'
+[2026-12-08T08:23:07.807Z]   (0.47 s: tap rid:start_open_file)
+[2026-12-08T08:23:07.807Z]   paced: 3.50 s waited, the interval 3.97 s
+[2026-12-08T08:23:11.304Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-08T08:23:11.624Z]   tapped (849, 1174) 'HTTP (WebDav)'
+[2026-12-08T08:23:11.624Z]   (0.32 s: tap text:HTTP (WebDav))
+[2026-12-08T08:23:11.624Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-08T08:23:12.994Z]   (1.37 s: waitfor rid:http_url 20)
+[2026-12-08T08:23:12.994Z]   paced: 25.14 s waited, the interval 26.51 s
+[2026-12-08T08:23:38.138Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-08T08:23:41.404Z]   typed '10.0.2.2:8080/'
+[2026-12-08T08:23:41.404Z]   (3.27 s: type rid:http_url 10.0.2.2:8080/)
+[2026-12-08T08:23:41.405Z]   paced: 5.84 s waited, the interval 9.10 s
+[2026-12-08T08:23:47.242Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-08T08:23:50.546Z]   typed 'kpg'
+[2026-12-08T08:23:50.546Z]   (3.30 s: type rid:http_user kpg)
+[2026-12-08T08:23:50.546Z]   paced: 5.05 s waited, the interval 8.36 s
+[2026-12-08T08:23:55.602Z] k2a-sy-open.flow:11 typepw http_password <the password>
+[2026-12-08T08:23:58.006Z]   typed 24 characters
+[2026-12-08T08:23:58.006Z]   (2.40 s: typepw rid:http_password <the password>)
+[2026-12-08T08:23:58.006Z] k2a-sy-open.flow:12 dialog
+[2026-12-08T08:23:58.045Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-08T08:23:58.174Z]   dialog button2: 'Cancel'
+[2026-12-08T08:23:58.312Z]   dialog button1: 'OK'
+[2026-12-08T08:23:58.313Z]   (0.31 s: dialog)
+[2026-12-08T08:23:58.313Z]   paced: 2.63 s waited, the interval 2.93 s
+[2026-12-08T08:24:00.939Z] k2a-sy-open.flow:13 tap ^OK$
+[2026-12-08T08:24:01.676Z]   tapped (832, 1111) 'OK'
+[2026-12-08T08:24:01.676Z]   (0.74 s: tap text:OK)
+[2026-12-08T08:24:01.676Z] k2a-sy-open.flow:14 sleep 5
+[2026-12-08T08:24:06.676Z]   (5.00 s: sleep 5)
+[2026-12-08T08:24:06.677Z]   paced: 1.90 s waited, the interval 6.90 s
+[2026-12-08T08:24:08.595Z] k2a-sy-open.flow:15 dialog
+[2026-12-08T08:24:08.798Z]   (0.20 s: dialog)
+[2026-12-08T08:24:08.798Z] sleep 2.5
+[2026-12-08T08:24:11.298Z]   (2.50 s)
+[2026-12-08T08:24:11.298Z] k2a-sy-open.flow:16 list
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  FrameLayout         (540, 1176)  id=afc_fragment_files           text='' desc=''
+  RelativeLayout      (540, 201)   id=afc_viewgroup_header         text='' desc=''
+  ImageView      cD   (63, 208)    id=afc_button_go_back           text='' desc=''
+  ImageView      cD   (176, 208)   id=afc_button_go_forward        text='' desc=''
+  RelativeLayout      (653, 206)   id=afc_viewgroup_button_locations text='' desc=''
+  HorizontalScrollView      (350, 206)   id=afc_view_locations_container text='' desc=''
+  LinearLayout        (350, 206)   id=afc_view_locations           text='' desc=''
+  TextView       c    (350, 206)   id=                             text='Root' desc=''
+  RelativeLayout      (540, 1233)  id=afc_viewgroup_files          text='' desc=''
+  LinearLayout        (540, 1233)  id=afc_view_files_container     text='' desc=''
+  ImageView      c    (66, 346)    id=afc_imageview_icon           text='' desc=''
+  TextView            (518, 329)   id=afc_textview_filename        text='kpg-s4-both-cacheonly-merge-r1.kdbx' desc=''
+  TextView            (925, 381)   id=afc_textview_file_info       text='2.11 KiB, 9:22 AM' desc=''
+[2026-12-08T08:24:11.421Z]   (0.12 s: list)
+[2026-12-08T08:24:11.421Z]   paced: 2.56 s waited, the interval 2.68 s
+[2026-12-08T08:24:13.980Z] k2a-sy-open.flow:17 tap ^kpg-s4-both-cacheonly-merge-r1.kdbx$
+[2026-12-08T08:24:14.938Z]   tapped (518, 329) 'kpg-s4-both-cacheonly-merge-r1.kdbx'
+[2026-12-08T08:24:14.938Z]   (0.96 s: tap text:kpg-s4-both-cacheonly-merge-r1.kdbx 15)
+[2026-12-08T08:24:14.938Z] k2a-sy-open.flow:18 sleep 3
+[2026-12-08T08:24:17.939Z]   (3.00 s: sleep 3)
+[2026-12-08T08:24:17.939Z]   paced: 2.23 s waited, the interval 5.23 s
+[2026-12-08T08:24:20.168Z] k2a-sy-open.flow:19 dialog
+[2026-12-08T08:24:20.408Z]   (0.24 s: dialog)
+[2026-12-08T08:24:20.408Z] k2a-sy-open.flow:20 waitfor password_edit 40
+[2026-12-08T08:24:20.438Z]   (0.03 s: waitfor rid:password_edit 40)
+[2026-12-08T08:24:20.438Z] sleep 2.5
+[2026-12-08T08:24:22.939Z]   (2.50 s)
+[2026-12-08T08:24:22.939Z]   paced: 1.45 s waited, the interval 3.98 s
+[2026-12-08T08:24:24.393Z] k2a-sy-open.flow:21 list
+  LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 834)   id=content                      text='' desc=''
+  DrawerLayout        (540, 834)   id=drawer_layout                text='' desc=''
+  LinearLayout        (540, 834)   id=main_layout                  text='' desc=''
+  ViewGroup           (540, 747)   id=main_content                 text='' desc=''
+  LinearLayout        (540, 489)   id=appbar                       text='' desc=''
+  FrameLayout         (540, 489)   id=collapsing_toolbar           text='' desc='Unlock database'
+  ImageView           (540, 489)   id=backdrop                     text='' desc=''
+  TextView            (387, 814)   id=filename                     text='http://10.0.2.2:8080/kpg-s4-both-cacheonly-merge-r1.kdbx' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Open'
+  ScrollView          (540, 1091)  id=scrollview                   text='' desc=''
+  TextView            (215, 899)   id=password_label               text='Select master key type:' desc=''
+  Spinner        c    (529, 954)   id=password_mode_spinner        text='' desc=''
+  TextView            (463, 953)   id=text1                        text='Password only' desc=''
+  View                (540, 1010)  id=line_below_spinner           text='' desc=''
+  TextView            (117, 1078)  id=                             text='Password' desc=''
+  EditText       cf   (501, 1151)  id=password_edit                text='Password' desc=''
+  ImageButton    c    (1003, 1133) id=toggle_password              text='' desc=''
+  LinearLayout        (534, 1276)  id=enable_quickunlock_container text='' desc=''
+  CheckBox       ckx  (255, 1298)  id=enable_quickunlock           text='Enable QuickUnlock' desc=''
+  TextView       c    (526, 1290)  id=                             text='\uf05a' desc=''
+  View                (540, 1350)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1437)  id=bottom_bar                   text='' desc=''
+  Button         c    (214, 1437)  id=change_db                    text='Change database' desc=''
+  Button         c    (942, 1437)  id=pass_ok                      text='Unlock' desc=''
+[2026-12-08T08:24:24.484Z]   (0.09 s: list)
+[2026-12-08T08:24:24.485Z]   paced: 13.21 s waited, the interval 13.30 s
+[2026-12-08T08:24:37.697Z] k2a-sy-open.flow:22 typepwck password_edit <the password>
+[2026-12-08T08:24:39.903Z]   typed 35 characters
+[2026-12-08T08:24:39.904Z]   (2.21 s: typepw rid:password_edit <the password>)
+[2026-12-08T08:24:39.910Z]   paced: 0.89 s waited, the interval 3.10 s
+[2026-12-08T08:24:40.802Z] k2a-sy-open.flow:23 tap pass_ok
+[2026-12-08T08:24:41.127Z]   tapped (942, 1437) 'Unlock'
+[2026-12-08T08:24:41.127Z]   (0.32 s: tap rid:pass_ok)
+[2026-12-08T08:24:41.127Z] k2a-sy-open.flow:24 waitfor fabAddNew 90
+[2026-12-08T08:24:47.086Z]   (5.96 s: waitfor rid:fabAddNew 90)
+[2026-12-08T08:24:47.086Z]   paced: 2.32 s waited, the interval 8.28 s
+[2026-12-08T08:24:49.408Z] k2a-sy-open.flow:25 dialog
+[2026-12-08T08:24:49.635Z]   (0.23 s: dialog)
+[2026-12-08T08:24:49.635Z] k2a-sy-s4.flow:7 include k2a-sy-offline.flow
+[2026-12-08T08:24:49.635Z]   paced: 2.46 s waited, the interval 2.69 s
+[2026-12-08T08:24:52.098Z] k2a-sy-offline.flow:3 tap More.options
+[2026-12-08T08:24:52.377Z]   tapped (1024, 233) 'More options'
+[2026-12-08T08:24:52.377Z]   (0.28 s: tap desc:More options)
+[2026-12-08T08:24:52.377Z] k2a-sy-offline.flow:4 sleep 2
+[2026-12-08T08:24:54.378Z]   (2.00 s: sleep 2)
+[2026-12-08T08:24:54.378Z]   paced: 1.93 s waited, the interval 3.93 s
+[2026-12-08T08:24:56.308Z] k2a-sy-offline.flow:5 list
+  LinearLayout        (737, 256)   id=content                      text='' desc=''
+  TextView            (737, 255)   id=title                        text='Advanced Search' desc=''
+  LinearLayout        (737, 388)   id=content                      text='' desc=''
+  TextView            (737, 387)   id=title                        text='Settings' desc=''
+  LinearLayout        (737, 520)   id=content                      text='' desc=''
+  TextView            (737, 519)   id=title                        text='Synchronize database…' desc=''
+  LinearLayout        (737, 652)   id=content                      text='' desc=''
+  TextView            (737, 651)   id=title                        text='Work on internal cache only' desc=''
+  LinearLayout        (737, 784)   id=content                      text='' desc=''
+  TextView            (737, 783)   id=title                        text='Sort by...' desc=''
+  LinearLayout        (737, 916)   id=content                      text='' desc=''
+  TextView            (737, 915)   id=title                        text='Open another database…' desc=''
+[2026-12-08T08:24:56.461Z]   (0.15 s: list)
+[2026-12-08T08:24:56.461Z]   paced: 1.63 s waited, the interval 1.78 s
+[2026-12-08T08:24:58.091Z] k2a-sy-offline.flow:6 checkstate ^Work.on.internal.cache.only$
+[2026-12-08T08:24:58.179Z]   checkstate: no checkable node found for '^Work.on.internal.cache.only$'
+[2026-12-08T08:24:58.179Z]   (0.09 s: checkstate Work on internal cache only)
+[2026-12-08T08:24:58.179Z]   paced: 2.51 s waited, the interval 2.60 s
+[2026-12-08T08:25:00.690Z] k2a-sy-offline.flow:7 tap ^Work.on.internal.cache.only$
+[2026-12-08T08:25:02.585Z]   tapped (737, 651) 'Work on internal cache only'
+[2026-12-08T08:25:02.585Z]   (1.90 s: tap text:Work on internal cache only)
+[2026-12-08T08:25:02.585Z] k2a-sy-offline.flow:8 host sh <work>/scripts/events.sh 8 offline-toggle
+[2026-12-08T08:25:10.974Z]   | events offline-toggle: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-08T08:25:10.974Z]   (8.39 s: events 8 offline-toggle)
+[2026-12-08T08:25:10.974Z]   paced: 2.02 s waited, the interval 10.40 s
+[2026-12-08T08:25:12.990Z] k2a-sy-offline.flow:9 dialog
+[2026-12-08T08:25:13.298Z]   (0.31 s: dialog)
+[2026-12-08T08:25:13.299Z] k2a-sy-s4.flow:8 include k2a-sy-pw-P2.flow
+[2026-12-08T08:25:13.299Z]   paced: 2.42 s waited, the interval 2.73 s
+[2026-12-08T08:25:15.723Z] k2a-sy-pw-P2.flow:3 tap ^Passwords$
+[2026-12-08T08:25:17.099Z]   tapped (333, 560) 'Passwords'
+[2026-12-08T08:25:17.099Z]   (1.38 s: tap text:Passwords)
+[2026-12-08T08:25:17.099Z]   paced: 2.22 s waited, the interval 3.60 s
+[2026-12-08T08:25:19.322Z] k2a-sy-pw-P2.flow:4 tap ^P2$
+[2026-12-08T08:25:20.218Z]   tapped (231, 728) 'P2'
+[2026-12-08T08:25:20.218Z]   (0.90 s: tap text:P2)
+[2026-12-08T08:25:20.218Z] k2a-sy-pw-P2.flow:5 waitfor entry_edit 20
+[2026-12-08T08:25:21.475Z]   (1.26 s: waitfor rid:entry_edit 20)
+[2026-12-08T08:25:21.475Z]   paced: 4.26 s waited, the interval 5.51 s
+[2026-12-08T08:25:25.733Z] k2a-sy-pw-P2.flow:6 tap entry_edit
+[2026-12-08T08:25:26.247Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-08T08:25:26.247Z]   (0.51 s: tap rid:entry_edit)
+[2026-12-08T08:25:26.247Z] k2a-sy-pw-P2.flow:7 waitfor entry_password 20
+[2026-12-08T08:25:27.779Z]   (1.53 s: waitfor rid:entry_password 20)
+[2026-12-08T08:25:27.779Z]   paced: 9.77 s waited, the interval 11.30 s
+[2026-12-08T08:25:37.546Z] k2a-sy-pw-P2.flow:8 appendpw entry_password -phone
+[2026-12-08T08:25:39.775Z]   typed 12 characters
+[2026-12-08T08:25:39.775Z]   (2.23 s: typepw rid:entry_password <the password>)
+[2026-12-08T08:25:39.775Z]   paced: 0.80 s waited, the interval 3.03 s
+[2026-12-08T08:25:40.572Z] k2a-sy-pw-P2.flow:9 tap menu_save
+[2026-12-08T08:25:41.068Z]   tapped (882, 233) 'Save'
+[2026-12-08T08:25:41.068Z]   (0.50 s: tap rid:menu_save)
+[2026-12-08T08:25:41.068Z] k2a-sy-pw-P2.flow:10 ifthen Merge.changes 15 k2a-ans-none.flow
+[2026-12-08T08:25:56.291Z]   'Merge.changes' is not there: k2a-ans-none.flow skipped
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:25:56.433Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:25:56.433Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:25:56.433Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:25:56.433Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:25:56.433Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:25:56.433Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:25:56.433Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:25:56.433Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:25:56.433Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:25:56.433Z]   TextView            (205, 75)    id=clock                        text='9:25' desc='9:25 AM'
+[2026-12-08T08:25:56.433Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:25:56.433Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:25:56.433Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:25:56.433Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: P2'
+[2026-12-08T08:25:56.434Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:25:56.434Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:25:56.434Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:25:56.434Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:25:56.434Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:25:56.434Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:25:56.434Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:25:56.434Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:25:56.434Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:25:56.434Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:25:56.434Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:25:56.434Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:25:56.434Z]   ViewGroup           (540, 1104)  id=main_content                 text='' desc=''
+[2026-12-08T08:25:56.434Z]   ScrollView          (540, 1264)  id=entry_scroll                 text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 761)   id=entry_contents               text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 761)   id=entry_table                  text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 413)   id=entryfield_container_username text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 387)   id=entry_user_name_label        text='User Name' desc=''
+[2026-12-08T08:25:56.434Z]   RelativeLayout c    (617, 450)   id=username_container           text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (551, 450)   id=entry_user_name              text='user-p2' desc=''
+[2026-12-08T08:25:56.434Z]   ImageView           (986, 444)   id=username_vdots               text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 576)   id=entryfield_container_password text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 550)   id=entry_password_label         text='Password' desc=''
+[2026-12-08T08:25:56.434Z]   RelativeLayout c    (617, 613)   id=password_container           text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (551, 613)   id=entry_password               text='••••••••••••' desc=''
+[2026-12-08T08:25:56.434Z]   ImageView           (986, 607)   id=password_vdots               text='' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 739)   id=entryfield_container_created text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 713)   id=entry_created_label          text='Created' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 776)   id=entry_created                text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 902)   id=entryfield_container_modified text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 876)   id=entry_modified_label         text='Modified' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 939)   id=entry_modified               text='12/8/2026 9:25 AM' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (540, 1098)  id=entry_history_container      text='' desc=''
+[2026-12-08T08:25:56.434Z]   TextView            (600, 1039)  id=                             text='Previous versions' desc=''
+[2026-12-08T08:25:56.434Z]   LinearLayout        (617, 1135)  id=previous_versions            text='' desc=''
+[2026-12-08T08:25:56.434Z]   Button         c    (617, 1135)  id=                             text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:25:56.434Z]   ImageButton    c    (959, 2087)  id=entry_edit                   text='' desc=''
+[2026-12-08T08:25:56.434Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:25:56.434Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:25:56.434Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+[2026-12-08T08:25:56.434Z]   TextView            (201, 233)   id=                             text='P2' desc=''
+[2026-12-08T08:25:56.434Z]   Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:25:56.434Z]   Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+[2026-12-08T08:25:56.434Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:25:56.434Z]   (15.37 s: ifthen text:Merge changes? 15)
+[2026-12-08T08:25:56.434Z]   paced: 0.98 s waited, the interval 16.34 s
+[2026-12-08T08:25:57.412Z] k2a-sy-pw-P2.flow:11 sleep 2
+[2026-12-08T08:25:59.412Z]   (2.00 s: sleep 2)
+[2026-12-08T08:25:59.412Z]   paced: 1.86 s waited, the interval 3.86 s
+[2026-12-08T08:26:01.269Z] k2a-sy-pw-P2.flow:12 dialog
+[2026-12-08T08:26:01.642Z]   (0.37 s: dialog)
+[2026-12-08T08:26:01.642Z] k2a-sy-pw-P2.flow:13 waitfor entry_edit 60
+[2026-12-08T08:26:01.699Z]   (0.06 s: waitfor rid:entry_edit 60)
+[2026-12-08T08:26:01.699Z]   paced: 1.89 s waited, the interval 1.95 s
+[2026-12-08T08:26:03.593Z] k2a-sy-pw-P2.flow:14 key BACK
+[2026-12-08T08:26:04.645Z]   (1.05 s: key BACK)
+[2026-12-08T08:26:04.645Z] k2a-sy-pw-P2.flow:15 sleep 2
+[2026-12-08T08:26:06.645Z]   (2.00 s: sleep 2)
+[2026-12-08T08:26:06.646Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:26:06.646Z] k2a-sy-pw-P2.flow:16 key BACK
+[2026-12-08T08:26:07.410Z]   (0.76 s: key BACK)
+[2026-12-08T08:26:07.410Z]   paced: 0.16 s waited, the interval 0.92 s
+[2026-12-08T08:26:07.566Z] k2a-sy-pw-P2.flow:17 sleep 2
+[2026-12-08T08:26:09.566Z]   (2.00 s: sleep 2)
+[2026-12-08T08:26:09.566Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:26:09.568Z] k2a-sy-pw-P2.flow:18 waitfor fabAddNew 20
+[2026-12-08T08:26:09.629Z]   (0.06 s: waitfor rid:fabAddNew 20)
+[2026-12-08T08:26:09.630Z] k2a-sy-s4.flow:9 include k2a-sy-pw-Q1.flow
+[2026-12-08T08:26:09.630Z]   paced: 4.69 s waited, the interval 4.76 s
+[2026-12-08T08:26:14.324Z] k2a-sy-pw-Q1.flow:3 tap ^Passwords$
+[2026-12-08T08:26:15.730Z]   tapped (333, 560) 'Passwords'
+[2026-12-08T08:26:15.730Z]   (1.41 s: tap text:Passwords)
+[2026-12-08T08:26:15.730Z]   paced: 2.12 s waited, the interval 3.52 s
+[2026-12-08T08:26:17.849Z] k2a-sy-pw-Q1.flow:4 tap ^Q1$
+[2026-12-08T08:26:18.740Z]   tapped (232, 902) 'Q1'
+[2026-12-08T08:26:18.740Z]   (0.89 s: tap text:Q1)
+[2026-12-08T08:26:18.740Z] k2a-sy-pw-Q1.flow:5 waitfor entry_edit 20
+[2026-12-08T08:26:20.007Z]   (1.27 s: waitfor rid:entry_edit 20)
+[2026-12-08T08:26:20.007Z]   paced: 3.89 s waited, the interval 5.16 s
+[2026-12-08T08:26:23.902Z] k2a-sy-pw-Q1.flow:6 tap entry_edit
+[2026-12-08T08:26:24.281Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-08T08:26:24.281Z]   (0.38 s: tap rid:entry_edit)
+[2026-12-08T08:26:24.282Z] k2a-sy-pw-Q1.flow:7 waitfor entry_password 20
+[2026-12-08T08:26:25.090Z]   (0.81 s: waitfor rid:entry_password 20)
+[2026-12-08T08:26:25.090Z]   paced: 10.26 s waited, the interval 11.07 s
+[2026-12-08T08:26:35.353Z] k2a-sy-pw-Q1.flow:8 appendpw entry_password -phone
+[2026-12-08T08:26:38.068Z]   typed 12 characters
+[2026-12-08T08:26:38.068Z]   (2.72 s: typepw rid:entry_password <the password>)
+[2026-12-08T08:26:38.068Z]   paced: 0.47 s waited, the interval 3.19 s
+[2026-12-08T08:26:38.542Z] k2a-sy-pw-Q1.flow:9 tap menu_save
+[2026-12-08T08:26:38.833Z]   tapped (882, 233) 'Save'
+[2026-12-08T08:26:38.833Z]   (0.29 s: tap rid:menu_save)
+[2026-12-08T08:26:38.834Z] k2a-sy-pw-Q1.flow:10 ifthen Merge.changes 15 k2a-ans-none.flow
+[2026-12-08T08:26:53.885Z]   'Merge.changes' is not there: k2a-ans-none.flow skipped
+[2026-12-08T08:26:53.932Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:26:53.932Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:26:53.932Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:26:53.932Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:26:53.932Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:26:53.932Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:26:53.932Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:26:53.932Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:26:53.933Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (205, 75)    id=clock                        text='9:26' desc='9:26 AM'
+[2026-12-08T08:26:53.933Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: Q1'
+[2026-12-08T08:26:53.933Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:26:53.933Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:26:53.933Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:26:53.933Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:26:53.933Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:26:53.933Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:26:53.933Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:26:53.933Z]   ViewGroup           (540, 1104)  id=main_content                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   ScrollView          (540, 1264)  id=entry_scroll                 text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 761)   id=entry_contents               text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 761)   id=entry_table                  text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 413)   id=entryfield_container_username text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 387)   id=entry_user_name_label        text='User Name' desc=''
+[2026-12-08T08:26:53.933Z]   RelativeLayout c    (617, 450)   id=username_container           text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (551, 450)   id=entry_user_name              text='user-q1' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (986, 444)   id=username_vdots               text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 576)   id=entryfield_container_password text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 550)   id=entry_password_label         text='Password' desc=''
+[2026-12-08T08:26:53.933Z]   RelativeLayout c    (617, 613)   id=password_container           text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (551, 613)   id=entry_password               text='••••••••••••' desc=''
+[2026-12-08T08:26:53.933Z]   ImageView           (986, 607)   id=password_vdots               text='' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 739)   id=entryfield_container_created text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 713)   id=entry_created_label          text='Created' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 776)   id=entry_created                text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 902)   id=entryfield_container_modified text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 876)   id=entry_modified_label         text='Modified' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 939)   id=entry_modified               text='12/8/2026 9:26 AM' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (540, 1098)  id=entry_history_container      text='' desc=''
+[2026-12-08T08:26:53.933Z]   TextView            (600, 1039)  id=                             text='Previous versions' desc=''
+[2026-12-08T08:26:53.933Z]   LinearLayout        (617, 1135)  id=previous_versions            text='' desc=''
+[2026-12-08T08:26:53.934Z]   Button         c    (617, 1135)  id=                             text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:26:53.934Z]   ImageButton    c    (959, 2087)  id=entry_edit                   text='' desc=''
+[2026-12-08T08:26:53.934Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:26:53.934Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:26:53.934Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+[2026-12-08T08:26:53.934Z]   TextView            (203, 233)   id=                             text='Q1' desc=''
+[2026-12-08T08:26:53.934Z]   Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:26:53.934Z]   Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+[2026-12-08T08:26:53.934Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:26:53.934Z]   (15.10 s: ifthen text:Merge changes? 15)
+[2026-12-08T08:26:53.934Z]   paced: 1.77 s waited, the interval 16.87 s
+[2026-12-08T08:26:55.708Z] k2a-sy-pw-Q1.flow:11 sleep 2
+[2026-12-08T08:26:57.708Z]   (2.00 s: sleep 2)
+[2026-12-08T08:26:57.708Z]   paced: 1.95 s waited, the interval 3.95 s
+[2026-12-08T08:26:59.656Z] k2a-sy-pw-Q1.flow:12 dialog
+[2026-12-08T08:26:59.981Z]   (0.33 s: dialog)
+[2026-12-08T08:26:59.981Z] k2a-sy-pw-Q1.flow:13 waitfor entry_edit 60
+[2026-12-08T08:27:00.083Z]   (0.10 s: waitfor rid:entry_edit 60)
+[2026-12-08T08:27:00.083Z]   paced: 1.95 s waited, the interval 2.06 s
+[2026-12-08T08:27:02.037Z] k2a-sy-pw-Q1.flow:14 key BACK
+[2026-12-08T08:27:02.974Z]   (0.94 s: key BACK)
+[2026-12-08T08:27:02.974Z] k2a-sy-pw-Q1.flow:15 sleep 2
+[2026-12-08T08:27:04.974Z]   (2.00 s: sleep 2)
+[2026-12-08T08:27:04.975Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:27:04.976Z] k2a-sy-pw-Q1.flow:16 key BACK
+[2026-12-08T08:27:05.834Z]   (0.86 s: key BACK)
+[2026-12-08T08:27:05.834Z]   paced: 0.05 s waited, the interval 0.91 s
+[2026-12-08T08:27:05.885Z] k2a-sy-pw-Q1.flow:17 sleep 2
+[2026-12-08T08:27:07.885Z]   (2.00 s: sleep 2)
+[2026-12-08T08:27:07.885Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:27:07.887Z] k2a-sy-pw-Q1.flow:18 waitfor fabAddNew 20
+[2026-12-08T08:27:08.012Z]   (0.12 s: waitfor rid:fabAddNew 20)
+[2026-12-08T08:27:08.012Z] k2a-sy-s4.flow:10 include k2a-sy-pw-Q2.flow
+[2026-12-08T08:27:08.012Z]   paced: 8.27 s waited, the interval 8.39 s
+[2026-12-08T08:27:16.282Z] k2a-sy-pw-Q2.flow:3 tap ^Passwords$
+[2026-12-08T08:27:17.818Z]   tapped (333, 560) 'Passwords'
+[2026-12-08T08:27:17.818Z]   (1.54 s: tap text:Passwords)
+[2026-12-08T08:27:17.818Z]   paced: 2.02 s waited, the interval 3.56 s
+[2026-12-08T08:27:19.838Z] k2a-sy-pw-Q2.flow:4 tap ^Q2$
+[2026-12-08T08:27:20.746Z]   tapped (232, 1076) 'Q2'
+[2026-12-08T08:27:20.746Z]   (0.91 s: tap text:Q2)
+[2026-12-08T08:27:20.746Z] k2a-sy-pw-Q2.flow:5 waitfor entry_edit 20
+[2026-12-08T08:27:21.767Z]   (1.02 s: waitfor rid:entry_edit 20)
+[2026-12-08T08:27:21.767Z]   paced: 4.36 s waited, the interval 5.38 s
+[2026-12-08T08:27:26.131Z] k2a-sy-pw-Q2.flow:6 tap entry_edit
+[2026-12-08T08:27:26.400Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-08T08:27:26.400Z]   (0.27 s: tap rid:entry_edit)
+[2026-12-08T08:27:26.400Z] k2a-sy-pw-Q2.flow:7 waitfor entry_password 20
+[2026-12-08T08:27:28.107Z]   (1.71 s: waitfor rid:entry_password 20)
+[2026-12-08T08:27:28.107Z]   paced: 9.47 s waited, the interval 11.17 s
+[2026-12-08T08:27:37.573Z] k2a-sy-pw-Q2.flow:8 appendpw entry_password -phone
+[2026-12-08T08:27:40.427Z]   typed 12 characters
+[2026-12-08T08:27:40.427Z]   (2.85 s: typepw rid:entry_password <the password>)
+[2026-12-08T08:27:40.427Z] k2a-sy-pw-Q2.flow:9 tap menu_save
+[2026-12-08T08:27:40.735Z]   tapped (882, 233) 'Save'
+[2026-12-08T08:27:40.735Z]   (0.31 s: tap rid:menu_save)
+[2026-12-08T08:27:40.735Z] k2a-sy-pw-Q2.flow:10 ifthen Merge.changes 15 k2a-ans-none.flow
+[2026-12-08T08:27:55.759Z]   'Merge.changes' is not there: k2a-ans-none.flow skipped
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:27:55.839Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:27:55.839Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:27:55.839Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:27:55.839Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:27:55.839Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:27:55.839Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:27:55.839Z]   TextView            (205, 75)    id=clock                        text='9:27' desc='9:27 AM'
+[2026-12-08T08:27:55.839Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:27:55.839Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: Q2'
+[2026-12-08T08:27:55.839Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:27:55.839Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:27:55.839Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:27:55.839Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:27:55.839Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:27:55.839Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:27:55.840Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:27:55.840Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:27:55.840Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:27:55.840Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:27:55.840Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:27:55.840Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:27:55.840Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:27:55.840Z]   ViewGroup           (540, 1104)  id=main_content                 text='' desc=''
+[2026-12-08T08:27:55.840Z]   ScrollView          (540, 1264)  id=entry_scroll                 text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 761)   id=entry_contents               text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 761)   id=entry_table                  text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 413)   id=entryfield_container_username text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 387)   id=entry_user_name_label        text='User Name' desc=''
+[2026-12-08T08:27:55.840Z]   RelativeLayout c    (617, 450)   id=username_container           text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (551, 450)   id=entry_user_name              text='user-q2' desc=''
+[2026-12-08T08:27:55.840Z]   ImageView           (986, 444)   id=username_vdots               text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 576)   id=entryfield_container_password text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 550)   id=entry_password_label         text='Password' desc=''
+[2026-12-08T08:27:55.840Z]   RelativeLayout c    (617, 613)   id=password_container           text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (551, 613)   id=entry_password               text='••••••••••••' desc=''
+[2026-12-08T08:27:55.840Z]   ImageView           (986, 607)   id=password_vdots               text='' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 739)   id=entryfield_container_created text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 713)   id=entry_created_label          text='Created' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 776)   id=entry_created                text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 902)   id=entryfield_container_modified text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 876)   id=entry_modified_label         text='Modified' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 939)   id=entry_modified               text='12/8/2026 9:27 AM' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (540, 1098)  id=entry_history_container      text='' desc=''
+[2026-12-08T08:27:55.840Z]   TextView            (600, 1039)  id=                             text='Previous versions' desc=''
+[2026-12-08T08:27:55.840Z]   LinearLayout        (617, 1135)  id=previous_versions            text='' desc=''
+[2026-12-08T08:27:55.840Z]   Button         c    (617, 1135)  id=                             text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:27:55.840Z]   ImageButton    c    (959, 2087)  id=entry_edit                   text='' desc=''
+[2026-12-08T08:27:55.840Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:27:55.840Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:27:55.840Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+[2026-12-08T08:27:55.840Z]   TextView            (203, 233)   id=                             text='Q2' desc=''
+[2026-12-08T08:27:55.840Z]   Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:27:55.840Z]   Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+[2026-12-08T08:27:55.840Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:27:55.840Z]   (15.11 s: ifthen text:Merge changes? 15)
+[2026-12-08T08:27:55.840Z]   paced: 2.18 s waited, the interval 17.29 s
+[2026-12-08T08:27:58.020Z] k2a-sy-pw-Q2.flow:11 sleep 2
+[2026-12-08T08:28:00.021Z]   (2.00 s: sleep 2)
+[2026-12-08T08:28:00.021Z]   paced: 2.07 s waited, the interval 4.07 s
+[2026-12-08T08:28:02.095Z] k2a-sy-pw-Q2.flow:12 dialog
+[2026-12-08T08:28:02.415Z]   (0.32 s: dialog)
+[2026-12-08T08:28:02.415Z] k2a-sy-pw-Q2.flow:13 waitfor entry_edit 60
+[2026-12-08T08:28:02.435Z]   (0.02 s: waitfor rid:entry_edit 60)
+[2026-12-08T08:28:02.435Z]   paced: 1.85 s waited, the interval 1.87 s
+[2026-12-08T08:28:04.287Z] k2a-sy-pw-Q2.flow:14 key BACK
+[2026-12-08T08:28:05.265Z]   (0.98 s: key BACK)
+[2026-12-08T08:28:05.266Z] k2a-sy-pw-Q2.flow:15 sleep 2
+[2026-12-08T08:28:07.266Z]   (2.00 s: sleep 2)
+[2026-12-08T08:28:07.266Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:28:07.267Z] k2a-sy-pw-Q2.flow:16 key BACK
+[2026-12-08T08:28:08.188Z]   (0.92 s: key BACK)
+[2026-12-08T08:28:08.188Z]   paced: 0.18 s waited, the interval 1.10 s
+[2026-12-08T08:28:08.364Z] k2a-sy-pw-Q2.flow:17 sleep 2
+[2026-12-08T08:28:10.364Z]   (2.00 s: sleep 2)
+[2026-12-08T08:28:10.364Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:28:10.366Z] k2a-sy-pw-Q2.flow:18 waitfor fabAddNew 20
+[2026-12-08T08:28:10.429Z]   (0.06 s: waitfor rid:fabAddNew 20)
+[2026-12-08T08:28:10.429Z] k2a-sy-s4.flow:11 include k2a-sy-pw-Q3.flow
+[2026-12-08T08:28:10.429Z]   paced: 4.73 s waited, the interval 4.79 s
+[2026-12-08T08:28:15.154Z] k2a-sy-pw-Q3.flow:3 tap ^Passwords$
+[2026-12-08T08:28:16.687Z]   tapped (333, 560) 'Passwords'
+[2026-12-08T08:28:16.687Z]   (1.53 s: tap text:Passwords)
+[2026-12-08T08:28:16.687Z]   paced: 1.81 s waited, the interval 3.34 s
+[2026-12-08T08:28:18.499Z] k2a-sy-pw-Q3.flow:4 tap ^Q3$
+[2026-12-08T08:28:19.577Z]   tapped (232, 1250) 'Q3'
+[2026-12-08T08:28:19.577Z]   (1.08 s: tap text:Q3)
+[2026-12-08T08:28:19.577Z] k2a-sy-pw-Q3.flow:5 waitfor entry_edit 20
+[2026-12-08T08:28:20.870Z]   (1.29 s: waitfor rid:entry_edit 20)
+[2026-12-08T08:28:20.870Z]   paced: 4.23 s waited, the interval 5.52 s
+[2026-12-08T08:28:25.098Z] k2a-sy-pw-Q3.flow:6 tap entry_edit
+[2026-12-08T08:28:25.526Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
+[2026-12-08T08:28:25.526Z]   (0.43 s: tap rid:entry_edit)
+[2026-12-08T08:28:25.526Z] k2a-sy-pw-Q3.flow:7 waitfor entry_password 20
+[2026-12-08T08:28:27.087Z]   (1.56 s: waitfor rid:entry_password 20)
+[2026-12-08T08:28:27.087Z]   paced: 9.93 s waited, the interval 11.49 s
+[2026-12-08T08:28:37.018Z] k2a-sy-pw-Q3.flow:8 appendpw entry_password -phone
+[2026-12-08T08:28:39.960Z]   typed 12 characters
+[2026-12-08T08:28:39.960Z]   (2.94 s: typepw rid:entry_password <the password>)
+[2026-12-08T08:28:39.960Z]   paced: 0.21 s waited, the interval 3.15 s
+[2026-12-08T08:28:40.168Z] k2a-sy-pw-Q3.flow:9 tap menu_save
+[2026-12-08T08:28:40.763Z]   tapped (882, 233) 'Save'
+[2026-12-08T08:28:40.763Z]   (0.60 s: tap rid:menu_save)
+[2026-12-08T08:28:40.763Z] k2a-sy-pw-Q3.flow:10 ifthen Merge.changes 15 k2a-ans-none.flow
+[2026-12-08T08:28:56.004Z]   'Merge.changes' is not there: k2a-ans-none.flow skipped
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:28:56.055Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:28:56.055Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:28:56.055Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:28:56.055Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:28:56.055Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:28:56.055Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:28:56.055Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:28:56.055Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:28:56.055Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:28:56.055Z]   TextView            (205, 75)    id=clock                        text='9:28' desc='9:28 AM'
+[2026-12-08T08:28:56.055Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:28:56.055Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:28:56.055Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:28:56.055Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: Q3'
+[2026-12-08T08:28:56.056Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:28:56.056Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:28:56.056Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:28:56.056Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:28:56.056Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:28:56.056Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:28:56.056Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:28:56.056Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:28:56.056Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:28:56.056Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:28:56.056Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:28:56.056Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:28:56.056Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:28:56.067Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:28:56.067Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:28:56.067Z]   ViewGroup           (540, 1104)  id=main_content                 text='' desc=''
+[2026-12-08T08:28:56.067Z]   ScrollView          (540, 1264)  id=entry_scroll                 text='' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 761)   id=entry_contents               text='' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 761)   id=entry_table                  text='' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 413)   id=entryfield_container_username text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 387)   id=entry_user_name_label        text='User Name' desc=''
+[2026-12-08T08:28:56.067Z]   RelativeLayout c    (617, 450)   id=username_container           text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (551, 450)   id=entry_user_name              text='user-q3' desc=''
+[2026-12-08T08:28:56.067Z]   ImageView           (986, 444)   id=username_vdots               text='' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 576)   id=entryfield_container_password text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 550)   id=entry_password_label         text='Password' desc=''
+[2026-12-08T08:28:56.067Z]   RelativeLayout c    (617, 613)   id=password_container           text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (551, 613)   id=entry_password               text='••••••••••••' desc=''
+[2026-12-08T08:28:56.067Z]   ImageView           (986, 607)   id=password_vdots               text='' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 739)   id=entryfield_container_created text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 713)   id=entry_created_label          text='Created' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 776)   id=entry_created                text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 902)   id=entryfield_container_modified text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 876)   id=entry_modified_label         text='Modified' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 939)   id=entry_modified               text='12/8/2026 9:28 AM' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (540, 1098)  id=entry_history_container      text='' desc=''
+[2026-12-08T08:28:56.067Z]   TextView            (600, 1039)  id=                             text='Previous versions' desc=''
+[2026-12-08T08:28:56.067Z]   LinearLayout        (617, 1135)  id=previous_versions            text='' desc=''
+[2026-12-08T08:28:56.068Z]   Button         c    (617, 1135)  id=                             text='11/1/2026 11:20 AM' desc=''
+[2026-12-08T08:28:56.068Z]   ImageButton    c    (959, 2087)  id=entry_edit                   text='' desc=''
+[2026-12-08T08:28:56.068Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:28:56.068Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:28:56.068Z]   ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+[2026-12-08T08:28:56.068Z]   TextView            (203, 233)   id=                             text='Q3' desc=''
+[2026-12-08T08:28:56.068Z]   Button         c    (771, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:28:56.068Z]   Button         c    (903, 233)   id=menu_toggle_pass             text='' desc='Show password'
+[2026-12-08T08:28:56.068Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:28:56.068Z]   (15.30 s: ifthen text:Merge changes? 15)
+[2026-12-08T08:28:56.068Z]   paced: 0.70 s waited, the interval 16.01 s
+[2026-12-08T08:28:56.772Z] k2a-sy-pw-Q3.flow:11 sleep 2
+[2026-12-08T08:28:58.772Z]   (2.00 s: sleep 2)
+[2026-12-08T08:28:58.772Z]   paced: 1.96 s waited, the interval 3.97 s
+[2026-12-08T08:29:00.737Z] k2a-sy-pw-Q3.flow:12 dialog
+[2026-12-08T08:29:07.031Z]   (6.29 s: dialog)
+[2026-12-08T08:29:07.031Z] k2a-sy-pw-Q3.flow:13 waitfor entry_edit 60
+[2026-12-08T08:29:07.058Z]   (0.03 s: waitfor rid:entry_edit 60)
+[2026-12-08T08:29:07.058Z]   paced: 1.78 s waited, the interval 1.80 s
+[2026-12-08T08:29:08.834Z] k2a-sy-pw-Q3.flow:14 key BACK
+[2026-12-08T08:29:09.732Z]   (0.90 s: key BACK)
+[2026-12-08T08:29:09.732Z]   paced: 0.05 s waited, the interval 0.95 s
+[2026-12-08T08:29:09.784Z] k2a-sy-pw-Q3.flow:15 sleep 2
+[2026-12-08T08:29:11.784Z]   (2.00 s: sleep 2)
+[2026-12-08T08:29:11.784Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:29:11.786Z] k2a-sy-pw-Q3.flow:16 key BACK
+[2026-12-08T08:29:12.826Z]   (1.04 s: key BACK)
+[2026-12-08T08:29:12.826Z] k2a-sy-pw-Q3.flow:17 sleep 2
+[2026-12-08T08:29:14.827Z]   (2.00 s: sleep 2)
+[2026-12-08T08:29:14.827Z]   paced: 0.01 s waited, the interval 2.01 s
+[2026-12-08T08:29:14.834Z] k2a-sy-pw-Q3.flow:18 waitfor fabAddNew 20
+[2026-12-08T08:29:14.919Z]   (0.09 s: waitfor rid:fabAddNew 20)
+[2026-12-08T08:29:14.919Z] k2a-sy-s4.flow:12 include k2a-ow-edit.flow
+[2026-12-08T08:29:14.919Z]   paced: 4.72 s waited, the interval 4.81 s
+[2026-12-08T08:29:19.640Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-08T08:29:20.565Z]   tapped (959, 1607) 'keepass2android.keepass2android:id/fabAddNew'
+[2026-12-08T08:29:20.565Z]   (0.92 s: tap rid:fabAddNew)
+[2026-12-08T08:29:20.565Z]   paced: 1.93 s waited, the interval 2.86 s
+[2026-12-08T08:29:22.497Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-08T08:29:22.760Z]   tapped (871, 1211) 'Add entry'
+[2026-12-08T08:29:22.760Z]   (0.26 s: tap text:Add entry)
+[2026-12-08T08:29:22.760Z]   paced: 2.78 s waited, the interval 3.04 s
+[2026-12-08T08:29:25.535Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-08T08:29:25.795Z]   maybe tapped (634, 1431) 'No'
+[2026-12-08T08:29:25.795Z]   (0.26 s: maybe text:No 4)
+[2026-12-08T08:29:25.795Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-08T08:29:27.614Z]   (1.82 s: waitfor rid:entry_title 20)
+[2026-12-08T08:29:27.614Z] k2a-ow-edit.flow:7 tap entry_title
+[2026-12-08T08:29:27.614Z]   paced: 4.03 s waited, the interval 5.85 s
+[2026-12-08T08:29:31.647Z] k2a-ow-edit.flow:8 text phone-new
+[2026-12-08T08:29:35.295Z]   typed 'phone-new'
+[2026-12-08T08:29:35.295Z]   (3.65 s: type rid:entry_title phone-new)
+[2026-12-08T08:29:35.295Z]   paced: 2.26 s waited, the interval 5.91 s
+[2026-12-08T08:29:37.554Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-08T08:29:38.098Z]   tapped (882, 233) 'Save'
+[2026-12-08T08:29:38.098Z]   (0.54 s: tap rid:menu_save)
+[2026-12-08T08:29:38.098Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-none.flow
+[2026-12-08T08:30:03.307Z]   'Merge.changes' is not there: k2a-ans-none.flow skipped
+[2026-12-08T08:30:03.422Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:30:03.422Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:30:03.422Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:30:03.422Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:30:03.422Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:30:03.422Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:30:03.422Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:30:03.422Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:30:03.422Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:30:03.423Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:30:03.423Z]   TextView            (205, 75)    id=clock                        text='9:30' desc='9:30 AM'
+[2026-12-08T08:30:03.423Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: Q3'
+[2026-12-08T08:30:03.423Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:30:03.423Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:30:03.423Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:30:03.423Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:30:03.423Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:30:03.423Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:30:03.423Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:30:03.423Z]   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+[2026-12-08T08:30:03.423Z]   FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+[2026-12-08T08:30:03.423Z]   ListView            (540, 1024)  id=list                         text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (99, 408)    id=icon                         text='' desc=''
+[2026-12-08T08:30:03.423Z]   TextView            (362, 386)   id=group_text                   text='KeePassGate' desc=''
+[2026-12-08T08:30:03.423Z]   TextView            (319, 451)   id=group_label                  text='Group - 2 entries' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (99, 582)    id=icon                         text='' desc=''
+[2026-12-08T08:30:03.423Z]   TextView            (333, 560)   id=group_text                   text='Passwords' desc=''
+[2026-12-08T08:30:03.423Z]   TextView            (319, 625)   id=group_label                  text='Group - 7 entries' desc=''
+[2026-12-08T08:30:03.423Z]   ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (99, 756)    id=icon                         text='' desc=''
+[2026-12-08T08:30:03.424Z]   TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+[2026-12-08T08:30:03.424Z]   TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (99, 920)    id=icon                         text='' desc=''
+[2026-12-08T08:30:03.424Z]   TextView            (331, 920)   id=entry_text                   text='phone-new' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+[2026-12-08T08:30:03.424Z]   View                (540, 1729)  id=divider2                     text='' desc=''
+[2026-12-08T08:30:03.424Z]   RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+[2026-12-08T08:30:03.424Z]   LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+[2026-12-08T08:30:03.424Z]   TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+[2026-12-08T08:30:03.424Z]   RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+[2026-12-08T08:30:03.424Z]   Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+[2026-12-08T08:30:03.424Z]   Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+[2026-12-08T08:30:03.424Z]   Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+[2026-12-08T08:30:03.424Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:30:03.424Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:30:03.424Z]   TextView            (295, 233)   id=                             text='Synchronize probe' desc=''
+[2026-12-08T08:30:03.424Z]   LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+[2026-12-08T08:30:03.424Z]   LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+[2026-12-08T08:30:03.424Z]   ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+[2026-12-08T08:30:03.424Z]   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:30:03.424Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:30:03.424Z]   (25.33 s: ifthen text:Merge changes? 25)
+[2026-12-08T08:30:03.424Z]   paced: 1.96 s waited, the interval 27.29 s
+[2026-12-08T08:30:05.392Z] k2a-ow-edit.flow:11 sleep 3
+[2026-12-08T08:30:08.393Z]   (3.00 s: sleep 3)
+[2026-12-08T08:30:08.393Z]   paced: 1.91 s waited, the interval 4.91 s
+[2026-12-08T08:30:10.302Z] k2a-ow-edit.flow:12 dialog
+[2026-12-08T08:30:10.508Z]   (0.21 s: dialog)
+[2026-12-08T08:30:10.508Z] k2a-ow-edit.flow:13 waitfor fabAddNew 60
+[2026-12-08T08:30:10.540Z]   (0.03 s: waitfor rid:fabAddNew 60)
+[2026-12-08T08:30:10.540Z]   paced: 2.01 s waited, the interval 2.04 s
+[2026-12-08T08:30:12.546Z] k2a-ow-edit.flow:14 sleep 4
+[2026-12-08T08:30:16.547Z]   (4.00 s: sleep 4)
+[2026-12-08T08:30:16.547Z]   paced: 1.96 s waited, the interval 5.96 s
+[2026-12-08T08:30:18.503Z] k2a-ow-edit.flow:15 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (362, 386)   id=group_text                   text='KeePassGate' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 2 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (333, 560)   id=group_text                   text='Passwords' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 7 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 920)    id=icon                         text='' desc=''
+  TextView            (331, 920)   id=entry_text                   text='phone-new' desc=''
+  ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (295, 233)   id=                             text='Synchronize probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:30:18.631Z]   (0.13 s: list)
+[2026-12-08T08:30:18.631Z] k2a-sy-s4.flow:13 host sh <work>/scripts/mksnew.sh <work>/work/sync/s4-both-cacheonly-merge-r1 kpg-s4-both-cacheonly-merge-r1.kdbx
+[2026-12-08T08:30:20.007Z]   | pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache -> phone-before-sync.kdbx sha256 c80a0cea863cd611548f7db073602b3481a23d77a7d6e7fa984bacf1541deb84
+[2026-12-08T08:30:20.007Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.baseversion: 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF
+[2026-12-08T08:30:20.007Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.version: C80A0CEA863CD611548F7DB073602B3481A23D77A7D6E7FA984BACF1541DEB84
+[2026-12-08T08:30:20.007Z]   | pulled local backup http10.0.2.28080kpg-s4-both-cacheonly-merge-r1.kdbx -> phone-before-sync-localbackup.kdbx sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+[2026-12-08T08:30:20.007Z]   | wrote <home>\kpg-emulator\work\runs\k2a-sy\s4-both-cacheonly-merge-r1\SNEW.kdbx (Q2 at 2026-12-08T09:27:39Z, Q3 at 2026-12-08T08:28:39Z)
+[2026-12-08T08:30:20.007Z]   | server kpg-s4-both-cacheonly-merge-r1.kdbx before: 2165 bytes, mtime 2026-12-08 09:22:52.638148486 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+[2026-12-08T08:30:20.008Z]   | server kpg-s4-both-cacheonly-merge-r1.kdbx after:  2517 bytes, mtime 2026-12-08 09:30:20.001592714 +0100 sha256 aff0c8cf7af8b3179f3e57365225a5c5403e57fda2726a0d8cdd8d9481bd742f (from SNEW.kdbx)
+[2026-12-08T08:30:20.008Z]   (1.38 s: host sh <home>/kpg-emulator/scripts/k2a/mksnew.sh <home>/kpg-emulator/work/runs/k2a-sy/s4-both-cacheonly-merge-r1 kpg-s4-both-cacheonly-merge-r1.kdbx)
+[2026-12-08T08:30:20.008Z] k2a-sy-s4.flow:14 include k2a-sy-online.flow
+[2026-12-08T08:30:20.008Z]   paced: 2.22 s waited, the interval 3.60 s
+[2026-12-08T08:30:22.226Z] k2a-sy-online.flow:5 tap More.options
+[2026-12-08T08:30:22.449Z]   tapped (1024, 233) 'More options'
+[2026-12-08T08:30:22.449Z]   (0.22 s: tap desc:More options)
+[2026-12-08T08:30:22.449Z] k2a-sy-online.flow:6 sleep 2
+[2026-12-08T08:30:24.449Z]   (2.00 s: sleep 2)
+[2026-12-08T08:30:24.449Z]   paced: 1.89 s waited, the interval 3.89 s
+[2026-12-08T08:30:26.342Z] k2a-sy-online.flow:7 list
+  LinearLayout        (648, 256)   id=content                      text='' desc=''
+  TextView            (648, 255)   id=title                        text='Advanced Search' desc=''
+  LinearLayout        (648, 388)   id=content                      text='' desc=''
+  TextView            (648, 387)   id=title                        text='Settings' desc=''
+  LinearLayout        (648, 520)   id=content                      text='' desc=''
+  TextView            (648, 519)   id=title                        text='Synchronize cache copy with source' desc=''
+  LinearLayout        (648, 652)   id=content                      text='' desc=''
+  TextView            (648, 651)   id=title                        text='Sort by...' desc=''
+  LinearLayout        (648, 784)   id=content                      text='' desc=''
+  TextView            (648, 783)   id=title                        text='Open another database…' desc=''
+[2026-12-08T08:30:26.417Z]   (0.07 s: list)
+[2026-12-08T08:30:26.417Z]   paced: 2.69 s waited, the interval 2.76 s
+[2026-12-08T08:30:29.103Z] k2a-sy-online.flow:8 tap ^Synchronize.cache.copy.with.source$
+[2026-12-08T08:30:30.388Z]   tapped (648, 519) 'Synchronize cache copy with source'
+[2026-12-08T08:30:30.388Z]   (1.29 s: tap text:Synchronize cache copy with source)
+[2026-12-08T08:30:30.388Z] k2a-sy-online.flow:9 ifthen Merge.changes 25 k2a-ans-merge.flow
+[2026-12-08T08:30:31.681Z]   'Merge.changes' is there: running k2a-ans-merge.flow
+[2026-12-08T08:30:31.681Z]   paced: 3.44 s waited, the interval 4.74 s
+[2026-12-08T08:30:35.123Z] k2a-ans-merge.flow:2 dialog
+[2026-12-08T08:30:35.195Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-08T08:30:35.247Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-08T08:30:35.310Z]   dialog button3: 'Cancel'
+[2026-12-08T08:30:35.341Z]   dialog button2: 'No, overwrite'
+[2026-12-08T08:30:35.394Z]   dialog button1: 'Yes, merge'
+[2026-12-08T08:30:35.394Z]   (0.27 s: dialog)
+[2026-12-08T08:30:35.394Z]   paced: 2.45 s waited, the interval 2.72 s
+[2026-12-08T08:30:37.846Z] k2a-ans-merge.flow:3 tap ^Yes,.merge$
+[2026-12-08T08:30:38.075Z]   tapped (314, 1508) 'Yes, merge'
+[2026-12-08T08:30:38.075Z]   (0.23 s: tap text:Yes, merge)
+[2026-12-08T08:30:38.075Z]   (7.69 s: ifthen text:Merge changes? 25)
+[2026-12-08T08:30:38.075Z] k2a-sy-online.flow:10 host sh <work>/scripts/events.sh 15 after-synchronize-cache-copy
+[2026-12-08T08:30:53.175Z]   | events after-synchronize-cache-copy: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-08T08:30:53.175Z]   (15.10 s: events 15 after-synchronize-cache-copy)
+[2026-12-08T08:30:53.175Z]   paced: 2.00 s waited, the interval 17.10 s
+[2026-12-08T08:30:55.178Z] k2a-sy-online.flow:11 dialog
+[2026-12-08T08:30:55.344Z]   (0.17 s: dialog)
+[2026-12-08T08:30:55.344Z] sleep 2.5
+[2026-12-08T08:30:57.844Z]   (2.50 s)
+[2026-12-08T08:30:57.844Z] k2a-sy-online.flow:12 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (362, 386)   id=group_text                   text='KeePassGate' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 3 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (333, 560)   id=group_text                   text='Passwords' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 6 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 920)    id=icon                         text='' desc=''
+  TextView            (331, 920)   id=entry_text                   text='phone-new' desc=''
+  ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (295, 233)   id=                             text='Synchronize probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:30:58.040Z]   (0.20 s: list)
+[2026-12-08T08:30:58.040Z] k2a-sy-s4.flow:15 host sh <work>/scripts/srv-stat.sh kpg-s4-both-cacheonly-merge-r1.kdbx after-sync-cache-copy
+[2026-12-08T08:30:58.446Z]   | server kpg-s4-both-cacheonly-merge-r1.kdbx at after-sync-cache-copy: 2869 bytes, mtime 2026-12-08 09:30:38.587638240 +0100 sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+[2026-12-08T08:30:58.446Z]   | cache 535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache at after-sync-cache-copy: 2869 bytes sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+[2026-12-08T08:30:58.446Z]   (0.41 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s4-both-cacheonly-merge-r1.kdbx after-sync-cache-copy)
+[2026-12-08T08:30:58.447Z] k2a-sy-s4.flow:16 host sh <work>/scripts/pull-cache.sh <work>/work/sync/s4-both-cacheonly-merge-r1 cache-after-sync-cache-copy
+[2026-12-08T08:30:58.725Z]   | pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache -> cache-after-sync-cache-copy.kdbx sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+[2026-12-08T08:30:58.725Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.baseversion: 584481428F8DDCF118765DE8D6E882376C706F40341BCBC3EFA89097A93D2AEA
+[2026-12-08T08:30:58.725Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.version: 584481428F8DDCF118765DE8D6E882376C706F40341BCBC3EFA89097A93D2AEA
+[2026-12-08T08:30:58.725Z]   | pulled local backup http10.0.2.28080kpg-s4-both-cacheonly-merge-r1.kdbx -> cache-after-sync-cache-copy-localbackup.kdbx sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+[2026-12-08T08:30:58.726Z]   (0.28 s: host sh <home>/kpg-emulator/scripts/k2a/pull-cache.sh <home>/kpg-emulator/work/runs/k2a-sy/s4-both-cacheonly-merge-r1 cache-after-sync-cache-copy)
+[2026-12-08T08:30:58.726Z] k2a-sy-s4.flow:17 include k2a-sy-sync.flow
+[2026-12-08T08:30:58.726Z]   paced: 2.81 s waited, the interval 3.09 s
+[2026-12-08T08:31:01.541Z] k2a-sy-sync.flow:4 tap More.options
+[2026-12-08T08:31:02.001Z]   tapped (1024, 233) 'More options'
+[2026-12-08T08:31:02.001Z]   (0.46 s: tap desc:More options)
+[2026-12-08T08:31:02.001Z]   paced: 2.75 s waited, the interval 3.21 s
+[2026-12-08T08:31:04.751Z] k2a-sy-sync.flow:5 tap ^Synchronize.database
+[2026-12-08T08:31:06.164Z]   tapped (737, 519) 'Synchronize database…'
+[2026-12-08T08:31:06.164Z]   (1.41 s: tap textre:^Synchronize database.*)
+[2026-12-08T08:31:06.164Z] k2a-sy-sync.flow:6 ifthen Merge.changes 25 k2a-ans-merge.flow
+[2026-12-08T08:31:31.349Z]   'Merge.changes' is not there: k2a-ans-merge.flow skipped
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-08T08:31:31.395Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-08T08:31:31.395Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-08T08:31:31.395Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-08T08:31:31.395Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-08T08:31:31.395Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-08T08:31:31.395Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-08T08:31:31.395Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-08T08:31:31.395Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-08T08:31:31.395Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-08T08:31:31.395Z]   TextView            (205, 75)    id=clock                        text='9:31' desc='9:31 AM'
+[2026-12-08T08:31:31.395Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-08T08:31:31.395Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-08T08:31:31.395Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-08T08:31:31.395Z]   ImageView           (282, 75)    id=                             text='' desc='Keepass2Android notification: Q3'
+[2026-12-08T08:31:31.395Z]   ImageView           (343, 75)    id=                             text='' desc='Keepass2Android notification: Synchronize probe (invented): Unlocked.'
+[2026-12-08T08:31:31.395Z]   ImageView           (404, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-08T08:31:31.395Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-08T08:31:31.396Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-08T08:31:31.396Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-08T08:31:31.396Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-08T08:31:31.396Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-08T08:31:31.396Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-08T08:31:31.396Z]   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (540, 1104)  id=content                      text='' desc=''
+[2026-12-08T08:31:31.396Z]   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+[2026-12-08T08:31:31.396Z]   FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+[2026-12-08T08:31:31.396Z]   ListView            (540, 1024)  id=list                         text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 408)    id=icon                         text='' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (362, 386)   id=group_text                   text='KeePassGate' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (319, 451)   id=group_label                  text='Group - 3 entries' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 582)    id=icon                         text='' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (333, 560)   id=group_text                   text='Passwords' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (319, 625)   id=group_label                  text='Group - 6 entries' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 756)    id=icon                         text='' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+[2026-12-08T08:31:31.396Z]   ImageView           (99, 920)    id=icon                         text='' desc=''
+[2026-12-08T08:31:31.396Z]   TextView            (331, 920)   id=entry_text                   text='phone-new' desc=''
+[2026-12-08T08:31:31.397Z]   ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+[2026-12-08T08:31:31.397Z]   ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+[2026-12-08T08:31:31.397Z]   ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+[2026-12-08T08:31:31.397Z]   ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+[2026-12-08T08:31:31.397Z]   View                (540, 1729)  id=divider2                     text='' desc=''
+[2026-12-08T08:31:31.397Z]   RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+[2026-12-08T08:31:31.397Z]   LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+[2026-12-08T08:31:31.397Z]   TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+[2026-12-08T08:31:31.397Z]   RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+[2026-12-08T08:31:31.397Z]   Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+[2026-12-08T08:31:31.397Z]   Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+[2026-12-08T08:31:31.397Z]   Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+[2026-12-08T08:31:31.397Z]   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+[2026-12-08T08:31:31.397Z]   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+[2026-12-08T08:31:31.397Z]   TextView            (295, 233)   id=                             text='Synchronize probe' desc=''
+[2026-12-08T08:31:31.397Z]   LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+[2026-12-08T08:31:31.397Z]   LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+[2026-12-08T08:31:31.397Z]   ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+[2026-12-08T08:31:31.397Z]   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+[2026-12-08T08:31:31.397Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:31:31.397Z]   (25.23 s: ifthen text:Merge changes? 25)
+[2026-12-08T08:31:31.397Z]   paced: 1.02 s waited, the interval 26.25 s
+[2026-12-08T08:31:32.419Z] k2a-sy-sync.flow:7 host sh <work>/scripts/events.sh 15 after-synchronize
+[2026-12-08T08:31:47.603Z]   | events after-synchronize: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-08T08:31:47.603Z]   (15.18 s: events 15 after-synchronize)
+[2026-12-08T08:31:47.603Z]   paced: 2.07 s waited, the interval 17.25 s
+[2026-12-08T08:31:49.670Z] k2a-sy-sync.flow:8 dialog
+[2026-12-08T08:31:49.938Z]   (0.27 s: dialog)
+[2026-12-08T08:31:49.938Z] sleep 2.5
+[2026-12-08T08:31:52.438Z]   (2.50 s)
+[2026-12-08T08:31:52.439Z] k2a-sy-sync.flow:9 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (362, 386)   id=group_text                   text='KeePassGate' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 3 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (333, 560)   id=group_text                   text='Passwords' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 6 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 920)    id=icon                         text='' desc=''
+  TextView            (331, 920)   id=entry_text                   text='phone-new' desc=''
+  ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (295, 233)   id=                             text='Synchronize probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:31:52.601Z]   (0.16 s: list)
+[2026-12-08T08:31:52.601Z] k2a-sy-s4.flow:18 host sh <work>/scripts/srv-stat.sh kpg-s4-both-cacheonly-merge-r1.kdbx after-sync
+[2026-12-08T08:31:52.756Z]   | server kpg-s4-both-cacheonly-merge-r1.kdbx at after-sync: 2869 bytes, mtime 2026-12-08 09:30:38.587638240 +0100 sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+[2026-12-08T08:31:52.756Z]   | cache 535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache at after-sync: 2869 bytes sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+[2026-12-08T08:31:52.756Z]   (0.15 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s4-both-cacheonly-merge-r1.kdbx after-sync)
+[2026-12-08T08:31:52.756Z] k2a-sy-s4.flow:19 include k2a-sy-look.flow
+[2026-12-08T08:31:52.756Z]   paced: 2.96 s waited, the interval 3.12 s
+[2026-12-08T08:31:55.717Z] k2a-sy-look.flow:2 tap ^KeePassGate$
+[2026-12-08T08:31:56.521Z]   tapped (362, 386) 'KeePassGate'
+[2026-12-08T08:31:56.521Z]   (0.80 s: tap text:KeePassGate)
+[2026-12-08T08:31:56.521Z] k2a-sy-look.flow:3 sleep 2
+[2026-12-08T08:31:58.521Z]   (2.00 s: sleep 2)
+[2026-12-08T08:31:58.521Z]   paced: 0.01 s waited, the interval 2.01 s
+[2026-12-08T08:31:58.527Z] k2a-sy-look.flow:4 log entries listed in KeePassGate follow
+[2026-12-08T08:31:58.527Z]   entries listed in KeePassGate follow
+[2026-12-08T08:31:58.527Z]   (0.00 s: log entries listed in KeePassGate follow)
+[2026-12-08T08:31:58.527Z]   paced: 1.95 s waited, the interval 1.95 s
+[2026-12-08T08:32:00.481Z] k2a-sy-look.flow:5 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView       f    (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 398)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 398)    id=icon                         text='' desc=''
+  TextView            (407, 398)   id=entry_text                   text='KPG admission 1' desc=''
+  ImageView           (992, 398)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 552)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 552)    id=icon                         text='' desc=''
+  TextView            (344, 552)   id=entry_text                   text='KPG grant 1' desc=''
+  ImageView           (992, 552)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 706)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 706)    id=icon                         text='' desc=''
+  TextView            (386, 706)   id=entry_text                   text='KPG revocation' desc=''
+  ImageView           (992, 706)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (345, 233)   id=                             text='KeePassGate' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:32:00.586Z]   (0.10 s: list)
+[2026-12-08T08:32:00.586Z] k2a-sy-look.flow:6 key BACK
+[2026-12-08T08:32:01.779Z]   (1.19 s: key BACK)
+[2026-12-08T08:32:01.779Z] k2a-sy-look.flow:7 sleep 2
+[2026-12-08T08:32:03.779Z]   (2.00 s: sleep 2)
+[2026-12-08T08:32:03.780Z]   paced: 2.90 s waited, the interval 4.90 s
+[2026-12-08T08:32:06.677Z] k2a-sy-look.flow:8 tap ^Passwords$
+[2026-12-08T08:32:08.054Z]   tapped (333, 560) 'Passwords'
+[2026-12-08T08:32:08.054Z]   (1.38 s: tap text:Passwords)
+[2026-12-08T08:32:08.054Z] k2a-sy-look.flow:9 sleep 2
+[2026-12-08T08:32:10.054Z]   (2.00 s: sleep 2)
+[2026-12-08T08:32:10.054Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:32:10.056Z] k2a-sy-look.flow:10 log entries listed in Passwords follow
+[2026-12-08T08:32:10.056Z]   entries listed in Passwords follow
+[2026-12-08T08:32:10.056Z]   (0.00 s: log entries listed in Passwords follow)
+[2026-12-08T08:32:10.056Z]   paced: 2.30 s waited, the interval 2.30 s
+[2026-12-08T08:32:12.359Z] k2a-sy-look.flow:11 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView       f    (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (215, 380)   id=entry_text                   text='K' desc=''
+  TextView            (254, 445)   id=entry_text_detail            text='user-k' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (231, 554)   id=entry_text                   text='P1' desc=''
+  TextView            (266, 619)   id=entry_text_detail            text='user-p1' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (231, 728)   id=entry_text                   text='P2' desc=''
+  TextView            (266, 793)   id=entry_text_detail            text='user-p2' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 930)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 930)    id=icon                         text='' desc=''
+  TextView            (232, 902)   id=entry_text                   text='Q1' desc=''
+  TextView            (266, 967)   id=entry_text_detail            text='user-q1' desc=''
+  ImageView           (992, 930)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 1104)   id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 1104)   id=icon                         text='' desc=''
+  TextView            (232, 1076)  id=entry_text                   text='Q2' desc=''
+  TextView            (266, 1141)  id=entry_text_detail            text='user-q2' desc=''
+  ImageView           (992, 1104)  id=right_arrow                  text='' desc=''
+  ImageView           (99, 1278)   id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 1278)   id=icon                         text='' desc=''
+  TextView            (232, 1250)  id=entry_text                   text='Q3' desc=''
+  TextView            (266, 1315)  id=entry_text_detail            text='user-q3' desc=''
+  ImageView           (992, 1278)  id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigate up'
+  TextView            (315, 233)   id=                             text='Passwords' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T08:32:12.519Z]   (0.16 s: list)
+[2026-12-08T08:32:12.519Z] k2a-sy-look.flow:12 key BACK
+[2026-12-08T08:32:13.344Z]   (0.82 s: key BACK)
+[2026-12-08T08:32:13.344Z]   paced: 0.22 s waited, the interval 1.04 s
+[2026-12-08T08:32:13.564Z] k2a-sy-look.flow:13 sleep 2
+[2026-12-08T08:32:15.564Z]   (2.00 s: sleep 2)
+[2026-12-08T08:32:15.565Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T08:32:15.566Z] k2a-sy-look.flow:14 waitfor fabAddNew 20
+[2026-12-08T08:32:15.721Z]   (0.15 s: waitfor rid:fabAddNew 20)
+server already running (96322)
+server kpg-s4-both-cacheonly-merge-r1.kdbx at end: 2869 bytes, mtime 2026-12-08 09:30:38.587638240 +0100 sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+cache 535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache at end: 2869 bytes sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache -> cache.kdbx sha256 584481428f8ddcf118765de8d6e882376c706f40341bcbc3efa89097a93d2aea
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.baseversion: 584481428F8DDCF118765DE8D6E882376C706F40341BCBC3EFA89097A93D2AEA
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/535368C17FBC0FD196C550E2A7F76208ED043B8E24837C482AC5B0BD77F91FFE.cache.version: 584481428F8DDCF118765DE8D6E882376C706F40341BCBC3EFA89097A93D2AEA
+pulled local backup http10.0.2.28080kpg-s4-both-cacheonly-merge-r1.kdbx -> cache-localbackup.kdbx sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+total 12
+drwxrwxr-x 2 probe probe 4096 Dec  8 09:30 .
+drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
+-rw-rw-r-- 1 probe probe 2869 Dec  8 09:30 kpg-s4-both-cacheonly-merge-r1.kdbx
+### flow rc=0 2026-12-08T08:32:18.428Z

@@ -1,0 +1,14 @@
+1c1
+< # file kpd-save-argon.kdbx size=7381 sha256=cf60d33cbc5df96d2e220e76e05cb824f43bc609e40f65524a76adf4ab33e1aa
+---
+> # file into-phone.kdbx size=8149 sha256=99d0b1ce518845f36020cd922d8711d51a3ccd212ac66076a65439d39e09bb80
+5a6
+> E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+160a162
+> E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+383a386
+> G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+446c449
+< M settingsChanged 2026-12-08T12:15:11Z
+---
+> M settingsChanged 2026-12-08T12:15:10Z

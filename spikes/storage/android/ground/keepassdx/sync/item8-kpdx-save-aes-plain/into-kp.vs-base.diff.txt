@@ -1,0 +1,34 @@
+337a338,354
+> E ~3b43c24d S Notes p=0 ""
+> E ~3b43c24d S Password p=1 ""
+> E ~3b43c24d S Title p=0 "droid-added"
+> E ~3b43c24d S URL p=0 ""
+> E ~3b43c24d S UserName p=0 ""
+> E ~3b43c24d autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~3b43c24d history.count 0
+> E ~3b43c24d misc icon=49 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~3b43c24d parent Root (Storage probe)
+> E ~3b43c24d prev -
+> E ~3b43c24d t.accessed 2026-12-08T00:54:27Z
+> E ~3b43c24d t.created 2026-12-08T00:54:27Z
+> E ~3b43c24d t.expires 0 2999-11-28T23:59:59Z
+> E ~3b43c24d t.location 2026-12-08T00:54:27Z
+> E ~3b43c24d t.modified 2026-12-08T00:54:27Z
+> E ~3b43c24d tags []
+> E ~3b43c24d usage 1
+340c357
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+395c412
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+401c418
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T00:54:27Z
+405c422
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T00:54:27Z

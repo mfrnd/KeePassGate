@@ -1,0 +1,225 @@
+### 2026-12-08T01:45:02.450Z ow-bg k2a bg-later-diff-overwrite-r1 opened=OLD arriving=NEW-diff reset=snapshot state=none TMODE=later ANSWER=overwrite ENTRY=phone-bg-later-diff-overwrite-r1
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.3 s, adb 0.4 s
+device clock 2026-12-08T00:54:52, host 2026-12-08T01:45:05.459Z
+device clock set: Tue Dec  8 01:45:05 UTC 2026
+new session after the load (12.5 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 199.3 MB/s (9301 bytes in 0.000s)
+given 9301 bytes, mtime 2026-12-08 02:35:17.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
+arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
+[2026-12-08T01:45:18.340Z] k2a-ow-bg.flow:5 include k2a-open.flow
+[2026-12-08T01:45:18.340Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:45:19.441Z]   |   bash arg: -p
+[2026-12-08T01:45:19.441Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T01:45:19.441Z]   |   bash arg: -c
+[2026-12-08T01:45:19.441Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T01:45:19.441Z]   |   bash arg: 1
+[2026-12-08T01:45:19.441Z]   | Events injected: 1
+[2026-12-08T01:45:19.441Z]   | ## Network stats: elapsed time=58ms (0ms mobile, 0ms wifi, 58ms not connected)
+[2026-12-08T01:45:19.441Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T01:45:19.441Z]   |  arg: "-p"
+[2026-12-08T01:45:19.441Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T01:45:19.441Z]   |  arg: "-c"
+[2026-12-08T01:45:19.441Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T01:45:19.441Z]   |  arg: "1"
+[2026-12-08T01:45:19.441Z]   | data="keepass2android.keepass2android"
+[2026-12-08T01:45:19.441Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T01:45:19.441Z]   (1.10 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T01:45:19.441Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T01:45:29.725Z]   tapped text:OK
+[2026-12-08T01:45:32.917Z]   (13.48 s: clear text:OK rid:start_open_file 40)
+[2026-12-08T01:45:32.917Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T01:45:33.049Z]   tapped rid:start_open_file
+[2026-12-08T01:45:33.049Z]   (0.13 s: tap rid:start_open_file)
+[2026-12-08T01:45:33.049Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T01:45:35.286Z]   tapped text:System file picker
+[2026-12-08T01:45:35.286Z]   (2.24 s: tap text:System file picker)
+[2026-12-08T01:45:35.286Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T01:45:39.129Z]   (3.84 s: waitfor desc:Show roots 20)
+[2026-12-08T01:45:39.129Z] k2a-open.flow:9 include picker.flow
+[2026-12-08T01:45:39.129Z] picker.flow:4 pick k2a-bg-later-diff-overwrite-r1.kdbx
+[2026-12-08T01:45:39.780Z]   tapped text:k2a-bg-later-diff-overwrite-r1.kdbx
+[2026-12-08T01:45:39.780Z]   (0.65 s: pick k2a-bg-later-diff-overwrite-r1.kdbx)
+[2026-12-08T01:45:39.780Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T01:45:43.026Z]   (3.25 s: waitfor rid:password_edit 30)
+[2026-12-08T01:45:43.026Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T01:45:46.516Z]   typed 35 characters
+[2026-12-08T01:45:46.517Z]   (3.49 s: typepw rid:password_edit <the password>)
+[2026-12-08T01:45:46.517Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T01:45:46.843Z]   tapped rid:pass_ok
+[2026-12-08T01:45:46.843Z]   (0.33 s: tap rid:pass_ok)
+[2026-12-08T01:45:46.843Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:45:52.923Z]   (6.08 s: waitfor rid:fabAddNew 60)
+[2026-12-08T01:45:52.923Z] k2a-ow-bg.flow:6 sleep 2
+[2026-12-08T01:45:54.923Z]   (2.00 s: sleep 2)
+[2026-12-08T01:45:54.923Z] k2a-ow-bg.flow:7 key HOME
+[2026-12-08T01:45:55.949Z]   (1.03 s: key HOME)
+[2026-12-08T01:45:55.949Z] k2a-ow-bg.flow:8 sleep 3
+[2026-12-08T01:45:58.950Z]   (3.00 s: sleep 3)
+[2026-12-08T01:45:58.950Z] k2a-ow-bg.flow:9 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-bg-later-diff-overwrite-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-08T01:45:59.225Z]   | replace: before 9301 bytes, mtime 2026-12-08 02:35:17.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
+[2026-12-08T01:45:59.225Z]   | <home>/kpg-emulator/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 85.7 MB/s (11621 bytes in 0.000s)
+[2026-12-08T01:45:59.225Z]   | replace: after  11621 bytes, mtime 2026-12-08 02:45:58.652000000 +0100 sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e (mode later, from NEW-diff.kdbx)
+[2026-12-08T01:45:59.225Z]   (0.27 s: host sh <home>/kpg-emulator/scripts/k2a/replace.sh /sdcard/Download/k2a-bg-later-diff-overwrite-r1.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx later)
+[2026-12-08T01:45:59.225Z] k2a-ow-bg.flow:10 sleep 2
+[2026-12-08T01:46:01.225Z]   (2.00 s: sleep 2)
+[2026-12-08T01:46:01.225Z] k2a-ow-bg.flow:11 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:46:02.003Z]   |   bash arg: -p
+[2026-12-08T01:46:02.004Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T01:46:02.004Z]   |   bash arg: -c
+[2026-12-08T01:46:02.004Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T01:46:02.004Z]   |   bash arg: 1
+[2026-12-08T01:46:02.004Z]   | Events injected: 1
+[2026-12-08T01:46:02.004Z]   | ## Network stats: elapsed time=336ms (0ms mobile, 0ms wifi, 336ms not connected)
+[2026-12-08T01:46:02.004Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T01:46:02.004Z]   |  arg: "-p"
+[2026-12-08T01:46:02.004Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T01:46:02.004Z]   |  arg: "-c"
+[2026-12-08T01:46:02.004Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T01:46:02.004Z]   |  arg: "1"
+[2026-12-08T01:46:02.004Z]   | data="keepass2android.keepass2android"
+[2026-12-08T01:46:02.004Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T01:46:02.004Z]   (0.78 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T01:46:02.004Z] k2a-ow-bg.flow:12 sleep 5
+[2026-12-08T01:46:07.004Z]   (5.00 s: sleep 5)
+[2026-12-08T01:46:07.004Z] k2a-ow-bg.flow:13 dialog
+[2026-12-08T01:46:07.188Z]   (0.18 s: dialog)
+[2026-12-08T01:46:07.188Z] sleep 2.5
+[2026-12-08T01:46:09.689Z]   (2.50 s)
+[2026-12-08T01:46:09.689Z] k2a-ow-bg.flow:14 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 9 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 4 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T01:46:09.864Z]   (0.17 s: list)
+[2026-12-08T01:46:09.864Z] k2a-ow-bg.flow:15 waitfor fabAddNew 30
+[2026-12-08T01:46:09.912Z]   (0.05 s: waitfor rid:fabAddNew 30)
+[2026-12-08T01:46:09.912Z] k2a-ow-bg.flow:16 include k2a-ow-edit.flow
+[2026-12-08T01:46:09.912Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-08T01:46:10.166Z]   tapped rid:fabAddNew
+[2026-12-08T01:46:10.166Z]   (0.25 s: tap rid:fabAddNew)
+[2026-12-08T01:46:10.166Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-08T01:46:11.074Z]   tapped text:Add entry
+[2026-12-08T01:46:11.074Z]   (0.91 s: tap text:Add entry)
+[2026-12-08T01:46:11.074Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-08T01:46:12.634Z]   maybe tapped text:No
+[2026-12-08T01:46:12.634Z]   (1.56 s: maybe text:No 4)
+[2026-12-08T01:46:12.634Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-08T01:46:15.075Z]   (2.44 s: waitfor rid:entry_title 20)
+[2026-12-08T01:46:15.075Z] k2a-ow-edit.flow:7 tap entry_title
+[2026-12-08T01:46:15.075Z] k2a-ow-edit.flow:8 text phone-bg-later-diff-overwrite-r1
+[2026-12-08T01:46:19.041Z]   typed 'phone-bg-later-diff-overwrite-r1'
+[2026-12-08T01:46:19.041Z]   (3.97 s: type rid:entry_title phone-bg-later-diff-overwrite-r1)
+[2026-12-08T01:46:19.041Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-08T01:46:19.491Z]   tapped rid:menu_save
+[2026-12-08T01:46:19.491Z]   (0.45 s: tap rid:menu_save)
+[2026-12-08T01:46:19.491Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-overwrite.flow
+[2026-12-08T01:46:21.415Z]   text:Merge changes? is there
+[2026-12-08T01:46:21.415Z] k2a-ans-overwrite.flow:2 dialog
+[2026-12-08T01:46:21.534Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-08T01:46:21.598Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-08T01:46:21.699Z]   dialog button3: 'Cancel'
+[2026-12-08T01:46:21.815Z]   dialog button2: 'No, overwrite'
+[2026-12-08T01:46:21.843Z]   dialog button1: 'Yes, merge'
+[2026-12-08T01:46:21.843Z]   (0.43 s: dialog)
+[2026-12-08T01:46:21.843Z] k2a-ans-overwrite.flow:3 tap ^No,.overwrite$
+[2026-12-08T01:46:22.606Z]   tapped text:No, overwrite
+[2026-12-08T01:46:22.606Z]   (0.76 s: tap text:No, overwrite)
+[2026-12-08T01:46:22.606Z]   (3.11 s: ifthen text:Merge changes? 25)
+[2026-12-08T01:46:22.606Z] k2a-ow-edit.flow:11 sleep 3
+[2026-12-08T01:46:25.606Z]   (3.00 s: sleep 3)
+[2026-12-08T01:46:25.606Z] k2a-ow-edit.flow:12 dialog
+[2026-12-08T01:46:25.793Z]   (0.19 s: dialog)
+[2026-12-08T01:46:25.793Z] k2a-ow-edit.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:46:25.816Z]   (0.02 s: waitfor rid:fabAddNew 60)
+[2026-12-08T01:46:25.816Z] k2a-ow-edit.flow:14 sleep 4
+[2026-12-08T01:46:29.816Z]   (4.00 s: sleep 4)
+[2026-12-08T01:46:29.816Z] k2a-ow-edit.flow:15 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 9 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 4 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 934)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 934)    id=icon                         text='' desc=''
+  TextView            (567, 934)   id=entry_text                   text='phone-bg-later-diff-overwrite-r1' desc=''
+  ImageView           (992, 934)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T01:46:29.897Z]   (0.08 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 9461 2026-12-08 02:46:22.552000000 +0100 k2a-bg-later-diff-overwrite-r1.kdbx
+
+device k2a-bg-later-diff-overwrite-r1.kdbx sha256 704344fbc77e5c789d8145c9d0cdd5f2d303c5509ab6a4bb18bafef8413c04bf 9461 bytes, mtime 2026-12-08 02:46:22.552000000 +0100
+/sdcard/Download/k2a-bg-later-diff-overwrite-r1.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9461 bytes in 0.046s)
+### flow rc=0 2026-12-08T01:46:32.083Z

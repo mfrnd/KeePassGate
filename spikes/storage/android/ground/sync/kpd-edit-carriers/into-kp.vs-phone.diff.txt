@@ -1,0 +1,14 @@
+1c1
+< # file kpd-edit-carriers.kdbx size=7525 sha256=a0018cd40b7b013202b5d5e8f76dbc1fd57d28ae0cb19a52fada74a8ae522dbd
+---
+> # file into-kp.kdbx size=8181 sha256=7e49339933ff3bce3791ce3bbe5ff4821f8a8c83deb5f840c91520a9feb6e522
+230a231
+> E R1 H2026-11-01T14:00:00Z CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+243c244
+< E R1 H2026-11-01T14:00:00Z t.accessed 2026-12-08T03:01:52Z
+---
+> E R1 H2026-11-01T14:00:00Z t.accessed 2026-11-01T14:00:00Z
+249c250
+< E R1 H2026-11-01T14:00:00Z usage 1
+---
+> E R1 H2026-11-01T14:00:00Z usage 0

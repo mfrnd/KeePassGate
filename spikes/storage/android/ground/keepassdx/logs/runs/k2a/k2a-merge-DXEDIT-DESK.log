@@ -1,0 +1,173 @@
+### 2026-12-08T11:40:53.401Z k2a-merge-on-dx k2a k2a-merge-DXEDIT-DESK flow=k2a-merge.flow opened=DXEDIT arriving=DESK reset=snapshot state=none FLOW=k2a-merge.flow ENTRY=k2a-merged (versionName=1.15-r6)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.5 s, adb 0.3 s
+device clock 2026-12-08T10:58:10, host 2026-12-08T11:40:56.646Z
+device clock set: Tue Dec  8 11:40:56 UTC 2026
+new session after the load (8.3 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/DXEDIT.kdbx: 1 file pushed, 0 skipped. 262.9 MB/s (15385 bytes in 0.000s)
+given 15385 bytes, mtime 2026-12-08 12:31:04.000000000 +0100 sha256 f725b9aeacf97bd1f08acb4eb284af6ff6210889e02887ea2d41078a5f07e39e
+arriving sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a
+[2026-12-08T11:41:05.439Z] k2a-merge.flow:4 include k2a-open.flow
+[2026-12-08T11:41:05.439Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T11:41:06.378Z]   |   bash arg: -p
+[2026-12-08T11:41:06.378Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T11:41:06.378Z]   |   bash arg: -c
+[2026-12-08T11:41:06.378Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T11:41:06.378Z]   |   bash arg: 1
+[2026-12-08T11:41:06.378Z]   | Events injected: 1
+[2026-12-08T11:41:06.378Z]   | ## Network stats: elapsed time=146ms (0ms mobile, 0ms wifi, 146ms not connected)
+[2026-12-08T11:41:06.378Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T11:41:06.378Z]   |  arg: "-p"
+[2026-12-08T11:41:06.378Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T11:41:06.378Z]   |  arg: "-c"
+[2026-12-08T11:41:06.378Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T11:41:06.378Z]   |  arg: "1"
+[2026-12-08T11:41:06.378Z]   | data="keepass2android.keepass2android"
+[2026-12-08T11:41:06.378Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T11:41:06.378Z]   (0.94 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T11:41:06.378Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T11:41:14.338Z]   tapped (859, 1883) 'OK'
+[2026-12-08T11:41:17.567Z]   (11.19 s: clear text:OK rid:start_open_file 40)
+[2026-12-08T11:41:17.567Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T11:41:17.865Z]   tapped (540, 1025) 'Open file...'
+[2026-12-08T11:41:17.865Z]   (0.30 s: tap rid:start_open_file)
+[2026-12-08T11:41:17.865Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T11:41:20.918Z]   tapped (229, 516) 'System file picker'
+[2026-12-08T11:41:20.918Z]   (3.05 s: tap text:System file picker)
+[2026-12-08T11:41:20.919Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T11:41:23.888Z]   (2.97 s: waitfor desc:Show roots 20)
+[2026-12-08T11:41:23.888Z] k2a-open.flow:9 include picker.flow
+[2026-12-08T11:41:23.888Z] picker.flow:4 pick k2a-k2a-merge-DXEDIT-DESK.kdbx
+[2026-12-08T11:41:24.679Z]   tapped (350, 1271) 'k2a-k2a-merge-DXEDIT-DESK.kdbx'
+[2026-12-08T11:41:24.679Z]   (0.79 s: pick k2a-k2a-merge-DXEDIT-DESK.kdbx)
+[2026-12-08T11:41:24.679Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T11:41:28.586Z]   (3.91 s: waitfor rid:password_edit 30)
+[2026-12-08T11:41:28.586Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T11:41:32.342Z]   typed 35 characters
+[2026-12-08T11:41:32.342Z]   (3.76 s: typepw rid:password_edit <the password>)
+[2026-12-08T11:41:32.347Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T11:41:32.722Z]   tapped (942, 1437) 'Unlock'
+[2026-12-08T11:41:32.722Z]   (0.37 s: tap rid:pass_ok)
+[2026-12-08T11:41:32.722Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T11:41:39.063Z]   (6.34 s: waitfor rid:fabAddNew 60)
+[2026-12-08T11:41:39.063Z] k2a-merge.flow:5 adb push <work>/work/base/DESK.kdbx /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx
+<home>/kpg-emulator/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 42.6 MB/s (16917 bytes in 0.000s)
+[2026-12-08T11:41:39.108Z]   (0.05 s: raw push <home>/kpg-emulator/files/bases/DESK.kdbx /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx)
+[2026-12-08T11:41:39.108Z] k2a-merge.flow:6 sh sha256sum /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx
+ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a  /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx
+[2026-12-08T11:41:39.143Z]   (0.03 s: raw shell sha256sum /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx)
+[2026-12-08T11:41:39.143Z] k2a-merge.flow:7 sleep 3
+[2026-12-08T11:41:42.143Z]   (3.00 s: sleep 3)
+[2026-12-08T11:41:42.143Z] k2a-merge.flow:8 tap fabAddNew
+[2026-12-08T11:41:43.123Z]   tapped (959, 1607) 'keepass2android.keepass2android:id/fabAddNew'
+[2026-12-08T11:41:43.123Z]   (0.98 s: tap rid:fabAddNew)
+[2026-12-08T11:41:43.123Z] k2a-merge.flow:9 tap fabAddNewEntry
+[2026-12-08T11:41:43.394Z]   tapped (871, 1211) 'Add entry'
+[2026-12-08T11:41:43.394Z]   (0.27 s: tap text:Add entry)
+[2026-12-08T11:41:43.394Z] k2a-merge.flow:10 maybe ^No$ 4
+[2026-12-08T11:41:44.756Z]   maybe tapped (634, 1431) 'No'
+[2026-12-08T11:41:44.756Z]   (1.36 s: maybe text:No 4)
+[2026-12-08T11:41:44.756Z] k2a-merge.flow:11 waitfor entry_title 20
+[2026-12-08T11:41:47.048Z]   (2.29 s: waitfor rid:entry_title 20)
+[2026-12-08T11:41:47.048Z] k2a-merge.flow:12 tap entry_title
+[2026-12-08T11:41:47.048Z] k2a-merge.flow:13 text k2a-merged
+[2026-12-08T11:41:52.079Z]   typed 'k2a-merged'
+[2026-12-08T11:41:52.079Z]   (5.03 s: type rid:entry_title k2a-merged)
+[2026-12-08T11:41:52.079Z] k2a-merge.flow:14 tap menu_save
+[2026-12-08T11:41:52.551Z]   tapped (882, 233) 'Save'
+[2026-12-08T11:41:52.551Z]   (0.47 s: tap rid:menu_save)
+[2026-12-08T11:41:52.551Z] k2a-merge.flow:15 waitfor Merge.changes 60
+[2026-12-08T11:41:54.704Z]   (2.15 s: waitfor text:Merge changes? 60)
+[2026-12-08T11:41:54.704Z] k2a-merge.flow:16 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 830)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 808)   id=title_template               text='' desc=''
+  TextView            (401, 833)   id=alertTitle                   text='Merge changes?' desc=''
+  View                (540, 899)   id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1030)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1030)  id=scrollView                   text='' desc=''
+  TextView            (540, 1030)  id=message                      text='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' desc=''
+  ScrollView          (540, 1376)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1244)  id=button3                      text='Cancel' desc=''
+  Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
+  Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
+[2026-12-08T11:41:54.834Z]   (0.13 s: list)
+[2026-12-08T11:41:54.834Z] k2a-merge.flow:17 tap ^Yes,.merge$
+[2026-12-08T11:41:55.415Z]   tapped (314, 1508) 'Yes, merge'
+[2026-12-08T11:41:55.415Z]   (0.58 s: tap text:Yes, merge)
+[2026-12-08T11:41:55.415Z] k2a-merge.flow:18 waitfor fabAddNew 60
+[2026-12-08T11:41:58.876Z]   (3.46 s: waitfor rid:fabAddNew 60)
+[2026-12-08T11:41:58.876Z] k2a-merge.flow:19 sleep 5
+[2026-12-08T11:42:00.174Z]   /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx written and steady after 1.3 s: d13e80cf71da0bfbd224bf4bc38ce6ceaa00e0483782cb3b21f45a82c478a6bb
+[2026-12-08T11:42:00.174Z]   (1.30 s: devsaved /sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a 60)
+[2026-12-08T11:42:00.174Z] k2a-merge.flow:20 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (294, 386)   id=group_text                   text='Carriers' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 2 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (216, 560)   id=group_text                   text='G' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 7 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (362, 734)   id=group_text                   text='KeePassGate' desc=''
+  TextView            (328, 799)   id=group_label                  text='Group - 19 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 930)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 930)    id=icon                         text='' desc=''
+  TextView            (333, 908)   id=group_text                   text='Passwords' desc=''
+  TextView            (328, 973)   id=group_label                  text='Group - 11 entries' desc=''
+  ImageView           (992, 930)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 1104)   id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 1104)   id=icon                         text='' desc=''
+  TextView            (305, 1082)  id=group_text                   text='Personal' desc=''
+  TextView            (319, 1147)  id=group_label                  text='Group - 2 entries' desc=''
+  ImageView           (992, 1104)  id=right_arrow                  text='' desc=''
+  ImageView           (99, 1278)   id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 1278)   id=icon                         text='' desc=''
+  TextView            (338, 1256)  id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 1321)  id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 1278)  id=right_arrow                  text='' desc=''
+  ImageView           (99, 1452)   id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 1452)   id=icon                         text='' desc=''
+  TextView            (343, 1424)  id=entry_text                   text='k2a-merged' desc=''
+  TextView            (390, 1489)  id=entry_text_detail            text='invented-default-user' desc=''
+  ImageView           (992, 1452)  id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc=''
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc=''
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc=''
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-08T11:42:00.370Z]   (0.20 s: list)
+total 24
+-rw------- 1 u0_a159 u0_a159 17301 2026-12-08 12:41:55.728000000 +0100 k2a-k2a-merge-DXEDIT-DESK.kdbx
+
+device k2a-k2a-merge-DXEDIT-DESK.kdbx sha256 d13e80cf71da0bfbd224bf4bc38ce6ceaa00e0483782cb3b21f45a82c478a6bb 17301 bytes, mtime 2026-12-08 12:41:55.728000000 +0100
+/sdcard/Download/k2a-k2a-merge-DXEDIT-DESK.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (17301 bytes in 0.047s)
+### flow rc=0 2026-12-08T11:42:02.564Z

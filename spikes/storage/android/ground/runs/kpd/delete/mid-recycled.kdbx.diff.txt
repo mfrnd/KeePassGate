@@ -1,0 +1,49 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file mid-recycled.kdbx size=7285 sha256=e3273e8a585e229db0a44dccc50eb44a4cd00093d51d5670d5a27a5887cefd88
+6d5
+< E E1 CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+81c80
+< E E2 parent G (G)
+---
+> E E2 parent Bin (Recycle Bin)
+83c82
+< E E2 t.accessed 2026-11-01T10:45:00Z
+---
+> E E2 t.accessed 2026-12-08T02:59:01Z
+86c85
+< E E2 t.location 2026-11-01T10:45:00Z
+---
+> E E2 t.location 2026-12-08T02:59:01Z
+89c88
+< E E2 usage 0
+---
+> E E2 usage 1
+162d160
+< E R1 CD KPG.cd = "{\"control\":\"entry custom data on R1\"}"
+346c344
+< G Bin children groups=0 entries=0
+---
+> G Bin children groups=0 entries=1
+352c350
+< G Bin t.accessed 2026-11-01T10:05:00Z
+---
+> G Bin t.accessed 2026-12-08T02:59:01Z
+359,360c357
+< G G CD KPG = "{\"reader\":[\"read\",\"list\"]}"
+< G G children groups=1 entries=8
+---
+> G G children groups=1 entries=7
+366c363
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-08T02:59:01Z
+405c402
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T02:59:01Z
+422c419
+< M settingsChanged 2026-11-01T10:00:00Z
+---
+> M settingsChanged 2026-12-08T11:58:03Z

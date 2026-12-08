@@ -1,8 +1,7 @@
 # Read under Linux, where a carriage return ends up inside a command or a hash: the measurements'
 # copies of the pins, which each `env.sh` beside them reads, the harness's own pins, its batch
 # files, whose last word on a line would otherwise carry one into a case's context, and the
-# record's pace (RUN.md 18.14). The root rules cover `*.sh`, `*.flow`, `*.py` and the root
-# `android.sha256` only.
+# cases' pace (RUN.md 5.2). The root rules cover `*.sh`, `*.py` and the root `android.sha256`.
 scripts/k2a/android.sha256 text eol=lf
 scripts/kpdx/android.sha256 text eol=lf
 scripts/kpd/android.sha256 text eol=lf
@@ -11,7 +10,7 @@ scripts/batches/*.txt text eol=lf
 scripts/pace/**/*.txt text eol=lf
 
 # The checksums rclone publishes, kept as they arrived: a signed text, whose bytes stay as signed.
-recorded/k2a-synchronize/server/SHA256SUMS -text
+ground/**/server/SHA256SUMS -text
 
 # The MD5 pair is two bodies whose digests are quoted, so they are bytes, not text.
 *.bin binary

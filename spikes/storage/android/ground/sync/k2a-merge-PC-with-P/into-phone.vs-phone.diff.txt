@@ -1,0 +1,12 @@
+1c1
+< # file k2a-merge-PC-r1.kdbx size=10149 sha256=1eaa56146fb7864c56556479700483ea94dea5d2c03f02fb9e8266185ea57688
+---
+> # file into-phone.kdbx size=10197 sha256=4493b8f5cb873fe972f8df8f7ae5577b7e0b6c513a8385eabb8239e46eafd354
+177c177
+< E M2 S KPG.20261115T130000Z.c p=0 "{\"side\":\"C\",\"cell\":\"equal times\"}"
+---
+> E M2 S KPG.20261115T130000Z.p p=0 "{\"side\":\"P\",\"cell\":\"equal times\"}"
+546c546
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z

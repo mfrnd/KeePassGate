@@ -1,0 +1,11 @@
+### 2026-12-08T11:56:54.311Z source harness cell kpdx/first-delete kpdx delete opened=S-argon
+  open {base}/S-argon.kdbx
+  view-group Root
+  view-group G
+  recycle E2
+  save {out}/mid-recycled.kdbx
+  view-group Root
+  view-group Bin
+  empty-bin
+  save {out}/kpdx-delete.kdbx
+### flow rc=0 2026-12-08T11:56:54.311Z

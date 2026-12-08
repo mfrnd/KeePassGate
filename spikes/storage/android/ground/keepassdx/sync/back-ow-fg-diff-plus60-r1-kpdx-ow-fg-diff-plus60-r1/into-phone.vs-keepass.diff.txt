@@ -1,0 +1,34 @@
+874a875,891
+> E ~e647fbf8 S Notes p=0 ""
+> E ~e647fbf8 S Password p=1 ""
+> E ~e647fbf8 S Title p=0 "phone-ow-fg-diff-plus60-r1"
+> E ~e647fbf8 S URL p=0 ""
+> E ~e647fbf8 S UserName p=0 "invented-default-user"
+> E ~e647fbf8 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~e647fbf8 history.count 0
+> E ~e647fbf8 misc icon=49 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~e647fbf8 parent Root (Storage probe)
+> E ~e647fbf8 prev -
+> E ~e647fbf8 t.accessed 2026-12-08T05:28:47Z
+> E ~e647fbf8 t.created 2026-12-08T05:28:47Z
+> E ~e647fbf8 t.expires 0 2999-11-28T23:59:59Z
+> E ~e647fbf8 t.location 2026-12-08T05:28:47Z
+> E ~e647fbf8 t.modified 2026-12-08T05:28:47Z
+> E ~e647fbf8 tags []
+> E ~e647fbf8 usage 1
+877c894
+< F groups 13 entries 41
+---
+> F groups 13 entries 42
+1037c1054
+< G Root children groups=8 entries=0
+---
+> G Root children groups=8 entries=1
+1043c1060
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T05:28:47Z
+1047c1064
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T05:28:47Z

@@ -1,0 +1,4 @@
+1c1
+< # file kpdx-save-argon.kdbx size=7461 sha256=672730907936d8de6fecf61405de41f034f4859cb3375c1c5e6007926fa624b6
+---
+> # file into-kp.kdbx size=8117 sha256=69f323a40dc70733de37b93fcc1dae34d2e0d1d0a83c57e5312d5a3d184dfde7

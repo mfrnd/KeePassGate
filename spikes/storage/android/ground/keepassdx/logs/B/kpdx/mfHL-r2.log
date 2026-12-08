@@ -1,0 +1,203 @@
+### 2026-12-08T11:30:59.028Z dx-mf kpdx mfHL-r2 flow=kpdx-B-from.flow target=HL source=HLa reset=snapshot state=dx NAME=kpdx-mfHL SRCNAME=kpdx-mfHL-src FLOW=kpdx-B-from.flow TYPED=typepwdx (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.7 s, adb 0.2 s
+device clock 2026-12-08T10:57:40, host 2026-12-08T11:31:03.047Z
+device clock set: Tue Dec  8 11:31:03 UTC 2026
+new session after the load (8.5 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/HL.kdbx: 1 file pushed, 0 skipped. 133.2 MB/s (19221 bytes in 0.000s)
+target sha256 2d7d7ec489ea94b1d4286d97f62d9f4214d0008c61668e76e79b396345e9a7b9
+arriving sha256 a584a05d91eec463d8d09566d0ad47fcbde99a0a33618112fd1bd7bcd56242c0
+[2026-12-08T11:31:12.067Z] kpdx-B-from.flow:5 include kpdx-open.flow
+[2026-12-08T11:31:12.067Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=112ms (0ms mobile, 0ms wifi, 112ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-08T11:31:12.648Z]   (0.58 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-08T11:31:12.648Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T11:31:14.647Z]   (2.00 s: waitfor rid:open_database_button 30)
+[2026-12-08T11:31:14.648Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T11:31:15.690Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T11:31:21.609Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T11:31:25.740Z]   desc:Show roots after 2 press(es)
+[2026-12-08T11:31:25.741Z]   (11.09 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-08T11:31:25.741Z] kpdx-open.flow:7 include picker.flow
+[2026-12-08T11:31:25.741Z] picker.flow:4 pick kpdx-mfHL.kdbx
+[2026-12-08T11:31:26.234Z]   tapped (347, 1271) 'kpdx-mfHL.kdbx'
+[2026-12-08T11:31:26.234Z]   (0.49 s: pick kpdx-mfHL.kdbx)
+[2026-12-08T11:31:26.234Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T11:31:31.337Z]   (5.10 s: waitfor rid:password_text_view 40)
+[2026-12-08T11:31:31.337Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T11:31:34.593Z]   typed 35 characters
+[2026-12-08T11:31:34.593Z]   (3.26 s: typepw rid:password_text_view <the password>)
+[2026-12-08T11:31:34.593Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T11:31:35.321Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:31:40.747Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:31:46.358Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:32:28.038Z]   rid:add_button after 3 press(es)
+[2026-12-08T11:32:28.038Z]   (53.45 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-08T11:32:28.039Z] kpdx-B-from.flow:6 adb push <work>/work/base/HLa.kdbx /sdcard/Download/kpdx-mfHL-src.kdbx
+<home>/kpg-emulator/files/bases/HLa.kdbx: 1 file pushed, 0 skipped. 87.5 MB/s (19237 bytes in 0.000s)
+[2026-12-08T11:32:28.080Z]   (0.04 s: raw push <home>/kpg-emulator/files/bases/HLa.kdbx /sdcard/Download/kpdx-mfHL-src.kdbx)
+[2026-12-08T11:32:28.080Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-mfHL-src.kdbx
+a584a05d91eec463d8d09566d0ad47fcbde99a0a33618112fd1bd7bcd56242c0  /sdcard/Download/kpdx-mfHL-src.kdbx
+[2026-12-08T11:32:28.149Z]   (0.07 s: raw shell sha256sum /sdcard/Download/kpdx-mfHL-src.kdbx)
+[2026-12-08T11:32:28.149Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-08T11:32:32.149Z]   (4.00 s: sleep 4)
+[2026-12-08T11:32:32.149Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-08T11:33:00.009Z]   drawer open after 6 attempt(s)
+[2026-12-08T11:33:00.009Z]   (27.86 s: drawer rid:menu_merge_from)
+[2026-12-08T11:33:00.009Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-08T11:33:01.135Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
+[2026-12-08T11:33:01.135Z]   (1.13 s: tap rid:menu_merge_from)
+[2026-12-08T11:33:01.135Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T11:33:02.444Z]   (1.31 s: waitfor rid:setup_check_password_edit_text 20)
+[2026-12-08T11:33:02.444Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T11:33:06.262Z]   typed 'dumm'
+[2026-12-08T11:33:06.262Z]   (3.82 s: type rid:setup_check_password_edit_text dumm)
+[2026-12-08T11:33:06.262Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T11:33:07.690Z]   tapped (887, 1111) 'Check'
+[2026-12-08T11:33:10.070Z]   desc:Show roots after 1 press(es)
+[2026-12-08T11:33:10.071Z]   (3.81 s: tapuntil text:Check desc:Show roots 30)
+[2026-12-08T11:33:10.071Z] kpdx-B-from.flow:14 include picker-src.flow
+[2026-12-08T11:33:10.071Z] picker-src.flow:2 pick kpdx-mfHL-src.kdbx
+[2026-12-08T11:33:10.864Z]   tapped (350, 1271) 'kpdx-mfHL-src.kdbx'
+[2026-12-08T11:33:10.864Z]   (0.79 s: pick kpdx-mfHL-src.kdbx)
+[2026-12-08T11:33:10.864Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-08T11:33:14.265Z]   (3.40 s: waitfor rid:title_database 30)
+[2026-12-08T11:33:14.265Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-08T11:33:18.122Z]   typed 35 characters
+[2026-12-08T11:33:18.122Z]   (3.86 s: typepw rid:password_text_view <the password>)
+[2026-12-08T11:33:18.122Z] kpdx-B-from.flow:17 mark /sdcard/Download/kpdx-mfHL.kdbx
+[2026-12-08T11:33:18.161Z]   marked /sdcard/Download/kpdx-mfHL.kdbx sha256 2d7d7ec489ea94b1
+[2026-12-08T11:33:18.162Z]   (0.04 s: mark /sdcard/Download/kpdx-mfHL.kdbx)
+[2026-12-08T11:33:18.162Z] kpdx-B-from.flow:18 tap ^OK$
+[2026-12-08T11:33:18.666Z]   tapped (887, 1173) 'OK'
+[2026-12-08T11:33:18.666Z]   (0.50 s: tap text:OK)
+[2026-12-08T11:33:18.666Z] kpdx-B-from.flow:19 waitchange /sdcard/Download/kpdx-mfHL.kdbx 90
+[2026-12-08T11:33:24.269Z]   waitchange: /sdcard/Download/kpdx-mfHL.kdbx changed after 2.3 s, stable, sha256 40c1c21a7ad7be12
+[2026-12-08T11:33:24.269Z]   (5.60 s: waitchange /sdcard/Download/kpdx-mfHL.kdbx 90 90)
+[2026-12-08T11:33:24.269Z] kpdx-B-from.flow:20 sleep 2
+[2026-12-08T11:33:26.269Z]   (2.00 s: sleep 2)
+[2026-12-08T11:33:26.270Z] kpdx-B-from.flow:21 dialog
+[2026-12-08T11:33:26.600Z]   (0.33 s: dialog)
+[2026-12-08T11:33:26.600Z] kpdx-B-from.flow:22 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.1' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (427, 471)   id=nav_database_name            text='Storage probe DX (invented)' desc=''
+  ImageView           (829, 483)   id=nav_database_color           text='' desc='Database color'
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-mfHL.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='43' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (261, 1200)  id=node_text                    text='GD' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='3' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (262, 1354)  id=node_text                    text='NA' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1509)  id=node_container               text='' desc=''
+  TextView            (64, 1489)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1509)  id=node_icon                    text='' desc=''
+  TextView            (318, 1508)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1509)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1663)  id=node_container               text='' desc=''
+  TextView            (64, 1643)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1663)  id=node_icon                    text='' desc=''
+  TextView            (302, 1662)  id=node_text                    text='History' desc=''
+  ImageView           (981, 1663)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1817)  id=node_container               text='' desc=''
+  TextView            (64, 1797)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1817)  id=node_icon                    text='' desc=''
+  TextView            (344, 1816)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1817)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-08T11:33:26.733Z]   (0.13 s: list)
+total 52
+-rw------- 1 u0_a159 u0_a159 19237 2026-12-08 04:26:24.000000000 +0100 kpdx-mfHL-src.kdbx
+-rw------- 1 u0_a159 u0_a159 21485 2026-12-08 12:33:19.596000000 +0100 kpdx-mfHL.kdbx
+
+device kpdx-mfHL-src.kdbx sha256 a584a05d91eec463d8d09566d0ad47fcbde99a0a33618112fd1bd7bcd56242c0 19237 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
+/sdcard/Download/kpdx-mfHL-src.kdbx: 1 file pulled, 0 skipped. 3.0 MB/s (19237 bytes in 0.006s)
+device kpdx-mfHL.kdbx sha256 40c1c21a7ad7be1278ed7f26fc1b9eaf58944610141c604e621b9503fd0e8130 21485 bytes, mtime 2026-12-08 12:33:19.596000000 +0100
+/sdcard/Download/kpdx-mfHL.kdbx: 1 file pulled, 0 skipped. 0.9 MB/s (21485 bytes in 0.022s)
+### flow rc=0 2026-12-08T11:33:29.028Z

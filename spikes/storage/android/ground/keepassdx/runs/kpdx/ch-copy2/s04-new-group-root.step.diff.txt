@@ -1,0 +1,78 @@
+858c858
+< F groups 14 entries 41
+---
+> F groups 15 entries 41
+933c933
+< G KG t.accessed 2026-12-08T06:16:16Z
+---
+> G KG t.accessed 2026-12-08T06:16:17Z
+1018c1018
+< G Root children groups=8 entries=0
+---
+> G Root children groups=9 entries=0
+1024c1024
+< G Root t.accessed 2026-12-08T06:16:16Z
+---
+> G Root t.accessed 2026-12-08T06:16:48Z
+1028c1028
+< G Root t.modified 2026-12-08T06:16:16Z
+---
+> G Root t.modified 2026-12-08T06:16:48Z
+1043a1044,1056
+> G ~b44d65de children groups=0 entries=0
+> G ~b44d65de flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+> G ~b44d65de name "phone-group-root"
+> G ~b44d65de notes ""
+> G ~b44d65de parent Root (Storage probe)
+> G ~b44d65de prev -
+> G ~b44d65de t.accessed 2026-12-08T06:16:48Z
+> G ~b44d65de t.created 2026-12-08T06:16:38Z
+> G ~b44d65de t.expires 0 2999-11-28T23:59:59Z
+> G ~b44d65de t.location 2026-12-08T06:16:48Z
+> G ~b44d65de t.modified 2026-12-08T06:16:48Z
+> G ~b44d65de tags []
+> G ~b44d65de usage 0
+1134c1147
+< X KeePassFile/Root/Group/Group 8
+---
+> X KeePassFile/Root/Group/Group 9
+1139,1141c1152,1154
+< X KeePassFile/Root/Group/Group/DefaultAutoTypeSequence 8
+< X KeePassFile/Root/Group/Group/EnableAutoType 8
+< X KeePassFile/Root/Group/Group/EnableSearching 8
+---
+> X KeePassFile/Root/Group/Group/DefaultAutoTypeSequence 9
+> X KeePassFile/Root/Group/Group/EnableAutoType 9
+> X KeePassFile/Root/Group/Group/EnableSearching 9
+1281,1285c1294,1298
+< X KeePassFile/Root/Group/Group/IconID 8
+< X KeePassFile/Root/Group/Group/IsExpanded 8
+< X KeePassFile/Root/Group/Group/LastTopVisibleEntry 8
+< X KeePassFile/Root/Group/Group/Name 8
+< X KeePassFile/Root/Group/Group/Notes 8
+---
+> X KeePassFile/Root/Group/Group/IconID 9
+> X KeePassFile/Root/Group/Group/IsExpanded 9
+> X KeePassFile/Root/Group/Group/LastTopVisibleEntry 9
+> X KeePassFile/Root/Group/Group/Name 9
+> X KeePassFile/Root/Group/Group/Notes 9
+1287,1295c1300,1308
+< X KeePassFile/Root/Group/Group/Times 8
+< X KeePassFile/Root/Group/Group/Times/CreationTime 8
+< X KeePassFile/Root/Group/Group/Times/Expires 8
+< X KeePassFile/Root/Group/Group/Times/ExpiryTime 8
+< X KeePassFile/Root/Group/Group/Times/LastAccessTime 8
+< X KeePassFile/Root/Group/Group/Times/LastModificationTime 8
+< X KeePassFile/Root/Group/Group/Times/LocationChanged 8
+< X KeePassFile/Root/Group/Group/Times/UsageCount 8
+< X KeePassFile/Root/Group/Group/UUID 8
+---
+> X KeePassFile/Root/Group/Group/Times 9
+> X KeePassFile/Root/Group/Group/Times/CreationTime 9
+> X KeePassFile/Root/Group/Group/Times/Expires 9
+> X KeePassFile/Root/Group/Group/Times/ExpiryTime 9
+> X KeePassFile/Root/Group/Group/Times/LastAccessTime 9
+> X KeePassFile/Root/Group/Group/Times/LastModificationTime 9
+> X KeePassFile/Root/Group/Group/Times/LocationChanged 9
+> X KeePassFile/Root/Group/Group/Times/UsageCount 9
+> X KeePassFile/Root/Group/Group/UUID 9

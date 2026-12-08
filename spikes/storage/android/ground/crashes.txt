@@ -1,0 +1,93 @@
+# The crashes of the ground's cases, from the device log each failed case kept (device time, an hour ahead of UTC): every line of the crash a block per case.
+## g1 k2a-dav/crash-BA-04
+12-08 04:11:37.690  4083  5903 D KP2A    : Conflict. True True True (Thread ID: 11)
+12-08 04:11:37.722  4083  4083 D KP2A    :    at keepass2android.Kp2aApp.TryFindDatabaseForElement(IStructureItem element) (Thread ID: 1) (Main Looper)
+12-08 04:11:37.814  4083  4083 D KP2A    : System.Exception: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:11:37.814  4083  4083 D KP2A    :    at keepass2android.Kp2aApp.FindDatabaseForElement(IStructureItem element)
+12-08 04:11:37.814  4083  4083 D KP2A    :    at keepass2android.view.PwGroupView.PopulateView(View gv, PwGroup pw)
+12-08 04:11:37.814  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.CreateGroupView(Int32 position, View convertView)
+12-08 04:11:37.814  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.GetView(Int32 position, View convertView, ViewGroup parent)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: Process: keepass2android.keepass2android, PID: 4083
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:11:37.894  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 04:11:37.954  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:11:37.954  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 04:11:37.955  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:11:37.955  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+## g1 k2a-dav/crash-BA-08
+12-08 04:19:11.158  4083  6113 D KP2A    : Conflict. True True True (Thread ID: 11)
+12-08 04:19:11.190  4083  4083 D KP2A    : System.Exception: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:19:11.190  4083  4083 D KP2A    :    at keepass2android.Kp2aApp.FindDatabaseForElement(IStructureItem element)
+12-08 04:19:11.190  4083  4083 D KP2A    :    at keepass2android.view.PwGroupView.PopulateView(View gv, PwGroup pw)
+12-08 04:19:11.190  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.CreateGroupView(Int32 position, View convertView)
+12-08 04:19:11.190  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.GetView(Int32 position, View convertView, ViewGroup parent)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: Process: keepass2android.keepass2android, PID: 4083
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:19:11.259  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 04:19:11.315  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:19:11.315  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 04:19:11.316  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 04:19:11.316  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+## g1 k2a-dav/dav-AB-r2
+12-08 02:06:47.042  4083  5862 D KP2A    : Conflict. True True True (Thread ID: 11)
+12-08 02:06:47.070  4083  4083 D KP2A    :    at keepass2android.Kp2aApp.TryFindDatabaseForElement(IStructureItem element) (Thread ID: 1) (Main Looper)
+12-08 02:06:47.089  4083  4083 D KP2A    : System.Exception: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 02:06:47.089  4083  4083 D KP2A    :    at keepass2android.Kp2aApp.FindDatabaseForElement(IStructureItem element)
+12-08 02:06:47.089  4083  4083 D KP2A    :    at keepass2android.view.PwGroupView.PopulateView(View gv, PwGroup pw)
+12-08 02:06:47.089  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.CreateGroupView(Int32 position, View convertView)
+12-08 02:06:47.089  4083  4083 D KP2A    :    at keepass2android.PwGroupListAdapter.GetView(Int32 position, View convertView, ViewGroup parent)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: Process: keepass2android.keepass2android, PID: 4083
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 02:06:47.148  4083  4083 E AndroidRuntime: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 02:06:47.160  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 02:06:47.160  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)
+12-08 02:06:47.161  4083  4083 I MonoDroid: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at keepass2android.view.PwGroupView.PopulateView + 0x26(Unknown Source)
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.CreateGroupView + 0x2e(Unknown Source)
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at keepass2android.PwGroupListAdapter.GetView + 0x10(Unknown Source)
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.n_getView(Native Method)
+12-08 02:06:47.161  4083  4083 I MonoDroid: 	at crc64c98c008c0cd742cb.PwGroupListAdapter.getView(PwGroupListAdapter.java:68)

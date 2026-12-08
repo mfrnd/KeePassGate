@@ -1,0 +1,59 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file into-phone.kdbx size=7877 sha256=306fac2bd0b75d646e03d55dbe183c274b7d97157f75780eb36e400dda205639
+4c4,5
+< D count 2
+---
+> D E2 2026-12-08T00:54:27Z
+> D count 3
+73,89d73
+< E E2 S Notes p=0 ""
+< E E2 S Password p=1 "pw-e2-not-real"
+< E E2 S Title p=0 "E2"
+< E E2 S URL p=0 ""
+< E E2 S UserName p=0 "bob-invented"
+< E E2 autotype enabled=1 obfuscation=0 seq="" assoc=0
+< E E2 history.count 0
+< E E2 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+< E E2 parent G (G)
+< E E2 prev -
+< E E2 t.accessed 2026-11-01T10:45:00Z
+< E E2 t.created 2026-11-01T10:45:00Z
+< E E2 t.expires 0 2026-11-01T10:00:00Z
+< E E2 t.location 2026-11-01T10:45:00Z
+< E E2 t.modified 2026-11-01T10:45:00Z
+< E E2 tags []
+< E E2 usage 0
+343c327
+< F groups 5 entries 13
+---
+> F groups 5 entries 12
+352c336
+< G Bin t.accessed 2026-11-01T10:05:00Z
+---
+> G Bin t.accessed 2026-12-08T00:54:27Z
+356c340
+< G Bin t.modified 2026-11-01T10:05:00Z
+---
+> G Bin t.modified 2026-12-08T00:54:27Z
+360c344
+< G G children groups=1 entries=8
+---
+> G G children groups=1 entries=7
+366c350
+< G G t.accessed 2026-11-01T10:00:00Z
+---
+> G G t.accessed 2026-12-08T00:54:27Z
+370c354
+< G G t.modified 2026-11-01T10:30:00Z
+---
+> G G t.modified 2026-12-08T00:54:27Z
+405c389
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T00:54:27Z
+409c393
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T00:54:27Z

@@ -1,0 +1,46 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file mid-recycled.kdbx size=7909 sha256=1b10fd452003caace7ae5cff8f240a779ce16a909b8bc690382d4beb3771ae25
+81c81
+< E E2 parent G (G)
+---
+> E E2 parent Bin (Recycle Bin)
+83c83
+< E E2 t.accessed 2026-11-01T10:45:00Z
+---
+> E E2 t.accessed 2026-12-08T01:16:29Z
+86c86
+< E E2 t.location 2026-11-01T10:45:00Z
+---
+> E E2 t.location 2026-12-08T01:16:29Z
+89c89
+< E E2 usage 0
+---
+> E E2 usage 1
+346c346
+< G Bin children groups=0 entries=0
+---
+> G Bin children groups=0 entries=1
+352c352
+< G Bin t.accessed 2026-11-01T10:05:00Z
+---
+> G Bin t.accessed 2026-12-08T01:16:29Z
+358c358
+< G Bin usage 0
+---
+> G Bin usage 1
+360c360
+< G G children groups=1 entries=8
+---
+> G G children groups=1 entries=7
+405c405
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T01:16:29Z
+411,412c411,412
+< G Root usage 0
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> G Root usage 1
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

@@ -1,0 +1,30 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file into-phone.kdbx size=8101 sha256=5c5ce5ff7e2e0234abd0a8e666000744f8382e86049eb1aae2bc9c9c5eb1bb81
+340a341,357
+> E ~e060d662 S Notes p=0 ""
+> E ~e060d662 S Password p=1 ""
+> E ~e060d662 S Title p=0 "droid-added"
+> E ~e060d662 S URL p=0 ""
+> E ~e060d662 S UserName p=0 ""
+> E ~e060d662 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~e060d662 history.count 0
+> E ~e060d662 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~e060d662 parent Root (Storage probe)
+> E ~e060d662 prev -
+> E ~e060d662 t.accessed 2026-12-08T00:54:14Z
+> E ~e060d662 t.created 2026-12-08T00:54:14Z
+> E ~e060d662 t.expires 0 2026-12-08T00:54:14Z
+> E ~e060d662 t.location 2026-12-08T00:54:14Z
+> E ~e060d662 t.modified 2026-12-08T00:54:14Z
+> E ~e060d662 tags []
+> E ~e060d662 usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1

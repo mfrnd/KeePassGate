@@ -1,0 +1,38 @@
+1c1
+< # file S-argon.kdbx size=7941 sha256=c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
+---
+> # file into-kp.kdbx size=8117 sha256=69f323a40dc70733de37b93fcc1dae34d2e0d1d0a83c57e5312d5a3d184dfde7
+340a341,357
+> E ~ab45c949 S Notes p=0 ""
+> E ~ab45c949 S Password p=1 ""
+> E ~ab45c949 S Title p=0 "droid-added"
+> E ~ab45c949 S URL p=0 ""
+> E ~ab45c949 S UserName p=0 ""
+> E ~ab45c949 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~ab45c949 history.count 0
+> E ~ab45c949 misc icon=49 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~ab45c949 parent Root (Storage probe)
+> E ~ab45c949 prev -
+> E ~ab45c949 t.accessed 2026-12-08T00:54:26Z
+> E ~ab45c949 t.created 2026-12-08T00:54:26Z
+> E ~ab45c949 t.expires 0 2999-11-28T23:59:59Z
+> E ~ab45c949 t.location 2026-12-08T00:54:26Z
+> E ~ab45c949 t.modified 2026-12-08T00:54:26Z
+> E ~ab45c949 tags []
+> E ~ab45c949 usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+405c422
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T00:54:26Z
+409c426
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T00:54:26Z

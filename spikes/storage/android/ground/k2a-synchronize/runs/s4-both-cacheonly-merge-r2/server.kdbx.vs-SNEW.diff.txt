@@ -1,0 +1,184 @@
+1c1
+< # file SNEW.kdbx size=2517 sha256=4f9cb7b6259cb2b4bfd97833f01f7252ab6ff86159dc5a534cb3978b7d3ec656
+---
+> # file server.kdbx size=2853 sha256=5d644b30864a112df7eced32f9906dbc5bbcb31ef7e4c5abb98cf41dd97422d7
+109a110,124
+> E P2 H2026-11-01T10:20:00Z S Notes p=0 ""
+> E P2 H2026-11-01T10:20:00Z S Password p=1 "p2-old"
+> E P2 H2026-11-01T10:20:00Z S Title p=0 "P2"
+> E P2 H2026-11-01T10:20:00Z S URL p=0 ""
+> E P2 H2026-11-01T10:20:00Z S UserName p=0 "user-p2"
+> E P2 H2026-11-01T10:20:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E P2 H2026-11-01T10:20:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E P2 H2026-11-01T10:20:00Z prev -
+> E P2 H2026-11-01T10:20:00Z t.accessed 2026-12-08T08:35:00Z
+> E P2 H2026-11-01T10:20:00Z t.created 2026-11-01T10:20:00Z
+> E P2 H2026-11-01T10:20:00Z t.expires 0 2026-11-01T10:00:00Z
+> E P2 H2026-11-01T10:20:00Z t.location 2026-11-01T10:20:00Z
+> E P2 H2026-11-01T10:20:00Z t.modified 2026-11-01T10:20:00Z
+> E P2 H2026-11-01T10:20:00Z tags []
+> E P2 H2026-11-01T10:20:00Z usage 1
+111c126
+< E P2 S Password p=1 "p2-old"
+---
+> E P2 S Password p=1 "p2-old-phone"
+116c131
+< E P2 history.count 0
+---
+> E P2 history.count 1
+120c135
+< E P2 t.accessed 2026-11-01T10:20:00Z
+---
+> E P2 t.accessed 2026-12-08T08:35:24Z
+124c139
+< E P2 t.modified 2026-11-01T10:20:00Z
+---
+> E P2 t.modified 2026-12-08T08:35:22Z
+126c141
+< E P2 usage 0
+---
+> E P2 usage 3
+135c150
+< E Q1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q1 H2026-11-01T10:20:00Z t.accessed 2026-12-08T08:35:59Z
+141c156,171
+< E Q1 H2026-11-01T10:20:00Z usage 0
+---
+> E Q1 H2026-11-01T10:20:00Z usage 1
+> E Q1 H2026-11-01T18:00:00Z S Notes p=0 ""
+> E Q1 H2026-11-01T18:00:00Z S Password p=1 "q1-desktop"
+> E Q1 H2026-11-01T18:00:00Z S Title p=0 "Q1"
+> E Q1 H2026-11-01T18:00:00Z S URL p=0 ""
+> E Q1 H2026-11-01T18:00:00Z S UserName p=0 "user-q1"
+> E Q1 H2026-11-01T18:00:00Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E Q1 H2026-11-01T18:00:00Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E Q1 H2026-11-01T18:00:00Z prev -
+> E Q1 H2026-11-01T18:00:00Z t.accessed 2026-11-01T18:00:00Z
+> E Q1 H2026-11-01T18:00:00Z t.created 2026-11-01T10:20:00Z
+> E Q1 H2026-11-01T18:00:00Z t.expires 0 2026-11-01T10:00:00Z
+> E Q1 H2026-11-01T18:00:00Z t.location 2026-11-01T10:20:00Z
+> E Q1 H2026-11-01T18:00:00Z t.modified 2026-11-01T18:00:00Z
+> E Q1 H2026-11-01T18:00:00Z tags []
+> E Q1 H2026-11-01T18:00:00Z usage 0
+143c173
+< E Q1 S Password p=1 "q1-desktop"
+---
+> E Q1 S Password p=1 "q1-old-phone"
+148c178
+< E Q1 history.count 1
+---
+> E Q1 history.count 2
+152c182
+< E Q1 t.accessed 2026-11-01T18:00:00Z
+---
+> E Q1 t.accessed 2026-12-08T08:36:22Z
+156c186
+< E Q1 t.modified 2026-11-01T18:00:00Z
+---
+> E Q1 t.modified 2026-12-08T08:36:20Z
+158c188
+< E Q1 usage 0
+---
+> E Q1 usage 3
+167c197
+< E Q2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q2 H2026-11-01T10:20:00Z t.accessed 2026-12-08T08:36:57Z
+173c203,218
+< E Q2 H2026-11-01T10:20:00Z usage 0
+---
+> E Q2 H2026-11-01T10:20:00Z usage 1
+> E Q2 H2026-12-08T08:37:20Z S Notes p=0 ""
+> E Q2 H2026-12-08T08:37:20Z S Password p=1 "q2-old-phone"
+> E Q2 H2026-12-08T08:37:20Z S Title p=0 "Q2"
+> E Q2 H2026-12-08T08:37:20Z S URL p=0 ""
+> E Q2 H2026-12-08T08:37:20Z S UserName p=0 "user-q2"
+> E Q2 H2026-12-08T08:37:20Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E Q2 H2026-12-08T08:37:20Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E Q2 H2026-12-08T08:37:20Z prev -
+> E Q2 H2026-12-08T08:37:20Z t.accessed 2026-12-08T08:37:22Z
+> E Q2 H2026-12-08T08:37:20Z t.created 2026-11-01T10:20:00Z
+> E Q2 H2026-12-08T08:37:20Z t.expires 0 2026-11-01T10:00:00Z
+> E Q2 H2026-12-08T08:37:20Z t.location 2026-11-01T10:20:00Z
+> E Q2 H2026-12-08T08:37:20Z t.modified 2026-12-08T08:37:20Z
+> E Q2 H2026-12-08T08:37:20Z tags []
+> E Q2 H2026-12-08T08:37:20Z usage 3
+180c225
+< E Q2 history.count 1
+---
+> E Q2 history.count 2
+199c244
+< E Q3 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q3 H2026-11-01T10:20:00Z t.accessed 2026-12-08T08:38:04Z
+205c250,265
+< E Q3 H2026-11-01T10:20:00Z usage 0
+---
+> E Q3 H2026-11-01T10:20:00Z usage 1
+> E Q3 H2026-12-08T08:38:28Z S Notes p=0 ""
+> E Q3 H2026-12-08T08:38:28Z S Password p=1 "q3-desktop"
+> E Q3 H2026-12-08T08:38:28Z S Title p=0 "Q3"
+> E Q3 H2026-12-08T08:38:28Z S URL p=0 ""
+> E Q3 H2026-12-08T08:38:28Z S UserName p=0 "user-q3"
+> E Q3 H2026-12-08T08:38:28Z autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E Q3 H2026-12-08T08:38:28Z misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E Q3 H2026-12-08T08:38:28Z prev -
+> E Q3 H2026-12-08T08:38:28Z t.accessed 2026-12-08T08:38:28Z
+> E Q3 H2026-12-08T08:38:28Z t.created 2026-11-01T10:20:00Z
+> E Q3 H2026-12-08T08:38:28Z t.expires 0 2026-11-01T10:00:00Z
+> E Q3 H2026-12-08T08:38:28Z t.location 2026-11-01T10:20:00Z
+> E Q3 H2026-12-08T08:38:28Z t.modified 2026-12-08T08:38:28Z
+> E Q3 H2026-12-08T08:38:28Z tags []
+> E Q3 H2026-12-08T08:38:28Z usage 0
+207c267
+< E Q3 S Password p=1 "q3-desktop"
+---
+> E Q3 S Password p=1 "q3-old-phone"
+212c272
+< E Q3 history.count 1
+---
+> E Q3 history.count 2
+216c276
+< E Q3 t.accessed 2026-12-08T08:38:28Z
+---
+> E Q3 t.accessed 2026-12-08T08:38:30Z
+222c282,299
+< E Q3 usage 0
+---
+> E Q3 usage 3
+> E ~f1ec4dd4 S Notes p=0 ""
+> E ~f1ec4dd4 S Password p=1 ""
+> E ~f1ec4dd4 S Title p=0 "phone-new"
+> E ~f1ec4dd4 S URL p=0 ""
+> E ~f1ec4dd4 S UserName p=0 ""
+> E ~f1ec4dd4 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~f1ec4dd4 history.count 0
+> E ~f1ec4dd4 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~f1ec4dd4 parent Root (Synchronize probe)
+> E ~f1ec4dd4 prev -
+> E ~f1ec4dd4 t.accessed 2026-12-08T08:39:18Z
+> E ~f1ec4dd4 t.created 2026-12-08T08:39:08Z
+> E ~f1ec4dd4 t.expires 0 2026-12-08T08:34:21Z
+> E ~f1ec4dd4 t.location 2026-12-08T08:39:08Z
+> E ~f1ec4dd4 t.modified 2026-12-08T08:39:18Z
+> E ~f1ec4dd4 tags []
+> E ~f1ec4dd4 usage 1
+225c302
+< F groups 4 entries 9
+---
+> F groups 4 entries 10
+227c304
+< F version 4.1
+---
+> F version 4.0
+267c344
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+280,281c357,358
+< M CD KPG.NewKey = "{\"added\":\"by the desktop\"}" @2026-11-01T18:00:00Z
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.NewKey = "{\"added\":\"by the desktop\"}" @none
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

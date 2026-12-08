@@ -1,0 +1,30 @@
+855a856,872
+> E ~8c4d72eb S Notes p=0 ""
+> E ~8c4d72eb S Password p=1 ""
+> E ~8c4d72eb S Title p=0 "k2a-added"
+> E ~8c4d72eb S URL p=0 ""
+> E ~8c4d72eb S UserName p=0 "invented-default-user"
+> E ~8c4d72eb autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~8c4d72eb history.count 0
+> E ~8c4d72eb misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~8c4d72eb parent Root (Storage probe)
+> E ~8c4d72eb prev -
+> E ~8c4d72eb t.accessed 2026-12-08T11:38:14Z
+> E ~8c4d72eb t.created 2026-12-08T11:38:07Z
+> E ~8c4d72eb t.expires 0 2026-12-08T11:37:55Z
+> E ~8c4d72eb t.location 2026-12-08T11:38:07Z
+> E ~8c4d72eb t.modified 2026-12-08T11:38:14Z
+> E ~8c4d72eb tags []
+> E ~8c4d72eb usage 1
+858c875
+< F groups 13 entries 41
+---
+> F groups 13 entries 42
+1018c1035
+< G Root children groups=8 entries=0
+---
+> G Root children groups=8 entries=1
+1024c1041
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T03:48:28Z

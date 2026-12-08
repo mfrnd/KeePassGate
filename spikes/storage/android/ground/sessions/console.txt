@@ -1,0 +1,85 @@
+== k2a-save-argon into-kp: 23 lines differ from the base, 4 from the phone's file, 23 from KeePass's copy
+== k2a-save-argon into-phone: 23 lines differ from the base, 4 from the phone's file, 23 from KeePass's copy
+== k2a-edit-e1 into-kp: 38 lines differ from the base, 4 from the phone's file, 38 from KeePass's copy
+== k2a-edit-e1 into-phone: 30 lines differ from the base, 12 from the phone's file, 30 from KeePass's copy
+== k2a-edit-carriers into-kp: 71 lines differ from the base, 4 from the phone's file, 71 from KeePass's copy
+== k2a-edit-carriers into-phone: 59 lines differ from the base, 16 from the phone's file, 59 from KeePass's copy
+== k2a-merge-CP-with-C into-kp: 154 lines differ from the base, 4 from the phone's file, 154 from KeePass's copy
+== k2a-merge-CP-with-C into-phone: 152 lines differ from the base, 6 from the phone's file, 152 from KeePass's copy
+== k2a-merge-CP-with-P into-kp: 88 lines differ from the base, 4 from the phone's file, 88 from KeePass's copy
+== k2a-merge-CP-with-P into-phone: 88 lines differ from the base, 4 from the phone's file, 88 from KeePass's copy
+== k2a-merge-PC-with-C into-kp: 152 lines differ from the base, 4 from the phone's file, 152 from KeePass's copy
+== k2a-merge-PC-with-C into-phone: 152 lines differ from the base, 4 from the phone's file, 152 from KeePass's copy
+== k2a-merge-PC-with-P into-kp: 90 lines differ from the base, 4 from the phone's file, 90 from KeePass's copy
+== k2a-merge-PC-with-P into-phone: 88 lines differ from the base, 6 from the phone's file, 88 from KeePass's copy
+== kpd-save-argon into-kp: 38 lines differ from the base, 4 from the phone's file, 38 from KeePass's copy
+== kpd-save-argon into-phone: 35 lines differ from the base, 7 from the phone's file, 35 from KeePass's copy
+== kpd-edit-e1 into-kp: 43 lines differ from the base, 7 from the phone's file, 43 from KeePass's copy
+== kpd-edit-e1 into-phone: 41 lines differ from the base, 3 from the phone's file, 41 from KeePass's copy
+== kpd-edit-carriers into-kp: 76 lines differ from the base, 7 from the phone's file, 76 from KeePass's copy
+== kpd-edit-carriers into-phone: 74 lines differ from the base, 3 from the phone's file, 74 from KeePass's copy
+== kpd-delete into-kp: 37 lines differ from the base, 4 from the phone's file, 37 from KeePass's copy
+== kpd-delete into-phone: 28 lines differ from the base, 11 from the phone's file, 28 from KeePass's copy
+== kpdx-save-argon into-kp: 27 lines differ from the base, 2 from the phone's file, 27 from KeePass's copy
+== kpdx-save-argon into-phone: 27 lines differ from the base, 2 from the phone's file, 27 from KeePass's copy
+== kpdx-edit-e1 into-kp: 40 lines differ from the base, 2 from the phone's file, 40 from KeePass's copy
+== kpdx-edit-e1 into-phone: 40 lines differ from the base, 2 from the phone's file, 40 from KeePass's copy
+== kpdx-edit-carriers into-kp: 75 lines differ from the base, 2 from the phone's file, 75 from KeePass's copy
+== kpdx-edit-carriers into-phone: 75 lines differ from the base, 2 from the phone's file, 75 from KeePass's copy
+== kpdx-rename-g into-kp: 32 lines differ from the base, 2 from the phone's file, 32 from KeePass's copy
+== kpdx-rename-g into-phone: 32 lines differ from the base, 2 from the phone's file, 32 from KeePass's copy
+== kpdx-delete into-kp: 38 lines differ from the base, 2 from the phone's file, 38 from KeePass's copy
+== kpdx-delete into-phone: 38 lines differ from the base, 2 from the phone's file, 38 from KeePass's copy
+== kpdx-merge-fromCP-with-C into-kp: 111 lines differ from the base, 30 from the phone's file, 111 from KeePass's copy
+== kpdx-merge-fromCP-with-C into-phone: 111 lines differ from the base, 28 from the phone's file, 111 from KeePass's copy
+== kpdx-merge-fromCP-with-P into-kp: 73 lines differ from the base, 8 from the phone's file, 73 from KeePass's copy
+== kpdx-merge-fromCP-with-P into-phone: 69 lines differ from the base, 12 from the phone's file, 69 from KeePass's copy
+== kpdx-merge-fromPC-with-C into-kp: 131 lines differ from the base, 2 from the phone's file, 131 from KeePass's copy
+== kpdx-merge-fromPC-with-C into-phone: 127 lines differ from the base, 6 from the phone's file, 127 from KeePass's copy
+== kpdx-merge-fromPC-with-P into-kp: 71 lines differ from the base, 8 from the phone's file, 71 from KeePass's copy
+== kpdx-merge-fromPC-with-P into-phone: 75 lines differ from the base, 4 from the phone's file, 75 from KeePass's copy
+sync-all.sh: 49.2 s
+labels: 20
+item7.sh: summary lines 96
+item7.sh: 568.1 s
+sync.sh: 30.0 s
+labels: 103
+final-verdicts.txt: 2 runs
+== item8-k2a-rename-g roundtrip: 34 lines differ from the base, 0 from the phone's file, 34 from KeePass's copy
+== item8-k2a-rename-g into-kp: 32 lines differ from the base, 2 from the phone's file, 32 from KeePass's copy
+== item8-k2a-rename-g into-phone: 32 lines differ from the base, 2 from the phone's file, 32 from KeePass's copy
+== item8-k2a-delete roundtrip: 34 lines differ from the base, 0 from the phone's file, 34 from KeePass's copy
+== item8-k2a-delete into-kp: 32 lines differ from the base, 2 from the phone's file, 32 from KeePass's copy
+== item8-k2a-delete into-phone: 24 lines differ from the base, 10 from the phone's file, 24 from KeePass's copy
+== item8-k2a-move roundtrip: 16 lines differ from the base, 0 from the phone's file, 16 from KeePass's copy
+== item8-k2a-move into-kp: 14 lines differ from the base, 2 from the phone's file, 14 from KeePass's copy
+== item8-k2a-move into-phone: 14 lines differ from the base, 2 from the phone's file, 14 from KeePass's copy
+== item8-k2a-save-aes roundtrip: 23 lines differ from the base, 0 from the phone's file, 23 from KeePass's copy
+== item8-k2a-save-aes into-kp: 21 lines differ from the base, 2 from the phone's file, 21 from KeePass's copy
+== item8-k2a-save-aes into-phone: 21 lines differ from the base, 2 from the phone's file, 21 from KeePass's copy
+== item8-k2a-save-aes-nocd roundtrip: 23 lines differ from the base, 0 from the phone's file, 23 from KeePass's copy
+== item8-k2a-save-aes-nocd into-kp: 21 lines differ from the base, 2 from the phone's file, 21 from KeePass's copy
+== item8-k2a-save-aes-nocd into-phone: 21 lines differ from the base, 2 from the phone's file, 21 from KeePass's copy
+== item8-k2a-save-aes-plain roundtrip: 23 lines differ from the base, 4 from the phone's file, 23 from KeePass's copy
+== item8-k2a-save-aes-plain into-kp: 23 lines differ from the base, 4 from the phone's file, 23 from KeePass's copy
+== item8-k2a-save-aes-plain into-phone: 23 lines differ from the base, 4 from the phone's file, 23 from KeePass's copy
+== item8-kpdx-move roundtrip: 36 lines differ from the base, 0 from the phone's file, 36 from KeePass's copy
+== item8-kpdx-move into-kp: 56 lines differ from the base, 20 from the phone's file, 56 from KeePass's copy
+== item8-kpdx-move into-phone: 56 lines differ from the base, 20 from the phone's file, 56 from KeePass's copy
+== item8-kpdx-save-aes roundtrip: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes into-kp: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes into-phone: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-nocd roundtrip: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-nocd into-kp: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-nocd into-phone: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-plain roundtrip: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-plain into-kp: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+== item8-kpdx-save-aes-plain into-phone: 25 lines differ from the base, 0 from the phone's file, 25 from KeePass's copy
+item8.sh: 10 labels, 77.0 s
+expect.sh k2a-synchronize s4-both-cacheonly-merge-r1: 4 lines
+expect.sh k2a-synchronize s4-both-cacheonly-merge-r2: 4 lines
+expect.sh k2a-synchronize s4-both-cacheonly-overwrite-r1: 4 lines
+expect.sh k2a-synchronize s4B-both-cacheonly-bgsync-merge-r1: 4 lines
+expect.sh k2a-synchronize s4b-both-serverstopped-merge-r1: 4 lines
+expect.sh k2a-background adv-r1: 4 lines
+expect.sh k2a-background sftp-s4-merge-r1: 4 lines

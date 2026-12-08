@@ -1,0 +1,1235 @@
+### 2026-12-08T11:23:07.667Z dx-mf-hang kpdx mfHNESTe-r2 flow=kpdx-B-from-hang.flow target=HNESTe source=HNESTa reset=snapshot state=dx NAME=kpdx-mfHNESTe SRCNAME=kpdx-mfHNESTe-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx (versionName=4.5.8)
+OK
+load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 21.3 s, adb 0.3 s
+device clock 2026-12-08T10:57:40, host 2026-12-08T11:23:31.052Z
+device clock set: Tue Dec  8 11:23:31 UTC 2026
+new session after the load (8.1 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/HNESTe.kdbx: 1 file pushed, 0 skipped. 73.4 MB/s (16277 bytes in 0.000s)
+target sha256 318f255178c0246e0327c3ca3479e808125ab585b43e1e8cf0bdc9c587bf7e25
+arriving sha256 90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4
+[2026-12-08T11:23:39.444Z] kpdx-B-from-hang.flow:4 include kpdx-open.flow
+[2026-12-08T11:23:39.444Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=37ms (0ms mobile, 0ms wifi, 37ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-08T11:23:40.154Z]   (0.71 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-08T11:23:40.154Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T11:23:43.692Z]   (3.54 s: waitfor rid:open_database_button 30)
+[2026-12-08T11:23:43.692Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T11:23:44.011Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T11:23:49.511Z]   tapped (799, 2108) 'Open existing vault'
+[2026-12-08T11:23:52.160Z]   desc:Show roots after 2 press(es)
+[2026-12-08T11:23:52.160Z]   (8.47 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-08T11:23:52.160Z] kpdx-open.flow:7 include picker.flow
+[2026-12-08T11:23:52.160Z] picker.flow:4 pick kpdx-mfHNESTe.kdbx
+[2026-12-08T11:23:52.987Z]   tapped (350, 1271) 'kpdx-mfHNESTe.kdbx'
+[2026-12-08T11:23:52.987Z]   (0.83 s: pick kpdx-mfHNESTe.kdbx)
+[2026-12-08T11:23:52.987Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T11:23:57.929Z]   (4.94 s: waitfor rid:password_text_view 40)
+[2026-12-08T11:23:57.929Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T11:24:02.120Z]   typed 35 characters
+[2026-12-08T11:24:02.120Z]   (4.19 s: typepw rid:password_text_view <the password>)
+[2026-12-08T11:24:02.120Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T11:24:03.301Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:24:08.914Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:24:14.832Z]   tapped (895, 1435) 'Unlock'
+[2026-12-08T11:24:20.314Z]   rid:add_button after 3 press(es)
+[2026-12-08T11:24:20.314Z]   (18.19 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-08T11:24:20.314Z] kpdx-B-from-hang.flow:5 adb push <work>/work/base/HNESTa.kdbx /sdcard/Download/kpdx-mfHNESTe-src.kdbx
+<home>/kpg-emulator/files/bases/HNESTa.kdbx: 1 file pushed, 0 skipped. 291.5 MB/s (15893 bytes in 0.000s)
+[2026-12-08T11:24:20.338Z]   (0.02 s: raw push <home>/kpg-emulator/files/bases/HNESTa.kdbx /sdcard/Download/kpdx-mfHNESTe-src.kdbx)
+[2026-12-08T11:24:20.338Z] kpdx-B-from-hang.flow:6 sh sha256sum /sdcard/Download/kpdx-mfHNESTe-src.kdbx
+90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4  /sdcard/Download/kpdx-mfHNESTe-src.kdbx
+[2026-12-08T11:24:20.387Z]   (0.05 s: raw shell sha256sum /sdcard/Download/kpdx-mfHNESTe-src.kdbx)
+[2026-12-08T11:24:20.387Z] kpdx-B-from-hang.flow:7 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTe.kdbx
+16277 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
+[2026-12-08T11:24:20.429Z]   (0.04 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTe.kdbx)
+[2026-12-08T11:24:20.429Z] kpdx-B-from-hang.flow:8 sleep 4
+[2026-12-08T11:24:24.430Z]   (4.00 s: sleep 4)
+[2026-12-08T11:24:24.430Z] kpdx-B-from-hang.flow:9 drawer menu_merge_from
+[2026-12-08T11:24:46.349Z]   drawer open after 5 attempt(s)
+[2026-12-08T11:24:46.349Z]   (21.92 s: drawer rid:menu_merge_from)
+[2026-12-08T11:24:46.349Z] kpdx-B-from-hang.flow:10 tap menu_merge_from
+[2026-12-08T11:24:47.221Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
+[2026-12-08T11:24:47.221Z]   (0.87 s: tap rid:menu_merge_from)
+[2026-12-08T11:24:47.221Z] kpdx-B-from-hang.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T11:24:48.359Z]   (1.14 s: waitfor rid:setup_check_password_edit_text 20)
+[2026-12-08T11:24:48.359Z] kpdx-B-from-hang.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T11:24:51.243Z]   typed 'dumm'
+[2026-12-08T11:24:51.243Z]   (2.88 s: type rid:setup_check_password_edit_text dumm)
+[2026-12-08T11:24:51.243Z] kpdx-B-from-hang.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T11:24:52.544Z]   tapped (887, 1111) 'Check'
+[2026-12-08T11:24:54.921Z]   desc:Show roots after 1 press(es)
+[2026-12-08T11:24:54.921Z]   (3.68 s: tapuntil text:Check desc:Show roots 30)
+[2026-12-08T11:24:54.921Z] kpdx-B-from-hang.flow:14 include picker-src.flow
+[2026-12-08T11:24:54.921Z] picker-src.flow:2 pick kpdx-mfHNESTe-src.kdbx
+[2026-12-08T11:24:55.160Z]   tapped (350, 1271) 'kpdx-mfHNESTe-src.kdbx'
+[2026-12-08T11:24:55.161Z]   (0.24 s: pick kpdx-mfHNESTe-src.kdbx)
+[2026-12-08T11:24:55.161Z] kpdx-B-from-hang.flow:15 waitfor title_database 30
+[2026-12-08T11:24:58.610Z]   (3.45 s: waitfor rid:title_database 30)
+[2026-12-08T11:24:58.610Z] kpdx-B-from-hang.flow:16 typepw password_text_view <the password>
+[2026-12-08T11:25:01.724Z]   typed 35 characters
+[2026-12-08T11:25:01.724Z]   (3.11 s: typepw rid:password_text_view <the password>)
+[2026-12-08T11:25:01.724Z] kpdx-B-from-hang.flow:17 tap ^OK$
+[2026-12-08T11:25:02.044Z]   tapped (887, 1173) 'OK'
+[2026-12-08T11:25:02.044Z]   (0.32 s: tap text:OK)
+[2026-12-08T11:25:02.044Z] kpdx-B-from-hang.flow:18 sleep 15
+[2026-12-08T11:25:17.044Z]   (15.00 s: sleep 15)
+[2026-12-08T11:25:17.044Z] kpdx-B-from-hang.flow:19 log 15 s after OK
+[2026-12-08T11:25:17.044Z]   15 s after OK
+[2026-12-08T11:25:17.044Z]   (0.00 s: log 15 s after OK)
+[2026-12-08T11:25:17.044Z] kpdx-B-from-hang.flow:20 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.1' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (427, 471)   id=nav_database_name            text='Storage probe DX (invented)' desc=''
+  ImageView           (829, 483)   id=nav_database_color           text='' desc='Database color'
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-mfHNESTe.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='38' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (261, 1200)  id=node_text                    text='GD' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (318, 1354)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1509)  id=node_container               text='' desc=''
+  TextView            (64, 1489)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1509)  id=node_icon                    text='' desc=''
+  TextView            (344, 1508)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1509)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-08T11:25:17.263Z]   (0.22 s: list)
+[2026-12-08T11:25:17.263Z] kpdx-B-from-hang.flow:21 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
+  Mem:  3057296K total,  2659604K used,   397692K free,  29540352 buffers
+ Swap:  2292968K total,         0 used,  2292968K free,  1427160K cached
+400%cpu  11%user   0%nice  26%sys 363%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         %CPU S     TIME+[ARGS]
+   298 root          0.0 S   0:04.00 zygote64
+   302 root          0.0 S   0:02.02 zygote
+   665 wifi          0.0 S   0:00.15 wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+   454 wifi          0.0 S   0:00.14 wificond
+   842 webview_zygote 0.0 S  0:00.06 webview_zygote
+   193 root          0.0 S   0:00.45 vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+   155 root          0.0 S   0:00.18 ueventd
+   433 nobody        0.0 S   0:00.86 traced_probes
+   434 nobody        0.0 S   0:00.12 traced
+  5757 root         11.1 R   0:00.03 top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+   291 tombstoned    0.0 S   0:00.00 tombstoned
+   518 system        3.7 S   1:11.68 system_server
+   359 system        3.7 S   0:19.40 surfaceflinger
+   453 root          0.0 S   0:00.15 storaged
+   296 statsd        0.0 S   0:01.43 statsd
+   189 shell         0.0 S   0:00.01 sh
+   182 system        0.0 S   0:01.71 servicemanager
+   190 root          0.0 S   0:00.02 qemu-props
+   297 root          0.0 S   0:00.81 netd
+   452 media         0.0 S   0:00.40 mediaserver
+   459 mediacodec    0.0 S   0:00.37 media.swcodec oid.media.swcodec/bin/mediaswcodec
+   450 media         0.0 S   0:00.17 media.metrics diametrics
+   353 audioserver   0.0 S   0:00.16 media.log n/audioserver
+   449 mediaex       0.0 S   0:00.21 media.extractor aextractor
+   456 mediacodec    0.0 S   0:00.22 media.codec hw/android.hardware.media.omx@1.0-service
+   425 mdnsr         0.0 S   0:00.35 mdnsd
+   180 logd          3.7 S   0:07.07 logd
+  5355 root          0.0 S   0:00.99 logcat -v threadtime
+   387 logd          3.7 S   0:02.72 logcat -Q
+   181 lmkd          0.0 S   0:01.02 lmkd
+   480 llkd          0.0 S   0:00.36 llkd
+   458 radio         0.0 S   0:00.32 libgoldfish-rild
+   445 keystore      0.0 S   0:00.13 keystore /data/misc/keystore
+   306 root          0.0 S   0:00.07 iptables-restore --noflush -w -v
+   307 root          0.0 S   0:00.05 ip6tables-restore --noflush -w -v
+   442 iorapd        0.0 S   0:00.41 iorapd
+   595 iorapd        0.0 S   0:00.02 iorap.prefetcherd --input-fd 7 --output-fd 8
+  5411 u0_a171       3.7 S   0:19.72 io.appium.uiautomator2.server
+  3499 u0_a169       0.0 S   0:02.98 io.appium.settings
+   441 root          0.0 S   0:00.49 installd
+   153 root          0.0 S   0:00.03 init subcontext u:r:vendor_init:s0 15
+     1 root          0.0 S   0:11.71 init second_stage
+   440 incidentd     0.0 S   0:00.01 incidentd
+   183 system        0.0 S   0:00.53 hwservicemanager
+   357 gpu_service   0.0 S   0:00.01 gpuservice
+   462 system        0.0 S   0:00.03 gatekeeperd /data/misc/gatekeeper
+   438 drm           0.0 S   0:00.05 drmserver
+   414 root          0.0 S   0:00.35 dhcpclient -i wlan0 --no-gateway
+   429 root          0.0 S   0:00.02 dhcpclient -i eth0 --no-gateway
+   354 credstore     0.0 S   0:00.01 credstore /data/misc/credstore
+   286 root          0.0 S   0:00.04 createns router
+  5477 u0_a168       0.0 S   0:26.89 com.kunzisoft.keepass.libre
+  1392 u0_a119       0.0 S   0:03.09 com.google.process.gservices
+  1835 u0_a119       0.0 S   0:00.67 com.google.process.gapps
+  4384 u0_a147       0.0 S   0:02.73 com.google.android.youtube
+  4267 u0_a141       0.0 S   0:00.80 com.google.android.videos
+  1416 u0_a159       0.0 S   0:01.72 com.google.android.providers.media.module
+  1285 u0_a132       0.0 S   0:07.94 com.google.android.inputmethod.latin
+  2779 u0_a114       0.0 S   0:02.13 com.google.android.ims
+  1615 u0_a123       0.0 S   0:07.89 com.google.android.googlequicksearchbox:search
+  1455 u0_a123       0.0 S   0:00.50 com.google.android.googlequicksearchbox:interactor
+  5712 u0_a119       0.0 S   0:01.00 com.google.android.gms.unstable
+  1186 u0_a119       0.0 S   0:17.91 com.google.android.gms.persistent
+  1696 u0_a119       0.0 S   0:12.19 com.google.android.gms
+   929 u0_a165       0.0 S   0:00.40 com.google.android.ext.services
+  4804 u0_a92        0.0 S   0:07.53 com.google.android.documentsui
+  5153 u0_a130       0.0 S   0:00.14 com.google.android.deskclock
+  3343 u0_a145       0.0 S   0:01.91 com.google.android.calendar
+  5049 u0_a139       0.0 S   0:03.06 com.google.android.apps.youtube.music
+  5007 u0_a113       0.0 S   0:00.88 com.google.android.apps.wellbeing
+  3133 u0_a135       0.0 S   0:02.24 com.google.android.apps.photos
+  1061 u0_a153       0.0 S   0:05.85 com.google.android.apps.nexuslauncher
+  2579 u0_a146       0.0 S   0:06.19 com.google.android.apps.messaging
+  4838 u0_a140       0.0 S   0:01.74 com.google.android.apps.docs
+   687 u0_a157       0.0 S   0:15.34 com.android.systemui
+   852 secure_element 0.0 S  0:00.07 com.android.se
+  2369 u0_a84        0.0 S   0:00.30 com.android.providers.calendar
+   910 radio         0.0 S   0:05.69 com.android.phone
+   816 network_stack 0.0 S   0:01.68 com.android.networkstack.process
+  1507 radio         0.0 S   0:00.09 com.android.ims.rcsservice
+  4581 u0_a86        0.0 S   0:00.89 com.android.externalstorage
+  1536 system        0.0 S   0:00.08 com.android.emulator.multidisplay
+  4537 u0_a122       0.0 S   0:00.30 com.android.dialer
+   667 bluetooth     0.0 S   0:01.17 com.android.bluetooth
+   437 cameraserver  0.0 S   0:00.54 cameraserver
+   397 audioserver   0.0 S   0:04.81 audioserver
+  5396 root          3.7 S   0:01.73 app_process /system/bin com.android.commands.am.Am instrument -w --no-window-animation -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+   218 system        0.0 S   0:00.15 android.system.suspend@1.0-service
+  5575 u0_a79        0.0 S   0:00.69 android.process.acore
+   303 system        0.0 S   0:00.00 android.hidl.allocator@1.0-service
+   338 wifi          0.0 S   0:00.39 android.hardware.wifi@1.0-service
+   349 system        0.0 S   0:00.02 android.hardware.vibrator-service.example
+   335 system        0.0 S   0:00.01 android.hardware.usb@1.0-service
+   334 system        0.0 S   0:00.01 android.hardware.thermal@2.0-service.mock
+   333 system        0.0 S   0:04.53 android.hardware.sensors@2.1-service.multihal
+   348 system        0.0 S   0:00.01 android.hardware.rebootescrow-service.default
+   327 system        0.0 S   0:00.00 android.hardware.power.stats@1.0-service.mock
+   347 nobody        0.0 S   0:00.00 android.hardware.power-service.example
+   326 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-quant
+   325 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-minimal
+   324 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-slow
+   323 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-fast
+   322 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-all
+   341 nobody        0.0 S   0:00.00 android.hardware.lights-service.example
+   201 system        0.0 S   0:00.03 android.hardware.keymaster@4.1-service
+   603 nobody        0.0 S   0:00.01 android.hardware.input.classifier@1.0-service.default
+   339 nobody        0.0 S   0:00.01 android.hardware.identity-service.example
+   320 system        0.0 S   0:00.15 android.hardware.health@2.1-service
+   319 system        0.0 S   0:15.03 android.hardware.graphics.composer@2.3-service
+   318 system        3.7 S   0:01.58 android.hardware.graphics.allocator@3.0-service
+   769 gps           0.0 S   0:00.31 android.hardware.gnss@2.0-service.ranchu
+   317 system        0.0 S   0:00.06 android.hardware.gatekeeper@1.0-service.software
+   316 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.widevine
+   315 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.clearkey
+   314 media         0.0 S   0:00.03 android.hardware.drm@1.0-service
+   313 context_hub   0.0 S   0:00.01 android.hardware.contexthub@1.1-service.mock
+   312 media         0.0 S   0:00.03 android.hardware.cas@1.2-service
+   311 system        0.0 S   0:00.06 android.hardware.camera.provider@2.6-service-google
+   310 cameraserver  0.0 S   0:00.16 android.hardware.camera.provider@2.4-service
+   309 bluetooth     0.0 S   0:09.81 android.hardware.bluetooth@1.1-service.sim
+   465 system        0.0 S   0:00.02 android.hardware.biometrics.fingerprint@2.1-service
+   464 system        0.0 S   0:00.00 android.hardware.biometrics.face@1.0-service.example
+   305 system        0.0 S   0:00.02 android.hardware.authsecret@1.0-service
+   304 audioserver   0.0 S   0:03.66 android.hardware.audio.service.ranchu
+   219 system        0.0 S   0:00.00 android.hardware.atrace@1.0-service
+  1730 root          3.7 S   0:10.31 adbd --root_seclabel=u:r:su:s0
+  3425 root          0.0 S   0:00.09 abb
+    33 root          0.0 I   0:00.00 [writeback]
+    91 root          0.0 S   0:00.00 [watchdogd]
+   130 root          0.0 I   0:00.00 [usbip_event]
+   102 root          0.0 I   0:00.00 [uas]
+   126 root          0.0 S   0:00.00 [sugov:3]
+   125 root          0.0 S   0:00.00 [sugov:2]
+   124 root          0.0 S   0:00.00 [sugov:1]
+   123 root          0.0 S   0:00.00 [sugov:0]
+    30 root          0.0 S   0:00.00 [rcu_tasks_kthre]
+    10 root          3.7 I   0:02.93 [rcu_preempt]
+     4 root          0.0 I   0:00.00 [rcu_par_gp]
+     3 root          0.0 I   0:00.00 [rcu_gp]
+   184 root          0.0 S   0:00.00 [psimon]
+    32 root          0.0 S   0:00.00 [oom_reaper]
+    29 root          0.0 I   0:00.00 [netns]
+     8 root          0.0 I   0:00.00 [mm_percpu_wq]
+    25 root          0.0 S   0:00.40 [migration/3]
+    20 root          0.0 S   0:00.38 [migration/2]
+    15 root          0.0 S   0:00.36 [migration/1]
+    11 root          0.0 S   0:00.06 [migration/0]
+   128 root          0.0 I   0:00.00 [md]
+   238 root          0.0 S   0:00.01 [loop9]
+   236 root          0.0 S   0:00.00 [loop8]
+   234 root          0.0 S   0:00.00 [loop7]
+   232 root          0.0 S   0:00.00 [loop6]
+   173 root          0.0 S   0:00.00 [loop5]
+   171 root          0.0 S   0:00.00 [loop4]
+   169 root          0.0 S   0:00.00 [loop3]
+   167 root          0.0 S   0:00.00 [loop2]
+   275 root          0.0 S   0:00.01 [loop27]
+   273 root          0.0 S   0:00.01 [loop26]
+   271 root          0.0 S   0:00.00 [loop25]
+   269 root          0.0 S   0:00.01 [loop24]
+   267 root          0.0 S   0:00.00 [loop23]
+   265 root          0.0 S   0:00.01 [loop22]
+   263 root          0.0 S   0:00.01 [loop21]
+   261 root          0.0 S   0:00.00 [loop20]
+   165 root          0.0 S   0:00.04 [loop1]
+   259 root          0.0 S   0:00.21 [loop19]
+   257 root          0.0 S   0:00.03 [loop18]
+   255 root          0.0 S   0:00.01 [loop17]
+   253 root          0.0 S   0:00.01 [loop16]
+   251 root          0.0 S   0:00.00 [loop15]
+   249 root          0.0 S   0:00.06 [loop14]
+   247 root          0.0 S   0:00.01 [loop13]
+   245 root          0.0 S   0:00.00 [loop12]
+   243 root          0.0 S   0:00.00 [loop11]
+   240 root          0.0 S   0:00.11 [loop10]
+   163 root          0.0 S   0:00.02 [loop0]
+   209 root          0.0 I   0:00.34 [kworker/u9:4-blk_crypto_wq]
+   208 root          0.0 I   0:00.00 [kworker/u9:3-blk_crypto_wq]
+   207 root          0.0 I   0:00.25 [kworker/u9:2-fscrypt_read_queue]
+   206 root          0.0 I   0:00.33 [kworker/u9:1-blk_crypto_wq]
+    86 root          0.0 I   0:00.34 [kworker/u9:0-fscrypt_read_queue]
+   151 root          0.0 I   0:00.58 [kworker/u8:4-kverityd]
+   147 root          0.0 I   0:00.90 [kworker/u8:3-kverityd]
+   146 root          0.0 I   0:00.12 [kworker/u8:2-kverityd]
+   101 root          0.0 I   0:01.63 [kworker/u8:1-phy0]
+     7 root          3.7 I   0:01.97 [kworker/u8:0-phy0]
+  3553 root          0.0 I   0:00.03 [kworker/3:3-cgroup_pidlist_destroy]
+   127 root          0.0 I   0:00.10 [kworker/3:2-events]
+   132 root          0.0 I   0:00.08 [kworker/3:1H-kblockd]
+    54 root          0.0 I   0:00.05 [kworker/3:1-cgroup_destroy]
+    28 root          0.0 I   0:00.00 [kworker/3:0H-kblockd]
+    27 root          0.0 I   0:00.02 [kworker/3:0-events]
+   131 root          0.0 I   0:00.08 [kworker/2:3-events]
+   121 root          0.0 I   0:00.00 [kworker/2:2-usb_hub_wq]
+   135 root          0.0 I   0:00.15 [kworker/2:1H-kblockd]
+    92 root          0.0 I   0:00.07 [kworker/2:1-cgroup_pidlist_destroy]
+    23 root          0.0 I   0:00.00 [kworker/2:0H-kblockd]
+    22 root          0.0 I   0:00.00 [kworker/2:0-cgroup_pidlist_destroy]
+  5242 root          0.0 I   0:00.00 [kworker/1:3-cgroup_pidlist_destroy]
+   122 root          0.0 I   0:00.06 [kworker/1:2-events]
+   134 root          0.0 I   0:00.58 [kworker/1:1H-kblockd]
+    61 root          0.0 I   0:01.30 [kworker/1:1-events]
+    18 root          0.0 I   0:00.00 [kworker/1:0H-kblockd]
+    17 root          0.0 I   0:01.34 [kworker/1:0-cgroup_destroy]
+  3869 root          0.0 I   0:00.13 [kworker/0:3-events]
+   129 root          0.0 I   0:00.01 [kworker/0:2-cgroup_destroy]
+   133 root          0.0 I   0:00.10 [kworker/0:1H-kblockd]
+    12 root          0.0 I   0:00.12 [kworker/0:1-events]
+     6 root          0.0 I   0:00.00 [kworker/0:0H-kblockd]
+     5 root          0.0 I   0:00.11 [kworker/0:0-events]
+   144 root          0.0 I   0:00.00 [kverityd]
+     2 root          0.0 S   0:00.04 [kthreadd]
+    98 root          0.0 S   0:00.00 [kswapd0]
+    26 root          7.4 S   0:01.46 [ksoftirqd/3]
+    21 root          0.0 S   0:01.20 [ksoftirqd/2]
+    16 root          0.0 S   0:02.70 [ksoftirqd/1]
+     9 root          0.0 S   0:01.28 [ksoftirqd/0]
+   105 root          0.0 S   0:00.00 [krfcommd]
+   203 root          0.0 I   0:00.00 [kdmflush]
+   143 root          0.0 I   0:00.00 [kdmflush]
+   142 root          0.0 I   0:00.00 [kdmflush]
+   141 root          0.0 I   0:00.00 [kdmflush]
+   140 root          0.0 I   0:00.00 [kdmflush]
+   139 root          0.0 I   0:00.00 [kdmflush]
+    34 root          0.0 S   0:00.00 [kcompactd0]
+    85 root          0.0 I   0:00.00 [kblockd]
+    31 root          0.0 S   0:00.02 [kauditd]
+   137 root          0.0 S   0:00.00 [jbd2/vdd1-8]
+   214 root          0.0 S   0:01.13 [jbd2/dm-5-8]
+   104 root          0.0 I   0:00.00 [ipv6_addrconf]
+    89 root          0.0 S   0:00.00 [ion_system_heap]
+   136 root          0.0 S   0:00.00 [hwrng]
+   276 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   274 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   272 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   270 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   268 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   266 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   264 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   262 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   260 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   258 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   256 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   254 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   252 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   250 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   248 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   246 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   244 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   242 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   239 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   237 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   235 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   233 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   215 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   174 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   172 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   170 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   168 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   166 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   164 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   150 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   149 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   148 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   145 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   138 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   103 root          0.0 I   0:00.00 [dm_bufio_cache]
+    90 root          0.0 I   0:00.00 [devfreq_wq]
+    51 root          0.0 I   0:00.00 [cryptd]
+    24 root          0.0 S   0:00.00 [cpuhp/3]
+    19 root          0.0 S   0:00.01 [cpuhp/2]
+    14 root          0.0 S   0:00.00 [cpuhp/1]
+    13 root          0.0 S   0:00.00 [cpuhp/0]
+    93 root          0.0 I   0:00.00 [cfg80211]
+    88 root          0.0 I   0:00.00 [blkcg_punt_bio]
+    87 root          0.0 I   0:00.00 [blk_crypto_wq]
+   100 root          0.0 I   0:00.00 [acpi_thermal_pm]
+[2026-12-08T11:25:17.599Z]   (0.34 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
+[2026-12-08T11:25:17.599Z] kpdx-B-from-hang.flow:22 sleep 45
+[2026-12-08T11:26:02.599Z]   (45.00 s: sleep 45)
+[2026-12-08T11:26:02.599Z] kpdx-B-from-hang.flow:23 log 60 s after OK
+[2026-12-08T11:26:02.599Z]   60 s after OK
+[2026-12-08T11:26:02.600Z]   (0.00 s: log 60 s after OK)
+[2026-12-08T11:26:02.600Z] kpdx-B-from-hang.flow:24 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.1' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (427, 471)   id=nav_database_name            text='Storage probe DX (invented)' desc=''
+  ImageView           (829, 483)   id=nav_database_color           text='' desc='Database color'
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-mfHNESTe.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='38' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (261, 1200)  id=node_text                    text='GD' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (318, 1354)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1509)  id=node_container               text='' desc=''
+  TextView            (64, 1489)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1509)  id=node_icon                    text='' desc=''
+  TextView            (344, 1508)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1509)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-08T11:26:02.740Z]   (0.14 s: list)
+[2026-12-08T11:26:02.740Z] kpdx-B-from-hang.flow:25 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
+  Mem:  3057296K total,  2658688K used,   398608K free,  29589504 buffers
+ Swap:  2292968K total,         0 used,  2292968K free,  1426688K cached
+400%cpu  34%user   3%nice  28%sys 334%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         %CPU S     TIME+[ARGS]
+   298 root          0.0 S   0:04.00 zygote64
+   302 root          0.0 S   0:02.02 zygote
+   665 wifi          0.0 S   0:00.16 wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+   454 wifi          0.0 S   0:00.17 wificond
+   842 webview_zygote 0.0 S  0:00.06 webview_zygote
+   193 root          0.0 S   0:00.46 vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+   155 root          0.0 S   0:00.18 ueventd
+   433 nobody        0.0 S   0:00.86 traced_probes
+   434 nobody        0.0 S   0:00.12 traced
+  5772 root         13.7 R   0:00.06 top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+   291 tombstoned    0.0 S   0:00.00 tombstoned
+   518 system        3.4 S   1:14.42 system_server
+   359 system        6.8 S   0:22.02 surfaceflinger
+   453 root          0.0 S   0:00.15 storaged
+   296 statsd        0.0 S   0:01.48 statsd
+   189 shell         0.0 S   0:00.01 sh
+   182 system        0.0 S   0:01.73 servicemanager
+   190 root          0.0 S   0:00.02 qemu-props
+   297 root          0.0 S   0:00.82 netd
+   452 media         0.0 S   0:00.40 mediaserver
+   459 mediacodec    0.0 S   0:00.37 media.swcodec oid.media.swcodec/bin/mediaswcodec
+   450 media         0.0 S   0:00.17 media.metrics diametrics
+   353 audioserver   0.0 S   0:00.16 media.log n/audioserver
+   449 mediaex       0.0 S   0:00.21 media.extractor aextractor
+   456 mediacodec    0.0 S   0:00.22 media.codec hw/android.hardware.media.omx@1.0-service
+   425 mdnsr         0.0 S   0:00.35 mdnsd
+   180 logd          3.4 S   0:08.71 logd
+  5355 root          0.0 S   0:01.45 logcat -v threadtime
+   387 logd          3.4 S   0:03.27 logcat -Q
+   181 lmkd          0.0 S   0:01.06 lmkd
+   480 llkd          0.0 S   0:00.55 llkd
+   458 radio         0.0 S   0:00.33 libgoldfish-rild
+   445 keystore      0.0 S   0:00.13 keystore /data/misc/keystore
+   306 root          0.0 S   0:00.07 iptables-restore --noflush -w -v
+   307 root          0.0 S   0:00.05 ip6tables-restore --noflush -w -v
+   442 iorapd        0.0 S   0:00.41 iorapd
+   595 iorapd        0.0 S   0:00.02 iorap.prefetcherd --input-fd 7 --output-fd 8
+  5411 u0_a171      17.2 S   0:23.79 io.appium.uiautomator2.server
+  3499 u0_a169       0.0 S   0:02.98 io.appium.settings
+   441 root          0.0 S   0:00.49 installd
+   153 root          0.0 S   0:00.03 init subcontext u:r:vendor_init:s0 15
+     1 root          0.0 S   0:11.71 init second_stage
+   440 incidentd     0.0 S   0:00.01 incidentd
+   183 system        0.0 S   0:00.56 hwservicemanager
+   357 gpu_service   0.0 S   0:00.01 gpuservice
+   462 system        0.0 S   0:00.03 gatekeeperd /data/misc/gatekeeper
+   438 drm           0.0 S   0:00.05 drmserver
+   414 root          0.0 S   0:00.36 dhcpclient -i wlan0 --no-gateway
+   429 root          0.0 S   0:00.02 dhcpclient -i eth0 --no-gateway
+   354 credstore     0.0 S   0:00.01 credstore /data/misc/credstore
+   286 root          0.0 S   0:00.04 createns router
+  5477 u0_a168       0.0 S   0:26.91 com.kunzisoft.keepass.libre
+  1392 u0_a119       0.0 S   0:03.12 com.google.process.gservices
+  1835 u0_a119       0.0 S   0:00.67 com.google.process.gapps
+  4384 u0_a147       0.0 S   0:02.85 com.google.android.youtube
+  4267 u0_a141       0.0 S   0:00.80 com.google.android.videos
+  1416 u0_a159       0.0 S   0:01.73 com.google.android.providers.media.module
+  1285 u0_a132       0.0 S   0:07.97 com.google.android.inputmethod.latin
+  2779 u0_a114       0.0 S   0:02.21 com.google.android.ims
+  1615 u0_a123       0.0 S   0:07.90 com.google.android.googlequicksearchbox:search
+  1455 u0_a123       0.0 S   0:00.50 com.google.android.googlequicksearchbox:interactor
+  5712 u0_a119       0.0 S   0:01.05 com.google.android.gms.unstable
+  1186 u0_a119       0.0 S   0:18.10 com.google.android.gms.persistent
+  1696 u0_a119       0.0 S   0:12.56 com.google.android.gms
+   929 u0_a165       0.0 S   0:00.40 com.google.android.ext.services
+  4804 u0_a92        0.0 S   0:07.53 com.google.android.documentsui
+  5153 u0_a130       0.0 S   0:00.14 com.google.android.deskclock
+  3343 u0_a145       0.0 S   0:01.91 com.google.android.calendar
+  5049 u0_a139       0.0 S   0:03.29 com.google.android.apps.youtube.music
+  5007 u0_a113       0.0 S   0:00.88 com.google.android.apps.wellbeing
+  3133 u0_a135       0.0 S   0:02.25 com.google.android.apps.photos
+  1061 u0_a153       0.0 S   0:05.85 com.google.android.apps.nexuslauncher
+  2579 u0_a146       0.0 S   0:06.22 com.google.android.apps.messaging
+  4838 u0_a140       0.0 S   0:01.84 com.google.android.apps.docs
+   687 u0_a157       0.0 S   0:15.61 com.android.systemui
+   852 secure_element 0.0 S  0:00.07 com.android.se
+  2369 u0_a84        0.0 S   0:00.30 com.android.providers.calendar
+   910 radio         0.0 S   0:06.08 com.android.phone
+   816 network_stack 0.0 S   0:01.77 com.android.networkstack.process
+  1507 radio         0.0 S   0:00.09 com.android.ims.rcsservice
+  4581 u0_a86        0.0 S   0:00.89 com.android.externalstorage
+  1536 system        0.0 S   0:00.08 com.android.emulator.multidisplay
+  4537 u0_a122       0.0 S   0:00.35 com.android.dialer
+   667 bluetooth     0.0 S   0:01.17 com.android.bluetooth
+   437 cameraserver  0.0 S   0:00.55 cameraserver
+   397 audioserver   0.0 S   0:04.81 audioserver
+  5396 root          6.8 S   0:03.82 app_process /system/bin com.android.commands.am.Am instrument -w --no-window-animation -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+   218 system        0.0 S   0:00.15 android.system.suspend@1.0-service
+  5575 u0_a79        0.0 S   0:00.74 android.process.acore
+   303 system        0.0 S   0:00.00 android.hidl.allocator@1.0-service
+   338 wifi          0.0 S   0:00.44 android.hardware.wifi@1.0-service
+   349 system        0.0 S   0:00.02 android.hardware.vibrator-service.example
+   335 system        0.0 S   0:00.01 android.hardware.usb@1.0-service
+   334 system        0.0 S   0:00.01 android.hardware.thermal@2.0-service.mock
+   333 system        0.0 S   0:05.06 android.hardware.sensors@2.1-service.multihal
+   348 system        0.0 S   0:00.01 android.hardware.rebootescrow-service.default
+   327 system        0.0 S   0:00.00 android.hardware.power.stats@1.0-service.mock
+   347 nobody        0.0 S   0:00.00 android.hardware.power-service.example
+   326 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-quant
+   325 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-minimal
+   324 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-slow
+   323 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-fast
+   322 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-all
+   341 nobody        0.0 S   0:00.00 android.hardware.lights-service.example
+   201 system        0.0 S   0:00.03 android.hardware.keymaster@4.1-service
+   603 nobody        0.0 S   0:00.01 android.hardware.input.classifier@1.0-service.default
+   339 nobody        0.0 S   0:00.01 android.hardware.identity-service.example
+   320 system        0.0 S   0:00.17 android.hardware.health@2.1-service
+   319 system        0.0 S   0:15.55 android.hardware.graphics.composer@2.3-service
+   318 system        3.4 S   0:03.01 android.hardware.graphics.allocator@3.0-service
+   769 gps           0.0 S   0:00.38 android.hardware.gnss@2.0-service.ranchu
+   317 system        0.0 S   0:00.06 android.hardware.gatekeeper@1.0-service.software
+   316 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.widevine
+   315 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.clearkey
+   314 media         0.0 S   0:00.03 android.hardware.drm@1.0-service
+   313 context_hub   0.0 S   0:00.01 android.hardware.contexthub@1.1-service.mock
+   312 media         0.0 S   0:00.03 android.hardware.cas@1.2-service
+   311 system        0.0 S   0:00.06 android.hardware.camera.provider@2.6-service-google
+   310 cameraserver  0.0 S   0:00.16 android.hardware.camera.provider@2.4-service
+   309 bluetooth     0.0 S   0:10.90 android.hardware.bluetooth@1.1-service.sim
+   465 system        0.0 S   0:00.02 android.hardware.biometrics.fingerprint@2.1-service
+   464 system        0.0 S   0:00.00 android.hardware.biometrics.face@1.0-service.example
+   305 system        0.0 S   0:00.02 android.hardware.authsecret@1.0-service
+   304 audioserver   0.0 S   0:03.66 android.hardware.audio.service.ranchu
+   219 system        0.0 S   0:00.00 android.hardware.atrace@1.0-service
+  1730 root         10.3 S   0:12.70 adbd --root_seclabel=u:r:su:s0
+  3425 root          0.0 S   0:00.09 abb
+    33 root          0.0 I   0:00.00 [writeback]
+    91 root          0.0 S   0:00.00 [watchdogd]
+   130 root          0.0 I   0:00.00 [usbip_event]
+   102 root          0.0 I   0:00.00 [uas]
+   126 root          0.0 S   0:00.00 [sugov:3]
+   125 root          0.0 S   0:00.00 [sugov:2]
+   124 root          0.0 S   0:00.00 [sugov:1]
+   123 root          0.0 S   0:00.00 [sugov:0]
+    30 root          0.0 S   0:00.00 [rcu_tasks_kthre]
+    10 root          0.0 I   0:03.57 [rcu_preempt]
+     4 root          0.0 I   0:00.00 [rcu_par_gp]
+     3 root          0.0 I   0:00.00 [rcu_gp]
+   184 root          0.0 S   0:00.00 [psimon]
+    32 root          0.0 S   0:00.00 [oom_reaper]
+    29 root          0.0 I   0:00.00 [netns]
+     8 root          0.0 I   0:00.00 [mm_percpu_wq]
+    25 root          0.0 S   0:00.40 [migration/3]
+    20 root          0.0 S   0:00.38 [migration/2]
+    15 root          0.0 S   0:00.37 [migration/1]
+    11 root          0.0 S   0:00.07 [migration/0]
+   128 root          0.0 I   0:00.00 [md]
+   238 root          0.0 S   0:00.01 [loop9]
+   236 root          0.0 S   0:00.00 [loop8]
+   234 root          0.0 S   0:00.00 [loop7]
+   232 root          0.0 S   0:00.00 [loop6]
+   173 root          0.0 S   0:00.00 [loop5]
+   171 root          0.0 S   0:00.00 [loop4]
+   169 root          0.0 S   0:00.00 [loop3]
+   167 root          0.0 S   0:00.00 [loop2]
+   275 root          0.0 S   0:00.01 [loop27]
+   273 root          0.0 S   0:00.01 [loop26]
+   271 root          0.0 S   0:00.00 [loop25]
+   269 root          0.0 S   0:00.01 [loop24]
+   267 root          0.0 S   0:00.00 [loop23]
+   265 root          0.0 S   0:00.01 [loop22]
+   263 root          0.0 S   0:00.01 [loop21]
+   261 root          0.0 S   0:00.00 [loop20]
+   165 root          0.0 S   0:00.04 [loop1]
+   259 root          0.0 S   0:00.21 [loop19]
+   257 root          0.0 S   0:00.03 [loop18]
+   255 root          0.0 S   0:00.01 [loop17]
+   253 root          0.0 S   0:00.01 [loop16]
+   251 root          0.0 S   0:00.00 [loop15]
+   249 root          0.0 S   0:00.06 [loop14]
+   247 root          0.0 S   0:00.01 [loop13]
+   245 root          0.0 S   0:00.00 [loop12]
+   243 root          0.0 S   0:00.00 [loop11]
+   240 root          0.0 S   0:00.11 [loop10]
+   163 root          0.0 S   0:00.02 [loop0]
+   209 root          0.0 I   0:00.34 [kworker/u9:4-blk_crypto_wq]
+   208 root          0.0 I   0:00.00 [kworker/u9:3-blk_crypto_wq]
+   207 root          0.0 I   0:00.25 [kworker/u9:2-fscrypt_read_queue]
+   206 root          0.0 I   0:00.33 [kworker/u9:1-blk_crypto_wq]
+    86 root          0.0 I   0:00.34 [kworker/u9:0-fscrypt_read_queue]
+   151 root          0.0 I   0:00.58 [kworker/u8:4-kverityd]
+   147 root          0.0 I   0:00.90 [kworker/u8:3-kverityd]
+   146 root          0.0 I   0:00.12 [kworker/u8:2-kverityd]
+   101 root          0.0 I   0:01.70 [kworker/u8:1-phy0]
+     7 root          0.0 I   0:02.17 [kworker/u8:0-phy0]
+  3553 root          0.0 I   0:00.03 [kworker/3:3-cgroup_pidlist_destroy]
+   127 root          0.0 I   0:00.10 [kworker/3:2-events]
+   132 root          0.0 I   0:00.08 [kworker/3:1H-kblockd]
+    54 root          0.0 I   0:00.05 [kworker/3:1-cgroup_destroy]
+    28 root          0.0 I   0:00.00 [kworker/3:0H-kblockd]
+    27 root          0.0 I   0:00.02 [kworker/3:0-mm_percpu_wq]
+   131 root          0.0 I   0:00.09 [kworker/2:3-mm_percpu_wq]
+   121 root          0.0 I   0:00.00 [kworker/2:2-usb_hub_wq]
+   135 root          0.0 I   0:00.16 [kworker/2:1H-kblockd]
+    92 root          0.0 I   0:00.07 [kworker/2:1-cgroup_pidlist_destroy]
+    23 root          0.0 I   0:00.00 [kworker/2:0H-kblockd]
+    22 root          0.0 I   0:00.00 [kworker/2:0-cgroup_pidlist_destroy]
+  5242 root          0.0 I   0:00.00 [kworker/1:3-cgroup_pidlist_destroy]
+   122 root          0.0 I   0:00.06 [kworker/1:2-events]
+   134 root          0.0 I   0:00.58 [kworker/1:1H-kblockd]
+    61 root          3.4 I   0:01.80 [kworker/1:1-events]
+    18 root          0.0 I   0:00.00 [kworker/1:0H-kblockd]
+    17 root          0.0 I   0:01.34 [kworker/1:0-cgroup_destroy]
+  3869 root          0.0 I   0:00.14 [kworker/0:3-events]
+   129 root          0.0 I   0:00.01 [kworker/0:2-cgroup_destroy]
+   133 root          0.0 I   0:00.10 [kworker/0:1H-kblockd]
+    12 root          0.0 I   0:00.12 [kworker/0:1-events]
+     6 root          0.0 I   0:00.00 [kworker/0:0H-kblockd]
+     5 root          0.0 I   0:00.11 [kworker/0:0-events]
+   144 root          0.0 I   0:00.00 [kverityd]
+     2 root          0.0 S   0:00.04 [kthreadd]
+    98 root          0.0 S   0:00.00 [kswapd0]
+    26 root          0.0 S   0:02.24 [ksoftirqd/3]
+    21 root          0.0 S   0:01.81 [ksoftirqd/2]
+    16 root          3.4 S   0:03.83 [ksoftirqd/1]
+     9 root          3.4 S   0:01.78 [ksoftirqd/0]
+   105 root          0.0 S   0:00.00 [krfcommd]
+   203 root          0.0 I   0:00.00 [kdmflush]
+   143 root          0.0 I   0:00.00 [kdmflush]
+   142 root          0.0 I   0:00.00 [kdmflush]
+   141 root          0.0 I   0:00.00 [kdmflush]
+   140 root          0.0 I   0:00.00 [kdmflush]
+   139 root          0.0 I   0:00.00 [kdmflush]
+    34 root          0.0 S   0:00.00 [kcompactd0]
+    85 root          0.0 I   0:00.00 [kblockd]
+    31 root          0.0 S   0:00.02 [kauditd]
+   137 root          0.0 S   0:00.00 [jbd2/vdd1-8]
+   214 root          0.0 S   0:01.15 [jbd2/dm-5-8]
+   104 root          0.0 I   0:00.00 [ipv6_addrconf]
+    89 root          0.0 S   0:00.00 [ion_system_heap]
+   136 root          0.0 S   0:00.00 [hwrng]
+   276 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   274 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   272 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   270 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   268 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   266 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   264 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   262 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   260 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   258 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   256 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   254 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   252 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   250 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   248 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   246 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   244 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   242 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   239 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   237 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   235 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   233 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   215 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   174 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   172 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   170 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   168 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   166 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   164 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   150 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   149 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   148 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   145 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   138 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   103 root          0.0 I   0:00.00 [dm_bufio_cache]
+    90 root          0.0 I   0:00.00 [devfreq_wq]
+    51 root          0.0 I   0:00.00 [cryptd]
+    24 root          0.0 S   0:00.00 [cpuhp/3]
+    19 root          0.0 S   0:00.01 [cpuhp/2]
+    14 root          0.0 S   0:00.00 [cpuhp/1]
+    13 root          0.0 S   0:00.00 [cpuhp/0]
+    93 root          0.0 I   0:00.00 [cfg80211]
+    88 root          0.0 I   0:00.00 [blkcg_punt_bio]
+    87 root          0.0 I   0:00.00 [blk_crypto_wq]
+   100 root          0.0 I   0:00.00 [acpi_thermal_pm]
+[2026-12-08T11:26:03.132Z]   (0.39 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
+[2026-12-08T11:26:03.132Z] kpdx-B-from-hang.flow:26 sleep 90
+[2026-12-08T11:27:33.133Z]   (90.00 s: sleep 90)
+[2026-12-08T11:27:33.133Z] kpdx-B-from-hang.flow:27 log 150 s after OK
+[2026-12-08T11:27:33.133Z]   150 s after OK
+[2026-12-08T11:27:33.133Z]   (0.00 s: log 150 s after OK)
+[2026-12-08T11:27:33.133Z] kpdx-B-from-hang.flow:28 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.1' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (427, 471)   id=nav_database_name            text='Storage probe DX (invented)' desc=''
+  ImageView           (829, 483)   id=nav_database_color           text='' desc='Database color'
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-mfHNESTe.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (446, 233)   id=database_name                text='Storage probe DX (invented)' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_color               text='' desc='Database color'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (267, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (77, 389)    id=group_numbers                text='38' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (333, 408)   id=group_name                   text='Storage probe' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (74, 565)    id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (363, 584)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (247, 713)   id=node_text                    text='G' desc=''
+  RecyclerView        (389, 768)   id=node_tags_list_view          text='' desc=''
+  TextView       c    (328, 765)   id=tag_name                     text='kpg.reader' desc=''
+  TextView       c    (486, 765)   id=tag_name                     text='team' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (309, 892)   id=node_text                    text='Carriers' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (74, 1027)   id=node_child_numbers           text='14' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (341, 1046)  id=node_text                    text='Passwords' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (261, 1200)  id=node_text                    text='GD' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1355)  id=node_container               text='' desc=''
+  TextView            (64, 1335)   id=node_child_numbers           text='2' desc=''
+  ImageView           (127, 1355)  id=node_icon                    text='' desc=''
+  TextView            (318, 1354)  id=node_text                    text='Personal' desc=''
+  ImageView           (981, 1355)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1509)  id=node_container               text='' desc=''
+  TextView            (64, 1489)   id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 1509)  id=node_icon                    text='' desc=''
+  TextView            (344, 1508)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1509)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-08T11:27:33.307Z]   (0.17 s: list)
+[2026-12-08T11:27:33.307Z] kpdx-B-from-hang.flow:29 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+Tasks: 271 total,   1 running, 270 sleeping,   0 stopped,   0 zombie
+  Mem:  3057296K total,  2639220K used,   418076K free,  29757440 buffers
+ Swap:  2292968K total,         0 used,  2292968K free,  1426032K cached
+400%cpu   7%user   0%nice  22%sys 370%idle   0%iow   0%irq   0%sirq   0%host
+   PID USER         %CPU S     TIME+[ARGS]
+   298 root          0.0 S   0:04.00 zygote64
+   302 root          0.0 S   0:02.02 zygote
+   665 wifi          0.0 S   0:00.17 wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+   454 wifi          0.0 S   0:00.22 wificond
+   842 webview_zygote 0.0 S  0:00.06 webview_zygote
+   193 root          0.0 S   0:00.46 vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+   155 root          0.0 S   0:00.18 ueventd
+   433 nobody        0.0 S   0:00.86 traced_probes
+   434 nobody        0.0 S   0:00.13 traced
+  5796 root         14.8 R   0:00.02 top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+   291 tombstoned    0.0 S   0:00.00 tombstoned
+   518 system        3.7 S   1:19.62 system_server
+   359 system        3.7 S   0:27.49 surfaceflinger
+   453 root          0.0 S   0:00.15 storaged
+   296 statsd        0.0 S   0:01.59 statsd
+   189 shell         0.0 S   0:00.01 sh
+   182 system        0.0 S   0:01.77 servicemanager
+   190 root          0.0 S   0:00.02 qemu-props
+   297 root          0.0 S   0:00.84 netd
+   452 media         0.0 S   0:00.40 mediaserver
+   459 mediacodec    0.0 S   0:00.37 media.swcodec oid.media.swcodec/bin/mediaswcodec
+   450 media         0.0 S   0:00.17 media.metrics diametrics
+   353 audioserver   0.0 S   0:00.16 media.log n/audioserver
+   449 mediaex       0.0 S   0:00.21 media.extractor aextractor
+   456 mediacodec    0.0 S   0:00.22 media.codec hw/android.hardware.media.omx@1.0-service
+   425 mdnsr         0.0 S   0:00.35 mdnsd
+   180 logd          0.0 S   0:12.13 logd
+  5355 root          0.0 S   0:02.41 logcat -v threadtime
+   387 logd          0.0 S   0:04.26 logcat -Q
+   181 lmkd          0.0 S   0:01.15 lmkd
+   480 llkd          0.0 S   0:00.55 llkd
+   458 radio         0.0 S   0:00.36 libgoldfish-rild
+   445 keystore      0.0 S   0:00.13 keystore /data/misc/keystore
+   306 root          0.0 S   0:00.07 iptables-restore --noflush -w -v
+   307 root          0.0 S   0:00.05 ip6tables-restore --noflush -w -v
+   442 iorapd        0.0 S   0:00.41 iorapd
+   595 iorapd        0.0 S   0:00.02 iorap.prefetcherd --input-fd 7 --output-fd 8
+  5411 u0_a171       3.7 S   0:32.47 io.appium.uiautomator2.server
+  3499 u0_a169       0.0 S   0:02.98 io.appium.settings
+   441 root          0.0 S   0:00.49 installd
+   153 root          0.0 S   0:00.03 init subcontext u:r:vendor_init:s0 15
+     1 root          0.0 S   0:11.72 init second_stage
+   440 incidentd     0.0 S   0:00.01 incidentd
+   183 system        0.0 S   0:00.61 hwservicemanager
+   357 gpu_service   0.0 S   0:00.01 gpuservice
+   462 system        0.0 S   0:00.03 gatekeeperd /data/misc/gatekeeper
+   438 drm           0.0 S   0:00.05 drmserver
+   414 root          0.0 S   0:00.36 dhcpclient -i wlan0 --no-gateway
+   429 root          0.0 S   0:00.02 dhcpclient -i eth0 --no-gateway
+   354 credstore     0.0 S   0:00.01 credstore /data/misc/credstore
+   286 root          0.0 S   0:00.04 createns router
+  5477 u0_a168       0.0 S   0:26.94 com.kunzisoft.keepass.libre
+  1392 u0_a119       0.0 S   0:03.16 com.google.process.gservices
+  1835 u0_a119       0.0 S   0:00.67 com.google.process.gapps
+  4384 u0_a147       3.7 S   0:03.09 com.google.android.youtube
+  4267 u0_a141       0.0 S   0:00.80 com.google.android.videos
+  1416 u0_a159       0.0 S   0:01.73 com.google.android.providers.media.module
+  1285 u0_a132       0.0 S   0:07.97 com.google.android.inputmethod.latin
+  2779 u0_a114       0.0 S   0:02.29 com.google.android.ims
+  1615 u0_a123       0.0 S   0:07.90 com.google.android.googlequicksearchbox:search
+  1455 u0_a123       0.0 S   0:00.50 com.google.android.googlequicksearchbox:interactor
+  5712 u0_a119       0.0 S   0:01.05 com.google.android.gms.unstable
+  1186 u0_a119       0.0 S   0:18.33 com.google.android.gms.persistent
+  1696 u0_a119       0.0 S   0:13.11 com.google.android.gms
+   929 u0_a165       0.0 S   0:00.40 com.google.android.ext.services
+  4804 u0_a92        0.0 S   0:07.53 com.google.android.documentsui
+  5153 u0_a130       0.0 S   0:00.14 com.google.android.deskclock
+  3343 u0_a145       0.0 S   0:01.91 com.google.android.calendar
+  5049 u0_a139       0.0 S   0:03.70 com.google.android.apps.youtube.music
+  5007 u0_a113       0.0 S   0:00.88 com.google.android.apps.wellbeing
+  3133 u0_a135       0.0 S   0:02.30 com.google.android.apps.photos
+  1061 u0_a153       0.0 S   0:05.85 com.google.android.apps.nexuslauncher
+  4838 u0_a140       0.0 S   0:02.08 com.google.android.apps.docs
+   687 u0_a157       0.0 S   0:15.83 com.android.systemui
+   852 secure_element 0.0 S  0:00.07 com.android.se
+  2369 u0_a84        0.0 S   0:00.30 com.android.providers.calendar
+   910 radio         0.0 S   0:06.85 com.android.phone
+   816 network_stack 0.0 S   0:01.84 com.android.networkstack.process
+  1507 radio         0.0 S   0:00.09 com.android.ims.rcsservice
+  4581 u0_a86        0.0 S   0:00.89 com.android.externalstorage
+  1536 system        0.0 S   0:00.08 com.android.emulator.multidisplay
+  4537 u0_a122       0.0 S   0:00.45 com.android.dialer
+   667 bluetooth     0.0 S   0:01.17 com.android.bluetooth
+   437 cameraserver  0.0 S   0:00.56 cameraserver
+   397 audioserver   0.0 S   0:04.82 audioserver
+  5396 root          3.7 S   0:08.34 app_process /system/bin com.android.commands.am.Am instrument -w --no-window-animation -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+   218 system        0.0 S   0:00.16 android.system.suspend@1.0-service
+  5575 u0_a79        0.0 S   0:00.78 android.process.acore
+   303 system        0.0 S   0:00.00 android.hidl.allocator@1.0-service
+   338 wifi          0.0 S   0:00.53 android.hardware.wifi@1.0-service
+   349 system        0.0 S   0:00.02 android.hardware.vibrator-service.example
+   335 system        0.0 S   0:00.01 android.hardware.usb@1.0-service
+   334 system        0.0 S   0:00.01 android.hardware.thermal@2.0-service.mock
+   333 system        3.7 S   0:06.18 android.hardware.sensors@2.1-service.multihal
+   348 system        0.0 S   0:00.01 android.hardware.rebootescrow-service.default
+   327 system        0.0 S   0:00.00 android.hardware.power.stats@1.0-service.mock
+   347 nobody        0.0 S   0:00.00 android.hardware.power-service.example
+   326 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-quant
+   325 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-minimal
+   324 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-slow
+   323 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-float-fast
+   322 system        0.0 S   0:00.02 android.hardware.neuralnetworks@1.3-service-sample-all
+   341 nobody        0.0 S   0:00.00 android.hardware.lights-service.example
+   201 system        0.0 S   0:00.03 android.hardware.keymaster@4.1-service
+   603 nobody        0.0 S   0:00.01 android.hardware.input.classifier@1.0-service.default
+   339 nobody        0.0 S   0:00.01 android.hardware.identity-service.example
+   320 system        0.0 S   0:00.19 android.hardware.health@2.1-service
+   319 system        0.0 S   0:16.53 android.hardware.graphics.composer@2.3-service
+   318 system        0.0 S   0:05.83 android.hardware.graphics.allocator@3.0-service
+   769 gps           0.0 S   0:00.46 android.hardware.gnss@2.0-service.ranchu
+   317 system        0.0 S   0:00.06 android.hardware.gatekeeper@1.0-service.software
+   316 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.widevine
+   315 media         0.0 S   0:00.02 android.hardware.drm@1.3-service.clearkey
+   314 media         0.0 S   0:00.03 android.hardware.drm@1.0-service
+   313 context_hub   0.0 S   0:00.01 android.hardware.contexthub@1.1-service.mock
+   312 media         0.0 S   0:00.03 android.hardware.cas@1.2-service
+   311 system        0.0 S   0:00.06 android.hardware.camera.provider@2.6-service-google
+   310 cameraserver  0.0 S   0:00.16 android.hardware.camera.provider@2.4-service
+   309 bluetooth     0.0 S   0:13.00 android.hardware.bluetooth@1.1-service.sim
+   465 system        0.0 S   0:00.04 android.hardware.biometrics.fingerprint@2.1-service
+   464 system        0.0 S   0:00.00 android.hardware.biometrics.face@1.0-service.example
+   305 system        0.0 S   0:00.02 android.hardware.authsecret@1.0-service
+   304 audioserver   0.0 S   0:03.66 android.hardware.audio.service.ranchu
+   219 system        0.0 S   0:00.00 android.hardware.atrace@1.0-service
+  1730 root          3.7 S   0:17.29 adbd --root_seclabel=u:r:su:s0
+  3425 root          0.0 S   0:00.09 abb
+    33 root          0.0 I   0:00.00 [writeback]
+    91 root          0.0 S   0:00.00 [watchdogd]
+   130 root          0.0 I   0:00.00 [usbip_event]
+   102 root          0.0 I   0:00.00 [uas]
+   126 root          0.0 S   0:00.00 [sugov:3]
+   125 root          0.0 S   0:00.00 [sugov:2]
+   124 root          0.0 S   0:00.00 [sugov:1]
+   123 root          0.0 S   0:00.00 [sugov:0]
+    30 root          0.0 S   0:00.00 [rcu_tasks_kthre]
+    10 root          0.0 I   0:04.61 [rcu_preempt]
+     4 root          0.0 I   0:00.00 [rcu_par_gp]
+     3 root          0.0 I   0:00.00 [rcu_gp]
+   184 root          0.0 S   0:00.00 [psimon]
+    32 root          0.0 S   0:00.00 [oom_reaper]
+    29 root          0.0 I   0:00.00 [netns]
+     8 root          0.0 I   0:00.00 [mm_percpu_wq]
+    25 root          0.0 S   0:00.41 [migration/3]
+    20 root          0.0 S   0:00.39 [migration/2]
+    15 root          0.0 S   0:00.37 [migration/1]
+    11 root          0.0 S   0:00.08 [migration/0]
+   128 root          0.0 I   0:00.00 [md]
+   238 root          0.0 S   0:00.01 [loop9]
+   236 root          0.0 S   0:00.00 [loop8]
+   234 root          0.0 S   0:00.00 [loop7]
+   232 root          0.0 S   0:00.00 [loop6]
+   173 root          0.0 S   0:00.00 [loop5]
+   171 root          0.0 S   0:00.00 [loop4]
+   169 root          0.0 S   0:00.00 [loop3]
+   167 root          0.0 S   0:00.00 [loop2]
+   275 root          0.0 S   0:00.01 [loop27]
+   273 root          0.0 S   0:00.01 [loop26]
+   271 root          0.0 S   0:00.00 [loop25]
+   269 root          0.0 S   0:00.01 [loop24]
+   267 root          0.0 S   0:00.00 [loop23]
+   265 root          0.0 S   0:00.01 [loop22]
+   263 root          0.0 S   0:00.01 [loop21]
+   261 root          0.0 S   0:00.00 [loop20]
+   165 root          0.0 S   0:00.04 [loop1]
+   259 root          0.0 S   0:00.21 [loop19]
+   257 root          0.0 S   0:00.03 [loop18]
+   255 root          0.0 S   0:00.01 [loop17]
+   253 root          0.0 S   0:00.01 [loop16]
+   251 root          0.0 S   0:00.00 [loop15]
+   249 root          0.0 S   0:00.06 [loop14]
+   247 root          0.0 S   0:00.01 [loop13]
+   245 root          0.0 S   0:00.00 [loop12]
+   243 root          0.0 S   0:00.00 [loop11]
+   240 root          0.0 S   0:00.11 [loop10]
+   163 root          0.0 S   0:00.02 [loop0]
+   209 root          0.0 I   0:00.34 [kworker/u9:4-blk_crypto_wq]
+   207 root          0.0 I   0:00.25 [kworker/u9:2-fscrypt_read_queue]
+   206 root          0.0 I   0:00.33 [kworker/u9:1-blk_crypto_wq]
+    86 root          0.0 I   0:00.34 [kworker/u9:0-fscrypt_read_queue]
+   147 root          0.0 I   0:00.93 [kworker/u8:3-phy0]
+   101 root          0.0 I   0:02.13 [kworker/u8:1-kverityd]
+     7 root          0.0 I   0:02.17 [kworker/u8:0-phy0]
+  3553 root          0.0 I   0:00.03 [kworker/3:3-cgroup_pidlist_destroy]
+   127 root          0.0 I   0:00.10 [kworker/3:2-events]
+   132 root          0.0 I   0:00.08 [kworker/3:1H-kblockd]
+    54 root          0.0 I   0:00.05 [kworker/3:1-cgroup_destroy]
+    28 root          0.0 I   0:00.00 [kworker/3:0H-kblockd]
+    27 root          0.0 I   0:00.03 [kworker/3:0-events]
+   131 root          0.0 I   0:00.10 [kworker/2:3-mm_percpu_wq]
+   135 root          0.0 I   0:00.16 [kworker/2:1H-kblockd]
+    92 root          0.0 I   0:00.07 [kworker/2:1-cgroup_pidlist_destroy]
+    23 root          0.0 I   0:00.00 [kworker/2:0H-kblockd]
+  5242 root          0.0 I   0:00.00 [kworker/1:3-cgroup_pidlist_destroy]
+   122 root          0.0 I   0:00.06 [kworker/1:2-events]
+   134 root          0.0 I   0:00.59 [kworker/1:1H-kblockd]
+    61 root          0.0 I   0:02.69 [kworker/1:1-events]
+    18 root          0.0 I   0:00.00 [kworker/1:0H-kblockd]
+    17 root          0.0 I   0:01.34 [kworker/1:0-cgroup_destroy]
+  3869 root          0.0 I   0:00.17 [kworker/0:3-mm_percpu_wq]
+   129 root          0.0 I   0:00.01 [kworker/0:2-cgroup_destroy]
+   133 root          0.0 I   0:00.11 [kworker/0:1H-kblockd]
+    12 root          0.0 I   0:00.12 [kworker/0:1-events]
+     6 root          0.0 I   0:00.00 [kworker/0:0H-kblockd]
+     5 root          0.0 I   0:00.11 [kworker/0:0-events]
+   144 root          0.0 I   0:00.00 [kverityd]
+     2 root          0.0 S   0:00.04 [kthreadd]
+    98 root          0.0 S   0:00.00 [kswapd0]
+    26 root          3.7 S   0:03.45 [ksoftirqd/3]
+    21 root          0.0 S   0:02.73 [ksoftirqd/2]
+    16 root          0.0 S   0:05.89 [ksoftirqd/1]
+     9 root          3.7 S   0:03.29 [ksoftirqd/0]
+   105 root          0.0 S   0:00.00 [krfcommd]
+   203 root          0.0 I   0:00.00 [kdmflush]
+   143 root          0.0 I   0:00.00 [kdmflush]
+   142 root          0.0 I   0:00.00 [kdmflush]
+   141 root          0.0 I   0:00.00 [kdmflush]
+   140 root          0.0 I   0:00.00 [kdmflush]
+   139 root          0.0 I   0:00.00 [kdmflush]
+    34 root          0.0 S   0:00.00 [kcompactd0]
+    85 root          0.0 I   0:00.00 [kblockd]
+    31 root          0.0 S   0:00.02 [kauditd]
+   137 root          0.0 S   0:00.00 [jbd2/vdd1-8]
+   214 root          0.0 S   0:01.18 [jbd2/dm-5-8]
+   104 root          0.0 I   0:00.00 [ipv6_addrconf]
+    89 root          0.0 S   0:00.00 [ion_system_heap]
+   136 root          0.0 S   0:00.00 [hwrng]
+   276 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   274 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   272 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   270 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   268 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   266 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   264 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   262 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   260 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   258 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   256 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   254 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   252 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   250 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   248 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   246 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   244 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   242 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   239 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   237 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   235 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   233 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   215 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   174 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   172 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   170 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   168 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   166 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   164 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   150 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   149 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   148 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   145 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   138 root          0.0 I   0:00.00 [ext4-rsv-conver]
+   103 root          0.0 I   0:00.00 [dm_bufio_cache]
+    90 root          0.0 I   0:00.00 [devfreq_wq]
+    51 root          0.0 I   0:00.00 [cryptd]
+    24 root          0.0 S   0:00.00 [cpuhp/3]
+    19 root          0.0 S   0:00.01 [cpuhp/2]
+    14 root          0.0 S   0:00.00 [cpuhp/1]
+    13 root          0.0 S   0:00.00 [cpuhp/0]
+    93 root          0.0 I   0:00.00 [cfg80211]
+    88 root          0.0 I   0:00.00 [blkcg_punt_bio]
+    87 root          0.0 I   0:00.00 [blk_crypto_wq]
+   100 root          0.0 I   0:00.00 [acpi_thermal_pm]
+[2026-12-08T11:27:33.647Z]   (0.34 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
+[2026-12-08T11:27:33.647Z] kpdx-B-from-hang.flow:30 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTe.kdbx
+14937 bytes, mtime 2026-12-08 12:25:02.780000000 +0100
+[2026-12-08T11:27:33.691Z]   (0.04 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTe.kdbx)
+[2026-12-08T11:27:33.691Z] kpdx-B-from-hang.flow:31 sh sha256sum /sdcard/Download/kpdx-mfHNESTe.kdbx
+478c0c1cc99c79438d001d3142f104b6755bcf7ceddc32215d3ad646f69caf23  /sdcard/Download/kpdx-mfHNESTe.kdbx
+[2026-12-08T11:27:33.710Z]   (0.02 s: raw shell sha256sum /sdcard/Download/kpdx-mfHNESTe.kdbx)
+[2026-12-08T11:27:33.710Z] kpdx-B-from-hang.flow:32 sh logcat -d -t 300 -s DatabaseTaskNotificationService:* AndroidRuntime:* ActivityManager:W
+--------- beginning of main
+--------- beginning of system
+[2026-12-08T11:27:33.736Z]   (0.03 s: raw shell logcat -d -t 300 -s DatabaseTaskNotificationService:* AndroidRuntime:* ActivityManager:W)
+total 40
+-rw------- 1 u0_a159 u0_a159 15893 2026-12-08 04:26:24.000000000 +0100 kpdx-mfHNESTe-src.kdbx
+-rw------- 1 u0_a159 u0_a159 14937 2026-12-08 12:25:02.780000000 +0100 kpdx-mfHNESTe.kdbx
+
+device kpdx-mfHNESTe-src.kdbx sha256 90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4 15893 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
+/sdcard/Download/kpdx-mfHNESTe-src.kdbx: 1 file pulled, 0 skipped. 2.3 MB/s (15893 bytes in 0.007s)
+device kpdx-mfHNESTe.kdbx sha256 478c0c1cc99c79438d001d3142f104b6755bcf7ceddc32215d3ad646f69caf23 14937 bytes, mtime 2026-12-08 12:25:02.780000000 +0100
+/sdcard/Download/kpdx-mfHNESTe.kdbx: 1 file pulled, 0 skipped. 1.8 MB/s (14937 bytes in 0.008s)
+### flow rc=0 2026-12-08T11:27:36.047Z

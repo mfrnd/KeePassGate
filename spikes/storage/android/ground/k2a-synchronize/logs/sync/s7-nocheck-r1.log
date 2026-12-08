@@ -1,0 +1,304 @@
+### 2026-12-08T02:17:54.341Z sy-s6 k2a-sy s7-nocheck-r1 opened=SOLD arriving=- reset=snapshot state=sa ANSWER=overwrite SANSWER=none SETTING=^Check.for.modifications$ PREFS=A PACE=k2a-synchronize/s7-nocheck-r1
+OK
+load: ram.bin 47% in the page cache before, 2996 MB read from the disk, console 36.4 s, adb 0.3 s
+device clock 2026-12-08T00:54:55, host 2026-12-08T02:18:32.824Z
+device clock set: Tue Dec  8 02:18:32 UTC 2026
+new session after the load (8.2 s)
+state sa as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts, long press after 400 ms, process none
+server already running (19578)
+server kpg-s7-nocheck-r1.kdbx after:  2165 bytes, mtime 2026-12-08 03:18:41.179922046 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf (from SOLD.kdbx)
+the server reached from the device after 0.1 s: HTTP/1.0 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+paced to the steps of pace/k2a-synchronize/s7-nocheck-r1.txt, 67 steps
+[2026-12-08T02:18:41.459Z] k2a-sy-s6.flow:4 include k2a-sy-open.flow
+[2026-12-08T02:18:41.459Z] k2a-sy-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T02:18:42.381Z]   |   bash arg: -p
+[2026-12-08T02:18:42.381Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-08T02:18:42.381Z]   |   bash arg: -c
+[2026-12-08T02:18:42.381Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-08T02:18:42.381Z]   |   bash arg: 1
+[2026-12-08T02:18:42.382Z]   | Events injected: 1
+[2026-12-08T02:18:42.382Z]   | ## Network stats: elapsed time=146ms (0ms mobile, 0ms wifi, 146ms not connected)
+[2026-12-08T02:18:42.382Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-08T02:18:42.382Z]   |  arg: "-p"
+[2026-12-08T02:18:42.382Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-08T02:18:42.382Z]   |  arg: "-c"
+[2026-12-08T02:18:42.382Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-08T02:18:42.382Z]   |  arg: "1"
+[2026-12-08T02:18:42.382Z]   | data="keepass2android.keepass2android"
+[2026-12-08T02:18:42.382Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-08T02:18:42.382Z]   (0.92 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-08T02:18:42.382Z]   paced: 7.37 s waited, the interval 8.29 s
+[2026-12-08T02:18:49.752Z] k2a-sy-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T02:18:51.121Z]   tapped text:OK
+[2026-12-08T02:18:54.102Z]   (4.35 s: clear text:OK rid:start_open_file 40)
+[2026-12-08T02:18:54.102Z]   paced: 1.29 s waited, the interval 5.64 s
+[2026-12-08T02:18:55.395Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-08T02:18:55.593Z]   tapped rid:start_open_file
+[2026-12-08T02:18:55.593Z]   (0.20 s: tap rid:start_open_file)
+[2026-12-08T02:18:55.593Z]   paced: 3.88 s waited, the interval 4.08 s
+[2026-12-08T02:18:59.472Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-08T02:18:59.673Z]   tapped text:HTTP (WebDav)
+[2026-12-08T02:18:59.673Z]   (0.20 s: tap text:HTTP (WebDav))
+[2026-12-08T02:18:59.673Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-08T02:19:01.767Z]   (2.09 s: waitfor rid:http_url 20)
+[2026-12-08T02:19:01.767Z]   paced: 24.10 s waited, the interval 26.19 s
+[2026-12-08T02:19:25.863Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-08T02:19:28.667Z]   typed '10.0.2.2:8080/'
+[2026-12-08T02:19:28.668Z]   (2.80 s: type rid:http_url 10.0.2.2:8080/)
+[2026-12-08T02:19:28.668Z]   paced: 6.36 s waited, the interval 9.16 s
+[2026-12-08T02:19:35.027Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-08T02:19:38.270Z]   typed 'kpg'
+[2026-12-08T02:19:38.270Z]   (3.24 s: type rid:http_user kpg)
+[2026-12-08T02:19:38.270Z]   paced: 5.17 s waited, the interval 8.41 s
+[2026-12-08T02:19:43.438Z] k2a-sy-open.flow:11 typepw http_password <the password>
+[2026-12-08T02:19:46.106Z]   typed 24 characters
+[2026-12-08T02:19:46.106Z]   (2.67 s: typepw rid:http_password <the password>)
+[2026-12-08T02:19:46.106Z] k2a-sy-open.flow:12 dialog
+[2026-12-08T02:19:46.199Z]   dialog alertTitle: 'Enter WebDav login data:'
+[2026-12-08T02:19:46.444Z]   dialog button2: 'Cancel'
+[2026-12-08T02:19:46.540Z]   dialog button1: 'OK'
+[2026-12-08T02:19:46.540Z]   (0.43 s: dialog)
+[2026-12-08T02:19:46.540Z]   paced: 2.32 s waited, the interval 2.75 s
+[2026-12-08T02:19:48.861Z] k2a-sy-open.flow:13 tap ^OK$
+[2026-12-08T02:19:49.260Z]   tapped text:OK
+[2026-12-08T02:19:49.260Z]   (0.40 s: tap text:OK)
+[2026-12-08T02:19:49.260Z] k2a-sy-open.flow:14 sleep 5
+[2026-12-08T02:19:54.260Z]   (5.00 s: sleep 5)
+[2026-12-08T02:19:54.260Z]   paced: 1.85 s waited, the interval 6.85 s
+[2026-12-08T02:19:56.111Z] k2a-sy-open.flow:15 dialog
+[2026-12-08T02:19:56.270Z]   (0.16 s: dialog)
+[2026-12-08T02:19:56.270Z] sleep 2.5
+[2026-12-08T02:19:58.770Z]   (2.50 s)
+[2026-12-08T02:19:58.770Z] k2a-sy-open.flow:16 list
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  FrameLayout         (540, 1176)  id=afc_fragment_files           text='' desc=''
+  RelativeLayout      (540, 201)   id=afc_viewgroup_header         text='' desc=''
+  ImageView      cD   (63, 208)    id=afc_button_go_back           text='' desc=''
+  ImageView      cD   (176, 208)   id=afc_button_go_forward        text='' desc=''
+  RelativeLayout      (653, 206)   id=afc_viewgroup_button_locations text='' desc=''
+  HorizontalScrollView      (350, 206)   id=afc_view_locations_container text='' desc=''
+  LinearLayout        (350, 206)   id=afc_view_locations           text='' desc=''
+  TextView       c    (350, 206)   id=                             text='Root' desc=''
+  RelativeLayout      (540, 1233)  id=afc_viewgroup_files          text='' desc=''
+  LinearLayout        (540, 1233)  id=afc_view_files_container     text='' desc=''
+  ImageView      c    (66, 346)    id=afc_imageview_icon           text='' desc=''
+  TextView            (374, 329)   id=afc_textview_filename        text='kpg-s7-nocheck-r1.kdbx' desc=''
+  TextView            (925, 381)   id=afc_textview_file_info       text='2.11 KiB, 3:18 AM' desc=''
+[2026-12-08T02:19:58.972Z]   (0.20 s: list)
+[2026-12-08T02:19:58.972Z]   paced: 2.69 s waited, the interval 2.89 s
+[2026-12-08T02:20:01.664Z] k2a-sy-open.flow:17 tap ^kpg-s7-nocheck-r1.kdbx$
+[2026-12-08T02:20:02.788Z]   tapped text:kpg-s7-nocheck-r1.kdbx
+[2026-12-08T02:20:02.788Z]   (1.12 s: tap text:kpg-s7-nocheck-r1.kdbx 15)
+[2026-12-08T02:20:02.788Z] k2a-sy-open.flow:18 sleep 3
+[2026-12-08T02:20:05.788Z]   (3.00 s: sleep 3)
+[2026-12-08T02:20:05.788Z]   paced: 2.50 s waited, the interval 5.50 s
+[2026-12-08T02:20:08.286Z] k2a-sy-open.flow:19 dialog
+[2026-12-08T02:20:08.604Z]   (0.32 s: dialog)
+[2026-12-08T02:20:08.604Z] k2a-sy-open.flow:20 waitfor password_edit 40
+[2026-12-08T02:20:08.626Z]   (0.02 s: waitfor rid:password_edit 40)
+[2026-12-08T02:20:08.626Z] sleep 2.5
+[2026-12-08T02:20:11.126Z]   (2.50 s)
+[2026-12-08T02:20:11.126Z]   paced: 1.54 s waited, the interval 4.06 s
+[2026-12-08T02:20:12.669Z] k2a-sy-open.flow:21 list
+  LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 834)   id=content                      text='' desc=''
+  DrawerLayout        (540, 834)   id=drawer_layout                text='' desc=''
+  LinearLayout        (540, 834)   id=main_layout                  text='' desc=''
+  ViewGroup           (540, 747)   id=main_content                 text='' desc=''
+  LinearLayout        (540, 489)   id=appbar                       text='' desc=''
+  FrameLayout         (540, 489)   id=collapsing_toolbar           text='' desc='Unlock database'
+  ImageView           (540, 489)   id=backdrop                     text='' desc=''
+  TextView            (301, 814)   id=filename                     text='http://10.0.2.2:8080/kpg-s7-nocheck-r1.kdbx' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Open'
+  ScrollView          (540, 1091)  id=scrollview                   text='' desc=''
+  TextView            (215, 899)   id=password_label               text='Select master key type:' desc=''
+  Spinner        c    (529, 954)   id=password_mode_spinner        text='' desc=''
+  TextView            (463, 953)   id=text1                        text='Password only' desc=''
+  View                (540, 1010)  id=line_below_spinner           text='' desc=''
+  TextView            (117, 1078)  id=                             text='Password' desc=''
+  EditText       cf   (501, 1151)  id=password_edit                text='Password' desc=''
+  ImageButton    c    (1003, 1133) id=toggle_password              text='' desc=''
+  LinearLayout        (534, 1276)  id=enable_quickunlock_container text='' desc=''
+  CheckBox       ckx  (255, 1298)  id=enable_quickunlock           text='Enable QuickUnlock' desc=''
+  TextView       c    (526, 1290)  id=                             text='\uf05a' desc=''
+  View                (540, 1350)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1437)  id=bottom_bar                   text='' desc=''
+  Button         c    (214, 1437)  id=change_db                    text='Change database' desc=''
+  Button         c    (942, 1437)  id=pass_ok                      text='Unlock' desc=''
+[2026-12-08T02:20:12.817Z]   (0.15 s: list)
+[2026-12-08T02:20:12.817Z]   paced: 13.18 s waited, the interval 13.33 s
+[2026-12-08T02:20:25.998Z] k2a-sy-open.flow:22 typepwck password_edit <the password>
+[2026-12-08T02:20:28.222Z]   typed 35 characters
+[2026-12-08T02:20:28.222Z]   (2.22 s: typepw rid:password_edit <the password>)
+[2026-12-08T02:20:28.222Z]   paced: 0.70 s waited, the interval 2.93 s
+[2026-12-08T02:20:28.926Z] k2a-sy-open.flow:23 tap pass_ok
+[2026-12-08T02:20:29.273Z]   tapped rid:pass_ok
+[2026-12-08T02:20:29.273Z]   (0.35 s: tap rid:pass_ok)
+[2026-12-08T02:20:29.273Z] k2a-sy-open.flow:24 waitfor fabAddNew 90
+[2026-12-08T02:20:34.956Z]   (5.68 s: waitfor rid:fabAddNew 90)
+[2026-12-08T02:20:34.956Z]   paced: 3.20 s waited, the interval 8.88 s
+[2026-12-08T02:20:38.158Z] k2a-sy-open.flow:25 dialog
+[2026-12-08T02:20:38.497Z]   (0.34 s: dialog)
+[2026-12-08T02:20:38.498Z] k2a-sy-s6.flow:5 include k2a-setting.flow
+[2026-12-08T02:20:38.498Z] k2a-setting.flow:3 host sh <work>/scripts/prefs.sh before-settings
+[2026-12-08T02:20:38.571Z]   | prefs before-settings: 
+[2026-12-08T02:20:38.571Z]   (0.07 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh before-settings)
+[2026-12-08T02:20:38.571Z]   paced: 3.00 s waited, the interval 3.08 s
+[2026-12-08T02:20:41.574Z] k2a-setting.flow:4 tap More.options
+[2026-12-08T02:20:41.892Z]   tapped desc:More options
+[2026-12-08T02:20:41.892Z]   (0.32 s: tap desc:More options)
+[2026-12-08T02:20:41.892Z]   paced: 2.95 s waited, the interval 3.27 s
+[2026-12-08T02:20:44.846Z] k2a-setting.flow:5 tap ^Settings$
+[2026-12-08T02:20:46.072Z]   tapped text:Settings
+[2026-12-08T02:20:46.072Z]   (1.23 s: tap text:Settings)
+[2026-12-08T02:20:46.072Z] k2a-setting.flow:6 sleep 2
+[2026-12-08T02:20:48.072Z]   (2.00 s: sleep 2)
+[2026-12-08T02:20:48.072Z]   paced: 2.93 s waited, the interval 4.93 s
+[2026-12-08T02:20:50.999Z] k2a-setting.flow:7 tap ^App$
+[2026-12-08T02:20:51.325Z]   tapped text:App
+[2026-12-08T02:20:51.325Z]   (0.33 s: tap text:App)
+[2026-12-08T02:20:51.325Z] k2a-setting.flow:8 sleep 2
+[2026-12-08T02:20:53.326Z]   (2.00 s: sleep 2)
+[2026-12-08T02:20:53.326Z]   paced: 2.83 s waited, the interval 4.83 s
+[2026-12-08T02:20:56.164Z] k2a-setting.flow:9 tap ^File.handling$
+[2026-12-08T02:20:56.418Z]   tapped text:File handling
+[2026-12-08T02:20:56.418Z]   (0.25 s: tap text:File handling)
+[2026-12-08T02:20:56.418Z] k2a-setting.flow:10 sleep 3
+[2026-12-08T02:20:59.418Z]   (3.00 s: sleep 3)
+[2026-12-08T02:20:59.418Z]   paced: 0.00 s waited, the interval 3.00 s
+[2026-12-08T02:20:59.419Z] k2a-setting.flow:11 host sh <work>/scripts/prefs.sh on-file-handling-screen
+[2026-12-08T02:20:59.461Z]   | prefs on-file-handling-screen:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-08T02:20:59.461Z]   (0.04 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh on-file-handling-screen)
+[2026-12-08T02:20:59.461Z]   paced: 0.03 s waited, the interval 0.07 s
+[2026-12-08T02:20:59.492Z] k2a-setting.flow:12 scrollto ^Check.for.modifications$
+[2026-12-08T02:21:05.026Z]   text:Check for modifications on screen after 2 swipe(s)
+[2026-12-08T02:21:05.029Z]   (5.54 s: scrollto text:Check for modifications)
+[2026-12-08T02:21:05.029Z]   paced: 6.24 s waited, the interval 11.77 s
+[2026-12-08T02:21:11.266Z] k2a-setting.flow:13 sh input swipe 540 1500 540 1000 400
+[2026-12-08T02:21:12.484Z]   (1.22 s: adb shell input swipe 540 1500 540 1000 400)
+[2026-12-08T02:21:12.484Z]   paced: 0.14 s waited, the interval 1.36 s
+[2026-12-08T02:21:12.625Z] k2a-setting.flow:14 sleep 2
+[2026-12-08T02:21:14.625Z]   (2.00 s: sleep 2)
+[2026-12-08T02:21:14.625Z]   paced: 1.82 s waited, the interval 3.82 s
+[2026-12-08T02:21:16.449Z] k2a-setting.flow:15 checkstate ^Check.for.modifications$
+[2026-12-08T02:21:16.562Z]   'Check for modifications' checked=true
+[2026-12-08T02:21:16.562Z]   (0.11 s: checkstate Check for modifications)
+[2026-12-08T02:21:16.562Z]   paced: 2.61 s waited, the interval 2.72 s
+[2026-12-08T02:21:19.168Z] k2a-setting.flow:16 tapb ^Check.for.modifications$
+[2026-12-08T02:21:19.586Z]   tapped text:Check for modifications
+[2026-12-08T02:21:19.586Z]   (0.42 s: tap text:Check for modifications)
+[2026-12-08T02:21:19.586Z] k2a-setting.flow:17 sleep 2
+[2026-12-08T02:21:21.587Z]   (2.00 s: sleep 2)
+[2026-12-08T02:21:21.587Z]   paced: 2.06 s waited, the interval 4.06 s
+[2026-12-08T02:21:23.650Z] k2a-setting.flow:18 checkstate ^Check.for.modifications$
+[2026-12-08T02:21:23.786Z]   'Check for modifications' checked=false
+[2026-12-08T02:21:23.787Z]   (0.14 s: checkstate Check for modifications)
+[2026-12-08T02:21:23.787Z] k2a-setting.flow:19 host sh <work>/scripts/prefs.sh after-tap
+[2026-12-08T02:21:23.839Z]   | prefs after-tap:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="false" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
+[2026-12-08T02:21:23.839Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh after-tap)
+[2026-12-08T02:21:23.839Z]   paced: 0.01 s waited, the interval 0.07 s
+[2026-12-08T02:21:23.853Z] k2a-setting.flow:20 key BACK
+[2026-12-08T02:21:24.610Z]   (0.76 s: key BACK)
+[2026-12-08T02:21:24.610Z] k2a-setting.flow:21 sleep 2
+[2026-12-08T02:21:26.611Z]   (2.00 s: sleep 2)
+[2026-12-08T02:21:26.611Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T02:21:26.621Z] k2a-setting.flow:22 key BACK
+[2026-12-08T02:21:27.476Z]   (0.86 s: key BACK)
+[2026-12-08T02:21:27.476Z] k2a-setting.flow:23 sleep 2
+[2026-12-08T02:21:29.477Z]   (2.00 s: sleep 2)
+[2026-12-08T02:21:29.477Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T02:21:29.478Z] k2a-setting.flow:24 key BACK
+[2026-12-08T02:21:30.468Z]   (0.99 s: key BACK)
+[2026-12-08T02:21:30.468Z] k2a-setting.flow:25 sleep 2
+[2026-12-08T02:21:32.468Z]   (2.00 s: sleep 2)
+[2026-12-08T02:21:32.468Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T02:21:32.470Z] k2a-setting.flow:26 waitfor fabAddNew 30
+[2026-12-08T02:21:32.542Z]   (0.07 s: waitfor rid:fabAddNew 30)
+[2026-12-08T02:21:32.543Z]   paced: 1.87 s waited, the interval 1.95 s
+[2026-12-08T02:21:34.417Z] k2a-sy-s6.flow:6 host sh <work>/scripts/srv-put.sh kpg-s7-nocheck-r1.kdbx <work>/sync/base/SNEW-fixed.kdbx
+[2026-12-08T02:21:34.455Z]   | server kpg-s7-nocheck-r1.kdbx before: 2165 bytes, mtime 2026-12-08 03:18:41.179922046 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+[2026-12-08T02:21:34.455Z]   | server kpg-s7-nocheck-r1.kdbx after:  2517 bytes, mtime 2026-12-08 03:21:34.438159495 +0100 sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195 (from SNEW-fixed.kdbx)
+[2026-12-08T02:21:34.455Z]   (0.04 s: host sh <home>/kpg-emulator/scripts/k2a/srv-put.sh kpg-s7-nocheck-r1.kdbx <home>/kpg-emulator/files/bases/SNEW-fixed.kdbx)
+[2026-12-08T02:21:34.455Z] k2a-sy-s6.flow:7 include k2a-sy-pw-P2.flow
+[2026-12-08T02:21:34.455Z]   paced: 3.06 s waited, the interval 3.10 s
+[2026-12-08T02:21:37.514Z] k2a-sy-pw-P2.flow:3 tap ^Passwords$
+[2026-12-08T02:21:38.951Z]   tapped text:Passwords
+[2026-12-08T02:21:38.951Z]   (1.44 s: tap text:Passwords)
+[2026-12-08T02:21:38.951Z]   paced: 2.38 s waited, the interval 3.82 s
+[2026-12-08T02:21:41.331Z] k2a-sy-pw-P2.flow:4 tap ^P2$
+[2026-12-08T02:21:42.284Z]   tapped text:P2
+[2026-12-08T02:21:42.284Z]   (0.95 s: tap text:P2)
+[2026-12-08T02:21:42.284Z] k2a-sy-pw-P2.flow:5 waitfor entry_edit 20
+[2026-12-08T02:21:43.876Z]   (1.59 s: waitfor rid:entry_edit 20)
+[2026-12-08T02:21:43.876Z]   paced: 4.31 s waited, the interval 5.90 s
+[2026-12-08T02:21:48.187Z] k2a-sy-pw-P2.flow:6 tap entry_edit
+[2026-12-08T02:21:48.550Z]   tapped rid:entry_edit
+[2026-12-08T02:21:48.550Z]   (0.36 s: tap rid:entry_edit)
+[2026-12-08T02:21:48.550Z] k2a-sy-pw-P2.flow:7 waitfor entry_password 20
+[2026-12-08T02:21:50.299Z]   (1.75 s: waitfor rid:entry_password 20)
+[2026-12-08T02:21:50.299Z]   paced: 10.88 s waited, the interval 12.63 s
+[2026-12-08T02:22:01.184Z] k2a-sy-pw-P2.flow:8 appendpw entry_password -phone
+[2026-12-08T02:22:04.102Z]   typed 12 characters
+[2026-12-08T02:22:04.102Z]   (2.92 s: typepw rid:entry_password <the password>)
+[2026-12-08T02:22:04.102Z]   paced: 0.28 s waited, the interval 3.20 s
+[2026-12-08T02:22:04.386Z] k2a-sy-pw-P2.flow:9 tap menu_save
+[2026-12-08T02:22:04.782Z]   tapped rid:menu_save
+[2026-12-08T02:22:04.782Z]   (0.40 s: tap rid:menu_save)
+[2026-12-08T02:22:04.782Z] k2a-sy-pw-P2.flow:10 ifthen Merge.changes 15 k2a-ans-overwrite.flow
+[2026-12-08T02:22:10.275Z]   text:Merge changes? is there
+[2026-12-08T02:22:10.275Z]   paced: 2.46 s waited, the interval 7.96 s
+[2026-12-08T02:22:12.739Z] k2a-ans-overwrite.flow:2 dialog
+[2026-12-08T02:22:12.844Z]   dialog alertTitle: 'Merge changes?'
+[2026-12-08T02:22:12.913Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
+[2026-12-08T02:22:12.939Z]   dialog button3: 'Cancel'
+[2026-12-08T02:22:13.004Z]   dialog button2: 'No, overwrite'
+[2026-12-08T02:22:13.034Z]   dialog button1: 'Yes, merge'
+[2026-12-08T02:22:13.034Z]   (0.30 s: dialog)
+[2026-12-08T02:22:13.034Z]   paced: 2.86 s waited, the interval 3.16 s
+[2026-12-08T02:22:15.896Z] k2a-ans-overwrite.flow:3 tap ^No,.overwrite$
+[2026-12-08T02:22:17.566Z]   tapped text:No, overwrite
+[2026-12-08T02:22:17.566Z]   (1.67 s: tap text:No, overwrite)
+[2026-12-08T02:22:17.566Z]   (12.78 s: ifthen text:Merge changes? 15)
+[2026-12-08T02:22:17.566Z] k2a-sy-pw-P2.flow:11 sleep 2
+[2026-12-08T02:22:19.566Z]   (2.00 s: sleep 2)
+[2026-12-08T02:22:19.566Z]   paced: 2.49 s waited, the interval 4.49 s
+[2026-12-08T02:22:22.061Z] k2a-sy-pw-P2.flow:12 dialog
+[2026-12-08T02:22:22.510Z]   (0.45 s: dialog)
+[2026-12-08T02:22:22.510Z] k2a-sy-pw-P2.flow:13 waitfor entry_edit 60
+[2026-12-08T02:22:22.583Z]   (0.07 s: waitfor rid:entry_edit 60)
+[2026-12-08T02:22:22.584Z]   paced: 1.89 s waited, the interval 1.97 s
+[2026-12-08T02:22:24.477Z] k2a-sy-pw-P2.flow:14 key BACK
+[2026-12-08T02:22:25.330Z]   (0.85 s: key BACK)
+[2026-12-08T02:22:25.330Z] k2a-sy-pw-P2.flow:15 sleep 2
+[2026-12-08T02:22:27.330Z]   (2.00 s: sleep 2)
+[2026-12-08T02:22:27.330Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T02:22:27.343Z] k2a-sy-pw-P2.flow:16 key BACK
+[2026-12-08T02:22:28.369Z]   (1.03 s: key BACK)
+[2026-12-08T02:22:28.370Z] k2a-sy-pw-P2.flow:17 sleep 2
+[2026-12-08T02:22:30.370Z]   (2.00 s: sleep 2)
+[2026-12-08T02:22:30.370Z]   paced: 0.00 s waited, the interval 2.00 s
+[2026-12-08T02:22:30.372Z] k2a-sy-pw-P2.flow:18 waitfor fabAddNew 20
+[2026-12-08T02:22:30.542Z]   (0.17 s: waitfor rid:fabAddNew 20)
+[2026-12-08T02:22:30.542Z]   paced: 1.73 s waited, the interval 1.90 s
+[2026-12-08T02:22:32.274Z] k2a-sy-s6.flow:8 host sh <work>/scripts/events.sh 8 after-save
+[2026-12-08T02:22:40.485Z]   | events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
+[2026-12-08T02:22:40.485Z]   (8.21 s: events 8 after-save)
+[2026-12-08T02:22:40.485Z] k2a-sy-s6.flow:9 host sh <work>/scripts/srv-stat.sh kpg-s7-nocheck-r1.kdbx after-save
+[2026-12-08T02:22:40.632Z]   | server kpg-s7-nocheck-r1.kdbx at after-save: 2293 bytes, mtime 2026-12-08 03:22:16.517795155 +0100 sha256 f6f8ac1d8dddcc6e530f6248de77115df011e82a9fdfa00a27feece70c9a70b0
+[2026-12-08T02:22:40.632Z]   | cache 6C676EB66CD64D2D04CAAC92703ACE046A93B5BE38CC59C39FBB80624DC8FCC4.cache at after-save: 2293 bytes sha256 f6f8ac1d8dddcc6e530f6248de77115df011e82a9fdfa00a27feece70c9a70b0
+[2026-12-08T02:22:40.632Z]   (0.15 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s7-nocheck-r1.kdbx after-save)
+server already running (19578)
+server kpg-s7-nocheck-r1.kdbx at end: 2293 bytes, mtime 2026-12-08 03:22:16.517795155 +0100 sha256 f6f8ac1d8dddcc6e530f6248de77115df011e82a9fdfa00a27feece70c9a70b0
+cache 6C676EB66CD64D2D04CAAC92703ACE046A93B5BE38CC59C39FBB80624DC8FCC4.cache at end: 2293 bytes sha256 f6f8ac1d8dddcc6e530f6248de77115df011e82a9fdfa00a27feece70c9a70b0
+pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/6C676EB66CD64D2D04CAAC92703ACE046A93B5BE38CC59C39FBB80624DC8FCC4.cache -> cache.kdbx sha256 f6f8ac1d8dddcc6e530f6248de77115df011e82a9fdfa00a27feece70c9a70b0
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/6C676EB66CD64D2D04CAAC92703ACE046A93B5BE38CC59C39FBB80624DC8FCC4.cache.baseversion: F6F8AC1D8DDDCC6E530F6248DE77115DF011E82A9FDFA00A27FEECE70C9A70B0
+cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/6C676EB66CD64D2D04CAAC92703ACE046A93B5BE38CC59C39FBB80624DC8FCC4.cache.version: F6F8AC1D8DDDCC6E530F6248DE77115DF011E82A9FDFA00A27FEECE70C9A70B0
+pulled local backup http10.0.2.28080kpg-s7-nocheck-r1.kdbx -> cache-localbackup.kdbx sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
+total 12
+drwxrwxr-x 2 probe probe 4096 Dec  8 03:22 .
+drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
+-rw-rw-r-- 1 probe probe 2293 Dec  8 03:22 kpg-s7-nocheck-r1.kdbx
+### flow rc=0 2026-12-08T02:22:43.119Z

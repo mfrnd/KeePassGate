@@ -1,0 +1,683 @@
+2026/12/08 10:23:02 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/08 10:23:02 NOTICE: Loaded 0 authorized keys from "<home>/.ssh/authorized_keys"
+2026/12/08 10:23:02 NOTICE: SFTP server listening on [::]:2022
+2026/12/08 10:23:06 ERROR : serve sftp 127.0.0.1:44138->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:24:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       1m0.0s
+
+2026/12/08 10:25:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       2m0.0s
+
+2026/12/08 10:25:26 ERROR : serve sftp 127.0.0.1:34830->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:25:41 ERROR : serve sftp 127.0.0.1:57232->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:26:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       3m0.0s
+
+2026/12/08 10:27:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       4m0.0s
+
+2026/12/08 10:27:59 ERROR : serve sftp 127.0.0.1:36818->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:28:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       5m0.0s
+
+2026/12/08 10:28:12 ERROR : serve sftp 127.0.0.1:57574->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:29:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       6m0.0s
+
+2026/12/08 10:30:02 INFO  : 
+Transferred:   	          0 B / 0 B, -, 0 B/s, ETA -
+Elapsed time:       7m0.0s
+
+2026/12/08 10:30:10 INFO  : serve sftp 127.0.0.1:52464->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:30:11 INFO  : serve sftp 127.0.0.1:60850->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:30:12 INFO  : serve sftp 127.0.0.1:60862->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:30:23 INFO  : serve sftp 127.0.0.1:52436->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:31:02 INFO  : 
+Transferred:   	    2.114 KiB / 2.114 KiB, 100%, 32 B/s, ETA 0s
+Transferred:            1 / 1, 100%
+Elapsed time:       8m0.0s
+
+2026/12/08 10:31:09 INFO  : serve sftp 127.0.0.1:46932->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:32:02 INFO  : 
+Transferred:   	    4.572 KiB / 4.572 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            2 / 2, 100%
+Elapsed time:       9m0.0s
+
+2026/12/08 10:32:34 ERROR : serve sftp 127.0.0.1:53014->127.0.0.1:2022: SSH login failed: EOF
+2026/12/08 10:33:02 INFO  : 
+Transferred:   	    4.572 KiB / 4.572 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            2 / 2, 100%
+Elapsed time:      10m0.0s
+
+2026/12/08 10:34:02 INFO  : 
+Transferred:   	    4.572 KiB / 4.572 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            2 / 2, 100%
+Elapsed time:      11m0.0s
+
+2026/12/08 10:34:36 INFO  : serve sftp 127.0.0.1:36572->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:34:37 INFO  : serve sftp 127.0.0.1:47462->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:34:38 INFO  : serve sftp 127.0.0.1:47466->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:34:48 INFO  : serve sftp 127.0.0.1:43504->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:35:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      12m0.0s
+
+2026/12/08 10:36:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      13m0.0s
+
+2026/12/08 10:37:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      14m0.0s
+
+2026/12/08 10:38:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      15m0.0s
+
+2026/12/08 10:39:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      16m0.0s
+
+2026/12/08 10:40:02 INFO  : 
+Transferred:   	    6.687 KiB / 6.687 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            3 / 3, 100%
+Elapsed time:      17m0.0s
+
+2026/12/08 10:41:00 INFO  : serve sftp 127.0.0.1:44388->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:41:02 INFO  : 
+Transferred:   	    9.160 KiB / 9.160 KiB, 100%, 71 B/s, ETA 0s
+Transferred:            4 / 4, 100%
+Elapsed time:      18m0.0s
+
+2026/12/08 10:41:10 INFO  : serve sftp 127.0.0.1:49186->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:41:10 INFO  : kpg-sftp-s4-merge-r1.kdbx.tmp: Moved (server-side) to: kpg-sftp-s4-merge-r1.kdbx
+2026/12/08 10:41:36 INFO  : serve sftp 127.0.0.1:58138->127.0.0.1:2022: SSH login from kpg using SSH-2.0-JSCH_2.27.2
+2026/12/08 10:42:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      19m0.0s
+
+2026/12/08 10:43:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      20m0.0s
+
+2026/12/08 10:44:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      21m0.0s
+
+2026/12/08 10:45:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      22m0.0s
+
+2026/12/08 10:46:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      23m0.0s
+
+2026/12/08 10:47:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      24m0.0s
+
+2026/12/08 10:48:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      25m0.0s
+
+2026/12/08 10:49:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      26m0.0s
+
+2026/12/08 10:50:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      27m0.0s
+
+2026/12/08 10:51:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      28m0.0s
+
+2026/12/08 10:52:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      29m0.0s
+
+2026/12/08 10:53:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      30m0.0s
+
+2026/12/08 10:54:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      31m0.0s
+
+2026/12/08 10:55:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      32m0.0s
+
+2026/12/08 10:56:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      33m0.0s
+
+2026/12/08 10:57:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      34m0.0s
+
+2026/12/08 10:58:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      35m0.0s
+
+2026/12/08 10:59:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      36m0.0s
+
+2026/12/08 11:00:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      37m0.0s
+
+2026/12/08 11:01:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      38m0.0s
+
+2026/12/08 11:02:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      39m0.0s
+
+2026/12/08 11:03:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      40m0.0s
+
+2026/12/08 11:04:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      41m0.0s
+
+2026/12/08 11:05:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      42m0.0s
+
+2026/12/08 11:06:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      43m0.0s
+
+2026/12/08 11:07:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      44m0.0s
+
+2026/12/08 11:08:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      45m0.0s
+
+2026/12/08 11:09:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      46m0.0s
+
+2026/12/08 11:10:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      47m0.0s
+
+2026/12/08 11:11:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      48m0.0s
+
+2026/12/08 11:12:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      49m0.0s
+
+2026/12/08 11:13:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      50m0.0s
+
+2026/12/08 11:14:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      51m0.0s
+
+2026/12/08 11:15:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      52m0.0s
+
+2026/12/08 11:16:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      53m0.0s
+
+2026/12/08 11:17:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      54m0.0s
+
+2026/12/08 11:18:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      55m0.0s
+
+2026/12/08 11:19:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      56m0.0s
+
+2026/12/08 11:20:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      57m0.0s
+
+2026/12/08 11:21:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      58m0.0s
+
+2026/12/08 11:22:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:      59m0.0s
+
+2026/12/08 11:23:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:       1h0.0s
+
+2026/12/08 11:24:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h1m0.0s
+
+2026/12/08 11:25:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h2m0.0s
+
+2026/12/08 11:26:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h3m0.0s
+
+2026/12/08 11:27:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h4m0.0s
+
+2026/12/08 11:28:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h5m0.0s
+
+2026/12/08 11:29:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h6m0.0s
+
+2026/12/08 11:30:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h7m0.0s
+
+2026/12/08 11:31:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h8m0.0s
+
+2026/12/08 11:32:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:     1h9m0.0s
+
+2026/12/08 11:33:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h10m0.0s
+
+2026/12/08 11:34:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h11m0.0s
+
+2026/12/08 11:35:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h12m0.0s
+
+2026/12/08 11:36:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h13m0.0s
+
+2026/12/08 11:37:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h14m0.0s
+
+2026/12/08 11:38:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h15m0.0s
+
+2026/12/08 11:39:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h16m0.0s
+
+2026/12/08 11:40:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h17m0.0s
+
+2026/12/08 11:41:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h18m0.0s
+
+2026/12/08 11:42:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h19m0.0s
+
+2026/12/08 11:43:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h20m0.0s
+
+2026/12/08 11:44:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h21m0.0s
+
+2026/12/08 11:45:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h22m0.0s
+
+2026/12/08 11:46:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h23m0.0s
+
+2026/12/08 11:47:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h24m0.0s
+
+2026/12/08 11:48:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h25m0.0s
+
+2026/12/08 11:49:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h26m0.0s
+
+2026/12/08 11:50:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h27m0.0s
+
+2026/12/08 11:51:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h28m0.0s
+
+2026/12/08 11:52:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h29m0.0s
+
+2026/12/08 11:53:02 INFO  : 
+Transferred:   	   14.764 KiB / 14.764 KiB, 100%, 71 B/s, ETA 0s
+Checks:                 1 / 1, 100%
+Renamed:                1
+Transferred:            6 / 6, 100%
+Server Side Moves:      1 @ 2.802 KiB
+Elapsed time:    1h30m0.0s
+
+2026/12/08 11:53:48 INFO  : Signal received: terminated
+2026/12/08 11:53:48 INFO  : Exiting...

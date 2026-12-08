@@ -1,0 +1,38 @@
+858c858
+< F groups 13 entries 41
+---
+> F groups 14 entries 41
+927c927
+< G KG children groups=0 entries=14
+---
+> G KG children groups=1 entries=14
+933c933
+< G KG t.accessed 2026-11-01T10:05:00Z
+---
+> G KG t.accessed 2026-12-08T06:16:16Z
+937c937
+< G KG t.modified 2026-11-01T10:05:00Z
+---
+> G KG t.modified 2026-12-08T06:16:16Z
+1024c1024
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T06:16:16Z
+1028c1028
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T06:16:16Z
+1030a1031,1043
+> G ~b24c19ac children groups=0 entries=0
+> G ~b24c19ac flags icon=48 customIcon=- search=inherit autotype=inherit expanded=1 seq="" lastTop=-
+> G ~b24c19ac name "phone-group-in-kg"
+> G ~b24c19ac notes ""
+> G ~b24c19ac parent KG (KeePassGate)
+> G ~b24c19ac prev -
+> G ~b24c19ac t.accessed 2026-12-08T06:16:16Z
+> G ~b24c19ac t.created 2026-12-08T06:16:05Z
+> G ~b24c19ac t.expires 0 2999-11-28T23:59:59Z
+> G ~b24c19ac t.location 2026-12-08T06:16:16Z
+> G ~b24c19ac t.modified 2026-12-08T06:16:16Z
+> G ~b24c19ac tags []
+> G ~b24c19ac usage 0

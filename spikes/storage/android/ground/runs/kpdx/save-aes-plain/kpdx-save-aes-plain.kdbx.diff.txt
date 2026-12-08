@@ -1,0 +1,38 @@
+1c1
+< # file S-aes-plain.kdbx size=7719 sha256=4d0f2cc039c38ee4902c6048e8478b65f95b29114b811384c4d710de762dc887
+---
+> # file kpdx-save-aes-plain.kdbx size=7287 sha256=321c9be5cf41db85df0c8013a2b1cd5ce9754c16d99bb38341275146190c38b0
+338a339,355
+> E ~3b43c24d S Notes p=0 ""
+> E ~3b43c24d S Password p=1 ""
+> E ~3b43c24d S Title p=0 "droid-added"
+> E ~3b43c24d S URL p=0 ""
+> E ~3b43c24d S UserName p=0 ""
+> E ~3b43c24d autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~3b43c24d history.count 0
+> E ~3b43c24d misc icon=49 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~3b43c24d parent Root (Storage probe)
+> E ~3b43c24d prev -
+> E ~3b43c24d t.accessed 2026-12-08T00:54:27Z
+> E ~3b43c24d t.created 2026-12-08T00:54:27Z
+> E ~3b43c24d t.expires 0 2999-11-28T23:59:59Z
+> E ~3b43c24d t.location 2026-12-08T00:54:27Z
+> E ~3b43c24d t.modified 2026-12-08T00:54:27Z
+> E ~3b43c24d tags []
+> E ~3b43c24d usage 1
+341c358
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+396c413
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+402c419
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-08T00:54:27Z
+406c423
+< G Root t.modified 2026-11-01T10:00:00Z
+---
+> G Root t.modified 2026-12-08T00:54:27Z

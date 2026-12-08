@@ -1,0 +1,8 @@
+1c1
+< # file k2a-save-argon.kdbx size=8053 sha256=df7e40352c2f0effc04f546bd3a4a491228f739942d818aa352038655ed4d6e2
+---
+> # file into-kp.kdbx size=8117 sha256=bfe37fde84942b3c7639093a0cc878f2a04c802bc94479ad5f443120ae6534f8
+429c429
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
