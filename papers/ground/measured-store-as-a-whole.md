@@ -371,8 +371,10 @@ model's write path; the store is then written into a real file and read by `read
 
 The head grows by an identifier a write (change 2), by a restated refusal for every revocation
 (change 5: none is pruned) and by the `after` list of every standing version, which also has no
-limit. Its `KPG.Data` alone is the longest string at 1,000 writes, 13 times the longest string the
-phone bases held (2,861 characters, `RESULTS.md` 7.1). The read stays in milliseconds once a
+limit. Its `KPG.Data` alone is the longest string at 1,000 writes, 1.5 times the longest string a
+phone program carried on the emulator, the 25,032 characters of Keepass2Android's runs over the
+store as built, and 13 times the longest KeePassDroid and KeePassDX carried, the 2,861 characters
+of the phone bases (`RESULTS.md` 4.13 and 7.1). The read stays in milliseconds once a
 deletion record's keyed tag and hash are looked up rather than tried against every subject (the
 first form of `read.py` took 1.4 s at 1,000 writes; not recorded).
 

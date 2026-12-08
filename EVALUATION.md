@@ -729,8 +729,10 @@ again.
 The summary entry grows by an identifier with every write, since it names every summary entry it
 replaces; by a restated refusal for every revocation, since none is pruned; and by the list each
 standing rule version keeps of what it replaces. The deletion records grow by a record for every
-replaced entry. The longest string at 1,000 writes is 13 times the longest string any run on an
-emulator carried. Both phone programs' own code, compiled for the desktop, kept strings of up to
+replaced entry. The longest string at 1,000 writes is 1.5 times the longest string any run on an
+emulator carried, the 25,032 characters of Keepass2Android's runs over the store as built, and 13
+times the longest KeePassDroid's and KeePassDX's runs carried, 2,861 characters. Both phone
+programs' own code, compiled for the desktop, kept strings of up to
 262,144 characters through load, save, edit and merge [measured-source-harness 4.1]; on a device
 that was not measured.
 

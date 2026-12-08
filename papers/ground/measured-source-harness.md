@@ -392,7 +392,9 @@ each entry that came back is the design's question, and was not run here.
 ### 4.1 Long strings
 
 A head grows with every write of the plugin; the run of the store as a whole found one of 37,830
-characters after 1,000 writes, where the longest string any emulator run carried had 2,861. So a
+characters after 1,000 writes, where the longest string any emulator run carried had 25,032, in
+Keepass2Android's runs over the store as built, and the longest KeePassDroid and KeePassDX carried
+2,861 (`RESULTS.md` 4.13 and 7.1). So a
 store was made (`StoreLab long`) whose copy A holds eight more store entries, each with one long
 string of 4,096, 16,384, 65,536 or 262,144 characters, plain (`KPG.Data`) and protected
 (`KPG.Secret`), the text ASCII with a two-byte and a three-byte UTF-8 character every 997 and 1,999
