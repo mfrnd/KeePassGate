@@ -1,6 +1,5 @@
-# console.sh over kpdx-hang.txt's cases: the stale labels of mfPD-r1's file (RUN.md 18.10); and
-# mexpect.sh's set PD, KeePass's own merge of the main pair, with KeePassDX's merges' verdicts
-# against it (RUN.md 18.7)
+# console.sh over kpdx-hang.txt's cases: the stale labels of mfPD-r1's file; and mexpect.sh's set
+# PD, KeePass's own merge of the main pair, with KeePassDX's merges' verdicts against it
 expect sync/stale-mfPD/*
 expect sync/stale-kpPD/*
 expect expect/PD/*

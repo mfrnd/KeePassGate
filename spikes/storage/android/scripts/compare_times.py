@@ -1,24 +1,23 @@
 # cspell:ignore amcoff amcon notifs
-"""Holds the background measurement's times (`measured-k2a-background.md`) on a fresh record by
-their order and by bounds, as the maintainer ruled for the port (RUN.md 18.12): each time read off a
-fresh run's step log as `checks\\k2a_background.py` reads it off the record's, from the event's own
-line to the first `watch` line showing the change, and held to the paper's number with a tolerance
-of 4 s, two of `watch.sh`'s polls; beside it the recorded run's time of the same tag. A time the
-paper states as "within N s" holds when the fresh time is at most N + 4 s, one it states as "N s"
-when the fresh time is within 4 s of N; the order holds when the change came after its event and
-inside the window watched. A miss is printed as one, and the paper is not changed.
+"""Holds the background measurement's times (`measured-k2a-background.md`) on a run's record by
+their order and by bounds, as the maintainer ruled (RUN.md 5.6): each time read off a run's step log
+as `checks\\k2a_background.py` reads it, from the event's own line to the first `watch` line showing
+the change, and held to the paper's number with a tolerance of 4 s, two of `watch.sh`'s polls;
+beside it the recorded run's time of the same tag, usually the ground's. A time the paper states as
+"within N s" holds when the run's time is at most N + 4 s, one it states as "N s" when the run's
+time is within 4 s of N; the order holds when the change came after its event and inside the window
+watched. A miss is printed as one.
 
     uv run --no-project python -I -X utf8 compare_times.py <fresh background part> <recorded background part>
 
-Both are a background measurement's record (`runs\\`, `logs\\sync\\`, `base\\`), the fresh one as
-`layout.py` writes it. A run the record holds and the fresh record does not is named as missing and
-fails, so that a time is never passed for want of its run. Prints a line per time and exits 0 when
-every time holds and no run is missing.
+Both are a background measurement's part of a record (`runs\\`, `logs\\sync\\`, `base\\`), as
+`layout.py` writes it. A run the recorded part holds and the fresh part does not is named as missing
+and fails, so that a time is never passed for want of its run. Prints a line per time and exits 0
+when every time holds and no run is missing.
 
-What it can tell apart (RUN.md 18.13): each time is held to the paper's number, not to the recorded
-run's, under a tolerance of 4 s, so a fresh run whose time is another run's of the same kind, or a
-time moved by less than the tolerance, holds; the order (after the event, inside its window) is held
-in every run.
+What it can tell apart: each time is held to the paper's number, not to the recorded run's, under a
+tolerance of 4 s, so a run whose time is another run's of the same kind, or a time moved by less
+than the tolerance, holds; the order (after the event, inside its window) is held in every run.
 """
 import os
 import sys

@@ -1,6 +1,6 @@
-"""Holds the claims a check leaves not holding on a fresh record to the list of those expected not to
-hold there, each named with why, so that a claim that stops holding is a failure and not one more
-DOES NOT HOLD among dozens (RUN.md 18.13).
+"""Holds the claims a check leaves not holding on a record to the list of those expected not to hold
+there, each named with why, so that a claim that stops holding is a failure and not one more
+DOES NOT HOLD among dozens (RUN.md 5.6). The lists of `expect\\` are the ground's.
 
     uv run --no-project python -I -X utf8 claims.py <check output> <expected list>
     uv run --no-project python -I -X utf8 claims.py --write <check output> <expected list>

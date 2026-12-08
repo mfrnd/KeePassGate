@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-background/logs/sync/sftp-s4-merge-r1.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
+# <moment, s from the first step> <step label> <command>: each step of the case kept at least as far after the step before it (scripts\pace.py)
 0.000 k2a-sftp-open.flow:3 sh
 11.832 k2a-sftp-open.flow:4 clear
 18.271 k2a-sftp-open.flow:5 tap

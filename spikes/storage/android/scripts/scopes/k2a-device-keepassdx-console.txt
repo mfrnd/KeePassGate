@@ -1,5 +1,5 @@
 # console.sh over k2a-device.txt's cases: item 8 (item8.sh), the labels whose file the batch makes,
-# A-K07's rename and A-K08's delete, and their inputs' dumps (RUN.md 18.13)
+# Keepass2Android's rename and delete, and their inputs' dumps
 expect item8/base/*
 expect item8/files/k2a-rename-g.kdbx.dump.txt
 expect item8/files/k2a-delete.kdbx.dump.txt

@@ -1,5 +1,6 @@
 # cspell:ignore textre
-"""Holds what the screen showed in a fresh run to what the recorded run's step log shows.
+"""Holds what the screen showed in a fresh run to what the recorded run's step log shows: a run's
+step logs to the ground's (RUN.md 5.6), or any two runs' alike.
 
     uv run --no-project python -I -X utf8 compare_dialogs.py <fresh logs> <recorded logs>
         [--tag a=b]... [--all] [--waits <regex>] [--scope <scope file>]
@@ -14,21 +15,21 @@ log. A recorded log with no fresh log is a failure, and so is a fresh log with n
 the scope names it. Prints a line per log and exits 0 when every fresh log has a recorded log,
 every expected recorded log a fresh one, and both agree in each.
 
-By default, as section 17's proof has it (`RUN.md` 18.4): the "Merge changes?" question as the
-screen gave it (its title, its message and its buttons, from a `dialog` step of either harness or
-a `list` of the old harness), and, where a flow waited for the question to come or not
-(`ifthen`), the answer in order: there, or not there.
+By default, for section 17's cases (RUN.md 5.3): the "Merge changes?" question as the screen gave
+it (its title, its message and its buttons, from a `dialog` step or a `list` step's listing), and,
+where a case waited for the question to come or not (`ifthen`), the answer in order: there, or not
+there.
 
-With `--all`, the same for every question a run met (`RUN.md` 18.7):
+With `--all`, the same for every question a run met:
 
-- every dialog, in order: the title, the message and the three buttons, from a `dialog` step of
-  either harness or a `list` of the old harness, the same dialog seen twice running counted once
-  (the old flows list a screen and log its dialog both); a `dialog` step that found no title and
-  no message on the screen is no dialog;
+- every dialog, in order: the title, the message and the three buttons, from a `dialog` step or a
+  `list` step's listing, the same dialog seen twice running counted once (a case may list a screen
+  and log its dialog both); a `dialog` step that found no title and no message on the screen is no
+  dialog;
 - every wait for something to come or not (`ifthen`, `ifnot`), in order: what was waited for,
-  read as its letters and digits (the old harness wrote a pattern, `Merge.changes`, the new
-  harness a selector, `text:Merge changes?`, a pattern's inline flags such as `(?s)` set aside),
-  and whether it was there; `--waits <regex>` keeps only the waits for what matches;
+  read as its letters and digits (a step label's pattern, `Merge.changes`, or the session's
+  selector, `text:Merge changes?`, a pattern's inline flags such as `(?s)` set aside), and whether
+  it was there; `--waits <regex>` keeps only the waits for what matches;
 - set aside in every text: a local date and time (`Nov 16, 2026 8:16:22 AM`, KeePassDX's
   external-change dialog), a size (`16.52 kB`), a host key's fingerprint (`SHA256:...`, a new
   server's key), and the log's own tag, written `<time>`, `<size>`, `<key>` and `<tag>`.

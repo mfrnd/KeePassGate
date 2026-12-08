@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-synchronize/logs/sync/s6-alwaysmerge-r1.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
+# <moment, s from the first step> <step label> <command>: each step of the case kept at least as far after the step before it (scripts\pace.py)
 0.000 k2a-sy-open.flow:4 sh
 7.324 k2a-sy-open.flow:5 clear
 13.889 k2a-sy-open.flow:6 tap

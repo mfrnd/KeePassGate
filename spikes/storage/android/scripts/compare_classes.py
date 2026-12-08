@@ -1,40 +1,37 @@
 # cspell:ignore mfPD mfPDhang extmPD HNESTg HNESTe HNESTa kunzisoft klass
-"""Holds the runs of KeePassDX's merge that may never end to the record by outcome class, not run
-for run (RUN.md 18.10; inventory G11): which run of the main pair hangs is not reproducible, in the
-record or in the source harness (RUN.md 18.7), so a fresh run is held to a recorded run of its own
-class, and its class is held by its signs as well as by its file (RUN.md 18.13).
+"""Holds the runs of KeePassDX's merge that may never end to the ground by outcome class, not run
+for run (RUN.md 5.6): which run of the main pair hangs is not reproducible, on the emulator or in
+the source harness, so a fresh run is held to a recorded run of its own class, and its class is
+held by its signs as well as by its file.
 
     uv run --no-project python -I -X utf8 compare_classes.py <fresh keepassdx part> <recorded keepassdx part>
 
-Both are the KeePassDX measurement's record layout (`layout.py`). The rows and their runs are the
-inventory's D16, D17, D19, D52 and D53. A run's class is read off its file: **ended** when the
-program wrote it (its dump is not the dump of the file the run left it as: the opened base for
-"Merge from ...", the arriving copy pushed over it on the external-change path), **never ended**
-when it is that file still. Each fresh run is then held, by `compare_dumps.py`'s reading (every
-dump and diff of the run, the arriving copy's among them), to the recorded run of the same tag when
-that run is of its class, else to the first recorded run of its class in the row, else in a row of
-the same pair and path (the main pair's "Merge from ..." is D16's and D17's alike); a class the
-record shows for no run of the pair and path is named as such.
+Both are the KeePassDX measurement's part of a record (`layout.py`), the recorded part usually the
+ground's. The operations and their runs are `ROWS`'s: "Merge from ..." of the main pair, watched
+(mfPD) and by the hang routine (mfPDhang), the external-change merge of the main pair (extmPD), and
+"Merge from ..." of the two nested pairs (mfHNESTg, mfHNESTe). A run's class is read off its file:
+**ended** when the program wrote it (its dump is not the dump of the file the run left it as: the
+opened base for "Merge from ...", the arriving copy pushed over it on the external-change path),
+**never ended** when it is that file still. Each fresh run is then held, by `compare_dumps.py`'s
+reading (every dump and diff of the run, the arriving copy's among them), to the recorded run of the
+same tag when that run is of its class, else to the first recorded run of its class of the same
+operation, else of the same pair and path (the main pair's "Merge from ..." is mfPD's and mfPDhang's
+alike); a class the recorded part shows for no run of the pair and path is named as such.
 
-And each run must show its class in its step log, from the first wait for the write on (the
-watched flow's `waitchange` or `watch`, the hang flow's samples):
+And each run must show its class in its step log, from the first wait for the write on (the bounded
+watch, `waitchange` or `watch`, or the hang routine's samples), at 15, 60 and 150 s:
 
 - **never ended**: the file unchanged at the last look (the watch's `UNCHANGED after 150 s, the
-  bound`, the hang flow's `sha256sum` at its end the pushed file's, or an older flow's
-  `UNCHANGED after 90 s`); KeePassDX's progress dialog, "Loading database…", in every listing
-  taken; and KeePassDX's CPU in every sample above 50 %, where the record's busy samples read 92 to
-  191 % and KeePassDX with nothing to do read 10 % (`scripts\\probe\\h3.py`, RUN.md 18.10);
-- **ended**: the file written (`changed after ... stable`, or the hang flow's `sha256sum` other than
-  the pushed file's) where the flow waited for the write, and the progress dialog in no listing.
+  bound`, or the hang routine's `sha256sum` at its end the pushed file's); KeePassDX's progress
+  dialog, "Loading database…", in every listing taken and every sample; and KeePassDX's CPU in every
+  sample above 50 %, where a merge that never ended reads 92 to 191 % and KeePassDX with nothing to
+  do 10 %;
+- **ended**: the file written (`changed after ... stable`, or the hang routine's `sha256sum` other
+  than the pushed file's), and the progress dialog in no listing.
 
-A fresh run of these rows is watched to the bound of 150 s or runs the hang flow, so its log must
-hold those signs: for a run that never ended, the samples at 15, 60 and 150 s, each with the
-progress dialog and the CPU above the threshold, and the unchanged file at the bound; for a run that
-ended, the write. Held to itself, the record's own runs are read by the signs their flows took. A
-run whose signs do not show its class fails, whatever its file.
-
-Prints a line per run, the counts per row and class, fresh and recorded, and exits 0 when every
-fresh run agrees with its reference and shows its class.
+A run whose signs do not show its class fails, whatever its file. Prints a line per run, the counts
+per operation and class, fresh and recorded, and exits 0 when every fresh run agrees with its
+reference and shows its class.
 """
 import os
 import re
@@ -43,14 +40,15 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_dumps as cd
 
-ROWS = {'D16': ['mfPD-r1', 'mfPD-r2', 'mfPD-r4'], 'D17': ['mfPDhang-r1', 'mfPDhang-r2'],
-        'D19': ['extmPD-r2', 'extmPD-r3'], 'D52': ['mfHNESTg-r1', 'mfHNESTg-r2'], 'D53': ['mfHNESTe-r1', 'mfHNESTe-r2']}
+ROWS = {'mfPD': ['mfPD-r1', 'mfPD-r2', 'mfPD-r4'], 'mfPDhang': ['mfPDhang-r1', 'mfPDhang-r2'],
+        'extmPD': ['extmPD-r2', 'extmPD-r3'], 'mfHNESTg': ['mfHNESTg-r1', 'mfHNESTg-r2'],
+        'mfHNESTe': ['mfHNESTe-r1', 'mfHNESTe-r2']}
 # (opened, arriving) of each operation; the pair and path a class may be borrowed across.
 PAIRS = {'mfPD': ('PHONE', 'DESK', 'mf-PD'), 'mfPDhang': ('PHONE', 'DESK', 'mf-PD'), 'extmPD': ('PHONE', 'DESK', 'ext-PD'),
          'mfHNESTg': ('HNESTg', 'HNESTa', 'mf-HNESTg'), 'mfHNESTe': ('HNESTe', 'HNESTa', 'mf-HNESTe')}
 PROGRESS = "text='Loading database…'"
-# KeePassDX busy: the record's samples of a merge that never ended read 92 to 191 %, KeePassDX with
-# nothing to do 10 % (RUN.md 18.10).
+# KeePassDX busy: a merge that never ended reads 92 to 191 % in a sample, KeePassDX with nothing to
+# do 10 %.
 BUSY = 50.0
 STEP = re.compile(r'^\[[^]]+\] (?:\S+\.flow:\d+ )?(\S+)(.*)$')
 SAMPLE = re.compile(r'^\[[^]]+\]   watch (\d+) s: the screen in front|^\[[^]]+\] \S+\.flow:\d+ log (\d+) s after OK$')
@@ -79,13 +77,16 @@ def klass(root, run):
 def signs(root, run):
     """What the step log shows of the class, from its first wait for the write on: the listings
     (whether each holds the progress dialog), the samples at 15, 60 and 150 s, KeePassDX's CPU in
-    each process sample, whether the file was found unchanged at the last look or written, and
-    whether the run was watched to a bound (the bounded watch or the hang flow)."""
+    each process sample, and whether the file was found unchanged at the last look or written."""
     p = os.path.join(root, 'logs', 'B', 'kpdx', run + '.log')
     if not os.path.exists(p):
         return None
     log = cd.read(p)
-    s = {'listings': [], 'samples': {}, 'cpu': [], 'unchanged': None, 'written': None, 'bound': False}
+    s = {'listings': [], 'samples': {}, 'cpu': [], 'unchanged': None, 'written': None, 'bound': 150.0}
+    # The bounded watch's own bound, the time left of the 150 s from the press when the watch began:
+    # a sample past it is never taken.
+    s['bound'] = next((float(m.group(1)) for m in (re.search(r'\] (?:\S+\.flow:\d+ )?watch \S+ ([\d.]+)$', x)
+                                                    for x in log) if m), 150.0)
     target = next((x.split()[-1] for x in log if x.startswith('target sha256 ')), None)
     start = next((i for i, x in enumerate(log) if re.search(r'\.flow:\d+ (waitchange|watch) ', x) or SAMPLE.match(x)
                   or re.search(r'\]   (waitchange|watch): ', x)), None)
@@ -97,7 +98,6 @@ def signs(root, run):
         if m:
             sample = int(m.group(1) or m.group(2))
             s['samples'].setdefault(sample, {'progress': False, 'cpu': []})
-            s['bound'] = True
             if m.group(1):
                 # The watch's sample lists the screen at once, with no `list` step.
                 listing = len(s['listings'])
@@ -105,7 +105,7 @@ def signs(root, run):
             continue
         m = STEP.match(x)
         if m and not x.split('] ', 1)[1].startswith(' '):
-            # A step: a listing begins at `list`; the hang flow's sample is its `log`, `list` and
+            # A step: a listing begins at `list`; the hang routine's sample is its `log`, `list` and
             # `sh top` steps, and ends at the next step of another kind.
             listing = None
             if m.group(1) == 'list':
@@ -130,15 +130,12 @@ def signs(root, run):
                 s['samples'][sample]['cpu'].append(float(m.group(1)))
         if re.search(r'(waitchange|watch): \S+ UNCHANGED after', x):
             s['unchanged'], s['written'] = True, False
-            s['bound'] = s['bound'] or 'the bound' in x
         elif re.search(r'(waitchange|watch): \S+ changed after [\d.]+ s, stable', x):
             s['unchanged'], s['written'] = False, True
-        if re.search(r'\((?:[\d.]+ s: )?(?:waitchange \S+ \d+ \d+|watch \S+ \d+)\)$', x):
-            s['bound'] = True
     return s
 
 
-def shows(s, k, fresh):
+def shows(s, k):
     """Whether the signs show the class k, and what they show."""
     if s is None:
         return False, 'no log'
@@ -148,17 +145,15 @@ def shows(s, k, fresh):
             + ('unchanged at the last look' if s['unchanged'] else 'written' if s['written'] else 'the file not looked at'))
     if k == 'never ended':
         ok = bool(s['unchanged']) and bool(s['listings']) and all(s['listings']) and all(c > BUSY for c in s['cpu'])
-        if fresh or s['bound']:
-            ok = ok and all(t in s['samples'] and s['samples'][t]['progress'] and s['samples'][t]['cpu'] and
-                            all(c > BUSY for c in s['samples'][t]['cpu']) for t in (15, 60, 150))
+        ok = ok and all(t in s['samples'] and s['samples'][t]['progress'] and s['samples'][t]['cpu'] and
+                        all(c > BUSY for c in s['samples'][t]['cpu']) for t in (15, 60, 150) if t <= s['bound'])
     else:
-        ok = not any(s['listings']) and (bool(s['written']) if fresh or s['unchanged'] is not None else True)
+        ok = not any(s['listings']) and bool(s['written'])
     return ok, told
 
 
 def main(argv):
     fresh, rec = (os.path.abspath(a) for a in argv[:2])
-    strict = os.path.normcase(fresh) != os.path.normcase(rec)
     fixed = cd.times_of(os.path.join(rec, 'base')) & cd.times_of(os.path.join(fresh, 'base'))
     mask = cd.Mask(fixed, False, cd.base_lines(os.path.join(fresh, 'base'), os.path.join(rec, 'base')))
     recorded = {r: klass(rec, r) for runs in ROWS.values() for r in runs}
@@ -179,7 +174,7 @@ def main(argv):
             same_pair = [r for rs in ROWS.values() for r in rs if PAIRS[op(r)][2] == pair and recorded[r] == k]
             ref = run if recorded[run] == k else (same_row or same_pair or [None])[0]
             n += 1
-            shown, told = shows(signs(fresh, run), k, strict)
+            shown, told = shows(signs(fresh, run), k)
             if ref is None:
                 bad += 1
                 print(f'{row} {run}: {k}; NO RECORDED RUN of the pair and path {pair} {k}; {told}')
@@ -199,7 +194,8 @@ def main(argv):
                         print('   ' + x)
         rc = {}
         for r in runs:
-            rc[recorded[r]] = rc.get(recorded[r], 0) + 1
+            k = recorded[r] or 'no run'
+            rc[k] = rc.get(k, 0) + 1
         counts.append(f'{row}: fresh ' + ', '.join(f'{v} {k}' for k, v in sorted(got.items())) +
                       '; recorded ' + ', '.join(f'{v} {k}' for k, v in sorted(rc.items())))
     print('\n'.join(counts))

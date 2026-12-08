@@ -1,48 +1,48 @@
-"""Compares a fresh console run of this family with the record: written on the branch.
+"""Compares a fresh console run of this family with the ground: written on the branch.
 
-What the emulator left cannot be made again here, so four things are compared, each line endings
+What the emulator left cannot be made again here, so these are compared, each line endings
 ignored:
 
 1. **The bases.** Every `work\\base\\<name>.kdbx.dump.txt` that `StoreProbe make` and `dumpdir`
-   write is compared with `recorded\\base\\`, the first line masked: it names the file's SHA-256,
+   write is compared with `ground\\base\\`, the first line masked: it names the file's SHA-256,
    which the random salts and IVs of every save change. Its size is reported, not compared.
-2. **The recorded diffs are the diffs of the recorded dumps.** Each `*.diff.txt` under
-   `recorded\\runs\\` and `recorded\\sync\\` is read as the lines it removes and adds and compared
-   with the difference of the two dumps it was made from, the base named on its first line (for a
-   run) or the dumps `sync.sh` names (for step 8); and each run's diff is made again against the
-   fresh base, which must change nothing but the base's own first line.
+2. **The ground's diffs are the diffs of its dumps.** Each `*.diff.txt` under `ground\\runs\\` and
+   `ground\\sync\\` is read as the lines it removes and adds and compared with the difference of
+   the two dumps it was made from, the base named on its first line (for a run) or the dumps
+   `sync.sh` names (for step 8); and each run's diff is made again against the fresh base, which
+   must change nothing but the base's own first line.
 3. **Step 8, where it was run again.** If `work\\sync\\` exists, each dump in it is compared with
-   `recorded\\sync\\`, the first line masked, and in KeePassDroid's labels the `M settingsChanged`
+   `ground\\sync\\`, the first line masked, and in KeePassDroid's labels the `M settingsChanged`
    line too: KeePassDroid writes no `SettingsChanged`, so every read of its file answers the moment
    of reading. The diffs are compared as in 2, with the same lines set aside.
 4. **The MD5 pair** of ground-android.md 5.1: `md5pair\\out\\md5pair.log` with the running time on
    its first line masked, and both bodies byte for byte.
 
-And for the two later measurements, which share the later probe in `probe\\overwrite\\`:
+And for the overwrite and synchronize measurements, which share the probe in `probe\\overwrite\\`:
 
 5. **Their bases.** `work\\base\\` OLD, NEW-same, NEW-diff and NEW-ident against
-   `recorded\\overwrite\\base\\`, and `sync\\base\\` SOLD and SNEW-fixed against
-   `recorded\\k2a-synchronize\\base\\`, the first line masked and the size reported.
-6. **Their recorded diffs are the diffs of their recorded dumps**: under `recorded\\overwrite\\runs\\`
-   each `vs-NEW` against NEW-diff's dump and each `vs-OLD` against OLD's; under
-   `recorded\\k2a-synchronize\\runs\\` each `vs-SOLD` against SOLD's and each `vs-SNEW` against the
-   run's own SNEW where its directory holds a SNEW of its own, SNEW-fixed where it does not.
+   `ground\\overwrite\\base\\`, and `sync\\base\\` SOLD and SNEW-fixed against
+   `ground\\k2a-synchronize\\base\\`, the first line masked and the size reported.
+6. **Their diffs are the diffs of their dumps**: under `ground\\overwrite\\runs\\` each `vs-NEW`
+   against NEW-diff's dump and each `vs-OLD` against OLD's; under `ground\\k2a-synchronize\\runs\\`
+   each `vs-SOLD` against SOLD's and each `vs-SNEW` against the run's own SNEW where its directory
+   holds a SNEW of its own, SNEW-fixed where it does not.
 7. **KeePass's own Synchronize, where it was run again.** If `work\\keepass-sync\\` exists, each
-   `<run>\\keepass-sync\\*.dump.txt` in it against the record's, the first line masked.
+   `<run>\\keepass-sync\\*.dump.txt` in it against the ground's, the first line masked.
 
-And for the KeePassDX measurement of section 15, whose probe is `probe\\keepassdx\\`:
+And for the KeePassDX measurement, whose probe is `probe\\keepassdx\\`:
 
 8. **Its bases.** Every `work\\keepassdx\\base\\<name>.kdbx.dump.txt` that `makedx` and `dumpdir`
-   write against `recorded\\keepassdx\\base\\`, the first line masked and the size reported, and
+   write against `ground\\keepassdx\\base\\`, the first line masked and the size reported, and
    `attach-added.txt` byte for byte. NEW-same's padding, `E RV2 S Notes`, is searched until the
    file is OLD's length, which the random IVs move, so that line is masked and its two lengths
    reported. The four `DX*` dumps there are KeePassDX's own output, not `makedx`'s, and are named
    as not made here.
 9. **KeePass's own Synchronize of its pairs, where `mexpect.sh` ran again.** Each set under
-   `work\\keepassdx\\expect\\` against the record's: every dump, the first line masked, and
+   `work\\keepassdx\\expect\\` against the ground's: every dump, the first line masked, and
    `verdict.txt` line for line. `verdicts-dx.txt` reads KeePassDX's own files and is not made here.
 10. **The way back, where `item7.sh`, `sync.sh` or `item8.sh` ran again.** Each label under
-    `work\\keepassdx\\sync\\` against the record's: every dump, the first line masked, and every
+    `work\\keepassdx\\sync\\` against the ground's: every dump, the first line masked, and every
     diff and `inputs.txt` line for line; and the bases `item8.sh` dumps, under
     `work\\keepassdx\\item8\\base\\`, the first line masked.
 
@@ -57,7 +57,7 @@ import sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REC = os.path.join(HERE, 'recorded')
+REC = os.path.join(HERE, 'ground')
 WORK = os.path.join(HERE, 'work')
 
 
@@ -94,7 +94,7 @@ FAILED = []
 
 
 def report(label, ok, detail=''):
-    print('%-62s %s%s' % (label, 'the same' if ok else 'DIFFERS', (': ' + detail) if detail and not ok else ''))
+    print(f'{label:<62} {"the same" if ok else "DIFFERS"}{(": " + detail) if detail and not ok else ""}')
     if not ok:
         FAILED.append(label)
 
@@ -113,7 +113,7 @@ def bases():
         size_r = re.search(r'size=(\d+)', lines(r)[0]).group(1)
         size_f = re.search(r'size=(\d+)', lines(f)[0]).group(1)
         ok = body(r) == body(f)
-        report('base %s, %d lines (size %s, recorded %s)' % (name, len(body(r)), size_f, size_r), ok)
+        report(f'base {name}, {len(body(r))} lines (size {size_f}, ground {size_r})', ok)
 
 
 def base_of(diff):
@@ -121,7 +121,7 @@ def base_of(diff):
     return first[0].split()[3] if first else None
 
 
-def recorded_diffs():
+def ground_diffs():
     n = bad = 0
     again = 0
     fresh = os.path.join(WORK, 'base')
@@ -137,7 +137,7 @@ def recorded_diffs():
             g2, n2 = dump_delta(base, dump)
             if (g1, n1) != (g2, n2):
                 bad += 1
-                report('recorded diff ' + os.path.relpath(d, REC), False, 'not the diff of its dumps')
+                report('ground diff ' + os.path.relpath(d, REC), False, 'not the diff of its dumps')
             fb = os.path.join(fresh, base_of(d) + '.dump.txt')
             if os.path.exists(fb):
                 g3, n3 = dump_delta(fb, dump)
@@ -146,7 +146,7 @@ def recorded_diffs():
                     report('run diff against the fresh base ' + os.path.relpath(d, REC), False)
                 else:
                     again += 1
-    report('%d run diffs are the diffs of their recorded dumps; %d made again against the fresh base' % (n, again),
+    report(f'{n} run diffs are the diffs of their dumps; {again} made again against the fresh base',
            bad == 0)
     n = bad = 0
     for label in sorted(os.listdir(os.path.join(REC, 'sync'))):
@@ -154,17 +154,17 @@ def recorded_diffs():
         for r in ('into-kp', 'into-phone'):
             for other, against in (('vs-phone', 'phone'), ('vs-keepass', 'keepass')):
                 n += 1
-                d = os.path.join(s, '%s.%s.diff.txt' % (r, other))
+                d = os.path.join(s, f'{r}.{other}.diff.txt')
                 if diff_sides(d) != dump_delta(os.path.join(s, against + '.dump.txt'), os.path.join(s, r + '.dump.txt')):
                     bad += 1
-                    report('recorded diff sync\\%s\\%s.%s' % (label, r, other), False)
+                    report(f'ground diff sync\\{label}\\{r}.{other}', False)
             n += 1
-            d = os.path.join(s, '%s.vs-base.diff.txt' % r)
+            d = os.path.join(s, f'{r}.vs-base.diff.txt')
             name = base_of(d)
             if diff_sides(d) != dump_delta(os.path.join(REC, 'base', name + '.dump.txt'), os.path.join(s, r + '.dump.txt')):
                 bad += 1
-                report('recorded diff sync\\%s\\%s.vs-base' % (label, r), False)
-    report('%d step-8 diffs are the diffs of their recorded dumps' % n, bad == 0)
+                report(f'ground diff sync\\{label}\\{r}.vs-base', False)
+    report(f'{n} step-8 diffs are the diffs of their dumps', bad == 0)
 
 
 def mask_sync(label, ls):
@@ -184,7 +184,7 @@ def sync_again():
         for f in sorted(os.listdir(os.path.join(REC, 'sync', label))):
             r, w = os.path.join(REC, 'sync', label, f), os.path.join(fresh, label, f)
             if not os.path.exists(w):
-                report('step 8 sync\\%s\\%s' % (label, f), False, 'not made again')
+                report(f'step 8 sync\\{label}\\{f}', False, 'not made again')
                 continue
             total += 1
             if f.endswith('.dump.txt'):
@@ -197,8 +197,8 @@ def sync_again():
             if ok:
                 same += 1
             else:
-                report('step 8 sync\\%s\\%s' % (label, f), False)
-    report('step 8 made again: %d of %d files' % (same, total), same == total)
+                report(f'step 8 sync\\{label}\\{f}', False)
+    report(f'step 8 made again: {same} of {total} files', same == total)
 
 
 def md5pair():
@@ -239,8 +239,8 @@ def later_bases():
                 # Its padding is searched until the file is OLD's length, which the random IVs move.
                 pad = [re.search(r'len=(\d+)', x).group(1) for x in (a + b) if x.startswith('E RV S Notes ')]
                 a, b = [x for x in a if not x.startswith('E RV S Notes ')], [x for x in b if not x.startswith('E RV S Notes ')]
-                note = ', RV\'s notes %s, recorded %s, masked' % (pad[1], pad[0])
-            report('later base %s, %d lines (size %s, recorded %s%s)' % (name, len(body(r)), size_f, size_r, note), a == b)
+                note = f', RV\'s notes {pad[1]}, ground {pad[0]}, masked'
+            report(f'later base {name}, {len(body(r))} lines (size {size_f}, ground {size_r}{note})', a == b)
 
 
 def later_diffs():
@@ -255,7 +255,7 @@ def later_diffs():
             base = os.path.join(ow, 'base', ('NEW-diff' if m.group(2) == 'NEW' else 'OLD') + '.kdbx.dump.txt')
             if diff_sides(os.path.join(top, f)) != dump_delta(base, os.path.join(top, m.group(1) + '.dump.txt')):
                 bad += 1
-                report('recorded diff ' + os.path.relpath(os.path.join(top, f), REC), False, 'not the diff of its dumps')
+                report('ground diff ' + os.path.relpath(os.path.join(top, f), REC), False, 'not the diff of its dumps')
     sy = os.path.join(REC, 'k2a-synchronize')
     for top, _, files in os.walk(os.path.join(sy, 'runs')):
         for f in sorted(files):
@@ -270,8 +270,8 @@ def later_diffs():
                 base = own if os.path.exists(own) else os.path.join(sy, 'base', 'SNEW-fixed.kdbx.dump.txt')
             if diff_sides(os.path.join(top, f)) != dump_delta(base, os.path.join(top, m.group(1) + '.dump.txt')):
                 bad += 1
-                report('recorded diff ' + os.path.relpath(os.path.join(top, f), REC), False, 'not the diff of its dumps')
-    report('%d diffs of the later measurements are the diffs of their recorded dumps' % n, bad == 0)
+                report('ground diff ' + os.path.relpath(os.path.join(top, f), REC), False, 'not the diff of its dumps')
+    report(f'{n} diffs of the later measurements are the diffs of their dumps', bad == 0)
 
 
 def keepass_sync_again():
@@ -288,19 +288,20 @@ def keepass_sync_again():
                 continue
             w = os.path.join(fresh, run, 'keepass-sync', f)
             if not os.path.exists(w):
-                report('keepass-sync %s\\%s' % (run, f), False, 'not made again')
+                report(f'keepass-sync {run}\\{f}', False, 'not made again')
                 continue
             total += 1
             if body(os.path.join(rec, f)) == body(w):
                 same += 1
             else:
-                report('keepass-sync %s\\%s' % (run, f), False)
-    report('KeePass\'s own Synchronize made again: %d of %d dumps' % (same, total), same == total and total > 0)
+                report(f'keepass-sync {run}\\{f}', False)
+    report(f'KeePass\'s own Synchronize made again: {same} of {total} dumps', same == total and total > 0)
 
 
 DX_REC = os.path.join(REC, 'keepassdx')
 DX_WORK = os.path.join(WORK, 'keepassdx')
-# The bases of section 15 that are KeePassDX's own output, copied into its record's base\.
+# The KeePassDX measurement's bases that are KeePassDX's own output (RUN.md 5.3, KEEP), in the
+# ground's base\ of its part.
 DX_OUTPUT = ('DXAES', 'DXEDIT', 'DXMFPD', 'DXSAVE')
 DX_PADDING = 'E RV2 S Notes '
 
@@ -348,8 +349,8 @@ def dx_bases():
             pad = [re.search(r'len=(\d+)', x).group(1) for x in (a + b) if x.startswith(DX_PADDING)]
             a = [x for x in a if not x.startswith(DX_PADDING)]
             b = [x for x in b if not x.startswith(DX_PADDING)]
-            note = f", RV2's notes {pad[1]}, recorded {pad[0]}, masked"
-        report(f'keepassdx base {name}, {len(body(r))} lines (size {size_f}, recorded {size_r}{note})', a == b)
+            note = f", RV2's notes {pad[1]}, ground {pad[0]}, masked"
+        report(f'keepassdx base {name}, {len(body(r))} lines (size {size_f}, ground {size_r}{note})', a == b)
     report(f'keepassdx bases made again: {made}', made == 22)
 
 
@@ -386,7 +387,7 @@ def dx_sync_again():
     for label in sorted(os.listdir(fresh)):
         rec = os.path.join(DX_REC, 'sync', label)
         if not os.path.isdir(rec):
-            report(f'keepassdx sync {label}', False, 'no recorded label of that name')
+            report(f'keepassdx sync {label}', False, 'no label of that name in the ground')
             continue
         labels += 1
         for f in sorted(os.listdir(rec)):
@@ -395,8 +396,8 @@ def dx_sync_again():
                 same += 1
             else:
                 report(f'keepassdx sync {label}\\{f}', False)
-    recorded = len(os.listdir(os.path.join(DX_REC, 'sync')))
-    report(f'the way back made again: {labels} of {recorded} recorded labels, {same} of {total} files',
+    kept = len(os.listdir(os.path.join(DX_REC, 'sync')))
+    report(f'the way back made again: {labels} of {kept} labels of the ground, {same} of {total} files',
            same == total and total > 0)
 
 
@@ -412,7 +413,7 @@ def dx_item8_again():
 
 def main():
     bases()
-    recorded_diffs()
+    ground_diffs()
     sync_again()
     md5pair()
     later_bases()
@@ -422,7 +423,7 @@ def main():
     dx_expect_again()
     dx_sync_again()
     dx_item8_again()
-    print('== %s' % ('nothing differs' if not FAILED else '%d differ' % len(FAILED)))
+    print('== ' + ('nothing differs' if not FAILED else f'{len(FAILED)} differ'))
     return 1 if FAILED else 0
 
 

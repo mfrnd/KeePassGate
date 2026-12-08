@@ -1,4 +1,5 @@
-"""Holds a fresh reading to the recorded one, block by block, in both directions.
+"""Holds a fresh reading to the recorded one, block by block, in both directions: section 17's
+reading of a run to the ground's (RUN.md 5.6), or any two readings alike.
 
     uv run --no-project python -I -X utf8 compare_read.py <fresh read.txt> <recorded read.txt>...
         [--batch <batch file>]...
@@ -6,7 +7,7 @@
 Each reading is the product's `K2aStoreFilesTests.Read_the_runs` output: a block per file, headed
 `== <program> <tag>: opened ...`. A fresh block is compared with the recorded block of the same
 header, line for line, with one thing set aside: the file's size on the line `file N bytes`, which
-the random IVs of every save move by a 16-byte block now and then (`RUN.md` 8.5). `--as
+the random IVs of every save move by a 16-byte block now and then (`RUN.md` 8). `--as
 <program>=<recorded program>` reads a fresh program's blocks against another program's record, and
 `--tag <fresh suffix>=<recorded suffix>` a tag ending in one run number against another, so that a
 second run is held to the first run's record as well. And every recorded block of the cases the run

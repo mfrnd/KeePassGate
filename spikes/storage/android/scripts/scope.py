@@ -1,28 +1,29 @@
 # cspell:ignore fnmatch fnmatchcase sverdicts mexpect
-"""What a fresh record is meant to hold of the record: the scope the comparisons hold a fresh record
-to, so that a recorded file, verdict key or step log with no fresh counterpart is a failure, and so
-is a fresh one with no recorded counterpart unless named (RUN.md 18.13).
+"""What a run's record is meant to hold of the ground: the scope the comparisons hold a record to,
+so that a file, verdict key or step log of the ground with no counterpart in the run is a failure,
+and so is one of the run with no counterpart in the ground unless named (RUN.md 5.6).
 
     uv run --no-project python -I -X utf8 scope.py <family> <batch file>[:<tag regex>]...
         [--tag <fresh suffix>=<recorded suffix>]... [--unit <glob>]...
 
-prints the scope of the part of a fresh record that a family's cases are laid out in (`layout.py`'s
-families, and `store`, section 17's `k2a-store\\recorded\\`): for every case of the batch lines
-whose tag the regex matches, the run directory and the step log `layout.py` gives it, its verdict
-keys, and in the KeePassDX measurement's part its way back (`sync\\back-<tag>-*`); `--tag` maps a
-tag as the comparisons' own `--tag` does, for a later run held to the first run's record; `--unit`
-adds a recorded directory a console step makes (a step 8 label, a set of `mexpect.sh`). A scope
-file, kept beside the fresh record it describes, holds lines of four kinds:
+prints the scope of the part of a record that a family's cases are laid out in (`layout.py`'s
+families, and `store`, section 17's `k2a-store\\`): for every case of the batch lines whose tag the
+regex matches, the run directory and the step log `layout.py` gives it, its verdict keys, and in the
+KeePassDX measurement's part its way back (`sync\\back-<tag>-*`); `--tag` maps a tag as the
+comparisons' own `--tag` does, for a later run of a case held to an earlier one; `--unit` adds a
+directory a console step makes (a step 8 label, a set of `mexpect.sh`). A scope file holds lines of
+four kinds:
 
     expect <glob>              a recorded path (below the part, `/` between names) that a fresh
                                path must answer: a dump, a diff, a verdict file, a step log
     key <file>:<glob>          a key of that recorded verdict file the fresh one must hold
-    not <glob> <why>           an expected recorded path or key the port does not make, by name
-    unrecorded <glob> <why>    a fresh path or key the record holds nothing for, by name
+    not <glob> <why>           an expected recorded path or key the run does not make, by name
+    unrecorded <glob> <why>    a path or key of the run the recorded record holds nothing for
 
 and `#` remarks. A glob is fnmatch's, `*` matching across `/`; a key is named `<file>:<key>`. The
 comparisons read a scope with `--scope <file>`; without one, every recorded file, key and step log
-of the part compared is expected and every fresh one must have a record.
+of the part compared is expected and every fresh one must have a record. `reread.py` writes the
+scopes of the batches a run ran, with the console steps' labels of `scopes\\`.
 """
 import os
 import re

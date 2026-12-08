@@ -1,23 +1,24 @@
 # cspell:ignore DXMFPD
 """Holds the files a fresh run left to the files the recorded run of the same tag left, dump by
-dump, in both directions.
+dump, in both directions: a run's record to the ground (RUN.md 5.6), or any two records alike.
 
     uv run --no-project python -I -X utf8 compare_dumps.py <fresh record> <recorded record>
         [--tag <fresh suffix>=<recorded suffix>]... [--reads] [--bases <fresh bases>]
         [--scope <scope file>]... [--near <seconds>] [--moments any] [-v]
 
-Both are records in a family's legacy layout (`RUN.md` 18.7; `layout.py` writes a fresh record):
-the dumps `*.dump.txt` the family's probe wrote beside every file a run left, the diffs
-`*.diff.txt` the family's scripts wrote beside them, and the verdict files (`*verdict*.txt`).
-Every fresh file is held to the recorded file at the same path below the record, `--tag` mapping
-the suffix of a fresh tag to the suffix of the recorded tag in every part of the path and in what
-the file holds (the phone's entry is named after its run), so that a second run is held to the
-first run's record. And every recorded file the fresh record is meant to hold must have its fresh
-counterpart: with `--scope`, those the scope file expects (`scope.py`: the run directories, step
-logs, verdict keys and console labels of the batches the fresh record ran), else every one below
-the recorded record but its `base\\`. A recorded file, or a recorded verdict key, with no fresh
-counterpart is a failure, and so is a fresh file or key with no record, unless the scope names it
-(`not`, `unrecorded`), each printed with its reason. What is set aside, and nothing else:
+Both are parts of records in the layout `layout.py` writes (RUN.md 5.4), the recorded record
+usually the ground: the dumps `*.dump.txt` the family's probe wrote beside every file a run left,
+the diffs `*.diff.txt` the family's scripts wrote beside them, and the verdict files
+(`*verdict*.txt`). Every fresh file is held to the recorded file at the same path below the record,
+`--tag` mapping the suffix of a fresh tag to the suffix of the recorded tag in every part of the
+path and in what the file holds (the phone's entry is named after its run), so that a later run of
+a case is held to an earlier run of it. And every recorded file the fresh record is meant to hold
+must have its fresh counterpart: with `--scope`, those the scope file expects (`scope.py`: the run
+directories, step logs, verdict keys and console labels of the batches the fresh record ran), else
+every one below the recorded record but its `base\\`. A recorded file, or a recorded verdict key,
+with no fresh counterpart is a failure, and so is a fresh file or key with no record, unless the
+scope names it (`not`, `unrecorded`), each printed with its reason. What is set aside, and nothing
+else:
 
 - a dump's first line, which names the file and its hash: the salts and IVs of every save move it;
 - an identifier the program made at random, `~` and eight hex digits, written `~new`;
@@ -26,37 +27,37 @@ counterpart is a failure, and so is a fresh file or key with no record, unless t
   base a phone program wrote, such as KeePassDX's DXMFPD, holds the moments of an earlier run and
   fixes none), written `<now>`; the lines are sorted again after, since a masked time can move a
   line. KeePassDroid's `M settingsChanged`, which every read of its file answers with the moment of
-  reading (`RUN.md` 8.2), is such a time, and so is a time a raw line of the KeePassDX
+  reading (`RUN.md` 8), is such a time, and so is a time a raw line of the KeePassDX
   measurement's probe prints as KDBX 4 writes it, in base64 (`R meta SettingsChanged = "..."`).
-  What the masked times were is then held on its own (`RUN.md` 18.13): the lines paired by their
-  masked text, each fresh moment set beside the recorded moment at its place, any two moments must
-  come in the same order in both files, and two equal in one file may be at most `--near` seconds
-  apart in the other, 1 s by default: the files keep whole seconds, and two events a second apart
-  fall in one second or in two by the pace alone. So a time in the wrong zone, a time moved against
-  the others or two history versions exchanged differ, where the run's own moment, every moment of
-  a file moved alike, does not. `--near` past any distance holds the order alone, which a file of
-  the source harness needs, the harness making every change of a case in one moment; `--moments
-  any` holds neither, as the comparison read the times before 18.13;
+  What the masked times were is then held on its own: the lines paired by their masked text, each
+  fresh moment set beside the recorded moment at its place, any two moments must come in the same
+  order in both files, and two equal in one file may be at most `--near` seconds apart in the
+  other, 1 s by default: the files keep whole seconds, and two events a second apart fall in one
+  second or in two by the pace alone. So a time in the wrong zone, a time moved against the others
+  or two history versions exchanged differ, where the run's own moment, every moment of a file
+  moved alike, does not. `--near` past any distance holds the order alone, which a file of the
+  source harness needs, the harness making every change of a case in one moment; `--moments any`
+  holds neither;
 - where a fresh base's dump differs from the recorded base's in one line alone but the first,
   that line as the fresh base has it, read as the recorded base's wherever a fresh file holds it:
-  NEW-same's padding, searched until the file is OLD's length, which the random IVs move
-  (`RUN.md` 11.5). The fresh bases are the fresh record's `base\\`, or `--bases` when the part
+  NEW-same's padding, searched until the file is OLD's length, which the random IVs move (the
+  introduction of `RUN.md`). The fresh bases are the fresh record's `base\\`, or `--bases` when the part
   compared holds none;
 - with `--reads`, the value of every entry's and group's access time and usage count, written
   `<read>`: which file holds the touch of an entry shown again is a race in Keepass2Android (the
-  usage-count variant of the synchronize measurement's runs s5B, s6 and s7), and a proof that
+  usage-count variant of the synchronize measurement's runs s5B, s6 and s7), and a reading that
   accepts either outcome sets both aside, as `checks\\k2a_synchronize.py` sets them aside for
   "SOLD with ...".
 
 A diff is compared as the lines it removes and the lines it adds, each masked as a dump line is,
 its `# file` lines set aside, and a line it removes and adds again alike once masked taken as no
-change; the moments of all its lines, removed and added, are held as a dump's are. A verdict line, `<key>: <verdict>`, is
-compared by its key, the hash of twelve hex digits written `<sha>` and the marker after it
-(`=SOLD`, `=NEW-diff`, ...) kept: the marker is what holds "the file is that base byte for byte".
-A block of a verdict file, headed `== <file>`, is compared line for line. Lines of a verdict file
-that are neither (batch summaries) are not read. A record's `base\\` is read for its times only: the
-bases themselves are `compare.py`'s, which holds each to the record but its first line (and
-NEW-same's searched padding, which the random IVs move).
+change; the moments of all its lines, removed and added, are held as a dump's are. A verdict line,
+`<key>: <verdict>`, is compared by its key, the hash of twelve hex digits written `<sha>` and the
+marker after it (`=SOLD`, `=NEW-diff`, ...) kept: the marker is what holds "the file is that base
+byte for byte". A block of a verdict file, headed `== <file>`, is compared line for line. Lines of
+a verdict file that are neither (batch summaries) are not read. A record's `base\\` is read for its
+times only: the bases themselves are `compare.py`'s, which holds each to the ground's but its first
+line (and NEW-same's searched padding, which the random IVs move).
 
 Prints a line for every fresh file that does not agree, with the lines that differ (every file
 with `-v`), a line for every recorded file with no fresh counterpart, then the counts, and exits 0
@@ -107,7 +108,7 @@ def seconds(t):
 
 def moments_agree(fresh, rec, near):
     """Whether the moments of a fresh file's lines keep the order and the equality of the recorded
-    file's (RUN.md 18.13): fresh and rec are each a sorted list of (masked line, its moments), the
+    file's (the module's comment): fresh and rec are each a sorted list of (masked line, its moments), the
     masked lines alike. The lines are paired by their masked text, each text's lines in time order,
     and each moment of a fresh line set beside the moment at its place in the recorded line. Two such
     pairs disagree when one file has the first moment before the second and the other after it, or
@@ -142,7 +143,8 @@ def stamp(s):
 def base_lines(fresh_base, rec_base):
     """{a fresh base's line: the recorded base's line} where the two dumps of a base differ in one
     line alone but the first: NEW-same's padding, searched until the file is OLD's length, which
-    the random IVs move (`RUN.md` 11.5). A file a run made of that base carries the line as is."""
+    the random IVs move (the introduction of `RUN.md`). A file a run made of that base carries the
+    line as is."""
     out = {}
     if not (os.path.isdir(fresh_base) and os.path.isdir(rec_base)):
         return out
@@ -435,7 +437,7 @@ def main(argv):
             for x in detail:
                 print(x)
     # The recorded files the fresh record is meant to hold and does not: each a failure, unless the
-    # scope names it as a file the port does not make.
+    # scope names it as a file the fresh run does not make.
     missing = not_made = 0
     for top, dirs, files in os.walk(rec):
         dirs.sort()

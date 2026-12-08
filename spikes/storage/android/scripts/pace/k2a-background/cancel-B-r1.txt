@@ -1,4 +1,4 @@
-# the moments of recorded/k2a-background/logs/sync/cancel-B-r1.log: <s from the first step> <flow>:<line> <command> (scripts\pace.py)
+# <moment, s from the first step> <step label> <command>: each step of the case kept at least as far after the step before it (scripts\pace.py)
 0.000 k2a-sy-open.flow:4 sh
 8.547 k2a-sy-open.flow:5 clear
 14.839 k2a-sy-open.flow:6 tap

@@ -1,31 +1,31 @@
 <#
 .SYNOPSIS
     Runs this family's console part from the branch: the database builder and reader, the MD5 pair,
-    and the checks that hold the papers to the record.
+    and the checks that hold the papers to the ground.
 
 .DESCRIPTION
-    Added on the branch. The emulator runs need Linux, KVM and a device, and are started by hand as
-    RUN.md says; everything else runs here, under Windows PowerShell 5.1, with no window:
+    Added on the branch. The emulator's runs need Linux, KVM and a device, and are started as RUN.md 5
+    has it; everything else runs here, under Windows PowerShell 5.1, with no window:
 
       1. builds the probe, `probe\Probe.csproj`, in Release, against the pinned KeePass;
       2. `StoreProbe make work\base` and `StoreProbe dumpdir work\base`: the six bases the phones
          were given, and their dumps;
       3. the MD5 pair of ground-android.md 5.1, into `md5pair\out\`;
-      4. `checks\tables.py`, every table of measured-android.md against `recorded\`, into
+      4. `checks\tables.py`, every table of measured-android.md against `ground\`, into
          `out\tables.txt`, and its base claims against the fresh bases, into `out\tables-bases.txt`;
-      5. for the two later measurements, the later state of the probe, `probe\overwrite\Probe.csproj`,
+      5. for the overwrite and synchronize measurements, their state of the probe, `probe\overwrite\Probe.csproj`,
          built the same way; `makeow work\base`, the four overwrite bases beside the six;
          `makesync` and `newsync` into `sync\base`, SOLD and SNEW-fixed; their dumps; and
-         `checks\overwrite.py` and `checks\k2a_synchronize.py` against `recorded\`, into
+         `checks\overwrite.py` and `checks\k2a_synchronize.py` against `ground\`, into
          `out\overwrite.txt` and `out\k2a-synchronize.txt`;
-      6. for the KeePassDX measurement of section 15, its state of the probe,
+      6. for the KeePassDX measurement, its state of the probe,
          `probe\keepassdx\Probe.csproj`, built the same way; `makedx work\keepassdx\base`, its 22
          bases, from the MD5 pair in `md5pair\recorded\md5pair\`; their dumps; and for the
-         background synchronization of section 16, its state of the probe,
+         background synchronization, its state of the probe,
          `probe\k2a-background\Probe.csproj`, which that measurement's `expect.sh` and
          `sverdict.sh` read with; and `checks\keepassdx.py` and `checks\k2a_background.py`
-         against `recorded\`, into `out\keepassdx.txt` and `out\k2a-background.txt`;
-      7. `compare.py`, the fresh output against the record.
+         against `ground\`, into `out\keepassdx.txt` and `out\k2a-background.txt`;
+      7. `compare.py`, the fresh output against the ground.
 
     Python through `uv run --no-project`, with no package. What a program prints is written byte
     for byte through a process of its own rather than PowerShell's pipeline.

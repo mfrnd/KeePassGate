@@ -1,4 +1,0 @@
-# The KeePassDX measurement's part of `source-1` (RUN.md 18.13): item 8 (item8.sh) over the first
-# measurement's files of source-first.txt, its ten labels and its inputs' dumps
-expect item8/*
-expect sync/item8-*

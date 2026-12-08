@@ -1,2 +1,2 @@
-# mexpect.sh beside kpdx-k2a.txt's cases: KeePass's own merge of DXEDIT with DESK (RUN.md 18.10)
+# mexpect.sh beside kpdx-k2a.txt's cases: KeePass's own merge of DXEDIT with DESK
 expect expect/K2AM/*

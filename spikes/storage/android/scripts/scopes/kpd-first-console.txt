@@ -1,8 +1,5 @@
 # console.sh over kpd.txt's cases: step 8 (sync-all.sh), the labels whose phone file the batch makes
-# (RUN.md 18.11)
 expect sync/kpd-save-argon/*
 expect sync/kpd-edit-e1/*
 expect sync/kpd-edit-carriers/*
 expect sync/kpd-delete/*
-# by hand: what the port makes and the record kept nothing of
-unrecorded runs/kpd/menus/* the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)

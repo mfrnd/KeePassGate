@@ -1,6 +1,7 @@
 # cspell:ignore notif
 """Holds what the screen and the device showed in a fresh run to what the recorded run's step log
-shows, fact by fact, apart from the questions, which `compare_dialogs.py --all` holds.
+shows, fact by fact, apart from the questions, which `compare_dialogs.py --all` holds: a run's step
+logs to the ground's (RUN.md 5.6), or any two runs' alike.
 
     uv run --no-project python -I -X utf8 compare_screens.py <fresh logs> <recorded logs>
         [--tag a=b]... [--only listings,checks,prefs,device,notif] [--aside id,id...]
@@ -9,14 +10,14 @@ shows, fact by fact, apart from the questions, which `compare_dialogs.py --all` 
 Both are directories of step logs, `<dir>\\<tag>.log` at any depth, as `compare_dialogs.py` reads
 them. Every fresh log is held to the recorded log at the same place with the same tag, or the tag
 `--tag` maps it to, and every recorded log the fresh record is meant to hold must have its fresh log,
-as `compare_dialogs.py` has it (`--scope`). The facts, each kind in the order the log has them
-(`RUN.md` 18.7); a listing, a check or a line the record holds and the fresh log does not, or the
-other way, differs, as do two in another order:
+as `compare_dialogs.py` has it (`--scope`). The facts, each kind in the order the log has them; a
+listing, a check or a line the recorded log holds and the fresh log does not, or the other way,
+differs, as do two in another order:
 
-- listings: every screen a `list` step listed, as the old harness's `list` printed it and as the
-  new harness's `Runner.screen()` prints it under a `list` step, each node read as its id, its text
-  and its description, the class, the flags and the place set aside. Menus, the fields of a dialog,
-  a group's count of entries, what a group lists and the launcher are all read off these;
+- listings: every screen a `list` step listed, as the session's `Runner.screen()` prints it, each
+  node read as its id, its text and its description, the class, the flags and the place set aside.
+  Menus, the fields of a dialog, a group's count of entries, what a group lists and the launcher are
+  all read off these;
 - checks: every `checkstate`, the row's text read as its letters and digits and the state;
 - prefs: every `| prefs <label>:` line a host script printed, as the preferences it names;
 - device: every `| device <label>:` line, as the screen's wakefulness, whether the program had a
@@ -27,15 +28,13 @@ other way, differs, as do two in another order:
 Set aside in every text, as in `compare_dialogs.py --all`: a local date and time, a size, a host
 key's fingerprint and the log's own tag, and here a clock time and a short date as well. Set aside
 in every listing: the window decor's two views `statusBarBackground` and `navigationBarBackground`,
-Android's and not the program's, which `uiautomator dump` lists and the session's page source does
-not, on the same screen (`scripts\\probe\\h1.py`, RUN.md 18.8), and a toast, which the session's page
-source keeps for 3.5 s after it shows and `uiautomator dump` never lists (RUN.md 18.11). `--aside`
-sets aside the nodes of the ids named as well, and with `desc:<text>` the nodes whose description
-begins so, for a reading that shows what is left once a fact the record itself varies is set aside
-(KeePassDX's "modified" image,
-`database_modified`, and its drawer's button, "Navigation drawer open" or "close", RUN.md 18.10).
-Prints a line per log and, for a log that differs, the first fact of each kind that differs, and
-exits 0 when every fresh log has a recorded log and both agree in every kind.
+Android's and not the program's, and a toast, which the session's page source keeps for 3.5 s after
+it shows, so that whether a listing holds it is the moment's. `--aside` sets aside the nodes of the
+ids named as well, and with `desc:<text>` the nodes whose description begins so, for a reading that
+shows what is left once a fact a run's moment decides is set aside (KeePassDX's "modified" image,
+`database_modified`, and its drawer's button, "Navigation drawer open" or "close"). Prints a line per
+log and, for a log that differs, the first fact of each kind that differs, and exits 0 when every
+fresh log has a recorded log and both agree in every kind.
 """
 import os
 import re
@@ -47,15 +46,15 @@ from scope import Scope
 
 KINDS = ('listings', 'checks', 'prefs', 'device', 'notif')
 DECOR = ('statusBarBackground', 'navigationBarBackground')
-# A toast, which the session's page source keeps for 3.5 s after it shows and `uiautomator dump`
-# never listed: KeePassDroid's "Select to copy username to clipboard" (RUN.md 18.11).
+# A toast, which the session's page source keeps for 3.5 s after it shows, so that a listing holds it
+# or not by the moment: KeePassDroid's "Select to copy username to clipboard".
 TOAST = re.compile(r'^\s+Toast\s')
 CLOCK = [(re.compile(r'\b\d{1,2}:\d\d(?::\d\d)?(?:\s?[AP]M)?\b'), '<clock>'),
          (re.compile(r'\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b'), '<date>')]
 HOST = re.compile(r'^(?:\[[^]]+\])?\s+\| (prefs|device|notif) (\S+?)( #\d+)?: ?(.*)$')
 CHECK = re.compile(r"""^(?:\[[^]]+\])?\s+('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*") checked=(\w+)\s*$""")
 # The activity in front may be none, the screen off (`top , service ...`): read as no activity, where
-# the line would otherwise be compared whole, the program's process number with it (RUN.md 18.12).
+# the line would otherwise be compared whole, the program's process number with it.
 DEVICE = re.compile(r'mWakefulness=(\w*), pid (\d*), top (?:mResumedActivity: (?:ActivityRecord\{\S+ \S+ )?([^\s,}]*)'
                     r'[^,]*)?, service ?(.*)$')
 

@@ -1,8 +1,0 @@
-# by hand: what the port makes and the record kept nothing of (RUN.md 18.11): the run directories
-# of the two refusals, the file as given, and the way back of chains C2, G2 and M, which the record
-# made none of, its chains having stopped
-unrecorded runs/kpdx/save-B41unk-r1/* the record kept no run directory of the refusals
-unrecorded runs/kpdx/save-B41unk-r2/* the record kept no run directory of the refusals
-unrecorded sync/back-ch-copy2-* the record made no way back of chain C2
-unrecorded sync/back-ch-group2-* the record made no way back of chain G2
-unrecorded sync/back-ch-move-* the record made no way back of chain M

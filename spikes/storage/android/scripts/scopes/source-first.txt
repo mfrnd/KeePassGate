@@ -1,7 +1,0 @@
-# The first measurement's part of `source-1` (RUN.md 18.13): the source harness's files of the
-# first measurement's Keepass2Android and KeePassDX cells, laid out by source_work.py and layout.py,
-# beside KeePassDroid's emulator runs (kpd-first.txt, kpd-first-console.txt), and step 8 over them
-# all, as the maintainer ruled its inputs (inventory Q14)
-expect runs/k2a/*
-expect runs/kpdx/*
-expect sync/*
