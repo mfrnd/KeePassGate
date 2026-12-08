@@ -69,13 +69,15 @@ if [ -d "$K" ]; then
     [ -f "$f" ] || { echo "back-k2a-$1: no $(basename "$f"), not made"; continue; }
     sh "$X/sync.sh" "back-k2a-$1" "$f" "$W/base/$2.kdbx" "$W/base/$3.kdbx.dump.txt" < /dev/null > /dev/null
   done
-  if [ -f "$W/B/kpdx/mfPD-r1/kpdx-mfPD.kdbx" ]; then
-    sh "$X/sync.sh" stale-mfPD "$W/B/kpdx/mfPD-r1/kpdx-mfPD.kdbx" "$W/base/B41.kdbx" "$W/base/PHONE.kdbx.dump.txt" \
+  # The stale labels' phone file is DXMFPD: the first merge of the main pair that ended, which a
+  # case of the run made the base (KEEP).
+  if [ -f "$W/base/DXMFPD.kdbx" ]; then
+    sh "$X/sync.sh" stale-mfPD "$W/base/DXMFPD.kdbx" "$W/base/B41.kdbx" "$W/base/PHONE.kdbx.dump.txt" \
       < /dev/null > /dev/null
     sh "$X/sync.sh" stale-kpPD "$W/expect/PD/kp-PHONE-open-DESK-arriving.kdbx" "$W/base/B41.kdbx" \
       "$W/base/PHONE.kdbx.dump.txt" < /dev/null > /dev/null
   else
-    echo "stale-mfPD, stale-kpPD: no mfPD-r1 file, not made"
+    echo "stale-mfPD, stale-kpPD: no DXMFPD, not made"
   fi
   echo "sync.sh: $(el "$t0")"
   labels "$W/sync" "$K/sync"

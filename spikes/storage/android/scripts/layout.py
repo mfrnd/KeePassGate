@@ -1,28 +1,28 @@
-# cspell:ignore cygpath sverdict logcat hostkey
+# cspell:ignore cygpath sverdict logcat hostkey DXAES DXEDIT DXMFPD DXSAVE
 """Lays a run's files and step logs out as a family's record, and has the family's own
-scripts read them back, so that the checks and the comparisons read a fresh record as they read
-`recorded\\`.
+scripts read them back, so that the checks and the comparisons read a record laid out from any
+run as they read the ground (RUN.md 5.4, 5.5).
 
     uv run --no-project python -I -X utf8 layout.py <run work> <fresh record>
         --family <family>[:<tag regex>]... [--dump]
 
 <run work> is a run's work directory as `run.py` leaves it (`KPG_EMULATOR_WORK`, copied to Windows):
 the files each case left in `work\\runs\\<program>\\<tag>\\` and its step log in
-`out\\runs\\<program>\\<tag>.log`. <fresh record> takes the place of `recorded\\`: each family
-writes below it where the recorded family is below `recorded\\`, so that a fresh record of every
-family is one directory, and each family's check is pointed at its part with `--root`:
+`out\\runs\\<program>\\<tag>.log`. <fresh record> is laid out as the ground is: each family
+writes below it where its part of the ground is, so that a record of every family is one
+directory, and each family's check is pointed at its part with `--root`:
 
-- first, the record itself: a case's files in `runs\\<program>\\<tag>\\`, its step log in
-  `logs\\runs\\<program>\\<tag>.log`, and an attempt the record did not count (`FIRST_NOT_COUNTED`)
-  below `not-counted\\` in both;
+- first, at the record's root: a case's files in `runs\\<program>\\<tag>\\`, its step log in
+  `logs\\runs\\<program>\\<tag>.log`, and an attempt the measurement did not count
+  (`FIRST_NOT_COUNTED`) below `not-counted\\` in both;
 - overwrite, below `overwrite\\`: the same, and an exploration's step log (a tag `x-<name>`, a
-  case that pulls no file) in `logs\\explore\\<program>-<name>.log`, as `explore.sh` named it;
+  case that pulls no file) in `logs\\explore\\<program>-<name>.log`;
 - synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`, an attempt
-  the record did not count (`SYNC_NOT_COUNTED`) in `runs\\sync-not-counted\\` and
+  the measurement did not count (`SYNC_NOT_COUNTED`) in `runs\\sync-not-counted\\` and
   `logs\\sync-not-counted\\`, its verdicts in `logs\\sverdicts-not-counted.txt`;
 - keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
-  and `logs\\B\\<program>\\<tag>.log`, an attempt the record did not count where the record keeps
-  it (`KEEPASSDX_NOT_COUNTED`), any other as the first;
+  and `logs\\B\\<program>\\<tag>.log`, an attempt the measurement did not count where its record
+  keeps it (`KEEPASSDX_NOT_COUNTED`), any other as the first;
 - background, below `k2a-background\\`: as synchronize.
 
 A case goes to the first family whose regex matches its tag (`.*` when none is given). The bases'
@@ -30,17 +30,17 @@ dumps of the family's record are copied from where `run.ps1` makes them (`work\\
 `sync\\base\\`, `work\\keepassdx\\base\\`) into the family's `base\\`. A base no probe makes (the
 four `DX*` of the KeePassDX measurement) is taken from the run when a case of it made the base
 (`work\\bases\\`, run.py's KEEP), and read back into `base\\` by that family's probe; else it is
-named as missing. For the KeePassDX measurement, whose check reads the run scripts' summary lines,
-each case's line is written to `logs\\batch-run.txt` as run-B.sh and run-ow.sh printed it, from
-the case's step log, and a device log a case kept (`out\\logcat-*.txt`) goes into `logs\\`.
+named as missing. For the KeePassDX measurement, whose check reads a summary line of each case,
+each case's line is written to `logs\\batch-run.txt` from the case's step log (`summaries`), and a
+device log a case kept (`out\\logcat-*.txt`) goes into `logs\\`.
 
 With `--dump`, the family's own Windows-side scripts read every file back in Git Bash, as each
 measurement did: `collect.sh <run> <opened base>` (first); `verdict.sh` over the runs into
 `logs\\verdicts.txt` (overwrite); `sverdict.sh` into `logs\\sverdicts.txt` (synchronize, and the
 background measurement's own `sverdict.sh`); the KeePassDX measurement's `chain.sh <base> <run>`
 for a run that pulled a file after each step (`sNN-*.kdbx`) and its `collect.sh <base> <run>` for
-any other. The opened base is read off the step log's first line (`opened=`, or the old harness's
-`base=` and `target=`).
+any other. The opened base is read off the step log's first line (`opened=`, `target=` or
+`base=`).
 """
 import os
 import re
@@ -65,11 +65,13 @@ FAMILIES = {
     'background': {'dir': 'k2a-background', 'bases': os.path.join(ANDROID, 'sync', 'base'),
                    'names': ('SOLD', 'SNEW-fixed')},
 }
-RECORDED = os.path.join(ANDROID, 'recorded')
-# The first measurement's attempts the record keeps under not-counted\ and a case makes (RUN.md 18.11):
-# KeePassDroid's step 2 whose keys the old driver lost.
+# The KeePassDX measurement's bases its own cases make of the files they leave (`KEEP`), beside the
+# probe's.
+KEPT_BASES = ('DXAES', 'DXEDIT', 'DXMFPD', 'DXSAVE')
+# The first measurement's attempts a case makes, which a record keeps under not-counted\:
+# KeePassDroid's step 2, the attempt the measurement did not count (`measured-android.md` 3.3).
 FIRST_NOT_COUNTED = ('edit-e1-password-not-typed',)
-# The KeePassDX measurement's attempts a case makes (RUN.md 18.14), where its record keeps them: the
+# The KeePassDX measurement's attempts a case makes, where its record keeps them: the
 # write-protected opening's first attempt, its step log alone, and the first Merge from PD pulled
 # before its save, its files under a name of their own.
 KEEPASSDX_NOT_COUNTED = {
@@ -77,8 +79,8 @@ KEEPASSDX_NOT_COUNTED = {
     'mfPD-r3': (os.path.join('not-counted', 'mfPD-r3-pulled-before-the-save'),
                 os.path.join('logs', 'not-counted', 'B', 'mfPD-r3.log')),
 }
-# The synchronize and background measurements' attempts a case makes (RUN.md 18.14): a tag ending so
-# goes below `sync-not-counted`, as the record keeps them.
+# The synchronize and background measurements' attempts a case makes: a tag ending so goes below
+# `sync-not-counted`, as a record keeps them.
 SYNC_NOT_COUNTED = re.compile(r'-(attempt\d+|hostkey)$')
 
 
@@ -132,8 +134,8 @@ def copy_bases(family, part, work):
     f = FAMILIES[family]
     names = f['names']
     if names is None:
-        rec = os.path.join(RECORDED, f['dir'], 'base')
-        names = sorted(n[:-len('.kdbx.dump.txt')] for n in os.listdir(rec) if n.endswith('.kdbx.dump.txt'))
+        names = sorted([n[:-len('.kdbx.dump.txt')] for n in os.listdir(f['bases']) if n.endswith('.kdbx.dump.txt')]
+                       + list(KEPT_BASES))
     base = os.path.join(part, 'base')
     os.makedirs(base, exist_ok=True)
     missing, made = [], []
@@ -185,9 +187,9 @@ def dump(family, part, runs):
 
 
 def summaries(part, logs):
-    """The KeePassDX measurement's run scripts' summary line of each case, from its step log:
-    `<program> <op> r<n>: <rc line>, <failures> failures, <files>` (run-B.sh) or `<program> <tag>:
-    ...` (run-ow.sh, run-op.sh), the files those the case left."""
+    """The KeePassDX measurement's summary line of each case, from its step log: `<program> <op>
+    r<n>: <rc line>, <failures> failures, <files>` (a merge path's case) or `<program> <tag>: ...`
+    (any other), the files those the case left."""
     out = []
     for prog, tag, log, run in logs:
         with open(log, encoding='utf-8', errors='replace') as fh:
@@ -241,7 +243,7 @@ def main(argv):
             src = os.path.join(work, 'work', 'runs', prog, tag)
             if run and os.path.isdir(src):
                 # A tag laid out again replaces its directory: an earlier layout's files of the tag
-                # are not kept beside this run's (RUN.md 18.13).
+                # are not kept beside this run's.
                 shutil.rmtree(os.path.join(part, run), ignore_errors=True)
                 shutil.copytree(src, os.path.join(part, run))
             os.makedirs(os.path.dirname(os.path.join(part, log)), exist_ok=True)
@@ -256,8 +258,8 @@ def main(argv):
         copy_bases(family, part, work)
         if family == 'keepassdx':
             summaries(part, each[family])
-            # A device log a case kept (LOGCAT on its batch line, run.py), where the record keeps
-            # the refusal's (logs\logcat-B41unk.txt).
+            # A device log a case kept (LOGCAT on its batch line, run.py), where a record keeps the
+            # refusal's (logs\logcat-B41unk.txt).
             for f in sorted(os.listdir(os.path.join(work, 'out'))):
                 if re.match(r'^logcat-.*\.txt$', f):
                     shutil.copy(os.path.join(work, 'out', f), os.path.join(part, 'logs', f))
@@ -280,7 +282,7 @@ def main(argv):
                     if dst.endswith('.log') and os.path.exists(target):
                         with open(target, 'rb') as fh:
                             held = fh.read()
-                    # A run's log laid out again is not appended twice (RUN.md 18.13).
+                    # A run's log laid out again is not appended twice.
                     if body and body in held:
                         continue
                     with open(target, 'ab' if dst.endswith('.log') else 'wb') as fo:
