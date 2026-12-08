@@ -117,7 +117,7 @@ KPDS = HERE + '/kpd'
 PW = 'dummy-password-for-a-throwaway-file'
 # The starting states: for Keepass2Android, the preferences setprefs.sh writes before the first
 # start (None for none), and whether the device has the screen lock PIN the QuickUnlock runs had
-# (pin.sh's 4826); for KeePassDX (`PROGRAM`), all-files access allowed after its data is cleared,
+# (4826); for KeePassDX (`PROGRAM`), all-files access allowed after its data is cleared,
 # and no PIN. Allowed or not, KeePassDX is the same: it asks for no such access, and the device
 # records no allowance for it either way, so one state serves its cases of
 # every kind. KeePassDroid's (`kpd`) the same, all-files access allowed.
