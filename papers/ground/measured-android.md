@@ -1,24 +1,29 @@
 # Measured: what Keepass2Android, KeePassDroid and KeePassDX do to KPG data in ordinary entries
 
-Run 2026-11-15 on an Android emulator, for the storage rethink. The question: which KDBX features
-that are candidates for KPG data come through Keepass2Android and KeePassDroid unchanged, under
-everything a phone does to a database (a plain save, an edit, an accidental edit of a carrier, a
-group edit, a delete, a move, a merge), and what is left after the result is synchronized back into
-KeePass. KeePassDX was run third, after the first two were complete.
+Measured on an Android emulator on 2026-12-08, for the storage rethink. The question: which KDBX
+features that are candidates for KPG data come through Keepass2Android and KeePassDroid unchanged,
+under everything a phone does to a database (a plain save, an edit, an accidental edit of a carrier,
+a group edit, a delete, a move, a merge), and what is left after the result is synchronized back
+into KeePass. KeePassDX is the third program, for comparison.
 
-**Everything in the tables is measured**: a file a program saved on the emulator, pulled back and
-read with KeePassLib 2.62. Where something is read from source it is said so, in prose, and marked
-**read**; nothing read is in a table. "Kept" means the read-back line is byte for byte the base's
-line (values, protection flags, attachment hashes, tags, times).
+**Everything in the tables is measured**: a file a program saved on the emulator and pulled back,
+or, for the cells section 1.4 names, a file the program's own database code wrote on Windows in the
+source harness (`measured-source-harness.md`, which holds that code to the emulator), each read with
+KeePassLib 2.62. What is read from a program's source is marked **read** in the prose; nothing read
+is in a table. "Kept" means the read-back line is byte for byte the base's line (values, protection
+flags, attachment hashes, tags, times).
 
-## 1. How the runs were made
+## 1. How the cases run
 
 ### 1.1 Programs
 
-Each APK the project publishes on GitHub, the files the spike `spikes/revocation-merge` pinned and
-cached, copied into a directory of this measurement's own inside WSL and held again to the pins by
-`verify-apks.sh` (`apksigner` from build-tools 37.0.0): the file's SHA-256, a verifying signature,
-and exactly one signer whose certificate digest is the pinned one. All three matched.
+Each APK the project publishes on GitHub, pinned in
+`spikes\storage\android\scripts\kpd\android.sha256` by the file's SHA-256, the SHA-256 of the
+certificate that signed it and the address it is downloaded from. At the start of each session
+`verify-apks.sh` (`apksigner`) holds every pinned APK to its SHA-256, a verifying signature and
+exactly one signer whose certificate digest is the pinned digest, and the APK each installed
+package runs from is hashed against its pinned file. All three held: Keepass2Android and
+KeePassDroid in session g1, KeePassDX in sessions g2 and `again` (the sessions' run logs, 1.4).
 
 | program | release | file | SHA-256 of the file | signer certificate SHA-256 |
 | --- | --- | --- | --- | --- |
@@ -28,19 +33,19 @@ and exactly one signer whose certificate digest is the pinned one. All three mat
 
 ### 1.2 The emulator
 
-Android 11, API 30, `google_apis` x86_64 system image revision 16, device `kpg30` (pixel_5, 4 cores,
-3072 MB, 6 GB data, hardware keyboard, 1080 x 2340 at 440 dpi), Android emulator 37.2.13.0,
-platform-tools 37.0.1, started with **its user data wiped**, headless (`-no-window -no-audio
--no-boot-anim -no-snapshot -gpu swiftshader_indirect`), under Linux 6.18.58.1 in WSL 2
-(`Ubuntu-24.04`, KVM loaded by `root-setup.sh`), driven over `adb` as root with animations off. No
-window was shown on the desktop. A second emulator started beside it to run KeePassDroid in
-parallel exhausted WSL's memory (91 MB free) and raised "System UI isn't responding"; it was
-stopped before anything was measured on it, and every run below is on `kpg30`, one at a time.
+Android 11, API 30, the `google_apis` x86_64 system image, device `kpg30` (pixel_5, 4 cores, 3072
+MB, 6 GB of data, a hardware keyboard), Android emulator 37.2.13.0 (build 16740729), under WSL 2
+(`Ubuntu-24.04`, KVM opened to the user by `root-setup.sh`), headless (`-no-window -no-audio
+-no-boot-anim -gpu swiftshader_indirect`), started cold and without wiping in each session
+(`-no-snapshot-load -no-snapshot-save`). `spikes\storage\android\scripts\run.py` drives it over a
+live Appium session (its UiAutomator2 driver), with root over `adb` and animations off. No window
+is shown on the desktop, and every case runs on `kpg30`, one at a time. The device's time zone is
+an hour ahead of UTC: the logs print a file's time at +0100 and every step's time in UTC.
 
 ### 1.3 The databases
 
-Made by a console probe over **KeePassLib 2.62** (`KeePass.exe` from `.keepass\2.62`,
-`StoreProbe.exe`, no window), invented content only, password
+Made by `run.ps1` with a console probe over **KeePassLib 2.62** (`KeePass.exe` from
+`.keepass\2.62`, `StoreProbe.exe`, no window), invented content only, password
 `dummy-password-for-a-throwaway-file`. Every node has a **fixed identifier** (`KPG` and an ASCII
 alias), so the read-back names a node by identity and never by title; every time is explicit and
 whole seconds from T0 = 2026-11-01T10:00:00Z. The main base `S-argon` (Argon2d, 2 iterations,
@@ -67,7 +72,7 @@ Three AES-KDF variants (60000 rounds), for the format choice the spike found to 
 `S-aes-plain` (no node custom data, no group tags, no per-key time; KDBX 4.0 as KeePass writes it).
 
 **The merge pair C and P** are `S-argon` opened, changed and saved by KeePassLib 2.62, each change
-made as KeePass's entry dialog makes one (the old version into history first, then the change, then
+made as KeePass's entry dialog makes it (the old version into history first, then the change, then
 an explicit time):
 
 | cell | C | P |
@@ -86,72 +91,91 @@ A measured side fact, not about Android: **KeePassLib 2.62 resets `MemoryProtect
 defaults at every load** (read: `KeePassLib/Serialization/KdbxFile.Read.cs:246-248`) and writes the
 standard fields' protection flags from it, so a base first written with "protect user name" on came
 back from KeePassLib's own open and save with every `UserName` unprotected (measured: 42 lines,
-`android-evidence\keepasslib-memprot-reset.txt`). The bases were therefore written with KeePass's
-default protection, so that what a phone does to a flag is not hidden behind what KeePass does.
+`spikes\storage\android\probe\recorded\keepasslib-memprot-reset.txt`, from the two dumps in
+`probe\recorded\base-memprot\`). The bases are therefore written with KeePass's default protection,
+so that what a phone does to a flag is not hidden behind what KeePass does.
 
-### 1.4 The flows
+### 1.4 The cases
 
-The spike's scripts, copied and changed (`scripts\` in the evidence): `run-op.sh` runs one
-operation from cleared data: `pm clear` for the program, the base alone in `/sdcard/Download`, a
-flow file run by `k.py` (which reads the screen through `uiautomator` and presses what the flow
-names), and every file left in `Download` pulled back. Files the flow pulls in the middle (after
-the first half of a delete or a move) are pulled by the flow itself. Each file is read by the probe
-into a sorted line-per-item dump (one line per string with its name, protection flag and value, per
-attachment with its length and hash, per tag list, per time, per history item keyed by its
-modification time, per deletion record, per meta field) and diffed against the dump of the file the
-program was given.
+Every case is a line of a batch file of `spikes\storage\android\scripts\batches\`, each run once
+and in the measurement's order, three for a merge cell: Keepass2Android's in `k2a-device.txt` (the
+rename, the delete, the six merges), KeePassDroid's in `kpd.txt`, KeePassDX's in `kpdx-first.txt`
+(the six merges, the two edits, the rename). Their steps are those of `k2a_cases.py`, `kpd_cases.py`
+and `kpdx_cases.py`, in the vocabulary of `steps.py`; every step is logged with its UTC time, a
+press with the center pressed and the label of the element, a listing with each node's id and text.
+Each case starts from its program's starting state, prepared once in the session and saved as a
+snapshot: Keepass2Android's `none` and KeePassDX's `dx`, with nothing stored, all-files access
+allowed and the system file picker opened once and left in Download, then the program cleared again
+and never started; KeePassDroid's `kpd` the same, its first-start notices answered. The case loads
+the snapshot, sets the device's clock to the host's, pushes the file it opens alone into
+`/sdcard/Download`, takes its steps, and 2 s after the last pulls back every file left in Download.
+A delete and a move pull the file after their first half as well (`mid-recycled`, `mid-moved-e1`).
+A Keepass2Android merge pushes the arriving copy over the open file after the unlock; a KeePassDX
+merge pushes it beside the open file.
 
-| step | Keepass2Android flow | KeePassDroid flow |
+Keepass2Android's and KeePassDroid's cases ran in session g1 (2026-12-08, 00:52 to 03:26 UTC) from
+01:09 to 03:02 UTC, among the other measurements' cases; KeePassDX's six merges, its step 2 and its
+rename in session g2 (from 03:26 UTC) from 03:29 to 03:47 UTC, and its step 3 in session `again`
+(10:56 to 11:46 UTC) from 10:58 to 11:01 UTC.
+
+**The source harness's cells.** Where a save, an edit or a move leaves a file and the screen shows
+nothing this report uses, the cell comes from the program's own database code run on Windows by the
+source harness (`spikes\storage\probes\source-harness\`, `measured-source-harness.md`, held to the
+emulator there): Keepass2Android's four saves (step 1), its edit of E1 and of the carriers (steps 2
+and 3) and its move (step 6); KeePassDX's four saves (4.1), its delete and its move (steps 5 and 6).
+Run on 2026-12-08 (`calibrate.py k2a kpdx`), they are laid out with the cases by
+`scripts\source_work.py`; a cell's step log is its own steps (open, the change, save) under a first
+line naming the cell. A cell's file is read back and diffed as a case's file is.
+
+| step | Keepass2Android | KeePassDroid |
 | --- | --- | --- |
-| 1 plain save | `k2a-A.flow`: open, unlock, add `droid-added` at the root, save | `kpd-A.flow`: the same |
-| 2 edit on the phone | `k2a-edit-e1.flow`: G, E1, Edit, append `-phone` to the password, Save | `kpd-edit-e1.flow`: G, E1, EDIT, append `-phone` to the password and its confirmation, SAVE |
-| 3 edit a carrier | `k2a-edit-carriers.flow`: KPG, "KPG record 1", Edit, append `-phone` to the title, Save; then G, "KPG marker", the same | `kpd-edit-carriers.flow`: the same |
-| 4 group edit | `k2a-rename-g.flow`: long-press G, Edit, append `-phone` to the name, OK | `kpd-menus.flow`: long-press G and list what is offered |
-| 5 delete | `k2a-delete.flow`: G, long-press E2, Delete, **No** ("Press No to recycle"); pull; Recycle Bin, long-press E2, Delete, Yes | `kpd-delete.flow`: G, long-press E2, Delete; pull; Recycle Bin, long-press E2, Delete |
-| 6 move | `k2a-move.flow`: G, long-press E1, Move to another group, N, Insert here; pull; up to G, long-press N, Move, up to the root, Insert here | `kpd-menus.flow`: long-press E1 and list what is offered |
-| 7 merge | `k2a-merge.flow`: open the target, push the arriving copy over its file, add `droid-merge`, Save, "Merge changes?" answered "Yes, merge" | `kpd-menus.flow`: the group view's menu listed |
+| 1 plain save | the source harness: open, add `droid-added` at the root, save | open, unlock, ADD ENTRY `droid-added` at the root, SAVE |
+| 2 edit on the phone | the source harness: E1 shown, `-phone` appended to the password, save | G, E1, EDIT, append `-phone` to the password and its confirmation, SAVE |
+| 3 edit a carrier | the source harness: "KPG record 1" shown, `-phone` appended to the title, save; then "KPG marker", the same | KPG, "KPG record 1", EDIT, append `-phone` to the title, SAVE; then G, "KPG marker", the same |
+| 4 group edit | long-press G, Edit, append `-phone` to the name, OK | the case `menus`: long-press G and list what is offered |
+| 5 delete | G, long-press E2, Delete, **No** ("Press No to recycle"); pull; Recycle Bin, long-press E2, Delete, Yes | G, long-press E2, Delete; pull; Recycle Bin, long-press E2, Delete |
+| 6 move | the source harness: E1 into N, save (the file kept); N to the root, save | `menus`: long-press E1 and list what is offered |
+| 7 merge | open the copy, push the arriving copy over its file, add `droid-merge`, Save, "Merge changes?" answered "Yes, merge" | `menus`: the group view's menu listed |
 
-Step 8 is `sync.sh`: KeePassLib 2.62, `PwDatabase.MergeIn(source, PwMergeMethod.Synchronize)`, the
-result saved and read back, in both directions: **into KeePass** (KeePass's copy open, the phone's
-file arriving) and **into the phone's file** (the phone's file open, KeePass's copy arriving).
+Each file is read by the probe into a sorted line-per-item dump (one line per string with its name,
+protection flag and value, per attachment with its length and hash, per tag list, per time, per
+history item keyed by its modification time, per deletion record, per meta field) and diffed
+against the dump of the file the program was given (`collect.sh`).
 
-**The evidence** is in `android-evidence\` beside this report: `base\` the dumps of the files the
-programs were given; `runs\<program>\<run>\` each pulled file's dump and its diff against the base
-(the merge runs' diffs are against the open copy, C or P); `sync\<label>\` step 8's dumps and diffs
-(against the base, the phone's file and KeePass's copy); `logs\runs\<program>\` every step a run
-pressed, every dialog listed, the hashes pushed and pulled, the uncounted attempts under
-`not-counted\`, and the batch summaries; `flows\`, `scripts\` and `probe\` as they stood at the
-end (flows were corrected between attempts; each log records what its run pressed);
-`keepasslib-memprot-reset.txt`. Machine paths in the logs are written `<work>` and `<dl>`. No
-database is copied.
+Step 8 is KeePassLib 2.62's Synchronize, `PwDatabase.MergeIn(source, PwMergeMethod.Synchronize)`,
+the result saved and read back, in both directions: **into KeePass** (KeePass's copy open, the
+phone's file arriving) and **into the phone's file** (the phone's file open, KeePass's copy
+arriving), run on Windows over the ground's files by `scripts\sync-all.sh`.
 
-### 1.5 What was counted
+**The evidence** is the ground's first part, at the root of `spikes\storage\android\ground\`:
+`base\` the dumps of the files the programs were given; `runs\<program>\<case>\` each pulled file's
+dump and its diff against the base (the merges' diffs against the open copy, C or P), the deliberate
+case of 1.5 below `runs\kpd\not-counted\`; `sync\<label>\` step 8's dumps and diffs (against the
+base, the phone's file and KeePass's copy); `logs\runs\<program>\<case>.log` every step a case took,
+every screen and dialog listed, the hashes pushed and pulled (`logs\runs\kpd\not-counted\` for the
+deliberate case); and beside them `sessions\g1.log`, `sessions\g2.log` and `sessions\again.log`, the
+sessions' run logs, with the programs' pins, the starting states and every case's outcome and times.
+Machine paths in the logs are written `<home>` and `<work>`, the password `<the password>`. The
+ground holds no database.
 
-Only runs whose flow ended without a failure, as in the spike, and for step 2 only a run whose
-read-back shows the change it was meant to make. Repeated from cleared data, not counted:
+### 1.5 What is counted
 
-- Keepass2Android, step 1: the first attempt, which stopped in the file picker (a wiped device
-  shows folders as a grid, and the picker walk only went down; the walk was made a snake).
-- Keepass2Android, steps 4 and 5: the first attempts, which stopped at unlock with 34 and 32 of the
-  password's 35 characters in the field, keystrokes lost while the second emulator was booting;
-  the password is now typed by `typepwck`, which checks the field's length.
-- KeePassDroid, step 3: the first attempt, which stopped before saving: the pattern `entry_title`
-  also matches the label `entry_title_label`, which comes first, so the flow tapped the label. The
-  fields are now named by id (`entry_title@.*`).
-- KeePassDroid, step 2: the first attempt ended without a failure, but for the same reason the text
-  went to the password's label, and the file came back with the password unchanged. It is not
-  counted as step 2; what it shows is in section 3.3.
+A case counts when it ends without a failure, and a step 2 case when its read-back shows the change
+it asks for. Counted: Keepass2Android 15 (4 saves, 5 operations, 6 merges), KeePassDroid 8 (4 saves,
+3 operations, 1 menu listing), KeePassDX 15 (4 saves, 5 operations, 6 merges); 7 of
+Keepass2Android's and 6 of KeePassDX's are the source harness's cells (1.4).
 
-- KeePassDX: the attempts listed in section 6, all stopped before saving anything.
-
-Counted: Keepass2Android 15 runs (4 saves, 5 operations, 6 merges), KeePassDroid 8 runs (4 saves,
-3 operations, 1 menu listing), KeePassDX 15 runs (4 saves, 5 operations, 6 merges).
+One more KeePassDroid case is deliberate and not counted: `edit-e1-password-not-typed`, the
+measurement's attempt at step 2, a case of its own beside step 2 and laid out below
+`not-counted\`. Section 3.3 reports its file.
 
 ## 2. Keepass2Android 1.15-r6
 
 ### 2.1 Carrier by operation
 
-One run each; in every column, a carrier not named as changed read back exactly as given.
+One run each; in every column, a carrier not named as changed read back exactly as given. Columns 1,
+2, 3 and 6 are the source harness's cells (1.4, `measured-source-harness.md` 2.1); columns 4 and 5
+ran on the emulator.
 
 | carrier | 1 plain save | 2 edit E1 (password) | 3 edit R1 and the marker (title) | 4 rename G | 5 delete E2 | 6 move E1 into N, N to the root |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -175,18 +199,19 @@ One run each; in every column, a carrier not named as changed read back exactly 
 | control: entry custom data (E1, R1), group custom data (G) | kept | kept | kept | kept | kept | kept |
 | control: database custom data | values kept, **the per-key time dropped** | the same | the same | the same | the same | the same |
 
-The AES-KDF variants, step 1: `S-aes` and `S-aes-nocd` came back **4.1** with the same result as
-`S-argon` (only the per-key time gone). **`S-aes-plain` came back as KDBX 3.1 with no
-`SettingsChanged`** (it read back as the moment of reading), and with every carrier it held kept:
-entries, plain and protected custom strings, attachments, entry tags, history, the KPG group's
-flags, G's notes and the deletion records. So group tags, or any node custom data, kept the file at
-4.x; without them the AES-KDF file dropped to 3.1, which loses nothing these carriers use.
+The AES-KDF variants, step 1 (the source harness's cells): `S-aes` and `S-aes-nocd` came back
+**4.1** with the same result as `S-argon` (only the per-key time gone). **`S-aes-plain` came back as
+KDBX 3.1 with no `SettingsChanged`** (it read back as the moment of reading), and with every carrier
+it held kept: entries, plain and protected custom strings, attachments, entry tags, history, the KPG
+group's flags, G's notes and the deletion records. So group tags, or any node custom data, kept the
+file at 4.x; without them the AES-KDF file dropped to 3.1, which loses nothing these carriers use.
 
 Step 5: K2A asked "Delete permanently? ... Press No to recycle." (Cancel, No, Yes); No moved E2 into
-the database's own `Recycle Bin` (the one `RecycleBinUUID` names). Inside the bin the question had
+the database's own `Recycle Bin` (the group `RecycleBinUUID` names). Inside the bin the question had
 no recycle option, and Yes deleted E2 and wrote its deletion record. K2A has no "empty the recycle
 bin": its group menu lists Advanced Search, Settings, Synchronize database, Work on internal cache
-only, Sort by, Open another database.
+only, Sort by, Open another database (the overwrite measurement's exploration in the same session,
+`ground\overwrite\logs\explore\k2a-menu.log`).
 
 ### 2.2 The merge
 
@@ -217,10 +242,10 @@ field survives depends on which copy was open.
 
 ### 3.1 What it offers
 
-Measured on its screens (`kpd-menus.flow`): a long press on a group offers **Open** only; on an entry,
-**Open** and **Delete**; the group view's menu holds Donate, Settings, Change master key, DB sort
-order. So **step 4 (group edit), step 6 (move) and step 7 (merge) do not exist in KeePassDroid**;
-nothing was saved by that run. Delete asks nothing.
+Measured on its screens (the case `menus`): a long press on a group offers **Open** only; on an
+entry, **Open** and **Delete**; the group view's menu holds Donate, Settings, Change master key, DB
+sort order. So **step 4 (group edit), step 6 (move) and step 7 (merge) do not exist in
+KeePassDroid**; the case's file came back as given. Delete asks nothing.
 
 ### 3.2 Carrier by operation
 
@@ -253,26 +278,29 @@ deleted where there was any, no `SettingsChanged`.
 Step 5: Delete in G moved E2 into the database's own `Recycle Bin`, its modification time
 unchanged; Delete inside the bin deleted it and wrote its record.
 
-### 3.3 An editor save with nothing changed
+### 3.3 Step 2 a second time
 
-The uncounted first attempt at step 2 (section 1.5) opened E1's editor, typed nothing into any field
-and pressed SAVE. The file came back with **E1's modification time moved, one history item added
-(the unchanged version), and G's and the root's modification times moved**, every field as it was.
-So KeePassDroid's Save makes a new version whether or not anything changed.
+The deliberate case `edit-e1-password-not-typed` (1.5;
+`runs\kpd\not-counted\edit-e1-password-not-typed\`, its step log in `logs\runs\kpd\not-counted\`)
+takes step 2's steps once more: G, E1, EDIT, `-phone` appended to the password and its confirmation,
+SAVE. It ended without a failure, and its file reads back as step 2's line for line but for the
+moments of the run: the new password, one history item added holding the version before the edit,
+E1's, G's and the root's modification times moved, the node custom data deleted. So step 2's
+result is the same in both runs.
 
 ## 4. KeePassDX 4.5.8
 
-Run third, after the two programs above were complete, with the spike's open and add flows and its
-"Merge from ..." flow (`kpdx-B-from.flow`: the navigation drawer's Merge from, the user
-verification with the first characters of the open database's password, the arriving copy picked
-beside the open file, its password, OK; autosave writes the result).
+Its cases run from KeePassDX's own state `dx` (1.4). "Merge from ..." is the navigation drawer's
+Merge from, the user verification with the first characters of the open database's password, the
+arriving copy picked beside the open file, its password, OK; autosave writes the result.
 
 ### 4.1 Plain save
 
-All four bases (`S-argon`, `S-aes`, `S-aes-nocd`, `S-aes-plain`) came back with **every line as
-given** but the root group's modification and access times, which took the time of the save: every
-carrier, every control (entry, group and database custom data, the per-key time), `SettingsChanged`
-and the format version (4.1, and 4.0 for `S-aes-plain`).
+All four bases (`S-argon`, `S-aes`, `S-aes-nocd`, `S-aes-plain`; the source harness's cells, 1.4,
+`measured-source-harness.md` 2.2) came back with **every line as given** but the root group's
+modification and access times, which took the time of the save: every carrier, every control (entry,
+group and database custom data, the per-key time), `SettingsChanged` and the format version (4.1,
+and 4.0 for `S-aes-plain`).
 
 ### 4.2 Carrier by operation
 
@@ -280,9 +308,8 @@ Steps 2 to 6 are in section 4.4, after the merge.
 
 ### 4.3 The merge ("Merge from ...")
 
-Three runs a cell (the first attempts at CP runs 2 and 3 stopped at unlock and were repeated,
-section 6); within each cell the three runs read back identically but for the root group's access
-time. Every result is KDBX 4.1, and every carrier outside the cells is as in the base. The
+Three runs a cell; within each cell the three runs read back identically but for the root group's
+access time. Every result is KDBX 4.1, and every carrier outside the cells is as in the base. The
 arriving copy, beside the open file, came back byte for byte as given in every run.
 
 | cell | C open, P arriving (CP, 3 runs) | P open, C arriving (PC, 3 runs) |
@@ -304,15 +331,15 @@ copy** at equal modification times, in both directions.
 
 ### 4.4 Operations on the phone
 
-Flows `kpdx-edit-e1.flow`, `kpdx-edit-carriers.flow`, `kpdx-rename-g.flow`, `kpdx-edit-g-notes.flow`,
-`kpdx-delete.flow`, `kpdx-move.flow`. KeePassDX opens nothing on a tap on an entry's row in these
-runs and ignores presses for a while after a group opens, so every flow selects a node with a 2 s
-press on the middle of its row, repeated until the selection bar shows, and edits through the
-selection's menu (Edit, Move, Delete); an edit first asks the first characters of the password.
-Step 2 changed E1's **title** and not its password: the tap on the password field left the focus
-on the title, the check passed on the title, and the run counts as the title edit the task allows.
+Steps 2 to 4 run on the emulator; steps 5 and 6 are the source harness's cells (1.4,
+`measured-source-harness.md` 2.2): the delete recycles E2 and saves, the file kept, then empties
+the bin and saves; the move takes E1 into N and saves, the file kept, then N to the root and
+saves. On the emulator every case selects a node with a 2 s press on the middle of its row,
+repeated until the selection bar shows, and edits through the selection's overflow menu; an entry's
+edit first asks the first characters of the password. Step 2 appends `-phone` to E1's password,
+step 3 to the titles of R1 and the marker, step 4 to G's name.
 
-| carrier | 2 edit E1 (title) | 3 edit R1 and the marker (title) | 4 rename G | 5 delete E2, empty the bin | 6 move E1 into N, N to the root |
+| carrier | 2 edit E1 (password) | 3 edit R1 and the marker (title) | 4 rename G | 5 delete E2, empty the bin | 6 move E1 into N, N to the root |
 | --- | --- | --- | --- | --- | --- |
 | group KPG and its flags | kept | kept; **its modification time moved** | kept | kept | kept |
 | R1 standard fields, Notes JSON | kept | title changed as asked; the rest kept | kept | kept | kept |
@@ -321,8 +348,8 @@ on the title, the check passed on the title, and the run counts as the title edi
 | entry tags | kept | kept | kept | kept | kept |
 | R1's history | kept | kept, **one item added**: the whole version before the edit, custom data included | kept | kept | kept |
 | marker entry | kept | title changed; field kept; one item added | kept | kept | kept |
-| G's notes and tags | kept | kept | **kept** (the notes edit was not made, section 6) | kept | kept |
-| E1: `Extra`, tag, `e1.txt`, custom data | **kept**; title changed | kept | kept | kept | kept, in N |
+| G's notes and tags | kept | kept | **kept**; a notes edit: section 6 | kept | kept |
+| E1: `Extra`, tag, `e1.txt`, custom data | **kept**; password changed | kept | kept | kept | kept, in N |
 | E1's history | **kept, one item added** holding the version before the edit, custom data included | kept | kept | kept | kept |
 | deletion records | kept | kept | kept | kept, and **E2's added** when the bin is emptied | kept |
 | expiry time of an edited entry or group | **rewritten** to 2999-11-28T23:59:59Z (expiry still off) | **rewritten** the same, R1 and the marker | **G's rewritten** the same | | |
@@ -336,13 +363,18 @@ both directions (section 5.3).
 
 ## 5. Back into KeePass (KeePassLib 2.62, Synchronize)
 
-Each phone-saved file synchronized with the copy KeePass would hold: for steps 1 to 3 (and
-KeePassDroid's delete, KeePassDX's rename and delete), the base the phone was given; for the
-merges, run 1 of each cell with C and with P. **Into KeePass** is KeePass's copy open and the phone's file arriving; **into the phone's
-file** the reverse. Every result was saved, read back and diffed against the phone's file, KeePass's
-copy and the base.
+Each file a program saved, or the source harness wrote for its cells, synchronized with the copy
+KeePass would hold: for steps 1 to 3 (and KeePassDroid's delete, KeePassDX's rename and delete), the
+base the phone was given; for the merges, run 1 of each cell with C and with P. **Into KeePass** is
+KeePass's copy open and the phone's file arriving; **into the phone's file** the reverse. Every
+result was saved, read back and diffed against the phone's file, KeePass's copy and the base. The
+other files go back the same way in `measured-keepassdx.md` 9: Keepass2Android's rename, delete,
+move and AES-KDF saves, KeePassDX's move and AES-KDF saves (`ground\keepassdx\item8\`,
+`ground\keepassdx\sync\item8-*`).
 
 ### 5.1 Keepass2Android
+
+The files of steps 1 to 3 are the source harness's cells (1.4), the merges the emulator's.
 
 | phone file | into KeePass | into the phone's file |
 | --- | --- | --- |
@@ -355,9 +387,9 @@ copy and the base.
 | merge PC with P | the phone's merge result exactly, per-key time restored | the same, but **`M2` becomes P's version** |
 
 So nothing Keepass2Android wrote is lost on the way back, and what the phone dropped (the per-key
-time) comes back from KeePass's copy, which holds it. The one thing a further synchronization changes
-is the equal-time entry `M2`: KeePass, like Keepass2Android, takes the arriving copy whole at equal
-times, so its version flips with the direction and one of the two fields is always gone.
+time) comes back from KeePass's copy, which holds it. The one thing a further synchronization
+changes is the equal-time entry `M2`: KeePass, like Keepass2Android, takes the arriving copy whole
+at equal times, so its version flips with the direction and one of the two fields is always gone.
 
 ### 5.2 KeePassDroid
 
@@ -370,20 +402,25 @@ times, so its version flips with the direction and one of the two fields is alwa
 
 So every string, attachment, tag, note, history item and deletion record KeePassDroid wrote comes
 back into KeePass whole. What it deleted (node custom data) comes back only where KeePassDroid did
-not move that node's modification time and only when the phone's file is the one open; once
+not move that node's modification time and only when the phone's file is the file open; once
 KeePassDroid has saved an edit inside a group, the group's and the edited entry's custom data are
 gone in both directions.
 
 ### 5.3 KeePassDX
 
+The files of step 1 and step 5 are the source harness's cells (1.4), the others the emulator's.
+
 | phone file | into KeePass | into the phone's file |
 | --- | --- | --- |
 | step 1 save | the phone's file exactly | the same |
 | steps 2, 3 (edits), 4 (rename), 5 (delete) | the phone's file exactly | the same |
-| merge CP with C | **X1 back** (KeePassDX removed it without a record, and C still holds it); C's stale record for X2 dropped (X2 is newer); **Y3 back in G** | X1 back; X2's record dropped |
-| merge CP with P | P's record for X1 restored; X2's record dropped; Y3's previous parent and location time restored from P | the same, and **`M2` becomes P's version** |
-| merge PC with C | the phone's merge result exactly | the same, but **`M2` becomes C's version** |
-| merge PC with P | **Y3 back in N** (P's place) | the phone's merge result exactly |
+| merge CP with C | **X1 back** (KeePassDX removed it without a record, and C still holds it); C's stale record for X2 dropped (X2 is newer); **Y3 back in G** | X1 back; X2's record dropped; the root group's access time KeePass's copy's |
+| merge CP with P | P's record for X1 restored; X2's record dropped; Y3's previous parent and location time restored from P | the same, **`M2` becomes P's version**, and the root group's access time KeePass's copy's |
+| merge PC with C | the phone's merge result exactly | the same, but **`M2` becomes C's version** and the root group's access time is KeePass's copy's |
+| merge PC with P | **Y3 back in N** (P's place) | the phone's merge result but the root group's access time, KeePass's copy's |
+
+After every merge the root group's access time is the arriving copy's: the phone's into KeePass,
+KeePass's copy's into the phone's file, where KeePassDX's merge had moved it (4.3).
 
 ## 6. Not made, and why
 
@@ -405,26 +442,11 @@ gone in both directions.
 - **History at its limits**: no entry reached `HistoryMaxItems` (8) in any run, so no program's
   pruning was exercised.
 - **Any device but this emulator**, any Android but 11, any image but x86_64.
-
-Runs started and not counted, each repeated from cleared data once its flow was corrected (logs in
-`android-evidence\logs\runs\*\not-counted\`): Keepass2Android save (picker), rename and delete
-(password keystrokes lost); KeePassDroid step 2 (password typed into a label; the save happened
-with nothing changed, section 3.3) and step 3 (title never typed, nothing saved). KeePassDX, 17
-attempts: the password lost from the field at unlock (the first attempt at CP merge run 2, and
-three attempts at step 4); `typepwck`, which cannot read KeePassDX's password field (the first
-attempt at CP merge run 3); taps and long presses its list ignored, on an entry's title or row and in the seconds
-after a group opened (four attempts at step 2, one at step 3, one at step 4); the selection's
-overflow not yet open when its item was looked for (one at step 4); the pattern
-`group_edit_note` matching its container first (one at step 4); and four runs stopped by hand when
-the batch was restarted with corrected flows. Every attempt that reached the pull left the file it
-was given byte for byte as it was, except KeePassDroid's step 2 attempt, whose file is described in
-section 3.3; the runs stopped by hand pulled nothing. The first Keepass2Android save attempt's log
-was overwritten by its repeat.
-
-- **KeePassDX, editing G's notes in step 4**: its group dialog holds the notes (measured: the dialog
-  listed `group_edit_note` holding G's JSON), but no run of the notes edit ended without a failure
-  (the last two: the field pattern, then the password at unlock), so whether a notes edit keeps G's
-  tags and the rest is not measured. The rename alone was.
+- **KeePassDX, editing G's notes in step 4**: its group dialog holds the notes (the rename's listing
+  shows `group_edit_note` holding G's JSON), and this measurement makes the rename alone. The notes
+  edit is chain G of `measured-keepassdx.md` 2.4, steps s01 (the rename) and s02 (the notes), in the
+  ground's `keepassdx\runs\kpdx\ch-group\`: the rename keeps G's notes, tags, group custom data and
+  flags as given, and the notes edit changes the notes and keeps G's tags and custom data as given.
 
 ## 7. What survives on a phone
 
@@ -442,8 +464,8 @@ carrier, group rename, delete, move, its merge, and back into KeePass):
   kilobytes, timestamp-built names;
 - attachments, including two entries holding the same bytes;
 - entry tags;
-- history items, which an edit only adds to (one complete earlier version per edit), keeping the
-  three older ones;
+- history items, which an edit only adds to (a complete earlier version for each edit), keeping
+  the three older items;
 - the marker entry's JSON field; E1's own extra field, tag and attachment;
 - G's notes and G's tags;
 - deletion records already in the file, and every record K2A wrote;
@@ -455,11 +477,12 @@ carrier, group rename, delete, move, its merge, and back into KeePass):
   synchronize puts it back from its own copy);
 - the format drops to **KDBX 3.1 with no `SettingsChanged`** in an AES-KDF file with no group tags
   and no node custom data (nothing the measured carriers use was lost there);
-- **one entry changed on both sides: the merge keeps one version whole.** With different times the
-  other side's field survives only inside a history item; **with equal times it is lost outright**,
-  and which side survives depends on which copy was open (a later KeePass synchronize flips it
-  again);
-- an entry deleted on one side and changed later on the other **comes back** (with the later change);
+- **an entry changed on both sides: the merge keeps a single version whole.** With different times
+  the other side's field survives only inside a history item; **with equal times it is lost
+  outright**, and which side survives depends on which copy was open (a later KeePass synchronize
+  flips it again);
+- an entry deleted on one side and changed later on the other **comes back** (with the later
+  change);
 - a rename moves G's **and the root's** modification times; a recycle or a move records **no
   previous parent**.
 
@@ -472,7 +495,7 @@ save, an entry edit and a delete.
 carrier, delete, and back into KeePass): the `KPG` group and its flags; entries and their
 identifiers; standard fields and JSON Notes; custom string fields, plain and protected, with their
 flags, long JSON values and timestamp names; attachments, including the shared bytes; entry tags;
-history items (an edit adds one complete earlier version, the three older ones stay); the marker
+history items (an edit adds a complete earlier version, the three older items stay); the marker
 entry's field; E1's extra field, tag and attachment; G's notes and G's tags; deletion records; the
 database's custom data **with its per-key time**; the format version as given.
 
@@ -485,9 +508,8 @@ database's custom data **with its per-key time**; the format version as given.
   only inside a history item, and only with KeePass's copy open);
 - **`SettingsChanged` is not written**, so the file reads as "settings changed now" wherever it is
   next read;
-- an edit, **even one that changes nothing**, makes a new version and **moves every parent group's
-  modification time** (KPG, G, the root): a group's notes and tags then go into a KeePass merge as
-  the newer group, whole.
+- an edit makes a new version and **moves every parent group's modification time** (KPG, G, the
+  root): a group's notes and tags then go into a KeePass merge as the newer group, whole.
 
 ### KeePassDX 4.5.8, for comparison (third, not in scope)
 
