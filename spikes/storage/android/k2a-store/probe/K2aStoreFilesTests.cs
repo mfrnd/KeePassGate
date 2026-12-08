@@ -37,7 +37,7 @@ namespace KeePassGate.Host.Tests
     /// keep record, a compaction's ledger, and a summary entry naming hundreds of summary entries
     /// in `after` and restating hundreds of decisions), and `bases\big-B.kdbx`, the same store a
     /// second later with a further revocation written by the product; each saved under the
-    /// password the flows type, with the certificates beside it. `Read_the_runs` reads
+    /// password the emulator's cases type, with the certificates beside it. `Read_the_runs` reads
     /// `pulled\manifest.txt` (`program tag opened [arriving]`) and writes `read.txt`: the meaning
     /// of the store in each file, as the product reads it, against the base opened and, for a
     /// merge, against KeePass's own Synchronize of the same two bases; every entry of the store
@@ -52,7 +52,7 @@ namespace KeePassGate.Host.Tests
         /// <summary>The directory the bases go into and the pulled files come from.</summary>
         public const string DirectoryVariable = "KPG_K2A_FILES";
 
-        /// <summary>The invented password the emulator's flows type.</summary>
+        /// <summary>The invented password the emulator's cases type.</summary>
         private const string Password = "dummy-password-for-a-throwaway-file";
 
         private const int Renewals = 260;
@@ -694,7 +694,7 @@ namespace KeePassGate.Host.Tests
             return Hex.Of(bytes);
         }
 
-        /// <summary>The database saved under the flows' password and a quick Argon2d at this path; nothing of the store changes.</summary>
+        /// <summary>The database saved under the cases' password and a quick Argon2d at this path; nothing of the store changes.</summary>
         private static void Export(PwDatabase database, string path)
         {
             database.MasterKey = Key();

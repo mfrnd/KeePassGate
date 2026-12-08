@@ -27,7 +27,7 @@ for what they do to a file.
 | [`papers/`](papers/README.md) | the working papers as they were written: the ground reports, each option's design with its critiques and its digest, the first draft of the evaluation with its check, and the reports of the measurements made after that draft |
 | [`spikes/storage/probes/`](spikes/storage/probes/README.md) | a family of probes per paper, each with its `RUN.md` and its recorded output under `recorded\`, and a record of its own, `recorded-<configuration>\`, for each further configuration a family was run in: `store-as-a-whole` holds the store as composed, the store as decided, an edited record written again, and the readings of a copy |
 | `spikes\storage\model\` | the executable models of the option `crdt`, whose store the decided design builds on, with their record |
-| `spikes\storage\android\` | the emulator measurements of the Android programs: scripts, flows, the probe that makes and reads their databases, and the evidence under `recorded\` |
+| `spikes\storage\android\` | the emulator measurements of the Android programs: the harness that drives them under `scripts\`, its cases and batches, the probe that makes and reads their databases, and the ground under `ground\`, the run every check and paper reads |
 | `tools\` | the scripts that provide KeePass, KeePassXC and the product's files, and the script that copied the papers onto the branch |
 | `keepass.version`, `keepass.sha256`, `keepassxc.sha256`, `android.sha256` | the pins: each program the probes ran, by the hash of the file it arrives as |
 

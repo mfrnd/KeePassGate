@@ -1,7 +1,7 @@
 // Drives Keepass2Android 1.15-r6's database code as the app does, from a script of steps.
 // Written for this harness. Every step names the place in the app's source it stands for; what a
 // step cannot stand for (a dialog, a setting, when the app reads or writes) is left to the script,
-// which states the answer that was given, as the emulator flows did.
+// which states the answer that was given, as the emulator's cases do.
 //
 //   K2aHarness <script> [<script> ...]     run each script file
 //   K2aHarness batch <jobs>                run every job of a jobs file (jobs separated by "end")
@@ -137,9 +137,9 @@ namespace SourceHarness.K2a
             }
         }
 
-        // Another program run while the session waits, as the emulator flows ran the desktop's side
-        // (mksnew.sh) between two steps on the phone: the program and its arguments, separated by
-        // " | ".
+        // Another program run while the session waits, as the emulator's cases run the desktop's
+        // side (mksnew.sh) between two steps on the phone: the program and its arguments, separated
+        // by " | ".
         static void Exec(string spec)
         {
             var parts = spec.Split(" | ");

@@ -328,10 +328,10 @@ words:
   - apksigner
   # Identifiers in the Android measurement, which is carried unchanged: the verb `dumpdir`, the base
   # `S-aes-nocd`, the group alias `GKPG`, the key `KPG.Untimed` and .NET's `ToArgb` in `Store.cs`,
-  # and the record `keepasslib-memprot-reset.txt`; the flow commands of `k.py`, `typepw`,
-  # `typepwck`, `appendpw`, `longpress`, `longpressuntil`, `focusto`, `tapuntil`, `tapor`, `tapxy`
-  # and `ifthen`; and Android's own tools and names, as Android spells them, with Python's
-  # `hashlib`, which the family's `RUN.md` names.
+  # and the record `keepasslib-memprot-reset.txt`; the harness's step kinds and the words its step
+  # labels use (`steps.py`), `typepw`, `typepwck`, `appendpw`, `longpress`, `longpressuntil`,
+  # `tapuntil`, `tapor`, `tapxy` and `ifthen`; and Android's own tools and names, as Android spells
+  # them, with Python's `hashlib`, which the family's `RUN.md` names.
   - dumpdir
   - nocd
   - GKPG
@@ -343,7 +343,6 @@ words:
   - appendpw
   - longpress
   - longpressuntil
-  - focusto
   - tapuntil
   - tapor
   - tapxy
@@ -357,11 +356,11 @@ words:
   - hashlib
   # Identifiers in the two later Android measurements, which are carried unchanged and which the
   # family's checks match: the verbs `makeow`, `makesync` and `newsync` of the later `Store.cs` and
-  # the copy `SNEW` they make; the flow commands `scrollto`, `tapb` and `checkstate` of the later
-  # `k.py`; the scripts `devstat.sh`, `mksnew.sh`, `prefs.sh` and `sverdict.sh` and the labels their
-  # lines print, `norec`, `localbackup`, `baseversion`, `alwaysmerge`, `quickunlock` and `webdav`;
-  # the script `setprefs.sh`; Android's `sdkmanager`; the directory `keepassdx` of the measurement
-  # of KeePassDX; and Nextcloud, spelled as its project spells it.
+  # the copy `SNEW` they make; the harness's step kinds and label words `scrollto`, `tapb` and
+  # `checkstate`; the scripts `devstat.sh`, `mksnew.sh`, `prefs.sh` and `sverdict.sh` and the
+  # labels their lines print, `norec`, `localbackup`, `baseversion`, `alwaysmerge`, `quickunlock`
+  # and `webdav`; the script `setprefs.sh`; the directory `keepassdx` of the measurement of
+  # KeePassDX; and Nextcloud, spelled as its project spells it.
   - makeow
   - makesync
   - newsync
@@ -381,7 +380,6 @@ words:
   - quickunlock
   - webdav
   - setprefs
-  - sdkmanager
   - keepassdx
   - Nextcloud
   # Identifiers in the desktop-windows probes, which are kept as they were recorded: the case
@@ -573,20 +571,13 @@ words:
   - canyes
   - shiftdel
   # Identifiers in the two Android measurements of 2026-11-16, which are carried unchanged: the
-  # flow commands `appendto`, `typepwdx`, `tabto`, `downto`, `typefocused` and `waitchange` and the
-  # variable `DEVPATH` of the KeePassDX measurement's `k.py`; the verbs `makedx`, `mverdict` and
-  # `owverdict`, the base prefixes `HATT`, `HHIS` and `HNES`, the local `outp`, .NET's `Hmac` and
-  # the mask fragment `CRUSDL` of its `DX.cs`; and the verb `deskstep` of the background
-  # measurement's `Store.cs`. And the signals `SIGSTOP` and `SIGCONT`, which hold its server.
-  - SIGSTOP
-  - SIGCONT
+  # harness's step kinds and label words `appendto`, `typepwdx` and `waitchange`; the verbs
+  # `makedx`, `mverdict` and `owverdict`, the base prefixes `HATT`, `HHIS` and `HNES`, the local
+  # `outp`, .NET's `Hmac` and the mask fragment `CRUSDL` of its `DX.cs`; and the verb `deskstep` of
+  # the background measurement's `Store.cs`.
   - appendto
   - typepwdx
-  - tabto
-  - downto
-  - typefocused
   - waitchange
-  - DEVPATH
   - makedx
   - mverdict
   - owverdict
