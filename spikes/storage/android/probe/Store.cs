@@ -196,7 +196,7 @@ static class Store
         pd.MaintenanceHistoryDays = 200;
         // MemoryProtection is left at KeePassLib's defaults: KeePassLib 2.62 resets it at every load
         // and writes the standard fields' flags from it, so a non-default value would not survive
-        // KeePass itself (measured: logs\keepasslib-memprot-reset.txt).
+        // KeePass itself (measured: probe\recorded\keepasslib-memprot-reset.txt).
 
         var root = new PwGroup(false, false);
         root.Uuid = Id("Root");
