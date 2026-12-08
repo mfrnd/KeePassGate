@@ -8,8 +8,8 @@ state none as its preparation left it: no preferences set, long press after 400 
 <home>/kpg-emulator/files/bases/C.kdbx: 1 file pushed, 0 skipped. 34.0 MB/s (9845 bytes in 0.000s)
 pushed sha256 4abe8a552a715cf3c20dd303d3b4fef28ddea5e1822b1f5281b600dbbb01ca6b
 arriving sha256 a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb
-[2026-12-08T01:17:13.575Z] k2a-merge.flow:4 include k2a-open.flow
-[2026-12-08T01:17:13.575Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:17:13.575Z] k2a-merge:4 include k2a-open
+[2026-12-08T01:17:13.575Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T01:17:14.116Z]   |   bash arg: -p
 [2026-12-08T01:17:14.116Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T01:17:14.116Z]   |   bash arg: -c
@@ -26,60 +26,60 @@ arriving sha256 a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb
 [2026-12-08T01:17:14.116Z]   | data="keepass2android.keepass2android"
 [2026-12-08T01:17:14.116Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T01:17:14.116Z]   (0.54 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T01:17:14.116Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T01:17:14.116Z] k2a-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T01:17:21.881Z]   tapped text:OK
 [2026-12-08T01:17:25.308Z]   (11.19 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T01:17:25.308Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T01:17:25.308Z] k2a-open:6 tap start_open_file
 [2026-12-08T01:17:25.800Z]   tapped rid:start_open_file
 [2026-12-08T01:17:25.800Z]   (0.49 s: tap rid:start_open_file)
-[2026-12-08T01:17:25.800Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T01:17:25.800Z] k2a-open:7 tap ^System.file.picker$
 [2026-12-08T01:17:27.865Z]   tapped text:System file picker
 [2026-12-08T01:17:27.866Z]   (2.07 s: tap text:System file picker)
-[2026-12-08T01:17:27.866Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T01:17:27.866Z] k2a-open:8 waitfor Show.roots 20
 [2026-12-08T01:17:30.660Z]   (2.79 s: waitfor desc:Show roots 20)
-[2026-12-08T01:17:30.660Z] k2a-open.flow:9 include picker.flow
-[2026-12-08T01:17:30.660Z] picker.flow:4 pick k2a-merge-CP-r1.kdbx
+[2026-12-08T01:17:30.660Z] k2a-open:9 include picker
+[2026-12-08T01:17:30.660Z] picker:4 pick k2a-merge-CP-r1.kdbx
 [2026-12-08T01:17:30.995Z]   tapped text:k2a-merge-CP-r1.kdbx
 [2026-12-08T01:17:30.995Z]   (0.33 s: pick k2a-merge-CP-r1.kdbx)
-[2026-12-08T01:17:30.995Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T01:17:30.995Z] k2a-open:10 waitfor password_edit 30
 [2026-12-08T01:17:35.146Z]   (4.15 s: waitfor rid:password_edit 30)
-[2026-12-08T01:17:35.146Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T01:17:35.146Z] k2a-open:11 typepwck password_edit <the password>
 [2026-12-08T01:17:38.033Z]   typed 35 characters
 [2026-12-08T01:17:38.033Z]   (2.89 s: typepw rid:password_edit <the password>)
-[2026-12-08T01:17:38.033Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T01:17:38.033Z] k2a-open:12 tap pass_ok
 [2026-12-08T01:17:38.332Z]   tapped rid:pass_ok
 [2026-12-08T01:17:38.332Z]   (0.30 s: tap rid:pass_ok)
-[2026-12-08T01:17:38.332Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:17:38.332Z] k2a-open:13 waitfor fabAddNew 60
 [2026-12-08T01:17:44.850Z]   (6.52 s: waitfor rid:fabAddNew 60)
-[2026-12-08T01:17:44.850Z] k2a-merge.flow:5 adb push <work>/work/base/P.kdbx /sdcard/Download/k2a-merge-CP-r1.kdbx
+[2026-12-08T01:17:44.850Z] k2a-merge:5 adb push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/k2a-merge-CP-r1.kdbx
 [2026-12-08T01:17:44.892Z]   | <home>/kpg-emulator/files/bases/P.kdbx: 1 file pushed, 0 skipped. 194.1 MB/s (8325 bytes in 0.000s)
 [2026-12-08T01:17:44.892Z]   (0.04 s: adb push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/k2a-merge-CP-r1.kdbx)
-[2026-12-08T01:17:44.892Z] k2a-merge.flow:6 sh sha256sum /sdcard/Download/k2a-merge-CP-r1.kdbx
+[2026-12-08T01:17:44.892Z] k2a-merge:6 sh sha256sum /sdcard/Download/k2a-merge-CP-r1.kdbx
 [2026-12-08T01:17:44.924Z]   | a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb  /sdcard/Download/k2a-merge-CP-r1.kdbx
 [2026-12-08T01:17:44.924Z]   (0.03 s: adb shell sha256sum /sdcard/Download/k2a-merge-CP-r1.kdbx)
-[2026-12-08T01:17:44.924Z] k2a-merge.flow:7 sleep 3
+[2026-12-08T01:17:44.924Z] k2a-merge:7 sleep 3
 [2026-12-08T01:17:47.924Z]   (3.00 s: sleep 3)
-[2026-12-08T01:17:47.924Z] k2a-merge.flow:8 tap fabAddNew
+[2026-12-08T01:17:47.924Z] k2a-merge:8 tap fabAddNew
 [2026-12-08T01:17:48.925Z]   tapped rid:fabAddNew
 [2026-12-08T01:17:48.925Z]   (1.00 s: tap rid:fabAddNew)
-[2026-12-08T01:17:48.925Z] k2a-merge.flow:9 tap fabAddNewEntry
+[2026-12-08T01:17:48.925Z] k2a-merge:9 tap fabAddNewEntry
 [2026-12-08T01:17:49.242Z]   tapped text:Add entry
 [2026-12-08T01:17:49.242Z]   (0.32 s: tap text:Add entry)
-[2026-12-08T01:17:49.242Z] k2a-merge.flow:10 maybe ^No$ 4
+[2026-12-08T01:17:49.242Z] k2a-merge:10 maybe ^No$ 4
 [2026-12-08T01:17:53.609Z]   maybe tapped text:No
 [2026-12-08T01:17:53.609Z]   (4.37 s: maybe text:No 4)
-[2026-12-08T01:17:53.609Z] k2a-merge.flow:11 waitfor entry_title 20
+[2026-12-08T01:17:53.609Z] k2a-merge:11 waitfor entry_title 20
 [2026-12-08T01:17:55.207Z]   (1.60 s: waitfor rid:entry_title 20)
-[2026-12-08T01:17:55.217Z] k2a-merge.flow:12 tap entry_title
-[2026-12-08T01:17:55.218Z] k2a-merge.flow:13 text droid-merge
+[2026-12-08T01:17:55.217Z] k2a-merge:12 tap entry_title
+[2026-12-08T01:17:55.218Z] k2a-merge:13 text droid-merge
 [2026-12-08T01:17:58.605Z]   typed 'droid-merge'
 [2026-12-08T01:17:58.605Z]   (3.39 s: type rid:entry_title droid-merge)
-[2026-12-08T01:17:58.605Z] k2a-merge.flow:14 tap menu_save
+[2026-12-08T01:17:58.605Z] k2a-merge:14 tap menu_save
 [2026-12-08T01:17:58.983Z]   tapped rid:menu_save
 [2026-12-08T01:17:58.983Z]   (0.38 s: tap rid:menu_save)
-[2026-12-08T01:17:58.983Z] k2a-merge.flow:15 waitfor Merge.changes 60
+[2026-12-08T01:17:58.983Z] k2a-merge:15 waitfor Merge.changes 60
 [2026-12-08T01:18:01.183Z]   (2.20 s: waitfor text:Merge changes? 60)
-[2026-12-08T01:18:01.183Z] k2a-merge.flow:16 list
+[2026-12-08T01:18:01.183Z] k2a-merge:16 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -95,15 +95,15 @@ arriving sha256 a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb
   Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
   Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
 [2026-12-08T01:18:01.410Z]   (0.23 s: list)
-[2026-12-08T01:18:01.410Z] k2a-merge.flow:17 tap ^Yes,.merge$
+[2026-12-08T01:18:01.410Z] k2a-merge:17 tap ^Yes,.merge$
 [2026-12-08T01:18:01.704Z]   tapped text:Yes, merge
 [2026-12-08T01:18:01.705Z]   (0.29 s: tap text:Yes, merge)
-[2026-12-08T01:18:01.705Z] k2a-merge.flow:18 waitfor fabAddNew 60
+[2026-12-08T01:18:01.705Z] k2a-merge:18 waitfor fabAddNew 60
 [2026-12-08T01:18:04.930Z]   (3.23 s: waitfor rid:fabAddNew 60)
-[2026-12-08T01:18:04.930Z] k2a-merge.flow:19 sleep 5
+[2026-12-08T01:18:04.930Z] k2a-merge:19 sleep 5
 [2026-12-08T01:18:06.064Z]   /sdcard/Download/k2a-merge-CP-r1.kdbx written and steady after 1.1 s: 3c31623a7af6f0e62a65fd1bccd3f5b99985e745fa034069a96d4bf631605a7e
 [2026-12-08T01:18:06.075Z]   (1.14 s: devsaved /sdcard/Download/k2a-merge-CP-r1.kdbx a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb 60)
-[2026-12-08T01:18:06.075Z] k2a-merge.flow:20 list
+[2026-12-08T01:18:06.075Z] k2a-merge:20 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -154,4 +154,4 @@ total 16
 
 device k2a-merge-CP-r1.kdbx sha256 3c31623a7af6f0e62a65fd1bccd3f5b99985e745fa034069a96d4bf631605a7e 10149 bytes, mtime 2026-12-08 02:18:02.584000000 +0100
 /sdcard/Download/k2a-merge-CP-r1.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (10149 bytes in 0.046s)
-### flow rc=0 2026-12-08T01:18:08.623Z
+### case rc=0 2026-12-08T01:18:08.623Z

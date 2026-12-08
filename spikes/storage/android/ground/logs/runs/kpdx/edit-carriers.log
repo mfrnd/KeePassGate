@@ -1,4 +1,4 @@
-### 2026-12-08T10:58:50.237Z dx-edit-carriers kpdx edit-carriers flow=kpdx-edit-carriers.flow opened=S-argon arriving=- reset=snapshot state=dx FLOW=kpdx-edit-carriers.flow (versionName=4.5.8)
+### 2026-12-08T10:58:50.237Z dx-edit-carriers kpdx edit-carriers routine=kpdx-edit-carriers opened=S-argon arriving=- reset=snapshot state=dx ROUTINE=kpdx-edit-carriers (versionName=4.5.8)
 OK
 load: ram.bin 0% in the page cache before, 2844 MB read from the disk, console 3.5 s, adb 0.4 s
 device clock 2026-12-08T10:57:40, host 2026-12-08T10:58:56.280Z
@@ -7,8 +7,8 @@ new session after the load (9.8 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 11.5 MB/s (7941 bytes in 0.001s)
 pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
-[2026-12-08T10:59:06.561Z] kpdx-edit-carriers.flow:3 include kpdx-open.flow
-[2026-12-08T10:59:06.561Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T10:59:06.561Z] kpdx-edit-carriers:3 include kpdx-open
+[2026-12-08T10:59:06.561Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,112 +25,112 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T10:59:07.354Z]   (0.79 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T10:59:07.354Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T10:59:07.354Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T10:59:09.394Z]   (2.04 s: waitfor rid:open_database_button 30)
-[2026-12-08T10:59:09.394Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T10:59:09.394Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T10:59:09.833Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T10:59:15.329Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T10:59:17.063Z]   desc:Show roots after 2 press(es)
 [2026-12-08T10:59:17.063Z]   (7.67 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T10:59:17.063Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T10:59:17.063Z] picker.flow:4 pick kpdx-edit-carriers.kdbx
+[2026-12-08T10:59:17.063Z] kpdx-open:7 include picker
+[2026-12-08T10:59:17.063Z] picker:4 pick kpdx-edit-carriers.kdbx
 [2026-12-08T10:59:17.879Z]   tapped (350, 1271) 'kpdx-edit-carriers.kdbx'
 [2026-12-08T10:59:17.879Z]   (0.82 s: pick kpdx-edit-carriers.kdbx)
-[2026-12-08T10:59:17.879Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T10:59:17.879Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T10:59:22.313Z]   (4.43 s: waitfor rid:password_text_view 40)
-[2026-12-08T10:59:22.313Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T10:59:22.313Z] kpdx-open:9 typepw password_text_view <the password>
 [2026-12-08T10:59:24.943Z]   typed 35 characters
 [2026-12-08T10:59:24.943Z]   (2.63 s: typepw rid:password_text_view <the password>)
-[2026-12-08T10:59:24.943Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T10:59:24.943Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T10:59:26.466Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T10:59:31.903Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T10:59:37.440Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T10:59:43.236Z]   rid:add_button after 3 press(es)
 [2026-12-08T10:59:43.236Z]   (18.29 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T10:59:43.236Z] kpdx-edit-carriers.flow:4 tapuntil node_text@^KPG$ node_text@^KPG.record.2$ 40
+[2026-12-08T10:59:43.236Z] kpdx-edit-carriers:4 tapuntil node_text@^KPG$ node_text@^KPG.record.2$ 40
 [2026-12-08T10:59:43.673Z]   tapped (275, 738) 'KPG'
 [2026-12-08T10:59:49.332Z]   tapped (275, 738) 'KPG'
 [2026-12-08T10:59:51.069Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 2") after 2 press(es)
 [2026-12-08T10:59:51.069Z]   (7.83 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 2") 40)
-[2026-12-08T10:59:51.070Z] kpdx-edit-carriers.flow:5 sleep 3
+[2026-12-08T10:59:51.070Z] kpdx-edit-carriers:5 sleep 3
 [2026-12-08T10:59:54.070Z]   (3.00 s: sleep 3)
-[2026-12-08T10:59:54.070Z] kpdx-edit-carriers.flow:6 longpressuntil node_text@^KPG.record.1$ menu_move 60 2000 600
+[2026-12-08T10:59:54.070Z] kpdx-edit-carriers:6 longpressuntil node_text@^KPG.record.1$ menu_move 60 2000 600
 [2026-12-08T11:00:09.334Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
 [2026-12-08T11:00:17.812Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
 [2026-12-08T11:00:26.178Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
 [2026-12-08T11:00:34.443Z]   long-pressed (600, 548) for 2000 ms on the line of 'KPG record 1'
 [2026-12-08T11:00:34.539Z]   rid:menu_move after 4 press(es)
 [2026-12-08T11:00:34.539Z]   (40.47 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG record 1") rid:menu_move 60 2000 600)
-[2026-12-08T11:00:34.539Z] kpdx-edit-carriers.flow:7 tap More.options#2
+[2026-12-08T11:00:34.539Z] kpdx-edit-carriers:7 tap More.options#2
 [2026-12-08T11:00:34.861Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T11:00:34.861Z]   (0.32 s: tap ui:new UiSelector().description("More options").instance(1))
-[2026-12-08T11:00:34.861Z] kpdx-edit-carriers.flow:8 tap ^Edit$
+[2026-12-08T11:00:34.861Z] kpdx-edit-carriers:8 tap ^Edit$
 [2026-12-08T11:00:37.254Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T11:00:37.254Z]   (2.39 s: tap text:Edit)
-[2026-12-08T11:00:37.254Z] kpdx-edit-carriers.flow:9 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T11:00:37.254Z] kpdx-edit-carriers:9 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T11:00:37.924Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T11:00:37.924Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T11:00:37.924Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T11:00:41.220Z]   typed 'dumm'
 [2026-12-08T11:00:41.220Z]   (3.30 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T11:00:41.221Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T11:00:41.221Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T11:00:41.620Z]   tapped (887, 1111) 'Check'
 [2026-12-08T11:00:45.007Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T11:00:45.007Z]   (3.79 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T11:00:45.007Z]   (7.75 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T11:00:45.007Z] kpdx-edit-carriers.flow:10 waitfor entry_edit_validate 20
+[2026-12-08T11:00:45.007Z] kpdx-edit-carriers:10 waitfor entry_edit_validate 20
 [2026-12-08T11:00:45.088Z]   (0.08 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T11:00:45.088Z] kpdx-edit-carriers.flow:11 append ^KPG.record.1$ -phone
+[2026-12-08T11:00:45.088Z] kpdx-edit-carriers:11 append ^KPG.record.1$ -phone
 [2026-12-08T11:00:49.155Z]   append: ui:new UiSelector().className("android.widget.EditText").text("KPG record 1") never took the focus (attempt 1)
 [2026-12-08T11:00:55.084Z]   appended '-phone': 'KPG record 1-phone'
 [2026-12-08T11:00:55.084Z]   (10.00 s: append ui:new UiSelector().className("android.widget.EditText").text("KPG record 1") -phone KPG record 1-phone)
-[2026-12-08T11:00:55.084Z] kpdx-edit-carriers.flow:12 tapuntil entry_edit_validate add_button 30
+[2026-12-08T11:00:55.084Z] kpdx-edit-carriers:12 tapuntil entry_edit_validate add_button 30
 [2026-12-08T11:00:55.428Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T11:00:59.422Z]   rid:add_button after 1 press(es)
 [2026-12-08T11:00:59.422Z]   (4.34 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T11:00:59.422Z] kpdx-edit-carriers.flow:13 sleep 5
+[2026-12-08T11:00:59.422Z] kpdx-edit-carriers:13 sleep 5
 [2026-12-08T11:01:04.423Z]   (5.00 s: sleep 5)
-[2026-12-08T11:01:04.423Z] kpdx-edit-carriers.flow:14 key BACK
+[2026-12-08T11:01:04.423Z] kpdx-edit-carriers:14 key BACK
 [2026-12-08T11:01:05.165Z]   (0.74 s: key BACK)
-[2026-12-08T11:01:05.165Z] kpdx-edit-carriers.flow:15 waitfor node_text@^Recycle.Bin$ 20
+[2026-12-08T11:01:05.165Z] kpdx-edit-carriers:15 waitfor node_text@^Recycle.Bin$ 20
 [2026-12-08T11:01:06.161Z]   (1.00 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Recycle Bin") 20)
-[2026-12-08T11:01:06.161Z] kpdx-edit-carriers.flow:16 tapuntil node_text@^G$ node_text@^Y3$ 40
+[2026-12-08T11:01:06.161Z] kpdx-edit-carriers:16 tapuntil node_text@^G$ node_text@^Y3$ 40
 [2026-12-08T11:01:07.459Z]   tapped (247, 559) 'G'
 [2026-12-08T11:01:08.040Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Y3") after 1 press(es)
 [2026-12-08T11:01:08.040Z]   (1.88 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Y3") 40)
-[2026-12-08T11:01:08.040Z] kpdx-edit-carriers.flow:17 sleep 3
+[2026-12-08T11:01:08.040Z] kpdx-edit-carriers:17 sleep 3
 [2026-12-08T11:01:11.040Z]   (3.00 s: sleep 3)
-[2026-12-08T11:01:11.040Z] kpdx-edit-carriers.flow:18 longpressuntil node_text@^KPG.marker$ menu_move 60 2000 600
+[2026-12-08T11:01:11.040Z] kpdx-edit-carriers:18 longpressuntil node_text@^KPG.marker$ menu_move 60 2000 600
 [2026-12-08T11:01:14.063Z]   long-pressed (600, 739) for 2000 ms on the line of 'KPG marker'
 [2026-12-08T11:01:14.244Z]   rid:menu_move after 1 press(es)
 [2026-12-08T11:01:14.244Z]   (3.20 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG marker") rid:menu_move 60 2000 600)
-[2026-12-08T11:01:14.244Z] kpdx-edit-carriers.flow:19 tap More.options#2
+[2026-12-08T11:01:14.244Z] kpdx-edit-carriers:19 tap More.options#2
 [2026-12-08T11:01:14.879Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T11:01:14.879Z]   (0.64 s: tap ui:new UiSelector().description("More options").instance(1))
-[2026-12-08T11:01:14.879Z] kpdx-edit-carriers.flow:20 tap ^Edit$
+[2026-12-08T11:01:14.879Z] kpdx-edit-carriers:20 tap ^Edit$
 [2026-12-08T11:01:17.491Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T11:01:17.491Z]   (2.61 s: tap text:Edit)
-[2026-12-08T11:01:17.491Z] kpdx-edit-carriers.flow:21 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T11:01:17.491Z] kpdx-edit-carriers:21 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T11:01:18.266Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T11:01:18.266Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T11:01:18.266Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T11:01:21.730Z]   typed 'dumm'
 [2026-12-08T11:01:21.730Z]   (3.46 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T11:01:21.730Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T11:01:21.730Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T11:01:22.354Z]   tapped (887, 1111) 'Check'
 [2026-12-08T11:01:25.263Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T11:01:25.263Z]   (3.53 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T11:01:25.263Z]   (7.77 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T11:01:25.263Z] kpdx-edit-carriers.flow:22 waitfor entry_edit_validate 20
+[2026-12-08T11:01:25.263Z] kpdx-edit-carriers:22 waitfor entry_edit_validate 20
 [2026-12-08T11:01:25.358Z]   (0.10 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T11:01:25.358Z] kpdx-edit-carriers.flow:23 append ^KPG.marker$ -phone
+[2026-12-08T11:01:25.358Z] kpdx-edit-carriers:23 append ^KPG.marker$ -phone
 [2026-12-08T11:01:30.909Z]   appended '-phone': 'KPG marker-phone'
 [2026-12-08T11:01:30.909Z]   (5.55 s: append ui:new UiSelector().className("android.widget.EditText").text("KPG marker") -phone KPG marker-phone)
-[2026-12-08T11:01:30.909Z] kpdx-edit-carriers.flow:24 tapuntil entry_edit_validate add_button 30
+[2026-12-08T11:01:30.909Z] kpdx-edit-carriers:24 tapuntil entry_edit_validate add_button 30
 [2026-12-08T11:01:31.476Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T11:01:36.904Z]   rid:add_button after 1 press(es)
 [2026-12-08T11:01:36.905Z]   (6.00 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T11:01:36.905Z] kpdx-edit-carriers.flow:25 sleep 6
+[2026-12-08T11:01:36.905Z] kpdx-edit-carriers:25 sleep 6
 [2026-12-08T11:01:42.905Z]   (6.00 s: sleep 6)
-[2026-12-08T11:01:42.905Z] kpdx-edit-carriers.flow:26 list
+[2026-12-08T11:01:42.905Z] kpdx-edit-carriers:26 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -219,4 +219,4 @@ total 12
 
 device kpdx-edit-carriers.kdbx sha256 143e85c26f5da77dcdebc53f08078abc5cf3a77c8fd5d1fb35ce3db9bb4ddfad 7621 bytes, mtime 2026-12-08 12:01:31.364000000 +0100
 /sdcard/Download/kpdx-edit-carriers.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7621 bytes in 0.046s)
-### flow rc=0 2026-12-08T11:01:45.355Z
+### case rc=0 2026-12-08T11:01:45.355Z

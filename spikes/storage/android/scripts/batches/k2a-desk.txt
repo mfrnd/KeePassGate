@@ -3,9 +3,9 @@
 # order and with their repeats. The desktop's writes are the measurements' own mksnew.sh and
 # deskstep.sh, their probe run through WSL's interop. Every case at its pace (PACE, RUN.md 5.2),
 # the desktop's writes between the presses as the measurements made them.
-sy-s4 SOLD - s4-both-cacheonly-merge-r1 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r1
-sy-s4 SOLD - s4-both-cacheonly-merge-r2 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r2
-sy-s4 SOLD - s4-both-cacheonly-overwrite-r1 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=overwrite ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-overwrite-r1
-sy-s4b SOLD - s4b-both-serverstopped-merge-r1 FLOW=k2a-sy-s4b.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4b-both-serverstopped-merge-r1
-sy-s4-b SOLD - s4B-both-cacheonly-bgsync-merge-r1 FLOW=k2a-sy-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=B PACE=k2a-synchronize/s4B-both-cacheonly-bgsync-merge-r1
-adv SOLD - adv-r1 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
+sy-s4 SOLD - s4-both-cacheonly-merge-r1 ROUTINE=k2a-sy-s4 ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r1
+sy-s4 SOLD - s4-both-cacheonly-merge-r2 ROUTINE=k2a-sy-s4 ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-merge-r2
+sy-s4 SOLD - s4-both-cacheonly-overwrite-r1 ROUTINE=k2a-sy-s4 ANSWER=none SANSWER=overwrite ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4-both-cacheonly-overwrite-r1
+sy-s4b SOLD - s4b-both-serverstopped-merge-r1 ROUTINE=k2a-sy-s4b ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-synchronize/s4b-both-serverstopped-merge-r1
+sy-s4-b SOLD - s4B-both-cacheonly-bgsync-merge-r1 ROUTINE=k2a-sy-s4 ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=B PACE=k2a-synchronize/s4B-both-cacheonly-bgsync-merge-r1
+adv SOLD - adv-r1 ROUTINE=k2a-adv-run SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1

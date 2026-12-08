@@ -1,4 +1,4 @@
-### 2026-12-08T03:43:54.308Z dx-merge-ten kpdx merge-fromCP-r3 flow=kpdx-B-from.flow opened=C arriving=P reset=snapshot state=dx FLOW=kpdx-B-from.flow SRCNAME=kpdx-merge-fromCP-r3-src (versionName=4.5.8)
+### 2026-12-08T03:43:54.308Z dx-merge-ten kpdx merge-fromCP-r3 routine=kpdx-B-from opened=C arriving=P reset=snapshot state=dx ROUTINE=kpdx-B-from SRCNAME=kpdx-merge-fromCP-r3-src (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 8.3 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T03:44:05.293Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/C.kdbx: 1 file pushed, 0 skipped. 18.2 MB/s (9845 bytes in 0.001s)
 pushed sha256 4abe8a552a715cf3c20dd303d3b4fef28ddea5e1822b1f5281b600dbbb01ca6b
 arriving sha256 a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb
-[2026-12-08T03:44:14.009Z] kpdx-B-from.flow:5 include kpdx-open.flow
-[2026-12-08T03:44:14.009Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T03:44:14.009Z] kpdx-B-from:5 include kpdx-open
+[2026-12-08T03:44:14.009Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,69 +26,69 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T03:44:14.484Z]   (0.47 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T03:44:14.484Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T03:44:14.484Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T03:44:17.039Z]   (2.55 s: waitfor rid:open_database_button 30)
-[2026-12-08T03:44:17.039Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T03:44:17.039Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T03:44:17.658Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:44:23.217Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:44:24.746Z]   desc:Show roots after 2 press(es)
 [2026-12-08T03:44:24.746Z]   (7.71 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T03:44:24.746Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T03:44:24.746Z] picker.flow:4 pick kpdx-merge-fromCP-r3.kdbx
+[2026-12-08T03:44:24.746Z] kpdx-open:7 include picker
+[2026-12-08T03:44:24.746Z] picker:4 pick kpdx-merge-fromCP-r3.kdbx
 [2026-12-08T03:44:25.530Z]   tapped (350, 1271) 'kpdx-merge-fromCP-r3.kdbx'
 [2026-12-08T03:44:25.530Z]   (0.78 s: pick kpdx-merge-fromCP-r3.kdbx)
-[2026-12-08T03:44:25.530Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T03:44:25.530Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T03:44:30.142Z]   (4.61 s: waitfor rid:password_text_view 40)
-[2026-12-08T03:44:30.142Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T03:44:30.142Z] kpdx-open:9 typepw password_text_view <the password>
 [2026-12-08T03:44:32.974Z]   typed 35 characters
 [2026-12-08T03:44:32.974Z]   (2.83 s: typepw rid:password_text_view <the password>)
-[2026-12-08T03:44:32.974Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T03:44:32.974Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T03:44:33.501Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:44:39.180Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:44:44.828Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:44:49.673Z]   rid:add_button after 3 press(es)
 [2026-12-08T03:44:49.673Z]   (16.70 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T03:44:49.673Z] kpdx-B-from.flow:6 adb push <work>/work/base/P.kdbx /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx
+[2026-12-08T03:44:49.673Z] kpdx-B-from:6 adb push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx
 <home>/kpg-emulator/files/bases/P.kdbx: 1 file pushed, 0 skipped. 55.1 MB/s (8325 bytes in 0.000s)
 [2026-12-08T03:44:49.728Z]   (0.05 s: raw push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx)
-[2026-12-08T03:44:49.728Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx
+[2026-12-08T03:44:49.728Z] kpdx-B-from:7 sh sha256sum /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx
 a4060fe9694850fec0bd1b88d10842da08e4f361147201b3d544392bb190e5bb  /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx
 [2026-12-08T03:44:49.777Z]   (0.05 s: raw shell sha256sum /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx)
-[2026-12-08T03:44:49.777Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-08T03:44:49.777Z] kpdx-B-from:8 sleep 4
 [2026-12-08T03:44:53.778Z]   (4.00 s: sleep 4)
-[2026-12-08T03:44:53.778Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-08T03:44:53.778Z] kpdx-B-from:9 drawer menu_merge_from
 [2026-12-08T03:45:15.149Z]   drawer open after 5 attempt(s)
 [2026-12-08T03:45:15.149Z]   (21.37 s: drawer rid:menu_merge_from)
-[2026-12-08T03:45:15.149Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-08T03:45:15.149Z] kpdx-B-from:10 tap menu_merge_from
 [2026-12-08T03:45:16.023Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
 [2026-12-08T03:45:16.023Z]   (0.87 s: tap rid:menu_merge_from)
-[2026-12-08T03:45:16.023Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T03:45:16.023Z] kpdx-B-from:11 waitfor setup_check_password_edit_text 20
 [2026-12-08T03:45:17.109Z]   (1.09 s: waitfor rid:setup_check_password_edit_text 20)
-[2026-12-08T03:45:17.109Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T03:45:17.109Z] kpdx-B-from:12 type setup_check_password_edit_text dumm
 [2026-12-08T03:45:20.019Z]   typed 'dumm'
 [2026-12-08T03:45:20.019Z]   (2.91 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T03:45:20.019Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T03:45:20.019Z] kpdx-B-from:13 tapuntil ^Check$ Show.roots 30
 [2026-12-08T03:45:21.388Z]   tapped (887, 1111) 'Check'
 [2026-12-08T03:45:23.485Z]   desc:Show roots after 1 press(es)
 [2026-12-08T03:45:23.485Z]   (3.47 s: tapuntil text:Check desc:Show roots 30)
-[2026-12-08T03:45:23.485Z] kpdx-B-from.flow:14 include picker-src.flow
-[2026-12-08T03:45:23.485Z] picker-src.flow:2 pick kpdx-merge-fromCP-r3-src.kdbx
+[2026-12-08T03:45:23.485Z] kpdx-B-from:14 include picker-src
+[2026-12-08T03:45:23.485Z] picker-src:2 pick kpdx-merge-fromCP-r3-src.kdbx
 [2026-12-08T03:45:24.109Z]   tapped (350, 1271) 'kpdx-merge-fromCP-r3-src.kdbx'
 [2026-12-08T03:45:24.109Z]   (0.62 s: pick kpdx-merge-fromCP-r3-src.kdbx)
-[2026-12-08T03:45:24.109Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-08T03:45:24.109Z] kpdx-B-from:15 waitfor title_database 30
 [2026-12-08T03:45:27.459Z]   (3.35 s: waitfor rid:title_database 30)
-[2026-12-08T03:45:27.459Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-08T03:45:27.459Z] kpdx-B-from:16 typepw password_text_view <the password>
 [2026-12-08T03:45:30.530Z]   typed 35 characters
 [2026-12-08T03:45:30.530Z]   (3.07 s: typepw rid:password_text_view <the password>)
 [2026-12-08T03:45:30.530Z] mark /sdcard/Download/kpdx-merge-fromCP-r3.kdbx
 [2026-12-08T03:45:30.570Z]   marked /sdcard/Download/kpdx-merge-fromCP-r3.kdbx sha256 4abe8a552a715cf3
 [2026-12-08T03:45:30.570Z]   (0.04 s)
-[2026-12-08T03:45:30.570Z] kpdx-B-from.flow:17 tap ^OK$
+[2026-12-08T03:45:30.570Z] kpdx-B-from:17 tap ^OK$
 [2026-12-08T03:45:31.069Z]   tapped (887, 1173) 'OK'
 [2026-12-08T03:45:31.070Z]   (0.50 s: tap text:OK)
-[2026-12-08T03:45:31.070Z] kpdx-B-from.flow:18 sleep 10
+[2026-12-08T03:45:31.070Z] kpdx-B-from:18 sleep 10
 [2026-12-08T03:45:41.070Z]   (10.00 s: sleep 10)
-[2026-12-08T03:45:41.070Z] kpdx-B-from.flow:19 list
+[2026-12-08T03:45:41.070Z] kpdx-B-from:19 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -161,4 +161,4 @@ device kpdx-merge-fromCP-r3-src.kdbx sha256 a4060fe9694850fec0bd1b88d10842da08e4
 /sdcard/Download/kpdx-merge-fromCP-r3-src.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (8325 bytes in 0.050s)
 device kpdx-merge-fromCP-r3.kdbx sha256 20bb4dc5f075ee6d3d423187d93e388dcf6b47c98029a868ded081d3a2cae53b 9321 bytes, mtime 2026-12-08 04:45:31.936000000 +0100
 /sdcard/Download/kpdx-merge-fromCP-r3.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9321 bytes in 0.047s)
-### flow rc=0 2026-12-08T03:45:43.638Z
+### case rc=0 2026-12-08T03:45:43.638Z

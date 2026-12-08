@@ -1,4 +1,4 @@
-### 2026-12-08T09:22:24.154Z sync sftp-s2-r1 flow=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A (versionName=1.15-r6) sftp-hostkey k2a-sy opened=SOLD arriving=- reset=snapshot state=sa PACE=k2a-background/sftp-s2-r1-hostkey
+### 2026-12-08T09:22:24.154Z sync sftp-s2-r1 routine=k2a-sftp-s2 ANSWER=none SANSWER=none PREFS=A (versionName=1.15-r6) sftp-hostkey k2a-sy opened=SOLD arriving=- reset=snapshot state=sa PACE=k2a-background/sftp-s2-r1-hostkey
 OK
 load: ram.bin 99% in the page cache before, 141 MB read from the disk, console 17.8 s, adb 0.4 s
 device clock 2026-12-08T08:21:59, host 2026-12-08T09:22:44.131Z
@@ -13,8 +13,8 @@ the server reached from the device after 0.2 s: HTTP/1.0 401 Unauthorized
 the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
 the SFTP server from the device: SSH-2.0-rclone/v1.68.2
 paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
-[2026-12-08T09:23:06.321Z] k2a-sftp-s2.flow:3 include k2a-sftp-open.flow
-[2026-12-08T09:23:06.321Z] k2a-sftp-open.flow:3 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T09:23:06.321Z] k2a-sftp-s2:3 include k2a-sftp-open
+[2026-12-08T09:23:06.321Z] k2a-sftp-open:3 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T09:23:07.620Z]   |   bash arg: -p
 [2026-12-08T09:23:07.620Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T09:23:07.620Z]   |   bash arg: -c
@@ -32,20 +32,20 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
 [2026-12-08T09:23:07.620Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T09:23:07.620Z]   (1.30 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
 [2026-12-08T09:23:07.620Z]   paced: 4.64 s waited, the interval 5.94 s
-[2026-12-08T09:23:12.259Z] k2a-sftp-open.flow:4 clear ^OK$ start_open_file 40
+[2026-12-08T09:23:12.259Z] k2a-sftp-open:4 clear ^OK$ start_open_file 40
 [2026-12-08T09:23:20.542Z]   tapped (859, 1883) 'OK'
 [2026-12-08T09:23:23.585Z]   (11.33 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T09:23:23.585Z] k2a-sftp-open.flow:5 tap start_open_file
+[2026-12-08T09:23:23.585Z] k2a-sftp-open:5 tap start_open_file
 [2026-12-08T09:23:23.824Z]   tapped (540, 1025) 'Open file...'
 [2026-12-08T09:23:23.824Z]   (0.24 s: tap rid:start_open_file)
 [2026-12-08T09:23:23.824Z]   paced: 3.14 s waited, the interval 3.38 s
-[2026-12-08T09:23:26.962Z] k2a-sftp-open.flow:6 tap ^SFTP..SSH.File.Transfer.$
+[2026-12-08T09:23:26.962Z] k2a-sftp-open:6 tap ^SFTP..SSH.File.Transfer.$
 [2026-12-08T09:23:27.805Z]   tapped (229, 1174) 'SFTP (SSH File Transfer)'
 [2026-12-08T09:23:27.805Z]   (0.84 s: tap text:SFTP (SSH File Transfer))
-[2026-12-08T09:23:27.805Z] k2a-sftp-open.flow:7 waitfor sftp_host 20
+[2026-12-08T09:23:27.805Z] k2a-sftp-open:7 waitfor sftp_host 20
 [2026-12-08T09:23:31.841Z]   (4.04 s: waitfor rid:sftp_host 20)
 [2026-12-08T09:23:31.841Z]   paced: 0.87 s waited, the interval 4.91 s
-[2026-12-08T09:23:32.714Z] k2a-sftp-open.flow:8 list
+[2026-12-08T09:23:32.714Z] k2a-sftp-open:8 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -75,30 +75,30 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
   Button         c    (832, 1863)  id=button1                      text='OK' desc=''
 [2026-12-08T09:23:33.010Z]   (0.30 s: list)
 [2026-12-08T09:23:33.011Z]   paced: 21.36 s waited, the interval 21.65 s
-[2026-12-08T09:23:54.367Z] k2a-sftp-open.flow:9 type sftp_host 10.0.2.2
+[2026-12-08T09:23:54.367Z] k2a-sftp-open:9 type sftp_host 10.0.2.2
 [2026-12-08T09:23:59.242Z]   typed '10.0.2.2'
 [2026-12-08T09:23:59.242Z]   (4.87 s: type rid:sftp_host 10.0.2.2)
-[2026-12-08T09:23:59.242Z] k2a-sftp-open.flow:10 tap sftp_port
+[2026-12-08T09:23:59.242Z] k2a-sftp-open:10 tap sftp_port
 [2026-12-08T09:23:59.593Z]   tapped (874, 577) '22'
 [2026-12-08T09:23:59.593Z]   (0.35 s: tap rid:sftp_port)
-[2026-12-08T09:23:59.593Z] k2a-sftp-open.flow:11 key MOVE_END
+[2026-12-08T09:23:59.593Z] k2a-sftp-open:11 key MOVE_END
 [2026-12-08T09:24:01.369Z]   (1.78 s: key MOVE_END)
-[2026-12-08T09:24:01.369Z] k2a-sftp-open.flow:12 key DEL
+[2026-12-08T09:24:01.369Z] k2a-sftp-open:12 key DEL
 [2026-12-08T09:24:02.350Z]   (0.98 s: key DEL)
-[2026-12-08T09:24:02.350Z] k2a-sftp-open.flow:13 key DEL
+[2026-12-08T09:24:02.350Z] k2a-sftp-open:13 key DEL
 [2026-12-08T09:24:03.186Z]   (0.84 s: key DEL)
-[2026-12-08T09:24:03.187Z] k2a-sftp-open.flow:14 text 2022
+[2026-12-08T09:24:03.187Z] k2a-sftp-open:14 text 2022
 [2026-12-08T09:24:05.817Z]   typed '2022'
 [2026-12-08T09:24:05.817Z]   (2.63 s: type rid:sftp_port 2022)
 [2026-12-08T09:24:05.817Z]   paced: 7.93 s waited, the interval 10.56 s
-[2026-12-08T09:24:13.751Z] k2a-sftp-open.flow:15 type sftp_user kpg
+[2026-12-08T09:24:13.751Z] k2a-sftp-open:15 type sftp_user kpg
 [2026-12-08T09:24:17.465Z]   typed 'kpg'
 [2026-12-08T09:24:17.465Z]   (3.71 s: type rid:sftp_user kpg)
 [2026-12-08T09:24:17.465Z]   paced: 3.70 s waited, the interval 7.42 s
-[2026-12-08T09:24:21.168Z] k2a-sftp-open.flow:16 typepw sftp_password <the password>
+[2026-12-08T09:24:21.168Z] k2a-sftp-open:16 typepw sftp_password <the password>
 [2026-12-08T09:24:24.096Z]   typed 24 characters
 [2026-12-08T09:24:24.096Z]   (2.93 s: typepw rid:sftp_password <the password>)
-[2026-12-08T09:24:24.096Z] k2a-sftp-open.flow:17 list
+[2026-12-08T09:24:24.096Z] k2a-sftp-open:17 list
   FrameLayout         (540, 834)   id=action_bar_root              text='' desc=''
   FrameLayout         (540, 834)   id=content                      text='' desc=''
   LinearLayoutCompat      (540, 834)   id=parentPanel                  text='' desc=''
@@ -122,19 +122,19 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
   Button         c    (832, 1198)  id=button1                      text='OK' desc=''
 [2026-12-08T09:24:24.259Z]   (0.16 s: list)
 [2026-12-08T09:24:24.259Z]   paced: 1.79 s waited, the interval 1.95 s
-[2026-12-08T09:24:26.051Z] k2a-sftp-open.flow:18 dialog
+[2026-12-08T09:24:26.051Z] k2a-sftp-open:18 dialog
 [2026-12-08T09:24:26.216Z]   dialog alertTitle: 'Enter SFTP login data:'
 [2026-12-08T09:24:26.357Z]   dialog button2: 'Cancel'
 [2026-12-08T09:24:26.439Z]   dialog button1: 'OK'
 [2026-12-08T09:24:26.439Z]   (0.39 s: dialog)
 [2026-12-08T09:24:26.439Z]   paced: 2.48 s waited, the interval 2.87 s
-[2026-12-08T09:24:28.923Z] k2a-sftp-open.flow:19 tap ^OK$
+[2026-12-08T09:24:28.923Z] k2a-sftp-open:19 tap ^OK$
 [2026-12-08T09:24:29.497Z]   tapped (832, 1198) 'OK'
 [2026-12-08T09:24:29.497Z]   (0.57 s: tap text:OK)
-[2026-12-08T09:24:29.497Z] k2a-sftp-open.flow:20 sleep 6
+[2026-12-08T09:24:29.497Z] k2a-sftp-open:20 sleep 6
 [2026-12-08T09:24:35.497Z]   (6.00 s: sleep 6)
 [2026-12-08T09:24:35.498Z]   paced: 1.83 s waited, the interval 7.83 s
-[2026-12-08T09:24:37.328Z] k2a-sftp-open.flow:21 dialog
+[2026-12-08T09:24:37.328Z] k2a-sftp-open:21 dialog
 [2026-12-08T09:24:37.432Z]   dialog alertTitle: 'Keepass2Android'
 [2026-12-08T09:24:37.551Z]   dialog message: "The authenticity of host '[10.0.2.2]:2022' can't be established.\nECDSA key fingerprint is SHA256:QYPiZLAkdtXcJohXgR5zspDFhhO727DTpETuFrNuV4I.\nAre you sure you want to continue connecting?"
 [2026-12-08T09:24:37.709Z]   dialog button2: 'No'
@@ -142,7 +142,7 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
 [2026-12-08T09:24:37.746Z]   (0.42 s: dialog)
 [2026-12-08T09:24:37.746Z] sleep 2.5
 [2026-12-08T09:24:40.246Z]   (2.50 s)
-[2026-12-08T09:24:40.247Z] k2a-sftp-open.flow:22 list
+[2026-12-08T09:24:40.247Z] k2a-sftp-open:22 list
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
   LinearLayout        (540, 902)   id=topPanel                     text='' desc=''
@@ -157,13 +157,13 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
   Button         c    (887, 1438)  id=button1                      text='Yes' desc=''
 [2026-12-08T09:24:40.453Z]   (0.21 s: list)
 [2026-12-08T09:24:40.453Z]   paced: 2.41 s waited, the interval 2.61 s
-[2026-12-08T09:24:42.861Z] k2a-sftp-open.flow:23 maybe ^(Yes|OK|Accept|Trust|Connect)$ 3
+[2026-12-08T09:24:42.861Z] k2a-sftp-open:23 maybe ^(Yes|OK|Accept|Trust|Connect)$ 3
 [2026-12-08T09:24:44.029Z]   maybe tapped (887, 1438) 'Yes'
 [2026-12-08T09:24:44.029Z]   (1.17 s: maybe textre:^(Yes|OK|Accept|Trust|Connect)$ 3)
-[2026-12-08T09:24:44.029Z] k2a-sftp-open.flow:24 sleep 3
+[2026-12-08T09:24:44.029Z] k2a-sftp-open:24 sleep 3
 [2026-12-08T09:24:47.030Z]   (3.00 s: sleep 3)
 [2026-12-08T09:24:47.030Z]   paced: 1.96 s waited, the interval 4.96 s
-[2026-12-08T09:24:48.990Z] k2a-sftp-open.flow:25 dialog
+[2026-12-08T09:24:48.990Z] k2a-sftp-open:25 dialog
 [2026-12-08T09:24:49.148Z]   dialog alertTitle: 'Keepass2Android'
 [2026-12-08T09:24:49.326Z]   dialog message: '/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist.\nAre you sure you want to create it?'
 [2026-12-08T09:24:49.467Z]   dialog button2: 'No'
@@ -171,7 +171,7 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
 [2026-12-08T09:24:49.589Z]   (0.60 s: dialog)
 [2026-12-08T09:24:49.589Z] sleep 2.5
 [2026-12-08T09:24:52.089Z]   (2.50 s)
-[2026-12-08T09:24:52.089Z] k2a-sftp-open.flow:26 list
+[2026-12-08T09:24:52.089Z] k2a-sftp-open:26 list
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
   LinearLayout        (540, 983)   id=topPanel                     text='' desc=''
@@ -186,7 +186,7 @@ paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
   Button         c    (887, 1356)  id=button1                      text='Yes' desc=''
 [2026-12-08T09:24:52.219Z]   (0.13 s: list)
 [2026-12-08T09:24:52.219Z]   paced: 14.97 s waited, the interval 15.10 s
-[2026-12-08T09:25:07.189Z] k2a-sftp-open.flow:27 tap ^kpg-sftp-s2-r1.kdbx$
+[2026-12-08T09:25:07.189Z] k2a-sftp-open:27 tap ^kpg-sftp-s2-r1.kdbx$
 [2026-12-08T09:25:22.360Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T09:25:22.361Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
 [2026-12-08T09:25:22.361Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
@@ -243,4 +243,4 @@ drwxrwxr-x 2 probe probe 4096 Dec  8 10:23 .
 drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
 -rw-r--r-- 1 probe probe 2165 Dec  8 10:23 kpg-sftp-s2-r1.kdbx
 nothing pulled of cache.kdbx
-### flow rc=1 2026-12-08T09:25:25.750Z
+### case rc=1 2026-12-08T09:25:25.750Z

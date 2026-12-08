@@ -5,11 +5,11 @@
 # (PACE), for how often the program meets the DuplicateUuidsException and how often it crashes on
 # it (RUN.md 5.8). Laid out apart from the measurement's runs and read each in the place of the run
 # of its case.
-adv SOLD - adv-r2 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
-adv SOLD - adv-r3 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
-adv SOLD - adv-r4 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
-bg-on SOLD - bg-d-amcon-r4 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r5 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r6 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r7 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r8 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+adv SOLD - adv-r2 ROUTINE=k2a-adv-run SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
+adv SOLD - adv-r3 ROUTINE=k2a-adv-run SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
+adv SOLD - adv-r4 ROUTINE=k2a-adv-run SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
+bg-on SOLD - bg-d-amcon-r4 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r5 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r6 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r7 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r8 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2

@@ -69,4 +69,4 @@ total 312
 
 device k2a-merge-BA-r2.kdbx sha256 78c8673a29600a63c6b7d4657f2d8667142a10299ebb18f5910749cab961d5a6 313237 bytes, mtime 2026-12-08 02:05:34.852000000 +0100
 /sdcard/Download/k2a-merge-BA-r2.kdbx: 1 file pulled, 0 skipped. 32.8 MB/s (313237 bytes in 0.009s)
-### flow rc=0 2026-12-08T01:05:38.616Z
+### case rc=0 2026-12-08T01:05:38.616Z

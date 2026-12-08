@@ -1,4 +1,4 @@
-### 2026-12-08T05:29:04.098Z dx-ow-fg kpdx ow-fg-diff-plus60-r2 flow=kpdx-ow-fg.flow opened=OLD arriving=NEW-diff reset=snapshot state=dx FLOW=kpdx-ow-fg.flow TYPED=typepwdx MODE=plus60 (versionName=4.5.8)
+### 2026-12-08T05:29:04.098Z dx-ow-fg kpdx ow-fg-diff-plus60-r2 routine=kpdx-ow-fg opened=OLD arriving=NEW-diff reset=snapshot state=dx ROUTINE=kpdx-ow-fg TYPED=typepwdx MODE=plus60 (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.5 s, adb 0.3 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T05:29:07.202Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 321.3 MB/s (17349 bytes in 0.000s)
 given 17349 bytes, mtime 2026-12-08 06:19:15.000000000 +0100 sha256 8aff3668eaa757105ee71fb3b8a21d1a4a856d1c59e7836ce1cdc1faea8e44b0
 arriving sha256 97b19d71b5e2cd03e03c28c4742c0a6744a2373f594ef27ac992697d8037782c
-[2026-12-08T05:29:15.781Z] kpdx-ow-fg.flow:3 include kpdx-open.flow
-[2026-12-08T05:29:15.781Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T05:29:15.781Z] kpdx-ow-fg:3 include kpdx-open
+[2026-12-08T05:29:15.781Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,92 +26,92 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T05:29:16.510Z]   (0.73 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T05:29:16.510Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T05:29:16.510Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T05:29:18.943Z]   (2.43 s: waitfor rid:open_database_button 30)
-[2026-12-08T05:29:18.943Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T05:29:18.943Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T05:29:19.855Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:29:30.129Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:29:31.795Z]   desc:Show roots after 2 press(es)
 [2026-12-08T05:29:31.795Z]   (12.85 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T05:29:31.795Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T05:29:31.795Z] picker.flow:4 pick kpdx-ow-fg-diff-plus60-r2.kdbx
+[2026-12-08T05:29:31.795Z] kpdx-open:7 include picker
+[2026-12-08T05:29:31.795Z] picker:4 pick kpdx-ow-fg-diff-plus60-r2.kdbx
 [2026-12-08T05:29:32.499Z]   tapped (350, 1271) 'kpdx-ow-fg-diff-plus60-r2.kdbx'
 [2026-12-08T05:29:32.499Z]   (0.70 s: pick kpdx-ow-fg-diff-plus60-r2.kdbx)
-[2026-12-08T05:29:32.499Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T05:29:32.499Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T05:29:37.602Z]   (5.10 s: waitfor rid:password_text_view 40)
-[2026-12-08T05:29:37.611Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T05:29:37.611Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T05:29:40.554Z]   typed 35 characters
 [2026-12-08T05:29:40.554Z]   (2.94 s: typepw rid:password_text_view <the password>)
-[2026-12-08T05:29:40.554Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T05:29:40.554Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T05:29:40.996Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:29:47.523Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:29:53.052Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:29:58.686Z]   rid:add_button after 3 press(es)
 [2026-12-08T05:29:58.686Z]   (18.13 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T05:29:58.686Z] kpdx-ow-fg.flow:4 sleep 3
+[2026-12-08T05:29:58.686Z] kpdx-ow-fg:4 sleep 3
 [2026-12-08T05:30:01.687Z]   (3.00 s: sleep 3)
-[2026-12-08T05:30:01.687Z] kpdx-ow-fg.flow:5 host sh <work>/scripts/replace.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx <work>/work/base/NEW-diff.kdbx plus60
+[2026-12-08T05:30:01.687Z] kpdx-ow-fg:5 host sh <home>/kpg-emulator/scripts/kpdx/replace.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx plus60
 [2026-12-08T05:30:01.996Z]   | replace: before 17349 bytes, mtime 2026-12-08 06:19:15.000000000 +0100 sha256 8aff3668eaa757105ee71fb3b8a21d1a4a856d1c59e7836ce1cdc1faea8e44b0
 [2026-12-08T05:30:01.996Z]   | <home>/kpg-emulator/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 262.6 MB/s (19525 bytes in 0.000s)
 [2026-12-08T05:30:01.996Z]   | replace: after  19525 bytes, mtime 2026-12-08 06:20:15.000000000 +0100 sha256 97b19d71b5e2cd03e03c28c4742c0a6744a2373f594ef27ac992697d8037782c (mode plus60, from NEW-diff.kdbx)
 [2026-12-08T05:30:01.996Z]   (0.31 s: host sh <home>/kpg-emulator/scripts/kpdx/replace.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx plus60)
-[2026-12-08T05:30:01.996Z] kpdx-ow-fg.flow:6 sleep 2
+[2026-12-08T05:30:01.996Z] kpdx-ow-fg:6 sleep 2
 [2026-12-08T05:30:03.996Z]   (2.00 s: sleep 2)
-[2026-12-08T05:30:03.996Z] kpdx-ow-fg.flow:7 include kpdx-ow-add.flow
-[2026-12-08T05:30:03.996Z] kpdx-ow-add.flow:3 mark /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx
+[2026-12-08T05:30:03.996Z] kpdx-ow-fg:7 include kpdx-ow-add
+[2026-12-08T05:30:03.996Z] kpdx-ow-add:3 mark /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx
 [2026-12-08T05:30:04.042Z]   marked /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx sha256 97b19d71b5e2cd03
 [2026-12-08T05:30:04.042Z]   (0.05 s: mark /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx)
-[2026-12-08T05:30:04.043Z] kpdx-ow-add.flow:4 tapuntil add_button fab_add_entry 20
+[2026-12-08T05:30:04.043Z] kpdx-ow-add:4 tapuntil add_button fab_add_entry 20
 [2026-12-08T05:30:04.566Z]   tapped (970, 2081) 'Add node'
 [2026-12-08T05:30:05.545Z]   rid:fab_add_entry after 1 press(es)
 [2026-12-08T05:30:05.545Z]   (1.50 s: tapuntil rid:add_button rid:fab_add_entry 20)
-[2026-12-08T05:30:05.545Z] kpdx-ow-add.flow:5 tapuntil fab_add_entry (entry_edit_validate|modified.outside) 30
+[2026-12-08T05:30:05.545Z] kpdx-ow-add:5 tapuntil fab_add_entry (entry_edit_validate|modified.outside) 30
 [2026-12-08T05:30:05.898Z]   tapped (885, 1691) 'Add entry'
 [2026-12-08T05:30:08.179Z]   rid:entry_edit_validate || textre:(?s).*modified outside.* after 1 press(es)
 [2026-12-08T05:30:08.179Z]   (2.63 s: tapuntil rid:fab_add_entry rid:entry_edit_validate || textre:(?s).*modified outside.* 30)
-[2026-12-08T05:30:08.179Z] kpdx-ow-add.flow:6 ifthen modified.outside 6 kpdx-ow-dialog.flow
+[2026-12-08T05:30:08.179Z] kpdx-ow-add:6 ifthen modified.outside 6 kpdx-ow-dialog
 [2026-12-08T05:30:08.623Z]   textre:(?s).*modified outside.* is there
-[2026-12-08T05:30:08.624Z] kpdx-ow-dialog.flow:2 dialog
+[2026-12-08T05:30:08.624Z] kpdx-ow-dialog:2 dialog
 [2026-12-08T05:30:09.138Z]   dialog message: 'The information contained in your database has been modified outside the app.\n\nDec 8, 2026 6:19:15 AM, 17.35 kB\n→\nDec 8, 2026 6:20:15 AM, 19.52 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.'
 [2026-12-08T05:30:09.456Z]   dialog button1: 'OK'
 [2026-12-08T05:30:09.456Z]   (0.83 s: dialog)
-[2026-12-08T05:30:09.456Z] kpdx-ow-dialog.flow:3 tap ^OK$
+[2026-12-08T05:30:09.456Z] kpdx-ow-dialog:3 tap ^OK$
 [2026-12-08T05:30:09.716Z]   tapped (887, 1495) 'OK'
 [2026-12-08T05:30:09.716Z]   (0.26 s: tap text:OK)
-[2026-12-08T05:30:09.716Z] kpdx-ow-dialog.flow:4 sleep 2
+[2026-12-08T05:30:09.716Z] kpdx-ow-dialog:4 sleep 2
 [2026-12-08T05:30:11.717Z]   (2.00 s: sleep 2)
 [2026-12-08T05:30:11.717Z]   (3.54 s: ifthen textre:(?s).*modified outside.* 6)
-[2026-12-08T05:30:11.717Z] kpdx-ow-add.flow:7 waitfor entry_edit_validate 20
+[2026-12-08T05:30:11.717Z] kpdx-ow-add:7 waitfor entry_edit_validate 20
 [2026-12-08T05:30:11.853Z]   (0.14 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T05:30:11.853Z] kpdx-ow-add.flow:8 type ^Title$ phone-ow
+[2026-12-08T05:30:11.853Z] kpdx-ow-add:8 type ^Title$ phone-ow
 [2026-12-08T05:30:15.878Z]   append: ui:new UiSelector().className("android.widget.EditText").text("Title") never took the focus (attempt 1)
 [2026-12-08T05:30:21.651Z]   appended 'phone-ow': 'phone-ow'
 [2026-12-08T05:30:21.651Z]   (9.80 s: append ui:new UiSelector().className("android.widget.EditText").text("Title") phone-ow phone-ow)
-[2026-12-08T05:30:21.651Z] kpdx-ow-add.flow:9 tapuntil entry_edit_validate (add_button|modified.outside) 30
+[2026-12-08T05:30:21.651Z] kpdx-ow-add:9 tapuntil entry_edit_validate (add_button|modified.outside) 30
 [2026-12-08T05:30:22.259Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T05:30:28.245Z]   rid:add_button || textre:(?s).*modified outside.* after 1 press(es)
 [2026-12-08T05:30:28.245Z]   (6.59 s: tapuntil rid:entry_edit_validate rid:add_button || textre:(?s).*modified outside.* 30)
-[2026-12-08T05:30:28.245Z] kpdx-ow-add.flow:10 ifthen modified.outside 6 kpdx-ow-dialog.flow
+[2026-12-08T05:30:28.245Z] kpdx-ow-add:10 ifthen modified.outside 6 kpdx-ow-dialog
 [2026-12-08T05:30:28.311Z]   textre:(?s).*modified outside.* is there
-[2026-12-08T05:30:28.311Z] kpdx-ow-dialog.flow:2 dialog
+[2026-12-08T05:30:28.311Z] kpdx-ow-dialog:2 dialog
 [2026-12-08T05:30:28.346Z]   dialog message: 'The information contained in your database has been modified outside the app.\n\nDec 8, 2026 6:19:15 AM, 17.35 kB\n→\nDec 8, 2026 6:20:15 AM, 19.52 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.'
 [2026-12-08T05:30:28.478Z]   dialog button1: 'OK'
 [2026-12-08T05:30:28.478Z]   (0.17 s: dialog)
-[2026-12-08T05:30:28.478Z] kpdx-ow-dialog.flow:3 tap ^OK$
+[2026-12-08T05:30:28.478Z] kpdx-ow-dialog:3 tap ^OK$
 [2026-12-08T05:30:28.717Z]   tapped (887, 1495) 'OK'
 [2026-12-08T05:30:28.718Z]   (0.24 s: tap text:OK)
-[2026-12-08T05:30:28.718Z] kpdx-ow-dialog.flow:4 sleep 2
+[2026-12-08T05:30:28.718Z] kpdx-ow-dialog:4 sleep 2
 [2026-12-08T05:30:30.718Z]   (2.00 s: sleep 2)
 [2026-12-08T05:30:30.718Z]   (2.47 s: ifthen textre:(?s).*modified outside.* 6)
-[2026-12-08T05:30:30.718Z] kpdx-ow-add.flow:11 waitchange /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx 45
+[2026-12-08T05:30:30.718Z] kpdx-ow-add:11 waitchange /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx 45
 [2026-12-08T05:30:33.871Z]   waitchange: /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx changed after 0.0 s, stable, sha256 107147a7c8fd4725
 [2026-12-08T05:30:33.871Z]   (3.15 s: waitchange /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx 45)
-[2026-12-08T05:30:33.871Z] kpdx-ow-fg.flow:8 host sh <work>/scripts/devstat.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx after-save
+[2026-12-08T05:30:33.871Z] kpdx-ow-fg:8 host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx after-save
 [2026-12-08T05:30:33.946Z]   | devstat after-save: 16409 bytes, mtime 2026-12-08 06:30:22.288000000 +0100 sha256 107147a7c8fd47258e94dfe85c0f59d16dabd92b18e8a8f12a35d3711b2de97e
 [2026-12-08T05:30:33.946Z]   (0.08 s: host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx after-save)
 [2026-12-08T05:30:33.946Z] sleep 2.5
 [2026-12-08T05:30:36.447Z]   (2.50 s)
-[2026-12-08T05:30:36.447Z] kpdx-ow-fg.flow:9 list
+[2026-12-08T05:30:36.447Z] kpdx-ow-fg:9 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -194,4 +194,4 @@ total 24
 
 device kpdx-ow-fg-diff-plus60-r2.kdbx sha256 107147a7c8fd47258e94dfe85c0f59d16dabd92b18e8a8f12a35d3711b2de97e 16409 bytes, mtime 2026-12-08 06:30:22.288000000 +0100
 /sdcard/Download/kpdx-ow-fg-diff-plus60-r2.kdbx: 1 file pulled, 0 skipped. 3.2 MB/s (16409 bytes in 0.005s)
-### flow rc=0 2026-12-08T05:30:38.807Z
+### case rc=0 2026-12-08T05:30:38.807Z

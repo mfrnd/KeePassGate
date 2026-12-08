@@ -1,4 +1,4 @@
-### 2026-12-08T04:08:30.664Z dx-mf-hang kpdx mfHNESTg-r1 flow=kpdx-B-from-hang.flow target=HNESTg source=HNESTa reset=snapshot state=dx NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src FLOW=kpdx-B-from-hang.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T04:08:30.664Z dx-mf-hang kpdx mfHNESTg-r1 routine=kpdx-B-from-hang target=HNESTg source=HNESTa reset=snapshot state=dx NAME=kpdx-mfHNESTg SRCNAME=kpdx-mfHNESTg-src ROUTINE=kpdx-B-from-hang TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.5 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T04:08:35.320Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/HNESTg.kdbx: 1 file pushed, 0 skipped. 328.4 MB/s (16117 bytes in 0.000s)
 target sha256 adfcc4f2dc81203e2b3242647b216e1e155ba9bc138ae833481f9cbc31c08000
 arriving sha256 90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4
-[2026-12-08T04:08:43.596Z] kpdx-B-from-hang.flow:4 include kpdx-open.flow
-[2026-12-08T04:08:43.596Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T04:08:43.596Z] kpdx-B-from-hang:4 include kpdx-open
+[2026-12-08T04:08:43.596Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,72 +26,72 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T04:08:44.138Z]   (0.54 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T04:08:44.138Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T04:08:44.138Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T04:08:46.287Z]   (2.15 s: waitfor rid:open_database_button 30)
-[2026-12-08T04:08:46.287Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T04:08:46.287Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T04:08:47.667Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:08:53.357Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:08:55.082Z]   desc:Show roots after 2 press(es)
 [2026-12-08T04:08:55.082Z]   (8.80 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T04:08:55.082Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T04:08:55.082Z] picker.flow:4 pick kpdx-mfHNESTg.kdbx
+[2026-12-08T04:08:55.082Z] kpdx-open:7 include picker
+[2026-12-08T04:08:55.082Z] picker:4 pick kpdx-mfHNESTg.kdbx
 [2026-12-08T04:08:55.756Z]   tapped (350, 1271) 'kpdx-mfHNESTg.kdbx'
 [2026-12-08T04:08:55.756Z]   (0.67 s: pick kpdx-mfHNESTg.kdbx)
-[2026-12-08T04:08:55.756Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T04:08:55.756Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T04:09:00.457Z]   (4.70 s: waitfor rid:password_text_view 40)
-[2026-12-08T04:09:00.457Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T04:09:00.457Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T04:09:04.097Z]   typed 35 characters
 [2026-12-08T04:09:04.097Z]   (3.64 s: typepw rid:password_text_view <the password>)
-[2026-12-08T04:09:04.098Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T04:09:04.098Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T04:09:05.303Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:09:11.660Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:09:17.183Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:09:22.771Z]   rid:add_button after 3 press(es)
 [2026-12-08T04:09:22.771Z]   (18.67 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T04:09:22.771Z] kpdx-B-from-hang.flow:5 adb push <work>/work/base/HNESTa.kdbx /sdcard/Download/kpdx-mfHNESTg-src.kdbx
+[2026-12-08T04:09:22.771Z] kpdx-B-from-hang:5 adb push <home>/kpg-emulator/files/bases/HNESTa.kdbx /sdcard/Download/kpdx-mfHNESTg-src.kdbx
 <home>/kpg-emulator/files/bases/HNESTa.kdbx: 1 file pushed, 0 skipped. 72.0 MB/s (15893 bytes in 0.000s)
 [2026-12-08T04:09:22.803Z]   (0.03 s: raw push <home>/kpg-emulator/files/bases/HNESTa.kdbx /sdcard/Download/kpdx-mfHNESTg-src.kdbx)
-[2026-12-08T04:09:22.803Z] kpdx-B-from-hang.flow:6 sh sha256sum /sdcard/Download/kpdx-mfHNESTg-src.kdbx
+[2026-12-08T04:09:22.803Z] kpdx-B-from-hang:6 sh sha256sum /sdcard/Download/kpdx-mfHNESTg-src.kdbx
 90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4  /sdcard/Download/kpdx-mfHNESTg-src.kdbx
 [2026-12-08T04:09:22.883Z]   (0.08 s: raw shell sha256sum /sdcard/Download/kpdx-mfHNESTg-src.kdbx)
-[2026-12-08T04:09:22.883Z] kpdx-B-from-hang.flow:7 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx
+[2026-12-08T04:09:22.883Z] kpdx-B-from-hang:7 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx
 16117 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
 [2026-12-08T04:09:22.918Z]   (0.03 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx)
-[2026-12-08T04:09:22.918Z] kpdx-B-from-hang.flow:8 sleep 4
+[2026-12-08T04:09:22.918Z] kpdx-B-from-hang:8 sleep 4
 [2026-12-08T04:09:26.918Z]   (4.00 s: sleep 4)
-[2026-12-08T04:09:26.918Z] kpdx-B-from-hang.flow:9 drawer menu_merge_from
+[2026-12-08T04:09:26.918Z] kpdx-B-from-hang:9 drawer menu_merge_from
 [2026-12-08T04:09:49.007Z]   drawer open after 5 attempt(s)
 [2026-12-08T04:09:49.007Z]   (22.09 s: drawer rid:menu_merge_from)
-[2026-12-08T04:09:49.007Z] kpdx-B-from-hang.flow:10 tap menu_merge_from
+[2026-12-08T04:09:49.007Z] kpdx-B-from-hang:10 tap menu_merge_from
 [2026-12-08T04:09:49.858Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
 [2026-12-08T04:09:49.858Z]   (0.85 s: tap rid:menu_merge_from)
-[2026-12-08T04:09:49.858Z] kpdx-B-from-hang.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T04:09:49.858Z] kpdx-B-from-hang:11 waitfor setup_check_password_edit_text 20
 [2026-12-08T04:09:50.974Z]   (1.12 s: waitfor rid:setup_check_password_edit_text 20)
-[2026-12-08T04:09:50.974Z] kpdx-B-from-hang.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T04:09:50.974Z] kpdx-B-from-hang:12 type setup_check_password_edit_text dumm
 [2026-12-08T04:09:53.936Z]   typed 'dumm'
 [2026-12-08T04:09:53.936Z]   (2.96 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T04:09:53.936Z] kpdx-B-from-hang.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T04:09:53.936Z] kpdx-B-from-hang:13 tapuntil ^Check$ Show.roots 30
 [2026-12-08T04:09:55.078Z]   tapped (887, 1111) 'Check'
 [2026-12-08T04:09:57.119Z]   desc:Show roots after 1 press(es)
 [2026-12-08T04:09:57.119Z]   (3.18 s: tapuntil text:Check desc:Show roots 30)
-[2026-12-08T04:09:57.119Z] kpdx-B-from-hang.flow:14 include picker-src.flow
-[2026-12-08T04:09:57.119Z] picker-src.flow:2 pick kpdx-mfHNESTg-src.kdbx
+[2026-12-08T04:09:57.119Z] kpdx-B-from-hang:14 include picker-src
+[2026-12-08T04:09:57.119Z] picker-src:2 pick kpdx-mfHNESTg-src.kdbx
 [2026-12-08T04:09:57.399Z]   tapped (350, 1271) 'kpdx-mfHNESTg-src.kdbx'
 [2026-12-08T04:09:57.399Z]   (0.28 s: pick kpdx-mfHNESTg-src.kdbx)
-[2026-12-08T04:09:57.399Z] kpdx-B-from-hang.flow:15 waitfor title_database 30
+[2026-12-08T04:09:57.399Z] kpdx-B-from-hang:15 waitfor title_database 30
 [2026-12-08T04:10:01.070Z]   (3.67 s: waitfor rid:title_database 30)
-[2026-12-08T04:10:01.070Z] kpdx-B-from-hang.flow:16 typepw password_text_view <the password>
+[2026-12-08T04:10:01.070Z] kpdx-B-from-hang:16 typepw password_text_view <the password>
 [2026-12-08T04:10:14.395Z]   typed 35 characters
 [2026-12-08T04:10:14.395Z]   (13.32 s: typepw rid:password_text_view <the password>)
-[2026-12-08T04:10:14.395Z] kpdx-B-from-hang.flow:17 tap ^OK$
+[2026-12-08T04:10:14.395Z] kpdx-B-from-hang:17 tap ^OK$
 [2026-12-08T04:10:14.906Z]   tapped (887, 1173) 'OK'
 [2026-12-08T04:10:14.906Z]   (0.51 s: tap text:OK)
-[2026-12-08T04:10:14.906Z] kpdx-B-from-hang.flow:18 sleep 15
+[2026-12-08T04:10:14.906Z] kpdx-B-from-hang:18 sleep 15
 [2026-12-08T04:10:29.906Z]   (15.00 s: sleep 15)
-[2026-12-08T04:10:29.906Z] kpdx-B-from-hang.flow:19 log 15 s after OK
+[2026-12-08T04:10:29.906Z] kpdx-B-from-hang:19 log 15 s after OK
 [2026-12-08T04:10:29.906Z]   15 s after OK
 [2026-12-08T04:10:29.906Z]   (0.00 s: log 15 s after OK)
-[2026-12-08T04:10:29.906Z] kpdx-B-from-hang.flow:20 list
+[2026-12-08T04:10:29.906Z] kpdx-B-from-hang:20 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -102,7 +102,7 @@ data="android.intent.category.LAUNCHER"
   TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
   ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
 [2026-12-08T04:10:30.023Z]   (0.12 s: list)
-[2026-12-08T04:10:30.023Z] kpdx-B-from-hang.flow:21 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+[2026-12-08T04:10:30.023Z] kpdx-B-from-hang:21 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
 Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
   Mem:  3057296K total,  2706024K used,   351272K free,  29917184 buffers
  Swap:  2292968K total,         0 used,  2292968K free,  1444180K cached
@@ -386,12 +386,12 @@ Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
     86 root          0.0 I   0:00.00 [blk_crypto_wq]
    100 root          0.0 I   0:00.00 [acpi_thermal_pm]
 [2026-12-08T04:10:30.400Z]   (0.38 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
-[2026-12-08T04:10:30.400Z] kpdx-B-from-hang.flow:22 sleep 45
+[2026-12-08T04:10:30.400Z] kpdx-B-from-hang:22 sleep 45
 [2026-12-08T04:11:15.401Z]   (45.00 s: sleep 45)
-[2026-12-08T04:11:15.401Z] kpdx-B-from-hang.flow:23 log 60 s after OK
+[2026-12-08T04:11:15.401Z] kpdx-B-from-hang:23 log 60 s after OK
 [2026-12-08T04:11:15.401Z]   60 s after OK
 [2026-12-08T04:11:15.401Z]   (0.00 s: log 60 s after OK)
-[2026-12-08T04:11:15.401Z] kpdx-B-from-hang.flow:24 list
+[2026-12-08T04:11:15.401Z] kpdx-B-from-hang:24 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -402,7 +402,7 @@ Tasks: 277 total,   1 running, 276 sleeping,   0 stopped,   0 zombie
   TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
   ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
 [2026-12-08T04:11:15.513Z]   (0.11 s: list)
-[2026-12-08T04:11:15.513Z] kpdx-B-from-hang.flow:25 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+[2026-12-08T04:11:15.513Z] kpdx-B-from-hang:25 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
 Tasks: 276 total,   1 running, 275 sleeping,   0 stopped,   0 zombie
   Mem:  3057296K total,  2665560K used,   391736K free,  29999104 buffers
  Swap:  2292968K total,         0 used,  2292968K free,  1443500K cached
@@ -685,12 +685,12 @@ Tasks: 276 total,   1 running, 275 sleeping,   0 stopped,   0 zombie
     86 root          0.0 I   0:00.00 [blk_crypto_wq]
    100 root          0.0 I   0:00.00 [acpi_thermal_pm]
 [2026-12-08T04:11:15.881Z]   (0.37 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
-[2026-12-08T04:11:15.881Z] kpdx-B-from-hang.flow:26 sleep 90
+[2026-12-08T04:11:15.881Z] kpdx-B-from-hang:26 sleep 90
 [2026-12-08T04:12:45.881Z]   (90.00 s: sleep 90)
-[2026-12-08T04:12:45.882Z] kpdx-B-from-hang.flow:27 log 150 s after OK
+[2026-12-08T04:12:45.882Z] kpdx-B-from-hang:27 log 150 s after OK
 [2026-12-08T04:12:45.895Z]   150 s after OK
 [2026-12-08T04:12:45.895Z]   (0.01 s: log 150 s after OK)
-[2026-12-08T04:12:45.895Z] kpdx-B-from-hang.flow:28 list
+[2026-12-08T04:12:45.895Z] kpdx-B-from-hang:28 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -701,7 +701,7 @@ Tasks: 276 total,   1 running, 275 sleeping,   0 stopped,   0 zombie
   TextView            (540, 1284)  id=progress_dialog_warning      text='Do not kill the app…' desc=''
   ProgressBar         (540, 1369)  id=progress_dialog_bar          text='' desc=''
 [2026-12-08T04:12:46.127Z]   (0.23 s: list)
-[2026-12-08T04:12:46.127Z] kpdx-B-from-hang.flow:29 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
+[2026-12-08T04:12:46.127Z] kpdx-B-from-hang:29 sh top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS
 Tasks: 270 total,   1 running, 269 sleeping,   0 stopped,   0 zombie
   Mem:  3057296K total,  2672276K used,   385020K free,  30220288 buffers
  Swap:  2292968K total,         0 used,  2292968K free,  1443596K cached
@@ -978,13 +978,13 @@ Tasks: 270 total,   1 running, 269 sleeping,   0 stopped,   0 zombie
     86 root          0.0 I   0:00.00 [blk_crypto_wq]
    100 root          0.0 I   0:00.00 [acpi_thermal_pm]
 [2026-12-08T04:12:46.503Z]   (0.38 s: raw shell top -b -n 1 -o PID,USER,%CPU,S,TIME+,ARGS)
-[2026-12-08T04:12:46.503Z] kpdx-B-from-hang.flow:30 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx
+[2026-12-08T04:12:46.503Z] kpdx-B-from-hang:30 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx
 16117 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
 [2026-12-08T04:12:46.590Z]   (0.09 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-mfHNESTg.kdbx)
-[2026-12-08T04:12:46.590Z] kpdx-B-from-hang.flow:31 sh sha256sum /sdcard/Download/kpdx-mfHNESTg.kdbx
+[2026-12-08T04:12:46.590Z] kpdx-B-from-hang:31 sh sha256sum /sdcard/Download/kpdx-mfHNESTg.kdbx
 adfcc4f2dc81203e2b3242647b216e1e155ba9bc138ae833481f9cbc31c08000  /sdcard/Download/kpdx-mfHNESTg.kdbx
 [2026-12-08T04:12:46.614Z]   (0.02 s: raw shell sha256sum /sdcard/Download/kpdx-mfHNESTg.kdbx)
-[2026-12-08T04:12:46.614Z] kpdx-B-from-hang.flow:32 sh logcat -d -t 300 -s DatabaseTaskNotificationService:* AndroidRuntime:* ActivityManager:W
+[2026-12-08T04:12:46.614Z] kpdx-B-from-hang:32 sh logcat -d -t 300 -s DatabaseTaskNotificationService:* AndroidRuntime:* ActivityManager:W
 --------- beginning of system
 --------- beginning of main
 [2026-12-08T04:12:46.679Z]   (0.06 s: raw shell logcat -d -t 300 -s DatabaseTaskNotificationService:* AndroidRuntime:* ActivityManager:W)
@@ -996,4 +996,4 @@ device kpdx-mfHNESTg-src.kdbx sha256 90ed6d9b66739061c261d7e55b86a8750f387a340e1
 /sdcard/Download/kpdx-mfHNESTg-src.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15893 bytes in 0.045s)
 device kpdx-mfHNESTg.kdbx sha256 adfcc4f2dc81203e2b3242647b216e1e155ba9bc138ae833481f9cbc31c08000 16117 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
 /sdcard/Download/kpdx-mfHNESTg.kdbx: 1 file pulled, 0 skipped. 2.9 MB/s (16117 bytes in 0.005s)
-### flow rc=0 2026-12-08T04:12:48.925Z
+### case rc=0 2026-12-08T04:12:48.925Z

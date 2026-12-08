@@ -7,8 +7,8 @@ new session after the load (11.6 s)
 state none as its preparation left it: no preferences set, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 59.7 MB/s (7941 bytes in 0.000s)
 pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
-[2026-12-08T01:13:49.473Z] k2a-delete.flow:4 include k2a-open.flow
-[2026-12-08T01:13:49.473Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:13:49.473Z] k2a-delete:4 include k2a-open
+[2026-12-08T01:13:49.473Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T01:13:52.215Z]   |   bash arg: -p
 [2026-12-08T01:13:52.215Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T01:13:52.215Z]   |   bash arg: -c
@@ -25,43 +25,43 @@ pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
 [2026-12-08T01:13:52.216Z]   | data="keepass2android.keepass2android"
 [2026-12-08T01:13:52.216Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T01:13:52.216Z]   (2.74 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T01:13:52.216Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T01:13:52.216Z] k2a-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T01:14:10.701Z]   tapped text:OK
 [2026-12-08T01:14:27.830Z]   (35.61 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T01:14:27.830Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T01:14:27.830Z] k2a-open:6 tap start_open_file
 [2026-12-08T01:14:28.901Z]   tapped rid:start_open_file
 [2026-12-08T01:14:28.901Z]   (1.07 s: tap rid:start_open_file)
-[2026-12-08T01:14:28.901Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T01:14:28.901Z] k2a-open:7 tap ^System.file.picker$
 [2026-12-08T01:14:50.485Z]   tapped text:System file picker
 [2026-12-08T01:14:50.485Z]   (21.58 s: tap text:System file picker)
-[2026-12-08T01:14:50.485Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T01:14:50.485Z] k2a-open:8 waitfor Show.roots 20
 [2026-12-08T01:15:16.669Z]   (26.18 s: waitfor desc:Show roots 20)
-[2026-12-08T01:15:16.670Z] k2a-open.flow:9 include picker.flow
-[2026-12-08T01:15:16.670Z] picker.flow:4 pick k2a-delete.kdbx
+[2026-12-08T01:15:16.670Z] k2a-open:9 include picker
+[2026-12-08T01:15:16.670Z] picker:4 pick k2a-delete.kdbx
 [2026-12-08T01:15:20.982Z]   tapped text:k2a-delete.kdbx
 [2026-12-08T01:15:20.982Z]   (4.31 s: pick k2a-delete.kdbx)
-[2026-12-08T01:15:20.982Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T01:15:20.982Z] k2a-open:10 waitfor password_edit 30
 [2026-12-08T01:15:37.586Z]   (16.60 s: waitfor rid:password_edit 30)
-[2026-12-08T01:15:37.586Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T01:15:37.586Z] k2a-open:11 typepwck password_edit <the password>
 [2026-12-08T01:15:44.324Z]   typed 35 characters
 [2026-12-08T01:15:44.324Z]   (6.74 s: typepw rid:password_edit <the password>)
-[2026-12-08T01:15:44.324Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T01:15:44.324Z] k2a-open:12 tap pass_ok
 [2026-12-08T01:15:46.007Z]   tapped rid:pass_ok
 [2026-12-08T01:15:46.007Z]   (1.68 s: tap rid:pass_ok)
-[2026-12-08T01:15:46.007Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:15:46.007Z] k2a-open:13 waitfor fabAddNew 60
 [2026-12-08T01:16:22.489Z]   (36.48 s: waitfor rid:fabAddNew 60)
-[2026-12-08T01:16:22.489Z] k2a-delete.flow:5 tap ^G$
+[2026-12-08T01:16:22.489Z] k2a-delete:5 tap ^G$
 [2026-12-08T01:16:22.874Z]   tapped text:G
 [2026-12-08T01:16:22.874Z]   (0.38 s: tap text:G)
-[2026-12-08T01:16:22.874Z] k2a-delete.flow:6 longpress ^E2$
+[2026-12-08T01:16:22.874Z] k2a-delete:6 longpress ^E2$
 [2026-12-08T01:16:27.729Z]   long-pressed (229, 728) for 1200 ms text:E2
 [2026-12-08T01:16:27.729Z]   (4.86 s: longpress text:E2)
-[2026-12-08T01:16:27.729Z] k2a-delete.flow:7 tap menu_delete
+[2026-12-08T01:16:27.729Z] k2a-delete:7 tap menu_delete
 [2026-12-08T01:16:28.071Z]   tapped rid:menu_delete
 [2026-12-08T01:16:28.071Z]   (0.34 s: tap rid:menu_delete)
-[2026-12-08T01:16:28.071Z] k2a-delete.flow:8 waitfor ^Delete.permanently 20
+[2026-12-08T01:16:28.071Z] k2a-delete:8 waitfor ^Delete.permanently 20
 [2026-12-08T01:16:29.478Z]   (1.41 s: waitfor textre:^Delete permanently.* 20)
-[2026-12-08T01:16:29.478Z] k2a-delete.flow:9 list
+[2026-12-08T01:16:29.478Z] k2a-delete:9 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -77,32 +77,32 @@ pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
   Button         c    (634, 1349)  id=button2                      text='No' desc=''
   Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
 [2026-12-08T01:16:29.574Z]   (0.10 s: list)
-[2026-12-08T01:16:29.574Z] k2a-delete.flow:10 tap ^No$
+[2026-12-08T01:16:29.574Z] k2a-delete:10 tap ^No$
 [2026-12-08T01:16:30.034Z]   tapped text:No
 [2026-12-08T01:16:30.034Z]   (0.46 s: tap text:No)
-[2026-12-08T01:16:30.034Z] k2a-delete.flow:11 gone ^E2$ 60
+[2026-12-08T01:16:30.034Z] k2a-delete:11 gone ^E2$ 60
 [2026-12-08T01:16:31.789Z]   (1.76 s: gone text:E2 60)
-[2026-12-08T01:16:31.790Z] k2a-delete.flow:12 sleep 5
+[2026-12-08T01:16:31.790Z] k2a-delete:12 sleep 5
 [2026-12-08T01:16:32.908Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.1 s: 1b10fd452003caace7ae5cff8f240a779ce16a909b8bc690382d4beb3771ae25
 [2026-12-08T01:16:32.908Z]   (1.12 s: devsaved /sdcard/Download/k2a-delete.kdbx c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6 60)
-[2026-12-08T01:16:32.908Z] k2a-delete.flow:13 adb pull /sdcard/Download/k2a-delete.kdbx <work>/work/runs/k2a/delete/mid-recycled.kdbx
+[2026-12-08T01:16:32.908Z] k2a-delete:13 adb pull /sdcard/Download/k2a-delete.kdbx <home>/kpg-emulator/work/runs/k2a/delete/mid-recycled.kdbx
 [2026-12-08T01:16:32.974Z]   | /sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7909 bytes in 0.050s)
 [2026-12-08T01:16:32.974Z]   (0.07 s: adb pull /sdcard/Download/k2a-delete.kdbx <home>/kpg-emulator/work/runs/k2a/delete/mid-recycled.kdbx)
-[2026-12-08T01:16:32.974Z] k2a-delete.flow:14 tap Navigate.up
+[2026-12-08T01:16:32.974Z] k2a-delete:14 tap Navigate.up
 [2026-12-08T01:16:33.637Z]   tapped desc:Navigate up
 [2026-12-08T01:16:33.637Z]   (0.66 s: tap desc:Navigate up)
-[2026-12-08T01:16:33.637Z] k2a-delete.flow:15 tap ^Recycle.Bin$
+[2026-12-08T01:16:33.637Z] k2a-delete:15 tap ^Recycle.Bin$
 [2026-12-08T01:16:36.178Z]   tapped text:Recycle Bin
 [2026-12-08T01:16:36.179Z]   (2.54 s: tap text:Recycle Bin)
-[2026-12-08T01:16:36.179Z] k2a-delete.flow:16 longpress ^E2$
+[2026-12-08T01:16:36.179Z] k2a-delete:16 longpress ^E2$
 [2026-12-08T01:16:39.299Z]   long-pressed (229, 380) for 1200 ms text:E2
 [2026-12-08T01:16:39.299Z]   (3.12 s: longpress text:E2)
-[2026-12-08T01:16:39.299Z] k2a-delete.flow:17 tap menu_delete
+[2026-12-08T01:16:39.299Z] k2a-delete:17 tap menu_delete
 [2026-12-08T01:16:39.525Z]   tapped rid:menu_delete
 [2026-12-08T01:16:39.525Z]   (0.23 s: tap rid:menu_delete)
-[2026-12-08T01:16:39.525Z] k2a-delete.flow:18 waitfor ^Delete.permanently 20
+[2026-12-08T01:16:39.525Z] k2a-delete:18 waitfor ^Delete.permanently 20
 [2026-12-08T01:16:40.529Z]   (1.00 s: waitfor textre:^Delete permanently.* 20)
-[2026-12-08T01:16:40.529Z] k2a-delete.flow:19 list
+[2026-12-08T01:16:40.529Z] k2a-delete:19 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -117,15 +117,15 @@ pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
   Button         c    (253, 1349)  id=button3                      text='Cancel' desc=''
   Button         c    (832, 1349)  id=button1                      text='Yes' desc=''
 [2026-12-08T01:16:40.617Z]   (0.09 s: list)
-[2026-12-08T01:16:40.617Z] k2a-delete.flow:20 tap ^Yes$
+[2026-12-08T01:16:40.617Z] k2a-delete:20 tap ^Yes$
 [2026-12-08T01:16:41.968Z]   tapped text:Yes
 [2026-12-08T01:16:41.969Z]   (1.35 s: tap text:Yes)
-[2026-12-08T01:16:41.969Z] k2a-delete.flow:21 gone ^E2$ 60
+[2026-12-08T01:16:41.969Z] k2a-delete:21 gone ^E2$ 60
 [2026-12-08T01:16:42.440Z]   (0.47 s: gone text:E2 60)
-[2026-12-08T01:16:42.440Z] k2a-delete.flow:22 sleep 5
+[2026-12-08T01:16:42.440Z] k2a-delete:22 sleep 5
 [2026-12-08T01:16:43.533Z]   /sdcard/Download/k2a-delete.kdbx written and steady after 1.1 s: 45315fe98828f86ef9a67749e6fa31d89085e2befaed8fa44e64f135ce4af4b3
 [2026-12-08T01:16:43.533Z]   (1.09 s: devsaved /sdcard/Download/k2a-delete.kdbx 1b10fd452003caace7ae5cff8f240a779ce16a909b8bc690382d4beb3771ae25 60)
-[2026-12-08T01:16:43.533Z] k2a-delete.flow:23 list
+[2026-12-08T01:16:43.533Z] k2a-delete:23 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -157,4 +157,4 @@ total 12
 
 device k2a-delete.kdbx sha256 45315fe98828f86ef9a67749e6fa31d89085e2befaed8fa44e64f135ce4af4b3 7861 bytes, mtime 2026-12-08 02:16:40.548000000 +0100
 /sdcard/Download/k2a-delete.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7861 bytes in 0.050s)
-### flow rc=0 2026-12-08T01:16:45.833Z
+### case rc=0 2026-12-08T01:16:45.833Z

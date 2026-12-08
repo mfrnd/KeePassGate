@@ -10,8 +10,8 @@ server already running (26732)
 server kpg-s5-save-merge-r2.kdbx after:  2165 bytes, mtime 2026-12-08 03:46:30.924072733 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf (from SOLD.kdbx)
 the server reached from the device after 0.6 s: HTTP/1.0 401 Unauthorized
 the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
-[2026-12-08T02:46:31.629Z] k2a-sy-s5.flow:3 include k2a-sy-open.flow
-[2026-12-08T02:46:31.629Z] k2a-sy-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T02:46:31.629Z] k2a-sy-s5:3 include k2a-sy-open
+[2026-12-08T02:46:31.629Z] k2a-sy-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T02:46:32.178Z]   |   bash arg: -p
 [2026-12-08T02:46:32.179Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T02:46:32.179Z]   |   bash arg: -c
@@ -28,41 +28,41 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
 [2026-12-08T02:46:32.191Z]   | data="keepass2android.keepass2android"
 [2026-12-08T02:46:32.191Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T02:46:32.191Z]   (0.56 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T02:46:32.191Z] k2a-sy-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T02:46:32.191Z] k2a-sy-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T02:46:40.191Z]   tapped text:OK
 [2026-12-08T02:46:43.258Z]   (11.07 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T02:46:43.258Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-08T02:46:43.258Z] k2a-sy-open:6 tap start_open_file
 [2026-12-08T02:46:43.438Z]   tapped rid:start_open_file
 [2026-12-08T02:46:43.438Z]   (0.18 s: tap rid:start_open_file)
-[2026-12-08T02:46:43.438Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-08T02:46:43.438Z] k2a-sy-open:7 tap ^HTTP..WebDav.$
 [2026-12-08T02:46:45.605Z]   tapped text:HTTP (WebDav)
 [2026-12-08T02:46:45.605Z]   (2.17 s: tap text:HTTP (WebDav))
-[2026-12-08T02:46:45.605Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-08T02:46:45.605Z] k2a-sy-open:8 waitfor http_url 20
 [2026-12-08T02:46:48.487Z]   (2.88 s: waitfor rid:http_url 20)
-[2026-12-08T02:46:48.487Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-08T02:46:48.487Z] k2a-sy-open:9 type http_url 10.0.2.2:8080/
 [2026-12-08T02:46:51.115Z]   typed '10.0.2.2:8080/'
 [2026-12-08T02:46:51.115Z]   (2.63 s: type rid:http_url 10.0.2.2:8080/)
-[2026-12-08T02:46:51.115Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-08T02:46:51.115Z] k2a-sy-open:10 type http_user kpg
 [2026-12-08T02:46:55.108Z]   typed 'kpg'
 [2026-12-08T02:46:55.108Z]   (3.99 s: type rid:http_user kpg)
-[2026-12-08T02:46:55.109Z] k2a-sy-open.flow:11 typepw http_password <the password>
+[2026-12-08T02:46:55.109Z] k2a-sy-open:11 typepw http_password <the password>
 [2026-12-08T02:46:57.585Z]   typed 24 characters
 [2026-12-08T02:46:57.585Z]   (2.48 s: typepw rid:http_password <the password>)
-[2026-12-08T02:46:57.585Z] k2a-sy-open.flow:12 dialog
+[2026-12-08T02:46:57.585Z] k2a-sy-open:12 dialog
 [2026-12-08T02:46:57.675Z]   dialog alertTitle: 'Enter WebDav login data:'
 [2026-12-08T02:46:57.729Z]   dialog button2: 'Cancel'
 [2026-12-08T02:46:57.801Z]   dialog button1: 'OK'
 [2026-12-08T02:46:57.801Z]   (0.22 s: dialog)
-[2026-12-08T02:46:57.801Z] k2a-sy-open.flow:13 tap ^OK$
+[2026-12-08T02:46:57.801Z] k2a-sy-open:13 tap ^OK$
 [2026-12-08T02:46:58.090Z]   tapped text:OK
 [2026-12-08T02:46:58.090Z]   (0.29 s: tap text:OK)
-[2026-12-08T02:46:58.090Z] k2a-sy-open.flow:14 sleep 5
+[2026-12-08T02:46:58.090Z] k2a-sy-open:14 sleep 5
 [2026-12-08T02:47:03.091Z]   (5.00 s: sleep 5)
-[2026-12-08T02:47:03.091Z] k2a-sy-open.flow:15 dialog
+[2026-12-08T02:47:03.091Z] k2a-sy-open:15 dialog
 [2026-12-08T02:47:03.330Z]   (0.24 s: dialog)
 [2026-12-08T02:47:03.330Z] sleep 2.5
 [2026-12-08T02:47:05.830Z]   (2.50 s)
-[2026-12-08T02:47:05.830Z] k2a-sy-open.flow:16 list
+[2026-12-08T02:47:05.830Z] k2a-sy-open:16 list
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   FrameLayout         (540, 1176)  id=afc_fragment_files           text='' desc=''
   RelativeLayout      (540, 201)   id=afc_viewgroup_header         text='' desc=''
@@ -78,18 +78,18 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   TextView            (407, 329)   id=afc_textview_filename        text='kpg-s5-save-merge-r2.kdbx' desc=''
   TextView            (925, 381)   id=afc_textview_file_info       text='2.11 KiB, 3:46 AM' desc=''
 [2026-12-08T02:47:05.986Z]   (0.16 s: list)
-[2026-12-08T02:47:05.987Z] k2a-sy-open.flow:17 tap ^kpg-s5-save-merge-r2.kdbx$
+[2026-12-08T02:47:05.987Z] k2a-sy-open:17 tap ^kpg-s5-save-merge-r2.kdbx$
 [2026-12-08T02:47:06.839Z]   tapped text:kpg-s5-save-merge-r2.kdbx
 [2026-12-08T02:47:06.839Z]   (0.85 s: tap text:kpg-s5-save-merge-r2.kdbx 15)
-[2026-12-08T02:47:06.839Z] k2a-sy-open.flow:18 sleep 3
+[2026-12-08T02:47:06.839Z] k2a-sy-open:18 sleep 3
 [2026-12-08T02:47:09.839Z]   (3.00 s: sleep 3)
-[2026-12-08T02:47:09.839Z] k2a-sy-open.flow:19 dialog
+[2026-12-08T02:47:09.839Z] k2a-sy-open:19 dialog
 [2026-12-08T02:47:10.133Z]   (0.29 s: dialog)
-[2026-12-08T02:47:10.133Z] k2a-sy-open.flow:20 waitfor password_edit 40
+[2026-12-08T02:47:10.133Z] k2a-sy-open:20 waitfor password_edit 40
 [2026-12-08T02:47:10.183Z]   (0.05 s: waitfor rid:password_edit 40)
 [2026-12-08T02:47:10.183Z] sleep 2.5
 [2026-12-08T02:47:12.683Z]   (2.50 s)
-[2026-12-08T02:47:12.683Z] k2a-sy-open.flow:21 list
+[2026-12-08T02:47:12.683Z] k2a-sy-open:21 list
   LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
   FrameLayout         (540, 834)   id=content                      text='' desc=''
   DrawerLayout        (540, 834)   id=drawer_layout                text='' desc=''
@@ -117,73 +117,73 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (214, 1437)  id=change_db                    text='Change database' desc=''
   Button         c    (942, 1437)  id=pass_ok                      text='Unlock' desc=''
 [2026-12-08T02:47:12.818Z]   (0.14 s: list)
-[2026-12-08T02:47:12.818Z] k2a-sy-open.flow:22 typepwck password_edit <the password>
+[2026-12-08T02:47:12.818Z] k2a-sy-open:22 typepwck password_edit <the password>
 [2026-12-08T02:47:15.012Z]   typed 35 characters
 [2026-12-08T02:47:15.012Z]   (2.19 s: typepw rid:password_edit <the password>)
-[2026-12-08T02:47:15.012Z] k2a-sy-open.flow:23 tap pass_ok
+[2026-12-08T02:47:15.012Z] k2a-sy-open:23 tap pass_ok
 [2026-12-08T02:47:15.402Z]   tapped rid:pass_ok
 [2026-12-08T02:47:15.402Z]   (0.39 s: tap rid:pass_ok)
-[2026-12-08T02:47:15.402Z] k2a-sy-open.flow:24 waitfor fabAddNew 90
+[2026-12-08T02:47:15.402Z] k2a-sy-open:24 waitfor fabAddNew 90
 [2026-12-08T02:47:21.155Z]   (5.75 s: waitfor rid:fabAddNew 90)
-[2026-12-08T02:47:21.155Z] k2a-sy-open.flow:25 dialog
+[2026-12-08T02:47:21.155Z] k2a-sy-open:25 dialog
 [2026-12-08T02:47:21.329Z]   (0.17 s: dialog)
-[2026-12-08T02:47:21.329Z] k2a-sy-s5.flow:4 host sh <work>/scripts/srv-put.sh kpg-s5-save-merge-r2.kdbx <work>/sync/base/SNEW-fixed.kdbx
+[2026-12-08T02:47:21.329Z] k2a-sy-s5:4 host sh <home>/kpg-emulator/scripts/k2a/srv-put.sh kpg-s5-save-merge-r2.kdbx <home>/kpg-emulator/files/bases/SNEW-fixed.kdbx
 [2026-12-08T02:47:21.370Z]   | server kpg-s5-save-merge-r2.kdbx before: 2165 bytes, mtime 2026-12-08 03:46:30.924072733 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T02:47:21.370Z]   | server kpg-s5-save-merge-r2.kdbx after:  2517 bytes, mtime 2026-12-08 03:47:21.365745857 +0100 sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195 (from SNEW-fixed.kdbx)
 [2026-12-08T02:47:21.371Z]   (0.04 s: host sh <home>/kpg-emulator/scripts/k2a/srv-put.sh kpg-s5-save-merge-r2.kdbx <home>/kpg-emulator/files/bases/SNEW-fixed.kdbx)
-[2026-12-08T02:47:21.371Z] k2a-sy-s5.flow:5 include k2a-sy-pw-P2.flow
-[2026-12-08T02:47:21.371Z] k2a-sy-pw-P2.flow:3 tap ^Passwords$
+[2026-12-08T02:47:21.371Z] k2a-sy-s5:5 include k2a-sy-pw-P2
+[2026-12-08T02:47:21.371Z] k2a-sy-pw-P2:3 tap ^Passwords$
 [2026-12-08T02:47:22.757Z]   tapped text:Passwords
 [2026-12-08T02:47:22.757Z]   (1.39 s: tap text:Passwords)
-[2026-12-08T02:47:22.757Z] k2a-sy-pw-P2.flow:4 tap ^P2$
+[2026-12-08T02:47:22.757Z] k2a-sy-pw-P2:4 tap ^P2$
 [2026-12-08T02:47:25.089Z]   tapped text:P2
 [2026-12-08T02:47:25.089Z]   (2.33 s: tap text:P2)
-[2026-12-08T02:47:25.089Z] k2a-sy-pw-P2.flow:5 waitfor entry_edit 20
+[2026-12-08T02:47:25.089Z] k2a-sy-pw-P2:5 waitfor entry_edit 20
 [2026-12-08T02:47:25.677Z]   (0.59 s: waitfor rid:entry_edit 20)
-[2026-12-08T02:47:25.677Z] k2a-sy-pw-P2.flow:6 tap entry_edit
+[2026-12-08T02:47:25.677Z] k2a-sy-pw-P2:6 tap entry_edit
 [2026-12-08T02:47:26.074Z]   tapped rid:entry_edit
 [2026-12-08T02:47:26.074Z]   (0.40 s: tap rid:entry_edit)
-[2026-12-08T02:47:26.074Z] k2a-sy-pw-P2.flow:7 waitfor entry_password 20
+[2026-12-08T02:47:26.074Z] k2a-sy-pw-P2:7 waitfor entry_password 20
 [2026-12-08T02:47:28.077Z]   (2.00 s: waitfor rid:entry_password 20)
-[2026-12-08T02:47:28.077Z] k2a-sy-pw-P2.flow:8 appendpw entry_password -phone
+[2026-12-08T02:47:28.077Z] k2a-sy-pw-P2:8 appendpw entry_password -phone
 [2026-12-08T02:47:30.408Z]   typed 12 characters
 [2026-12-08T02:47:30.408Z]   (2.33 s: typepw rid:entry_password <the password>)
-[2026-12-08T02:47:30.408Z] k2a-sy-pw-P2.flow:9 tap menu_save
+[2026-12-08T02:47:30.408Z] k2a-sy-pw-P2:9 tap menu_save
 [2026-12-08T02:47:30.711Z]   tapped rid:menu_save
 [2026-12-08T02:47:30.711Z]   (0.30 s: tap rid:menu_save)
-[2026-12-08T02:47:30.711Z] k2a-sy-pw-P2.flow:10 ifthen Merge.changes 15 k2a-ans-merge.flow
+[2026-12-08T02:47:30.711Z] k2a-sy-pw-P2:10 ifthen Merge.changes 15 k2a-ans-merge
 [2026-12-08T02:47:32.221Z]   text:Merge changes? is there
-[2026-12-08T02:47:32.221Z] k2a-ans-merge.flow:2 dialog
+[2026-12-08T02:47:32.221Z] k2a-ans-merge:2 dialog
 [2026-12-08T02:47:32.522Z]   dialog alertTitle: 'Merge changes?'
 [2026-12-08T02:47:32.604Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
 [2026-12-08T02:47:32.633Z]   dialog button3: 'Cancel'
 [2026-12-08T02:47:32.703Z]   dialog button2: 'No, overwrite'
 [2026-12-08T02:47:32.778Z]   dialog button1: 'Yes, merge'
 [2026-12-08T02:47:32.778Z]   (0.56 s: dialog)
-[2026-12-08T02:47:32.778Z] k2a-ans-merge.flow:3 tap ^Yes,.merge$
+[2026-12-08T02:47:32.778Z] k2a-ans-merge:3 tap ^Yes,.merge$
 [2026-12-08T02:47:32.999Z]   tapped text:Yes, merge
 [2026-12-08T02:47:32.999Z]   (0.22 s: tap text:Yes, merge)
 [2026-12-08T02:47:32.999Z]   (2.29 s: ifthen text:Merge changes? 15)
-[2026-12-08T02:47:32.999Z] k2a-sy-pw-P2.flow:11 sleep 2
+[2026-12-08T02:47:32.999Z] k2a-sy-pw-P2:11 sleep 2
 [2026-12-08T02:47:34.999Z]   (2.00 s: sleep 2)
-[2026-12-08T02:47:34.999Z] k2a-sy-pw-P2.flow:12 dialog
+[2026-12-08T02:47:34.999Z] k2a-sy-pw-P2:12 dialog
 [2026-12-08T02:47:38.208Z]   (3.21 s: dialog)
-[2026-12-08T02:47:38.208Z] k2a-sy-pw-P2.flow:13 waitfor entry_edit 60
+[2026-12-08T02:47:38.208Z] k2a-sy-pw-P2:13 waitfor entry_edit 60
 [2026-12-08T02:47:38.267Z]   (0.06 s: waitfor rid:entry_edit 60)
-[2026-12-08T02:47:38.267Z] k2a-sy-pw-P2.flow:14 key BACK
+[2026-12-08T02:47:38.267Z] k2a-sy-pw-P2:14 key BACK
 [2026-12-08T02:47:39.194Z]   (0.93 s: key BACK)
-[2026-12-08T02:47:39.194Z] k2a-sy-pw-P2.flow:15 sleep 2
+[2026-12-08T02:47:39.194Z] k2a-sy-pw-P2:15 sleep 2
 [2026-12-08T02:47:41.194Z]   (2.00 s: sleep 2)
-[2026-12-08T02:47:41.194Z] k2a-sy-pw-P2.flow:16 key BACK
+[2026-12-08T02:47:41.194Z] k2a-sy-pw-P2:16 key BACK
 [2026-12-08T02:47:42.335Z]   (1.14 s: key BACK)
-[2026-12-08T02:47:42.335Z] k2a-sy-pw-P2.flow:17 sleep 2
+[2026-12-08T02:47:42.335Z] k2a-sy-pw-P2:17 sleep 2
 [2026-12-08T02:47:44.335Z]   (2.00 s: sleep 2)
-[2026-12-08T02:47:44.336Z] k2a-sy-pw-P2.flow:18 waitfor fabAddNew 20
+[2026-12-08T02:47:44.336Z] k2a-sy-pw-P2:18 waitfor fabAddNew 20
 [2026-12-08T02:47:44.500Z]   (0.16 s: waitfor rid:fabAddNew 20)
-[2026-12-08T02:47:44.500Z] k2a-sy-s5.flow:6 host sh <work>/scripts/events.sh 6 after-save
+[2026-12-08T02:47:44.500Z] k2a-sy-s5:6 events 6 after-save
 [2026-12-08T02:47:50.619Z]   | events after-save: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
 [2026-12-08T02:47:50.619Z]   (6.12 s: events 6 after-save)
-[2026-12-08T02:47:50.619Z] k2a-sy-s5.flow:7 host sh <work>/scripts/srv-stat.sh kpg-s5-save-merge-r2.kdbx after-save
+[2026-12-08T02:47:50.619Z] k2a-sy-s5:7 host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s5-save-merge-r2.kdbx after-save
 [2026-12-08T02:47:50.823Z]   | server kpg-s5-save-merge-r2.kdbx at after-save: 2517 bytes, mtime 2026-12-08 03:47:34.231944360 +0100 sha256 dae8d5603372efd9dc055a299661a9ae9bda79407df788a4629db6f21499df7d
 [2026-12-08T02:47:50.823Z]   | cache 28760B09706C0242BDA5FDB7D76F65B006BE329A4EE0767DB1403DC25B33D3D1.cache at after-save: 2517 bytes sha256 dae8d5603372efd9dc055a299661a9ae9bda79407df788a4629db6f21499df7d
 [2026-12-08T02:47:50.823Z]   (0.20 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s5-save-merge-r2.kdbx after-save)
@@ -198,4 +198,4 @@ total 12
 drwxrwxr-x 2 probe probe 4096 Dec  8 03:47 .
 drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
 -rw-rw-r-- 1 probe probe 2517 Dec  8 03:47 kpg-s5-save-merge-r2.kdbx
-### flow rc=0 2026-12-08T02:47:53.417Z
+### case rc=0 2026-12-08T02:47:53.417Z

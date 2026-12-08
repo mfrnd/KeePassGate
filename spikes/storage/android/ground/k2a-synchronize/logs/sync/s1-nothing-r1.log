@@ -10,8 +10,8 @@ server already running (19578)
 server kpg-s1-nothing-r1.kdbx after:  2165 bytes, mtime 2026-12-08 03:29:32.499294061 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf (from SOLD.kdbx)
 the server reached from the device after 0.2 s: HTTP/1.0 401 Unauthorized
 the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
-[2026-12-08T02:29:32.783Z] k2a-sy-s1.flow:2 include k2a-sy-open.flow
-[2026-12-08T02:29:32.783Z] k2a-sy-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T02:29:32.783Z] k2a-sy-s1:2 include k2a-sy-open
+[2026-12-08T02:29:32.783Z] k2a-sy-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T02:29:33.328Z]   |   bash arg: -p
 [2026-12-08T02:29:33.328Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T02:29:33.328Z]   |   bash arg: -c
@@ -28,41 +28,41 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
 [2026-12-08T02:29:33.328Z]   | data="keepass2android.keepass2android"
 [2026-12-08T02:29:33.328Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T02:29:33.328Z]   (0.55 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T02:29:33.328Z] k2a-sy-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T02:29:33.328Z] k2a-sy-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T02:29:37.803Z]   tapped text:OK
 [2026-12-08T02:29:40.394Z]   (7.07 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T02:29:40.394Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-08T02:29:40.394Z] k2a-sy-open:6 tap start_open_file
 [2026-12-08T02:29:40.692Z]   tapped rid:start_open_file
 [2026-12-08T02:29:40.692Z]   (0.30 s: tap rid:start_open_file)
-[2026-12-08T02:29:40.693Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-08T02:29:40.693Z] k2a-sy-open:7 tap ^HTTP..WebDav.$
 [2026-12-08T02:29:43.089Z]   tapped text:HTTP (WebDav)
 [2026-12-08T02:29:43.089Z]   (2.40 s: tap text:HTTP (WebDav))
-[2026-12-08T02:29:43.089Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-08T02:29:43.089Z] k2a-sy-open:8 waitfor http_url 20
 [2026-12-08T02:29:44.740Z]   (1.65 s: waitfor rid:http_url 20)
-[2026-12-08T02:29:44.740Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-08T02:29:44.740Z] k2a-sy-open:9 type http_url 10.0.2.2:8080/
 [2026-12-08T02:29:47.771Z]   typed '10.0.2.2:8080/'
 [2026-12-08T02:29:47.771Z]   (3.03 s: type rid:http_url 10.0.2.2:8080/)
-[2026-12-08T02:29:47.771Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-08T02:29:47.771Z] k2a-sy-open:10 type http_user kpg
 [2026-12-08T02:29:51.470Z]   typed 'kpg'
 [2026-12-08T02:29:51.470Z]   (3.70 s: type rid:http_user kpg)
-[2026-12-08T02:29:51.470Z] k2a-sy-open.flow:11 typepw http_password <the password>
+[2026-12-08T02:29:51.470Z] k2a-sy-open:11 typepw http_password <the password>
 [2026-12-08T02:29:53.884Z]   typed 24 characters
 [2026-12-08T02:29:53.885Z]   (2.41 s: typepw rid:http_password <the password>)
-[2026-12-08T02:29:53.885Z] k2a-sy-open.flow:12 dialog
+[2026-12-08T02:29:53.885Z] k2a-sy-open:12 dialog
 [2026-12-08T02:29:54.098Z]   dialog alertTitle: 'Enter WebDav login data:'
 [2026-12-08T02:29:54.198Z]   dialog button2: 'Cancel'
 [2026-12-08T02:29:54.233Z]   dialog button1: 'OK'
 [2026-12-08T02:29:54.233Z]   (0.35 s: dialog)
-[2026-12-08T02:29:54.233Z] k2a-sy-open.flow:13 tap ^OK$
+[2026-12-08T02:29:54.233Z] k2a-sy-open:13 tap ^OK$
 [2026-12-08T02:29:54.498Z]   tapped text:OK
 [2026-12-08T02:29:54.498Z]   (0.26 s: tap text:OK)
-[2026-12-08T02:29:54.498Z] k2a-sy-open.flow:14 sleep 5
+[2026-12-08T02:29:54.498Z] k2a-sy-open:14 sleep 5
 [2026-12-08T02:29:59.498Z]   (5.00 s: sleep 5)
-[2026-12-08T02:29:59.498Z] k2a-sy-open.flow:15 dialog
+[2026-12-08T02:29:59.498Z] k2a-sy-open:15 dialog
 [2026-12-08T02:29:59.782Z]   (0.28 s: dialog)
 [2026-12-08T02:29:59.782Z] sleep 2.5
 [2026-12-08T02:30:02.283Z]   (2.50 s)
-[2026-12-08T02:30:02.283Z] k2a-sy-open.flow:16 list
+[2026-12-08T02:30:02.283Z] k2a-sy-open:16 list
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   FrameLayout         (540, 1176)  id=afc_fragment_files           text='' desc=''
   RelativeLayout      (540, 201)   id=afc_viewgroup_header         text='' desc=''
@@ -78,18 +78,18 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   TextView            (365, 329)   id=afc_textview_filename        text='kpg-s1-nothing-r1.kdbx' desc=''
   TextView            (925, 381)   id=afc_textview_file_info       text='2.11 KiB, 3:29 AM' desc=''
 [2026-12-08T02:30:02.459Z]   (0.18 s: list)
-[2026-12-08T02:30:02.459Z] k2a-sy-open.flow:17 tap ^kpg-s1-nothing-r1.kdbx$
+[2026-12-08T02:30:02.459Z] k2a-sy-open:17 tap ^kpg-s1-nothing-r1.kdbx$
 [2026-12-08T02:30:03.279Z]   tapped text:kpg-s1-nothing-r1.kdbx
 [2026-12-08T02:30:03.279Z]   (0.82 s: tap text:kpg-s1-nothing-r1.kdbx 15)
-[2026-12-08T02:30:03.279Z] k2a-sy-open.flow:18 sleep 3
+[2026-12-08T02:30:03.279Z] k2a-sy-open:18 sleep 3
 [2026-12-08T02:30:06.279Z]   (3.00 s: sleep 3)
-[2026-12-08T02:30:06.279Z] k2a-sy-open.flow:19 dialog
+[2026-12-08T02:30:06.279Z] k2a-sy-open:19 dialog
 [2026-12-08T02:30:06.737Z]   (0.46 s: dialog)
-[2026-12-08T02:30:06.738Z] k2a-sy-open.flow:20 waitfor password_edit 40
+[2026-12-08T02:30:06.738Z] k2a-sy-open:20 waitfor password_edit 40
 [2026-12-08T02:30:06.820Z]   (0.08 s: waitfor rid:password_edit 40)
 [2026-12-08T02:30:06.820Z] sleep 2.5
 [2026-12-08T02:30:09.321Z]   (2.50 s)
-[2026-12-08T02:30:09.321Z] k2a-sy-open.flow:21 list
+[2026-12-08T02:30:09.321Z] k2a-sy-open:21 list
   LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
   FrameLayout         (540, 834)   id=content                      text='' desc=''
   DrawerLayout        (540, 834)   id=drawer_layout                text='' desc=''
@@ -117,26 +117,26 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (214, 1437)  id=change_db                    text='Change database' desc=''
   Button         c    (942, 1437)  id=pass_ok                      text='Unlock' desc=''
 [2026-12-08T02:30:09.540Z]   (0.22 s: list)
-[2026-12-08T02:30:09.541Z] k2a-sy-open.flow:22 typepwck password_edit <the password>
+[2026-12-08T02:30:09.541Z] k2a-sy-open:22 typepwck password_edit <the password>
 [2026-12-08T02:30:11.712Z]   typed 35 characters
 [2026-12-08T02:30:11.712Z]   (2.17 s: typepw rid:password_edit <the password>)
-[2026-12-08T02:30:11.712Z] k2a-sy-open.flow:23 tap pass_ok
+[2026-12-08T02:30:11.712Z] k2a-sy-open:23 tap pass_ok
 [2026-12-08T02:30:12.070Z]   tapped rid:pass_ok
 [2026-12-08T02:30:12.070Z]   (0.36 s: tap rid:pass_ok)
-[2026-12-08T02:30:12.070Z] k2a-sy-open.flow:24 waitfor fabAddNew 90
+[2026-12-08T02:30:12.070Z] k2a-sy-open:24 waitfor fabAddNew 90
 [2026-12-08T02:30:17.836Z]   (5.77 s: waitfor rid:fabAddNew 90)
-[2026-12-08T02:30:17.836Z] k2a-sy-open.flow:25 dialog
+[2026-12-08T02:30:17.836Z] k2a-sy-open:25 dialog
 [2026-12-08T02:30:17.950Z]   (0.11 s: dialog)
-[2026-12-08T02:30:17.950Z] k2a-sy-s1.flow:3 include k2a-sy-look.flow
-[2026-12-08T02:30:17.950Z] k2a-sy-look.flow:2 tap ^KeePassGate$
+[2026-12-08T02:30:17.950Z] k2a-sy-s1:3 include k2a-sy-look
+[2026-12-08T02:30:17.950Z] k2a-sy-look:2 tap ^KeePassGate$
 [2026-12-08T02:30:19.335Z]   tapped text:KeePassGate
 [2026-12-08T02:30:19.335Z]   (1.39 s: tap text:KeePassGate)
-[2026-12-08T02:30:19.335Z] k2a-sy-look.flow:3 sleep 2
+[2026-12-08T02:30:19.335Z] k2a-sy-look:3 sleep 2
 [2026-12-08T02:30:21.335Z]   (2.00 s: sleep 2)
-[2026-12-08T02:30:21.336Z] k2a-sy-look.flow:4 log entries listed in KeePassGate follow
+[2026-12-08T02:30:21.336Z] k2a-sy-look:4 log entries listed in KeePassGate follow
 [2026-12-08T02:30:21.336Z]   entries listed in KeePassGate follow
 [2026-12-08T02:30:21.336Z]   (0.00 s: log entries listed in KeePassGate follow)
-[2026-12-08T02:30:21.336Z] k2a-sy-look.flow:5 list
+[2026-12-08T02:30:21.336Z] k2a-sy-look:5 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -171,19 +171,19 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:30:21.449Z]   (0.11 s: list)
-[2026-12-08T02:30:21.449Z] k2a-sy-look.flow:6 key BACK
+[2026-12-08T02:30:21.449Z] k2a-sy-look:6 key BACK
 [2026-12-08T02:30:22.421Z]   (0.97 s: key BACK)
-[2026-12-08T02:30:22.421Z] k2a-sy-look.flow:7 sleep 2
+[2026-12-08T02:30:22.421Z] k2a-sy-look:7 sleep 2
 [2026-12-08T02:30:24.421Z]   (2.00 s: sleep 2)
-[2026-12-08T02:30:24.422Z] k2a-sy-look.flow:8 tap ^Passwords$
+[2026-12-08T02:30:24.422Z] k2a-sy-look:8 tap ^Passwords$
 [2026-12-08T02:30:25.846Z]   tapped text:Passwords
 [2026-12-08T02:30:25.846Z]   (1.42 s: tap text:Passwords)
-[2026-12-08T02:30:25.847Z] k2a-sy-look.flow:9 sleep 2
+[2026-12-08T02:30:25.847Z] k2a-sy-look:9 sleep 2
 [2026-12-08T02:30:27.847Z]   (2.00 s: sleep 2)
-[2026-12-08T02:30:27.847Z] k2a-sy-look.flow:10 log entries listed in Passwords follow
+[2026-12-08T02:30:27.847Z] k2a-sy-look:10 log entries listed in Passwords follow
 [2026-12-08T02:30:27.847Z]   entries listed in Passwords follow
 [2026-12-08T02:30:27.847Z]   (0.00 s: log entries listed in Passwords follow)
-[2026-12-08T02:30:27.847Z] k2a-sy-look.flow:11 list
+[2026-12-08T02:30:27.847Z] k2a-sy-look:11 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -245,31 +245,31 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:30:28.123Z]   (0.28 s: list)
-[2026-12-08T02:30:28.123Z] k2a-sy-look.flow:12 key BACK
+[2026-12-08T02:30:28.123Z] k2a-sy-look:12 key BACK
 [2026-12-08T02:30:29.114Z]   (0.99 s: key BACK)
-[2026-12-08T02:30:29.114Z] k2a-sy-look.flow:13 sleep 2
+[2026-12-08T02:30:29.114Z] k2a-sy-look:13 sleep 2
 [2026-12-08T02:30:31.115Z]   (2.00 s: sleep 2)
-[2026-12-08T02:30:31.115Z] k2a-sy-look.flow:14 waitfor fabAddNew 20
+[2026-12-08T02:30:31.115Z] k2a-sy-look:14 waitfor fabAddNew 20
 [2026-12-08T02:30:31.213Z]   (0.10 s: waitfor rid:fabAddNew 20)
-[2026-12-08T02:30:31.213Z] k2a-sy-s1.flow:4 host sh <work>/scripts/srv-stat.sh kpg-s1-nothing-r1.kdbx before-sync
+[2026-12-08T02:30:31.213Z] k2a-sy-s1:4 host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s1-nothing-r1.kdbx before-sync
 [2026-12-08T02:30:31.363Z]   | server kpg-s1-nothing-r1.kdbx at before-sync: 2165 bytes, mtime 2026-12-08 03:29:32.499294061 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T02:30:31.363Z]   | cache 35DE5C2F4B40CFE2B0F221996F200A51935E77961CF3CF620375067A5DDDEF6C.cache at before-sync: 2165 bytes sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T02:30:31.363Z]   (0.15 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s1-nothing-r1.kdbx before-sync)
-[2026-12-08T02:30:31.363Z] k2a-sy-s1.flow:5 include k2a-sy-sync.flow
-[2026-12-08T02:30:31.363Z] k2a-sy-sync.flow:3 tap More.options
+[2026-12-08T02:30:31.363Z] k2a-sy-s1:5 include k2a-sy-sync
+[2026-12-08T02:30:31.363Z] k2a-sy-sync:3 tap More.options
 [2026-12-08T02:30:31.671Z]   tapped desc:More options
 [2026-12-08T02:30:31.671Z]   (0.31 s: tap desc:More options)
-[2026-12-08T02:30:31.671Z] k2a-sy-sync.flow:4 tap ^Synchronize.database
+[2026-12-08T02:30:31.671Z] k2a-sy-sync:4 tap ^Synchronize.database
 [2026-12-08T02:30:34.021Z]   tapped textre:^Synchronize database.*
 [2026-12-08T02:30:34.021Z]   (2.35 s: tap textre:^Synchronize database.*)
-[2026-12-08T02:30:34.021Z] k2a-sy-sync.flow:5 host sh <work>/scripts/events.sh 20 synchronize
+[2026-12-08T02:30:34.021Z] k2a-sy-sync:5 events 20 synchronize
 [2026-12-08T02:30:54.569Z]   | events synchronize: TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]
 [2026-12-08T02:30:54.569Z]   (20.55 s: events 20 synchronize)
-[2026-12-08T02:30:54.569Z] k2a-sy-sync.flow:6 dialog
+[2026-12-08T02:30:54.569Z] k2a-sy-sync:6 dialog
 [2026-12-08T02:30:54.896Z]   (0.33 s: dialog)
 [2026-12-08T02:30:54.896Z] sleep 2.5
 [2026-12-08T02:30:57.397Z]   (2.50 s)
-[2026-12-08T02:30:57.397Z] k2a-sy-sync.flow:7 list
+[2026-12-08T02:30:57.397Z] k2a-sy-sync:7 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -311,20 +311,20 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:30:57.524Z]   (0.13 s: list)
-[2026-12-08T02:30:57.524Z] k2a-sy-s1.flow:6 host sh <work>/scripts/srv-stat.sh kpg-s1-nothing-r1.kdbx after-sync
+[2026-12-08T02:30:57.524Z] k2a-sy-s1:6 host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s1-nothing-r1.kdbx after-sync
 [2026-12-08T02:30:57.761Z]   | server kpg-s1-nothing-r1.kdbx at after-sync: 2165 bytes, mtime 2026-12-08 03:29:32.499294061 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T02:30:57.761Z]   | cache 35DE5C2F4B40CFE2B0F221996F200A51935E77961CF3CF620375067A5DDDEF6C.cache at after-sync: 2165 bytes sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T02:30:57.761Z]   (0.24 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-s1-nothing-r1.kdbx after-sync)
-[2026-12-08T02:30:57.761Z] k2a-sy-s1.flow:7 include k2a-sy-look.flow
-[2026-12-08T02:30:57.761Z] k2a-sy-look.flow:2 tap ^KeePassGate$
+[2026-12-08T02:30:57.761Z] k2a-sy-s1:7 include k2a-sy-look
+[2026-12-08T02:30:57.761Z] k2a-sy-look:2 tap ^KeePassGate$
 [2026-12-08T02:30:59.180Z]   tapped text:KeePassGate
 [2026-12-08T02:30:59.181Z]   (1.42 s: tap text:KeePassGate)
-[2026-12-08T02:30:59.181Z] k2a-sy-look.flow:3 sleep 2
+[2026-12-08T02:30:59.181Z] k2a-sy-look:3 sleep 2
 [2026-12-08T02:31:01.181Z]   (2.00 s: sleep 2)
-[2026-12-08T02:31:01.181Z] k2a-sy-look.flow:4 log entries listed in KeePassGate follow
+[2026-12-08T02:31:01.181Z] k2a-sy-look:4 log entries listed in KeePassGate follow
 [2026-12-08T02:31:01.181Z]   entries listed in KeePassGate follow
 [2026-12-08T02:31:01.182Z]   (0.00 s: log entries listed in KeePassGate follow)
-[2026-12-08T02:31:01.182Z] k2a-sy-look.flow:5 list
+[2026-12-08T02:31:01.182Z] k2a-sy-look:5 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -359,19 +359,19 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:31:01.307Z]   (0.13 s: list)
-[2026-12-08T02:31:01.308Z] k2a-sy-look.flow:6 key BACK
+[2026-12-08T02:31:01.308Z] k2a-sy-look:6 key BACK
 [2026-12-08T02:31:02.225Z]   (0.92 s: key BACK)
-[2026-12-08T02:31:02.225Z] k2a-sy-look.flow:7 sleep 2
+[2026-12-08T02:31:02.225Z] k2a-sy-look:7 sleep 2
 [2026-12-08T02:31:04.226Z]   (2.00 s: sleep 2)
-[2026-12-08T02:31:04.226Z] k2a-sy-look.flow:8 tap ^Passwords$
+[2026-12-08T02:31:04.226Z] k2a-sy-look:8 tap ^Passwords$
 [2026-12-08T02:31:05.614Z]   tapped text:Passwords
 [2026-12-08T02:31:05.614Z]   (1.39 s: tap text:Passwords)
-[2026-12-08T02:31:05.614Z] k2a-sy-look.flow:9 sleep 2
+[2026-12-08T02:31:05.614Z] k2a-sy-look:9 sleep 2
 [2026-12-08T02:31:07.614Z]   (2.00 s: sleep 2)
-[2026-12-08T02:31:07.614Z] k2a-sy-look.flow:10 log entries listed in Passwords follow
+[2026-12-08T02:31:07.614Z] k2a-sy-look:10 log entries listed in Passwords follow
 [2026-12-08T02:31:07.614Z]   entries listed in Passwords follow
 [2026-12-08T02:31:07.614Z]   (0.00 s: log entries listed in Passwords follow)
-[2026-12-08T02:31:07.614Z] k2a-sy-look.flow:11 list
+[2026-12-08T02:31:07.614Z] k2a-sy-look:11 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -433,11 +433,11 @@ the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:31:07.745Z]   (0.13 s: list)
-[2026-12-08T02:31:07.745Z] k2a-sy-look.flow:12 key BACK
+[2026-12-08T02:31:07.745Z] k2a-sy-look:12 key BACK
 [2026-12-08T02:31:08.773Z]   (1.03 s: key BACK)
-[2026-12-08T02:31:08.773Z] k2a-sy-look.flow:13 sleep 2
+[2026-12-08T02:31:08.773Z] k2a-sy-look:13 sleep 2
 [2026-12-08T02:31:10.773Z]   (2.00 s: sleep 2)
-[2026-12-08T02:31:10.773Z] k2a-sy-look.flow:14 waitfor fabAddNew 20
+[2026-12-08T02:31:10.773Z] k2a-sy-look:14 waitfor fabAddNew 20
 [2026-12-08T02:31:10.863Z]   (0.09 s: waitfor rid:fabAddNew 20)
 server already running (19578)
 server kpg-s1-nothing-r1.kdbx at end: 2165 bytes, mtime 2026-12-08 03:29:32.499294061 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
@@ -450,4 +450,4 @@ total 12
 drwxrwxr-x 2 probe probe 4096 Dec  8 03:29 .
 drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
 -rw-r--r-- 1 probe probe 2165 Dec  8 03:29 kpg-s1-nothing-r1.kdbx
-### flow rc=0 2026-12-08T02:31:13.382Z
+### case rc=0 2026-12-08T02:31:13.382Z

@@ -1,4 +1,4 @@
-### 2026-12-08T02:57:05.396Z kpd-add kpd save-aes-plain flow=kpd-A.flow opened=S-aes-plain arriving=- reset=snapshot state=kpd FLOW=kpd-A.flow (versionName=2.7)
+### 2026-12-08T02:57:05.396Z kpd-add kpd save-aes-plain routine=kpd-A opened=S-aes-plain arriving=- reset=snapshot state=kpd ROUTINE=kpd-A (versionName=2.7)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.2 s, adb 0.2 s
 device clock 2026-12-08T00:56:03, host 2026-12-08T02:57:07.842Z
@@ -7,8 +7,8 @@ new session after the load (8.0 s)
 state kpd as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-aes-plain.kdbx: 1 file pushed, 0 skipped. 45.1 MB/s (7719 bytes in 0.000s)
 pushed sha256 4d0f2cc039c38ee4902c6048e8478b65f95b29114b811384c4d710de762dc887
-[2026-12-08T02:57:16.135Z] kpd-A.flow:4 include kpd-open.flow
-[2026-12-08T02:57:16.135Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+[2026-12-08T02:57:16.135Z] kpd-A:4 include kpd-open
+[2026-12-08T02:57:16.135Z] kpd-open:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.android.keepass
   bash arg: -c
@@ -25,26 +25,26 @@ args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
 data="com.android.keepass"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T02:57:16.535Z]   (0.40 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
-[2026-12-08T02:57:16.535Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-08T02:57:16.535Z] kpd-open:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
 [2026-12-08T02:57:18.964Z]   (2.43 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
-[2026-12-08T02:57:18.964Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-08T02:57:18.964Z] kpd-open:6 tapuntil open@^OPEN$ Show.roots 40
 [2026-12-08T02:57:19.552Z]   tapped (137, 453) 'OPEN'
 [2026-12-08T02:57:21.437Z]   desc:Show roots after 1 press(es)
 [2026-12-08T02:57:21.437Z]   (2.47 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
-[2026-12-08T02:57:21.437Z] kpd-open.flow:7 include picker.flow
-[2026-12-08T02:57:21.437Z] picker.flow:4 pick kpd-save-aes-plain.kdbx
+[2026-12-08T02:57:21.437Z] kpd-open:7 include picker
+[2026-12-08T02:57:21.437Z] picker:4 pick kpd-save-aes-plain.kdbx
 [2026-12-08T02:57:22.012Z]   tapped (350, 1271) 'kpd-save-aes-plain.kdbx'
 [2026-12-08T02:57:22.012Z]   (0.58 s: pick kpd-save-aes-plain.kdbx)
-[2026-12-08T02:57:22.013Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-08T02:57:22.013Z] kpd-open:8 waitfor pass_ok 40
 [2026-12-08T02:57:23.992Z]   (1.98 s: waitfor rid:pass_ok 40)
-[2026-12-08T02:57:23.992Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-08T02:57:23.992Z] kpd-open:9 typepwck password@.* <the password>
 [2026-12-08T02:57:27.361Z]   typed 35 characters
 [2026-12-08T02:57:27.361Z]   (3.37 s: typepw rid:password <the password>)
-[2026-12-08T02:57:27.361Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-08T02:57:27.361Z] kpd-open:10 tapuntil pass_ok add_entry 60
 [2026-12-08T02:57:27.887Z]   tapped (137, 1045) 'OK'
 [2026-12-08T02:57:30.812Z]   rid:add_entry after 1 press(es)
 [2026-12-08T02:57:30.813Z]   (3.45 s: tapuntil rid:pass_ok rid:add_entry 60)
-[2026-12-08T02:57:30.813Z] kpd-A.flow:5 list
+[2026-12-08T02:57:30.813Z] kpd-A:5 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
@@ -69,23 +69,23 @@ data="android.intent.category.LAUNCHER"
   Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
   Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
 [2026-12-08T02:57:31.056Z]   (0.24 s: list)
-[2026-12-08T02:57:31.056Z] kpd-A.flow:6 tapor add_entry 415 2141
+[2026-12-08T02:57:31.056Z] kpd-A:6 tapor add_entry 415 2141
 [2026-12-08T02:57:32.624Z]   tapped (416, 2142) 'ADD ENTRY'
 [2026-12-08T02:57:32.624Z]   (1.57 s: tapor rid:add_entry 415 2141)
-[2026-12-08T02:57:32.624Z] kpd-A.flow:7 waitfor entry_save 30
+[2026-12-08T02:57:32.624Z] kpd-A:7 waitfor entry_save 30
 [2026-12-08T02:57:32.751Z]   (0.13 s: waitfor rid:entry_save 30)
-[2026-12-08T02:57:32.752Z] kpd-A.flow:8 type entry_title@.* droid-added
+[2026-12-08T02:57:32.752Z] kpd-A:8 type entry_title@.* droid-added
 [2026-12-08T02:57:36.516Z]   typed 'droid-added'
 [2026-12-08T02:57:36.516Z]   (3.76 s: type rid:entry_title droid-added)
-[2026-12-08T02:57:36.516Z] kpd-A.flow:9 tapor entry_save 140 2141
+[2026-12-08T02:57:36.516Z] kpd-A:9 tapor entry_save 140 2141
 [2026-12-08T02:57:36.990Z]   tapped (121, 1457) 'SAVE'
 [2026-12-08T02:57:36.990Z]   (0.47 s: tapor rid:entry_save 140 2141)
-[2026-12-08T02:57:36.990Z] kpd-A.flow:10 waitfor entry_text@^droid-added$ 40
+[2026-12-08T02:57:36.990Z] kpd-A:10 waitfor entry_text@^droid-added$ 40
 [2026-12-08T02:57:39.412Z]   (2.42 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("droid-added") 40)
-[2026-12-08T02:57:39.412Z] kpd-A.flow:11 sleep 5
+[2026-12-08T02:57:39.412Z] kpd-A:11 sleep 5
 [2026-12-08T02:57:40.641Z]   /sdcard/Download/kpd-save-aes-plain.kdbx written and steady after 1.2 s: 1bb3a35454a69f460c6ef1fb46ee81b83eb05b0dbb6f9935b4038e194a588df7
 [2026-12-08T02:57:40.641Z]   (1.23 s: devsaved /sdcard/Download/kpd-save-aes-plain.kdbx 4d0f2cc039c38ee4902c6048e8478b65f95b29114b811384c4d710de762dc887 60)
-[2026-12-08T02:57:40.641Z] kpd-A.flow:12 list
+[2026-12-08T02:57:40.641Z] kpd-A:12 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
@@ -117,4 +117,4 @@ total 12
 
 device kpd-save-aes-plain.kdbx sha256 1bb3a35454a69f460c6ef1fb46ee81b83eb05b0dbb6f9935b4038e194a588df7 7271 bytes, mtime 2026-12-08 03:57:36.508000000 +0100
 /sdcard/Download/kpd-save-aes-plain.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7271 bytes in 0.045s)
-### flow rc=0 2026-12-08T02:57:43.175Z
+### case rc=0 2026-12-08T02:57:43.175Z

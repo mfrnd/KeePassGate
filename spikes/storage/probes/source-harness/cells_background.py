@@ -168,13 +168,13 @@ def cells():
     out = []
     for log in sorted((REC / "logs" / "sync").glob("*.log")):
         run = log.stem
-        flow = re.search(r"flow=(\S+)", log.read_text(encoding="utf-8").splitlines()[0]).group(1)
+        routine = re.search(r"routine=(\S+)", log.read_text(encoding="utf-8").splitlines()[0]).group(1)
         lines = verdicts.get(run, [])
-        if flow == "k2a-sftp-s2.flow":
+        if routine == "k2a-sftp-s2":
             continue  # writes nothing of the database code's own
-        if flow == "k2a-adv-run.flow":
+        if routine == "k2a-adv-run":
             out.append(_adv(run, lines))
-        elif flow == "k2a-sftp-s4.flow":
+        elif routine == "k2a-sftp-s4":
             out.append(_sftp_s4(run, lines))
         else:
             out.append(_item1_and_2(run, lines))

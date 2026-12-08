@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scope import Scope
 
 IDS = ('alertTitle', 'message', 'button3', 'button2', 'button1')
-STEP = re.compile(r'^\[[^]]+\] (?:\S+\.flow:\d+ )?(\S+)(.*)$')
+STEP = re.compile(r'^\[[^]]+\] (?:\S+:\d+ )?(\S+)(.*)$')
 NODE = re.compile(r"""\bid=(\S*)\s+text=('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*") desc=""")
 DIALOG = re.compile(r"""^(?:\[[^]]+\])?\s+dialog ([\w.]+): ('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")$""")
 WAIT = re.compile(r"""^(?:\[[^]]+\])?\s+('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|(?:id|rid|text|textre|desc|ui):.+?)"""

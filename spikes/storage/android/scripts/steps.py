@@ -76,15 +76,16 @@ With `kpy`, a press is logged with its center and label as well, `tapped (x, y) 
 the first of its text, description and id: the KeePassDX measurement's check finds an answer by
 that line. With `waits` as well, a wait (`ifthen`, `ifnot`) and a `checkstate` carrying a step label
 are logged in the label's words alone, its pattern and the routine it runs named: `'Merge.changes'
-is there: running k2a-bg-pending.flow`, `'fabAddNew' is not there: k2a-bg-second.flow skipped`,
+is there: running k2a-bg-pending`, `'fabAddNew' is not there: k2a-bg-second skipped`,
 `'^Always.merge.on.conflict$' checked=true`, by which the background measurement's check reads an
 answer. A `checkstate` SPEC `textre:<regex>` finds its row by the regex.
 
 SPEC is wd.Session.by's: `id:<resource id>`, `text:<exact>`, `textre:<regex>`, `desc:<exact>`,
 `ui:<UiSelector>`. `${VAR}` in any string is replaced from ctx.
 
-A step may begin with its step label, `<routine>.flow:<n> <command>`: the name of the routine the
-step belongs to, the step's number in it, and the command in the label's own words. The step is
+A step may begin with its step label, `<routine>:<n> <command>`: the name the case file gives the
+routine the step belongs to, the step's number in it, and the command in the label's own words, a
+host script named by the path the step runs it from. The step is
 then logged under its label, and its own form closes it with its time (`  (0.42 s: tap
 rid:menu_save)`), so that the checks, which find a step by its label and read what a step printed
 up to the next timed line, find every step where they look for it. A step that is a label alone is
@@ -146,8 +147,8 @@ CACHE_DIR = '/data/data/keepass2android.keepass2android/no_backup/OfflineCache'
 # or types nothing twice.
 STALE_AGAIN = ('tap', 'maybe', 'waitfor', 'type', 'typepw', 'dialog', 'list', 'assert', 'gone', 'pick', 'tapor',
                'checkstate')
-# A step label: `<routine>.flow:<n>`, a routine's name and the step's number, then its command.
-OLD_LINE = re.compile(r'^\S+\.flow:\d+(?: |$)')
+# A step label: `<routine>:<n>`, a routine's name and the step's number, then its command.
+LABEL = re.compile(r'^\S+:\d+(?: |$)')
 
 
 def sha256(path):
@@ -171,16 +172,16 @@ def center(bounds):
 class Runner:
     def __init__(self, wd, adb, out, kpy=False, waits=False, pace=None):
         self.wd, self.adb, self.out, self.kpy, self.waits = wd, adb, out, kpy, waits
-        self.old = None
+        self.label = None
         self.polls = (0, 0)
         # The pace's moments (pace.py), the first moment a step may match, and the last paced
         # step's moment here and in the pace file.
         self.pace, self.pi, self.paced_at = pace, 0, None
 
-    def paced(self, old):
-        """The wait before a step carrying the step label `old`, to the pace file's interval since
-        the last paced step (the module's comment)."""
-        w = old.split()
+    def paced(self, label):
+        """The wait before a step carrying the step label `label`, to the pace file's interval
+        since the last paced step (the module's comment)."""
+        w = label.split()
         key = ' '.join(w[:2])
         hit = next((j for j in range(self.pi, min(len(self.pace), self.pi + 60)) if self.pace[j][1] == key), None)
         if hit is None:
@@ -195,9 +196,9 @@ class Runner:
         self.paced_at = (time.monotonic(), rec)
         self.pi = hit + 1
 
-    def old_words(self):
+    def label_words(self):
         """The command words of the running step's label, when it carries a label."""
-        return self.old.split()[1:] if self.waits and self.old else None
+        return self.label.split()[1:] if self.waits and self.label else None
 
     def where(self, el):
         """An element's center and its label, as a press is logged with them: its text, else its
@@ -456,21 +457,21 @@ class Runner:
 
     def run(self, steps, ctx):
         for st in steps:
-            old = None
-            if st and isinstance(st[0], str) and OLD_LINE.match(st[0]):
-                old, st = self.sub(st[0], ctx), st[1:]
+            label = None
+            if st and isinstance(st[0], str) and LABEL.match(st[0]):
+                label, st = self.sub(st[0], ctx), st[1:]
             if not st:
-                self.log(old)
+                self.log(label)
                 continue
-            if old and self.pace:
-                self.paced(old)
+            if label and self.pace:
+                self.paced(label)
             st = self.sub(st, ctx) if st[0] not in ('ifthen', 'ifnot') else \
                 (st[0],) + tuple(self.sub(list(st[1:3]), ctx)) + (st[3],)
             t0 = time.monotonic()
             shown = st[:2] + ('<the password>',) if st[0] in ('typepw', 'typepwdx') else st
             text = ' '.join(str(x) for x in shown if not isinstance(x, (list, tuple)))
-            self.log(old or text)
-            self.old = old
+            self.log(label or text)
+            self.label = label
             try:
                 try:
                     self.step(st, ctx)
@@ -487,14 +488,14 @@ class Runner:
                 # A target never reached is named as its step label writes it, `tapuntil: never
                 # reached add_button`, which the KeePassDX measurement's check reads, and a press on
                 # nothing as `tap: no node matches add_button`.
-                w = (old or '').split()
+                w = (label or '').split()
                 if st[0] in ('tapuntil', 'longpressuntil') and len(w) > 3 and w[1] == st[0] and \
                         str(e).startswith(st[0] + ': never reached '):
                     raise Failed(f'{st[0]}: never reached {w[3]}') from e
                 if st[0] == 'tap' and len(w) > 2 and w[1] == 'tap' and str(e).startswith('tap: nothing matches '):
                     raise Failed(f'tap: no node matches {w[2]}') from e
                 raise
-            self.log(f'  ({time.monotonic() - t0:.2f} s' + (f': {text})' if old else ')'))
+            self.log(f'  ({time.monotonic() - t0:.2f} s' + (f': {text})' if label else ')'))
 
     def step(self, st, ctx):
         cmd, a = st[0], st[1:]
@@ -736,7 +737,7 @@ class Runner:
         elif cmd in ('ifthen', 'ifnot'):
             el = self.wait_any(a[0], float(a[1]))
             go = (el is None) == (cmd == 'ifnot')
-            w = self.old_words()
+            w = self.label_words()
             if w and len(w) > 3 and w[0] == cmd:
                 # The label's words: the pattern and the routine as the step label names them.
                 self.log(f'  {w[1]!r} is {"not " if el is None else ""}there: '
@@ -768,7 +769,7 @@ class Runner:
                     break
             # Words of their own where nothing is found to check, so that no state is read off
             # them; with `waits`, the step label's pattern in place of the row's text.
-            w = self.old_words()
+            w = self.label_words()
             name = w[1] if w and len(w) > 1 and w[0] == 'checkstate' else a[0]
             self.log(f'  {name!r} checked={state}' if state else f'  checkstate: no checkable node found for {name!r}')
         elif cmd == 'devsaved':

@@ -436,4 +436,4 @@ pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/AA96D84
 cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/AA96D84238389CB634F7627F759D99A07D12CCEB09449840E454C8515A4CE654.cache.baseversion: F1D29D98DAE736745B9ABE55FF0FEE521E9B24B28D6E4FC735A47703AE55F3E7
 cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/AA96D84238389CB634F7627F759D99A07D12CCEB09449840E454C8515A4CE654.cache.version: 783EF8AF61CFF94A2D5602A442A62BD9F3742FF3D17FF7DA74E89564716F3D11
 pulled local backup http10.0.2.28080kpg-dav-AB-r2.kdbx -> cache-localbackup.kdbx sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
-### flow rc=1 2026-12-08T01:08:14.963Z
+### case rc=1 2026-12-08T01:08:14.963Z

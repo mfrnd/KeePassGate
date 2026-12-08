@@ -1,4 +1,4 @@
-### 2026-12-08T11:29:17.411Z dx-mf kpdx mfHL-r1 flow=kpdx-B-from.flow target=HL source=HLa reset=snapshot state=dx NAME=kpdx-mfHL SRCNAME=kpdx-mfHL-src FLOW=kpdx-B-from.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T11:29:17.411Z dx-mf kpdx mfHL-r1 routine=kpdx-B-from target=HL source=HLa reset=snapshot state=dx NAME=kpdx-mfHL SRCNAME=kpdx-mfHL-src ROUTINE=kpdx-B-from TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.6 s, adb 0.3 s
 device clock 2026-12-08T10:57:40, host 2026-12-08T11:29:20.596Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/HL.kdbx: 1 file pushed, 0 skipped. 273.2 MB/s (19221 bytes in 0.000s)
 target sha256 2d7d7ec489ea94b1d4286d97f62d9f4214d0008c61668e76e79b396345e9a7b9
 arriving sha256 a584a05d91eec463d8d09566d0ad47fcbde99a0a33618112fd1bd7bcd56242c0
-[2026-12-08T11:29:29.229Z] kpdx-B-from.flow:5 include kpdx-open.flow
-[2026-12-08T11:29:29.229Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T11:29:29.229Z] kpdx-B-from:5 include kpdx-open
+[2026-12-08T11:29:29.229Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,74 +26,74 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T11:29:29.662Z]   (0.43 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T11:29:29.662Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T11:29:29.662Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T11:29:31.916Z]   (2.25 s: waitfor rid:open_database_button 30)
-[2026-12-08T11:29:31.916Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T11:29:31.916Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T11:29:32.850Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T11:29:38.346Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T11:29:40.044Z]   desc:Show roots after 2 press(es)
 [2026-12-08T11:29:40.044Z]   (8.13 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T11:29:40.044Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T11:29:40.044Z] picker.flow:4 pick kpdx-mfHL.kdbx
+[2026-12-08T11:29:40.044Z] kpdx-open:7 include picker
+[2026-12-08T11:29:40.044Z] picker:4 pick kpdx-mfHL.kdbx
 [2026-12-08T11:29:40.811Z]   tapped (347, 1271) 'kpdx-mfHL.kdbx'
 [2026-12-08T11:29:40.811Z]   (0.77 s: pick kpdx-mfHL.kdbx)
-[2026-12-08T11:29:40.811Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T11:29:40.811Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T11:29:45.639Z]   (4.83 s: waitfor rid:password_text_view 40)
-[2026-12-08T11:29:45.639Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T11:29:45.639Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T11:29:48.631Z]   typed 35 characters
 [2026-12-08T11:29:48.631Z]   (2.99 s: typepw rid:password_text_view <the password>)
-[2026-12-08T11:29:48.631Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T11:29:48.631Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T11:29:49.093Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:29:55.417Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:30:01.706Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:30:07.548Z]   rid:add_button after 3 press(es)
 [2026-12-08T11:30:07.548Z]   (18.92 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T11:30:07.548Z] kpdx-B-from.flow:6 adb push <work>/work/base/HLa.kdbx /sdcard/Download/kpdx-mfHL-src.kdbx
+[2026-12-08T11:30:07.548Z] kpdx-B-from:6 adb push <home>/kpg-emulator/files/bases/HLa.kdbx /sdcard/Download/kpdx-mfHL-src.kdbx
 <home>/kpg-emulator/files/bases/HLa.kdbx: 1 file pushed, 0 skipped. 128.5 MB/s (19237 bytes in 0.000s)
 [2026-12-08T11:30:07.572Z]   (0.02 s: raw push <home>/kpg-emulator/files/bases/HLa.kdbx /sdcard/Download/kpdx-mfHL-src.kdbx)
-[2026-12-08T11:30:07.572Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-mfHL-src.kdbx
+[2026-12-08T11:30:07.572Z] kpdx-B-from:7 sh sha256sum /sdcard/Download/kpdx-mfHL-src.kdbx
 a584a05d91eec463d8d09566d0ad47fcbde99a0a33618112fd1bd7bcd56242c0  /sdcard/Download/kpdx-mfHL-src.kdbx
 [2026-12-08T11:30:07.631Z]   (0.06 s: raw shell sha256sum /sdcard/Download/kpdx-mfHL-src.kdbx)
-[2026-12-08T11:30:07.631Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-08T11:30:07.631Z] kpdx-B-from:8 sleep 4
 [2026-12-08T11:30:11.632Z]   (4.00 s: sleep 4)
-[2026-12-08T11:30:11.632Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-08T11:30:11.632Z] kpdx-B-from:9 drawer menu_merge_from
 [2026-12-08T11:30:33.236Z]   drawer open after 5 attempt(s)
 [2026-12-08T11:30:33.236Z]   (21.60 s: drawer rid:menu_merge_from)
-[2026-12-08T11:30:33.236Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-08T11:30:33.236Z] kpdx-B-from:10 tap menu_merge_from
 [2026-12-08T11:30:34.191Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
 [2026-12-08T11:30:34.191Z]   (0.95 s: tap rid:menu_merge_from)
-[2026-12-08T11:30:34.191Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T11:30:34.191Z] kpdx-B-from:11 waitfor setup_check_password_edit_text 20
 [2026-12-08T11:30:35.268Z]   (1.08 s: waitfor rid:setup_check_password_edit_text 20)
-[2026-12-08T11:30:35.268Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T11:30:35.268Z] kpdx-B-from:12 type setup_check_password_edit_text dumm
 [2026-12-08T11:30:38.305Z]   typed 'dumm'
 [2026-12-08T11:30:38.305Z]   (3.04 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T11:30:38.305Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T11:30:38.305Z] kpdx-B-from:13 tapuntil ^Check$ Show.roots 30
 [2026-12-08T11:30:39.530Z]   tapped (887, 1111) 'Check'
 [2026-12-08T11:30:41.735Z]   desc:Show roots after 1 press(es)
 [2026-12-08T11:30:41.736Z]   (3.43 s: tapuntil text:Check desc:Show roots 30)
-[2026-12-08T11:30:41.736Z] kpdx-B-from.flow:14 include picker-src.flow
-[2026-12-08T11:30:41.736Z] picker-src.flow:2 pick kpdx-mfHL-src.kdbx
+[2026-12-08T11:30:41.736Z] kpdx-B-from:14 include picker-src
+[2026-12-08T11:30:41.736Z] picker-src:2 pick kpdx-mfHL-src.kdbx
 [2026-12-08T11:30:42.072Z]   tapped (350, 1271) 'kpdx-mfHL-src.kdbx'
 [2026-12-08T11:30:42.072Z]   (0.34 s: pick kpdx-mfHL-src.kdbx)
-[2026-12-08T11:30:42.072Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-08T11:30:42.072Z] kpdx-B-from:15 waitfor title_database 30
 [2026-12-08T11:30:45.777Z]   (3.70 s: waitfor rid:title_database 30)
-[2026-12-08T11:30:45.777Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-08T11:30:45.777Z] kpdx-B-from:16 typepw password_text_view <the password>
 [2026-12-08T11:30:48.952Z]   typed 35 characters
 [2026-12-08T11:30:48.952Z]   (3.18 s: typepw rid:password_text_view <the password>)
-[2026-12-08T11:30:48.952Z] kpdx-B-from.flow:17 mark /sdcard/Download/kpdx-mfHL.kdbx
+[2026-12-08T11:30:48.952Z] kpdx-B-from:17 mark /sdcard/Download/kpdx-mfHL.kdbx
 [2026-12-08T11:30:48.996Z]   marked /sdcard/Download/kpdx-mfHL.kdbx sha256 2d7d7ec489ea94b1
 [2026-12-08T11:30:48.996Z]   (0.04 s: mark /sdcard/Download/kpdx-mfHL.kdbx)
-[2026-12-08T11:30:48.996Z] kpdx-B-from.flow:18 tap ^OK$
+[2026-12-08T11:30:48.996Z] kpdx-B-from:18 tap ^OK$
 [2026-12-08T11:30:49.529Z]   tapped (887, 1173) 'OK'
 [2026-12-08T11:30:49.529Z]   (0.53 s: tap text:OK)
-[2026-12-08T11:30:49.529Z] kpdx-B-from.flow:19 waitchange /sdcard/Download/kpdx-mfHL.kdbx 90
+[2026-12-08T11:30:49.529Z] kpdx-B-from:19 waitchange /sdcard/Download/kpdx-mfHL.kdbx 90
 [2026-12-08T11:30:53.990Z]   waitchange: /sdcard/Download/kpdx-mfHL.kdbx changed after 1.2 s, stable, sha256 5086ec3b1d597c49
 [2026-12-08T11:30:53.990Z]   (4.46 s: waitchange /sdcard/Download/kpdx-mfHL.kdbx 90 90)
-[2026-12-08T11:30:53.990Z] kpdx-B-from.flow:20 sleep 2
+[2026-12-08T11:30:53.990Z] kpdx-B-from:20 sleep 2
 [2026-12-08T11:30:55.991Z]   (2.00 s: sleep 2)
-[2026-12-08T11:30:55.991Z] kpdx-B-from.flow:21 dialog
+[2026-12-08T11:30:55.991Z] kpdx-B-from:21 dialog
 [2026-12-08T11:30:56.271Z]   (0.28 s: dialog)
-[2026-12-08T11:30:56.271Z] kpdx-B-from.flow:22 list
+[2026-12-08T11:30:56.271Z] kpdx-B-from:22 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -200,4 +200,4 @@ device kpdx-mfHL-src.kdbx sha256 a584a05d91eec463d8d09566d0ad47fcbde99a0a3361811
 /sdcard/Download/kpdx-mfHL-src.kdbx: 1 file pulled, 0 skipped. 2.1 MB/s (19237 bytes in 0.009s)
 device kpdx-mfHL.kdbx sha256 5086ec3b1d597c490d33f8d1eaf5206f68f7e04e9575ff2276aab63cc91313c7 21485 bytes, mtime 2026-12-08 12:30:49.772000000 +0100
 /sdcard/Download/kpdx-mfHL.kdbx: 1 file pulled, 0 skipped. 0.5 MB/s (21485 bytes in 0.045s)
-### flow rc=0 2026-12-08T11:30:59.025Z
+### case rc=0 2026-12-08T11:30:59.025Z

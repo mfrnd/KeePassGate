@@ -1,4 +1,4 @@
-### 2026-12-08T11:27:36.059Z dx-mf kpdx mfHNESTrev-r1 flow=kpdx-B-from.flow target=HNESTa source=HNESTg reset=snapshot state=dx NAME=kpdx-mfHNESTrev SRCNAME=kpdx-mfHNESTrev-src FLOW=kpdx-B-from.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T11:27:36.059Z dx-mf kpdx mfHNESTrev-r1 routine=kpdx-B-from target=HNESTa source=HNESTg reset=snapshot state=dx NAME=kpdx-mfHNESTrev SRCNAME=kpdx-mfHNESTrev-src ROUTINE=kpdx-B-from TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.1 s, adb 0.3 s
 device clock 2026-12-08T10:57:40, host 2026-12-08T11:27:40.027Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/HNESTa.kdbx: 1 file pushed, 0 skipped. 46.6 MB/s (15893 bytes in 0.000s)
 target sha256 90ed6d9b66739061c261d7e55b86a8750f387a340e133a9dae991cb8b6c974a4
 arriving sha256 adfcc4f2dc81203e2b3242647b216e1e155ba9bc138ae833481f9cbc31c08000
-[2026-12-08T11:27:47.264Z] kpdx-B-from.flow:5 include kpdx-open.flow
-[2026-12-08T11:27:47.264Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T11:27:47.264Z] kpdx-B-from:5 include kpdx-open
+[2026-12-08T11:27:47.264Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,74 +26,74 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T11:27:47.659Z]   (0.39 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T11:27:47.659Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T11:27:47.659Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T11:27:49.973Z]   (2.31 s: waitfor rid:open_database_button 30)
-[2026-12-08T11:27:49.973Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T11:27:49.973Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T11:27:50.314Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T11:27:56.006Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T11:27:57.554Z]   desc:Show roots after 2 press(es)
 [2026-12-08T11:27:57.555Z]   (7.58 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T11:27:57.555Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T11:27:57.555Z] picker.flow:4 pick kpdx-mfHNESTrev.kdbx
+[2026-12-08T11:27:57.555Z] kpdx-open:7 include picker
+[2026-12-08T11:27:57.555Z] picker:4 pick kpdx-mfHNESTrev.kdbx
 [2026-12-08T11:27:58.169Z]   tapped (350, 1271) 'kpdx-mfHNESTrev.kdbx'
 [2026-12-08T11:27:58.169Z]   (0.61 s: pick kpdx-mfHNESTrev.kdbx)
-[2026-12-08T11:27:58.169Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T11:27:58.169Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T11:28:02.426Z]   (4.26 s: waitfor rid:password_text_view 40)
-[2026-12-08T11:28:02.426Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T11:28:02.426Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T11:28:05.397Z]   typed 35 characters
 [2026-12-08T11:28:05.397Z]   (2.97 s: typepw rid:password_text_view <the password>)
-[2026-12-08T11:28:05.397Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T11:28:05.397Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T11:28:06.640Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:28:12.338Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:28:18.011Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T11:28:24.152Z]   rid:add_button after 3 press(es)
 [2026-12-08T11:28:24.152Z]   (18.75 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T11:28:24.152Z] kpdx-B-from.flow:6 adb push <work>/work/base/HNESTg.kdbx /sdcard/Download/kpdx-mfHNESTrev-src.kdbx
+[2026-12-08T11:28:24.152Z] kpdx-B-from:6 adb push <home>/kpg-emulator/files/bases/HNESTg.kdbx /sdcard/Download/kpdx-mfHNESTrev-src.kdbx
 <home>/kpg-emulator/files/bases/HNESTg.kdbx: 1 file pushed, 0 skipped. 227.4 MB/s (16117 bytes in 0.000s)
 [2026-12-08T11:28:24.211Z]   (0.06 s: raw push <home>/kpg-emulator/files/bases/HNESTg.kdbx /sdcard/Download/kpdx-mfHNESTrev-src.kdbx)
-[2026-12-08T11:28:24.212Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-mfHNESTrev-src.kdbx
+[2026-12-08T11:28:24.212Z] kpdx-B-from:7 sh sha256sum /sdcard/Download/kpdx-mfHNESTrev-src.kdbx
 adfcc4f2dc81203e2b3242647b216e1e155ba9bc138ae833481f9cbc31c08000  /sdcard/Download/kpdx-mfHNESTrev-src.kdbx
 [2026-12-08T11:28:24.299Z]   (0.09 s: raw shell sha256sum /sdcard/Download/kpdx-mfHNESTrev-src.kdbx)
-[2026-12-08T11:28:24.299Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-08T11:28:24.299Z] kpdx-B-from:8 sleep 4
 [2026-12-08T11:28:28.299Z]   (4.00 s: sleep 4)
-[2026-12-08T11:28:28.299Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-08T11:28:28.299Z] kpdx-B-from:9 drawer menu_merge_from
 [2026-12-08T11:28:50.628Z]   drawer open after 5 attempt(s)
 [2026-12-08T11:28:50.628Z]   (22.33 s: drawer rid:menu_merge_from)
-[2026-12-08T11:28:50.628Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-08T11:28:50.628Z] kpdx-B-from:10 tap menu_merge_from
 [2026-12-08T11:28:51.750Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
 [2026-12-08T11:28:51.750Z]   (1.12 s: tap rid:menu_merge_from)
-[2026-12-08T11:28:51.750Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T11:28:51.750Z] kpdx-B-from:11 waitfor setup_check_password_edit_text 20
 [2026-12-08T11:28:52.931Z]   (1.18 s: waitfor rid:setup_check_password_edit_text 20)
-[2026-12-08T11:28:52.931Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T11:28:52.931Z] kpdx-B-from:12 type setup_check_password_edit_text dumm
 [2026-12-08T11:28:56.509Z]   typed 'dumm'
 [2026-12-08T11:28:56.509Z]   (3.58 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T11:28:56.509Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T11:28:56.509Z] kpdx-B-from:13 tapuntil ^Check$ Show.roots 30
 [2026-12-08T11:28:57.779Z]   tapped (887, 1111) 'Check'
 [2026-12-08T11:29:00.352Z]   desc:Show roots after 1 press(es)
 [2026-12-08T11:29:00.352Z]   (3.84 s: tapuntil text:Check desc:Show roots 30)
-[2026-12-08T11:29:00.353Z] kpdx-B-from.flow:14 include picker-src.flow
-[2026-12-08T11:29:00.353Z] picker-src.flow:2 pick kpdx-mfHNESTrev-src.kdbx
+[2026-12-08T11:29:00.353Z] kpdx-B-from:14 include picker-src
+[2026-12-08T11:29:00.353Z] picker-src:2 pick kpdx-mfHNESTrev-src.kdbx
 [2026-12-08T11:29:01.118Z]   tapped (350, 1271) 'kpdx-mfHNESTrev-src.kdbx'
 [2026-12-08T11:29:01.118Z]   (0.77 s: pick kpdx-mfHNESTrev-src.kdbx)
-[2026-12-08T11:29:01.118Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-08T11:29:01.118Z] kpdx-B-from:15 waitfor title_database 30
 [2026-12-08T11:29:04.710Z]   (3.59 s: waitfor rid:title_database 30)
-[2026-12-08T11:29:04.710Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-08T11:29:04.710Z] kpdx-B-from:16 typepw password_text_view <the password>
 [2026-12-08T11:29:07.823Z]   typed 35 characters
 [2026-12-08T11:29:07.823Z]   (3.11 s: typepw rid:password_text_view <the password>)
-[2026-12-08T11:29:07.823Z] kpdx-B-from.flow:17 mark /sdcard/Download/kpdx-mfHNESTrev.kdbx
+[2026-12-08T11:29:07.823Z] kpdx-B-from:17 mark /sdcard/Download/kpdx-mfHNESTrev.kdbx
 [2026-12-08T11:29:07.855Z]   marked /sdcard/Download/kpdx-mfHNESTrev.kdbx sha256 90ed6d9b66739061
 [2026-12-08T11:29:07.855Z]   (0.03 s: mark /sdcard/Download/kpdx-mfHNESTrev.kdbx)
-[2026-12-08T11:29:07.855Z] kpdx-B-from.flow:18 tap ^OK$
+[2026-12-08T11:29:07.855Z] kpdx-B-from:18 tap ^OK$
 [2026-12-08T11:29:08.184Z]   tapped (887, 1173) 'OK'
 [2026-12-08T11:29:08.184Z]   (0.33 s: tap text:OK)
-[2026-12-08T11:29:08.185Z] kpdx-B-from.flow:19 waitchange /sdcard/Download/kpdx-mfHNESTrev.kdbx 90
+[2026-12-08T11:29:08.185Z] kpdx-B-from:19 waitchange /sdcard/Download/kpdx-mfHNESTrev.kdbx 90
 [2026-12-08T11:29:12.700Z]   waitchange: /sdcard/Download/kpdx-mfHNESTrev.kdbx changed after 1.2 s, stable, sha256 c8090de932aaae7b
 [2026-12-08T11:29:12.700Z]   (4.52 s: waitchange /sdcard/Download/kpdx-mfHNESTrev.kdbx 90 90)
-[2026-12-08T11:29:12.700Z] kpdx-B-from.flow:20 sleep 2
+[2026-12-08T11:29:12.700Z] kpdx-B-from:20 sleep 2
 [2026-12-08T11:29:14.700Z]   (2.00 s: sleep 2)
-[2026-12-08T11:29:14.700Z] kpdx-B-from.flow:21 dialog
+[2026-12-08T11:29:14.700Z] kpdx-B-from:21 dialog
 [2026-12-08T11:29:14.965Z]   (0.27 s: dialog)
-[2026-12-08T11:29:14.965Z] kpdx-B-from.flow:22 list
+[2026-12-08T11:29:14.965Z] kpdx-B-from:22 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -193,4 +193,4 @@ device kpdx-mfHNESTrev-src.kdbx sha256 adfcc4f2dc81203e2b3242647b216e1e155ba9bc1
 /sdcard/Download/kpdx-mfHNESTrev-src.kdbx: 1 file pulled, 0 skipped. 1.5 MB/s (16117 bytes in 0.011s)
 device kpdx-mfHNESTrev.kdbx sha256 c8090de932aaae7b83b00fb18b8d3fdec1cf99b21356d61da9a53518cb70a997 15049 bytes, mtime 2026-12-08 12:29:09.240000000 +0100
 /sdcard/Download/kpdx-mfHNESTrev.kdbx: 1 file pulled, 0 skipped. 2.9 MB/s (15049 bytes in 0.005s)
-### flow rc=0 2026-12-08T11:29:17.401Z
+### case rc=0 2026-12-08T11:29:17.401Z

@@ -22,4 +22,4 @@ arriving sha256 0fd311d7af95572ccf24dade356803f6116364e80d4658348986f097b2112384
   memory: MemTotal: 3057292 kB MemFree: 238924 kB MemAvailable: 1717876 kB
 server kpg-crash-AB-01.kdbx at end: 312133 bytes, mtime 2026-12-06 01:34:56.254762919 +0100 sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
 no cache file
-### flow rc=1 2026-12-06T00:35:18.228Z
+### case rc=1 2026-12-06T00:35:18.228Z

@@ -1,4 +1,4 @@
-### 2026-12-08T03:04:20.298Z kpd-ow-fg kpd fg-later-diff-r3 flow=kpd-ow-fg.flow opened=OLD arriving=NEW-diff reset=snapshot state=kpd FLOW=kpd-ow-fg.flow TMODE=later ENTRY=phone-fg-later-diff-r3 (versionName=2.7)
+### 2026-12-08T03:04:20.298Z kpd-ow-fg kpd fg-later-diff-r3 routine=kpd-ow-fg opened=OLD arriving=NEW-diff reset=snapshot state=kpd ROUTINE=kpd-ow-fg TMODE=later ENTRY=phone-fg-later-diff-r3 (versionName=2.7)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.4 s
 device clock 2026-12-08T00:56:04, host 2026-12-08T03:04:23.229Z
@@ -8,8 +8,8 @@ state kpd as its preparation left it: all-files access No operations. Default mo
 <home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 27.1 MB/s (9301 bytes in 0.000s)
 given 9301 bytes, mtime 2026-12-08 03:54:31.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
 arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
-[2026-12-08T03:04:31.653Z] kpd-ow-fg.flow:4 include kpd-open.flow
-[2026-12-08T03:04:31.653Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+[2026-12-08T03:04:31.653Z] kpd-ow-fg:4 include kpd-open
+[2026-12-08T03:04:31.653Z] kpd-open:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.android.keepass
   bash arg: -c
@@ -26,38 +26,38 @@ args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
 data="com.android.keepass"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T03:04:32.041Z]   (0.39 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
-[2026-12-08T03:04:32.041Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-08T03:04:32.041Z] kpd-open:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
 [2026-12-08T03:04:34.547Z]   (2.51 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
-[2026-12-08T03:04:34.547Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-08T03:04:34.547Z] kpd-open:6 tapuntil open@^OPEN$ Show.roots 40
 [2026-12-08T03:04:35.016Z]   tapped (137, 453) 'OPEN'
 [2026-12-08T03:04:36.885Z]   desc:Show roots after 1 press(es)
 [2026-12-08T03:04:36.885Z]   (2.34 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
-[2026-12-08T03:04:36.885Z] kpd-open.flow:7 include picker.flow
-[2026-12-08T03:04:36.885Z] picker.flow:4 pick kpd-fg-later-diff-r3.kdbx
+[2026-12-08T03:04:36.885Z] kpd-open:7 include picker
+[2026-12-08T03:04:36.885Z] picker:4 pick kpd-fg-later-diff-r3.kdbx
 [2026-12-08T03:04:37.505Z]   tapped (350, 1271) 'kpd-fg-later-diff-r3.kdbx'
 [2026-12-08T03:04:37.505Z]   (0.62 s: pick kpd-fg-later-diff-r3.kdbx)
-[2026-12-08T03:04:37.505Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-08T03:04:37.505Z] kpd-open:8 waitfor pass_ok 40
 [2026-12-08T03:04:39.236Z]   (1.73 s: waitfor rid:pass_ok 40)
-[2026-12-08T03:04:39.236Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-08T03:04:39.236Z] kpd-open:9 typepwck password@.* <the password>
 [2026-12-08T03:04:42.428Z]   typed 35 characters
 [2026-12-08T03:04:42.428Z]   (3.19 s: typepw rid:password <the password>)
-[2026-12-08T03:04:42.428Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-08T03:04:42.428Z] kpd-open:10 tapuntil pass_ok add_entry 60
 [2026-12-08T03:04:42.797Z]   tapped (137, 1045) 'OK'
 [2026-12-08T03:04:45.734Z]   rid:add_entry after 1 press(es)
 [2026-12-08T03:04:45.734Z]   (3.31 s: tapuntil rid:pass_ok rid:add_entry 60)
-[2026-12-08T03:04:45.734Z] kpd-ow-fg.flow:5 sleep 2
+[2026-12-08T03:04:45.734Z] kpd-ow-fg:5 sleep 2
 [2026-12-08T03:04:47.734Z]   (2.00 s: sleep 2)
-[2026-12-08T03:04:47.734Z] kpd-ow-fg.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/kpd-fg-later-diff-r3.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-08T03:04:47.734Z] kpd-ow-fg:6 host sh <home>/kpg-emulator/scripts/k2a/replace.sh /sdcard/Download/kpd-fg-later-diff-r3.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx later
 [2026-12-08T03:04:48.026Z]   | replace: before 9301 bytes, mtime 2026-12-08 03:54:31.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
 [2026-12-08T03:04:48.026Z]   | <home>/kpg-emulator/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 156.5 MB/s (11621 bytes in 0.000s)
 [2026-12-08T03:04:48.026Z]   | replace: after  11621 bytes, mtime 2026-12-08 04:04:47.628000000 +0100 sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e (mode later, from NEW-diff.kdbx)
 [2026-12-08T03:04:48.027Z]   (0.29 s: host sh <home>/kpg-emulator/scripts/k2a/replace.sh /sdcard/Download/kpd-fg-later-diff-r3.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx later)
-[2026-12-08T03:04:48.027Z] kpd-ow-fg.flow:7 sleep 3
+[2026-12-08T03:04:48.027Z] kpd-ow-fg:7 sleep 3
 [2026-12-08T03:04:51.027Z]   (3.00 s: sleep 3)
-[2026-12-08T03:04:51.027Z] kpd-ow-fg.flow:8 dialog
+[2026-12-08T03:04:51.027Z] kpd-ow-fg:8 dialog
 [2026-12-08T03:04:51.329Z]   (0.30 s: dialog)
-[2026-12-08T03:04:51.329Z] kpd-ow-fg.flow:9 include kpd-ow-edit.flow
-[2026-12-08T03:04:51.329Z] kpd-ow-edit.flow:4 list
+[2026-12-08T03:04:51.329Z] kpd-ow-fg:9 include kpd-ow-edit
+[2026-12-08T03:04:51.329Z] kpd-ow-edit:4 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
@@ -82,28 +82,28 @@ data="android.intent.category.LAUNCHER"
   Button         c    (140, 2142)  id=add_group                    text='ADD GROUP' desc=''
   Button         c    (416, 2142)  id=add_entry                    text='ADD ENTRY' desc=''
 [2026-12-08T03:04:51.506Z]   (0.18 s: list)
-[2026-12-08T03:04:51.506Z] kpd-ow-edit.flow:5 tapor add_entry 415 2141
+[2026-12-08T03:04:51.506Z] kpd-ow-edit:5 tapor add_entry 415 2141
 [2026-12-08T03:04:51.965Z]   tapped (416, 2142) 'ADD ENTRY'
 [2026-12-08T03:04:51.965Z]   (0.46 s: tapor rid:add_entry 415 2141)
-[2026-12-08T03:04:51.965Z] kpd-ow-edit.flow:6 waitfor entry_save 30
+[2026-12-08T03:04:51.965Z] kpd-ow-edit:6 waitfor entry_save 30
 [2026-12-08T03:04:53.124Z]   (1.16 s: waitfor rid:entry_save 30)
-[2026-12-08T03:04:53.124Z] kpd-ow-edit.flow:7 type entry_title@.* phone-fg-later-diff-r3
+[2026-12-08T03:04:53.124Z] kpd-ow-edit:7 type entry_title@.* phone-fg-later-diff-r3
 [2026-12-08T03:04:57.128Z]   typed 'phone-fg-later-diff-r3'
 [2026-12-08T03:04:57.128Z]   (4.00 s: type rid:entry_title phone-fg-later-diff-r3)
-[2026-12-08T03:04:57.128Z] kpd-ow-edit.flow:8 tapor entry_save 140 2141
+[2026-12-08T03:04:57.128Z] kpd-ow-edit:8 tapor entry_save 140 2141
 [2026-12-08T03:04:57.611Z]   tapped (121, 1457) 'SAVE'
 [2026-12-08T03:04:57.611Z]   (0.48 s: tapor rid:entry_save 140 2141)
-[2026-12-08T03:04:57.611Z] kpd-ow-edit.flow:9 sleep 2
+[2026-12-08T03:04:57.611Z] kpd-ow-edit:9 sleep 2
 [2026-12-08T03:04:59.612Z]   (2.00 s: sleep 2)
-[2026-12-08T03:04:59.612Z] kpd-ow-edit.flow:10 dialog
+[2026-12-08T03:04:59.612Z] kpd-ow-edit:10 dialog
 [2026-12-08T03:05:00.117Z]   (0.51 s: dialog)
-[2026-12-08T03:05:00.117Z] kpd-ow-edit.flow:11 waitfor entry_text@^phone-fg-later-diff-r3$ 40
+[2026-12-08T03:05:00.117Z] kpd-ow-edit:11 waitfor entry_text@^phone-fg-later-diff-r3$ 40
 [2026-12-08T03:05:00.224Z]   (0.11 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/entry_text").text("phone-fg-later-diff-r3") 40)
-[2026-12-08T03:05:00.224Z] kpd-ow-edit.flow:12 sleep 5
+[2026-12-08T03:05:00.224Z] kpd-ow-edit:12 sleep 5
 [2026-12-08T03:05:05.224Z]   (5.00 s: sleep 5)
-[2026-12-08T03:05:05.224Z] kpd-ow-edit.flow:13 dialog
+[2026-12-08T03:05:05.224Z] kpd-ow-edit:13 dialog
 [2026-12-08T03:05:05.478Z]   (0.25 s: dialog)
-[2026-12-08T03:05:05.478Z] kpd-ow-edit.flow:14 list
+[2026-12-08T03:05:05.478Z] kpd-ow-edit:14 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
@@ -135,4 +135,4 @@ total 16
 
 device kpd-fg-later-diff-r3.kdbx sha256 cc7a5e3f1fede5f457344de6d1be4cd16c314d85d3bf1381ed284482e74088fe 8757 bytes, mtime 2026-12-08 04:04:57.768000000 +0100
 /sdcard/Download/kpd-fg-later-diff-r3.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (8757 bytes in 0.045s)
-### flow rc=0 2026-12-08T03:05:07.715Z
+### case rc=0 2026-12-08T03:05:07.715Z

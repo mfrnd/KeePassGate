@@ -1,4 +1,4 @@
-### 2026-12-08T05:20:09.284Z dx-ow-inplace kpdx ow-inplace-diff-plus60-r1 flow=kpdx-ow-inplace.flow opened=OLD arriving=NEW-diff reset=snapshot state=dx FLOW=kpdx-ow-inplace.flow TYPED=typepwdx MODE=plus60 (versionName=4.5.8)
+### 2026-12-08T05:20:09.284Z dx-ow-inplace kpdx ow-inplace-diff-plus60-r1 routine=kpdx-ow-inplace opened=OLD arriving=NEW-diff reset=snapshot state=dx ROUTINE=kpdx-ow-inplace TYPED=typepwdx MODE=plus60 (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.0 s, adb 0.3 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T05:20:13.000Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 321.3 MB/s (17349 bytes in 0.000s)
 given 17349 bytes, mtime 2026-12-08 06:10:21.000000000 +0100 sha256 8aff3668eaa757105ee71fb3b8a21d1a4a856d1c59e7836ce1cdc1faea8e44b0
 arriving sha256 97b19d71b5e2cd03e03c28c4742c0a6744a2373f594ef27ac992697d8037782c
-[2026-12-08T05:20:21.235Z] kpdx-ow-inplace.flow:3 include kpdx-open.flow
-[2026-12-08T05:20:21.236Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T05:20:21.235Z] kpdx-ow-inplace:3 include kpdx-open
+[2026-12-08T05:20:21.236Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,49 +26,49 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T05:20:21.714Z]   (0.48 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T05:20:21.714Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T05:20:21.714Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T05:20:24.167Z]   (2.45 s: waitfor rid:open_database_button 30)
-[2026-12-08T05:20:24.167Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T05:20:24.167Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T05:20:25.288Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:20:30.938Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:20:32.525Z]   desc:Show roots after 2 press(es)
 [2026-12-08T05:20:32.525Z]   (8.36 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T05:20:32.525Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T05:20:32.525Z] picker.flow:4 pick kpdx-ow-inplace-diff-plus60-r1.kdbx
+[2026-12-08T05:20:32.525Z] kpdx-open:7 include picker
+[2026-12-08T05:20:32.525Z] picker:4 pick kpdx-ow-inplace-diff-plus60-r1.kdbx
 [2026-12-08T05:20:33.214Z]   tapped (350, 1271) 'kpdx-ow-inplace-diff-plus60-r1.kdbx'
 [2026-12-08T05:20:33.214Z]   (0.69 s: pick kpdx-ow-inplace-diff-plus60-r1.kdbx)
-[2026-12-08T05:20:33.214Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T05:20:33.214Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T05:20:35.488Z]   (2.27 s: waitfor rid:password_text_view 40)
-[2026-12-08T05:20:35.488Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T05:20:35.488Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T05:20:39.302Z]   typed 35 characters
 [2026-12-08T05:20:39.302Z]   (3.81 s: typepw rid:password_text_view <the password>)
-[2026-12-08T05:20:39.302Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T05:20:39.302Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T05:20:39.658Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:20:45.356Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:20:50.310Z]   rid:add_button after 2 press(es)
 [2026-12-08T05:20:50.310Z]   (11.01 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T05:20:50.310Z] kpdx-ow-inplace.flow:4 tapuntil node_text@^G$ node_text@^E2$ 40
+[2026-12-08T05:20:50.310Z] kpdx-ow-inplace:4 tapuntil node_text@^G$ node_text@^E2$ 40
 [2026-12-08T05:20:50.750Z]   tapped (247, 713) 'G'
 [2026-12-08T05:20:56.321Z]   tapped (247, 713) 'G'
 [2026-12-08T05:20:58.136Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") after 2 press(es)
 [2026-12-08T05:20:58.136Z]   (7.83 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 40)
-[2026-12-08T05:20:58.136Z] kpdx-ow-inplace.flow:5 sleep 3
+[2026-12-08T05:20:58.136Z] kpdx-ow-inplace:5 sleep 3
 [2026-12-08T05:21:01.137Z]   (3.00 s: sleep 3)
-[2026-12-08T05:21:01.137Z] kpdx-ow-inplace.flow:6 host sh <work>/scripts/replace.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx <work>/work/base/NEW-diff.kdbx plus60
+[2026-12-08T05:21:01.137Z] kpdx-ow-inplace:6 host sh <home>/kpg-emulator/scripts/kpdx/replace.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx plus60
 [2026-12-08T05:21:01.560Z]   | replace: before 17349 bytes, mtime 2026-12-08 06:10:21.000000000 +0100 sha256 8aff3668eaa757105ee71fb3b8a21d1a4a856d1c59e7836ce1cdc1faea8e44b0
 [2026-12-08T05:21:01.561Z]   | <home>/kpg-emulator/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 128.6 MB/s (19525 bytes in 0.000s)
 [2026-12-08T05:21:01.561Z]   | replace: after  19525 bytes, mtime 2026-12-08 06:11:21.000000000 +0100 sha256 97b19d71b5e2cd03e03c28c4742c0a6744a2373f594ef27ac992697d8037782c (mode plus60, from NEW-diff.kdbx)
 [2026-12-08T05:21:01.561Z]   (0.42 s: host sh <home>/kpg-emulator/scripts/kpdx/replace.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx plus60)
-[2026-12-08T05:21:01.561Z] kpdx-ow-inplace.flow:7 sleep 2
+[2026-12-08T05:21:01.561Z] kpdx-ow-inplace:7 sleep 2
 [2026-12-08T05:21:03.561Z]   (2.00 s: sleep 2)
-[2026-12-08T05:21:03.561Z] kpdx-ow-inplace.flow:8 longpressuntil node_text@^E2$ menu_move 60 2000 600
+[2026-12-08T05:21:03.561Z] kpdx-ow-inplace:8 longpressuntil node_text@^E2$ menu_move 60 2000 600
 [2026-12-08T05:21:06.740Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T05:21:14.954Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T05:21:22.978Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T05:21:31.062Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T05:21:31.153Z]   rid:menu_move after 4 press(es)
 [2026-12-08T05:21:31.153Z]   (27.59 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") rid:menu_move 60 2000 600)
-[2026-12-08T05:21:31.153Z] kpdx-ow-inplace.flow:9 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-08T05:21:31.153Z] kpdx-ow-inplace:9 ifthen modified.outside 4 kpdx-ow-dialog
 [2026-12-08T05:21:35.169Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T05:21:35.316Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T05:21:35.316Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -171,17 +171,17 @@ data="android.intent.category.LAUNCHER"
 [2026-12-08T05:21:35.319Z]   Button         c    (903, 2120)  id=menu_copy                    text='' desc='Copy'
 [2026-12-08T05:21:35.319Z]   ImageView      c    (1024, 2120) id=                             text='' desc='More options'
 [2026-12-08T05:21:35.319Z]   (4.17 s: ifthen textre:(?s).*modified outside.* 4)
-[2026-12-08T05:21:35.319Z] kpdx-ow-inplace.flow:10 tapuntil More.options#2 ^Delete$ 30
+[2026-12-08T05:21:35.319Z] kpdx-ow-inplace:10 tapuntil More.options#2 ^Delete$ 30
 [2026-12-08T05:21:35.934Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T05:21:36.997Z]   text:Delete || desc:Delete after 1 press(es)
 [2026-12-08T05:21:36.997Z]   (1.68 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
-[2026-12-08T05:21:36.997Z] kpdx-ow-inplace.flow:11 mark /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx
+[2026-12-08T05:21:36.997Z] kpdx-ow-inplace:11 mark /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx
 [2026-12-08T05:21:37.049Z]   marked /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx sha256 97b19d71b5e2cd03
 [2026-12-08T05:21:37.049Z]   (0.05 s: mark /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx)
-[2026-12-08T05:21:37.049Z] kpdx-ow-inplace.flow:12 tap ^Delete$
+[2026-12-08T05:21:37.049Z] kpdx-ow-inplace:12 tap ^Delete$
 [2026-12-08T05:21:38.719Z]   tapped (799, 1702) 'Delete'
 [2026-12-08T05:21:38.719Z]   (1.67 s: tap text:Delete || desc:Delete)
-[2026-12-08T05:21:38.719Z] kpdx-ow-inplace.flow:13 ifthen modified.outside 6 kpdx-ow-dialog.flow
+[2026-12-08T05:21:38.719Z] kpdx-ow-inplace:13 ifthen modified.outside 6 kpdx-ow-dialog
 [2026-12-08T05:21:44.777Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T05:21:44.839Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T05:21:44.839Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -276,17 +276,17 @@ data="android.intent.category.LAUNCHER"
 [2026-12-08T05:21:44.841Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
 [2026-12-08T05:21:44.841Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
 [2026-12-08T05:21:44.841Z]   (6.12 s: ifthen textre:(?s).*modified outside.* 6)
-[2026-12-08T05:21:44.841Z] kpdx-ow-inplace.flow:14 gone node_text@^E2$ 30
+[2026-12-08T05:21:44.841Z] kpdx-ow-inplace:14 gone node_text@^E2$ 30
 [2026-12-08T05:21:44.905Z]   (0.06 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 30)
-[2026-12-08T05:21:44.905Z] kpdx-ow-inplace.flow:15 waitchange /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx 45
+[2026-12-08T05:21:44.905Z] kpdx-ow-inplace:15 waitchange /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx 45
 [2026-12-08T05:21:48.064Z]   waitchange: /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx changed after 0.0 s, stable, sha256 3e34717cfe28bcee
 [2026-12-08T05:21:48.064Z]   (3.16 s: waitchange /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx 45)
-[2026-12-08T05:21:48.064Z] kpdx-ow-inplace.flow:16 host sh <work>/scripts/devstat.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx after-save
+[2026-12-08T05:21:48.064Z] kpdx-ow-inplace:16 host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx after-save
 [2026-12-08T05:21:48.167Z]   | devstat after-save: 16361 bytes, mtime 2026-12-08 06:21:37.940000000 +0100 sha256 3e34717cfe28bceee9ec5d6dcffac98c845ed297812e34c4aea44111adf7a9d0
 [2026-12-08T05:21:48.167Z]   (0.10 s: host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx after-save)
 [2026-12-08T05:21:48.167Z] sleep 2.5
 [2026-12-08T05:21:50.667Z]   (2.50 s)
-[2026-12-08T05:21:50.667Z] kpdx-ow-inplace.flow:17 list
+[2026-12-08T05:21:50.667Z] kpdx-ow-inplace:17 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -351,4 +351,4 @@ total 20
 
 device kpdx-ow-inplace-diff-plus60-r1.kdbx sha256 3e34717cfe28bceee9ec5d6dcffac98c845ed297812e34c4aea44111adf7a9d0 16361 bytes, mtime 2026-12-08 06:21:37.940000000 +0100
 /sdcard/Download/kpdx-ow-inplace-diff-plus60-r1.kdbx: 1 file pulled, 0 skipped. 2.9 MB/s (16361 bytes in 0.005s)
-### flow rc=0 2026-12-08T05:21:53.029Z
+### case rc=0 2026-12-08T05:21:53.029Z

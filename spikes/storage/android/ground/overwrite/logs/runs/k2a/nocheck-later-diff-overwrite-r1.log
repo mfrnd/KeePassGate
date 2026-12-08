@@ -8,8 +8,8 @@ state none as its preparation left it: no preferences set, long press after 400 
 <home>/kpg-emulator/files/bases/OLD.kdbx: 1 file pushed, 0 skipped. 181.0 MB/s (9301 bytes in 0.000s)
 given 9301 bytes, mtime 2026-12-08 02:59:42.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
 arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
-[2026-12-08T02:09:42.735Z] k2a-ow-setting.flow:6 include k2a-open.flow
-[2026-12-08T02:09:42.735Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T02:09:42.735Z] k2a-ow-setting:6 include k2a-open
+[2026-12-08T02:09:42.735Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T02:09:43.207Z]   |   bash arg: -p
 [2026-12-08T02:09:43.207Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T02:09:43.207Z]   |   bash arg: -c
@@ -26,68 +26,68 @@ arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
 [2026-12-08T02:09:43.207Z]   | data="keepass2android.keepass2android"
 [2026-12-08T02:09:43.207Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T02:09:43.207Z]   (0.47 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T02:09:43.207Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T02:09:43.207Z] k2a-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T02:09:47.724Z]   tapped text:OK
 [2026-12-08T02:09:50.443Z]   (7.24 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T02:09:50.443Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T02:09:50.443Z] k2a-open:6 tap start_open_file
 [2026-12-08T02:09:50.858Z]   tapped rid:start_open_file
 [2026-12-08T02:09:50.858Z]   (0.41 s: tap rid:start_open_file)
-[2026-12-08T02:09:50.858Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T02:09:50.858Z] k2a-open:7 tap ^System.file.picker$
 [2026-12-08T02:09:53.770Z]   tapped text:System file picker
 [2026-12-08T02:09:53.770Z]   (2.91 s: tap text:System file picker)
-[2026-12-08T02:09:53.770Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T02:09:53.770Z] k2a-open:8 waitfor Show.roots 20
 [2026-12-08T02:09:56.135Z]   (2.36 s: waitfor desc:Show roots 20)
-[2026-12-08T02:09:56.135Z] k2a-open.flow:9 include picker.flow
-[2026-12-08T02:09:56.135Z] picker.flow:4 pick k2a-nocheck-later-diff-overwrite-r1.kdbx
+[2026-12-08T02:09:56.135Z] k2a-open:9 include picker
+[2026-12-08T02:09:56.135Z] picker:4 pick k2a-nocheck-later-diff-overwrite-r1.kdbx
 [2026-12-08T02:09:56.691Z]   tapped text:k2a-nocheck-later-diff-overwrite-r1.kdbx
 [2026-12-08T02:09:56.691Z]   (0.56 s: pick k2a-nocheck-later-diff-overwrite-r1.kdbx)
-[2026-12-08T02:09:56.691Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T02:09:56.691Z] k2a-open:10 waitfor password_edit 30
 [2026-12-08T02:10:01.324Z]   (4.63 s: waitfor rid:password_edit 30)
-[2026-12-08T02:10:01.324Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T02:10:01.324Z] k2a-open:11 typepwck password_edit <the password>
 [2026-12-08T02:10:03.885Z]   typed 35 characters
 [2026-12-08T02:10:03.885Z]   (2.56 s: typepw rid:password_edit <the password>)
-[2026-12-08T02:10:03.885Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T02:10:03.885Z] k2a-open:12 tap pass_ok
 [2026-12-08T02:10:04.310Z]   tapped rid:pass_ok
 [2026-12-08T02:10:04.310Z]   (0.43 s: tap rid:pass_ok)
-[2026-12-08T02:10:04.310Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T02:10:04.310Z] k2a-open:13 waitfor fabAddNew 60
 [2026-12-08T02:10:10.194Z]   (5.88 s: waitfor rid:fabAddNew 60)
-[2026-12-08T02:10:10.194Z] k2a-ow-setting.flow:7 sleep 2
+[2026-12-08T02:10:10.194Z] k2a-ow-setting:7 sleep 2
 [2026-12-08T02:10:12.195Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:12.195Z] k2a-ow-setting.flow:8 host sh <work>/scripts/prefs.sh before-settings
+[2026-12-08T02:10:12.195Z] k2a-ow-setting:8 host sh <home>/kpg-emulator/scripts/k2a/prefs.sh before-settings
 [2026-12-08T02:10:12.247Z]   | prefs before-settings: 
 [2026-12-08T02:10:12.248Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh before-settings)
-[2026-12-08T02:10:12.248Z] k2a-ow-setting.flow:9 tap More.options
+[2026-12-08T02:10:12.248Z] k2a-ow-setting:9 tap More.options
 [2026-12-08T02:10:12.519Z]   tapped desc:More options
 [2026-12-08T02:10:12.519Z]   (0.27 s: tap desc:More options)
-[2026-12-08T02:10:12.519Z] k2a-ow-setting.flow:10 tap ^Settings$
+[2026-12-08T02:10:12.519Z] k2a-ow-setting:10 tap ^Settings$
 [2026-12-08T02:10:14.311Z]   tapped text:Settings
 [2026-12-08T02:10:14.311Z]   (1.79 s: tap text:Settings)
-[2026-12-08T02:10:14.311Z] k2a-ow-setting.flow:11 sleep 2
+[2026-12-08T02:10:14.311Z] k2a-ow-setting:11 sleep 2
 [2026-12-08T02:10:16.311Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:16.311Z] k2a-ow-setting.flow:12 tap ^App$
+[2026-12-08T02:10:16.311Z] k2a-ow-setting:12 tap ^App$
 [2026-12-08T02:10:16.604Z]   tapped text:App
 [2026-12-08T02:10:16.604Z]   (0.29 s: tap text:App)
-[2026-12-08T02:10:16.604Z] k2a-ow-setting.flow:13 sleep 2
+[2026-12-08T02:10:16.604Z] k2a-ow-setting:13 sleep 2
 [2026-12-08T02:10:18.605Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:18.605Z] k2a-ow-setting.flow:14 tap ^File.handling$
+[2026-12-08T02:10:18.605Z] k2a-ow-setting:14 tap ^File.handling$
 [2026-12-08T02:10:19.007Z]   tapped text:File handling
 [2026-12-08T02:10:19.007Z]   (0.40 s: tap text:File handling)
-[2026-12-08T02:10:19.007Z] k2a-ow-setting.flow:15 sleep 3
+[2026-12-08T02:10:19.007Z] k2a-ow-setting:15 sleep 3
 [2026-12-08T02:10:22.007Z]   (3.00 s: sleep 3)
-[2026-12-08T02:10:22.008Z] k2a-ow-setting.flow:16 host sh <work>/scripts/prefs.sh on-file-handling-screen
+[2026-12-08T02:10:22.008Z] k2a-ow-setting:16 host sh <home>/kpg-emulator/scripts/k2a/prefs.sh on-file-handling-screen
 [2026-12-08T02:10:22.052Z]   | prefs on-file-handling-screen:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
 [2026-12-08T02:10:22.052Z]   (0.04 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh on-file-handling-screen)
-[2026-12-08T02:10:22.052Z] k2a-ow-setting.flow:17 scrollto ^Check.for.modifications$
+[2026-12-08T02:10:22.052Z] k2a-ow-setting:17 scrollto ^Check.for.modifications$
 [2026-12-08T02:10:27.860Z]   text:Check for modifications on screen after 2 swipe(s)
 [2026-12-08T02:10:27.860Z]   (5.81 s: scrollto text:Check for modifications)
-[2026-12-08T02:10:27.860Z] k2a-ow-setting.flow:18 sh input swipe 540 1500 540 1000 400
+[2026-12-08T02:10:27.860Z] k2a-ow-setting:18 sh input swipe 540 1500 540 1000 400
 [2026-12-08T02:10:29.308Z]   (1.45 s: adb shell input swipe 540 1500 540 1000 400)
-[2026-12-08T02:10:29.308Z] k2a-ow-setting.flow:19 sleep 2
+[2026-12-08T02:10:29.308Z] k2a-ow-setting:19 sleep 2
 [2026-12-08T02:10:31.308Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:31.308Z] k2a-ow-setting.flow:20 checkstate ^Check.for.modifications$
+[2026-12-08T02:10:31.308Z] k2a-ow-setting:20 checkstate ^Check.for.modifications$
 [2026-12-08T02:10:31.425Z]   'Check for modifications' checked=true
 [2026-12-08T02:10:31.425Z]   (0.12 s: checkstate Check for modifications)
-[2026-12-08T02:10:31.425Z] k2a-ow-setting.flow:21 list
+[2026-12-08T02:10:31.425Z] k2a-ow-setting:21 list
   ViewGroup           (540, 1176)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
   ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
@@ -116,79 +116,79 @@ arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
   TextView       D    (504, 2149)  id=title                        text='Chunk size for WebDav upload' desc=''
   TextView       D    (617, 2193)  id=summary                      text='Size of chunks when uploading to WebDav servers in bytes.' desc=''
 [2026-12-08T02:10:31.466Z]   (0.04 s: list)
-[2026-12-08T02:10:31.466Z] k2a-ow-setting.flow:22 tapb ^Check.for.modifications$
+[2026-12-08T02:10:31.466Z] k2a-ow-setting:22 tapb ^Check.for.modifications$
 [2026-12-08T02:10:31.660Z]   tapped text:Check for modifications
 [2026-12-08T02:10:31.660Z]   (0.19 s: tap text:Check for modifications)
-[2026-12-08T02:10:31.660Z] k2a-ow-setting.flow:23 sleep 2
+[2026-12-08T02:10:31.660Z] k2a-ow-setting:23 sleep 2
 [2026-12-08T02:10:33.661Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:33.661Z] k2a-ow-setting.flow:24 checkstate ^Check.for.modifications$
+[2026-12-08T02:10:33.661Z] k2a-ow-setting:24 checkstate ^Check.for.modifications$
 [2026-12-08T02:10:33.818Z]   'Check for modifications' checked=false
 [2026-12-08T02:10:33.818Z]   (0.16 s: checkstate Check for modifications)
-[2026-12-08T02:10:33.819Z] k2a-ow-setting.flow:25 host sh <work>/scripts/prefs.sh after-tap
+[2026-12-08T02:10:33.819Z] k2a-ow-setting:25 host sh <home>/kpg-emulator/scripts/k2a/prefs.sh after-tap
 [2026-12-08T02:10:33.867Z]   | prefs after-tap:  <boolean name="UseOfflineCache" value="true" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="false" />  <boolean name="UseFileTransactions" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" /> 
 [2026-12-08T02:10:33.867Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh after-tap)
-[2026-12-08T02:10:33.867Z] k2a-ow-setting.flow:26 key BACK
+[2026-12-08T02:10:33.867Z] k2a-ow-setting:26 key BACK
 [2026-12-08T02:10:34.743Z]   (0.88 s: key BACK)
-[2026-12-08T02:10:34.743Z] k2a-ow-setting.flow:27 sleep 2
+[2026-12-08T02:10:34.743Z] k2a-ow-setting:27 sleep 2
 [2026-12-08T02:10:36.744Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:36.744Z] k2a-ow-setting.flow:28 key BACK
+[2026-12-08T02:10:36.744Z] k2a-ow-setting:28 key BACK
 [2026-12-08T02:10:37.553Z]   (0.81 s: key BACK)
-[2026-12-08T02:10:37.554Z] k2a-ow-setting.flow:29 sleep 2
+[2026-12-08T02:10:37.554Z] k2a-ow-setting:29 sleep 2
 [2026-12-08T02:10:39.554Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:39.554Z] k2a-ow-setting.flow:30 key BACK
+[2026-12-08T02:10:39.554Z] k2a-ow-setting:30 key BACK
 [2026-12-08T02:10:40.376Z]   (0.82 s: key BACK)
-[2026-12-08T02:10:40.376Z] k2a-ow-setting.flow:31 sleep 2
+[2026-12-08T02:10:40.376Z] k2a-ow-setting:31 sleep 2
 [2026-12-08T02:10:42.376Z]   (2.00 s: sleep 2)
-[2026-12-08T02:10:42.376Z] k2a-ow-setting.flow:32 waitfor fabAddNew 30
+[2026-12-08T02:10:42.376Z] k2a-ow-setting:32 waitfor fabAddNew 30
 [2026-12-08T02:10:42.513Z]   (0.14 s: waitfor rid:fabAddNew 30)
-[2026-12-08T02:10:42.513Z] k2a-ow-setting.flow:33 host sh <work>/scripts/replace.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx <work>/work/base/NEW-diff.kdbx later
+[2026-12-08T02:10:42.513Z] k2a-ow-setting:33 host sh <home>/kpg-emulator/scripts/k2a/replace.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx later
 [2026-12-08T02:10:42.877Z]   | replace: before 9301 bytes, mtime 2026-12-08 02:59:42.000000000 +0100 sha256 641e5b8a59ca51ca2d0f30e539c874eed8018655118768b10023fca37f7d15b4
 [2026-12-08T02:10:42.877Z]   | <home>/kpg-emulator/files/bases/NEW-diff.kdbx: 1 file pushed, 0 skipped. 210.7 MB/s (11621 bytes in 0.000s)
 [2026-12-08T02:10:42.877Z]   | replace: after  11621 bytes, mtime 2026-12-08 03:10:42.176000000 +0100 sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e (mode later, from NEW-diff.kdbx)
 [2026-12-08T02:10:42.877Z]   (0.36 s: host sh <home>/kpg-emulator/scripts/k2a/replace.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx <home>/kpg-emulator/files/bases/NEW-diff.kdbx later)
-[2026-12-08T02:10:42.877Z] k2a-ow-setting.flow:34 sleep 3
+[2026-12-08T02:10:42.877Z] k2a-ow-setting:34 sleep 3
 [2026-12-08T02:10:45.877Z]   (3.00 s: sleep 3)
-[2026-12-08T02:10:45.877Z] k2a-ow-setting.flow:35 include k2a-ow-edit.flow
-[2026-12-08T02:10:45.877Z] k2a-ow-edit.flow:3 tap fabAddNew
+[2026-12-08T02:10:45.877Z] k2a-ow-setting:35 include k2a-ow-edit
+[2026-12-08T02:10:45.877Z] k2a-ow-edit:3 tap fabAddNew
 [2026-12-08T02:10:46.846Z]   tapped rid:fabAddNew
 [2026-12-08T02:10:46.847Z]   (0.97 s: tap rid:fabAddNew)
-[2026-12-08T02:10:46.847Z] k2a-ow-edit.flow:4 tap fabAddNewEntry
+[2026-12-08T02:10:46.847Z] k2a-ow-edit:4 tap fabAddNewEntry
 [2026-12-08T02:10:47.347Z]   tapped text:Add entry
 [2026-12-08T02:10:47.347Z]   (0.50 s: tap text:Add entry)
-[2026-12-08T02:10:47.348Z] k2a-ow-edit.flow:5 maybe ^No$ 4
+[2026-12-08T02:10:47.348Z] k2a-ow-edit:5 maybe ^No$ 4
 [2026-12-08T02:10:48.678Z]   maybe tapped text:No
 [2026-12-08T02:10:48.678Z]   (1.33 s: maybe text:No 4)
-[2026-12-08T02:10:48.678Z] k2a-ow-edit.flow:6 waitfor entry_title 20
+[2026-12-08T02:10:48.678Z] k2a-ow-edit:6 waitfor entry_title 20
 [2026-12-08T02:10:50.875Z]   (2.20 s: waitfor rid:entry_title 20)
-[2026-12-08T02:10:50.875Z] k2a-ow-edit.flow:7 tap entry_title
-[2026-12-08T02:10:50.875Z] k2a-ow-edit.flow:8 text phone-nocheck-later-diff-overwrite-r1
+[2026-12-08T02:10:50.875Z] k2a-ow-edit:7 tap entry_title
+[2026-12-08T02:10:50.875Z] k2a-ow-edit:8 text phone-nocheck-later-diff-overwrite-r1
 [2026-12-08T02:10:54.080Z]   typed 'phone-nocheck-later-diff-overwrite-r1'
 [2026-12-08T02:10:54.080Z]   (3.21 s: type rid:entry_title phone-nocheck-later-diff-overwrite-r1)
-[2026-12-08T02:10:54.080Z] k2a-ow-edit.flow:9 tap menu_save
+[2026-12-08T02:10:54.080Z] k2a-ow-edit:9 tap menu_save
 [2026-12-08T02:10:54.334Z]   tapped rid:menu_save
 [2026-12-08T02:10:54.335Z]   (0.25 s: tap rid:menu_save)
-[2026-12-08T02:10:54.335Z] k2a-ow-edit.flow:10 ifthen Merge.changes 25 k2a-ans-overwrite.flow
+[2026-12-08T02:10:54.335Z] k2a-ow-edit:10 ifthen Merge.changes 25 k2a-ans-overwrite
 [2026-12-08T02:10:57.933Z]   text:Merge changes? is there
-[2026-12-08T02:10:57.933Z] k2a-ans-overwrite.flow:2 dialog
+[2026-12-08T02:10:57.933Z] k2a-ans-overwrite:2 dialog
 [2026-12-08T02:10:58.008Z]   dialog alertTitle: 'Merge changes?'
 [2026-12-08T02:10:58.567Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
 [2026-12-08T02:10:58.639Z]   dialog button3: 'Cancel'
 [2026-12-08T02:10:58.729Z]   dialog button2: 'No, overwrite'
 [2026-12-08T02:10:58.758Z]   dialog button1: 'Yes, merge'
 [2026-12-08T02:10:58.758Z]   (0.82 s: dialog)
-[2026-12-08T02:10:58.758Z] k2a-ans-overwrite.flow:3 tap ^No,.overwrite$
+[2026-12-08T02:10:58.758Z] k2a-ans-overwrite:3 tap ^No,.overwrite$
 [2026-12-08T02:10:58.998Z]   tapped text:No, overwrite
 [2026-12-08T02:10:58.999Z]   (0.24 s: tap text:No, overwrite)
 [2026-12-08T02:10:58.999Z]   (4.66 s: ifthen text:Merge changes? 25)
-[2026-12-08T02:10:58.999Z] k2a-ow-edit.flow:11 sleep 3
+[2026-12-08T02:10:58.999Z] k2a-ow-edit:11 sleep 3
 [2026-12-08T02:11:01.999Z]   (3.00 s: sleep 3)
-[2026-12-08T02:11:01.999Z] k2a-ow-edit.flow:12 dialog
+[2026-12-08T02:11:01.999Z] k2a-ow-edit:12 dialog
 [2026-12-08T02:11:02.303Z]   (0.30 s: dialog)
-[2026-12-08T02:11:02.303Z] k2a-ow-edit.flow:13 waitfor fabAddNew 60
+[2026-12-08T02:11:02.303Z] k2a-ow-edit:13 waitfor fabAddNew 60
 [2026-12-08T02:11:02.329Z]   (0.03 s: waitfor rid:fabAddNew 60)
-[2026-12-08T02:11:02.329Z] k2a-ow-edit.flow:14 sleep 4
+[2026-12-08T02:11:02.329Z] k2a-ow-edit:14 sleep 4
 [2026-12-08T02:11:06.329Z]   (4.00 s: sleep 4)
-[2026-12-08T02:11:06.329Z] k2a-ow-edit.flow:15 list
+[2026-12-08T02:11:06.329Z] k2a-ow-edit:15 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -234,16 +234,16 @@ arriving sha256 b64eb4740cd1c5520b92092cd380986f829c5e9009f858bb88a8017cce8ac85e
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T02:11:06.546Z]   (0.22 s: list)
-[2026-12-08T02:11:06.547Z] k2a-ow-setting.flow:36 sleep 3
+[2026-12-08T02:11:06.547Z] k2a-ow-setting:36 sleep 3
 [2026-12-08T02:11:09.547Z]   (3.00 s: sleep 3)
-[2026-12-08T02:11:09.547Z] k2a-ow-setting.flow:37 host sh <work>/scripts/devstat.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx after-wait
+[2026-12-08T02:11:09.547Z] k2a-ow-setting:37 host sh <home>/kpg-emulator/scripts/k2a/devstat.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx after-wait
 [2026-12-08T02:11:09.663Z]   | devstat after-wait: 9445 bytes, mtime 2026-12-08 03:10:59.016000000 +0100 sha256 dc145e97a65cccf4ac23461b5bc6aff8efafe7a32df548f628ea523fe9792bab
 [2026-12-08T02:11:09.663Z]   (0.12 s: host sh <home>/kpg-emulator/scripts/k2a/devstat.sh /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx after-wait)
-[2026-12-08T02:11:09.663Z] k2a-ow-setting.flow:38 dialog
+[2026-12-08T02:11:09.663Z] k2a-ow-setting:38 dialog
 [2026-12-08T02:11:10.062Z]   (0.40 s: dialog)
 total 16
 -rw------- 1 u0_a159 u0_a159 9445 2026-12-08 03:10:59.016000000 +0100 k2a-nocheck-later-diff-overwrite-r1.kdbx
 
 device k2a-nocheck-later-diff-overwrite-r1.kdbx sha256 dc145e97a65cccf4ac23461b5bc6aff8efafe7a32df548f628ea523fe9792bab 9445 bytes, mtime 2026-12-08 03:10:59.016000000 +0100
 /sdcard/Download/k2a-nocheck-later-diff-overwrite-r1.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (9445 bytes in 0.048s)
-### flow rc=0 2026-12-08T02:11:12.265Z
+### case rc=0 2026-12-08T02:11:12.265Z

@@ -14,7 +14,7 @@ As the WSL user, KVM opened to that user first (the family's root-setup.sh, as r
 with <case> one of `k2a_cases.CASES`, `kpdx_cases.CASES` or `kpd_cases.CASES`, and each VAR=value put into the
 case's context for its steps (ENTRY, TMODE, ANSWER, SETTING, PREFS, SRCNAME; NAME, the file's name,
 for a case run under an attempt's tag or a run the KeePassDX measurement named by its operation
-alone). Some are the run's own: FLOW, the routine the case runs, which its log's first line names
+alone). Some are the run's own: ROUTINE, the routine the case runs, which its log's first line names
 with the program's version, and which makes its presses logged with their center and label as well
 (steps.py); KEEP=<base>[:<file>], the file the case left made a base for the cases after it, as the
 KeePassDX measurement made its DX* bases of its own runs' files (only when the program wrote it,
@@ -66,7 +66,7 @@ rclone v1.68.2, the server the synchronize measurement ran: the opened copy put 
 server's file and the cache stated by srv-stat.sh and pulled after) and `sftp` (the same with
 rclone's SFTP server beside it). A `sy` or `sftp` case keeps the device log's fatal exceptions in
 <tag>.logcat.txt beside its step log, and writes a line counting them where its batch line has
-RUNSY=2; with FLOW, its first line is `sync <tag> flow=<routine> ...`, as the background
+RUNSY=2; with ROUTINE, its first line is `sync <tag> routine=<routine> ...`, as the background
 measurement's check reads it. Every file pulled from Download gets a `device` line with its hash,
 size and time. A case's program is its state's (`PROGRAM`), its files under work/runs/kpdx/ for
 KeePassDX and work/runs/kpd/ for KeePassDroid.
@@ -486,7 +486,7 @@ def prep_dx(session, out, state):
 def prep_kpd(session, out, state):
     """KeePassDroid's state (step 3 of the module's comment, for KeePassDroid): its data cleared,
     all-files access allowed, started, its first-start notices answered as the step labeled
-    `kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$` answers them (kpd_cases.kpd_open), at
+    `kpd-open:5 clear ^(OK|Accept|Allow)$ open@^OPEN$` answers them (kpd_cases.kpd_open), at
     its start screen with OPEN, and the system file picker opened once from OPEN and left showing
     Download, then closed with nothing picked. The picker
     opened at Recent for KeePassDroid, never given a file: a file is picked in Download once and
@@ -706,7 +706,7 @@ def pulled(work, names):
 
 
 def one_case(state, reset, case, opened, arriving, tag, given=None):
-    kind, start, flow = CASES[case]
+    kind, start, routine = CASES[case]
     program = PROGRAM.get(start, 'k2a')
     pkg = PROGRAMS[program][0]
     prog = PROG.get(kind, program)
@@ -724,30 +724,30 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         def out(m):
             lg.write(m + '\n')
             lg.flush()
-        # FLOW on the batch line: the routine the case runs, named after the tag on the first line,
-        # with the program's version, which the KeePassDX measurement's check reads there.
-        old = f' flow={given["FLOW"]}' if 'FLOW' in given else ''
-        version = f' (versionName={VERSIONS.get(program, "?")})' if 'FLOW' in given else ''
+        # ROUTINE on the batch line: the routine the case runs, named after the tag on the first
+        # line, with the program's version, which the KeePassDX measurement's check reads there.
+        named = f' routine={given["ROUTINE"]}' if 'ROUTINE' in given else ''
+        version = f' (versionName={VERSIONS.get(program, "?")})' if 'ROUTINE' in given else ''
         word, word2 = WORDS.get(kind, ('opened', 'arriving'))
-        if kind in SY and 'FLOW' in given:
-            # `sync <tag> flow=<routine> <VAR=value...> (versionName=...)`, which the background
+        if kind in SY and 'ROUTINE' in given:
+            # `sync <tag> routine=<routine> <VAR=value...> (versionName=...)`, which the background
             # measurement's check reads, then this harness's own words, the pace among them. A case
             # run under an attempt's tag names there the run its file is named after
             # (NAME=kpg-<run>).
             run_tag = given['NAME'][4:] if given.get('NAME', '').startswith('kpg-') else tag
-            out(f'### {utc()} sync {run_tag}{old}' + ''.join(f' {k}={v}' for k, v in given.items()
-                                                             if k not in ('FLOW', 'PACE', 'NAME'))
+            out(f'### {utc()} sync {run_tag}{named}' + ''.join(f' {k}={v}' for k, v in given.items()
+                                                               if k not in ('ROUTINE', 'PACE', 'NAME'))
                 + f'{version} {case} {prog} {word}={opened} {word2}={arriving} reset={reset} state={start}'
                 + (f' PACE={given["PACE"]}' if 'PACE' in given else ''))
         else:
-            out(f'### {utc()} {case} {prog} {tag}{old} {word}={opened} {word2}={arriving} reset={reset} state={start}'
+            out(f'### {utc()} {case} {prog} {tag}{named} {word}={opened} {word2}={arriving} reset={reset} state={start}'
                 + ''.join(f' {k}={v}' for k, v in given.items()) + version)
         # A base a case of the run makes (KEEP), which a later case opens or merges: the case is
         # not run when no case made it.
         missing = [b for b in (opened, arriving) if b != '-' and not os.path.exists(f'{bases}/{b}.kdbx')]
         if missing:
             out(f'NOT RUN: no base {" ".join(missing)}; no case of this run made it')
-            out(f'### flow rc=2 {utc()}')
+            out(f'### case rc=2 {utc()}')
             say(f'CASE {utc()} {prog} {tag}: rc=2, not run: no base {" ".join(missing)}')
             return 1
         t0 = time.monotonic()
@@ -877,12 +877,12 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             pace = load_pace(f'{HERE}/pace/{given["PACE"]}.txt')
             out(f'paced to the steps of pace/{given["PACE"]}.txt, {len(pace)} steps')
         try:
-            # A case carrying its routine's name (FLOW) logs a press with its center and label as
-            # well, as the KeePassDX measurement's check reads it (steps.py); a `sy` or `sftp` case
-            # its waits and checks in its step labels' words, as the background measurement's
+            # A case carrying its routine's name (ROUTINE) logs a press with its center and label
+            # as well, as the KeePassDX measurement's check reads it (steps.py); a `sy` or `sftp`
+            # case its waits and checks in its step labels' words, as the background measurement's
             # check reads them.
-            steps.Runner(session, adb, out, kpy='FLOW' in given, waits='FLOW' in given and kind in SY, pace=pace).run(
-                flow(ctx) if callable(flow) else flow, ctx)
+            steps.Runner(session, adb, out, kpy='ROUTINE' in given, waits='ROUTINE' in given and kind in SY,
+                         pace=pace).run(routine(ctx) if callable(routine) else routine, ctx)
         except (steps.Failed, wd.WebDriverError, OSError) as e:
             out(f'[{utc()}] FAILED: {e}')
             rc = 1
@@ -970,7 +970,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f'nothing pulled of {" ".join(missing)}')
         if rc == 0 and 'KEEP' in given:
             keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
-        out(f'### flow rc={rc} {utc()}')
+        out(f'### case rc={rc} {utc()}')
         times.append(('the pull', time.monotonic() - t3))
     if rc == 0 and got and os.path.exists(got):
         shutil.copy(got, f'{W}/files/pulled/{prog}/{tag}.kdbx')

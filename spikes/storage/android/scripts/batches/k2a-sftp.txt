@@ -3,7 +3,7 @@
 # WebDAV server, in the measurement's order; both runs count their fatal exceptions (RUNSY=2). Each
 # at its pace (PACE, RUN.md 5.2). Before them, as the measurement made it, the first run of each,
 # which the measurement did not count: the second host key question left standing (1-not-counted).
-sftp-hostkey SOLD - sftp-s2-r1-hostkey NAME=kpg-sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/sftp-s2-r1-hostkey
-sftp-hostkey SOLD - sftp-s4-merge-r1-hostkey NAME=kpg-sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-background/sftp-s4-merge-r1-hostkey
-sftp-s2 SOLD - sftp-s2-r1 FLOW=k2a-sftp-s2.flow ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/sftp-s2-r1
-sftp-s4 SOLD - sftp-s4-merge-r1 FLOW=k2a-sftp-s4.flow ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A RUNSY=2 PACE=k2a-background/sftp-s4-merge-r1
+sftp-hostkey SOLD - sftp-s2-r1-hostkey NAME=kpg-sftp-s2-r1 ROUTINE=k2a-sftp-s2 ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/sftp-s2-r1-hostkey
+sftp-hostkey SOLD - sftp-s4-merge-r1-hostkey NAME=kpg-sftp-s4-merge-r1 ROUTINE=k2a-sftp-s4 ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A PACE=k2a-background/sftp-s4-merge-r1-hostkey
+sftp-s2 SOLD - sftp-s2-r1 ROUTINE=k2a-sftp-s2 ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/sftp-s2-r1
+sftp-s4 SOLD - sftp-s4-merge-r1 ROUTINE=k2a-sftp-s4 ANSWER=none SANSWER=merge ENTRY=phone-new PREFS=A RUNSY=2 PACE=k2a-background/sftp-s4-merge-r1

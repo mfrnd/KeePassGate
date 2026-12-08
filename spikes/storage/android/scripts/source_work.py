@@ -13,7 +13,7 @@ Run `spikes\\storage\\probes\\source-harness\\calibrate.py k2a kpdx` first. <wor
 `run.py` leaves a work directory: each cell `first-<run>` of those two sets has its files in
 `work\\runs\\<program>\\<run>\\` and a step log `out\\runs\\<program>\\<run>.log` of one line,
 naming the cell and the base it opened, which is all `layout.py` reads of a log. A KeePassDX
-merge's run directory gets the arriving base as its `-src` file: the copy the emulator's flow pushed
+merge's run directory gets the arriving base as its `-src` file: the copy the emulator's case pushed
 beside the target, which the program read and did not write. `--kpd` copies KeePassDroid's run
 directories and step logs from an emulator run's work directory as they are. Every base a cell
 opened is held to `run.ps1`'s in `work\\base\\`, against which `layout.py` reads the files back: its
@@ -83,7 +83,7 @@ def main(argv):
         with open(log, 'w', encoding='utf-8', newline='\n') as fh:
             fh.write(f'### {now} source harness cell {prog}/{cell.name} {prog} {run} opened={opened}'
                      + (f' arriving={arriving}' if arriving else '') + '\n'
-                     + ''.join(f'  {x}\n' for x in cell.script) + f'### flow rc=0 {now}\n')
+                     + ''.join(f'  {x}\n' for x in cell.script) + f'### case rc=0 {now}\n')
         n += 1
         print(f'{prog} {run}: {len(files)} files of {cell.name}, opened {opened}' + (f', arriving {arriving}' if arriving else ''))
     if kpd:

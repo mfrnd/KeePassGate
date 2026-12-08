@@ -7,8 +7,8 @@ new session after the load (16.1 s)
 state none as its preparation left it: no preferences set, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 101.5 MB/s (7941 bytes in 0.000s)
 pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
-[2026-12-08T01:10:09.031Z] k2a-rename-g.flow:3 include k2a-open.flow
-[2026-12-08T01:10:09.031Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T01:10:09.031Z] k2a-rename-g:3 include k2a-open
+[2026-12-08T01:10:09.031Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T01:10:11.744Z]   |   bash arg: -p
 [2026-12-08T01:10:11.744Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T01:10:11.744Z]   |   bash arg: -c
@@ -25,40 +25,40 @@ pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
 [2026-12-08T01:10:11.744Z]   | data="keepass2android.keepass2android"
 [2026-12-08T01:10:11.744Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T01:10:11.744Z]   (2.71 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T01:10:11.744Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T01:10:11.744Z] k2a-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T01:10:32.884Z]   tapped text:OK
 [2026-12-08T01:10:49.116Z]   (37.37 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T01:10:49.116Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T01:10:49.116Z] k2a-open:6 tap start_open_file
 [2026-12-08T01:10:50.846Z]   tapped rid:start_open_file
 [2026-12-08T01:10:50.846Z]   (1.73 s: tap rid:start_open_file)
-[2026-12-08T01:10:50.847Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T01:10:50.847Z] k2a-open:7 tap ^System.file.picker$
 [2026-12-08T01:11:08.738Z]   tapped text:System file picker
 [2026-12-08T01:11:08.738Z]   (17.89 s: tap text:System file picker)
-[2026-12-08T01:11:08.738Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T01:11:08.738Z] k2a-open:8 waitfor Show.roots 20
 [2026-12-08T01:11:24.739Z]   (16.00 s: waitfor desc:Show roots 20)
-[2026-12-08T01:11:24.739Z] k2a-open.flow:9 include picker.flow
-[2026-12-08T01:11:24.739Z] picker.flow:4 pick k2a-rename-g.kdbx
+[2026-12-08T01:11:24.739Z] k2a-open:9 include picker
+[2026-12-08T01:11:24.739Z] picker:4 pick k2a-rename-g.kdbx
 [2026-12-08T01:11:27.630Z]   tapped text:k2a-rename-g.kdbx
 [2026-12-08T01:11:27.630Z]   (2.89 s: pick k2a-rename-g.kdbx)
-[2026-12-08T01:11:27.630Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T01:11:27.630Z] k2a-open:10 waitfor password_edit 30
 [2026-12-08T01:11:46.739Z]   (19.11 s: waitfor rid:password_edit 30)
-[2026-12-08T01:11:46.739Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T01:11:46.739Z] k2a-open:11 typepwck password_edit <the password>
 [2026-12-08T01:11:53.631Z]   typed 35 characters
 [2026-12-08T01:11:53.631Z]   (6.89 s: typepw rid:password_edit <the password>)
-[2026-12-08T01:11:53.631Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T01:11:53.631Z] k2a-open:12 tap pass_ok
 [2026-12-08T01:11:55.806Z]   tapped rid:pass_ok
 [2026-12-08T01:11:55.806Z]   (2.17 s: tap rid:pass_ok)
-[2026-12-08T01:11:55.806Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T01:11:55.806Z] k2a-open:13 waitfor fabAddNew 60
 [2026-12-08T01:12:42.256Z]   (46.45 s: waitfor rid:fabAddNew 60)
-[2026-12-08T01:12:42.256Z] k2a-rename-g.flow:4 longpress ^G$
+[2026-12-08T01:12:42.256Z] k2a-rename-g:4 longpress ^G$
 [2026-12-08T01:12:52.526Z]   long-pressed (216, 386) for 1200 ms text:G
 [2026-12-08T01:12:52.527Z]   (10.27 s: longpress text:G)
-[2026-12-08T01:12:52.527Z] k2a-rename-g.flow:5 tap menu_edit
+[2026-12-08T01:12:52.527Z] k2a-rename-g:5 tap menu_edit
 [2026-12-08T01:12:55.322Z]   tapped rid:menu_edit
 [2026-12-08T01:12:55.322Z]   (2.80 s: tap rid:menu_edit)
-[2026-12-08T01:12:55.322Z] k2a-rename-g.flow:6 waitfor group_name 20
+[2026-12-08T01:12:55.322Z] k2a-rename-g:6 waitfor group_name 20
 [2026-12-08T01:13:04.602Z]   (9.28 s: waitfor rid:group_name 20)
-[2026-12-08T01:13:04.602Z] k2a-rename-g.flow:7 list
+[2026-12-08T01:13:04.602Z] k2a-rename-g:7 list
   TextView            (540, 982)   id=title                        text='Edit Group' desc=''
   FrameLayout         (540, 1238)  id=content                      text='' desc=''
   EditText       c    (457, 1150)  id=group_name                   text='G' desc=''
@@ -66,18 +66,18 @@ pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
   Button         c    (622, 1322)  id=cancel                       text='Cancel' desc=''
   ImageButton    c    (804, 1176)  id=icon_button                  text='' desc=''
 [2026-12-08T01:13:05.967Z]   (1.36 s: list)
-[2026-12-08T01:13:05.967Z] k2a-rename-g.flow:8 append group_name -phone
+[2026-12-08T01:13:05.967Z] k2a-rename-g:8 append group_name -phone
 [2026-12-08T01:13:13.505Z]   typed 'G-phone'
 [2026-12-08T01:13:13.505Z]   (7.54 s: type rid:group_name G-phone)
-[2026-12-08T01:13:13.505Z] k2a-rename-g.flow:9 tap ok@^OK$
+[2026-12-08T01:13:13.505Z] k2a-rename-g:9 tap ok@^OK$
 [2026-12-08T01:13:16.493Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK")
 [2026-12-08T01:13:16.493Z]   (2.99 s: tap ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK"))
-[2026-12-08T01:13:16.493Z] k2a-rename-g.flow:10 waitfor ^G-phone$ 60
+[2026-12-08T01:13:16.493Z] k2a-rename-g:10 waitfor ^G-phone$ 60
 [2026-12-08T01:13:20.847Z]   (4.35 s: waitfor text:G-phone 60)
-[2026-12-08T01:13:20.847Z] k2a-rename-g.flow:11 sleep 5
+[2026-12-08T01:13:20.847Z] k2a-rename-g:11 sleep 5
 [2026-12-08T01:13:25.089Z]   /sdcard/Download/k2a-rename-g.kdbx written and steady after 4.2 s: 0aedb1f12bc2aea488622d564eefcfc5e66b34419bb09e4eee133fed2a739f26
 [2026-12-08T01:13:25.089Z]   (4.24 s: devsaved /sdcard/Download/k2a-rename-g.kdbx c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6 60)
-[2026-12-08T01:13:25.092Z] k2a-rename-g.flow:12 list
+[2026-12-08T01:13:25.092Z] k2a-rename-g:12 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -124,4 +124,4 @@ total 12
 
 device k2a-rename-g.kdbx sha256 0aedb1f12bc2aea488622d564eefcfc5e66b34419bb09e4eee133fed2a739f26 7909 bytes, mtime 2026-12-08 02:13:22.328000000 +0100
 /sdcard/Download/k2a-rename-g.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7909 bytes in 0.071s)
-### flow rc=0 2026-12-08T01:13:28.675Z
+### case rc=0 2026-12-08T01:13:28.675Z

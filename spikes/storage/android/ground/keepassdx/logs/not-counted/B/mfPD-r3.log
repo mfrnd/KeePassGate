@@ -1,4 +1,4 @@
-### 2026-12-08T04:01:54.284Z dx-mf-ten kpdx mfPD-r3 flow=kpdx-B-from.flow target=PHONE source=DESK reset=snapshot state=dx NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src FLOW=kpdx-B-from.flow PACE=keepassdx/mfPD-r3 (versionName=4.5.8)
+### 2026-12-08T04:01:54.284Z dx-mf-ten kpdx mfPD-r3 routine=kpdx-B-from target=PHONE source=DESK reset=snapshot state=dx NAME=kpdx-mfPD SRCNAME=kpdx-mfPD-src ROUTINE=kpdx-B-from PACE=keepassdx/mfPD-r3 (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 20.2 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T04:02:16.518Z
@@ -9,8 +9,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 target sha256 c804b7575244fa4b76b63286f471bc5bb3a1bfc54f6e7f80ce314602ba5b2151
 arriving sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a
 paced to the steps of pace/keepassdx/mfPD-r3.txt, 21 steps
-[2026-12-08T04:02:25.139Z] kpdx-B-from.flow:5 include kpdx-open.flow
-[2026-12-08T04:02:25.139Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T04:02:25.139Z] kpdx-B-from:5 include kpdx-open
+[2026-12-08T04:02:25.139Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -27,81 +27,81 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T04:02:26.065Z]   (0.93 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T04:02:26.065Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T04:02:26.065Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T04:02:29.765Z]   (3.70 s: waitfor rid:open_database_button 30)
 [2026-12-08T04:02:29.765Z]   paced: 12.81 s waited, the interval 16.51 s
-[2026-12-08T04:02:42.572Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T04:02:42.572Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T04:02:43.506Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:02:49.046Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:02:52.550Z]   desc:Show roots after 2 press(es)
 [2026-12-08T04:02:52.550Z]   (9.98 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T04:02:52.550Z] kpdx-open.flow:7 include picker.flow
+[2026-12-08T04:02:52.550Z] kpdx-open:7 include picker
 [2026-12-08T04:02:52.550Z]   paced: 0.11 s waited, the interval 10.09 s
-[2026-12-08T04:02:52.663Z] picker.flow:4 pick kpdx-mfPD.kdbx
+[2026-12-08T04:02:52.663Z] picker:4 pick kpdx-mfPD.kdbx
 [2026-12-08T04:02:53.378Z]   tapped (347, 1271) 'kpdx-mfPD.kdbx'
 [2026-12-08T04:02:53.379Z]   (0.72 s: pick kpdx-mfPD.kdbx)
-[2026-12-08T04:02:53.379Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T04:02:53.379Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T04:02:57.424Z]   (4.05 s: waitfor rid:password_text_view 40)
 [2026-12-08T04:02:57.425Z]   paced: 34.35 s waited, the interval 38.40 s
-[2026-12-08T04:03:31.776Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T04:03:31.776Z] kpdx-open:9 typepw password_text_view <the password>
 [2026-12-08T04:03:34.686Z]   typed 35 characters
 [2026-12-08T04:03:34.686Z]   (2.91 s: typepw rid:password_text_view <the password>)
 [2026-12-08T04:03:34.686Z]   paced: 20.62 s waited, the interval 23.53 s
-[2026-12-08T04:03:55.311Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T04:03:55.311Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T04:03:56.704Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:04:02.171Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:04:07.756Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:04:13.236Z]   rid:add_button after 3 press(es)
 [2026-12-08T04:04:13.236Z]   (17.92 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T04:04:13.236Z] kpdx-B-from.flow:6 adb push <work>/work/base/DESK.kdbx /sdcard/Download/kpdx-mfPD-src.kdbx
+[2026-12-08T04:04:13.236Z] kpdx-B-from:6 adb push <home>/kpg-emulator/files/bases/DESK.kdbx /sdcard/Download/kpdx-mfPD-src.kdbx
 <home>/kpg-emulator/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 73.0 MB/s (16917 bytes in 0.000s)
 [2026-12-08T04:04:13.276Z]   (0.04 s: raw push <home>/kpg-emulator/files/bases/DESK.kdbx /sdcard/Download/kpdx-mfPD-src.kdbx)
 [2026-12-08T04:04:13.276Z]   paced: 0.02 s waited, the interval 0.06 s
-[2026-12-08T04:04:13.291Z] kpdx-B-from.flow:7 sh sha256sum /sdcard/Download/kpdx-mfPD-src.kdbx
+[2026-12-08T04:04:13.291Z] kpdx-B-from:7 sh sha256sum /sdcard/Download/kpdx-mfPD-src.kdbx
 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a  /sdcard/Download/kpdx-mfPD-src.kdbx
 [2026-12-08T04:04:13.328Z]   (0.04 s: raw shell sha256sum /sdcard/Download/kpdx-mfPD-src.kdbx)
-[2026-12-08T04:04:13.328Z] kpdx-B-from.flow:8 sleep 4
+[2026-12-08T04:04:13.328Z] kpdx-B-from:8 sleep 4
 [2026-12-08T04:04:17.328Z]   (4.00 s: sleep 4)
 [2026-12-08T04:04:17.328Z]   paced: 29.62 s waited, the interval 33.62 s
-[2026-12-08T04:04:46.950Z] kpdx-B-from.flow:9 drawer menu_merge_from
+[2026-12-08T04:04:46.950Z] kpdx-B-from:9 drawer menu_merge_from
 [2026-12-08T04:05:09.705Z]   drawer open after 5 attempt(s)
 [2026-12-08T04:05:09.705Z]   (22.75 s: drawer rid:menu_merge_from)
-[2026-12-08T04:05:09.705Z] kpdx-B-from.flow:10 tap menu_merge_from
+[2026-12-08T04:05:09.705Z] kpdx-B-from:10 tap menu_merge_from
 [2026-12-08T04:05:10.397Z]   tapped (452, 918) 'com.kunzisoft.keepass.libre:id/menu_merge_from'
 [2026-12-08T04:05:10.397Z]   (0.69 s: tap rid:menu_merge_from)
-[2026-12-08T04:05:10.398Z] kpdx-B-from.flow:11 waitfor setup_check_password_edit_text 20
+[2026-12-08T04:05:10.398Z] kpdx-B-from:11 waitfor setup_check_password_edit_text 20
 [2026-12-08T04:05:11.640Z]   (1.24 s: waitfor rid:setup_check_password_edit_text 20)
 [2026-12-08T04:05:11.640Z]   paced: 22.87 s waited, the interval 24.12 s
-[2026-12-08T04:05:34.515Z] kpdx-B-from.flow:12 type setup_check_password_edit_text dumm
+[2026-12-08T04:05:34.515Z] kpdx-B-from:12 type setup_check_password_edit_text dumm
 [2026-12-08T04:05:37.407Z]   typed 'dumm'
 [2026-12-08T04:05:37.407Z]   (2.89 s: type rid:setup_check_password_edit_text dumm)
 [2026-12-08T04:05:37.407Z]   paced: 0.16 s waited, the interval 3.05 s
-[2026-12-08T04:05:37.564Z] kpdx-B-from.flow:13 tapuntil ^Check$ Show.roots 30
+[2026-12-08T04:05:37.564Z] kpdx-B-from:13 tapuntil ^Check$ Show.roots 30
 [2026-12-08T04:05:38.574Z]   tapped (887, 1111) 'Check'
 [2026-12-08T04:05:40.719Z]   desc:Show roots after 1 press(es)
 [2026-12-08T04:05:40.719Z]   (3.16 s: tapuntil text:Check desc:Show roots 30)
-[2026-12-08T04:05:40.719Z] kpdx-B-from.flow:14 include picker-src.flow
+[2026-12-08T04:05:40.719Z] kpdx-B-from:14 include picker-src
 [2026-12-08T04:05:40.719Z]   paced: 7.02 s waited, the interval 10.18 s
-[2026-12-08T04:05:47.741Z] picker-src.flow:2 pick kpdx-mfPD-src.kdbx
+[2026-12-08T04:05:47.741Z] picker-src:2 pick kpdx-mfPD-src.kdbx
 [2026-12-08T04:05:48.070Z]   tapped (350, 1271) 'kpdx-mfPD-src.kdbx'
 [2026-12-08T04:05:48.070Z]   (0.33 s: pick kpdx-mfPD-src.kdbx)
-[2026-12-08T04:05:48.070Z] kpdx-B-from.flow:15 waitfor title_database 30
+[2026-12-08T04:05:48.070Z] kpdx-B-from:15 waitfor title_database 30
 [2026-12-08T04:05:51.587Z]   (3.52 s: waitfor rid:title_database 30)
 [2026-12-08T04:05:51.587Z]   paced: 31.91 s waited, the interval 35.43 s
-[2026-12-08T04:06:23.496Z] kpdx-B-from.flow:16 typepw password_text_view <the password>
+[2026-12-08T04:06:23.496Z] kpdx-B-from:16 typepw password_text_view <the password>
 [2026-12-08T04:06:26.338Z]   typed 35 characters
 [2026-12-08T04:06:26.338Z]   (2.84 s: typepw rid:password_text_view <the password>)
 [2026-12-08T04:06:26.338Z] mark /sdcard/Download/kpdx-mfPD.kdbx
 [2026-12-08T04:06:26.389Z]   marked /sdcard/Download/kpdx-mfPD.kdbx sha256 c804b7575244fa4b
 [2026-12-08T04:06:26.389Z]   (0.05 s)
 [2026-12-08T04:06:26.389Z]   paced: 0.13 s waited, the interval 3.03 s
-[2026-12-08T04:06:26.522Z] kpdx-B-from.flow:17 tap ^OK$
+[2026-12-08T04:06:26.522Z] kpdx-B-from:17 tap ^OK$
 [2026-12-08T04:06:27.108Z]   tapped (887, 1173) 'OK'
 [2026-12-08T04:06:27.108Z]   (0.59 s: tap text:OK)
-[2026-12-08T04:06:27.109Z] kpdx-B-from.flow:18 sleep 10
+[2026-12-08T04:06:27.109Z] kpdx-B-from:18 sleep 10
 [2026-12-08T04:06:37.109Z]   (10.00 s: sleep 10)
 [2026-12-08T04:06:37.109Z]   paced: 0.00 s waited, the interval 10.00 s
-[2026-12-08T04:06:37.110Z] kpdx-B-from.flow:19 list
+[2026-12-08T04:06:37.110Z] kpdx-B-from:19 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -193,4 +193,4 @@ device kpdx-mfPD-src.kdbx sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28e
 /sdcard/Download/kpdx-mfPD-src.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (16917 bytes in 0.046s)
 device kpdx-mfPD.kdbx sha256 7debc5fff7afae841ef62ef8c410e308e96acc0e3b31980d5fa91f5a2acd2b19 16041 bytes, mtime 2026-12-08 05:06:27.348000000 +0100
 /sdcard/Download/kpdx-mfPD.kdbx: 1 file pulled, 0 skipped. 4.8 MB/s (16041 bytes in 0.003s)
-### flow rc=0 2026-12-08T04:06:39.696Z
+### case rc=0 2026-12-08T04:06:39.696Z

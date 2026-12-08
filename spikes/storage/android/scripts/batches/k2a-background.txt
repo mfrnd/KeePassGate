@@ -6,18 +6,18 @@
 # at its pace (PACE, RUN.md 5.2), its outcome a race inside the program. 5 B's attempt the
 # measurement did not count, the question left standing, comes before its run, as the measurement
 # made it: 3-5-B-showed reads it.
-bg-off SOLD - bg-b-amcoff-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
-bg-on SOLD - bg-b-amcon-r1 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-b-amcon-r1
-bg-off SOLD - bg-a-amcoff-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-a-amcoff-r1
-bg-on SOLD - bg-a-amcon-r1 FLOW=k2a-bg-a-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-a-amcon-r1
-bg-off SOLD - bg-c-amcoff-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-c-amcoff-r1
-bg-on SOLD - bg-c-amcon-r1 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
-bg-off SOLD - bg-d-amcoff-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B RETURND=old PACE=k2a-background/bg-d-amcoff-r1
-bg-on SOLD - bg-d-amcon-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RETURND=old PACE=k2a-background/bg-d-amcon-r1
-cancel-a SOLD - cancel-A-r1 FLOW=k2a-cancel-sync-A.flow ANSWER=none SANSWER=merge PREFS=A PACE=k2a-background/cancel-A-r1
-cancel-b SOLD - cancel-B-r1 FLOW=k2a-cancel-sync-B.flow ANSWER=cancelsync SANSWER=merge PREFS=B PACE=k2a-background/cancel-B-r1
-bg-on SOLD - bg-d-amcon-r2 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r3 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r3
-bg-on SOLD - bg-b-amcon-r2 FLOW=k2a-bg-b-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-b-amcon-r2
-sy-s5-b SOLD - s5B-save-bgsync-r1-attempt1 NAME=kpg-s5B-save-bgsync-r1 FLOW=k2a-sy-s5.flow ANSWER=none SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-r1-attempt1
-sy-s5-b SOLD - s5B-save-bgsync-merge-r1 FLOW=k2a-sy-s5.flow ANSWER=merge SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-merge-r1
+bg-off SOLD - bg-b-amcoff-r1 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-on SOLD - bg-b-amcon-r1 ROUTINE=k2a-bg-b-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-b-amcon-r1
+bg-off SOLD - bg-a-amcoff-r1 ROUTINE=k2a-bg-a-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-a-amcoff-r1
+bg-on SOLD - bg-a-amcon-r1 ROUTINE=k2a-bg-a-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-a-amcon-r1
+bg-off SOLD - bg-c-amcoff-r1 ROUTINE=k2a-bg-c-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-c-amcoff-r1
+bg-on SOLD - bg-c-amcon-r1 ROUTINE=k2a-bg-c-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
+bg-off SOLD - bg-d-amcoff-r1 ROUTINE=k2a-bg-d-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B RETURND=old PACE=k2a-background/bg-d-amcoff-r1
+bg-on SOLD - bg-d-amcon-r1 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RETURND=old PACE=k2a-background/bg-d-amcon-r1
+cancel-a SOLD - cancel-A-r1 ROUTINE=k2a-cancel-sync-A ANSWER=none SANSWER=merge PREFS=A PACE=k2a-background/cancel-A-r1
+cancel-b SOLD - cancel-B-r1 ROUTINE=k2a-cancel-sync-B ANSWER=cancelsync SANSWER=merge PREFS=B PACE=k2a-background/cancel-B-r1
+bg-on SOLD - bg-d-amcon-r2 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
+bg-on SOLD - bg-d-amcon-r3 ROUTINE=k2a-bg-d-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r3
+bg-on SOLD - bg-b-amcon-r2 ROUTINE=k2a-bg-b-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-b-amcon-r2
+sy-s5-b SOLD - s5B-save-bgsync-r1-attempt1 NAME=kpg-s5B-save-bgsync-r1 ROUTINE=k2a-sy-s5 ANSWER=none SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-r1-attempt1
+sy-s5-b SOLD - s5B-save-bgsync-merge-r1 ROUTINE=k2a-sy-s5 ANSWER=merge SANSWER=none PREFS=B PACE=k2a-synchronize/s5B-save-bgsync-merge-r1

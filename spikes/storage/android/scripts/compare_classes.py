@@ -50,8 +50,8 @@ PROGRESS = "text='Loading database…'"
 # KeePassDX busy: a merge that never ended reads 92 to 191 % in a sample, KeePassDX with nothing to
 # do 10 %.
 BUSY = 50.0
-STEP = re.compile(r'^\[[^]]+\] (?:\S+\.flow:\d+ )?(\S+)(.*)$')
-SAMPLE = re.compile(r'^\[[^]]+\]   watch (\d+) s: the screen in front|^\[[^]]+\] \S+\.flow:\d+ log (\d+) s after OK$')
+STEP = re.compile(r'^\[[^]]+\] (?:\S+:\d+ )?(\S+)(.*)$')
+SAMPLE = re.compile(r'^\[[^]]+\]   watch (\d+) s: the screen in front|^\[[^]]+\] \S+:\d+ log (\d+) s after OK$')
 CPU = re.compile(r'^(?:\[[^]]+\]   \| )?\s*\d+\s+\S+\s+([\d.]+)\s+[RSD]\s+\S+\s+com\.kunzisoft\.keepass\.libre\s*$')
 
 
@@ -85,10 +85,10 @@ def signs(root, run):
     s = {'listings': [], 'samples': {}, 'cpu': [], 'unchanged': None, 'written': None, 'bound': 150.0}
     # The bounded watch's own bound, the time left of the 150 s from the press when the watch began:
     # a sample past it is never taken.
-    s['bound'] = next((float(m.group(1)) for m in (re.search(r'\] (?:\S+\.flow:\d+ )?watch \S+ ([\d.]+)$', x)
+    s['bound'] = next((float(m.group(1)) for m in (re.search(r'\] (?:\S+:\d+ )?watch \S+ ([\d.]+)$', x)
                                                     for x in log) if m), 150.0)
     target = next((x.split()[-1] for x in log if x.startswith('target sha256 ')), None)
-    start = next((i for i, x in enumerate(log) if re.search(r'\.flow:\d+ (waitchange|watch) ', x) or SAMPLE.match(x)
+    start = next((i for i, x in enumerate(log) if re.search(r'\] \S+:\d+ (waitchange|watch) ', x) or SAMPLE.match(x)
                   or re.search(r'\]   (waitchange|watch): ', x)), None)
     if start is None:
         return s

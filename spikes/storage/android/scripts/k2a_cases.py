@@ -17,7 +17,7 @@ ${DAVPW} the WebDAV password, ${K} the family's scripts, ${F} the harness's own,
 file's name on the server, ${BASES} the staged bases, ${TAG} the case's tag.
 """
 
-# The routines k2a-open.flow and picker.flow: Open file..., System file picker, the file (the
+# The routines k2a-open and picker: Open file..., System file picker, the file (the
 # picker is in Download already), the password, Unlock.
 OPEN = [
     ('tap', 'rid:start_open_file'),
@@ -28,7 +28,7 @@ OPEN = [
     ('waitfor', 'rid:fabAddNew', 120),
 ]
 
-# k2a-add.flow up to the press on Save: an entry ${ENTRY} at the root.
+# k2a-add up to the press on Save: an entry ${ENTRY} at the root.
 ADD = [
     ('tap', 'rid:fabAddNew'),
     ('tap', 'text:Add entry'),
@@ -37,7 +37,7 @@ ADD = [
     ('tap', 'rid:menu_save'),
 ]
 
-# k2a-merge.flow: open, the arriving copy pushed over the file, an entry added, saved, the
+# k2a-merge: open, the arriving copy pushed over the file, an entry added, saved, the
 # question logged and answered "Yes, merge", then the file written.
 MERGE = OPEN + [
     ('adb', 'push', '${SRC}', '/sdcard/Download/${NAME}.kdbx'),
@@ -50,13 +50,13 @@ MERGE = OPEN + [
     ('devsaved', '/sdcard/Download/${NAME}.kdbx', '${SRCSHA}', 60),
 ]
 
-# k2a-A.flow: open, an entry added, saved, the file written.
+# k2a-A: open, an entry added, saved, the file written.
 SAVE = OPEN + ADD + [
     ('waitfor', 'rid:fabAddNew', 60),
     ('devsaved', '/sdcard/Download/${NAME}.kdbx', '${OPENEDSHA}', 60),
 ]
 
-# k2a-dav-open.flow: Open file..., HTTP (WebDav), the address, user and password, OK, the file in
+# k2a-dav-open: Open file..., HTTP (WebDav), the address, user and password, OK, the file in
 # the program's browser, the password, Unlock.
 DAV_OPEN = [
     ('tap', 'rid:start_open_file'),
@@ -72,10 +72,10 @@ DAV_OPEN = [
     ('waitfor', 'rid:fabAddNew', 120),
 ]
 
-# k2a-dav-merge.flow: k2a-sy-offline.flow (More options, Work on internal cache only),
-# k2a-ow-edit-offline.flow (an entry added and saved, to the cache only), the arriving copy put on
-# the server, k2a-sy-online.flow (More options, Synchronize cache copy with source, the question
-# answered "Yes, merge", the server's file written), k2a-sy-sync.flow (More options, Synchronize
+# k2a-dav-merge: k2a-sy-offline (More options, Work on internal cache only),
+# k2a-ow-edit-offline (an entry added and saved, to the cache only), the arriving copy put on
+# the server, k2a-sy-online (More options, Synchronize cache copy with source, the question
+# answered "Yes, merge", the server's file written), k2a-sy-sync (More options, Synchronize
 # database..., a question answered if it comes; the request reaching the server and 5 s more).
 DAV_MERGE = DAV_OPEN + [
     ('tap', 'desc:More options'),
@@ -132,9 +132,9 @@ FILE = '/sdcard/Download/${NAME}.kdbx'
 
 
 def rename_g(ctx):
-    """k2a-rename-g.flow: G selected by a long press, Edit, the dialog listed, G renamed G-phone,
+    """k2a-rename-g: G selected by a long press, Edit, the dialog listed, G renamed G-phone,
     OK."""
-    r = 'k2a-rename-g.flow:'
+    r = 'k2a-rename-g:'
     return open_file(r + '3') + [
         (r + '4 longpress ^G$', 'longpress', 'text:G'),
         (r + '5 tap menu_edit', 'tap', 'rid:menu_edit'),
@@ -149,9 +149,9 @@ def rename_g(ctx):
 
 
 def delete(ctx):
-    """k2a-delete.flow: in G, E2 deleted and the question answered No (to the recycle bin), the
+    """k2a-delete: in G, E2 deleted and the question answered No (to the recycle bin), the
     file pulled then; in the recycle bin, E2 deleted again and the question answered Yes."""
-    d = 'k2a-delete.flow:'
+    d = 'k2a-delete:'
 
     def one(at, answer, written):
         def ln(i, t):
@@ -164,7 +164,7 @@ def delete(ctx):
                 (ln(5, 'gone ^E2$ 60'), 'gone', 'text:E2', 60),
                 (ln(6, 'sleep 5'), 'devsaved', FILE, written, 60)]
     return open_file(d + '4') + [(d + '5 tap ^G$', 'tap', 'text:G')] + one(6, 'No', '${OPENEDSHA}') + [
-        (d + '13 adb pull ' + FILE + ' <work>/work/runs/k2a/delete/mid-recycled.kdbx', 'adb', 'pull', FILE,
+        (d + '13 adb pull ' + FILE + ' ${OUT}/mid-recycled.kdbx', 'adb', 'pull', FILE,
          '${OUT}/mid-recycled.kdbx'),
         (d + '14 tap Navigate.up', 'tap', 'desc:Navigate up'),
         (d + '15 tap ^Recycle.Bin$', 'tap', 'text:Recycle Bin')] + one(16, 'Yes', '${DEVSHA}') + [
@@ -172,11 +172,11 @@ def delete(ctx):
 
 
 def merge_first(ctx):
-    """k2a-merge.flow of the first measurement: the arriving copy pushed over the open file, an
+    """k2a-merge of the first measurement: the arriving copy pushed over the open file, an
     entry added, the question listed and answered "Yes, merge"."""
-    m = 'k2a-merge.flow:'
+    m = 'k2a-merge:'
     return open_file(m + '4') + [
-        (m + '5 adb push <work>/work/base/${ARRIVING}.kdbx ' + FILE, 'adb', 'push', '${SRC}', FILE),
+        (m + '5 adb push ${SRC} ' + FILE, 'adb', 'push', '${SRC}', FILE),
         (m + '6 sh sha256sum ' + FILE, 'adb', 'shell', 'sha256sum ' + FILE),
         (m + '7 sleep 3', 'sleep', 3),
         (m + '8 tap fabAddNew', 'tap', 'rid:fabAddNew'),
@@ -196,16 +196,16 @@ def merge_first(ctx):
 
 
 def menu(ctx):
-    """x-k2a-menu.flow, the overwrite measurement's exploration: the group view's menu listed."""
-    x = 'x-k2a-menu.flow:'
+    """x-k2a-menu, the overwrite measurement's exploration: the group view's menu listed."""
+    x = 'x-k2a-menu:'
     return open_file(x + '2') + [(x + '3 tap More.options', 'tap', 'desc:More options'), (x + '4 sleep 2', 'sleep', 2),
                                  (x + '5 list', 'list'), (x + '6 key BACK', 'key', 'BACK'), (x + '7 sleep 1', 'sleep', 1)]
 
 
 def storages(ctx):
-    """x-k2a-storages.flow: the program started, its change log answered, the storage types
+    """x-k2a-storages: the program started, its change log answered, the storage types
     listed."""
-    x = 'x-k2a-storages.flow:'
+    x = 'x-k2a-storages:'
     return [(x + '2' + MONKEY_LINE, *MONKEY),
             (x + '3 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
             (x + '4 tap start_open_file', 'tap', 'rid:start_open_file'), (x + '5 sleep 2', 'sleep', 2),
@@ -225,19 +225,19 @@ def dialog_list(at_dialog, at_list):
 
 
 def open_file(at):
-    """The routines k2a-open.flow and picker.flow, included at the step label `at`: the program
+    """The routines k2a-open and picker, included at the step label `at`: the program
     started from the launcher and its change log answered, as the starting state leaves it never
     started, Open file..., the system file picker, the file, the password, Unlock."""
-    o = 'k2a-open.flow:'
+    o = 'k2a-open:'
     return [
-        (at + ' include k2a-open.flow',),
+        (at + ' include k2a-open',),
         (o + '4' + MONKEY_LINE, *MONKEY),
         (o + '5 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
         (o + '6 tap start_open_file', 'tap', 'rid:start_open_file'),
         (o + '7 tap ^System.file.picker$', 'tap', 'text:System file picker'),
         (o + '8 waitfor Show.roots 20', 'waitfor', 'desc:Show roots', 20),
-        (o + '9 include picker.flow',),
-        ('picker.flow:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx'),
+        (o + '9 include picker',),
+        ('picker:4 pick ${NAME}.kdbx', 'pick', '${NAME}.kdbx'),
         (o + '10 waitfor password_edit 30', 'waitfor', 'rid:password_edit', 30),
         (o + '11 typepwck password_edit <the password>', 'typepw', 'rid:password_edit', '${PW}'),
         (o + '12 tap pass_ok', 'tap', 'rid:pass_ok'),
@@ -248,15 +248,15 @@ def open_file(at):
 def replace(at):
     """replace.sh, the overwrite measurement's: the arriving copy over the open file, its time by
     TMODE."""
-    return (at + ' host sh <work>/scripts/replace.sh ' + FILE + ' <work>/work/base/${ARRIVING}.kdbx ${TMODE}',
+    return (at + ' host sh ${K}/replace.sh ' + FILE + ' ${SRC} ${TMODE}',
             'host', 'sh', '${K}/replace.sh', FILE, '${SRC}', '${TMODE}')
 
 
 def look_kpg(at):
-    """k2a-look-kpg.flow: the KPG group listed, and back."""
-    k = 'k2a-look-kpg.flow:'
+    """k2a-look-kpg: the KPG group listed, and back."""
+    k = 'k2a-look-kpg:'
     return [
-        (at + ' include k2a-look-kpg.flow',),
+        (at + ' include k2a-look-kpg',),
         (k + '2 tap ^KPG$', 'tap', 'text:KPG'),
         (k + '3 sleep 3', 'sleep', 3),
         (k + '4 log entries listed in KPG follow', 'log', 'entries listed in KPG follow'),
@@ -272,16 +272,16 @@ MONKEY_LINE = ' sh monkey -p keepass2android.keepass2android -c android.intent.c
 
 
 def reopen(at):
-    """k2a-reopen.flow: the program started again from the launcher, the file chosen from the
-    recent files if the start screen shows (k2a-tap-recent.flow), unlocked."""
-    r = 'k2a-reopen.flow:'
+    """k2a-reopen: the program started again from the launcher, the file chosen from the
+    recent files if the start screen shows (k2a-tap-recent), unlocked."""
+    r = 'k2a-reopen:'
     return [
-        (at + ' include k2a-reopen.flow',),
+        (at + ' include k2a-reopen',),
         (r + '3' + MONKEY_LINE, *MONKEY),
         (r + '4 sleep 4', 'sleep', 4),
         *dialog_list(r + '5', r + '6'),
-        (r + '7 ifthen start_open_file 3 k2a-tap-recent.flow', 'ifthen', 'rid:start_open_file', 3,
-         [('k2a-tap-recent.flow:2 tap ${NAME}', 'tap', 'textre:.*${NAME}.*')]),
+        (r + '7 ifthen start_open_file 3 k2a-tap-recent', 'ifthen', 'rid:start_open_file', 3,
+         [('k2a-tap-recent:2 tap ${NAME}', 'tap', 'textre:.*${NAME}.*')]),
         (r + '8 waitfor password_edit 30', 'waitfor', 'rid:password_edit', 30),
         (r + '9 typepwck password_edit <the password>', 'typepw', 'rid:password_edit', '${PW}'),
         (r + '10 tap pass_ok', 'tap', 'rid:pass_ok'),
@@ -290,17 +290,17 @@ def reopen(at):
 
 
 def after_qu(at):
-    """k2a-after-qu.flow: after QuickUnlock!, the home screen listed, the program started again
+    """k2a-after-qu: after QuickUnlock!, the home screen listed, the program started again
     from the launcher and listed."""
-    q = 'k2a-after-qu.flow:'
-    return [(at + ' include k2a-after-qu.flow',), (q + '3 sleep 3', 'sleep', 3), *dialog_list(q + '4', q + '5'),
+    q = 'k2a-after-qu:'
+    return [(at + ' include k2a-after-qu',), (q + '3 sleep 3', 'sleep', 3), *dialog_list(q + '4', q + '5'),
             (q + '6' + MONKEY_LINE, *MONKEY), (q + '7 sleep 5', 'sleep', 5), *dialog_list(q + '8', q + '9')]
 
 
-# k2a-ans-<ANSWER>.flow: what the question is answered with, if it comes. `none` fails the case as
+# k2a-ans-<ANSWER>: what the question is answered with, if it comes. `none` fails the case as
 # an assert of a text no screen holds fails, in the words of its step label.
 def answers(answer):
-    a = f'k2a-ans-{answer}.flow:'
+    a = f'k2a-ans-{answer}:'
     return {
         'overwrite': [(a + '2 dialog', 'dialog'), (a + '3 tap ^No,.overwrite$', 'tap', 'text:No, overwrite')],
         'merge': [(a + '2 dialog', 'dialog'), (a + '3 tap ^Yes,.merge$', 'tap', 'text:Yes, merge')],
@@ -319,13 +319,13 @@ def answers(answer):
 
 
 def ow_edit(ctx, at):
-    """k2a-ow-edit.flow, included at `at`: an entry added and saved, the question answered as
+    """k2a-ow-edit, included at `at`: an entry added and saved, the question answered as
     ${ANSWER} has it, a fixed 4 s, and the group view listed: when the program writes
     against the replacement is what the measurement measures (the module's comment)."""
     answer = ctx['ANSWER']
-    e = 'k2a-ow-edit.flow:'
+    e = 'k2a-ow-edit:'
     return [
-        (at + ' include k2a-ow-edit.flow',),
+        (at + ' include k2a-ow-edit',),
         (e + '3 tap fabAddNew', 'tap', 'rid:fabAddNew'),
         (e + '4 tap fabAddNewEntry', 'tap', 'text:Add entry'),
         (e + '5 maybe ^No$ 4', 'maybe', 'text:No', 4),
@@ -333,7 +333,7 @@ def ow_edit(ctx, at):
         (e + '7 tap entry_title',),
         (e + '8 text ${ENTRY}', 'type', 'rid:entry_title', '${ENTRY}'),
         (e + '9 tap menu_save', 'tap', 'rid:menu_save'),
-        (e + f'10 ifthen Merge.changes 25 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 25, answers(answer)),
+        (e + f'10 ifthen Merge.changes 25 k2a-ans-{answer}', 'ifthen', 'text:Merge changes?', 25, answers(answer)),
         (e + '11 sleep 3', 'sleep', 3),
         (e + '12 dialog', 'dialog'),
         (e + '13 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 60),
@@ -343,16 +343,16 @@ def ow_edit(ctx, at):
 
 
 def ow_fg(ctx):
-    """k2a-ow-fg.flow: replaced while the program shows the open file, then the edit."""
-    f = 'k2a-ow-fg.flow:'
+    """k2a-ow-fg: replaced while the program shows the open file, then the edit."""
+    f = 'k2a-ow-fg:'
     return open_file(f + '4') + [(f + '5 sleep 2', 'sleep', 2), replace(f + '6'), (f + '7 sleep 3', 'sleep', 3),
                                  (f + '8 dialog', 'dialog')] + ow_edit(ctx, f + '9')
 
 
 def ow_bg(ctx):
-    """k2a-ow-bg.flow: replaced while the program is in the background, started again from the
+    """k2a-ow-bg: replaced while the program is in the background, started again from the
     launcher, the screen listed, then the edit."""
-    b = 'k2a-ow-bg.flow:'
+    b = 'k2a-ow-bg:'
     return open_file(b + '5') + [
         (b + '6 sleep 2', 'sleep', 2),
         (b + '7 key HOME', 'key', 'HOME'),
@@ -367,8 +367,8 @@ def ow_bg(ctx):
 
 
 def ow_close(ctx):
-    """k2a-ow-close.flow: locked, the database closed, replaced, reopened, KPG listed, the edit."""
-    c = 'k2a-ow-close.flow:'
+    """k2a-ow-close: locked, the database closed, replaced, reopened, KPG listed, the edit."""
+    c = 'k2a-ow-close:'
     return open_file(c + '6') + [
         (c + '7 sleep 2', 'sleep', 2),
         (c + '8 tap menu_lock', 'tap', 'rid:menu_lock'),
@@ -381,9 +381,9 @@ def ow_close(ctx):
 
 
 def ow_openclose(ctx):
-    """k2a-ow-openclose.flow: replaced while open, locked, the lock screen logged and listed, the
+    """k2a-ow-openclose: replaced while open, locked, the lock screen logged and listed, the
     database closed, reopened, KPG listed, the edit."""
-    o = 'k2a-ow-openclose.flow:'
+    o = 'k2a-ow-openclose:'
     return open_file(o + '6') + [
         (o + '7 sleep 2', 'sleep', 2),
         replace(o + '8'),
@@ -398,9 +398,9 @@ def ow_openclose(ctx):
 
 
 def ow_look(ctx):
-    """k2a-ow-look.flow: replaced, G and E1 shown, back twice, KPG listed, locked and closed; no
+    """k2a-ow-look: replaced, G and E1 shown, back twice, KPG listed, locked and closed; no
     save."""
-    lk = 'k2a-ow-look.flow:'
+    lk = 'k2a-ow-look:'
     return open_file(lk + '4') + [
         (lk + '5 sleep 2', 'sleep', 2),
         replace(lk + '6'),
@@ -424,9 +424,9 @@ def ow_look(ctx):
 
 
 def ow_sync(ctx):
-    """k2a-ow-sync.flow: replaced, "Synchronize database..." from the menu, the screen logged
+    """k2a-ow-sync: replaced, "Synchronize database..." from the menu, the screen logged
     after 2 s and after 8 s more, the file's state logged (devstat.sh), KPG listed, the edit."""
-    s = 'k2a-ow-sync.flow:'
+    s = 'k2a-ow-sync:'
     return open_file(s + '5') + [
         (s + '6 sleep 2', 'sleep', 2),
         replace(s + '7'),
@@ -438,14 +438,14 @@ def ow_sync(ctx):
         (s + '13 sleep 8', 'sleep', 8),
         *dialog_list(s + '14', s + '15'),
         (s + '16 waitfor fabAddNew 60', 'waitfor', 'rid:fabAddNew', 60),
-        (s + '17 host sh <work>/scripts/devstat.sh ' + FILE + ' after-sync', 'host', 'sh', '${K}/devstat.sh', FILE,
+        (s + '17 host sh ${K}/devstat.sh ' + FILE + ' after-sync', 'host', 'sh', '${K}/devstat.sh', FILE,
          'after-sync'),
     ] + look_kpg(s + '18') + ow_edit(ctx, s + '19')
 
 
 def prefs(at, label):
     """prefs.sh, the stored file-handling preferences at a named point."""
-    return (at + ' host sh <work>/scripts/prefs.sh ' + label, 'host', 'sh', '${K}/prefs.sh', label)
+    return (at + ' host sh ${K}/prefs.sh ' + label, 'host', 'sh', '${K}/prefs.sh', label)
 
 
 def to_file_handling(at, first):
@@ -476,8 +476,8 @@ def back_three(at, first):
 def setting(at, first, name, listed):
     """The setting `name` found on the File handling screen by swipes (`scrollto`, then a swipe
     more), its state logged, the row pressed and its state logged again, as the settings routines'
-    steps from `first` (the scroll) on: k2a-ow-setting.flow's steps 17 to 25 when `listed` (the
-    screen listed before the press), k2a-setting.flow's 12 to 19 otherwise."""
+    steps from `first` (the scroll) on: k2a-ow-setting's steps 17 to 25 when `listed` (the
+    screen listed before the press), k2a-setting's 12 to 19 otherwise."""
     rx = '^' + name.replace(' ', '.') + '$'
     out = [(f'{at}{first} scrollto {rx}', 'scrollto', 'text:' + name),
            (f'{at}{first + 1} sh input swipe 540 1500 540 1000 400', 'adb', 'shell', 'input', 'swipe', '540', '1500', '540',
@@ -493,25 +493,25 @@ def setting(at, first, name, listed):
 
 
 def ow_setting(ctx):
-    """k2a-ow-setting.flow (the overwrite measurement's 2.5, case 6a, and its two attempts that
+    """k2a-ow-setting (the overwrite measurement's 2.5, case 6a, and its two attempts that
     turned the setting off and stopped at the question): "Check for modifications" turned off on
     the File handling screen, back, replaced, the edit, 3 s, the file's state."""
-    s = 'k2a-ow-setting.flow:'
+    s = 'k2a-ow-setting:'
     return open_file(s + '6') + [(s + '7 sleep 2', 'sleep', 2)] + to_file_handling(s, 8) + \
         setting(s, 17, 'Check for modifications', True) + back_three(s, 26) + [
             replace(s + '33'), (s + '34 sleep 3', 'sleep', 3)] + ow_edit(ctx, s + '35') + [
             (s + '36 sleep 3', 'sleep', 3),
-            (s + '37 host sh <work>/scripts/devstat.sh ' + FILE + ' after-wait', 'host', 'sh', '${K}/devstat.sh', FILE,
+            (s + '37 host sh ${K}/devstat.sh ' + FILE + ' after-wait', 'host', 'sh', '${K}/devstat.sh', FILE,
              'after-wait'),
             (s + '38 dialog', 'dialog')]
 
 
 def ow_setting_shown(ctx):
-    """k2a-ow-setting.flow as the overwrite measurement's two attempts at its 2.5 whose press
+    """k2a-ow-setting as the overwrite measurement's two attempts at its 2.5 whose press
     landed on no line made it: the screen shown, the setting's state logged twice with nothing
     pressed between, back, replaced, the edit with no answer expected. Their press landed on a copy
     of the row with no place on the screen and pressed nothing, so nothing is pressed here."""
-    s = 'k2a-ow-setting.flow:'
+    s = 'k2a-ow-setting:'
     name, rx = 'Check for modifications', '^Check.for.modifications$'
     return open_file(s + '6') + [(s + '7 sleep 2', 'sleep', 2)] + to_file_handling(s, 8) + [
         (f'{s}17 scrollto {rx}', 'scrollto', 'text:' + name),
@@ -523,9 +523,9 @@ def ow_setting_shown(ctx):
 
 
 def ow_setting_reopen(ctx):
-    """k2a-ow-setting-reopen.flow (case 6b): as 6a, then locked, closed and reopened before the
+    """k2a-ow-setting-reopen (case 6b): as 6a, then locked, closed and reopened before the
     replacement."""
-    s = 'k2a-ow-setting-reopen.flow:'
+    s = 'k2a-ow-setting-reopen:'
     return open_file(s + '7') + [(s + '8 sleep 2', 'sleep', 2)] + to_file_handling(s, 9) + \
         setting(s, 18, 'Check for modifications', True) + back_three(s, 27) + [
             (s + '34 tap menu_lock', 'tap', 'rid:menu_lock'),
@@ -534,16 +534,16 @@ def ow_setting_reopen(ctx):
             (s + '37 sleep 3', 'sleep', 3)] + reopen(s + '38') + [
             prefs(s + '39', 'after-reopen'), replace(s + '40'), (s + '41 sleep 3', 'sleep', 3)] + ow_edit(ctx, s + '42') + [
             (s + '43 sleep 3', 'sleep', 3),
-            (s + '44 host sh <work>/scripts/devstat.sh ' + FILE + ' after-wait', 'host', 'sh', '${K}/devstat.sh', FILE,
+            (s + '44 host sh ${K}/devstat.sh ' + FILE + ' after-wait', 'host', 'sh', '${K}/devstat.sh', FILE,
              'after-wait'),
             (s + '45 dialog', 'dialog')]
 
 
 def ow_qu(ctx):
-    """k2a-ow-qu.flow (case 3d, the screen lock PIN set): locked, the QuickUnlock screen logged,
+    """k2a-ow-qu (case 3d, the screen lock PIN set): locked, the QuickUnlock screen logged,
     replaced while locked, the last three characters of the password, QuickUnlock!, the home screen
-    and the program started again (k2a-after-qu.flow), KPG listed, the edit."""
-    q = 'k2a-ow-qu.flow:'
+    and the program started again (k2a-after-qu), KPG listed, the edit."""
+    q = 'k2a-ow-qu:'
     return open_file(q + '6') + [
         (q + '7 sleep 2', 'sleep', 2),
         (q + '8 tap menu_lock', 'tap', 'rid:menu_lock'),
@@ -564,19 +564,19 @@ def ow_qu(ctx):
 
 # ---- The synchronize measurement, over WebDAV through rclone: the opened copy SOLD put on the
 # server as kpg-<tag>.kdbx (run.py's kind `sy`), the case's presses, then the server's file and the
-# cache stated and pulled. Cases 1 to 5 run earlier forms of the routines k2a-sy-sync.flow and
-# k2a-sy-online.flow than the later cases, as the measurement's runs were made. The accessibility
+# cache stated and pulled. Cases 1 to 5 run earlier forms of the routines k2a-sy-sync and
+# k2a-sy-online than the later cases, as the measurement's runs were made. The accessibility
 # events events.sh logs are the `events` step (steps.py). A step labeled `appendpw entry_password
 # -phone` is the password typed whole, p2-old becoming p2-old-phone.
 
 def sy_open(at, sname='${SNAME}'):
-    """k2a-sy-open.flow, included at `at`: the program started from the launcher and its change log
+    """k2a-sy-open, included at `at`: the program started from the launcher and its change log
     answered, as the starting state leaves it never started, Open file..., HTTP (WebDav), the
     address, user and password, OK, the program's browser listed, the file, the password screen
     listed, Unlock."""
-    o = 'k2a-sy-open.flow:'
+    o = 'k2a-sy-open:'
     return [
-        (at + ' include k2a-sy-open.flow',),
+        (at + ' include k2a-sy-open',),
         (o + '4' + MONKEY_LINE, *MONKEY),
         (o + '5 clear ^OK$ start_open_file 40', 'clear', 'text:OK', 'rid:start_open_file', 40),
         (o + '6 tap start_open_file', 'tap', 'rid:start_open_file'),
@@ -603,9 +603,9 @@ def sy_open(at, sname='${SNAME}'):
 
 
 def sy_look(at):
-    """k2a-sy-look.flow: the KeePassGate and Passwords groups listed, and back."""
-    lk = 'k2a-sy-look.flow:'
-    out = [(at + ' include k2a-sy-look.flow',)]
+    """k2a-sy-look: the KeePassGate and Passwords groups listed, and back."""
+    lk = 'k2a-sy-look:'
+    out = [(at + ' include k2a-sy-look',)]
     for n, group in ((2, 'KeePassGate'), (8, 'Passwords')):
         out += [(f'{lk}{n} tap ^{group}$', 'tap', 'text:' + group), (f'{lk}{n + 1} sleep 2', 'sleep', 2),
                 (f'{lk}{n + 2} log entries listed in {group} follow', 'log', f'entries listed in {group} follow'),
@@ -615,9 +615,9 @@ def sy_look(at):
 
 def srv(at, script, *args):
     """srv-stat.sh or srv-put.sh, the synchronize measurement's, at the step label `at`."""
-    old = {'srv-put.sh': ' <work>/sync/base/SNEW-fixed.kdbx'}.get(script, ' ' + ' '.join(args[1:]))
-    new = {'srv-put.sh': ('${BASES}/SNEW-fixed.kdbx',)}.get(script, args[1:])
-    return (f'{at} host sh <work>/scripts/{script} {args[0]}{old}', 'host', 'sh', '${K}/' + script, args[0], *new)
+    rest = {'srv-put.sh': ('${BASES}/SNEW-fixed.kdbx',)}.get(script, args[1:])
+    return (f'{at} host sh ${{K}}/{script} ' + ' '.join((args[0], *rest)), 'host', 'sh', '${K}/' + script, args[0],
+            *rest)
 
 
 def srv_stat(at, label):
@@ -629,14 +629,14 @@ def srv_put(at):
 
 
 def events(at, secs, label):
-    return (f'{at} host sh <work>/scripts/events.sh {secs} {label}', 'events', secs, label)
+    return (f'{at} events {secs} {label}', 'events', secs, label)
 
 
 def sy_sync_early(at):
-    """k2a-sy-sync.flow as cases 1 to 5 ran it: More options, Synchronize database..., 20 s of
+    """k2a-sy-sync as cases 1 to 5 ran it: More options, Synchronize database..., 20 s of
     events, the screen logged."""
-    s = 'k2a-sy-sync.flow:'
-    return [(at + ' include k2a-sy-sync.flow',),
+    s = 'k2a-sy-sync:'
+    return [(at + ' include k2a-sy-sync',),
             (s + '3 tap More.options', 'tap', 'desc:More options'),
             (s + '4 tap ^Synchronize.database', 'tap', 'textre:^Synchronize database.*'),
             events(s + '5', 20, 'synchronize'),
@@ -644,26 +644,26 @@ def sy_sync_early(at):
 
 
 def sy_sync(at, answer='none'):
-    """k2a-sy-sync.flow as it stands: More options, Synchronize database..., a question looked for
+    """k2a-sy-sync as it stands: More options, Synchronize database..., a question looked for
     25 s and answered as `answer` has it (none expected by default), 15 s of events, the screen
     logged."""
-    s = 'k2a-sy-sync.flow:'
-    return [(at + ' include k2a-sy-sync.flow',),
+    s = 'k2a-sy-sync:'
+    return [(at + ' include k2a-sy-sync',),
             (s + '4 tap More.options', 'tap', 'desc:More options'),
             (s + '5 tap ^Synchronize.database', 'tap', 'textre:^Synchronize database.*'),
-            (s + f'6 ifthen Merge.changes 25 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 25, answers(answer)),
+            (s + f'6 ifthen Merge.changes 25 k2a-ans-{answer}', 'ifthen', 'text:Merge changes?', 25, answers(answer)),
             events(s + '7', 15, 'after-synchronize'),
             *dialog_list(s + '8', s + '9')]
 
 
 def sy_pw_p2(at, answer, offline=False, alias='P2'):
-    """k2a-sy-pw-P2.flow (or its -offline form, or the same flow of another entry, `alias`): the
+    """k2a-sy-pw-P2 (or its -offline form, or the same routine for another entry, `alias`): the
     entry's password made <alias>-old-phone, SOLD's value with -phone appended, and saved, a
     question answered as `answer` has it (the offline form: 8 s of events first, then 3 s for a
     question, and an OK if a message asks), back to the group view."""
-    flow = f'k2a-sy-pw-{alias}{"-offline" if offline else ""}.flow'
-    p = flow + ':'
-    out = [(f'{at} include {flow}',),
+    routine = f'k2a-sy-pw-{alias}{"-offline" if offline else ""}'
+    p = routine + ':'
+    out = [(f'{at} include {routine}',),
            (p + '3 tap ^Passwords$', 'tap', 'text:Passwords'),
            (p + f'4 tap ^{alias}$', 'tap', 'text:' + alias),
            (p + '5 waitfor entry_edit 20', 'waitfor', 'rid:entry_edit', 20),
@@ -673,11 +673,11 @@ def sy_pw_p2(at, answer, offline=False, alias='P2'):
            (p + '9 tap menu_save', 'tap', 'rid:menu_save')]
     if offline:
         out += [events(p + '10', 8, 'save-' + alias),
-                (p + f'11 ifthen Merge.changes 3 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 3, answers(answer)),
+                (p + f'11 ifthen Merge.changes 3 k2a-ans-{answer}', 'ifthen', 'text:Merge changes?', 3, answers(answer)),
                 (p + '12 maybe ^OK$ 3', 'maybe', 'text:OK', 3)]
         n = 13
     else:
-        out.append((p + f'10 ifthen Merge.changes 15 k2a-ans-{answer}.flow', 'ifthen', 'text:Merge changes?', 15,
+        out.append((p + f'10 ifthen Merge.changes 15 k2a-ans-{answer}', 'ifthen', 'text:Merge changes?', 15,
                     answers(answer)))
         n = 11
     return out + [(f'{p}{n} sleep 2', 'sleep', 2), (f'{p}{n + 1} dialog', 'dialog'),
@@ -688,100 +688,100 @@ def sy_pw_p2(at, answer, offline=False, alias='P2'):
 
 
 def sy_s1(ctx):
-    """k2a-sy-s1.flow (case 1, nothing changed): open, look, the server stated, Synchronize
+    """k2a-sy-s1 (case 1, nothing changed): open, look, the server stated, Synchronize
     database..., stated again, look."""
-    s = 'k2a-sy-s1.flow:'
+    s = 'k2a-sy-s1:'
     return sy_open(s + '2') + sy_look(s + '3') + [srv_stat(s + '4', 'before-sync')] + sy_sync_early(s + '5') + \
         [srv_stat(s + '6', 'after-sync')] + sy_look(s + '7')
 
 
 def sy_s2(ctx):
-    """k2a-sy-s2.flow (case 2, only the server changed): open, SNEW-fixed put, Synchronize
+    """k2a-sy-s2 (case 2, only the server changed): open, SNEW-fixed put, Synchronize
     database..., look."""
-    s = 'k2a-sy-s2.flow:'
+    s = 'k2a-sy-s2:'
     return sy_open(s + '3') + [srv_put(s + '4'), srv_stat(s + '5', 'before-sync')] + sy_sync_early(s + '6') + \
         [srv_stat(s + '7', 'after-sync')] + sy_look(s + '8')
 
 
 def sy_s3a(ctx):
-    """k2a-sy-s3a.flow (case 3a, the phone changed, the server reachable): P2 edited and saved,
+    """k2a-sy-s3a (case 3a, the phone changed, the server reachable): P2 edited and saved,
     then Synchronize database..."""
-    s = 'k2a-sy-s3a.flow:'
+    s = 'k2a-sy-s3a:'
     return sy_open(s + '3') + sy_pw_p2(s + '4', 'none') + [srv_stat(s + '5', 'after-save')] + sy_sync_early(s + '6') + \
         [srv_stat(s + '7', 'after-sync')]
 
 
 def sy_s3b(ctx):
-    """k2a-sy-s3b.flow (case 3b): the server stopped, P2 edited and saved, the server started,
+    """k2a-sy-s3b (case 3b): the server stopped, P2 edited and saved, the server started,
     Synchronize database..."""
-    s = 'k2a-sy-s3b.flow:'
-    return sy_open(s + '3') + [(s + '4 host sh <work>/scripts/server.sh stop', 'host', 'sh', '${F}/rclone.sh', 'stop')] + \
+    s = 'k2a-sy-s3b:'
+    return sy_open(s + '3') + [(s + '4 host sh ${F}/rclone.sh stop', 'host', 'sh', '${F}/rclone.sh', 'stop')] + \
         sy_pw_p2(s + '5', 'none', offline=True) + [
             srv_stat(s + '6', 'after-save-server-stopped'),
-            (s + '7 host sh <work>/scripts/server.sh start', 'host', 'sh', '${F}/rclone.sh', 'start')] + \
+            (s + '7 host sh ${F}/rclone.sh start', 'host', 'sh', '${F}/rclone.sh', 'start')] + \
         sy_sync_early(s + '8') + [srv_stat(s + '9', 'after-sync')]
 
 
 def sy_s3c(ctx):
-    """k2a-sy-s3c.flow (case 3c): Work on internal cache only, P2 edited and saved to the cache,
+    """k2a-sy-s3c (case 3c): Work on internal cache only, P2 edited and saved to the cache,
     Synchronize cache copy with source, the cache pulled, Synchronize database..."""
-    s, f, n = 'k2a-sy-s3c.flow:', 'k2a-sy-offline.flow:', 'k2a-sy-online.flow:'
-    offline = [(s + '6 include k2a-sy-offline.flow',),
+    s, f, n = 'k2a-sy-s3c:', 'k2a-sy-offline:', 'k2a-sy-online:'
+    offline = [(s + '6 include k2a-sy-offline',),
                (f + '3 tap More.options', 'tap', 'desc:More options'), (f + '4 sleep 2', 'sleep', 2),
                (f + '5 list', 'list'),
                (f + '6 checkstate ^Work.on.internal.cache.only$', 'checkstate', 'Work on internal cache only'),
                (f + '7 tap ^Work.on.internal.cache.only$', 'tap', 'text:Work on internal cache only'),
                events(f + '8', 8, 'offline-toggle'), (f + '9 dialog', 'dialog')]
-    online = [(s + '9 include k2a-sy-online.flow',),
+    online = [(s + '9 include k2a-sy-online',),
               (n + '4 tap More.options', 'tap', 'desc:More options'), (n + '5 sleep 2', 'sleep', 2),
               (n + '6 list', 'list'),
               (n + '7 tap ^Synchronize.cache.copy.with.source$', 'tap', 'text:Synchronize cache copy with source'),
               events(n + '8', 20, 'synchronize-cache-copy'), *dialog_list(n + '9', n + '10')]
     return sy_open(s + '5') + offline + sy_pw_p2(s + '7', 'none') + [srv_stat(s + '8', 'after-save-cache-only')] + \
         online + [srv_stat(s + '10', 'after-sync-cache-copy'),
-                  (s + '11 host sh <work>/scripts/pull-cache.sh <work>/work/sync/${TAG} cache-after-sync-cache-copy',
+                  (s + '11 host sh ${K}/pull-cache.sh ${OUT} cache-after-sync-cache-copy',
                    'host', 'sh', '${K}/pull-cache.sh', '${OUT}', 'cache-after-sync-cache-copy')] + \
         sy_sync_early(s + '12') + [srv_stat(s + '13', 'after-sync')]
 
 
 def sy_s5(ctx):
-    """k2a-sy-s5.flow (cases 5, a plain save while the server's file changed): SNEW-fixed put, P2
+    """k2a-sy-s5 (cases 5, a plain save while the server's file changed): SNEW-fixed put, P2
     edited and saved, the question answered as ${ANSWER} has it, 6 s of events."""
-    s = 'k2a-sy-s5.flow:'
+    s = 'k2a-sy-s5:'
     return sy_open(s + '3') + [srv_put(s + '4')] + sy_pw_p2(s + '5', ctx['ANSWER']) + \
         [events(s + '6', 6, 'after-save'), srv_stat(s + '7', 'after-save')]
 
 
 def sy_s6(ctx):
-    """k2a-sy-s6.flow (case 6, "Always merge on conflict", and case 7, "Check for modifications",
-    by ${SETTING}): the setting pressed on the File handling screen (k2a-setting.flow), SNEW-fixed
+    """k2a-sy-s6 (case 6, "Always merge on conflict", and case 7, "Check for modifications",
+    by ${SETTING}): the setting pressed on the File handling screen (k2a-setting), SNEW-fixed
     put, P2 edited and saved, the question answered as ${ANSWER} has it, 8 s of events."""
-    s, t = 'k2a-sy-s6.flow:', 'k2a-setting.flow:'
+    s, t = 'k2a-sy-s6:', 'k2a-setting:'
     name = ctx['SETTING'].strip('^$').replace('.', ' ')     # SETTING is the row's pattern
-    return sy_open(s + '4') + [(s + '5 include k2a-setting.flow',)] + to_file_handling(t, 3) + \
+    return sy_open(s + '4') + [(s + '5 include k2a-setting',)] + to_file_handling(t, 3) + \
         setting(t, 12, name, False) + back_three(t, 20) + [srv_put(s + '6')] + \
         sy_pw_p2(s + '7', ctx['ANSWER']) + [events(s + '8', 8, 'after-save'), srv_stat(s + '9', 'after-save')]
 
 
 def sy_s8(ctx):
-    """k2a-sy-s8.flow (case 8): locked, the database closed, SNEW-fixed put, reopened, 5 s of
+    """k2a-sy-s8 (case 8): locked, the database closed, SNEW-fixed put, reopened, 5 s of
     events, look, the cache pulled, Synchronize database..., look."""
-    s = 'k2a-sy-s8.flow:'
+    s = 'k2a-sy-s8:'
     return sy_open(s + '3') + [
         (s + '4 tap menu_lock', 'tap', 'rid:menu_lock'),
         (s + '5 waitfor QuickUnlock_buttonLock 20', 'waitfor', 'rid:QuickUnlock_buttonLock', 20),
         (s + '6 tap QuickUnlock_buttonLock', 'tap', 'rid:QuickUnlock_buttonLock'),
         (s + '7 sleep 3', 'sleep', 3),
         srv_put(s + '8')] + reopen(s + '9') + [events(s + '10', 5, 'after-reopen')] + sy_look(s + '11') + [
-        (s + '12 host sh <work>/scripts/pull-cache.sh <work>/work/sync/${TAG} cache-after-reopen',
+        (s + '12 host sh ${K}/pull-cache.sh ${OUT} cache-after-reopen',
          'host', 'sh', '${K}/pull-cache.sh', '${OUT}', 'cache-after-reopen')] + sy_sync(s + '13') + sy_look(s + '14')
 
 
 def sy_s9(ctx):
-    """k2a-sy-s9.flow (case 9, the screen lock PIN set): the lock, SNEW-fixed put while locked,
+    """k2a-sy-s9 (case 9, the screen lock PIN set): the lock, SNEW-fixed put while locked,
     QuickUnlock with the last three characters, the home screen and the program started again, 6 s
     of events, look, P2 edited and saved, "Yes, merge"."""
-    s = 'k2a-sy-s9.flow:'
+    s = 'k2a-sy-s9:'
     return sy_open(s + '4') + [
         (s + '5 tap menu_lock', 'tap', 'rid:menu_lock'),
         (s + '6 waitfor QuickUnlock_password 20', 'waitfor', 'rid:QuickUnlock_password', 20),
@@ -794,10 +794,10 @@ def sy_s9(ctx):
 
 
 def x_webdav(ctx):
-    """x-k2a-webdav.flow, the overwrite measurement's exploration, from nothing stored: the open
+    """x-k2a-webdav, the overwrite measurement's exploration, from nothing stored: the open
     over WebDAV refused ("Cleartext HTTP is disabled by user preference"), the screen listed, and
     the press on the file that is not there failing the case as it failed the exploration."""
-    return sy_open('x-k2a-webdav.flow:2', sname='x-explore.kdbx')
+    return sy_open('x-k2a-webdav:2', sname='x-explore.kdbx')
 
 
 # <case>: (kind, starting state, steps or a function of the context giving them). The kind decides

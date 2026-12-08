@@ -1,4 +1,4 @@
-### 2026-12-08T15:06:09.480Z sync bg-b-amcoff-r3 flow=k2a-bg-b-run.flow ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B (versionName=1.15-r6) bg-off k2a-sy opened=SOLD arriving=- reset=snapshot state=b PACE=k2a-background/bg-b-amcoff-r1
+### 2026-12-08T15:06:09.480Z sync bg-b-amcoff-r3 routine=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B (versionName=1.15-r6) bg-off k2a-sy opened=SOLD arriving=- reset=snapshot state=b PACE=k2a-background/bg-b-amcoff-r1
 OK
 load: ram.bin 99% in the page cache before, 0 MB read from the disk, console 1.9 s, adb 0.2 s
 device clock 2026-12-08T14:53:53, host 2026-12-08T15:06:13.072Z
@@ -11,8 +11,8 @@ server kpg-bg-b-amcoff-r3.kdbx after:  2165 bytes, mtime 2026-12-08 16:06:21.348
 the server reached from the device after 0.5 s: HTTP/1.0 401 Unauthorized
 the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
 paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
-[2026-12-08T15:06:22.046Z] k2a-bg-b-run.flow:4 include k2a-sy-open.flow
-[2026-12-08T15:06:22.046Z] k2a-sy-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T15:06:22.046Z] k2a-bg-b-run:4 include k2a-sy-open
+[2026-12-08T15:06:22.046Z] k2a-sy-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T15:06:22.544Z]   |   bash arg: -p
 [2026-12-08T15:06:22.544Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T15:06:22.544Z]   |   bash arg: -c
@@ -30,49 +30,49 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:06:22.544Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T15:06:22.544Z]   (0.50 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
 [2026-12-08T15:06:22.544Z]   paced: 13.25 s waited, the interval 13.75 s
-[2026-12-08T15:06:35.793Z] k2a-sy-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T15:06:35.793Z] k2a-sy-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T15:06:37.020Z]   tapped (859, 1883) 'OK'
 [2026-12-08T15:06:39.712Z]   (3.92 s: clear text:OK rid:start_open_file 40)
 [2026-12-08T15:06:39.712Z]   paced: 2.87 s waited, the interval 6.79 s
-[2026-12-08T15:06:42.587Z] k2a-sy-open.flow:6 tap start_open_file
+[2026-12-08T15:06:42.587Z] k2a-sy-open:6 tap start_open_file
 [2026-12-08T15:06:43.092Z]   tapped (540, 1025) 'Open file...'
 [2026-12-08T15:06:43.092Z]   (0.50 s: tap rid:start_open_file)
 [2026-12-08T15:06:43.092Z]   paced: 2.68 s waited, the interval 3.18 s
-[2026-12-08T15:06:45.772Z] k2a-sy-open.flow:7 tap ^HTTP..WebDav.$
+[2026-12-08T15:06:45.772Z] k2a-sy-open:7 tap ^HTTP..WebDav.$
 [2026-12-08T15:06:46.529Z]   tapped (849, 1174) 'HTTP (WebDav)'
 [2026-12-08T15:06:46.529Z]   (0.76 s: tap text:HTTP (WebDav))
-[2026-12-08T15:06:46.529Z] k2a-sy-open.flow:8 waitfor http_url 20
+[2026-12-08T15:06:46.529Z] k2a-sy-open:8 waitfor http_url 20
 [2026-12-08T15:06:48.412Z]   (1.88 s: waitfor rid:http_url 20)
 [2026-12-08T15:06:48.412Z]   paced: 76.57 s waited, the interval 78.45 s
-[2026-12-08T15:08:04.980Z] k2a-sy-open.flow:9 type http_url 10.0.2.2:8080/
+[2026-12-08T15:08:04.980Z] k2a-sy-open:9 type http_url 10.0.2.2:8080/
 [2026-12-08T15:08:12.025Z]   typed '10.0.2.2:8080/'
 [2026-12-08T15:08:12.025Z]   (7.04 s: type rid:http_url 10.0.2.2:8080/)
 [2026-12-08T15:08:12.025Z]   paced: 2.46 s waited, the interval 9.51 s
-[2026-12-08T15:08:14.488Z] k2a-sy-open.flow:10 type http_user kpg
+[2026-12-08T15:08:14.488Z] k2a-sy-open:10 type http_user kpg
 [2026-12-08T15:08:17.866Z]   typed 'kpg'
 [2026-12-08T15:08:17.866Z]   (3.38 s: type rid:http_user kpg)
 [2026-12-08T15:08:17.866Z]   paced: 5.11 s waited, the interval 8.49 s
-[2026-12-08T15:08:22.981Z] k2a-sy-open.flow:11 typepw http_password <the password>
+[2026-12-08T15:08:22.981Z] k2a-sy-open:11 typepw http_password <the password>
 [2026-12-08T15:08:25.735Z]   typed 24 characters
 [2026-12-08T15:08:25.735Z]   (2.75 s: typepw rid:http_password <the password>)
 [2026-12-08T15:08:25.735Z]   paced: 6.75 s waited, the interval 9.50 s
-[2026-12-08T15:08:32.482Z] k2a-sy-open.flow:12 dialog
+[2026-12-08T15:08:32.482Z] k2a-sy-open:12 dialog
 [2026-12-08T15:08:32.631Z]   dialog alertTitle: 'Enter WebDav login data:'
 [2026-12-08T15:08:32.847Z]   dialog button2: 'Cancel'
 [2026-12-08T15:08:32.938Z]   dialog button1: 'OK'
 [2026-12-08T15:08:32.938Z]   (0.46 s: dialog)
 [2026-12-08T15:08:32.938Z]   paced: 3.04 s waited, the interval 3.50 s
-[2026-12-08T15:08:35.979Z] k2a-sy-open.flow:13 tap ^OK$
+[2026-12-08T15:08:35.979Z] k2a-sy-open:13 tap ^OK$
 [2026-12-08T15:08:36.307Z]   tapped (832, 1111) 'OK'
 [2026-12-08T15:08:36.307Z]   (0.33 s: tap text:OK)
-[2026-12-08T15:08:36.308Z] k2a-sy-open.flow:14 sleep 5
+[2026-12-08T15:08:36.308Z] k2a-sy-open:14 sleep 5
 [2026-12-08T15:08:41.308Z]   (5.00 s: sleep 5)
 [2026-12-08T15:08:41.308Z]   paced: 2.24 s waited, the interval 7.25 s
-[2026-12-08T15:08:43.553Z] k2a-sy-open.flow:15 dialog
+[2026-12-08T15:08:43.553Z] k2a-sy-open:15 dialog
 [2026-12-08T15:08:43.802Z]   (0.25 s: dialog)
 [2026-12-08T15:08:43.802Z] sleep 2.5
 [2026-12-08T15:08:46.302Z]   (2.50 s)
-[2026-12-08T15:08:46.302Z] k2a-sy-open.flow:16 list
+[2026-12-08T15:08:46.302Z] k2a-sy-open:16 list
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   FrameLayout         (540, 1176)  id=afc_fragment_files           text='' desc=''
   RelativeLayout      (540, 201)   id=afc_viewgroup_header         text='' desc=''
@@ -89,20 +89,20 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
   TextView            (925, 381)   id=afc_textview_file_info       text='2.11 KiB, 4:06 PM' desc=''
 [2026-12-08T15:08:46.419Z]   (0.12 s: list)
 [2026-12-08T15:08:46.419Z]   paced: 2.74 s waited, the interval 2.86 s
-[2026-12-08T15:08:49.161Z] k2a-sy-open.flow:17 tap ^kpg-bg-b-amcoff-r3.kdbx$
+[2026-12-08T15:08:49.161Z] k2a-sy-open:17 tap ^kpg-bg-b-amcoff-r3.kdbx$
 [2026-12-08T15:08:50.307Z]   tapped (382, 329) 'kpg-bg-b-amcoff-r3.kdbx'
 [2026-12-08T15:08:50.307Z]   (1.15 s: tap text:kpg-bg-b-amcoff-r3.kdbx 15)
-[2026-12-08T15:08:50.307Z] k2a-sy-open.flow:18 sleep 3
+[2026-12-08T15:08:50.307Z] k2a-sy-open:18 sleep 3
 [2026-12-08T15:08:53.307Z]   (3.00 s: sleep 3)
 [2026-12-08T15:08:53.308Z]   paced: 3.09 s waited, the interval 6.09 s
-[2026-12-08T15:08:56.400Z] k2a-sy-open.flow:19 dialog
+[2026-12-08T15:08:56.400Z] k2a-sy-open:19 dialog
 [2026-12-08T15:08:56.734Z]   (0.33 s: dialog)
-[2026-12-08T15:08:56.734Z] k2a-sy-open.flow:20 waitfor password_edit 40
+[2026-12-08T15:08:56.734Z] k2a-sy-open:20 waitfor password_edit 40
 [2026-12-08T15:08:56.766Z]   (0.03 s: waitfor rid:password_edit 40)
 [2026-12-08T15:08:56.766Z] sleep 2.5
 [2026-12-08T15:08:59.266Z]   (2.50 s)
 [2026-12-08T15:08:59.266Z]   paced: 1.90 s waited, the interval 4.44 s
-[2026-12-08T15:09:01.169Z] k2a-sy-open.flow:21 list
+[2026-12-08T15:09:01.169Z] k2a-sy-open:21 list
   LinearLayout        (540, 834)   id=action_bar_root              text='' desc=''
   FrameLayout         (540, 834)   id=content                      text='' desc=''
   DrawerLayout        (540, 834)   id=drawer_layout                text='' desc=''
@@ -131,109 +131,109 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
   Button         c    (942, 1437)  id=pass_ok                      text='Unlock' desc=''
 [2026-12-08T15:09:01.429Z]   (0.26 s: list)
 [2026-12-08T15:09:01.429Z]   paced: 15.87 s waited, the interval 16.13 s
-[2026-12-08T15:09:17.301Z] k2a-sy-open.flow:22 typepwck password_edit <the password>
+[2026-12-08T15:09:17.301Z] k2a-sy-open:22 typepwck password_edit <the password>
 [2026-12-08T15:09:19.695Z]   typed 35 characters
 [2026-12-08T15:09:19.696Z]   (2.39 s: typepw rid:password_edit <the password>)
 [2026-12-08T15:09:19.696Z]   paced: 0.34 s waited, the interval 2.73 s
-[2026-12-08T15:09:20.035Z] k2a-sy-open.flow:23 tap pass_ok
+[2026-12-08T15:09:20.035Z] k2a-sy-open:23 tap pass_ok
 [2026-12-08T15:09:20.559Z]   tapped (942, 1437) 'Unlock'
 [2026-12-08T15:09:20.560Z]   (0.52 s: tap rid:pass_ok)
-[2026-12-08T15:09:20.560Z] k2a-sy-open.flow:24 waitfor fabAddNew 90
+[2026-12-08T15:09:20.560Z] k2a-sy-open:24 waitfor fabAddNew 90
 [2026-12-08T15:09:26.837Z]   (6.28 s: waitfor rid:fabAddNew 90)
 [2026-12-08T15:09:26.838Z]   paced: 2.78 s waited, the interval 9.06 s
-[2026-12-08T15:09:29.619Z] k2a-sy-open.flow:25 dialog
+[2026-12-08T15:09:29.619Z] k2a-sy-open:25 dialog
 [2026-12-08T15:09:29.905Z]   (0.29 s: dialog)
-[2026-12-08T15:09:29.905Z] k2a-bg-b-run.flow:5 include k2a-bg-amc-off.flow
-[2026-12-08T15:09:29.905Z] k2a-bg-amc-off.flow:2 host sh <work>/scripts/prefs.sh as-written
+[2026-12-08T15:09:29.905Z] k2a-bg-b-run:5 include k2a-bg-amc-off
+[2026-12-08T15:09:29.905Z] k2a-bg-amc-off:2 host sh <home>/kpg-emulator/scripts/k2a/prefs.sh as-written
 [2026-12-08T15:09:29.963Z]   | prefs as-written:  <boolean name="UseFileTransactions" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" /> 
 [2026-12-08T15:09:29.963Z]   (0.06 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh as-written)
 [2026-12-08T15:09:29.963Z]   paced: 0.09 s waited, the interval 0.15 s
-[2026-12-08T15:09:30.057Z] k2a-bg-b-run.flow:6 host sh <work>/scripts/prefs.sh before-run
+[2026-12-08T15:09:30.057Z] k2a-bg-b-run:6 host sh <home>/kpg-emulator/scripts/k2a/prefs.sh before-run
 [2026-12-08T15:09:30.111Z]   | prefs before-run:  <boolean name="UseFileTransactions" value="true" />  <boolean name="UseOfflineCache" value="true" />  <boolean name="AlwaysMergeOnConflict" value="false" />  <boolean name="SyncOfflineCacheInBackground_key" value="true" />  <boolean name="CheckForFileChangesOnSave" value="true" /> 
 [2026-12-08T15:09:30.111Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/prefs.sh before-run)
 [2026-12-08T15:09:30.111Z]   paced: 0.02 s waited, the interval 0.08 s
-[2026-12-08T15:09:30.134Z] k2a-bg-b-run.flow:7 host sh <work>/scripts/srv-put.sh kpg-bg-b-amcoff-r3.kdbx <work>/sync/base/SNEW-fixed.kdbx
+[2026-12-08T15:09:30.134Z] k2a-bg-b-run:7 host sh <home>/kpg-emulator/scripts/k2a/srv-put.sh kpg-bg-b-amcoff-r3.kdbx <home>/kpg-emulator/files/bases/SNEW-fixed.kdbx
 [2026-12-08T15:09:30.185Z]   | server kpg-bg-b-amcoff-r3.kdbx before: 2165 bytes, mtime 2026-12-08 16:06:21.348954477 +0100 sha256 0a1cd52aab1bb742af66df805962f2ed7e2dc1c9209ea07f4196ee89ad7e9ddf
 [2026-12-08T15:09:30.185Z]   | server kpg-bg-b-amcoff-r3.kdbx after:  2517 bytes, mtime 2026-12-08 16:09:30.168564972 +0100 sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195 (from SNEW-fixed.kdbx)
 [2026-12-08T15:09:30.185Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/srv-put.sh kpg-bg-b-amcoff-r3.kdbx <home>/kpg-emulator/files/bases/SNEW-fixed.kdbx)
-[2026-12-08T15:09:30.185Z] k2a-bg-b-run.flow:8 include k2a-bg-save-frozen.flow
+[2026-12-08T15:09:30.185Z] k2a-bg-b-run:8 include k2a-bg-save-frozen
 [2026-12-08T15:09:30.185Z]   paced: 0.08 s waited, the interval 0.13 s
-[2026-12-08T15:09:30.264Z] k2a-bg-save-frozen.flow:4 host sh <work>/scripts/server.sh freeze
+[2026-12-08T15:09:30.264Z] k2a-bg-save-frozen:4 host sh <home>/kpg-emulator/scripts/rclone.sh freeze
 [2026-12-08T15:09:30.278Z]   | server frozen (2587) 2026-12-08T15:09:30.277Z
 [2026-12-08T15:09:30.278Z]   (0.01 s: host sh <home>/kpg-emulator/scripts/rclone.sh freeze)
 [2026-12-08T15:09:30.278Z]   paced: 2.93 s waited, the interval 2.94 s
-[2026-12-08T15:09:33.204Z] k2a-bg-save-frozen.flow:5 tap ^Passwords$
+[2026-12-08T15:09:33.204Z] k2a-bg-save-frozen:5 tap ^Passwords$
 [2026-12-08T15:09:34.929Z]   tapped (333, 560) 'Passwords'
 [2026-12-08T15:09:34.929Z]   (1.72 s: tap text:Passwords)
 [2026-12-08T15:09:34.929Z]   paced: 1.81 s waited, the interval 3.53 s
-[2026-12-08T15:09:36.737Z] k2a-bg-save-frozen.flow:6 tap ^P2$
+[2026-12-08T15:09:36.737Z] k2a-bg-save-frozen:6 tap ^P2$
 [2026-12-08T15:09:37.715Z]   tapped (231, 728) 'P2'
 [2026-12-08T15:09:37.715Z]   (0.98 s: tap text:P2)
-[2026-12-08T15:09:37.715Z] k2a-bg-save-frozen.flow:7 waitfor entry_edit 20
+[2026-12-08T15:09:37.715Z] k2a-bg-save-frozen:7 waitfor entry_edit 20
 [2026-12-08T15:09:39.047Z]   (1.33 s: waitfor rid:entry_edit 20)
 [2026-12-08T15:09:39.047Z]   paced: 6.18 s waited, the interval 7.51 s
-[2026-12-08T15:09:45.224Z] k2a-bg-save-frozen.flow:8 tap entry_edit
+[2026-12-08T15:09:45.224Z] k2a-bg-save-frozen:8 tap entry_edit
 [2026-12-08T15:09:45.638Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
 [2026-12-08T15:09:45.639Z]   (0.41 s: tap rid:entry_edit)
-[2026-12-08T15:09:45.639Z] k2a-bg-save-frozen.flow:9 waitfor entry_password 20
+[2026-12-08T15:09:45.639Z] k2a-bg-save-frozen:9 waitfor entry_password 20
 [2026-12-08T15:09:47.125Z]   (1.49 s: waitfor rid:entry_password 20)
 [2026-12-08T15:09:47.125Z]   paced: 15.36 s waited, the interval 16.84 s
-[2026-12-08T15:10:02.484Z] k2a-bg-save-frozen.flow:10 appendpw entry_password -phone
+[2026-12-08T15:10:02.484Z] k2a-bg-save-frozen:10 appendpw entry_password -phone
 [2026-12-08T15:10:05.636Z]   typed 12 characters
 [2026-12-08T15:10:05.636Z]   (3.15 s: typepw rid:entry_password <the password>)
-[2026-12-08T15:10:05.636Z] k2a-bg-save-frozen.flow:11 tap menu_save
+[2026-12-08T15:10:05.636Z] k2a-bg-save-frozen:11 tap menu_save
 [2026-12-08T15:10:06.007Z]   tapped (882, 233) 'Save'
 [2026-12-08T15:10:06.007Z]   (0.37 s: tap rid:menu_save)
-[2026-12-08T15:10:06.007Z] k2a-bg-save-frozen.flow:12 waitfor entry_edit 60
+[2026-12-08T15:10:06.007Z] k2a-bg-save-frozen:12 waitfor entry_edit 60
 [2026-12-08T15:10:09.991Z]   (3.98 s: waitfor rid:entry_edit 60)
 [2026-12-08T15:10:09.991Z]   paced: 3.68 s waited, the interval 7.66 s
-[2026-12-08T15:10:13.666Z] k2a-bg-save-frozen.flow:13 dialog
+[2026-12-08T15:10:13.666Z] k2a-bg-save-frozen:13 dialog
 [2026-12-08T15:10:13.922Z]   (0.26 s: dialog)
-[2026-12-08T15:10:13.922Z] k2a-bg-save-frozen.flow:14 host sh <work>/scripts/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx after-save
+[2026-12-08T15:10:13.922Z] k2a-bg-save-frozen:14 host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx after-save
 [2026-12-08T15:10:14.149Z]   | server kpg-bg-b-amcoff-r3.kdbx at after-save: 2517 bytes, mtime 2026-12-08 16:09:30.168564972 +0100 sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195
 [2026-12-08T15:10:14.150Z]   | cache D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache at after-save: 2277 bytes sha256 0bacaee785209f6db571935abbc7022efff85dac571a5a1bed0cdd1a4b40f14b
 [2026-12-08T15:10:14.150Z]   (0.23 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx after-save)
 [2026-12-08T15:10:14.150Z]   paced: 0.06 s waited, the interval 0.29 s
-[2026-12-08T15:10:14.215Z] k2a-bg-save-frozen.flow:15 key BACK
+[2026-12-08T15:10:14.215Z] k2a-bg-save-frozen:15 key BACK
 [2026-12-08T15:10:15.184Z]   (0.97 s: key BACK)
 [2026-12-08T15:10:15.184Z]   paced: 0.09 s waited, the interval 1.06 s
-[2026-12-08T15:10:15.272Z] k2a-bg-save-frozen.flow:16 sleep 2
+[2026-12-08T15:10:15.272Z] k2a-bg-save-frozen:16 sleep 2
 [2026-12-08T15:10:17.272Z]   (2.00 s: sleep 2)
 [2026-12-08T15:10:17.272Z]   paced: 0.00 s waited, the interval 2.00 s
-[2026-12-08T15:10:17.274Z] k2a-bg-save-frozen.flow:17 key BACK
+[2026-12-08T15:10:17.274Z] k2a-bg-save-frozen:17 key BACK
 [2026-12-08T15:10:18.230Z]   (0.96 s: key BACK)
-[2026-12-08T15:10:18.230Z] k2a-bg-save-frozen.flow:18 sleep 2
+[2026-12-08T15:10:18.230Z] k2a-bg-save-frozen:18 sleep 2
 [2026-12-08T15:10:20.230Z]   (2.00 s: sleep 2)
 [2026-12-08T15:10:20.230Z]   paced: 0.00 s waited, the interval 2.00 s
-[2026-12-08T15:10:20.233Z] k2a-bg-save-frozen.flow:19 waitfor fabAddNew 20
+[2026-12-08T15:10:20.233Z] k2a-bg-save-frozen:19 waitfor fabAddNew 20
 [2026-12-08T15:10:20.302Z]   (0.07 s: waitfor rid:fabAddNew 20)
 [2026-12-08T15:10:20.302Z]   paced: 1.89 s waited, the interval 1.96 s
-[2026-12-08T15:10:22.196Z] k2a-bg-save-frozen.flow:20 host sh <work>/scripts/devstate.sh after-save
+[2026-12-08T15:10:22.196Z] k2a-bg-save-frozen:20 host sh <home>/kpg-emulator/scripts/k2a/devstate.sh after-save
 [2026-12-08T15:10:22.523Z]   | device after-save: mWakefulness=Awake, pid 6230, top mResumedActivity: ActivityRecord{c78a430 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity, service 
 [2026-12-08T15:10:22.523Z]   (0.33 s: host sh <home>/kpg-emulator/scripts/k2a/devstate.sh after-save)
-[2026-12-08T15:10:22.523Z] k2a-bg-b-run.flow:9 include k2a-bg-b.flow
+[2026-12-08T15:10:22.523Z] k2a-bg-b-run:9 include k2a-bg-b
 [2026-12-08T15:10:22.523Z]   paced: 0.04 s waited, the interval 0.37 s
-[2026-12-08T15:10:22.566Z] k2a-bg-b.flow:2 key HOME
+[2026-12-08T15:10:22.566Z] k2a-bg-b:2 key HOME
 [2026-12-08T15:10:23.409Z]   (0.84 s: key HOME)
 [2026-12-08T15:10:23.409Z]   paced: 0.07 s waited, the interval 0.91 s
-[2026-12-08T15:10:23.480Z] k2a-bg-b.flow:3 sleep 3
+[2026-12-08T15:10:23.480Z] k2a-bg-b:3 sleep 3
 [2026-12-08T15:10:26.480Z]   (3.00 s: sleep 3)
 [2026-12-08T15:10:26.480Z]   paced: 0.00 s waited, the interval 3.00 s
-[2026-12-08T15:10:26.482Z] k2a-bg-b.flow:4 host sh <work>/scripts/devstate.sh state-b
+[2026-12-08T15:10:26.482Z] k2a-bg-b:4 host sh <home>/kpg-emulator/scripts/k2a/devstate.sh state-b
 [2026-12-08T15:10:26.755Z]   | device state-b: mWakefulness=Awake, pid 6230, top mResumedActivity: ActivityRecord{44010ee u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity, service BackgroundSyncService}
 [2026-12-08T15:10:26.755Z]   (0.27 s: host sh <home>/kpg-emulator/scripts/k2a/devstate.sh state-b)
-[2026-12-08T15:10:26.755Z] k2a-bg-b-run.flow:10 include k2a-bg-unattended.flow
+[2026-12-08T15:10:26.755Z] k2a-bg-b-run:10 include k2a-bg-unattended
 [2026-12-08T15:10:26.755Z]   paced: 0.07 s waited, the interval 0.34 s
-[2026-12-08T15:10:26.824Z] k2a-bg-unattended.flow:3 host sh <work>/scripts/server.sh thaw
+[2026-12-08T15:10:26.824Z] k2a-bg-unattended:3 host sh <home>/kpg-emulator/scripts/rclone.sh thaw
 [2026-12-08T15:10:26.842Z]   | server thawed (2587) 2026-12-08T15:10:26.841Z
 [2026-12-08T15:10:26.842Z]   (0.02 s: host sh <home>/kpg-emulator/scripts/rclone.sh thaw)
 [2026-12-08T15:10:26.842Z]   paced: 0.03 s waited, the interval 0.05 s
-[2026-12-08T15:10:26.874Z] k2a-bg-unattended.flow:4 host sh <work>/scripts/watch.sh kpg-bg-b-amcoff-r3.kdbx 45 unattended
+[2026-12-08T15:10:26.874Z] k2a-bg-unattended:4 host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 45 unattended
 [2026-12-08T15:11:12.016Z]   | watch unattended 2026-12-08T15:10:27.050Z: server 1306f2b2141b cache 0BACAEE785209F6DB571935ABBC7022EFFF85DAC571A5A1BED0CDD1A4B40F14B/0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF notif [android.title=String (P2); android.text=String (Entry is available through KP2A Keyboard); android.title=String (Synchronizing cached database…); android.text=String (Loading source file…); android.title=String (Keepass2Android); android.text=String (Synchronize probe (invented): Unlocked.); ]
 [2026-12-08T15:11:12.016Z]   | watch unattended 2026-12-08T15:11:07.727Z: server 1306f2b2141b cache 0BACAEE785209F6DB571935ABBC7022EFFF85DAC571A5A1BED0CDD1A4B40F14B/0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF notif [android.title=String (P2); android.text=String (Entry is available through KP2A Keyboard); android.title=String (Keepass2Android); android.text=String (Synchronize probe (invented): Unlocked.); ]
 [2026-12-08T15:11:12.016Z]   (45.14 s: host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 45 unattended)
 [2026-12-08T15:11:12.016Z]   paced: 0.39 s waited, the interval 45.53 s
-[2026-12-08T15:11:12.406Z] k2a-bg-unattended.flow:5 host sh <work>/scripts/notif.sh unattended
+[2026-12-08T15:11:12.406Z] k2a-bg-unattended:5 host sh <home>/kpg-emulator/scripts/k2a/notif.sh unattended
 [2026-12-08T15:11:12.511Z]   | notif unattended #1: NotificationRecord(0x0c95c780: pkg=keepass2android.keepass2android user=UserHandle{0} id=5 tag=null importance=3 key=0|keepass2android.keepass2android|5|null|10191: Notification(channel=channel_db_entry_5 shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x110 color=0x00000000 actions=2 vis=SECRET))
 [2026-12-08T15:11:12.511Z]   | notif unattended #1:   flags=0x110
 [2026-12-08T15:11:12.511Z]   | notif unattended #1:   actions={
@@ -253,23 +253,23 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:11:12.511Z]   | notif unattended #2:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
 [2026-12-08T15:11:12.511Z]   (0.11 s: host sh <home>/kpg-emulator/scripts/k2a/notif.sh unattended)
 [2026-12-08T15:11:12.511Z]   paced: 0.09 s waited, the interval 0.19 s
-[2026-12-08T15:11:12.599Z] k2a-bg-unattended.flow:6 host sh <work>/scripts/devstate.sh unattended
+[2026-12-08T15:11:12.599Z] k2a-bg-unattended:6 host sh <home>/kpg-emulator/scripts/k2a/devstate.sh unattended
 [2026-12-08T15:11:12.996Z]   | device unattended: mWakefulness=Awake, pid 6230, top mResumedActivity: ActivityRecord{44010ee u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity, service 
 [2026-12-08T15:11:12.996Z]   (0.40 s: host sh <home>/kpg-emulator/scripts/k2a/devstate.sh unattended)
-[2026-12-08T15:11:12.996Z] k2a-bg-unattended.flow:7 host sh <work>/scripts/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx unattended
+[2026-12-08T15:11:12.996Z] k2a-bg-unattended:7 host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx unattended
 [2026-12-08T15:11:13.215Z]   | server kpg-bg-b-amcoff-r3.kdbx at unattended: 2517 bytes, mtime 2026-12-08 16:09:30.168564972 +0100 sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195
 [2026-12-08T15:11:13.215Z]   | cache D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache at unattended: 2277 bytes sha256 0bacaee785209f6db571935abbc7022efff85dac571a5a1bed0cdd1a4b40f14b
 [2026-12-08T15:11:13.215Z]   (0.22 s: host sh <home>/kpg-emulator/scripts/k2a/srv-stat.sh kpg-bg-b-amcoff-r3.kdbx unattended)
 [2026-12-08T15:11:13.215Z]   paced: 0.10 s waited, the interval 0.32 s
-[2026-12-08T15:11:13.312Z] k2a-bg-unattended.flow:8 host sh <work>/scripts/snap.sh <work>/work/sync/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx unattended
+[2026-12-08T15:11:13.312Z] k2a-bg-unattended:8 host sh <home>/kpg-emulator/scripts/k2a/snap.sh <home>/kpg-emulator/work/runs/k2a-sy/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx unattended
 [2026-12-08T15:11:13.658Z]   | kept server-unattended.kdbx sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195
 [2026-12-08T15:11:13.658Z]   | pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache -> cache-unattended.kdbx sha256 0bacaee785209f6db571935abbc7022efff85dac571a5a1bed0cdd1a4b40f14b
 [2026-12-08T15:11:13.658Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache.baseversion: 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF
 [2026-12-08T15:11:13.658Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache.version: 0BACAEE785209F6DB571935ABBC7022EFFF85DAC571A5A1BED0CDD1A4B40F14B
 [2026-12-08T15:11:13.658Z]   (0.35 s: host sh <home>/kpg-emulator/scripts/k2a/snap.sh <home>/kpg-emulator/work/runs/k2a-sy/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx unattended)
-[2026-12-08T15:11:13.659Z] k2a-bg-b-run.flow:11 include k2a-bg-return-b.flow
+[2026-12-08T15:11:13.659Z] k2a-bg-b-run:11 include k2a-bg-return-b
 [2026-12-08T15:11:13.659Z]   paced: 0.13 s waited, the interval 0.48 s
-[2026-12-08T15:11:13.791Z] k2a-bg-return-b.flow:2 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T15:11:13.791Z] k2a-bg-return-b:2 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T15:11:14.600Z]   |   bash arg: -p
 [2026-12-08T15:11:14.600Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T15:11:14.600Z]   |   bash arg: -c
@@ -287,14 +287,14 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:11:14.601Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T15:11:14.601Z]   (0.81 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
 [2026-12-08T15:11:14.601Z]   paced: 0.10 s waited, the interval 0.91 s
-[2026-12-08T15:11:14.700Z] k2a-bg-return-b.flow:3 sleep 6
+[2026-12-08T15:11:14.700Z] k2a-bg-return-b:3 sleep 6
 [2026-12-08T15:11:20.700Z]   (6.00 s: sleep 6)
 [2026-12-08T15:11:20.700Z]   paced: 1.90 s waited, the interval 7.90 s
-[2026-12-08T15:11:22.601Z] k2a-bg-return-b.flow:4 dialog
+[2026-12-08T15:11:22.601Z] k2a-bg-return-b:4 dialog
 [2026-12-08T15:11:22.934Z]   (0.33 s: dialog)
 [2026-12-08T15:11:22.934Z] sleep 2.5
 [2026-12-08T15:11:25.434Z]   (2.50 s)
-[2026-12-08T15:11:25.435Z] k2a-bg-return-b.flow:5 list
+[2026-12-08T15:11:25.435Z] k2a-bg-return-b:5 list
   ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
   FrameLayout         (540, 1104)  id=content                      text='' desc=''
   ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
@@ -336,8 +336,8 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
   Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T15:11:25.520Z]   (0.09 s: list)
-[2026-12-08T15:11:25.520Z] k2a-bg-b-run.flow:12 include k2a-bg-after.flow
-[2026-12-08T15:11:25.520Z] k2a-bg-after.flow:3 host sh <work>/scripts/notif.sh on-return
+[2026-12-08T15:11:25.520Z] k2a-bg-b-run:12 include k2a-bg-after
+[2026-12-08T15:11:25.520Z] k2a-bg-after:3 host sh <home>/kpg-emulator/scripts/k2a/notif.sh on-return
 [2026-12-08T15:11:25.573Z]   | notif on-return #1: NotificationRecord(0x0c95c780: pkg=keepass2android.keepass2android user=UserHandle{0} id=5 tag=null importance=3 key=0|keepass2android.keepass2android|5|null|10191: Notification(channel=channel_db_entry_5 shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x110 color=0x00000000 actions=2 vis=SECRET))
 [2026-12-08T15:11:25.573Z]   | notif on-return #1:   flags=0x110
 [2026-12-08T15:11:25.573Z]   | notif on-return #1:   actions={
@@ -357,11 +357,11 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:11:25.574Z]   | notif on-return #2:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
 [2026-12-08T15:11:25.574Z]   (0.05 s: host sh <home>/kpg-emulator/scripts/k2a/notif.sh on-return)
 [2026-12-08T15:11:25.574Z]   paced: 0.04 s waited, the interval 0.09 s
-[2026-12-08T15:11:25.611Z] k2a-bg-after.flow:4 host sh <work>/scripts/devstate.sh on-return
+[2026-12-08T15:11:25.611Z] k2a-bg-after:4 host sh <home>/kpg-emulator/scripts/k2a/devstate.sh on-return
 [2026-12-08T15:11:25.886Z]   | device on-return: mWakefulness=Awake, pid 6230, top mResumedActivity: ActivityRecord{c78a430 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity, service 
 [2026-12-08T15:11:25.887Z]   (0.28 s: host sh <home>/kpg-emulator/scripts/k2a/devstate.sh on-return)
-[2026-12-08T15:11:25.887Z] k2a-bg-after.flow:5 ifthen Merge.changes 5 k2a-bg-pending.flow
-[2026-12-08T15:11:31.037Z]   'Merge.changes' is not there: k2a-bg-pending.flow skipped
+[2026-12-08T15:11:25.887Z] k2a-bg-after:5 ifthen Merge.changes 5 k2a-bg-pending
+[2026-12-08T15:11:31.037Z]   'Merge.changes' is not there: k2a-bg-pending skipped
 [2026-12-08T15:11:31.091Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T15:11:31.091Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
 [2026-12-08T15:11:31.091Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
@@ -439,42 +439,42 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:11:31.093Z]   ImageView      c    (1024, 233)  id=                             text='' desc='More options'
 [2026-12-08T15:11:31.093Z]   (5.21 s: ifthen text:Merge changes? 5)
 [2026-12-08T15:11:31.093Z]   paced: 106.22 s waited, the interval 111.43 s
-[2026-12-08T15:13:17.318Z] k2a-bg-after.flow:6 host sh <work>/scripts/watch.sh kpg-bg-b-amcoff-r3.kdbx 20 after-return
+[2026-12-08T15:13:17.318Z] k2a-bg-after:6 host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 20 after-return
 [2026-12-08T15:13:38.760Z]   | watch after-return 2026-12-08T15:13:17.464Z: server 1306f2b2141b cache 0BACAEE785209F6DB571935ABBC7022EFFF85DAC571A5A1BED0CDD1A4B40F14B/0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF notif [android.title=String (P2); android.text=String (Entry is available through KP2A Keyboard); android.title=String (Keepass2Android); android.text=String (Synchronize probe (invented): Unlocked.); ]
 [2026-12-08T15:13:38.760Z]   (21.44 s: host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 20 after-return)
 [2026-12-08T15:13:38.761Z]   paced: 0.48 s waited, the interval 21.92 s
-[2026-12-08T15:13:39.238Z] k2a-bg-after.flow:7 host sh <work>/scripts/snap.sh <work>/work/sync/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx after-return
+[2026-12-08T15:13:39.238Z] k2a-bg-after:7 host sh <home>/kpg-emulator/scripts/k2a/snap.sh <home>/kpg-emulator/work/runs/k2a-sy/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx after-return
 [2026-12-08T15:13:39.521Z]   | kept server-after-return.kdbx sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195
 [2026-12-08T15:13:39.521Z]   | pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache -> cache-after-return.kdbx sha256 0bacaee785209f6db571935abbc7022efff85dac571a5a1bed0cdd1a4b40f14b
 [2026-12-08T15:13:39.521Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache.baseversion: 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF
 [2026-12-08T15:13:39.521Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache.version: 0BACAEE785209F6DB571935ABBC7022EFFF85DAC571A5A1BED0CDD1A4B40F14B
 [2026-12-08T15:13:39.521Z]   (0.28 s: host sh <home>/kpg-emulator/scripts/k2a/snap.sh <home>/kpg-emulator/work/runs/k2a-sy/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx after-return)
 [2026-12-08T15:13:39.521Z]   paced: 0.23 s waited, the interval 0.52 s
-[2026-12-08T15:13:39.754Z] k2a-bg-after.flow:8 ifthen fabAddNew 8 k2a-bg-second.flow
-[2026-12-08T15:13:39.808Z]   'fabAddNew' is there: running k2a-bg-second.flow
-[2026-12-08T15:13:39.808Z] k2a-bg-second.flow:3 tap ^Passwords$
+[2026-12-08T15:13:39.754Z] k2a-bg-after:8 ifthen fabAddNew 8 k2a-bg-second
+[2026-12-08T15:13:39.808Z]   'fabAddNew' is there: running k2a-bg-second
+[2026-12-08T15:13:39.808Z] k2a-bg-second:3 tap ^Passwords$
 [2026-12-08T15:13:40.873Z]   tapped (333, 560) 'Passwords'
 [2026-12-08T15:13:40.873Z]   (1.06 s: tap text:Passwords)
-[2026-12-08T15:13:40.873Z] k2a-bg-second.flow:4 tap ^Q1$
+[2026-12-08T15:13:40.873Z] k2a-bg-second:4 tap ^Q1$
 [2026-12-08T15:13:43.394Z]   tapped (232, 902) 'Q1'
 [2026-12-08T15:13:43.395Z]   (2.52 s: tap text:Q1)
-[2026-12-08T15:13:43.395Z] k2a-bg-second.flow:5 waitfor entry_edit 20
+[2026-12-08T15:13:43.395Z] k2a-bg-second:5 waitfor entry_edit 20
 [2026-12-08T15:13:44.014Z]   (0.62 s: waitfor rid:entry_edit 20)
-[2026-12-08T15:13:44.014Z] k2a-bg-second.flow:6 tap entry_edit
+[2026-12-08T15:13:44.014Z] k2a-bg-second:6 tap entry_edit
 [2026-12-08T15:13:44.493Z]   tapped (959, 2087) 'keepass2android.keepass2android:id/entry_edit'
 [2026-12-08T15:13:44.493Z]   (0.48 s: tap rid:entry_edit)
-[2026-12-08T15:13:44.494Z] k2a-bg-second.flow:7 waitfor entry_password 20
+[2026-12-08T15:13:44.494Z] k2a-bg-second:7 waitfor entry_password 20
 [2026-12-08T15:13:46.346Z]   (1.85 s: waitfor rid:entry_password 20)
-[2026-12-08T15:13:46.347Z] k2a-bg-second.flow:8 appendpw entry_password -phone
+[2026-12-08T15:13:46.347Z] k2a-bg-second:8 appendpw entry_password -phone
 [2026-12-08T15:13:52.269Z]   appended to the focused field (was 6 characters)
 [2026-12-08T15:13:52.269Z]   (5.92 s: appendpw rid:entry_password -phone)
-[2026-12-08T15:13:52.269Z] k2a-bg-second.flow:9 tap menu_save
+[2026-12-08T15:13:52.269Z] k2a-bg-second:9 tap menu_save
 [2026-12-08T15:13:52.739Z]   tapped (882, 233) 'Save'
 [2026-12-08T15:13:52.740Z]   (0.47 s: tap rid:menu_save)
-[2026-12-08T15:13:52.740Z] k2a-bg-second.flow:10 host sh <work>/scripts/watch.sh kpg-bg-b-amcoff-r3.kdbx 30 second-save
+[2026-12-08T15:13:52.740Z] k2a-bg-second:10 host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 30 second-save
 [2026-12-08T15:14:23.217Z]   | watch second-save 2026-12-08T15:13:53.133Z: server 1306f2b2141b cache 4D88621F0B7237BB9D5C14BBAD77EF0CB3D748BD80EB3717DF62E4A550BD9017/0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF notif [android.title=String (Q1); android.text=String (Entry is available through KP2A Keyboard); android.title=String (Keepass2Android); android.text=String (Synchronize probe (invented): Unlocked.); ]
 [2026-12-08T15:14:23.217Z]   (30.48 s: host sh <home>/kpg-emulator/scripts/k2a/watch.sh kpg-bg-b-amcoff-r3.kdbx 30 second-save)
-[2026-12-08T15:14:23.217Z] k2a-bg-second.flow:11 dialog
+[2026-12-08T15:14:23.217Z] k2a-bg-second:11 dialog
 [2026-12-08T15:14:23.262Z]   dialog alertTitle: 'Merge changes?'
 [2026-12-08T15:14:23.327Z]   dialog message: 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.'
 [2026-12-08T15:14:23.352Z]   dialog button3: 'Cancel'
@@ -483,7 +483,7 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:14:23.462Z]   (0.25 s: dialog)
 [2026-12-08T15:14:23.462Z] sleep 2.5
 [2026-12-08T15:14:25.962Z]   (2.50 s)
-[2026-12-08T15:14:25.962Z] k2a-bg-second.flow:12 list
+[2026-12-08T15:14:25.962Z] k2a-bg-second:12 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -499,7 +499,7 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
   Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
   Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
 [2026-12-08T15:14:26.100Z]   (0.14 s: list)
-[2026-12-08T15:14:26.100Z] k2a-bg-second.flow:13 host sh <work>/scripts/notif.sh second-save
+[2026-12-08T15:14:26.100Z] k2a-bg-second:13 host sh <home>/kpg-emulator/scripts/k2a/notif.sh second-save
 [2026-12-08T15:14:26.176Z]   | notif second-save #1: NotificationRecord(0x04b970ff: pkg=keepass2android.keepass2android user=UserHandle{0} id=5 tag=null importance=3 key=0|keepass2android.keepass2android|5|null|10191: Notification(channel=channel_db_entry_5 shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x110 color=0x00000000 actions=2 vis=SECRET))
 [2026-12-08T15:14:26.176Z]   | notif second-save #1:   flags=0x110
 [2026-12-08T15:14:26.176Z]   | notif second-save #1:   actions={
@@ -518,7 +518,7 @@ paced to the steps of pace/k2a-background/bg-b-amcoff-r1.txt, 84 steps
 [2026-12-08T15:14:26.177Z]   | notif second-save #2:   android.text=String (Synchronize probe (invented): Unlocked.)
 [2026-12-08T15:14:26.177Z]   | notif second-save #2:   mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
 [2026-12-08T15:14:26.177Z]   (0.08 s: host sh <home>/kpg-emulator/scripts/k2a/notif.sh second-save)
-[2026-12-08T15:14:26.177Z] k2a-bg-second.flow:14 host sh <work>/scripts/snap.sh <work>/work/sync/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx second-save
+[2026-12-08T15:14:26.177Z] k2a-bg-second:14 host sh <home>/kpg-emulator/scripts/k2a/snap.sh <home>/kpg-emulator/work/runs/k2a-sy/bg-b-amcoff-r3 kpg-bg-b-amcoff-r3.kdbx second-save
 [2026-12-08T15:14:26.453Z]   | kept server-second-save.kdbx sha256 1306f2b2141b509de0d2338f4edc6b57f34ef59e855daf0dfce77c1b97989195
 [2026-12-08T15:14:26.453Z]   | pulled /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache -> cache-second-save.kdbx sha256 4d88621f0b7237bb9d5c14bbad77ef0cb3d748bd80eb3717df62e4a550bd9017
 [2026-12-08T15:14:26.453Z]   | cache file /data/data/keepass2android.keepass2android/no_backup/OfflineCache/D0E50CA94A3A7A544A22AA7D7A0ABEC8B22F6839F72F4F98BBB83D2F994EF6DA.cache.baseversion: 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF
@@ -536,4 +536,4 @@ total 12
 drwxrwxr-x 2 probe probe 4096 Dec  8 16:09 .
 drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
 -rw-r--r-- 1 probe probe 2517 Dec  8 16:09 kpg-bg-b-amcoff-r3.kdbx
-### flow rc=0 2026-12-08T15:14:28.943Z
+### case rc=0 2026-12-08T15:14:28.943Z

@@ -1,4 +1,4 @@
-### 2026-12-08T03:45:43.650Z dx-rename-g kpdx rename-g flow=kpdx-rename-g.flow opened=S-argon arriving=- reset=snapshot state=dx FLOW=kpdx-rename-g.flow (versionName=4.5.8)
+### 2026-12-08T03:45:43.650Z dx-rename-g kpdx rename-g routine=kpdx-rename-g opened=S-argon arriving=- reset=snapshot state=dx ROUTINE=kpdx-rename-g (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.7 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T03:45:47.300Z
@@ -7,8 +7,8 @@ new session after the load (8.3 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 52.7 MB/s (7941 bytes in 0.000s)
 pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
-[2026-12-08T03:45:55.889Z] kpdx-rename-g.flow:3 include kpdx-open.flow
-[2026-12-08T03:45:55.889Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T03:45:55.889Z] kpdx-rename-g:3 include kpdx-open
+[2026-12-08T03:45:55.889Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,48 +25,48 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T03:45:56.379Z]   (0.49 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T03:45:56.379Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T03:45:56.379Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T03:45:58.414Z]   (2.03 s: waitfor rid:open_database_button 30)
-[2026-12-08T03:45:58.414Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T03:45:58.414Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T03:45:59.063Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:46:04.975Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:46:06.567Z]   desc:Show roots after 2 press(es)
 [2026-12-08T03:46:06.567Z]   (8.15 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T03:46:06.567Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T03:46:06.567Z] picker.flow:4 pick kpdx-rename-g.kdbx
+[2026-12-08T03:46:06.567Z] kpdx-open:7 include picker
+[2026-12-08T03:46:06.567Z] picker:4 pick kpdx-rename-g.kdbx
 [2026-12-08T03:46:07.318Z]   tapped (350, 1271) 'kpdx-rename-g.kdbx'
 [2026-12-08T03:46:07.318Z]   (0.75 s: pick kpdx-rename-g.kdbx)
-[2026-12-08T03:46:07.318Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T03:46:07.318Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T03:46:11.711Z]   (4.39 s: waitfor rid:password_text_view 40)
-[2026-12-08T03:46:11.711Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T03:46:11.711Z] kpdx-open:9 typepw password_text_view <the password>
 [2026-12-08T03:46:14.318Z]   typed 35 characters
 [2026-12-08T03:46:14.318Z]   (2.61 s: typepw rid:password_text_view <the password>)
-[2026-12-08T03:46:14.318Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T03:46:14.318Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T03:46:15.577Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:46:21.017Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:46:26.515Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:46:31.674Z]   rid:add_button after 3 press(es)
 [2026-12-08T03:46:31.674Z]   (17.36 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T03:46:31.674Z] kpdx-rename-g.flow:4 waitfor node_text@^G$ 20
+[2026-12-08T03:46:31.674Z] kpdx-rename-g:4 waitfor node_text@^G$ 20
 [2026-12-08T03:46:31.803Z]   (0.13 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") 20)
-[2026-12-08T03:46:31.803Z] kpdx-rename-g.flow:5 sleep 2
+[2026-12-08T03:46:31.803Z] kpdx-rename-g:5 sleep 2
 [2026-12-08T03:46:33.803Z]   (2.00 s: sleep 2)
-[2026-12-08T03:46:33.803Z] kpdx-rename-g.flow:6 longpressuntil node_text@^G$ menu_move 60 2000 600
+[2026-12-08T03:46:33.803Z] kpdx-rename-g:6 longpressuntil node_text@^G$ menu_move 60 2000 600
 [2026-12-08T03:46:37.022Z]   long-pressed (600, 559) for 2000 ms on the line of 'G'
 [2026-12-08T03:46:45.239Z]   long-pressed (600, 559) for 2000 ms on the line of 'G'
 [2026-12-08T03:46:45.425Z]   rid:menu_move after 2 press(es)
 [2026-12-08T03:46:45.425Z]   (11.62 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") rid:menu_move 60 2000 600)
-[2026-12-08T03:46:45.425Z] kpdx-rename-g.flow:7 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T03:46:45.425Z] kpdx-rename-g:7 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T03:46:45.929Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:46:51.722Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:46:52.876Z]   text:Edit after 2 press(es)
 [2026-12-08T03:46:52.876Z]   (7.45 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T03:46:52.876Z] kpdx-rename-g.flow:8 tap ^Edit$
+[2026-12-08T03:46:52.876Z] kpdx-rename-g:8 tap ^Edit$
 [2026-12-08T03:46:54.594Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T03:46:54.594Z]   (1.72 s: tap text:Edit)
-[2026-12-08T03:46:54.594Z] kpdx-rename-g.flow:9 waitfor group_edit_name 20
+[2026-12-08T03:46:54.594Z] kpdx-rename-g:9 waitfor group_edit_name 20
 [2026-12-08T03:46:55.583Z]   (0.99 s: waitfor rid:group_edit_name 20)
-[2026-12-08T03:46:55.583Z] kpdx-rename-g.flow:10 list
+[2026-12-08T03:46:55.583Z] kpdx-rename-g:10 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -91,17 +91,17 @@ data="android.intent.category.LAUNCHER"
   Button         c    (683, 1840)  id=button2                      text='Cancel' desc=''
   Button         c    (887, 1840)  id=button1                      text='OK' desc=''
 [2026-12-08T03:46:56.319Z]   (0.74 s: list)
-[2026-12-08T03:46:56.319Z] kpdx-rename-g.flow:11 append group_edit_name -phone
+[2026-12-08T03:46:56.319Z] kpdx-rename-g:11 append group_edit_name -phone
 [2026-12-08T03:47:02.789Z]   appended '-phone': 'G-phone'
 [2026-12-08T03:47:02.789Z]   (6.47 s: append rid:group_edit_name -phone G-phone)
-[2026-12-08T03:47:02.789Z] kpdx-rename-g.flow:12 tap ^OK$
+[2026-12-08T03:47:02.789Z] kpdx-rename-g:12 tap ^OK$
 [2026-12-08T03:47:03.066Z]   tapped (887, 1402) 'OK'
 [2026-12-08T03:47:03.066Z]   (0.28 s: tap text:OK)
-[2026-12-08T03:47:03.066Z] kpdx-rename-g.flow:13 waitfor node_text@^G-phone$ 30
+[2026-12-08T03:47:03.066Z] kpdx-rename-g:13 waitfor node_text@^G-phone$ 30
 [2026-12-08T03:47:06.367Z]   (3.30 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G-phone") 30)
-[2026-12-08T03:47:06.367Z] kpdx-rename-g.flow:14 sleep 6
+[2026-12-08T03:47:06.367Z] kpdx-rename-g:14 sleep 6
 [2026-12-08T03:47:12.367Z]   (6.00 s: sleep 6)
-[2026-12-08T03:47:12.367Z] kpdx-rename-g.flow:15 list
+[2026-12-08T03:47:12.367Z] kpdx-rename-g:15 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -152,4 +152,4 @@ total 12
 
 device kpdx-rename-g.kdbx sha256 181e1fd9179f3eeff92de861550d80b6597d0e6b3227154da6f015675f3f7e63 7381 bytes, mtime 2026-12-08 04:47:03.084000000 +0100
 /sdcard/Download/kpdx-rename-g.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (7381 bytes in 0.049s)
-### flow rc=0 2026-12-08T03:47:14.672Z
+### case rc=0 2026-12-08T03:47:14.672Z

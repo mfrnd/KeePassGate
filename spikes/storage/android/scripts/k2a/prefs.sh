@@ -1,5 +1,5 @@
 #!/bin/sh
-# Log Keepass2Android's stored file-handling preferences at a named point of a flow (as root; the
+# Log Keepass2Android's stored file-handling preferences at a named point of a case (as root; the
 # file is the program's own SharedPreferences). A key not listed has never been stored, and the
 # program then reads its code default.
 #   sh prefs.sh <label>

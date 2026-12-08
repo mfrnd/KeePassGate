@@ -116,7 +116,7 @@ SESSIONS = [('g4', 'k2a-background', SECTION2 + list(CANCEL.values()), '06:21', 
             ('g5', 'k2a-sftp', NOT_COUNTED + list(SFTP.values()), '09:22', '09:42', 152.7, 626.5),
             ('g5', 'k2a-race', ADV_REPEATS + D_REPEATS, '09:42', '10:53', 410.2, 721.0),
             ('g6', 'k2a-bg-off', B_REPEATS, '14:58', '15:14', 470.6, 499.3)]
-STATE_FLOW = {'a': 'k2a-bg-a.flow', 'b': 'k2a-bg-b.flow', 'c': 'k2a-bg-c.flow', 'd': 'k2a-bg-d.flow'}
+STATE_ROUTINE = {'a': 'k2a-bg-a', 'b': 'k2a-bg-b', 'c': 'k2a-bg-c', 'd': 'k2a-bg-d'}
 ON_POINTS = ['unattended', 'after-return', 'second-save', '']
 STAMP = '%Y-%m-%dT%H:%M:%S.%f'
 
@@ -242,14 +242,14 @@ class Log:
         return [i for i, x in enumerate(self.lines) if r.search(x)]
 
     def step(self, rx, start=0):
-        return self.find(r'^\[[^]]+\] \S+\.flow:\d+ ' + rx, start)
+        return self.find(r'^\[[^]]+\] \S+:\d+ ' + rx, start)
 
     def time(self, i):
         m = re.match(r'^\[(\S+)\]', self.lines[i])
         return when(m.group(1))
 
     def rc(self):
-        got = [x for x in self.lines if x.startswith('### flow rc=')]
+        got = [x for x in self.lines if x.startswith('### case rc=')]
         return got[-1] if got else ''
 
     def failed(self):
@@ -291,11 +291,11 @@ class Log:
         return when(self.lines[i].rsplit(' ', 1)[1]), i
 
     def thaw(self):
-        s = self.step(r'host sh \S+/server\.sh thaw$')
+        s = self.step(r'host sh \S+/rclone\.sh thaw$')
         return self.host_time('server thawed', s)
 
     def freeze(self):
-        s = self.step(r'host sh \S+/server\.sh freeze$')
+        s = self.step(r'host sh \S+/rclone\.sh freeze$')
         return self.host_time('server frozen', s)
 
     def watch(self, label):
@@ -676,7 +676,7 @@ def _(x):
         fz, fi = lg.freeze()
         th, ti = lg.thaw()
         save = lg.step(r'tap menu_save$')
-        state = lg.step(r'include ' + re.escape(STATE_FLOW[t[3]]) + '$')
+        state = lg.step(r'include ' + re.escape(STATE_ROUTINE[t[3]]) + '$')
         ok = fz is not None and th is not None and fi < save < state < ti
         out.append(check(ok, '', f'{t}: freeze {fi}, save {save}, state {state}, thaw {ti}'))
         if ok:
@@ -704,7 +704,7 @@ def _(x):
         sec = th.replace(microsecond=0)
         gets = [w for w, m in file_requests(x, t) if m == 'GET']
         if t == B_OFF:
-            second = lg.time(lg.tapped('Save', lg.find(r'\] k2a-bg-second\.flow:\d+ ')))
+            second = lg.time(lg.tapped('Save', lg.find(r'\] k2a-bg-second:\d+ ')))
             between = [w for w in gets[1:] if w < second.replace(microsecond=0)]
             out.append(check(len(gets) >= 2 and gets[0] < lg.freeze()[0] and not between and
                              gets[1] - second.replace(microsecond=0) <= timedelta(seconds=1),
@@ -775,7 +775,7 @@ def _(x):
            check((len(SECTION2), 2, 1, 2) == (11, len(CANCEL), 1, len(SFTP)), '11 + 2 + 1 + 2')]
     for t in COUNTED:
         lg = x.log(t)
-        out.append(check(lg.rc().startswith('### flow rc=0') and not lg.failed() and f' sync {t} flow=' in lg.header()
+        out.append(check(lg.rc().startswith('### case rc=0') and not lg.failed() and f' sync {t} routine=' in lg.header()
                          and os.path.exists(os.path.join(x.root, 'runs', t, 'server.kdbx.dump.txt')), '',
                          f'{t}: {lg.rc()}, {len(lg.failed())} failures, first line {lg.header()[:70]}'))
     out.append(check(True, 'each log\'s first line names its run'))
@@ -793,7 +793,7 @@ def _(x):
            check(not set(REPEATS) & set(os.listdir(os.path.join(x.root, 'runs'))), 'none in the part\'s runs')]
     for t in REPEATS:
         lg = x.rep.log(t)
-        out.append(check(t in c and c[t][2] == 0 and lg.rc().startswith('### flow rc=0') and not lg.failed() and
+        out.append(check(t in c and c[t][2] == 0 and lg.rc().startswith('### case rc=0') and not lg.failed() and
                          os.path.exists(os.path.join(x.repeats, 'runs', t, 'server.kdbx.dump.txt')), '',
                          f'{t}: {lg.rc()}, {len(lg.failed())} failures'))
     return all_of(*out, check(True, f'{len(REPEATS)} repeats, rc=0, no failure'))
@@ -815,11 +815,11 @@ def _(x):
         tapped_after = lg.find(r"\]\s+(maybe )?tapped .*'Yes'$", second)
         put = lg.find(r'^server \S+ after: .*\(from SOLD\.kdbx\)$')
         v = x.verdicts_nc.get((n, 'server'), '')
-        named = f' sync {n[:-len("-hostkey")]} flow=' in lg.header()
+        named = f' sync {n[:-len("-hostkey")]} routine=' in lg.header()
         out.append(check(named and any('known_hosts does not exist' in m for m in msgs) and second > 0 and
                          tapped_after < 0 and
                          any('FAILED: tap: no node matches ^kpg-' in y for y in lg.failed()) and lg.rc().startswith(
-                             '### flow rc=1') and put > 0 and v.endswith(' =SOLD'),
+                             '### case rc=1') and put > 0 and v.endswith(' =SOLD'),
                          f'{n}: the second question stood, the tap on the file failed, the server SOLD as put',
                          f'{n}: second {second}, answered {tapped_after}, verdict {v[-20:]}'))
     return all_of(*out)
@@ -944,15 +944,15 @@ def _(x):
 
 def sequence(x, t):
     lg = x.log(t)
-    rxs = [r'include k2a-sy-open\.flow$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx$',
-           r'host sh \S+/server\.sh freeze$', r'appendpw entry_password -phone$', r'tap menu_save$', r'key BACK$',
-           r'key BACK$', r'waitfor fabAddNew ', r'include ' + re.escape(STATE_FLOW[t[3]]) + '$',
-           r'host sh \S+/server\.sh thaw$', r'host sh \S+/watch\.sh \S+ 45 unattended$',
-           r'include k2a-bg-return-' + t[3] + r'\.flow$', r'include k2a-bg-after\.flow$']
-    stood = lg.find(r'\] k2a-bg-pending\.flow:\d+ ') >= 0
+    rxs = [r'include k2a-sy-open$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx$',
+           r'host sh \S+/rclone\.sh freeze$', r'appendpw entry_password -phone$', r'tap menu_save$', r'key BACK$',
+           r'key BACK$', r'waitfor fabAddNew ', r'include ' + re.escape(STATE_ROUTINE[t[3]]) + '$',
+           r'host sh \S+/rclone\.sh thaw$', r'host sh \S+/watch\.sh \S+ 45 unattended$',
+           r'include k2a-bg-return-' + t[3] + '$', r'include k2a-bg-after$']
+    stood = lg.find(r'\] k2a-bg-pending:\d+ ') >= 0
     if stood:
         rxs += [r'dialog$', r'key BACK$', r'key HOME$', r'host sh \S+/watch\.sh \S+ 30 question-left$',
-                r'sh am force-stop keepass2android\.keepass2android$', r'include k2a-bg-reopen\.flow$',
+                r'sh am force-stop keepass2android\.keepass2android$', r'include k2a-bg-reopen$',
                 r'tap pass_ok$']
     at, idx = 0, []
     for rx in rxs:
@@ -960,7 +960,7 @@ def sequence(x, t):
         idx.append(at)
         if at < 0:
             break
-    second = lg.find(r'\] k2a-bg-second\.flow:\d+ ')
+    second = lg.find(r'\] k2a-bg-second:\d+ ')
     fab = lg.outcomes('fabAddNew')
     want_second = fab and fab[-1][1]
     return check(all(i >= 0 for i in idx) and (second >= 0) == bool(want_second) and stood == (t in STOOD),
@@ -1047,13 +1047,13 @@ def off_question_left(x, t):
     """BACK left the dialog; HOME 30 s nothing written and the notification; after a restart the
     dialog again."""
     lg = x.log(t)
-    pend = lg.step(r'ifthen Merge\.changes 5 k2a-bg-pending\.flow$')
+    pend = lg.step(r'ifthen Merge\.changes 5 k2a-bg-pending$')
     back = lg.step(r'key BACK$', pend) if pend > 0 else -1
     after_back = [i for i in lg.merge_dialogs() if i > back]
     home = lg.step(r'key HOME$', back)
     left = lg.watch('question-left')
     nrec = [r for r in lg.notif('question-left') if r['channel'] == 'BackgroundSyncServiceChannel']
-    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-reopen\.flow$', home))
+    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-reopen$', home))
     after_unlock = [i for i in lg.merge_dialogs() if i > unlock]
     fab = lg.outcomes('fabAddNew')
     return all_of(check(back > 0 and after_back and after_back[0] < home and lg.is_merge_question(after_back[0]),
@@ -1063,7 +1063,7 @@ def off_question_left(x, t):
                   quiet_off(x, t, ('question-left',)),
                   check(unlock > 0 and after_unlock and lg.is_merge_question(after_unlock[0]),
                         'started, unlocked: the dialog again at the first look'),
-                  check(fab and not fab[-1][1] and lg.find(r'\] k2a-bg-second\.flow:\d+ ') < 0, 'no second save'))
+                  check(fab and not fab[-1][1] and lg.find(r'\] k2a-bg-second:\d+ ') < 0, 'no second save'))
 
 
 def second_save(x, t, within=None):
@@ -1164,7 +1164,7 @@ def b_off_cell(x, col, t):
     lg = x.log(t)
     th, _ = lg.thaw()
     un = lg.watch('unattended')
-    second = lg.find(r'\] k2a-bg-second\.flow:\d+ ')
+    second = lg.find(r'\] k2a-bg-second:\d+ ')
     press = lg.tapped('Save', second) if second > 0 else -1
     if col == 'started':
         save = lg.time(lg.tapped('Save'))
@@ -1199,7 +1199,7 @@ def b_off_cell(x, col, t):
                       check(vers and all(b == x.base('SOLD').sha for _v, b in vers), 'its base version SOLD\'s hash',
                             f'{t}: base versions {vers}'))
     if col == 'return':
-        ret = lg.step(r'include k2a-bg-return-b\.flow$')
+        ret = lg.step(r'include k2a-bg-return-b$')
         pend = [o for o in lg.outcomes('Merge.changes') if o[0] > ret]
         return check(lg.device('on-return')['activity'] == 'GroupActivity' and pend and not pend[0][1] and
                      not [i for i in lg.merge_dialogs() if ret < i < second], f'{t}: the group list, no dialog',
@@ -1234,7 +1234,7 @@ def cell(x, s, setting, col, t):
         same = lg.device('unattended')['pid'] == lg.device('after-save')['pid'] != ''
         if s == 'a':
             first = lg.merge_dialogs()
-            unlock = lg.tapped('Unlock', lg.step(r'host sh \S+/server\.sh thaw$'))
+            unlock = lg.tapped('Unlock', lg.step(r'host sh \S+/rclone\.sh thaw$'))
             return check(same and first and lg.time(first[0]) > th and lg.is_merge_question(first[0]) and
                          (unlock < 0 or first[0] < unlock), '', f'{t}: no question after the thaw before any unlock')
         if s == 'd':
@@ -1276,7 +1276,7 @@ def cell(x, s, setting, col, t):
                                 all(st and st['sha'] == x.base('SNEW-fixed').sha for st in stats), '',
                                 f'{t}: a server file is not SNEW-fixed'), quiet_off(x, t))
         if s == 'c':
-            unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c\.flow$'))
+            unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c$'))
             w = merged_at(lg.watch('after-unlock'), x.snew12())
             gap = after(lg.time(unlock), w['t']) if w and unlock > 0 else 99
             return all_of(check(whole(gap) <= 5, f'{t}: merged {gap:.1f} s after the press on Unlock',
@@ -1307,7 +1307,7 @@ def cell(x, s, setting, col, t):
                 return all_of(no_merge_question(x, t), woken_group_list(lg, t))
             return no_merge_question(x, t)
         ret = lg.step(r'include k2a-bg-return-')
-        nxt = lg.step(r'include k2a-bg-after\.flow$')
+        nxt = lg.step(r'include k2a-bg-after$')
         if s == 'c':
             unlock = lg.tapped('Unlock', ret)
             dialogs = [i for i in lg.merge_dialogs() if unlock < i < nxt]
@@ -1342,7 +1342,7 @@ for (_s, _setting), _cells in ROWS.items():
         @claim(label + '-runs', f'2, state {s}, {setting}, counted runs', str(RUN_COUNTS[(s, setting)]))
         def _(x):
             return all_of(check(len(tags) == RUN_COUNTS[(s, setting)], f'{len(tags)} runs'),
-                          *[check(x.log(t).rc().startswith('### flow rc=0') and not x.log(t).failed(), '', t)
+                          *[check(x.log(t).rc().startswith('### case rc=0') and not x.log(t).failed(), '', t)
                             for t in tags])
         for col in ('started', 'asked', 'server', 'cache', 'return', 'left'):
             if col not in cells:
@@ -1357,11 +1357,11 @@ for (_s, _setting), _cells in ROWS.items():
 
 
 @claim('2-totals', '2, after the table', 'off 1 + 1 + 1 + 1 = 4 runs, on 1 + 2 + 1 + 3 = 7 runs, 11 counted runs; no '
-       'run\'s flow failed')
+       'run\'s case failed')
 def _(x):
     return all_of(check((len(ALL_OFF), len(ALL_ON), len(SECTION2)) == (4, 7, 11), '4, 7, 11'),
-                  each(SECTION2, lambda t: check(x.log(t).rc().startswith('### flow rc=0') and not x.log(t).failed(), '',
-                                                 t), 'every flow rc=0'))
+                  each(SECTION2, lambda t: check(x.log(t).rc().startswith('### case rc=0') and not x.log(t).failed(), '',
+                                                 t), 'every case rc=0'))
 
 
 @claim('2-held-off', '2, what the server and the cache held', 'in every off run, at every named point, the server '
@@ -1513,7 +1513,7 @@ def _(x):
 def _(x):
     t = ON['c'][0]
     lg = x.log(t)
-    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c\.flow$'))
+    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c$'))
     w = merged_at(lg.watch('after-unlock'), x.snew12())
     gap = after(lg.time(unlock), w['t']) if w else 99
     return check(whole(gap) <= 5, f'{gap:.1f} s', f'the first line showing the merge {gap:.1f} s after the press on '
@@ -1527,7 +1527,7 @@ def _(x):
     out = []
     for t, first, secs in (('bg-c-amcon-r2', '', 9), ('bg-c-amcon-r3', 'PasswordActivity', 7)):
         lg = x.rep.log(t)
-        unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c\.flow$'))
+        unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c$'))
         w = merged_at(lg.watch('after-unlock'), x.rep.snew12())
         gap = after(lg.time(unlock), w['t']) if w else 99
         out.append(all_of(check(restarted(lg, first), f'{t}: first {first or "nothing"}, then the password screen',
@@ -1559,7 +1559,7 @@ def _(x):
         for col in ('started', 'asked', 'server', 'cache', 'return', 'left'):
             out.append(b_off_cell(x.rep, col, t) if t == B_NO_QUESTION else b_stood_cell(x.rep, col, t))
     r3 = x.rep.log(B_NO_QUESTION)
-    second = r3.time(r3.tapped('Save', r3.find(r'\] k2a-bg-second\.flow:\d+ '))).replace(microsecond=0)
+    second = r3.time(r3.tapped('Save', r3.find(r'\] k2a-bg-second:\d+ '))).replace(microsecond=0)
     gets = [w for w, m in file_requests(x.rep, B_NO_QUESTION) if m == 'GET']
     out.append(check(len(gets) >= 2 and gets[0] < r3.freeze()[0] and not [w for w in gets[1:] if w < second] and
                      gets[1] - second <= timedelta(seconds=1),
@@ -1588,7 +1588,7 @@ def in_order(lg, rxs):
 @claim('3-A-runs', '3, case A, counted runs', '1, preferences A')
 def _(x):
     lg = x.log(CANCEL['A'])
-    return check(lg.rc().startswith('### flow rc=0') and lg.prefs('set A') == {'permit_cleartext_traffic': 'true'},
+    return check(lg.rc().startswith('### case rc=0') and lg.prefs('set A') == {'permit_cleartext_traffic': 'true'},
                  '1 run, A')
 
 
@@ -1596,9 +1596,9 @@ def _(x):
        'SNEW-fixed put; server started; More options, Synchronize database...')
 def _(x):
     lg = x.log(CANCEL['A'])
-    ok, rx = in_order(lg, [r'include k2a-sy-open\.flow$', r'host sh \S+/server\.sh stop$', r'appendpw entry_password -phone$',
+    ok, rx = in_order(lg, [r'include k2a-sy-open$', r'host sh \S+/rclone\.sh stop$', r'appendpw entry_password -phone$',
                            r'tap menu_save$', r'ifthen Merge\.changes 3 ', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx$',
-                           r'host sh \S+/server\.sh start$', r'tap More\.options$', r'tap \^Synchronize\.database'])
+                           r'host sh \S+/rclone\.sh start$', r'tap More\.options$', r'tap \^Synchronize\.database'])
     first = lg.outcomes('Merge.changes')
     return check(ok and first and not first[0][1], 'in that order, no question at the save', f'missing {rx}')
 
@@ -1650,7 +1650,7 @@ def cancel_next(x, case):
     t = CANCEL[case]
     lg = x.log(t)
     md = lg.merge_dialogs()
-    sync = lg.step(r'tap \^Synchronize\.database', lg.step(r'include k2a-sy-sync\.flow$'))
+    sync = lg.step(r'tap \^Synchronize\.database', lg.step(r'include k2a-sy-sync$'))
     later = [i for i in md if i > sync]
     s = x.dump(t, 'server')
     return all_of(check(len(md) == 2 and later and lg.is_merge_question(later[0]) and
@@ -1664,12 +1664,12 @@ for _case in ('A', 'B'):
             @claim('3-B-runs', '3, case B, counted runs', '1, preferences B')
             def _(x):
                 lg = x.log(CANCEL['B'])
-                return check(lg.rc().startswith('### flow rc=0') and
+                return check(lg.rc().startswith('### case rc=0') and
                              lg.prefs('set B') == dict(B_PREFS, permit_cleartext_traffic='true'), '1 run, B')
 
             @claim('3-B-sequence', '3, case B, sequence', 'open; SNEW-fixed put on the server; P2 edited and saved')
             def _(x):
-                ok, rx = in_order(x.log(CANCEL['B']), [r'include k2a-sy-open\.flow$',
+                ok, rx = in_order(x.log(CANCEL['B']), [r'include k2a-sy-open$',
                                                        r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx$',
                                                        r'appendpw entry_password -phone$', r'tap menu_save$'])
                 return check(ok, 'in that order', f'missing {rx}')
@@ -1696,7 +1696,7 @@ for _case in ('A', 'B'):
 
 @claim('3-totals', '3, after the table', '1 + 1 = 2 counted runs')
 def _(x):
-    return each(list(CANCEL.values()), lambda t: check(x.log(t).rc().startswith('### flow rc=0') and not x.log(t).failed(),
+    return each(list(CANCEL.values()), lambda t: check(x.log(t).rc().startswith('### case rc=0') and not x.log(t).failed(),
                                                        '', t), '2 runs')
 
 
@@ -1705,8 +1705,8 @@ def _(x):
 @claim('4-runs', '4, adv-r1', '1 counted run, opened over WebDAV from preferences A')
 def _(x):
     lg = x.log(ADV)
-    return check(lg.rc().startswith('### flow rc=0') and not lg.failed() and
-                 lg.prefs('set A') == {'permit_cleartext_traffic': 'true'} and lg.step(r'include k2a-sy-open\.flow$') >= 0,
+    return check(lg.rc().startswith('### case rc=0') and not lg.failed() and
+                 lg.prefs('set A') == {'permit_cleartext_traffic': 'true'} and lg.step(r'include k2a-sy-open$') >= 0,
                  '1 run, A, WebDAV')
 
 
@@ -1761,11 +1761,11 @@ def turn(x, n, col):
     if n == 2:
         if col == 'done':
             o = lg.outcomes('Merge.changes')
-            save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2\.flow$'))
-            return check(save > 0 and lg.step(r'host sh \S+/server\.sh stop$') > save and o and not o[0][1] and
+            save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2$'))
+            return check(save > 0 and lg.step(r'host sh \S+/rclone\.sh stop$') > save and o and not o[0][1] and
                          not lg.merge_dialogs(), 'P2 saved while the server was reachable; no dialog')
         if col == 'server':
-            save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2\.flow$'))
+            save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2$'))
             w = lg.watch('turn-2')
             s = d('server-turn-2')
             gap = after(lg.time(save), w[0]['t']) if w else -1
@@ -1784,8 +1784,8 @@ def turn(x, n, col):
         return check(d('cache-turn-3').sha == d('server-turn-2').sha, 'turn 2\'s file')
     if n == 4:
         if col == 'done':
-            stop = lg.step(r'host sh \S+/server\.sh stop$')
-            saves = [lg.step(r'include k2a-sy-pw-' + a + r'-offline\.flow$') for a in ('Q1', 'Q2', 'Q3')]
+            stop = lg.step(r'host sh \S+/rclone\.sh stop$')
+            saves = [lg.step(r'include k2a-sy-pw-' + a + r'-offline$') for a in ('Q1', 'Q2', 'Q3')]
             ev = [lg.events('save-' + a) for a in ('Q1', 'Q2', 'Q3')]
             quiet = all(any(y == NOTE.format(a) for y in e) and WINDOW in e and
                         all(y in (NOTE.format(a), WINDOW) or WORKING.match(y) for y in e)
@@ -1804,7 +1804,7 @@ def turn(x, n, col):
     if n == 5:
         if col == 'done':
             c_in, c, pb = d('desk-c-in'), d('desk-c'), d('phone-before-c')
-            stop, start = lg.step(r'host sh \S+/server\.sh stop$'), lg.step(r'host sh \S+/server\.sh start$')
+            stop, start = lg.step(r'host sh \S+/rclone\.sh stop$'), lg.step(r'host sh \S+/rclone\.sh start$')
             step = lg.step(r'host sh \S+/deskstep\.sh \S+ \S+ c$')
             q2 = when(c.modified('Q2')) - when(pb.modified('Q2'))
             return check(stop < step < start and c_in.sha == d('server-turn-4').sha and
@@ -1830,13 +1830,13 @@ def turn(x, n, col):
         return check(item(pbs, 'NP') and changed(d('cache-turn-5'), pbs) == {'NP'}, 'the phone\'s copy with phone-new')
     if n == 7:
         ws = lg.watch('server-back')
-        start = lg.step(r'host sh \S+/server\.sh start$')
+        start = lg.step(r'host sh \S+/rclone\.sh start$')
         ok = (start > 0 and lg.step(r'host sh \S+/watch\.sh \S+ 60 server-back$') > start and len(ws) == 1 and
               ws[0]['server'] == d('SNEW').sha[:12] and ws[0]['version'] == d('phone-before-sync').sha)
         return check(ok, 'started; 60 s, one watch line: the server SNEW, the cache the phone\'s copy', f'{ws}')
     if col == 'done':
         o = lg.outcomes('Merge.changes')
-        return check(lg.step(r'tap \^Synchronize\.database', lg.step(r'include k2a-sy-sync\.flow$')) > 0 and o and
+        return check(lg.step(r'tap \^Synchronize\.database', lg.step(r'include k2a-sy-sync$')) > 0 and o and
                      not o[-1][1] and not lg.merge_dialogs(), 'Synchronize database...; no dialog')
     if col == 'server':
         return merged(d('server'), t, 'phone/hist', 'desk/hist', 'phone/hist', True)
@@ -1988,7 +1988,7 @@ def _(x):
 
 @claim('5-2-runs', '5, case 2, counted runs', '1')
 def _(x):
-    return check(x.log(SFTP['2']).rc().startswith('### flow rc=0') and not x.log(SFTP['2']).failed(), '1 run')
+    return check(x.log(SFTP['2']).rc().startswith('### case rc=0') and not x.log(SFTP['2']).failed(), '1 run')
 
 
 @claim('5-2-showed', '5, case 2, what the program showed', 'no dialog; afterwards KeePassGate listed KPG revocation (the '
@@ -2023,7 +2023,7 @@ def _(x):
 
 @claim('5-4-runs', '5, case 4, counted runs', '1')
 def _(x):
-    return check(x.log(SFTP['4']).rc().startswith('### flow rc=0') and not x.log(SFTP['4']).failed(), '1 run')
+    return check(x.log(SFTP['4']).rc().startswith('### case rc=0') and not x.log(SFTP['4']).failed(), '1 run')
 
 
 @claim('5-4-showed', '5, case 4, what the program showed', 'the four password edits and phone-new saved with no '
@@ -2031,8 +2031,8 @@ def _(x):
 def _(x):
     lg = x.log(SFTP['4'])
     cache = lg.step(r'tap \^Work\.on\.internal\.cache\.only\$')
-    saves = lg.all(r'flow:\d+ tap menu_save$')
-    put = lg.step(r'host sh \S+/mksnew\.sh ')
+    saves = lg.all(r'\] \S+:\d+ tap menu_save$')
+    put = lg.step(r'host sh \S+/mksnew-bg\.sh ')
     copy = lg.step(r'tap \^Synchronize\.cache\.copy\.with\.source\$')
     sync = lg.step(r'tap \^Synchronize\.database', copy)
     md = lg.merge_dialogs()
@@ -2074,7 +2074,7 @@ def _(x):
 
 @claim('5-totals', '5, after the table', '1 + 1 = 2 counted runs')
 def _(x):
-    return each(list(SFTP.values()), lambda t: check(x.log(t).rc().startswith('### flow rc=0'), '', t), '2 runs')
+    return each(list(SFTP.values()), lambda t: check(x.log(t).rc().startswith('### case rc=0'), '', t), '2 runs')
 
 
 # ------------------------------------------------------------------ 7 not run, and why

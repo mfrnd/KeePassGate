@@ -2,4 +2,4 @@
 # KeePassDX's write-protected opening, the KeePassDX measurement's item 4 and its paper's section
 # 5, as its first attempt ran it (ro-r1-a1, not counted, which the paper states and 5-ro-r1-a1
 # reads), a case of the kind `ow`, B41 given.
-dx-ro B41 - ro-r1-a1 NAME=kpdx-ro-r1 FLOW=kpdx-ro.flow
+dx-ro B41 - ro-r1-a1 NAME=kpdx-ro-r1 ROUTINE=kpdx-ro

@@ -138,7 +138,7 @@ def missing(work, first):
     tag = 'fg-later-diff-merge-r1'
     for what, fn in (('the step log taken away', None),
                      ('its dialog taken away', lambda t: re.sub(r"(?m)^\[[^]]+\]   dialog \w+: .*\n", '', t)),
-                     ('its listing taken away', lambda t: re.sub(r"(?m)^(\[[^]]+\] \S+\.flow:\d+ list\n)(  \S.*\n)+",
+                     ('its listing taken away', lambda t: re.sub(r"(?m)^(\[[^]]+\] \S+:\d+ list\n)(  \S.*\n)+",
                                                                  r'\1', t))):
         c = copy(os.path.join(ow, 'logs'), os.path.join(work, 'gone-log-' + what.split()[1]))
         log = os.path.join(c, 'runs', 'k2a', tag + '.log')
@@ -267,7 +267,7 @@ def classes(work):
             edit(os.path.join(c, logs, n + '.log'),
                  lambda t: re.sub(r'(?ms)^\[[^]]+\]   watch 60 s: .*?(?=^\[[^]]+\]   (?:watch|waitchange)\b)', '', t, count=1)
                  if '   watch 60 s: ' in t else
-                 re.sub(r'(?ms)^\[[^]]+\] \S+\.flow:\d+ log 60 s after OK\n.*?(?=^\[[^]]+\] \S+\.flow:\d+ log )', '', t,
+                 re.sub(r'(?ms)^\[[^]]+\] \S+:\d+ log 60 s after OK\n.*?(?=^\[[^]]+\] \S+:\d+ log )', '', t,
                         count=1))
         else:
             edit(os.path.join(c, logs, n + '.log'),

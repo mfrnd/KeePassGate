@@ -1,4 +1,4 @@
-### 2026-12-08T05:59:57.282Z dx-save kpdx save-B41unk-r2 flow=kpdx-save.flow opened=B41unk arriving=- reset=snapshot state=dx NAME=kpdx-save-B41unk FLOW=kpdx-save.flow TYPED=typepwdx LOGCAT=logcat-B41unk.txt (versionName=4.5.8)
+### 2026-12-08T05:59:57.282Z dx-save kpdx save-B41unk-r2 routine=kpdx-save opened=B41unk arriving=- reset=snapshot state=dx NAME=kpdx-save-B41unk ROUTINE=kpdx-save TYPED=typepwdx LOGCAT=logcat-B41unk.txt (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.1 s, adb 0.4 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T06:00:01.225Z
@@ -7,8 +7,8 @@ new session after the load (8.3 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B41unk.kdbx: 1 file pushed, 0 skipped. 279.3 MB/s (16165 bytes in 0.000s)
 given 16165 bytes, mtime 2026-12-08 06:50:09.000000000 +0100 sha256 607ec824390e743799a9ee0e048670b0fc304d3a98aeec4a5ec3b3c5f66a9fa9
-[2026-12-08T06:00:09.811Z] kpdx-save.flow:2 include kpdx-open.flow
-[2026-12-08T06:00:09.811Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T06:00:09.811Z] kpdx-save:2 include kpdx-open
+[2026-12-08T06:00:09.811Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,23 +25,23 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T06:00:10.301Z]   (0.49 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T06:00:10.301Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T06:00:10.301Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T06:00:12.670Z]   (2.37 s: waitfor rid:open_database_button 30)
-[2026-12-08T06:00:12.670Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T06:00:12.670Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T06:00:13.618Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:00:19.027Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:00:20.621Z]   desc:Show roots after 2 press(es)
 [2026-12-08T06:00:20.621Z]   (7.95 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T06:00:20.621Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T06:00:20.621Z] picker.flow:4 pick kpdx-save-B41unk.kdbx
+[2026-12-08T06:00:20.621Z] kpdx-open:7 include picker
+[2026-12-08T06:00:20.621Z] picker:4 pick kpdx-save-B41unk.kdbx
 [2026-12-08T06:00:21.329Z]   tapped (350, 1271) 'kpdx-save-B41unk.kdbx'
 [2026-12-08T06:00:21.329Z]   (0.71 s: pick kpdx-save-B41unk.kdbx)
-[2026-12-08T06:00:21.329Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T06:00:21.329Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T06:00:25.536Z]   (4.21 s: waitfor rid:password_text_view 40)
-[2026-12-08T06:00:25.536Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T06:00:25.536Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T06:00:28.261Z]   typed 35 characters
 [2026-12-08T06:00:28.261Z]   (2.72 s: typepw rid:password_text_view <the password>)
-[2026-12-08T06:00:28.261Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T06:00:28.261Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T06:00:29.663Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:00:35.374Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:00:41.757Z]   tapped (895, 1435) 'Unlock'
@@ -234,4 +234,4 @@ total 20
 
 device kpdx-save-B41unk.kdbx sha256 607ec824390e743799a9ee0e048670b0fc304d3a98aeec4a5ec3b3c5f66a9fa9 16165 bytes, mtime 2026-12-08 06:50:09.000000000 +0100
 /sdcard/Download/kpdx-save-B41unk.kdbx: 1 file pulled, 0 skipped. 3.4 MB/s (16165 bytes in 0.005s)
-### flow rc=1 2026-12-08T06:01:35.138Z
+### case rc=1 2026-12-08T06:01:35.138Z

@@ -1,4 +1,4 @@
-### 2026-12-08T06:11:10.291Z dx-ch-copy kpdx ch-copy flow=kpdx-ch-copy.flow opened=B41 arriving=- reset=snapshot state=dx FLOW=kpdx-ch-copy.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T06:11:10.291Z dx-ch-copy kpdx ch-copy routine=kpdx-ch-copy opened=B41 arriving=- reset=snapshot state=dx ROUTINE=kpdx-ch-copy TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.1 s, adb 0.3 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T06:11:14.420Z
@@ -7,8 +7,8 @@ new session after the load (8.1 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B41.kdbx: 1 file pushed, 0 skipped. 109.6 MB/s (16085 bytes in 0.000s)
 given 16085 bytes, mtime 2026-12-08 07:01:22.000000000 +0100 sha256 0f53ae61dd306a00f32e8f8fab2215f864f462f30e6bb38a65bdb91b7a7c227e
-[2026-12-08T06:11:23.018Z] kpdx-ch-copy.flow:3 include kpdx-open.flow
-[2026-12-08T06:11:23.018Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T06:11:23.018Z] kpdx-ch-copy:3 include kpdx-open
+[2026-12-08T06:11:23.018Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,95 +25,95 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T06:11:23.420Z]   (0.40 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T06:11:23.420Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T06:11:23.420Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T06:11:25.645Z]   (2.22 s: waitfor rid:open_database_button 30)
-[2026-12-08T06:11:25.645Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T06:11:25.645Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T06:11:26.240Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:11:31.635Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:11:33.319Z]   desc:Show roots after 2 press(es)
 [2026-12-08T06:11:33.319Z]   (7.67 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T06:11:33.319Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T06:11:33.319Z] picker.flow:4 pick kpdx-ch-copy.kdbx
+[2026-12-08T06:11:33.319Z] kpdx-open:7 include picker
+[2026-12-08T06:11:33.319Z] picker:4 pick kpdx-ch-copy.kdbx
 [2026-12-08T06:11:34.127Z]   tapped (350, 1271) 'kpdx-ch-copy.kdbx'
 [2026-12-08T06:11:34.127Z]   (0.81 s: pick kpdx-ch-copy.kdbx)
-[2026-12-08T06:11:34.127Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T06:11:34.127Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T06:11:38.075Z]   (3.95 s: waitfor rid:password_text_view 40)
-[2026-12-08T06:11:38.075Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T06:11:38.075Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T06:11:41.265Z]   typed 35 characters
 [2026-12-08T06:11:41.265Z]   (3.19 s: typepw rid:password_text_view <the password>)
-[2026-12-08T06:11:41.265Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T06:11:41.265Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T06:11:42.584Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:11:48.853Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:11:54.449Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:12:00.254Z]   rid:add_button after 3 press(es)
 [2026-12-08T06:12:00.254Z]   (18.99 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T06:12:00.254Z] kpdx-ch-copy.flow:4 tapuntil node_text@^G$ node_text@^E1$ 40
+[2026-12-08T06:12:00.254Z] kpdx-ch-copy:4 tapuntil node_text@^G$ node_text@^E1$ 40
 [2026-12-08T06:12:00.653Z]   tapped (247, 713) 'G'
 [2026-12-08T06:12:07.374Z]   tapped (247, 713) 'G'
 [2026-12-08T06:12:08.140Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E1") after 2 press(es)
 [2026-12-08T06:12:08.140Z]   (7.89 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E1") 40)
-[2026-12-08T06:12:08.140Z] kpdx-ch-copy.flow:5 sleep 3
+[2026-12-08T06:12:08.140Z] kpdx-ch-copy:5 sleep 3
 [2026-12-08T06:12:11.140Z]   (3.00 s: sleep 3)
-[2026-12-08T06:12:11.140Z] kpdx-ch-copy.flow:6 log s01 E1 copied into N
+[2026-12-08T06:12:11.140Z] kpdx-ch-copy:6 log s01 E1 copied into N
 [2026-12-08T06:12:11.140Z]   s01 E1 copied into N
 [2026-12-08T06:12:11.140Z]   (0.00 s: log s01 E1 copied into N)
-[2026-12-08T06:12:11.140Z] kpdx-ch-copy.flow:7 mark /sdcard/Download/kpdx-ch-copy.kdbx
+[2026-12-08T06:12:11.140Z] kpdx-ch-copy:7 mark /sdcard/Download/kpdx-ch-copy.kdbx
 [2026-12-08T06:12:11.214Z]   marked /sdcard/Download/kpdx-ch-copy.kdbx sha256 0f53ae61dd306a00
 [2026-12-08T06:12:11.214Z]   (0.07 s: mark /sdcard/Download/kpdx-ch-copy.kdbx)
-[2026-12-08T06:12:11.214Z] kpdx-ch-copy.flow:8 longpressuntil node_text@^E1$ menu_move 60 2000 600
+[2026-12-08T06:12:11.214Z] kpdx-ch-copy:8 longpressuntil node_text@^E1$ menu_move 60 2000 600
 [2026-12-08T06:12:14.337Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T06:12:22.232Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T06:12:30.276Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T06:12:38.570Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T06:12:38.745Z]   rid:menu_move after 4 press(es)
 [2026-12-08T06:12:38.745Z]   (27.53 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E1") rid:menu_move 60 2000 600)
-[2026-12-08T06:12:38.745Z] kpdx-ch-copy.flow:9 tap menu_copy
+[2026-12-08T06:12:38.745Z] kpdx-ch-copy:9 tap menu_copy
 [2026-12-08T06:12:38.957Z]   tapped (903, 2120) 'Copy'
 [2026-12-08T06:12:38.957Z]   (0.21 s: tap rid:menu_copy)
-[2026-12-08T06:12:38.957Z] kpdx-ch-copy.flow:10 sleep 2
+[2026-12-08T06:12:38.957Z] kpdx-ch-copy:10 sleep 2
 [2026-12-08T06:12:40.957Z]   (2.00 s: sleep 2)
-[2026-12-08T06:12:40.957Z] kpdx-ch-copy.flow:11 tapuntil node_text@^N$ menu_paste 40
+[2026-12-08T06:12:40.957Z] kpdx-ch-copy:11 tapuntil node_text@^N$ menu_paste 40
 [2026-12-08T06:12:41.292Z]   rid:menu_paste after 0 press(es)
 [2026-12-08T06:12:41.292Z]   (0.34 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("N") rid:menu_paste 40)
-[2026-12-08T06:12:41.292Z] kpdx-ch-copy.flow:12 waitfor menu_paste 20
+[2026-12-08T06:12:41.292Z] kpdx-ch-copy:12 waitfor menu_paste 20
 [2026-12-08T06:12:41.313Z]   (0.02 s: waitfor rid:menu_paste 20)
-[2026-12-08T06:12:41.313Z] kpdx-ch-copy.flow:13 tap menu_paste
+[2026-12-08T06:12:41.313Z] kpdx-ch-copy:13 tap menu_paste
 [2026-12-08T06:12:42.400Z]   tapped (1014, 2120) 'Paste'
 [2026-12-08T06:12:42.400Z]   (1.09 s: tap rid:menu_paste)
-[2026-12-08T06:12:42.400Z] kpdx-ch-copy.flow:14 waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45
+[2026-12-08T06:12:42.400Z] kpdx-ch-copy:14 waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45
 [2026-12-08T06:12:45.807Z]   waitchange: /sdcard/Download/kpdx-ch-copy.kdbx changed after 0.1 s, stable, sha256 bb40aa120eb25c09
 [2026-12-08T06:12:45.807Z]   (3.41 s: waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45)
-[2026-12-08T06:12:45.807Z] kpdx-ch-copy.flow:15 pull <work>/work/runs/kpdx/ch-copy/s01-e1-copied.kdbx /sdcard/Download/kpdx-ch-copy.kdbx
+[2026-12-08T06:12:45.807Z] kpdx-ch-copy:15 pull <home>/kpg-emulator/work/runs/kpdx/ch-copy/s01-e1-copied.kdbx /sdcard/Download/kpdx-ch-copy.kdbx
 15177 bytes, mtime 2026-12-08 07:12:41.300000000 +0100
 bb40aa120eb25c09ef16b8ecc5aee09722292c82df96a816657e9f478a236b1a  /sdcard/Download/kpdx-ch-copy.kdbx
 /sdcard/Download/kpdx-ch-copy.kdbx: 1 file pulled, 0 skipped. 1.3 MB/s (15177 bytes in 0.011s)
 [2026-12-08T06:12:45.884Z]   pulled /sdcard/Download/kpdx-ch-copy.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-copy/s01-e1-copied.kdbx
 [2026-12-08T06:12:45.884Z]   (0.08 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-copy/s01-e1-copied.kdbx /sdcard/Download/kpdx-ch-copy.kdbx)
-[2026-12-08T06:12:45.884Z] kpdx-ch-copy.flow:16 tapuntil group_name@^Storage.probe$ node_text@^KeePassGate$ 40
+[2026-12-08T06:12:45.884Z] kpdx-ch-copy:16 tapuntil group_name@^Storage.probe$ node_text@^KeePassGate$ 40
 [2026-12-08T06:12:46.209Z]   tapped (298, 408) 'Storage probe'
 [2026-12-08T06:12:47.863Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") after 1 press(es)
 [2026-12-08T06:12:47.863Z]   (1.98 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/group_name").text("Storage probe") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") 40)
-[2026-12-08T06:12:47.863Z] kpdx-ch-copy.flow:17 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40
+[2026-12-08T06:12:47.863Z] kpdx-ch-copy:17 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40
 [2026-12-08T06:12:48.586Z]   tapped (363, 584) 'KeePassGate'
 [2026-12-08T06:12:50.255Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") after 1 press(es)
 [2026-12-08T06:12:50.255Z]   (2.39 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") 40)
-[2026-12-08T06:12:50.255Z] kpdx-ch-copy.flow:18 sleep 3
+[2026-12-08T06:12:50.255Z] kpdx-ch-copy:18 sleep 3
 [2026-12-08T06:12:53.255Z]   (3.00 s: sleep 3)
-[2026-12-08T06:12:53.255Z] kpdx-ch-copy.flow:19 log s02 a new entry in KeePassGate
+[2026-12-08T06:12:53.255Z] kpdx-ch-copy:19 log s02 a new entry in KeePassGate
 [2026-12-08T06:12:53.255Z]   s02 a new entry in KeePassGate
 [2026-12-08T06:12:53.255Z]   (0.00 s: log s02 a new entry in KeePassGate)
-[2026-12-08T06:12:53.255Z] kpdx-ch-copy.flow:20 mark /sdcard/Download/kpdx-ch-copy.kdbx
+[2026-12-08T06:12:53.255Z] kpdx-ch-copy:20 mark /sdcard/Download/kpdx-ch-copy.kdbx
 [2026-12-08T06:12:53.292Z]   marked /sdcard/Download/kpdx-ch-copy.kdbx sha256 bb40aa120eb25c09
 [2026-12-08T06:12:53.292Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-copy.kdbx)
-[2026-12-08T06:12:53.292Z] kpdx-ch-copy.flow:21 tapuntil add_button fab_add_entry 20
+[2026-12-08T06:12:53.292Z] kpdx-ch-copy:21 tapuntil add_button fab_add_entry 20
 [2026-12-08T06:12:53.642Z]   tapped (970, 2081) 'Add node'
 [2026-12-08T06:12:54.743Z]   rid:fab_add_entry after 1 press(es)
 [2026-12-08T06:12:54.743Z]   (1.45 s: tapuntil rid:add_button rid:fab_add_entry 20)
-[2026-12-08T06:12:54.743Z] kpdx-ch-copy.flow:22 tapuntil fab_add_entry entry_edit_validate 30
+[2026-12-08T06:12:54.743Z] kpdx-ch-copy:22 tapuntil fab_add_entry entry_edit_validate 30
 [2026-12-08T06:12:55.196Z]   tapped (885, 1691) 'Add entry'
 [2026-12-08T06:12:57.520Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T06:12:57.520Z]   (2.78 s: tapuntil rid:fab_add_entry rid:entry_edit_validate 30)
-[2026-12-08T06:12:57.520Z] kpdx-ch-copy.flow:23 list
+[2026-12-08T06:12:57.520Z] kpdx-ch-copy:23 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   ViewGroup           (540, 1176)  id=activity_entry_edit_container text='' desc=''
@@ -151,18 +151,18 @@ bb40aa120eb25c09ef16b8ecc5aee09722292c82df96a816657e9f478a236b1a  /sdcard/Downlo
   Button         c    (816, 2120)  id=menu_add_field               text='' desc='Add field'
   ImageButton    c    (970, 2098)  id=entry_edit_validate          text='' desc='Validate'
 [2026-12-08T06:12:57.682Z]   (0.16 s: list)
-[2026-12-08T06:12:57.682Z] kpdx-ch-copy.flow:24 type ^Title$ phone-entry-in-kg
+[2026-12-08T06:12:57.682Z] kpdx-ch-copy:24 type ^Title$ phone-entry-in-kg
 [2026-12-08T06:13:02.552Z]   append: ui:new UiSelector().className("android.widget.EditText").text("Title") never took the focus (attempt 1)
 [2026-12-08T06:13:09.275Z]   appended 'phone-entry-in-kg': 'phone-entry-in-kg'
 [2026-12-08T06:13:09.275Z]   (11.59 s: append ui:new UiSelector().className("android.widget.EditText").text("Title") phone-entry-in-kg phone-entry-in-kg)
-[2026-12-08T06:13:09.275Z] kpdx-ch-copy.flow:25 tapuntil entry_edit_validate add_button 30
+[2026-12-08T06:13:09.275Z] kpdx-ch-copy:25 tapuntil entry_edit_validate add_button 30
 [2026-12-08T06:13:09.817Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T06:13:13.359Z]   rid:add_button after 1 press(es)
 [2026-12-08T06:13:13.359Z]   (4.08 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T06:13:13.359Z] kpdx-ch-copy.flow:26 waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45
+[2026-12-08T06:13:13.359Z] kpdx-ch-copy:26 waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45
 [2026-12-08T06:13:16.545Z]   waitchange: /sdcard/Download/kpdx-ch-copy.kdbx changed after 0.0 s, stable, sha256 39c61fb1583df8c2
 [2026-12-08T06:13:16.545Z]   (3.19 s: waitchange /sdcard/Download/kpdx-ch-copy.kdbx 45)
-[2026-12-08T06:13:16.545Z] kpdx-ch-copy.flow:27 pull <work>/work/runs/kpdx/ch-copy/s02-new-entry-kg.kdbx /sdcard/Download/kpdx-ch-copy.kdbx
+[2026-12-08T06:13:16.545Z] kpdx-ch-copy:27 pull <home>/kpg-emulator/work/runs/kpdx/ch-copy/s02-new-entry-kg.kdbx /sdcard/Download/kpdx-ch-copy.kdbx
 15241 bytes, mtime 2026-12-08 07:13:09.640000000 +0100
 39c61fb1583df8c27bc35fc40460766ac6fb7538193b184a19a5b2eb0a5b41bf  /sdcard/Download/kpdx-ch-copy.kdbx
 /sdcard/Download/kpdx-ch-copy.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15241 bytes in 0.046s)
@@ -173,4 +173,4 @@ total 20
 
 device kpdx-ch-copy.kdbx sha256 39c61fb1583df8c27bc35fc40460766ac6fb7538193b184a19a5b2eb0a5b41bf 15241 bytes, mtime 2026-12-08 07:13:09.640000000 +0100
 /sdcard/Download/kpdx-ch-copy.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15241 bytes in 0.047s)
-### flow rc=0 2026-12-08T06:13:18.850Z
+### case rc=0 2026-12-08T06:13:18.850Z

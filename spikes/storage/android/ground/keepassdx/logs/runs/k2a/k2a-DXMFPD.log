@@ -1,4 +1,4 @@
-### 2026-12-08T11:35:32.347Z k2a-on-dx k2a k2a-DXMFPD flow=k2a-A.flow opened=DXMFPD arriving=- reset=snapshot state=none FLOW=k2a-A.flow ENTRY=k2a-added (versionName=1.15-r6)
+### 2026-12-08T11:35:32.347Z k2a-on-dx k2a k2a-DXMFPD routine=k2a-A opened=DXMFPD arriving=- reset=snapshot state=none ROUTINE=k2a-A ENTRY=k2a-added (versionName=1.15-r6)
 OK
 load: ram.bin 1% in the page cache before, 2997 MB read from the disk, console 13.2 s, adb 0.4 s
 device clock 2026-12-08T10:58:10, host 2026-12-08T11:35:47.781Z
@@ -7,8 +7,8 @@ new session after the load (8.3 s)
 state none as its preparation left it: no preferences set, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/DXMFPD.kdbx: 1 file pushed, 0 skipped. 77.5 MB/s (16025 bytes in 0.000s)
 given 16025 bytes, mtime 2026-12-08 12:25:55.000000000 +0100 sha256 6fe0504a39a8a7a6e6058e220a59f04bfc7b91a7d81963796c549b5364904ae7
-[2026-12-08T11:35:56.769Z] k2a-A.flow:2 include k2a-open.flow
-[2026-12-08T11:35:56.769Z] k2a-open.flow:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-08T11:35:56.769Z] k2a-A:2 include k2a-open
+[2026-12-08T11:35:56.769Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
 [2026-12-08T11:35:57.561Z]   |   bash arg: -p
 [2026-12-08T11:35:57.561Z]   |   bash arg: keepass2android.keepass2android
 [2026-12-08T11:35:57.561Z]   |   bash arg: -c
@@ -25,53 +25,53 @@ given 16025 bytes, mtime 2026-12-08 12:25:55.000000000 +0100 sha256 6fe0504a39a8
 [2026-12-08T11:35:57.561Z]   | data="keepass2android.keepass2android"
 [2026-12-08T11:35:57.561Z]   | data="android.intent.category.LAUNCHER"
 [2026-12-08T11:35:57.561Z]   (0.79 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
-[2026-12-08T11:35:57.561Z] k2a-open.flow:5 clear ^OK$ start_open_file 40
+[2026-12-08T11:35:57.561Z] k2a-open:5 clear ^OK$ start_open_file 40
 [2026-12-08T11:36:11.688Z]   tapped (859, 1883) 'OK'
 [2026-12-08T11:36:14.760Z]   (17.20 s: clear text:OK rid:start_open_file 40)
-[2026-12-08T11:36:14.760Z] k2a-open.flow:6 tap start_open_file
+[2026-12-08T11:36:14.760Z] k2a-open:6 tap start_open_file
 [2026-12-08T11:36:15.425Z]   tapped (540, 1025) 'Open file...'
 [2026-12-08T11:36:15.425Z]   (0.67 s: tap rid:start_open_file)
-[2026-12-08T11:36:15.425Z] k2a-open.flow:7 tap ^System.file.picker$
+[2026-12-08T11:36:15.425Z] k2a-open:7 tap ^System.file.picker$
 [2026-12-08T11:36:18.464Z]   tapped (229, 516) 'System file picker'
 [2026-12-08T11:36:18.464Z]   (3.04 s: tap text:System file picker)
-[2026-12-08T11:36:18.464Z] k2a-open.flow:8 waitfor Show.roots 20
+[2026-12-08T11:36:18.464Z] k2a-open:8 waitfor Show.roots 20
 [2026-12-08T11:36:21.441Z]   (2.98 s: waitfor desc:Show roots 20)
-[2026-12-08T11:36:21.441Z] k2a-open.flow:9 include picker.flow
-[2026-12-08T11:36:21.441Z] picker.flow:4 pick k2a-k2a-DXMFPD.kdbx
+[2026-12-08T11:36:21.441Z] k2a-open:9 include picker
+[2026-12-08T11:36:21.441Z] picker:4 pick k2a-k2a-DXMFPD.kdbx
 [2026-12-08T11:36:22.203Z]   tapped (350, 1271) 'k2a-k2a-DXMFPD.kdbx'
 [2026-12-08T11:36:22.203Z]   (0.76 s: pick k2a-k2a-DXMFPD.kdbx)
-[2026-12-08T11:36:22.203Z] k2a-open.flow:10 waitfor password_edit 30
+[2026-12-08T11:36:22.203Z] k2a-open:10 waitfor password_edit 30
 [2026-12-08T11:36:25.481Z]   (3.28 s: waitfor rid:password_edit 30)
-[2026-12-08T11:36:25.481Z] k2a-open.flow:11 typepwck password_edit <the password>
+[2026-12-08T11:36:25.481Z] k2a-open:11 typepwck password_edit <the password>
 [2026-12-08T11:36:29.345Z]   typed 35 characters
 [2026-12-08T11:36:29.345Z]   (3.86 s: typepw rid:password_edit <the password>)
-[2026-12-08T11:36:29.345Z] k2a-open.flow:12 tap pass_ok
+[2026-12-08T11:36:29.345Z] k2a-open:12 tap pass_ok
 [2026-12-08T11:36:29.936Z]   tapped (942, 1437) 'Unlock'
 [2026-12-08T11:36:29.936Z]   (0.59 s: tap rid:pass_ok)
-[2026-12-08T11:36:29.936Z] k2a-open.flow:13 waitfor fabAddNew 60
+[2026-12-08T11:36:29.936Z] k2a-open:13 waitfor fabAddNew 60
 [2026-12-08T11:36:41.980Z]   (12.04 s: waitfor rid:fabAddNew 60)
-[2026-12-08T11:36:41.981Z] k2a-A.flow:3 include k2a-add.flow
-[2026-12-08T11:36:41.981Z] k2a-add.flow:3 tap fabAddNew
+[2026-12-08T11:36:41.981Z] k2a-A:3 include k2a-add
+[2026-12-08T11:36:41.981Z] k2a-add:3 tap fabAddNew
 [2026-12-08T11:36:43.070Z]   tapped (959, 1607) 'keepass2android.keepass2android:id/fabAddNew'
 [2026-12-08T11:36:43.070Z]   (1.09 s: tap rid:fabAddNew)
-[2026-12-08T11:36:43.070Z] k2a-add.flow:4 tap fabAddNewEntry
+[2026-12-08T11:36:43.070Z] k2a-add:4 tap fabAddNewEntry
 [2026-12-08T11:36:43.627Z]   tapped (871, 1211) 'Add entry'
 [2026-12-08T11:36:43.627Z]   (0.56 s: tap text:Add entry)
-[2026-12-08T11:36:43.627Z] k2a-add.flow:5 maybe ^No$ 4
+[2026-12-08T11:36:43.627Z] k2a-add:5 maybe ^No$ 4
 [2026-12-08T11:36:44.945Z]   maybe tapped (634, 1431) 'No'
 [2026-12-08T11:36:44.946Z]   (1.32 s: maybe text:No 4)
-[2026-12-08T11:36:44.946Z] k2a-add.flow:6 waitfor entry_title 20
+[2026-12-08T11:36:44.946Z] k2a-add:6 waitfor entry_title 20
 [2026-12-08T11:36:47.228Z]   (2.28 s: waitfor rid:entry_title 20)
-[2026-12-08T11:36:47.228Z] k2a-add.flow:7 tap entry_title
-[2026-12-08T11:36:47.228Z] k2a-add.flow:8 text k2a-added
+[2026-12-08T11:36:47.228Z] k2a-add:7 tap entry_title
+[2026-12-08T11:36:47.228Z] k2a-add:8 text k2a-added
 [2026-12-08T11:36:51.304Z]   typed 'k2a-added'
 [2026-12-08T11:36:51.304Z]   (4.08 s: type rid:entry_title k2a-added)
-[2026-12-08T11:36:51.305Z] k2a-add.flow:9 tap menu_save
+[2026-12-08T11:36:51.305Z] k2a-add:9 tap menu_save
 [2026-12-08T11:36:51.975Z]   tapped (882, 233) 'Save'
 [2026-12-08T11:36:51.975Z]   (0.67 s: tap rid:menu_save)
-[2026-12-08T11:36:51.975Z] k2a-add.flow:10 waitfor fabAddNew 60
+[2026-12-08T11:36:51.975Z] k2a-add:10 waitfor fabAddNew 60
 [2026-12-08T11:36:55.608Z]   (3.63 s: waitfor rid:fabAddNew 60)
-[2026-12-08T11:36:55.608Z] k2a-add.flow:11 sleep 4
+[2026-12-08T11:36:55.608Z] k2a-add:11 sleep 4
 [2026-12-08T11:36:56.848Z]   /sdcard/Download/k2a-k2a-DXMFPD.kdbx written and steady after 1.2 s: 3b37c47c0db4f713609020681c7dac365ebfbe57585b1257bfda19ccdeec4b43
 [2026-12-08T11:36:56.848Z]   (1.24 s: devsaved /sdcard/Download/k2a-k2a-DXMFPD.kdbx 6fe0504a39a8a7a6e6058e220a59f04bfc7b91a7d81963796c549b5364904ae7 60)
 total 24
@@ -79,4 +79,4 @@ total 24
 
 device k2a-k2a-DXMFPD.kdbx sha256 3b37c47c0db4f713609020681c7dac365ebfbe57585b1257bfda19ccdeec4b43 17269 bytes, mtime 2026-12-08 12:36:52.024000000 +0100
 /sdcard/Download/k2a-k2a-DXMFPD.kdbx: 1 file pulled, 0 skipped. 3.9 MB/s (17269 bytes in 0.004s)
-### flow rc=0 2026-12-08T11:36:59.036Z
+### case rc=0 2026-12-08T11:36:59.036Z

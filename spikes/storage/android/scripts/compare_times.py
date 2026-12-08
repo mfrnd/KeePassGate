@@ -42,7 +42,7 @@ def thaw_to_merge(x, t):
 
 def unlock_to_merge(x, t):
     lg = x.log(t)
-    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c\.flow$'))
+    unlock = lg.tapped('Unlock', lg.step(r'include k2a-bg-return-c$'))
     w = merged_at(lg.watch('after-unlock'), x.snew12())
     return (after(lg.time(unlock), w['t']) if unlock > 0 and w else None), 20
 
@@ -72,7 +72,7 @@ def second_cache_to_server(x, t):
 
 def turn2_save_to_merge(x, t):
     lg = x.log(t)
-    save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2\.flow$'))
+    save = lg.tapped('Save', lg.step(r'include k2a-sy-pw-P2$'))
     ws = lg.watch('turn-2')
     w = next((w for w in ws if w['server'] and w['server'] == w['version'][:12] and w['server'] != x.sold12()), None)
     return (after(lg.time(save), w['t']) if save > 0 and w else None), None

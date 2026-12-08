@@ -1,4 +1,4 @@
-### 2026-12-08T04:34:46.436Z dx-ext-merge kpdx extmDP-r1 flow=kpdx-ext-merge.flow target=DESK source=PHONE reset=snapshot state=dx NAME=kpdx-extmDP FLOW=kpdx-ext-merge.flow (versionName=4.5.8)
+### 2026-12-08T04:34:46.436Z dx-ext-merge kpdx extmDP-r1 routine=kpdx-ext-merge target=DESK source=PHONE reset=snapshot state=dx NAME=kpdx-extmDP ROUTINE=kpdx-ext-merge (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 23.8 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T04:35:12.074Z
@@ -8,8 +8,8 @@ state dx as its preparation left it: all-files access No operations. Default mod
 <home>/kpg-emulator/files/bases/DESK.kdbx: 1 file pushed, 0 skipped. 67.4 MB/s (16917 bytes in 0.000s)
 target sha256 ff6623cfc332fafccb76a6f38c71a100a1a75ae7c26a28ebaf56047240c8fc2a
 arriving sha256 c804b7575244fa4b76b63286f471bc5bb3a1bfc54f6e7f80ce314602ba5b2151
-[2026-12-08T04:35:31.979Z] kpdx-ext-merge.flow:4 include kpdx-open.flow
-[2026-12-08T04:35:31.979Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T04:35:31.979Z] kpdx-ext-merge:4 include kpdx-open
+[2026-12-08T04:35:31.979Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -26,52 +26,52 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T04:35:32.672Z]   (0.69 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T04:35:32.672Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T04:35:32.672Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T04:35:35.461Z]   (2.79 s: waitfor rid:open_database_button 30)
-[2026-12-08T04:35:35.461Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T04:35:35.461Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T04:35:36.492Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:35:41.875Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T04:35:44.898Z]   desc:Show roots after 2 press(es)
 [2026-12-08T04:35:44.898Z]   (9.44 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T04:35:44.898Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T04:35:44.898Z] picker.flow:4 pick kpdx-extmDP.kdbx
+[2026-12-08T04:35:44.898Z] kpdx-open:7 include picker
+[2026-12-08T04:35:44.898Z] picker:4 pick kpdx-extmDP.kdbx
 [2026-12-08T04:35:45.864Z]   tapped (350, 1271) 'kpdx-extmDP.kdbx'
 [2026-12-08T04:35:45.864Z]   (0.97 s: pick kpdx-extmDP.kdbx)
-[2026-12-08T04:35:45.864Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T04:35:45.864Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T04:35:50.377Z]   (4.51 s: waitfor rid:password_text_view 40)
-[2026-12-08T04:35:50.377Z] kpdx-open.flow:9 typepw password_text_view <the password>
+[2026-12-08T04:35:50.377Z] kpdx-open:9 typepw password_text_view <the password>
 [2026-12-08T04:35:53.870Z]   typed 35 characters
 [2026-12-08T04:35:53.870Z]   (3.49 s: typepw rid:password_text_view <the password>)
-[2026-12-08T04:35:53.870Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T04:35:53.870Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T04:35:54.491Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:36:00.100Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:36:05.584Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T04:36:11.127Z]   rid:add_button after 3 press(es)
 [2026-12-08T04:36:11.127Z]   (17.26 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T04:36:11.127Z] kpdx-ext-merge.flow:5 sleep 11
+[2026-12-08T04:36:11.127Z] kpdx-ext-merge:5 sleep 11
 [2026-12-08T04:36:22.127Z]   (11.00 s: sleep 11)
-[2026-12-08T04:36:22.127Z] kpdx-ext-merge.flow:6 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.127Z] kpdx-ext-merge:6 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
 16917 bytes, mtime 2026-12-08 04:26:24.000000000 +0100
 [2026-12-08T04:36:22.172Z]   (0.05 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.172Z] kpdx-ext-merge.flow:7 adb push <work>/work/base/PHONE.kdbx /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.172Z] kpdx-ext-merge:7 adb push <home>/kpg-emulator/files/bases/PHONE.kdbx /sdcard/Download/kpdx-extmDP.kdbx
 <home>/kpg-emulator/files/bases/PHONE.kdbx: 1 file pushed, 0 skipped. 67.3 MB/s (16517 bytes in 0.000s)
 [2026-12-08T04:36:22.196Z]   (0.02 s: raw push <home>/kpg-emulator/files/bases/PHONE.kdbx /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.196Z] kpdx-ext-merge.flow:8 sh touch /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.196Z] kpdx-ext-merge:8 sh touch /sdcard/Download/kpdx-extmDP.kdbx
 [2026-12-08T04:36:22.238Z]   (0.04 s: raw shell touch /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.238Z] kpdx-ext-merge.flow:9 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.238Z] kpdx-ext-merge:9 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
 16517 bytes, mtime 2026-12-08 05:36:22.132000000 +0100
 [2026-12-08T04:36:22.262Z]   (0.02 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.262Z] kpdx-ext-merge.flow:10 sh sha256sum /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.262Z] kpdx-ext-merge:10 sh sha256sum /sdcard/Download/kpdx-extmDP.kdbx
 c804b7575244fa4b76b63286f471bc5bb3a1bfc54f6e7f80ce314602ba5b2151  /sdcard/Download/kpdx-extmDP.kdbx
 [2026-12-08T04:36:22.279Z]   (0.02 s: raw shell sha256sum /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.279Z] kpdx-ext-merge.flow:11 mark /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:22.279Z] kpdx-ext-merge:11 mark /sdcard/Download/kpdx-extmDP.kdbx
 [2026-12-08T04:36:22.293Z]   marked /sdcard/Download/kpdx-extmDP.kdbx sha256 c804b7575244fa4b
 [2026-12-08T04:36:22.293Z]   (0.01 s: mark /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:22.293Z] kpdx-ext-merge.flow:12 key HOME
+[2026-12-08T04:36:22.293Z] kpdx-ext-merge:12 key HOME
 [2026-12-08T04:36:23.165Z]   (0.87 s: key HOME)
-[2026-12-08T04:36:23.165Z] kpdx-ext-merge.flow:13 sleep 2
+[2026-12-08T04:36:23.165Z] kpdx-ext-merge:13 sleep 2
 [2026-12-08T04:36:25.165Z]   (2.00 s: sleep 2)
-[2026-12-08T04:36:25.165Z] kpdx-ext-merge.flow:14 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T04:36:25.165Z] kpdx-ext-merge:14 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -88,13 +88,13 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T04:36:25.801Z]   (0.64 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T04:36:25.801Z] kpdx-ext-merge.flow:15 waitfor modified.outside 40
+[2026-12-08T04:36:25.801Z] kpdx-ext-merge:15 waitfor modified.outside 40
 [2026-12-08T04:36:28.294Z]   (2.49 s: waitfor textre:(?s).*modified outside.* 40)
-[2026-12-08T04:36:28.294Z] kpdx-ext-merge.flow:16 dialog
+[2026-12-08T04:36:28.294Z] kpdx-ext-merge:16 dialog
 [2026-12-08T04:36:28.974Z]   dialog message: 'The information contained in your database has been modified outside the app.\n\nDec 8, 2026 4:26:24 AM, 16.92 kB\n→\nDec 8, 2026 5:36:22 AM, 16.52 kB\n\nMerge the data, overwrite the external modifications by saving the database or reload it with the latest changes.'
 [2026-12-08T04:36:29.031Z]   dialog button1: 'OK'
 [2026-12-08T04:36:29.031Z]   (0.74 s: dialog)
-[2026-12-08T04:36:29.031Z] kpdx-ext-merge.flow:17 list
+[2026-12-08T04:36:29.031Z] kpdx-ext-merge:17 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -105,30 +105,30 @@ data="android.intent.category.LAUNCHER"
   ScrollView     f    (540, 1495)  id=buttonPanel                  text='' desc=''
   Button         c    (887, 1495)  id=button1                      text='OK' desc=''
 [2026-12-08T04:36:29.112Z]   (0.08 s: list)
-[2026-12-08T04:36:29.112Z] kpdx-ext-merge.flow:18 tap ^OK$
+[2026-12-08T04:36:29.112Z] kpdx-ext-merge:18 tap ^OK$
 [2026-12-08T04:36:30.358Z]   tapped (887, 1495) 'OK'
 [2026-12-08T04:36:30.358Z]   (1.25 s: tap text:OK)
-[2026-12-08T04:36:30.358Z] kpdx-ext-merge.flow:19 sleep 3
+[2026-12-08T04:36:30.358Z] kpdx-ext-merge:19 sleep 3
 [2026-12-08T04:36:33.359Z]   (3.00 s: sleep 3)
-[2026-12-08T04:36:33.359Z] kpdx-ext-merge.flow:20 tapuntil More.options ^Merge.data$ 30
+[2026-12-08T04:36:33.359Z] kpdx-ext-merge:20 tapuntil More.options ^Merge.data$ 30
 [2026-12-08T04:36:33.610Z]   tapped (1024, 233) 'More options'
 [2026-12-08T04:36:39.028Z]   tapped (1024, 233) 'More options'
 [2026-12-08T04:36:39.990Z]   text:Merge data after 2 press(es)
 [2026-12-08T04:36:39.990Z]   (6.63 s: tapuntil desc:More options text:Merge data 30)
-[2026-12-08T04:36:39.990Z] kpdx-ext-merge.flow:21 tap ^Merge.data$
+[2026-12-08T04:36:39.990Z] kpdx-ext-merge:21 tap ^Merge.data$
 [2026-12-08T04:36:41.489Z]   tapped (799, 387) 'Merge data'
 [2026-12-08T04:36:41.489Z]   (1.50 s: tap text:Merge data)
-[2026-12-08T04:36:41.489Z] kpdx-ext-merge.flow:22 waitchange /sdcard/Download/kpdx-extmDP.kdbx 90
+[2026-12-08T04:36:41.489Z] kpdx-ext-merge:22 waitchange /sdcard/Download/kpdx-extmDP.kdbx 90
 [2026-12-08T04:36:44.839Z]   waitchange: /sdcard/Download/kpdx-extmDP.kdbx changed after 0.1 s, stable, sha256 d7a6b31dbc0ca3dc
 [2026-12-08T04:36:44.839Z]   (3.35 s: waitchange /sdcard/Download/kpdx-extmDP.kdbx 90 90)
-[2026-12-08T04:36:44.839Z] kpdx-ext-merge.flow:23 sleep 10
+[2026-12-08T04:36:44.839Z] kpdx-ext-merge:23 sleep 10
 [2026-12-08T04:36:54.839Z]   (10.00 s: sleep 10)
-[2026-12-08T04:36:54.839Z] kpdx-ext-merge.flow:24 dialog
+[2026-12-08T04:36:54.839Z] kpdx-ext-merge:24 dialog
 [2026-12-08T04:36:55.181Z]   (0.34 s: dialog)
-[2026-12-08T04:36:55.181Z] kpdx-ext-merge.flow:25 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
+[2026-12-08T04:36:55.181Z] kpdx-ext-merge:25 sh stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx
 16233 bytes, mtime 2026-12-08 05:36:41.196000000 +0100
 [2026-12-08T04:36:55.274Z]   (0.09 s: raw shell stat -c '%s bytes, mtime %y' /sdcard/Download/kpdx-extmDP.kdbx)
-[2026-12-08T04:36:55.274Z] kpdx-ext-merge.flow:26 list
+[2026-12-08T04:36:55.274Z] kpdx-ext-merge:26 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -205,4 +205,4 @@ total 20
 
 device kpdx-extmDP.kdbx sha256 d7a6b31dbc0ca3dcd48c2e3137140426a122c4d309c098ede0256c12a84319ca 16233 bytes, mtime 2026-12-08 05:36:41.196000000 +0100
 /sdcard/Download/kpdx-extmDP.kdbx: 1 file pulled, 0 skipped. 3.2 MB/s (16233 bytes in 0.005s)
-### flow rc=0 2026-12-08T04:36:57.720Z
+### case rc=0 2026-12-08T04:36:57.720Z

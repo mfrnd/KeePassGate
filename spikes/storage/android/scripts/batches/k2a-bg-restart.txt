@@ -2,5 +2,5 @@
 # State c with the merge setting on run twice more, for what the program's restart shows after the
 # kill, the first screen named FileSelectActivity in some runs and PasswordActivity in others. Each
 # at the pace of bg-c-amcon-r1, the measurement's run of the state (PACE), and read in its place.
-bg-on SOLD - bg-c-amcon-r2 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
-bg-on SOLD - bg-c-amcon-r3 FLOW=k2a-bg-c-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
+bg-on SOLD - bg-c-amcon-r2 ROUTINE=k2a-bg-c-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1
+bg-on SOLD - bg-c-amcon-r3 ROUTINE=k2a-bg-c-run ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A PACE=k2a-background/bg-c-amcon-r1

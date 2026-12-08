@@ -1,4 +1,4 @@
-### 2026-12-08T03:00:06.981Z kpd-edit-e1 kpd edit-e1 flow=kpd-edit-e1.flow opened=S-argon arriving=- reset=snapshot state=kpd FLOW=kpd-edit-e1.flow (versionName=2.7)
+### 2026-12-08T03:00:06.981Z kpd-edit-e1 kpd edit-e1 routine=kpd-edit-e1 opened=S-argon arriving=- reset=snapshot state=kpd ROUTINE=kpd-edit-e1 (versionName=2.7)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.2 s, adb 0.3 s
 device clock 2026-12-08T00:56:03, host 2026-12-08T03:00:10.705Z
@@ -7,8 +7,8 @@ new session after the load (6.9 s)
 state kpd as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 105.6 MB/s (7941 bytes in 0.000s)
 pushed sha256 c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6
-[2026-12-08T03:00:17.810Z] kpd-edit-e1.flow:4 include kpd-open.flow
-[2026-12-08T03:00:17.811Z] kpd-open.flow:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
+[2026-12-08T03:00:17.810Z] kpd-edit-e1:4 include kpd-open
+[2026-12-08T03:00:17.811Z] kpd-open:4 sh monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.android.keepass
   bash arg: -c
@@ -25,39 +25,39 @@ args: [-p, com.android.keepass, -c, android.intent.category.LAUNCHER, 1]
 data="com.android.keepass"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T03:00:18.185Z]   (0.37 s: raw shell monkey -p com.android.keepass -c android.intent.category.LAUNCHER 1)
-[2026-12-08T03:00:18.185Z] kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
+[2026-12-08T03:00:18.185Z] kpd-open:5 clear ^(OK|Accept|Allow)$ open@^OPEN$ 40
 [2026-12-08T03:00:20.235Z]   (2.05 s: clear textre:^(OK|Accept|Allow)$ ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") 40)
-[2026-12-08T03:00:20.235Z] kpd-open.flow:6 tapuntil open@^OPEN$ Show.roots 40
+[2026-12-08T03:00:20.235Z] kpd-open:6 tapuntil open@^OPEN$ Show.roots 40
 [2026-12-08T03:00:20.700Z]   tapped (137, 453) 'OPEN'
 [2026-12-08T03:00:22.529Z]   desc:Show roots after 1 press(es)
 [2026-12-08T03:00:22.529Z]   (2.29 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40)
-[2026-12-08T03:00:22.529Z] kpd-open.flow:7 include picker.flow
-[2026-12-08T03:00:22.529Z] picker.flow:4 pick kpd-edit-e1.kdbx
+[2026-12-08T03:00:22.529Z] kpd-open:7 include picker
+[2026-12-08T03:00:22.529Z] picker:4 pick kpd-edit-e1.kdbx
 [2026-12-08T03:00:23.165Z]   tapped (348, 1271) 'kpd-edit-e1.kdbx'
 [2026-12-08T03:00:23.165Z]   (0.64 s: pick kpd-edit-e1.kdbx)
-[2026-12-08T03:00:23.165Z] kpd-open.flow:8 waitfor pass_ok 40
+[2026-12-08T03:00:23.165Z] kpd-open:8 waitfor pass_ok 40
 [2026-12-08T03:00:24.788Z]   (1.62 s: waitfor rid:pass_ok 40)
-[2026-12-08T03:00:24.788Z] kpd-open.flow:9 typepwck password@.* <the password>
+[2026-12-08T03:00:24.788Z] kpd-open:9 typepwck password@.* <the password>
 [2026-12-08T03:00:28.205Z]   typed 35 characters
 [2026-12-08T03:00:28.205Z]   (3.42 s: typepw rid:password <the password>)
-[2026-12-08T03:00:28.205Z] kpd-open.flow:10 tapuntil pass_ok add_entry 60
+[2026-12-08T03:00:28.205Z] kpd-open:10 tapuntil pass_ok add_entry 60
 [2026-12-08T03:00:28.634Z]   tapped (137, 1045) 'OK'
 [2026-12-08T03:00:31.218Z]   rid:add_entry after 1 press(es)
 [2026-12-08T03:00:31.218Z]   (3.01 s: tapuntil rid:pass_ok rid:add_entry 60)
-[2026-12-08T03:00:31.218Z] kpd-edit-e1.flow:5 tap ^G$
+[2026-12-08T03:00:31.218Z] kpd-edit-e1:5 tap ^G$
 [2026-12-08T03:00:32.825Z]   tapped (524, 456) 'G'
 [2026-12-08T03:00:32.825Z]   (1.61 s: tap text:G)
-[2026-12-08T03:00:32.825Z] kpd-edit-e1.flow:6 tap ^E1$
+[2026-12-08T03:00:32.825Z] kpd-edit-e1:6 tap ^E1$
 [2026-12-08T03:00:34.278Z]   tapped (598, 575) 'E1'
 [2026-12-08T03:00:34.278Z]   (1.45 s: tap text:E1)
-[2026-12-08T03:00:34.278Z] kpd-edit-e1.flow:7 waitfor entry_edit 30
+[2026-12-08T03:00:34.278Z] kpd-edit-e1:7 waitfor entry_edit 30
 [2026-12-08T03:00:34.923Z]   (0.64 s: waitfor rid:entry_edit 30)
-[2026-12-08T03:00:34.923Z] kpd-edit-e1.flow:8 tapxy 140 2141
+[2026-12-08T03:00:34.923Z] kpd-edit-e1:8 tapxy 140 2141
 [2026-12-08T03:00:35.600Z]   tapped (137, 2142) 'EDIT'
 [2026-12-08T03:00:35.601Z]   (0.68 s: tapor rid:entry_edit 140 2141)
-[2026-12-08T03:00:35.601Z] kpd-edit-e1.flow:9 waitfor entry_confpassword 30
+[2026-12-08T03:00:35.601Z] kpd-edit-e1:9 waitfor entry_confpassword 30
 [2026-12-08T03:00:36.931Z]   (1.33 s: waitfor rid:entry_confpassword 30)
-[2026-12-08T03:00:36.931Z] kpd-edit-e1.flow:10 list
+[2026-12-08T03:00:36.931Z] kpd-edit-e1:10 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   ViewGroup           (540, 222)   id=toolbar                      text='' desc=''
@@ -96,21 +96,21 @@ data="android.intent.category.LAUNCHER"
   Button         c    (363, 2142)  id=entry_cancel                 text='CANCEL' desc=''
   Toast               None         id=                             text='Select to copy username to clipboard' desc=''
 [2026-12-08T03:00:37.039Z]   (0.11 s: list)
-[2026-12-08T03:00:37.039Z] kpd-edit-e1.flow:11 appendpw entry_password@.* -phone
+[2026-12-08T03:00:37.039Z] kpd-edit-e1:11 appendpw entry_password@.* -phone
 [2026-12-08T03:00:42.430Z]   appended to the focused field (was 14 characters)
 [2026-12-08T03:00:42.430Z]   (5.39 s: appendpw rid:entry_password -phone)
-[2026-12-08T03:00:42.430Z] kpd-edit-e1.flow:12 appendpw entry_confpassword@.* -phone
+[2026-12-08T03:00:42.430Z] kpd-edit-e1:12 appendpw entry_confpassword@.* -phone
 [2026-12-08T03:00:46.927Z]   appended to the focused field (was 14 characters)
 [2026-12-08T03:00:46.927Z]   (4.50 s: appendpw rid:entry_confpassword -phone)
-[2026-12-08T03:00:46.927Z] kpd-edit-e1.flow:13 tapor entry_save 140 2141
+[2026-12-08T03:00:46.927Z] kpd-edit-e1:13 tapor entry_save 140 2141
 [2026-12-08T03:00:47.293Z]   tapped (121, 1457) 'SAVE'
 [2026-12-08T03:00:47.293Z]   (0.37 s: tapor rid:entry_save 140 2141)
-[2026-12-08T03:00:47.293Z] kpd-edit-e1.flow:14 waitfor entry_edit 60
+[2026-12-08T03:00:47.293Z] kpd-edit-e1:14 waitfor entry_edit 60
 [2026-12-08T03:00:49.507Z]   (2.21 s: waitfor rid:entry_edit 60)
-[2026-12-08T03:00:49.507Z] kpd-edit-e1.flow:15 sleep 6
+[2026-12-08T03:00:49.507Z] kpd-edit-e1:15 sleep 6
 [2026-12-08T03:00:50.591Z]   /sdcard/Download/kpd-edit-e1.kdbx written and steady after 1.1 s: 402e786e7993ca951781c6de4519f2d45f878dbb1865e8ab0fe5e2f6f46f675d
 [2026-12-08T03:00:50.591Z]   (1.08 s: devsaved /sdcard/Download/kpd-edit-e1.kdbx c95cd2fa76188f7b019a4241f78f506c2f106f78a51f7a3dd30cde3b0b1124e6 60)
-[2026-12-08T03:00:50.591Z] kpd-edit-e1.flow:16 list
+[2026-12-08T03:00:50.591Z] kpd-edit-e1:16 list
   LinearLayout        (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   RelativeLayout      (540, 1176)  id=parent                       text='' desc=''
@@ -152,4 +152,4 @@ total 12
 
 device kpd-edit-e1.kdbx sha256 402e786e7993ca951781c6de4519f2d45f878dbb1865e8ab0fe5e2f6f46f675d 7349 bytes, mtime 2026-12-08 04:00:47.032000000 +0100
 /sdcard/Download/kpd-edit-e1.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7349 bytes in 0.046s)
-### flow rc=0 2026-12-08T03:00:52.943Z
+### case rc=0 2026-12-08T03:00:52.943Z

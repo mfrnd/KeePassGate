@@ -170,18 +170,18 @@ class Log:
         return [i for i, x in enumerate(self.lines) if r.search(x)]
 
     def step(self, rx, start=0):
-        return self.find(r'^\[[^]]+\] \S+\.flow:\d+ ' + rx, start)
+        return self.find(r'^\[[^]]+\] \S+:\d+ ' + rx, start)
 
     @property
     def first(self):
         return self.lines[0] if self.lines else ''
 
     def rc(self):
-        got = [x for x in self.lines if x.startswith('### flow rc=')]
+        got = [x for x in self.lines if x.startswith('### case rc=')]
         return got[-1] if got else ''
 
     def ok(self):
-        return self.rc().startswith('### flow rc=0') and not self.failed()
+        return self.rc().startswith('### case rc=0') and not self.failed()
 
     def failed(self):
         return [x for x in self.lines if 'FAILED' in x]
@@ -237,7 +237,7 @@ class Log:
         the process's line)."""
         out = {}
         for i, y in enumerate(self.lines):
-            m = re.search(r'flow:\d+ log (\d+) s after OK$', y) or re.search(r'\]   watch (\d+) s: the screen in front', y)
+            m = re.search(r'\] \S+:\d+ log (\d+) s after OK$', y) or re.search(r'\]   watch (\d+) s: the screen in front', y)
             if not m:
                 continue
             j = self.find(r'\s\d+\s+\S+\s+[\d.]+\s+[RSD]\s+\S+\s+com\.kunzisoft\.keepass\.libre\s*$', i)
@@ -536,7 +536,7 @@ class Ctx:
             if not f.startswith('batch-'):
                 continue
             for x in read(self.path('logs', f)):
-                m = re.match(r'^(kpdx|k2a) (\S+?)(?: (r\d+))?: ### flow rc=(\d)', x)
+                m = re.match(r'^(kpdx|k2a) (\S+?)(?: (r\d+))?: ### case rc=(\d)', x)
                 if m:
                     tag = m.group(2) + ('-' + m.group(3) if m.group(3) else '')
                     out.setdefault(tag, []).append(int(m.group(4)))
@@ -557,8 +557,8 @@ def names_run(lg, run):
     """The log's first line names the run it is the log of."""
     op, r = re.match(r'^(.*?)(?:-(r\d+))?$', run).groups()
     spaced = re.escape(op + (' ' + r if r else ''))
-    return bool(re.search(r' (kpdx|k2a) ' + spaced + r'(?: flow=| target=)', lg.first) or
-                re.search(r' (kpdx|k2a) ' + re.escape(run) + ' flow=', lg.first))
+    return bool(re.search(r' (kpdx|k2a) ' + spaced + r'(?: routine=| target=)', lg.first) or
+                re.search(r' (kpdx|k2a) ' + re.escape(run) + ' routine=', lg.first))
 
 
 def counted_b(x, runs):
@@ -689,7 +689,7 @@ def _(x):
                     out.append(check(rp['mtime'][11:19] == shown and utc(rp['mtime']).hour == (hour - 1) % 24, '',
                                      '{}: dialog {}, file {}'.format(f, shown, rp['mtime'])))
                 else:
-                    push = [j for j in lg.all(r'flow:\d+ (adb push|sh touch) ') if j < i]
+                    push = [j for j in lg.all(r'\] \S+:\d+ (adb push|sh touch) ') if j < i]
                     t = at(lg.lines[push[-1]]) if push else None
                     off = (datetime(t.year, t.month, t.day, hour, int(m.group(2)), int(m.group(3)), tzinfo=UTC) -
                            t).total_seconds() \
@@ -994,7 +994,7 @@ def _(x):
     for r in ('save-B41unk-r1', 'save-B41unk-r2'):
         lg = x.rlog(r)
         unlock = lg.step(r'tapuntil activity_password_open_button add_button')
-        out.append(check(lg.rc().startswith('### flow rc=1') and
+        out.append(check(lg.rc().startswith('### case rc=1') and
                          any('tapuntil: never reached add_button' in y for y in lg.failed()) and unlock >= 0 and
                          any("id=password_text_view" in y and "text='Password'" in y for y in lg.lines[unlock:]) and
                          not lg.messages() and lg.device() and lg.device()['sha'] == given.sha,
@@ -1418,7 +1418,7 @@ def never_watched(lg, run, bound):
     """A merge watched to its bound and never ended: the file unchanged at the bound, the progress
     dialog at every look, KeePassDX busy at every sample."""
     looks = [i for i, y in enumerate(lg.lines) if i > answered(lg) and
-             (re.search(r'flow:\d+ list$', y) or re.search(r'\]   watch \d+ s: the screen in front', y))]
+             (re.search(r'\] \S+:\d+ list$', y) or re.search(r'\]   watch \d+ s: the screen in front', y))]
     samples = lg.samples()
     shown = bool(looks) and all(any(PROGRESS[0] in y for y in lg.lines[i + 1:i + 14]) for i in looks)
     return check(any(f'UNCHANGED after {bound} s' in y for y in lg.lines) and shown and bool(samples) and
@@ -1438,7 +1438,7 @@ def _(x):
         lg = x.blog(r)
         out.append(check(not lg.messages() and lg.step(r'tap menu_merge_from$') >= 0 and
                          lg.step(r'type setup_check_password_edit_text dumm$') >= 0 and
-                         lg.step(r'include picker-src\.flow$') >= 0 and lg.step(r'typepw password_text_view ') >= 0,
+                         lg.step(r'include picker-src$') >= 0 and lg.step(r'typepw password_text_view ') >= 0,
                          '', f'{r}: the steps or a dialog'))
         if ended(x, r):
             out.append(check(x.b(r).lines != x.base('DESK').lines, '', f'{r}: not a merge'))
@@ -1510,7 +1510,7 @@ def _(x):
     for r in EXTM_PD:
         lg = x.blog(r)
         out.append(never_watched(lg, r, 150))
-        last = lg.all(r'flow:\d+ list$')[-1]
+        last = lg.all(r'\] \S+:\d+ list$')[-1]
         late = (at(lg.lines[last]) - at(lg.lines[answered(lg)])).total_seconds()
         out.append(check(161 <= late < 162 and any(PROGRESS[0] in y for y in lg.lines[last:last + 14]) and
                          x.b(r).lines == x.base('DESK').lines, '', f'{r}: the last look {late:.1f} s after the answer'))
@@ -1848,7 +1848,7 @@ def ow_row(case, how, arriving, mode, runs, dialogs, after, changes):
                 ok = ed < outside[0][0] < lg.step(r'type \^Title\$ ') < val < outside[1][0]
             if ok and dialogs == 1:
                 back = lg.step(r'sh monkey ', lg.replace()['at'])
-                ok = back < outside[0][0] < lg.step(r'include kpdx-ow-add\.flow$')
+                ok = back < outside[0][0] < lg.step(r'include kpdx-ow-add$')
             out.append(check(ok, '', f'{t}: {len(msgs)} messages, {len(outside)} of them the dialog'))
         return all_of(*out, check(True, f'{len(tags)} runs: {dialogs} dialog(s) each'))
 
@@ -2187,7 +2187,7 @@ def _(x):
     late, ext, times = [], [], []
     for r in EXTM_PD:
         lg = x.blog(r)
-        last = lg.all(r'flow:\d+ list$')[-1]
+        last = lg.all(r'\] \S+:\d+ list$')[-1]
         if any(PROGRESS[0] in y for y in lg.lines[last:last + 14]):
             late.append(round((at(lg.lines[last]) - at(lg.lines[answered(lg)])).total_seconds(), 1))
         s = lg.samples()

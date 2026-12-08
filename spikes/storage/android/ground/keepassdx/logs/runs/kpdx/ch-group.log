@@ -1,4 +1,4 @@
-### 2026-12-08T06:05:41.641Z dx-ch-group kpdx ch-group flow=kpdx-ch-group.flow opened=B41 arriving=- reset=snapshot state=dx FLOW=kpdx-ch-group.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T06:05:41.641Z dx-ch-group kpdx ch-group routine=kpdx-ch-group opened=B41 arriving=- reset=snapshot state=dx ROUTINE=kpdx-ch-group TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 18.5 s, adb 0.4 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T06:06:02.263Z
@@ -7,8 +7,8 @@ new session after the load (8.2 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B41.kdbx: 1 file pushed, 0 skipped. 253.6 MB/s (16085 bytes in 0.000s)
 given 16085 bytes, mtime 2026-12-08 06:56:10.000000000 +0100 sha256 0f53ae61dd306a00f32e8f8fab2215f864f462f30e6bb38a65bdb91b7a7c227e
-[2026-12-08T06:06:10.758Z] kpdx-ch-group.flow:2 include kpdx-open.flow
-[2026-12-08T06:06:10.758Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T06:06:10.758Z] kpdx-ch-group:2 include kpdx-open
+[2026-12-08T06:06:10.758Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,56 +25,56 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T06:06:11.403Z]   (0.64 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T06:06:11.403Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T06:06:11.403Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T06:06:13.554Z]   (2.15 s: waitfor rid:open_database_button 30)
-[2026-12-08T06:06:13.554Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T06:06:13.554Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T06:06:13.943Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:06:19.478Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:06:41.661Z]   desc:Show roots after 2 press(es)
 [2026-12-08T06:06:41.661Z]   (28.11 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T06:06:41.661Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T06:06:41.661Z] picker.flow:4 pick kpdx-ch-group.kdbx
+[2026-12-08T06:06:41.661Z] kpdx-open:7 include picker
+[2026-12-08T06:06:41.661Z] picker:4 pick kpdx-ch-group.kdbx
 [2026-12-08T06:06:41.930Z]   tapped (350, 1271) 'kpdx-ch-group.kdbx'
 [2026-12-08T06:06:41.930Z]   (0.27 s: pick kpdx-ch-group.kdbx)
-[2026-12-08T06:06:41.930Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T06:06:41.930Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T06:06:46.322Z]   (4.39 s: waitfor rid:password_text_view 40)
-[2026-12-08T06:06:46.322Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T06:06:46.322Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T06:06:50.449Z]   typed 35 characters
 [2026-12-08T06:06:50.449Z]   (4.13 s: typepw rid:password_text_view <the password>)
-[2026-12-08T06:06:50.449Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T06:06:50.449Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T06:06:50.813Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:06:56.287Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:07:02.274Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:07:07.735Z]   rid:add_button after 3 press(es)
 [2026-12-08T06:07:07.735Z]   (17.29 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T06:07:07.735Z] kpdx-ch-group.flow:3 waitfor node_text@^G$ 20
+[2026-12-08T06:07:07.735Z] kpdx-ch-group:3 waitfor node_text@^G$ 20
 [2026-12-08T06:07:07.763Z]   (0.03 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") 20)
-[2026-12-08T06:07:07.763Z] kpdx-ch-group.flow:4 sleep 2
+[2026-12-08T06:07:07.763Z] kpdx-ch-group:4 sleep 2
 [2026-12-08T06:07:09.763Z]   (2.00 s: sleep 2)
-[2026-12-08T06:07:09.763Z] kpdx-ch-group.flow:5 set SEL ^G$
-[2026-12-08T06:07:09.763Z] kpdx-ch-group.flow:6 log s01 rename G
+[2026-12-08T06:07:09.763Z] kpdx-ch-group:5 set SEL ^G$
+[2026-12-08T06:07:09.763Z] kpdx-ch-group:6 log s01 rename G
 [2026-12-08T06:07:09.763Z]   s01 rename G
 [2026-12-08T06:07:09.763Z]   (0.00 s: log s01 rename G)
-[2026-12-08T06:07:09.764Z] kpdx-ch-group.flow:7 mark /sdcard/Download/kpdx-ch-group.kdbx
+[2026-12-08T06:07:09.764Z] kpdx-ch-group:7 mark /sdcard/Download/kpdx-ch-group.kdbx
 [2026-12-08T06:07:09.821Z]   marked /sdcard/Download/kpdx-ch-group.kdbx sha256 0f53ae61dd306a00
 [2026-12-08T06:07:09.821Z]   (0.06 s: mark /sdcard/Download/kpdx-ch-group.kdbx)
-[2026-12-08T06:07:09.821Z] kpdx-ch-group.flow:8 include kpdx-sel-group.flow
-[2026-12-08T06:07:09.821Z] kpdx-sel-group.flow:3 longpressuntil node_text@^G$ menu_move 60 2000 600
+[2026-12-08T06:07:09.821Z] kpdx-ch-group:8 include kpdx-sel-group
+[2026-12-08T06:07:09.821Z] kpdx-sel-group:3 longpressuntil node_text@^G$ menu_move 60 2000 600
 [2026-12-08T06:07:12.809Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
 [2026-12-08T06:07:21.063Z]   long-pressed (600, 713) for 2000 ms on the line of 'G'
 [2026-12-08T06:07:21.263Z]   rid:menu_move after 2 press(es)
 [2026-12-08T06:07:21.263Z]   (11.44 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") rid:menu_move 60 2000 600)
-[2026-12-08T06:07:21.263Z] kpdx-sel-group.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T06:07:21.263Z] kpdx-sel-group:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T06:07:21.646Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:07:27.254Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:07:28.210Z]   text:Edit after 2 press(es)
 [2026-12-08T06:07:28.210Z]   (6.95 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T06:07:28.210Z] kpdx-sel-group.flow:5 tap ^Edit$
+[2026-12-08T06:07:28.210Z] kpdx-sel-group:5 tap ^Edit$
 [2026-12-08T06:07:29.884Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T06:07:29.884Z]   (1.67 s: tap text:Edit)
-[2026-12-08T06:07:29.884Z] kpdx-sel-group.flow:6 waitfor group_edit_name 20
+[2026-12-08T06:07:29.884Z] kpdx-sel-group:6 waitfor group_edit_name 20
 [2026-12-08T06:07:31.073Z]   (1.19 s: waitfor rid:group_edit_name 20)
-[2026-12-08T06:07:31.073Z] kpdx-ch-group.flow:9 list
+[2026-12-08T06:07:31.073Z] kpdx-ch-group:9 list
   FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1176)  id=content                      text='' desc=''
   LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
@@ -99,56 +99,56 @@ data="android.intent.category.LAUNCHER"
   Button         c    (683, 1840)  id=button2                      text='Cancel' desc=''
   Button         c    (887, 1840)  id=button1                      text='OK' desc=''
 [2026-12-08T06:07:31.212Z]   (0.14 s: list)
-[2026-12-08T06:07:31.213Z] kpdx-ch-group.flow:10 appendto group_edit_name@.* -r
+[2026-12-08T06:07:31.213Z] kpdx-ch-group:10 appendto group_edit_name@.* -r
 [2026-12-08T06:07:38.126Z]   appended '-r': 'G-r'
 [2026-12-08T06:07:38.127Z]   (6.91 s: append rid:group_edit_name -r G-r)
-[2026-12-08T06:07:38.127Z] kpdx-ch-group.flow:11 tap ^OK$
+[2026-12-08T06:07:38.127Z] kpdx-ch-group:11 tap ^OK$
 [2026-12-08T06:07:38.438Z]   tapped (887, 1402) 'OK'
 [2026-12-08T06:07:38.439Z]   (0.31 s: tap text:OK)
-[2026-12-08T06:07:38.439Z] kpdx-ch-group.flow:12 waitfor node_text@^G-r$ 30
+[2026-12-08T06:07:38.439Z] kpdx-ch-group:12 waitfor node_text@^G-r$ 30
 [2026-12-08T06:07:41.630Z]   (3.19 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G-r") 30)
-[2026-12-08T06:07:41.630Z] kpdx-ch-group.flow:13 waitchange /sdcard/Download/kpdx-ch-group.kdbx 45
+[2026-12-08T06:07:41.630Z] kpdx-ch-group:13 waitchange /sdcard/Download/kpdx-ch-group.kdbx 45
 [2026-12-08T06:07:44.822Z]   waitchange: /sdcard/Download/kpdx-ch-group.kdbx changed after 0.0 s, stable, sha256 1f4d5bd239eceacb
 [2026-12-08T06:07:44.822Z]   (3.19 s: waitchange /sdcard/Download/kpdx-ch-group.kdbx 45)
-[2026-12-08T06:07:44.822Z] kpdx-ch-group.flow:14 pull <work>/work/runs/kpdx/ch-group/s01-rename.kdbx /sdcard/Download/kpdx-ch-group.kdbx
+[2026-12-08T06:07:44.822Z] kpdx-ch-group:14 pull <home>/kpg-emulator/work/runs/kpdx/ch-group/s01-rename.kdbx /sdcard/Download/kpdx-ch-group.kdbx
 15097 bytes, mtime 2026-12-08 07:07:38.688000000 +0100
 1f4d5bd239eceacb8ef11b1118675103d432eb0fa711362b97adf8e56d33c40f  /sdcard/Download/kpdx-ch-group.kdbx
 /sdcard/Download/kpdx-ch-group.kdbx: 1 file pulled, 0 skipped. 0.3 MB/s (15097 bytes in 0.046s)
 [2026-12-08T06:07:44.922Z]   pulled /sdcard/Download/kpdx-ch-group.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-group/s01-rename.kdbx
 [2026-12-08T06:07:44.922Z]   (0.10 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-group/s01-rename.kdbx /sdcard/Download/kpdx-ch-group.kdbx)
-[2026-12-08T06:07:44.922Z] kpdx-ch-group.flow:15 set SEL ^G-r$
-[2026-12-08T06:07:44.922Z] kpdx-ch-group.flow:16 log s02 notes of G
+[2026-12-08T06:07:44.922Z] kpdx-ch-group:15 set SEL ^G-r$
+[2026-12-08T06:07:44.922Z] kpdx-ch-group:16 log s02 notes of G
 [2026-12-08T06:07:44.922Z]   s02 notes of G
 [2026-12-08T06:07:44.922Z]   (0.00 s: log s02 notes of G)
-[2026-12-08T06:07:44.922Z] kpdx-ch-group.flow:17 mark /sdcard/Download/kpdx-ch-group.kdbx
+[2026-12-08T06:07:44.922Z] kpdx-ch-group:17 mark /sdcard/Download/kpdx-ch-group.kdbx
 [2026-12-08T06:07:44.966Z]   marked /sdcard/Download/kpdx-ch-group.kdbx sha256 1f4d5bd239eceacb
 [2026-12-08T06:07:44.966Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-group.kdbx)
-[2026-12-08T06:07:44.966Z] kpdx-ch-group.flow:18 include kpdx-sel-group.flow
-[2026-12-08T06:07:44.966Z] kpdx-sel-group.flow:3 longpressuntil node_text@^G-r$ menu_move 60 2000 600
+[2026-12-08T06:07:44.966Z] kpdx-ch-group:18 include kpdx-sel-group
+[2026-12-08T06:07:44.966Z] kpdx-sel-group:3 longpressuntil node_text@^G-r$ menu_move 60 2000 600
 [2026-12-08T06:07:48.073Z]   long-pressed (600, 713) for 2000 ms on the line of 'G-r'
 [2026-12-08T06:07:56.117Z]   long-pressed (600, 713) for 2000 ms on the line of 'G-r'
 [2026-12-08T06:08:04.595Z]   long-pressed (600, 713) for 2000 ms on the line of 'G-r'
 [2026-12-08T06:08:04.820Z]   rid:menu_move after 3 press(es)
 [2026-12-08T06:08:04.820Z]   (19.85 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G-r") rid:menu_move 60 2000 600)
-[2026-12-08T06:08:04.833Z] kpdx-sel-group.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T06:08:04.833Z] kpdx-sel-group:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T06:08:05.295Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:08:06.216Z]   text:Edit after 1 press(es)
 [2026-12-08T06:08:06.217Z]   (1.38 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T06:08:06.217Z] kpdx-sel-group.flow:5 tap ^Edit$
+[2026-12-08T06:08:06.217Z] kpdx-sel-group:5 tap ^Edit$
 [2026-12-08T06:08:07.582Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T06:08:07.582Z]   (1.37 s: tap text:Edit)
-[2026-12-08T06:08:07.582Z] kpdx-sel-group.flow:6 waitfor group_edit_name 20
+[2026-12-08T06:08:07.582Z] kpdx-sel-group:6 waitfor group_edit_name 20
 [2026-12-08T06:08:08.857Z]   (1.27 s: waitfor rid:group_edit_name 20)
-[2026-12-08T06:08:08.857Z] kpdx-ch-group.flow:19 appendto group_edit_note@.* -n
+[2026-12-08T06:08:08.857Z] kpdx-ch-group:19 appendto group_edit_note@.* -n
 [2026-12-08T06:08:14.240Z]   appended '-n': '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n'
 [2026-12-08T06:08:14.240Z]   (5.38 s: append rid:group_edit_note -n {"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n end)
-[2026-12-08T06:08:14.240Z] kpdx-ch-group.flow:20 tap ^OK$
+[2026-12-08T06:08:14.240Z] kpdx-ch-group:20 tap ^OK$
 [2026-12-08T06:08:14.528Z]   tapped (887, 1402) 'OK'
 [2026-12-08T06:08:14.528Z]   (0.29 s: tap text:OK)
-[2026-12-08T06:08:14.528Z] kpdx-ch-group.flow:21 waitchange /sdcard/Download/kpdx-ch-group.kdbx 45
+[2026-12-08T06:08:14.528Z] kpdx-ch-group:21 waitchange /sdcard/Download/kpdx-ch-group.kdbx 45
 [2026-12-08T06:08:18.970Z]   waitchange: /sdcard/Download/kpdx-ch-group.kdbx changed after 1.3 s, stable, sha256 50e4a24bf5176226
 [2026-12-08T06:08:18.971Z]   (4.44 s: waitchange /sdcard/Download/kpdx-ch-group.kdbx 45)
-[2026-12-08T06:08:18.971Z] kpdx-ch-group.flow:22 pull <work>/work/runs/kpdx/ch-group/s02-notes.kdbx /sdcard/Download/kpdx-ch-group.kdbx
+[2026-12-08T06:08:18.971Z] kpdx-ch-group:22 pull <home>/kpg-emulator/work/runs/kpdx/ch-group/s02-notes.kdbx /sdcard/Download/kpdx-ch-group.kdbx
 15081 bytes, mtime 2026-12-08 07:08:14.932000000 +0100
 50e4a24bf51762262c526cb6451d767be66a5dba78a0c9483aa329725a787374  /sdcard/Download/kpdx-ch-group.kdbx
 /sdcard/Download/kpdx-ch-group.kdbx: 1 file pulled, 0 skipped. 3.1 MB/s (15081 bytes in 0.005s)
@@ -159,4 +159,4 @@ total 20
 
 device kpdx-ch-group.kdbx sha256 50e4a24bf51762262c526cb6451d767be66a5dba78a0c9483aa329725a787374 15081 bytes, mtime 2026-12-08 07:08:14.932000000 +0100
 /sdcard/Download/kpdx-ch-group.kdbx: 1 file pulled, 0 skipped. 1.9 MB/s (15081 bytes in 0.008s)
-### flow rc=0 2026-12-08T06:08:21.245Z
+### case rc=0 2026-12-08T06:08:21.245Z

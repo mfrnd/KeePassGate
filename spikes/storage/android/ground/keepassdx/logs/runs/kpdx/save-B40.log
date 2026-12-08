@@ -1,4 +1,4 @@
-### 2026-12-08T05:49:30.649Z dx-save kpdx save-B40 flow=kpdx-save.flow opened=B40 arriving=- reset=snapshot state=dx FLOW=kpdx-save.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T05:49:30.649Z dx-save kpdx save-B40 routine=kpdx-save opened=B40 arriving=- reset=snapshot state=dx ROUTINE=kpdx-save TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 3.1 s, adb 0.3 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T05:49:35.478Z
@@ -7,8 +7,8 @@ new session after the load (8.4 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B40.kdbx: 1 file pushed, 0 skipped. 86.7 MB/s (15941 bytes in 0.000s)
 given 15941 bytes, mtime 2026-12-08 06:39:43.000000000 +0100 sha256 36182b6cfc6332e346f2a92c383c0997d4cbc56ad51676e009fd2aac72c4a5ef
-[2026-12-08T05:49:44.265Z] kpdx-save.flow:2 include kpdx-open.flow
-[2026-12-08T05:49:44.265Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T05:49:44.265Z] kpdx-save:2 include kpdx-open
+[2026-12-08T05:49:44.265Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,50 +25,50 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T05:49:44.850Z]   (0.59 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T05:49:44.850Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T05:49:44.850Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T05:49:47.659Z]   (2.81 s: waitfor rid:open_database_button 30)
-[2026-12-08T05:49:47.659Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T05:49:47.659Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T05:49:48.466Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:49:54.178Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T05:49:56.131Z]   desc:Show roots after 2 press(es)
 [2026-12-08T05:49:56.131Z]   (8.47 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T05:49:56.131Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T05:49:56.131Z] picker.flow:4 pick kpdx-save-B40.kdbx
+[2026-12-08T05:49:56.131Z] kpdx-open:7 include picker
+[2026-12-08T05:49:56.131Z] picker:4 pick kpdx-save-B40.kdbx
 [2026-12-08T05:49:57.114Z]   tapped (350, 1271) 'kpdx-save-B40.kdbx'
 [2026-12-08T05:49:57.114Z]   (0.98 s: pick kpdx-save-B40.kdbx)
-[2026-12-08T05:49:57.114Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T05:49:57.114Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T05:50:01.638Z]   (4.52 s: waitfor rid:password_text_view 40)
-[2026-12-08T05:50:01.638Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T05:50:01.638Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T05:50:04.543Z]   typed 35 characters
 [2026-12-08T05:50:04.543Z]   (2.91 s: typepw rid:password_text_view <the password>)
-[2026-12-08T05:50:04.543Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T05:50:04.543Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T05:50:05.088Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:50:10.432Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:50:15.669Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T05:50:21.167Z]   rid:add_button after 3 press(es)
 [2026-12-08T05:50:21.167Z]   (16.62 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T05:50:21.167Z] kpdx-save.flow:3 sleep 3
+[2026-12-08T05:50:21.167Z] kpdx-save:3 sleep 3
 [2026-12-08T05:50:24.167Z]   (3.00 s: sleep 3)
-[2026-12-08T05:50:24.167Z] kpdx-save.flow:4 mark /sdcard/Download/kpdx-save-B40.kdbx
+[2026-12-08T05:50:24.167Z] kpdx-save:4 mark /sdcard/Download/kpdx-save-B40.kdbx
 [2026-12-08T05:50:24.218Z]   marked /sdcard/Download/kpdx-save-B40.kdbx sha256 36182b6cfc6332e3
 [2026-12-08T05:50:24.218Z]   (0.05 s: mark /sdcard/Download/kpdx-save-B40.kdbx)
-[2026-12-08T05:50:24.218Z] kpdx-save.flow:5 tapuntil More.options ^Save.data$ 30
+[2026-12-08T05:50:24.218Z] kpdx-save:5 tapuntil More.options ^Save.data$ 30
 [2026-12-08T05:50:24.793Z]   tapped (1024, 233) 'More options'
 [2026-12-08T05:50:30.294Z]   tapped (1024, 233) 'More options'
 [2026-12-08T05:50:31.373Z]   text:Save data after 2 press(es)
 [2026-12-08T05:50:31.373Z]   (7.15 s: tapuntil desc:More options text:Save data 30)
-[2026-12-08T05:50:31.373Z] kpdx-save.flow:6 tap ^Save.data$
+[2026-12-08T05:50:31.373Z] kpdx-save:6 tap ^Save.data$
 [2026-12-08T05:50:32.700Z]   tapped (799, 255) 'Save data'
 [2026-12-08T05:50:32.700Z]   (1.33 s: tap text:Save data)
-[2026-12-08T05:50:32.700Z] kpdx-save.flow:7 waitchange /sdcard/Download/kpdx-save-B40.kdbx 45
+[2026-12-08T05:50:32.700Z] kpdx-save:7 waitchange /sdcard/Download/kpdx-save-B40.kdbx 45
 [2026-12-08T05:50:35.939Z]   waitchange: /sdcard/Download/kpdx-save-B40.kdbx changed after 0.1 s, stable, sha256 2dbd3087bbe91d0a
 [2026-12-08T05:50:35.939Z]   (3.24 s: waitchange /sdcard/Download/kpdx-save-B40.kdbx 45)
-[2026-12-08T05:50:35.939Z] kpdx-save.flow:8 host sh <work>/scripts/devstat.sh /sdcard/Download/kpdx-save-B40.kdbx after-save
+[2026-12-08T05:50:35.939Z] kpdx-save:8 host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-save-B40.kdbx after-save
 [2026-12-08T05:50:35.984Z]   | devstat after-save: 14953 bytes, mtime 2026-12-08 06:50:31.632000000 +0100 sha256 2dbd3087bbe91d0a097133344456ae63862338199a17bb9f7608ae82430ee36f
 [2026-12-08T05:50:35.984Z]   (0.04 s: host sh <home>/kpg-emulator/scripts/kpdx/devstat.sh /sdcard/Download/kpdx-save-B40.kdbx after-save)
 [2026-12-08T05:50:35.984Z] sleep 2.5
 [2026-12-08T05:50:38.485Z]   (2.50 s)
-[2026-12-08T05:50:38.485Z] kpdx-save.flow:9 list
+[2026-12-08T05:50:38.485Z] kpdx-save:9 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -143,4 +143,4 @@ total 20
 
 device kpdx-save-B40.kdbx sha256 2dbd3087bbe91d0a097133344456ae63862338199a17bb9f7608ae82430ee36f 14953 bytes, mtime 2026-12-08 06:50:31.632000000 +0100
 /sdcard/Download/kpdx-save-B40.kdbx: 1 file pulled, 0 skipped. 1.7 MB/s (14953 bytes in 0.008s)
-### flow rc=0 2026-12-08T05:50:40.871Z
+### case rc=0 2026-12-08T05:50:40.871Z

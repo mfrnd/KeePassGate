@@ -1,4 +1,4 @@
-### 2026-12-08T03:49:58.513Z dx-ch-entry kpdx ch-entry flow=kpdx-ch-entry.flow opened=B41 arriving=- reset=snapshot state=dx FLOW=kpdx-ch-entry.flow TYPED=typepwdx KEEP=DXEDIT:s04-notes.kdbx (versionName=4.5.8)
+### 2026-12-08T03:49:58.513Z dx-ch-entry kpdx ch-entry routine=kpdx-ch-entry opened=B41 arriving=- reset=snapshot state=dx ROUTINE=kpdx-ch-entry TYPED=typepwdx KEEP=DXEDIT:s04-notes.kdbx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 1.4 s, adb 0.3 s
 device clock 2026-12-08T03:28:26, host 2026-12-08T03:50:01.492Z
@@ -7,8 +7,8 @@ new session after the load (8.1 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B41.kdbx: 1 file pushed, 0 skipped. 107.7 MB/s (16085 bytes in 0.000s)
 given 16085 bytes, mtime 2026-12-08 04:40:09.000000000 +0100 sha256 0f53ae61dd306a00f32e8f8fab2215f864f462f30e6bb38a65bdb91b7a7c227e
-[2026-12-08T03:50:10.021Z] kpdx-ch-entry.flow:3 include kpdx-open.flow
-[2026-12-08T03:50:10.021Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T03:50:10.021Z] kpdx-ch-entry:3 include kpdx-open
+[2026-12-08T03:50:10.021Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,76 +25,76 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T03:50:10.582Z]   (0.56 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T03:50:10.582Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T03:50:10.582Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T03:50:12.477Z]   (1.90 s: waitfor rid:open_database_button 30)
-[2026-12-08T03:50:12.477Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T03:50:12.477Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T03:50:13.169Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:50:18.856Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T03:50:20.383Z]   desc:Show roots after 2 press(es)
 [2026-12-08T03:50:20.383Z]   (7.91 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T03:50:20.383Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T03:50:20.383Z] picker.flow:4 pick kpdx-ch-entry.kdbx
+[2026-12-08T03:50:20.383Z] kpdx-open:7 include picker
+[2026-12-08T03:50:20.383Z] picker:4 pick kpdx-ch-entry.kdbx
 [2026-12-08T03:50:21.327Z]   tapped (350, 1271) 'kpdx-ch-entry.kdbx'
 [2026-12-08T03:50:21.327Z]   (0.94 s: pick kpdx-ch-entry.kdbx)
-[2026-12-08T03:50:21.327Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T03:50:21.327Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T03:50:23.988Z]   (2.66 s: waitfor rid:password_text_view 40)
-[2026-12-08T03:50:23.988Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T03:50:23.988Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T03:50:28.382Z]   typed 35 characters
 [2026-12-08T03:50:28.382Z]   (4.39 s: typepw rid:password_text_view <the password>)
-[2026-12-08T03:50:28.383Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T03:50:28.383Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T03:50:29.631Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:50:35.306Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:50:41.315Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T03:50:46.687Z]   rid:add_button after 3 press(es)
 [2026-12-08T03:50:46.687Z]   (18.30 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T03:50:46.687Z] kpdx-ch-entry.flow:4 tapuntil node_text@^G$ node_text@^E1$ 40
+[2026-12-08T03:50:46.687Z] kpdx-ch-entry:4 tapuntil node_text@^G$ node_text@^E1$ 40
 [2026-12-08T03:50:47.092Z]   tapped (247, 713) 'G'
 [2026-12-08T03:50:52.735Z]   tapped (247, 713) 'G'
 [2026-12-08T03:50:54.602Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E1") after 2 press(es)
 [2026-12-08T03:50:54.603Z]   (7.92 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E1") 40)
-[2026-12-08T03:50:54.603Z] kpdx-ch-entry.flow:5 sleep 3
+[2026-12-08T03:50:54.603Z] kpdx-ch-entry:5 sleep 3
 [2026-12-08T03:50:57.603Z]   (3.00 s: sleep 3)
-[2026-12-08T03:50:57.603Z] kpdx-ch-entry.flow:6 set SEL ^E1
-[2026-12-08T03:50:57.603Z] kpdx-ch-entry.flow:7 log s01 the editor opened and validated with nothing changed
+[2026-12-08T03:50:57.603Z] kpdx-ch-entry:6 set SEL ^E1
+[2026-12-08T03:50:57.603Z] kpdx-ch-entry:7 log s01 the editor opened and validated with nothing changed
 [2026-12-08T03:50:57.603Z]   s01 the editor opened and validated with nothing changed
 [2026-12-08T03:50:57.603Z]   (0.00 s: log s01 the editor opened and validated with nothing changed)
-[2026-12-08T03:50:57.603Z] kpdx-ch-entry.flow:8 mark /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:50:57.603Z] kpdx-ch-entry:8 mark /sdcard/Download/kpdx-ch-entry.kdbx
 [2026-12-08T03:50:57.678Z]   marked /sdcard/Download/kpdx-ch-entry.kdbx sha256 0f53ae61dd306a00
 [2026-12-08T03:50:57.678Z]   (0.07 s: mark /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:50:57.678Z] kpdx-ch-entry.flow:9 include kpdx-sel-edit.flow
-[2026-12-08T03:50:57.678Z] kpdx-sel-edit.flow:3 longpressuntil node_text@^E1 menu_move 60 2000 600
+[2026-12-08T03:50:57.678Z] kpdx-ch-entry:9 include kpdx-sel-edit
+[2026-12-08T03:50:57.678Z] kpdx-sel-edit:3 longpressuntil node_text@^E1 menu_move 60 2000 600
 [2026-12-08T03:51:00.605Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T03:51:08.682Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T03:51:16.884Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T03:51:25.181Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T03:51:25.296Z]   rid:menu_move after 4 press(es)
 [2026-12-08T03:51:25.296Z]   (27.62 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("E1") rid:menu_move 60 2000 600)
-[2026-12-08T03:51:25.296Z] kpdx-sel-edit.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T03:51:25.296Z] kpdx-sel-edit:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T03:51:25.807Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:51:26.765Z]   text:Edit after 1 press(es)
 [2026-12-08T03:51:26.765Z]   (1.47 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T03:51:26.765Z] kpdx-sel-edit.flow:5 tap ^Edit$
+[2026-12-08T03:51:26.765Z] kpdx-sel-edit:5 tap ^Edit$
 [2026-12-08T03:51:28.262Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T03:51:28.262Z]   (1.50 s: tap text:Edit)
-[2026-12-08T03:51:28.262Z] kpdx-sel-edit.flow:6 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T03:51:28.262Z] kpdx-sel-edit:6 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T03:51:28.892Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T03:51:28.892Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T03:51:28.892Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T03:51:32.340Z]   typed 'dumm'
 [2026-12-08T03:51:32.341Z]   (3.45 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T03:51:32.341Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T03:51:32.341Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T03:51:32.550Z]   tapped (887, 1111) 'Check'
 [2026-12-08T03:51:35.209Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T03:51:35.209Z]   (2.87 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T03:51:35.209Z]   (6.95 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T03:51:35.209Z] kpdx-sel-edit.flow:7 waitfor entry_edit_validate 20
+[2026-12-08T03:51:35.209Z] kpdx-sel-edit:7 waitfor entry_edit_validate 20
 [2026-12-08T03:51:35.707Z]   (0.50 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T03:51:35.707Z] kpdx-ch-entry.flow:10 include kpdx-edit-validate.flow
-[2026-12-08T03:51:35.707Z] kpdx-edit-validate.flow:2 tapuntil entry_edit_validate add_button 30
+[2026-12-08T03:51:35.707Z] kpdx-ch-entry:10 include kpdx-edit-validate
+[2026-12-08T03:51:35.707Z] kpdx-edit-validate:2 tapuntil entry_edit_validate add_button 30
 [2026-12-08T03:51:36.444Z]   tapped (970, 2098) 'Validate'
 [2026-12-08T03:51:42.291Z]   tapped (970, 2098) 'Validate'
 [2026-12-08T03:51:46.665Z]   rid:add_button after 2 press(es)
 [2026-12-08T03:51:46.665Z]   (10.96 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T03:51:46.665Z] kpdx-edit-validate.flow:3 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-08T03:51:46.665Z] kpdx-edit-validate:3 ifthen modified.outside 4 kpdx-ow-dialog
 [2026-12-08T03:51:50.861Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T03:51:51.062Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T03:51:51.062Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -194,54 +194,54 @@ data="android.intent.category.LAUNCHER"
 [2026-12-08T03:51:51.064Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
 [2026-12-08T03:51:51.064Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
 [2026-12-08T03:51:51.064Z]   (4.40 s: ifthen textre:(?s).*modified outside.* 4)
-[2026-12-08T03:51:51.064Z] kpdx-edit-validate.flow:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
+[2026-12-08T03:51:51.064Z] kpdx-edit-validate:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
 [2026-12-08T03:51:54.282Z]   waitchange: /sdcard/Download/kpdx-ch-entry.kdbx changed after 0.0 s, stable, sha256 cb333453796ef60e
 [2026-12-08T03:51:54.282Z]   (3.22 s: waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45)
-[2026-12-08T03:51:54.282Z] kpdx-ch-entry.flow:11 pull <work>/work/runs/kpdx/ch-entry/s01-nochange.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:51:54.282Z] kpdx-ch-entry:11 pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s01-nochange.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
 15161 bytes, mtime 2026-12-08 04:51:42.020000000 +0100
 cb333453796ef60e7dec1939cddae290bddcc1b3aec513ab2ca3f3824106efcf  /sdcard/Download/kpdx-ch-entry.kdbx
 /sdcard/Download/kpdx-ch-entry.kdbx: 1 file pulled, 0 skipped. 0.9 MB/s (15161 bytes in 0.016s)
 [2026-12-08T03:51:54.367Z]   pulled /sdcard/Download/kpdx-ch-entry.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-entry/s01-nochange.kdbx
 [2026-12-08T03:51:54.367Z]   (0.08 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s01-nochange.kdbx /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:51:54.367Z] kpdx-ch-entry.flow:12 log s02 title
+[2026-12-08T03:51:54.367Z] kpdx-ch-entry:12 log s02 title
 [2026-12-08T03:51:54.367Z]   s02 title
 [2026-12-08T03:51:54.367Z]   (0.00 s: log s02 title)
-[2026-12-08T03:51:54.367Z] kpdx-ch-entry.flow:13 mark /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:51:54.367Z] kpdx-ch-entry:13 mark /sdcard/Download/kpdx-ch-entry.kdbx
 [2026-12-08T03:51:54.409Z]   marked /sdcard/Download/kpdx-ch-entry.kdbx sha256 cb333453796ef60e
 [2026-12-08T03:51:54.410Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:51:54.410Z] kpdx-ch-entry.flow:14 include kpdx-sel-edit.flow
-[2026-12-08T03:51:54.410Z] kpdx-sel-edit.flow:3 longpressuntil node_text@^E1 menu_move 60 2000 600
+[2026-12-08T03:51:54.410Z] kpdx-ch-entry:14 include kpdx-sel-edit
+[2026-12-08T03:51:54.410Z] kpdx-sel-edit:3 longpressuntil node_text@^E1 menu_move 60 2000 600
 [2026-12-08T03:51:57.389Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1'
 [2026-12-08T03:51:57.603Z]   rid:menu_move after 1 press(es)
 [2026-12-08T03:51:57.603Z]   (3.19 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("E1") rid:menu_move 60 2000 600)
-[2026-12-08T03:51:57.603Z] kpdx-sel-edit.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T03:51:57.603Z] kpdx-sel-edit:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T03:51:58.042Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:51:59.035Z]   text:Edit after 1 press(es)
 [2026-12-08T03:51:59.035Z]   (1.43 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T03:51:59.035Z] kpdx-sel-edit.flow:5 tap ^Edit$
+[2026-12-08T03:51:59.035Z] kpdx-sel-edit:5 tap ^Edit$
 [2026-12-08T03:52:00.334Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T03:52:00.334Z]   (1.30 s: tap text:Edit)
-[2026-12-08T03:52:00.334Z] kpdx-sel-edit.flow:6 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T03:52:00.334Z] kpdx-sel-edit:6 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T03:52:01.669Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T03:52:01.669Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T03:52:01.669Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T03:52:04.624Z]   typed 'dumm'
 [2026-12-08T03:52:04.624Z]   (2.95 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T03:52:04.624Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T03:52:04.624Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T03:52:05.015Z]   tapped (887, 1111) 'Check'
 [2026-12-08T03:52:08.003Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T03:52:08.003Z]   (3.38 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T03:52:08.003Z]   (7.67 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T03:52:08.003Z] kpdx-sel-edit.flow:7 waitfor entry_edit_validate 20
+[2026-12-08T03:52:08.003Z] kpdx-sel-edit:7 waitfor entry_edit_validate 20
 [2026-12-08T03:52:08.105Z]   (0.10 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T03:52:08.105Z] kpdx-ch-entry.flow:15 appendto ^E1$ -t
+[2026-12-08T03:52:08.105Z] kpdx-ch-entry:15 appendto ^E1$ -t
 [2026-12-08T03:52:13.528Z]   appended '-t': 'E1-t'
 [2026-12-08T03:52:13.528Z]   (5.42 s: append ui:new UiSelector().className("android.widget.EditText").text("E1") -t E1-t)
-[2026-12-08T03:52:13.528Z] kpdx-ch-entry.flow:16 include kpdx-edit-validate.flow
-[2026-12-08T03:52:13.528Z] kpdx-edit-validate.flow:2 tapuntil entry_edit_validate add_button 30
+[2026-12-08T03:52:13.528Z] kpdx-ch-entry:16 include kpdx-edit-validate
+[2026-12-08T03:52:13.528Z] kpdx-edit-validate:2 tapuntil entry_edit_validate add_button 30
 [2026-12-08T03:52:13.928Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T03:52:17.313Z]   rid:add_button after 1 press(es)
 [2026-12-08T03:52:17.313Z]   (3.79 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T03:52:17.313Z] kpdx-edit-validate.flow:3 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-08T03:52:17.313Z] kpdx-edit-validate:3 ifthen modified.outside 4 kpdx-ow-dialog
 [2026-12-08T03:52:21.422Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T03:52:21.630Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T03:52:21.631Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -341,55 +341,55 @@ cb333453796ef60e7dec1939cddae290bddcc1b3aec513ab2ca3f3824106efcf  /sdcard/Downlo
 [2026-12-08T03:52:21.633Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
 [2026-12-08T03:52:21.633Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
 [2026-12-08T03:52:21.633Z]   (4.32 s: ifthen textre:(?s).*modified outside.* 4)
-[2026-12-08T03:52:21.633Z] kpdx-edit-validate.flow:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
+[2026-12-08T03:52:21.633Z] kpdx-edit-validate:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
 [2026-12-08T03:52:24.779Z]   waitchange: /sdcard/Download/kpdx-ch-entry.kdbx changed after 0.0 s, stable, sha256 ab5c858f47bc9993
 [2026-12-08T03:52:24.779Z]   (3.15 s: waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45)
-[2026-12-08T03:52:24.780Z] kpdx-ch-entry.flow:17 pull <work>/work/runs/kpdx/ch-entry/s02-title.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:52:24.780Z] kpdx-ch-entry:17 pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s02-title.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
 15241 bytes, mtime 2026-12-08 04:52:13.480000000 +0100
 ab5c858f47bc99931f216b11e977faff626465fa74e04edda0e47bf2988e31d8  /sdcard/Download/kpdx-ch-entry.kdbx
 /sdcard/Download/kpdx-ch-entry.kdbx: 1 file pulled, 0 skipped. 3.0 MB/s (15241 bytes in 0.005s)
 [2026-12-08T03:52:24.867Z]   pulled /sdcard/Download/kpdx-ch-entry.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-entry/s02-title.kdbx
 [2026-12-08T03:52:24.868Z]   (0.09 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s02-title.kdbx /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:52:24.868Z] kpdx-ch-entry.flow:18 log s03 password
+[2026-12-08T03:52:24.868Z] kpdx-ch-entry:18 log s03 password
 [2026-12-08T03:52:24.868Z]   s03 password
 [2026-12-08T03:52:24.868Z]   (0.00 s: log s03 password)
-[2026-12-08T03:52:24.868Z] kpdx-ch-entry.flow:19 mark /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:52:24.868Z] kpdx-ch-entry:19 mark /sdcard/Download/kpdx-ch-entry.kdbx
 [2026-12-08T03:52:24.885Z]   marked /sdcard/Download/kpdx-ch-entry.kdbx sha256 ab5c858f47bc9993
 [2026-12-08T03:52:24.885Z]   (0.02 s: mark /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:52:24.885Z] kpdx-ch-entry.flow:20 include kpdx-sel-edit.flow
-[2026-12-08T03:52:24.886Z] kpdx-sel-edit.flow:3 longpressuntil node_text@^E1 menu_move 60 2000 600
+[2026-12-08T03:52:24.885Z] kpdx-ch-entry:20 include kpdx-sel-edit
+[2026-12-08T03:52:24.886Z] kpdx-sel-edit:3 longpressuntil node_text@^E1 menu_move 60 2000 600
 [2026-12-08T03:52:27.929Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1-t'
 [2026-12-08T03:52:28.044Z]   rid:menu_move after 1 press(es)
 [2026-12-08T03:52:28.044Z]   (3.16 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("E1") rid:menu_move 60 2000 600)
-[2026-12-08T03:52:28.044Z] kpdx-sel-edit.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T03:52:28.044Z] kpdx-sel-edit:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T03:52:28.463Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:52:29.421Z]   text:Edit after 1 press(es)
 [2026-12-08T03:52:29.422Z]   (1.38 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T03:52:29.422Z] kpdx-sel-edit.flow:5 tap ^Edit$
+[2026-12-08T03:52:29.422Z] kpdx-sel-edit:5 tap ^Edit$
 [2026-12-08T03:52:31.214Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T03:52:31.214Z]   (1.79 s: tap text:Edit)
-[2026-12-08T03:52:31.214Z] kpdx-sel-edit.flow:6 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T03:52:31.214Z] kpdx-sel-edit:6 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T03:52:31.322Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T03:52:31.322Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T03:52:31.322Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T03:52:34.119Z]   typed 'dumm'
 [2026-12-08T03:52:34.119Z]   (2.80 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T03:52:34.119Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T03:52:34.119Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T03:52:35.037Z]   tapped (887, 1111) 'Check'
 [2026-12-08T03:52:38.165Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T03:52:38.165Z]   (4.05 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T03:52:38.165Z]   (6.95 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T03:52:38.165Z] kpdx-sel-edit.flow:7 waitfor entry_edit_validate 20
+[2026-12-08T03:52:38.165Z] kpdx-sel-edit:7 waitfor entry_edit_validate 20
 [2026-12-08T03:52:38.190Z]   (0.03 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T03:52:38.190Z] kpdx-ch-entry.flow:21 appendto ^pw-e1-not-real$ -p
+[2026-12-08T03:52:38.190Z] kpdx-ch-entry:21 appendto ^pw-e1-not-real$ -p
 [2026-12-08T03:52:42.281Z]   append: ui:new UiSelector().className("android.widget.EditText").text("pw-e1-not-real") never took the focus (attempt 1)
 [2026-12-08T03:52:48.114Z]   appended '-p': 'pw-e1-not-real-p'
 [2026-12-08T03:52:48.114Z]   (9.92 s: append ui:new UiSelector().className("android.widget.EditText").text("pw-e1-not-real") -p pw-e1-not-real-p)
-[2026-12-08T03:52:48.114Z] kpdx-ch-entry.flow:22 include kpdx-edit-validate.flow
-[2026-12-08T03:52:48.114Z] kpdx-edit-validate.flow:2 tapuntil entry_edit_validate add_button 30
+[2026-12-08T03:52:48.114Z] kpdx-ch-entry:22 include kpdx-edit-validate
+[2026-12-08T03:52:48.114Z] kpdx-edit-validate:2 tapuntil entry_edit_validate add_button 30
 [2026-12-08T03:52:48.646Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T03:52:52.356Z]   rid:add_button after 1 press(es)
 [2026-12-08T03:52:52.356Z]   (4.24 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T03:52:52.356Z] kpdx-edit-validate.flow:3 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-08T03:52:52.356Z] kpdx-edit-validate:3 ifthen modified.outside 4 kpdx-ow-dialog
 [2026-12-08T03:52:56.358Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T03:52:59.415Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T03:52:59.415Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -489,56 +489,56 @@ ab5c858f47bc99931f216b11e977faff626465fa74e04edda0e47bf2988e31d8  /sdcard/Downlo
 [2026-12-08T03:52:59.417Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
 [2026-12-08T03:52:59.417Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
 [2026-12-08T03:52:59.417Z]   (7.06 s: ifthen textre:(?s).*modified outside.* 4)
-[2026-12-08T03:52:59.417Z] kpdx-edit-validate.flow:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
+[2026-12-08T03:52:59.417Z] kpdx-edit-validate:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
 [2026-12-08T03:53:02.585Z]   waitchange: /sdcard/Download/kpdx-ch-entry.kdbx changed after 0.0 s, stable, sha256 27dba277dac02875
 [2026-12-08T03:53:02.585Z]   (3.17 s: waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45)
-[2026-12-08T03:53:02.585Z] kpdx-ch-entry.flow:23 pull <work>/work/runs/kpdx/ch-entry/s03-password.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:53:02.585Z] kpdx-ch-entry:23 pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s03-password.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
 15305 bytes, mtime 2026-12-08 04:52:48.268000000 +0100
 27dba277dac028752f0140dfaa6cf210e58000c760d264c650682098b090ce15  /sdcard/Download/kpdx-ch-entry.kdbx
 /sdcard/Download/kpdx-ch-entry.kdbx: 1 file pulled, 0 skipped. 1.3 MB/s (15305 bytes in 0.011s)
 [2026-12-08T03:53:02.638Z]   pulled /sdcard/Download/kpdx-ch-entry.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-entry/s03-password.kdbx
 [2026-12-08T03:53:02.638Z]   (0.05 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s03-password.kdbx /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:53:02.638Z] kpdx-ch-entry.flow:24 log s04 notes
+[2026-12-08T03:53:02.638Z] kpdx-ch-entry:24 log s04 notes
 [2026-12-08T03:53:02.638Z]   s04 notes
 [2026-12-08T03:53:02.639Z]   (0.00 s: log s04 notes)
-[2026-12-08T03:53:02.639Z] kpdx-ch-entry.flow:25 mark /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:53:02.639Z] kpdx-ch-entry:25 mark /sdcard/Download/kpdx-ch-entry.kdbx
 [2026-12-08T03:53:02.694Z]   marked /sdcard/Download/kpdx-ch-entry.kdbx sha256 27dba277dac02875
 [2026-12-08T03:53:02.694Z]   (0.06 s: mark /sdcard/Download/kpdx-ch-entry.kdbx)
-[2026-12-08T03:53:02.695Z] kpdx-ch-entry.flow:26 include kpdx-sel-edit.flow
-[2026-12-08T03:53:02.695Z] kpdx-sel-edit.flow:3 longpressuntil node_text@^E1 menu_move 60 2000 600
+[2026-12-08T03:53:02.695Z] kpdx-ch-entry:26 include kpdx-sel-edit
+[2026-12-08T03:53:02.695Z] kpdx-sel-edit:3 longpressuntil node_text@^E1 menu_move 60 2000 600
 [2026-12-08T03:53:05.838Z]   long-pressed (600, 856) for 2000 ms on the line of 'E1-t'
 [2026-12-08T03:53:05.944Z]   rid:menu_move after 1 press(es)
 [2026-12-08T03:53:05.944Z]   (3.25 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").textStartsWith("E1") rid:menu_move 60 2000 600)
-[2026-12-08T03:53:05.944Z] kpdx-sel-edit.flow:4 tapuntil More.options#2 ^Edit$ 30
+[2026-12-08T03:53:05.944Z] kpdx-sel-edit:4 tapuntil More.options#2 ^Edit$ 30
 [2026-12-08T03:53:06.241Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T03:53:07.308Z]   text:Edit after 1 press(es)
 [2026-12-08T03:53:07.309Z]   (1.36 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Edit 30)
-[2026-12-08T03:53:07.309Z] kpdx-sel-edit.flow:5 tap ^Edit$
+[2026-12-08T03:53:07.309Z] kpdx-sel-edit:5 tap ^Edit$
 [2026-12-08T03:53:08.584Z]   tapped (799, 1966) 'Edit'
 [2026-12-08T03:53:08.584Z]   (1.28 s: tap text:Edit)
-[2026-12-08T03:53:08.584Z] kpdx-sel-edit.flow:6 ifthen setup_check_password_edit_text 8 kpdx-verify.flow
+[2026-12-08T03:53:08.584Z] kpdx-sel-edit:6 ifthen setup_check_password_edit_text 8 kpdx-verify
 [2026-12-08T03:53:09.111Z]   rid:setup_check_password_edit_text is there
-[2026-12-08T03:53:09.112Z] kpdx-verify.flow:3 type setup_check_password_edit_text dumm
+[2026-12-08T03:53:09.112Z] kpdx-verify:3 type setup_check_password_edit_text dumm
 [2026-12-08T03:53:12.851Z]   typed 'dumm'
 [2026-12-08T03:53:12.851Z]   (3.74 s: type rid:setup_check_password_edit_text dumm)
-[2026-12-08T03:53:12.851Z] kpdx-verify.flow:4 tapuntil ^Check$ entry_edit_validate 30
+[2026-12-08T03:53:12.851Z] kpdx-verify:4 tapuntil ^Check$ entry_edit_validate 30
 [2026-12-08T03:53:13.245Z]   tapped (887, 1111) 'Check'
 [2026-12-08T03:53:17.207Z]   rid:entry_edit_validate after 1 press(es)
 [2026-12-08T03:53:17.207Z]   (4.36 s: tapuntil text:Check rid:entry_edit_validate 30)
 [2026-12-08T03:53:17.207Z]   (8.62 s: ifthen rid:setup_check_password_edit_text 8)
-[2026-12-08T03:53:17.207Z] kpdx-sel-edit.flow:7 waitfor entry_edit_validate 20
+[2026-12-08T03:53:17.207Z] kpdx-sel-edit:7 waitfor entry_edit_validate 20
 [2026-12-08T03:53:17.362Z]   (0.15 s: waitfor rid:entry_edit_validate 20)
-[2026-12-08T03:53:17.362Z] kpdx-ch-entry.flow:27 appendto ^ordinary.notes$ -n
+[2026-12-08T03:53:17.362Z] kpdx-ch-entry:27 appendto ^ordinary.notes$ -n
 [2026-12-08T03:53:21.224Z]   append: ui:new UiSelector().className("android.widget.EditText").text("ordinary notes") never took the focus (attempt 1)
 [2026-12-08T03:53:25.400Z]   append: ui:new UiSelector().className("android.widget.EditText").text("ordinary notes") never took the focus (attempt 2)
 [2026-12-08T03:53:31.701Z]   appended '-n': 'ordinary notes-n'
 [2026-12-08T03:53:31.702Z]   (14.34 s: append ui:new UiSelector().className("android.widget.EditText").text("ordinary notes") -n ordinary notes-n)
-[2026-12-08T03:53:31.702Z] kpdx-ch-entry.flow:28 include kpdx-edit-validate.flow
-[2026-12-08T03:53:31.702Z] kpdx-edit-validate.flow:2 tapuntil entry_edit_validate add_button 30
+[2026-12-08T03:53:31.702Z] kpdx-ch-entry:28 include kpdx-edit-validate
+[2026-12-08T03:53:31.702Z] kpdx-edit-validate:2 tapuntil entry_edit_validate add_button 30
 [2026-12-08T03:53:32.311Z]   tapped (970, 1413) 'Validate'
 [2026-12-08T03:53:37.083Z]   rid:add_button after 1 press(es)
 [2026-12-08T03:53:37.083Z]   (5.38 s: tapuntil rid:entry_edit_validate rid:add_button 30)
-[2026-12-08T03:53:37.083Z] kpdx-edit-validate.flow:3 ifthen modified.outside 4 kpdx-ow-dialog.flow
+[2026-12-08T03:53:37.083Z] kpdx-edit-validate:3 ifthen modified.outside 4 kpdx-ow-dialog
 [2026-12-08T03:53:41.148Z]   textre:(?s).*modified outside.* is not there
 [2026-12-08T03:53:41.205Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
 [2026-12-08T03:53:41.205Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
@@ -638,10 +638,10 @@ ab5c858f47bc99931f216b11e977faff626465fa74e04edda0e47bf2988e31d8  /sdcard/Downlo
 [2026-12-08T03:53:41.207Z]   ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
 [2026-12-08T03:53:41.207Z]   ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
 [2026-12-08T03:53:41.207Z]   (4.12 s: ifthen textre:(?s).*modified outside.* 4)
-[2026-12-08T03:53:41.207Z] kpdx-edit-validate.flow:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
+[2026-12-08T03:53:41.207Z] kpdx-edit-validate:4 waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45
 [2026-12-08T03:53:44.374Z]   waitchange: /sdcard/Download/kpdx-ch-entry.kdbx changed after 0.0 s, stable, sha256 f725b9aeacf97bd1
 [2026-12-08T03:53:44.374Z]   (3.17 s: waitchange /sdcard/Download/kpdx-ch-entry.kdbx 45)
-[2026-12-08T03:53:44.374Z] kpdx-ch-entry.flow:29 pull <work>/work/runs/kpdx/ch-entry/s04-notes.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
+[2026-12-08T03:53:44.374Z] kpdx-ch-entry:29 pull <home>/kpg-emulator/work/runs/kpdx/ch-entry/s04-notes.kdbx /sdcard/Download/kpdx-ch-entry.kdbx
 15385 bytes, mtime 2026-12-08 04:53:31.880000000 +0100
 f725b9aeacf97bd1f08acb4eb284af6ff6210889e02887ea2d41078a5f07e39e  /sdcard/Download/kpdx-ch-entry.kdbx
 /sdcard/Download/kpdx-ch-entry.kdbx: 1 file pulled, 0 skipped. 2.6 MB/s (15385 bytes in 0.006s)
@@ -653,4 +653,4 @@ total 20
 device kpdx-ch-entry.kdbx sha256 f725b9aeacf97bd1f08acb4eb284af6ff6210889e02887ea2d41078a5f07e39e 15385 bytes, mtime 2026-12-08 04:53:31.880000000 +0100
 /sdcard/Download/kpdx-ch-entry.kdbx: 1 file pulled, 0 skipped. 2.6 MB/s (15385 bytes in 0.006s)
 kept as the base DXEDIT: s04-notes.kdbx sha256 f725b9aeacf97bd1f08acb4eb284af6ff6210889e02887ea2d41078a5f07e39e
-### flow rc=0 2026-12-08T03:53:46.639Z
+### case rc=0 2026-12-08T03:53:46.639Z

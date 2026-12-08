@@ -284,8 +284,11 @@ in `<tag>.logcat.txt` beside its step log.
 
 **The steps** are `steps.py`'s vocabulary, each case a list of them in `k2a_cases.py`,
 `k2a_bg_cases.py`, `kpdx_cases.py` and `kpd_cases.py`. Every step is logged with its UTC time under
-its label, a routine's name and the step's number in it (`k2a-ow-edit.flow:14 sleep 4`), which the
-checks find steps by; a press is logged with the center pressed and the label of the element.
+its label, the name its case file gives the routine and the step's number in it
+(`k2a-ow-edit:14 sleep 4`), a host script named by the path the step runs it from, which the checks
+find steps by; a press is logged with the center pressed and the label of the element. A case's
+batch line names its routine (`ROUTINE=`), which its step log's first line names, and the log ends
+with the case's outcome (`### case rc=0`).
 Where a case measures the file written, a save is followed by a wait for the thing itself: the
 device's file written and steady (`devsaved`), the cache's (`cachesaved`), the server's
 (`serversaved`), or a request reaching the server and 2 s of quiet (`davrequest`). Where it measures

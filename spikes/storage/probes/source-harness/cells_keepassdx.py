@@ -6,7 +6,7 @@ does not hold, read from the ground's part of that measurement.
 
 Two sets, each a program of calibrate.py:
 
-  kpdx-dx  KeePassDX 4.5.8: the plain saves (`kpdx-save.flow`), the refusal of the base with
+  kpdx-dx  KeePassDX 4.5.8: the plain saves (`kpdx-save`), the refusal of the base with
            unknown elements, every chain (one cell each: its steps and their saves in order, the
            file of every step the measurement counted), the overwrites whose file was read back
            (the copy the program held, or the arriving copy where it read the file again), and the
@@ -153,7 +153,7 @@ def _chains():
     out += _chain("ch-move", "B41", [
         ("s01-e1-into-n", ["view-group G", "move-entry E1 N", "view-group N"]),
     ])
-    # The paste meant for N landed in G itself: the flow pasted before it had entered N (the
+    # The paste meant for N landed in G itself: the case pasted before it had entered N (the
     # paper's 2.7), which the ground's file holds.
     out += _chain("ch-copy", "B41", [
         ("s01-e1-copied", ["view-group G", "copy-entry E1 G"]),
@@ -186,10 +186,10 @@ def _overwrites():
         held.add(d.name)
     for tag in sorted(held):
         lines = (REC / "logs" / "runs" / "kpdx" / (tag + ".log")).read_text(encoding="utf-8").splitlines()
-        if not any(x.startswith("### flow rc=0") for x in lines):
+        if not any(x.startswith("### case rc=0") for x in lines):
             continue  # an attempt the measurement does not count, its case failed (`ow-fg-diff-plus11-r1`)
         p = header(lines[0])
-        flow, arriving = p["flow"], p["ARRIVING"]
+        routine, arriving = p["routine"], p["ARRIVING"]
         # The entry's title is the case's TITLE, or the one the run typed.
         typed = [m.group(1) for m in (re.search(r"type \^Title\$ (\S+)", x) for x in lines) if m]
         entry = p.get("TITLE") or (typed[-1] if typed else "phone-ow")
@@ -201,14 +201,14 @@ def _overwrites():
         back = REC / "sync" / f"back-{tag}-kpdx-{tag}" / "phone.dump.txt"
         if back.exists():
             files.append((name, back))
-        if flow == "kpdx-ow-kill.flow":
+        if routine == "kpdx-ow-kill":
             # A new process: the file opened again is the arriving copy.
             script = ["open " + _base(arriving), "view-group Root", "add Root " + entry]
-        elif flow == "kpdx-ow-inplace.flow":
+        elif routine == "kpdx-ow-inplace":
             script = ["open " + _base("OLD"), "view-group Root", "view-group G", "recycle E2"]
-        elif flow == "kpdx-ow-bg.flow":
+        elif routine == "kpdx-ow-bg":
             script = ["open " + _base("OLD"), "view-group Root", "view-group Root", "add Root " + entry]
-        elif flow == "kpdx-ow-fg.flow":
+        elif routine == "kpdx-ow-fg":
             script = ["open " + _base("OLD"), "view-group Root", "add Root " + entry]
         else:
             continue
@@ -247,8 +247,8 @@ def kpdx_cells():
 
 # ---------------------------------------------------------------------- Keepass2Android
 
-# Item 7 (the paper's 8.2): Keepass2Android's `k2a-A.flow` (open, an entry added, save) on four of
-# KeePassDX's files, and its `k2a-merge.flow` (open, DESK put over the file, an entry added, the
+# Item 7 (the paper's 8.2): Keepass2Android's `k2a-A` (open, an entry added, save) on four of
+# KeePassDX's files, and its `k2a-merge` (open, DESK put over the file, an entry added, the
 # save's question answered "Yes, merge") on one. Each file is the harness's own KeePassDX output
 # of the same run, held to the ground's base in the kpdx-dx set.
 DX_FILES = {

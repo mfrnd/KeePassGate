@@ -121,10 +121,10 @@ class Log:
         return [i for i, x in enumerate(self.lines) if r.search(x)]
 
     def step(self, rx, start=0):
-        return self.find(r'^\[[^]]+\] \S+\.flow:\d+ ' + rx, start)
+        return self.find(r'^\[[^]]+\] \S+:\d+ ' + rx, start)
 
     def rc(self):
-        got = [x for x in self.lines if x.startswith('### flow rc=')]
+        got = [x for x in self.lines if x.startswith('### case rc=')]
         return got[-1] if got else ''
 
     def failed(self):
@@ -307,7 +307,7 @@ PACED = S4M + S4O + S4B + S4P + S5P + S6 + S7
 
 
 def counted(x, tags):
-    out = [check(x.log(t).rc().startswith('### flow rc=0') and not x.log(t).failed() and
+    out = [check(x.log(t).rc().startswith('### case rc=0') and not x.log(t).failed() and
                  os.path.exists(os.path.join(x.root, 'runs', t, 'server.kdbx.dump.txt')),
                  '', f'{t}: {x.log(t).rc()}, {len(x.log(t).failed())} failures') for t in tags]
     out.append(check(True, f'{len(tags)} runs: rc=0, no failure, the server read back'))
@@ -459,7 +459,7 @@ def _(x):
     out = []
     for t in SECTION2 + SECTION3 + SECTION4:
         lg = x.log(t)
-        o, u = lg.step(r'include k2a-sy-open\.flow'), lg.step(r'tap pass_ok')
+        o, u = lg.step(r'include k2a-sy-open$'), lg.step(r'tap pass_ok')
         c = lg.step(r'clear \^OK\$ start_open_file', o)
         seen = lg.listed(o, u)
         ok = (o >= 0 and c > o and any(re.search(r"tapped (text:OK|\(\d+, \d+\) 'OK')$", y) for y in lg.lines[c + 1:c + 4])
@@ -591,7 +591,7 @@ def _(x):
     return all_of(
         check(nc == [ATTEMPT] and runs == [ATTEMPT] and sorted({r for r, _ in x.verdicts_nc}) == [ATTEMPT],
               'its step log, read-backs and verdicts alone', f'logs {nc}, runs {runs}'),
-        check(lg.find(r"tap \^kpg-s5B-save-bgsync-r1\.kdbx\$") >= 0 and lg.rc().startswith('### flow rc=1') and
+        check(lg.find(r"tap \^kpg-s5B-save-bgsync-r1\.kdbx\$") >= 0 and lg.rc().startswith('### case rc=1') and
               lg.merge_dialogs() and any('assert failed: ^this-case-expected-no-question$' in y for y in lg.failed()),
               'kpg-s5B-save-bgsync-r1.kdbx; the question came, the case failed there'))
 
@@ -844,7 +844,7 @@ def same_file(x, tags):
 sync_row('1', S1, 1, ('open; look; Synchronize database...; look', in_order(r'tap \^Synchronize\.database', r'tap \^KeePassGate\$')),
          ('no dialog, no toast: the 20 s of events after the press only the window\'s own',
           plus(lambda x, t: no_question(x, t), events_only_window('synchronize'),
-               lambda x, t: check(x.log(t[0]).step(r'host sh \S+/events\.sh 20 synchronize$') > 0, '20 s of events'))),
+               lambda x, t: check(x.log(t[0]).step(r'events 20 synchronize$') > 0, '20 s of events'))),
          ('SOLD, byte for byte, its time unchanged', plus(lambda x, t: server_is(x, t, 'SOLD'),
                                                           stat_same('before-sync', 'after-sync'), stat_same('before-sync', 'end'))),
          ('SOLD', lambda x, t: all_of(*[check(x.dump(r, 'cache').sha == x.base('SOLD').sha, 'the cache SOLD') for r in t])))
@@ -898,7 +898,7 @@ def s3b_showed(x, tags):
 
 
 sync_row('3b', S3B, 1, ('open; server stopped; P2 edited and saved; server started; Synchronize database...',
-                        in_order(r'host sh \S+/server\.sh stop$', r'tap menu_save$', r'host sh \S+/server\.sh start$',
+                        in_order(r'host sh \S+/rclone\.sh stop$', r'tap menu_save$', r'host sh \S+/rclone\.sh start$',
                                  r'tap \^Synchronize\.database')),
          (('no dialog and no toast at the save, its events the notification and the progress window "Working..."; '
            'none at Synchronize'), s3b_showed),
@@ -934,15 +934,15 @@ sync_row('3c', S3C, 2, (('open; Work on internal cache only; P2 edited and saved
 
 def s4_seq(offline):
     def fn(x, tags):
-        steps = ([r'tap \^Work\.on\.internal\.cache\.only\$'] if not offline else [r'host sh \S+/server\.sh stop$'])
+        steps = ([r'tap \^Work\.on\.internal\.cache\.only\$'] if not offline else [r'host sh \S+/rclone\.sh stop$'])
         steps += [r'appendpw entry_password -phone$', r'text phone-new$', r'host sh \S+/mksnew\.sh ']
         steps += ([r'tap \^Synchronize\.cache\.copy\.with\.source\$', r'tap \^Synchronize\.database'] if not offline else
-                  [r'host sh \S+/server\.sh start$', r'tap \^Synchronize\.database'])
+                  [r'host sh \S+/rclone\.sh start$', r'tap \^Synchronize\.database'])
         out = [in_order(*steps)(x, tags)]
         for t in tags:
             lg = x.log(t)
             edits = [lg.step(rf'tap \^{a}\$') for a in ('P2', 'Q1', 'Q2', 'Q3')]
-            saved = lg.all(r'flow:\d+ tap menu_save$')
+            saved = lg.all(r'\] \S+:\d+ tap menu_save$')
             put = lg.step(r'host sh \S+/mksnew\.sh ')
             first_q = lg.merge_dialogs()[0] if lg.merge_dialogs() else len(lg.lines)
             before = len([s for s in saved if s < put])
@@ -1176,10 +1176,10 @@ def _(x):
        'again, the password screen for the same URL, unlocked; look; Synchronize database...; look')
 def _(x):
     out = [in_order(r'tap menu_lock$', r'tap QuickUnlock_buttonLock$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
-                    r'include k2a-reopen\.flow', r'tap pass_ok$', r'tap \^Synchronize\.database')(x, S8)]
+                    r'include k2a-reopen$', r'tap pass_ok$', r'tap \^Synchronize\.database')(x, S8)]
     for t in S8:
         lg = x.log(t)
-        r = lg.step(r'include k2a-reopen\.flow')
+        r = lg.step(r'include k2a-reopen$')
         out.append(check(f'http://10.0.2.2:8080/kpg-{t}.kdbx' in lg.listed(r, lg.step(r'tap pass_ok$', r)), '',
                          f'{t}: the password screen after the reopen does not name the URL'))
     out.append(check(True, 'the password screen after the reopen named the same URL'))
@@ -1197,7 +1197,7 @@ def _(x):
     out = []
     for t in S8:
         lg = x.log(t)
-        r = lg.step(r'include k2a-reopen\.flow')
+        r = lg.step(r'include k2a-reopen$')
         i = lg.step(r'tap \^KeePassGate\$', r)
         j = lg.step(r'key BACK', i)
         pull = lg.find(r'-> cache-after-reopen\.kdbx ', r)
@@ -1222,7 +1222,7 @@ def _(x):
        'SNEW-fixed put; the last three characters, its QuickUnlock button; look; P2 edited and saved')
 def _(x):
     out = [in_order(r'tap menu_lock$', r'waitfor QuickUnlock_password ', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
-                    r'typepw QuickUnlock_password ile$', r'tap QuickUnlock_button\$', r'include k2a-sy-look\.flow',
+                    r'typepw QuickUnlock_password ile$', r'tap QuickUnlock_button\$', r'include k2a-sy-look$',
                     r'tap menu_save$')(x, S9)]
     lg = x.log(S9[0])
     i = lg.step(r'typepw QuickUnlock_password ile$')

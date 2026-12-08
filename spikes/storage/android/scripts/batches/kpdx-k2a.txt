@@ -3,8 +3,8 @@
 # stored, both programs on the same device, in the measurement's order. The DX* bases are made
 # earlier in the same run (kpdx-bases.txt and kpdx-hang.txt); a case whose base no case made is not
 # run.
-k2a-on-dx DXMFPD - k2a-DXMFPD FLOW=k2a-A.flow ENTRY=k2a-added
-k2a-on-dx DXSAVE - k2a-DXSAVE FLOW=k2a-A.flow ENTRY=k2a-added
-k2a-on-dx DXAES - k2a-DXAES FLOW=k2a-A.flow ENTRY=k2a-added
-k2a-on-dx DXEDIT - k2a-DXEDIT FLOW=k2a-A.flow ENTRY=k2a-added
-k2a-merge-on-dx DXEDIT DESK k2a-merge-DXEDIT-DESK FLOW=k2a-merge.flow ENTRY=k2a-merged
+k2a-on-dx DXMFPD - k2a-DXMFPD ROUTINE=k2a-A ENTRY=k2a-added
+k2a-on-dx DXSAVE - k2a-DXSAVE ROUTINE=k2a-A ENTRY=k2a-added
+k2a-on-dx DXAES - k2a-DXAES ROUTINE=k2a-A ENTRY=k2a-added
+k2a-on-dx DXEDIT - k2a-DXEDIT ROUTINE=k2a-A ENTRY=k2a-added
+k2a-merge-on-dx DXEDIT DESK k2a-merge-DXEDIT-DESK ROUTINE=k2a-merge ENTRY=k2a-merged

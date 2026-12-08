@@ -463,8 +463,8 @@ def counted(x, prog):
 
 
 def outcome(log):
-    """A step log's last outcome line, `### flow rc=<n> ...`."""
-    got = [y for y in log if y.startswith('### flow rc=')]
+    """A step log's last outcome line, `### case rc=<n> ...`."""
+    got = [y for y in log if y.startswith('### case rc=')]
     return got[-1] if got else ''
 
 
@@ -500,7 +500,7 @@ def _(x):
     ok_p = len(p) == 8 and sum(t.startswith('save-') for t in p) == 4 and 'menus' in p
     ok_d = len(d) == 15 and sum(t.startswith('save-') for t in d) == 4 and sum(t.startswith('merge-') for t in d) == 6
     failed = [f'{pr} {t}' for pr, ts in (('k2a', k), ('kpd', p), ('kpdx', d)) for t in ts
-              if not outcome(x.log('runs', pr, t + '.log')).startswith('### flow rc=0 ')]
+              if not outcome(x.log('runs', pr, t + '.log')).startswith('### case rc=0 ')]
     nc = []
     for prog in ('k2a', 'kpd', 'kpdx'):
         for sub in (os.path.join('logs', 'runs', prog, 'not-counted'), os.path.join('runs', prog, 'not-counted')):
@@ -512,7 +512,7 @@ def _(x):
             [os.path.join('runs', 'kpd', 'not-counted', t) for t in deliberate])
     return all_of(check(ok_k, f'k2a: {len(k)} logs'), check(ok_p, f'kpd: {len(p)} logs'),
                   check(ok_d, f'kpdx: {len(d)} logs'),
-                  check(not failed, 'every counted log ends with flow rc=0', 'not rc=0: ' + ', '.join(failed)),
+                  check(not failed, 'every counted log ends with case rc=0', 'not rc=0: ' + ', '.join(failed)),
                   check(nc == want, 'below not-counted: ' + ', '.join(nc)))
 
 
@@ -690,7 +690,7 @@ def _(x):
        'of the recycle bin')
 def _(x):
     log = read(os.path.join(x.root, 'overwrite', 'logs', 'explore', 'k2a-menu.log'))
-    i = [k for k, y in enumerate(log) if re.search(r'x-k2a-menu\.flow:\d+ list$', y)]
+    i = [k for k, y in enumerate(log) if re.search(r'x-k2a-menu:\d+ list$', y)]
     items = []
     for y in log[i[0] + 1:] if i else []:
         if y.startswith('['):
@@ -805,7 +805,7 @@ def _(x):
     log = x.log('runs', 'kpd', 'menus.log')
     lists, cur = [], None
     for y in log:
-        if re.search(r'kpd-menus\.flow:\d+ list$', y):
+        if re.search(r'kpd-menus:\d+ list$', y):
             cur = []
             lists.append(cur)
         elif cur is not None:
@@ -918,15 +918,15 @@ def _(x):
     out = []
     for t in UNCHANGED:
         log, pushed, dev, _ = unchanged_run(x, t)
-        typed = [y for y in log if re.search(r'kpd-edit-unchanged\.flow:\d+ (append|appendpw|type) ', y)]
-        save = next((i for i, y in enumerate(log) if re.search(r'kpd-edit-unchanged\.flow:\d+ tapor entry_save ', y)), -1)
+        typed = [y for y in log if re.search(r'kpd-edit-unchanged:\d+ (append|appendpw|type) ', y)]
+        save = next((i for i, y in enumerate(log) if re.search(r'kpd-edit-unchanged:\d+ tapor entry_save ', y)), -1)
         tap = next((y for y in log[save + 1:] if re.search(r"tapped .*'SAVE'$", y)), '') if save >= 0 else ''
         pressed = datetime.fromisoformat(tap[1:24]) if tap else None
         m = [re.search(r' mtime (\S+) (\d\d:\d\d:\d\d\.\d{6})\d* \+0100$', y) for y in log if y.startswith('device ')]
         written = (datetime.fromisoformat(f'{m[-1].group(1)}T{m[-1].group(2)}') - timedelta(hours=1)) if m and m[-1] \
             else None
         gap = abs((written - pressed).total_seconds()) if written and pressed else 99.0
-        out.append(check(outcome(log).startswith('### flow rc=0 ') and not typed and pushed and dev and
+        out.append(check(outcome(log).startswith('### case rc=0 ') and not typed and pushed and dev and
                          dev[-1] != pushed[0] and gap <= 1,
                          f'{t}: rc=0, nothing typed, the file written {gap:.1f} s from the press on SAVE '
                          f'({pushed[:1] and pushed[0][:8]} to {dev[-1:] and dev[-1][:8]})',
@@ -968,7 +968,7 @@ def _(x):
     s = x.run('kpd', 'edit-e1')
     log = x.log('runs', 'kpd', 'not-counted', 'edit-e1-password-not-typed.log')
     a, c = Counter(masked(r)), Counter(masked(s))
-    return all_of(check(outcome(log).startswith('### flow rc=0 '), 'the case ended: ' + outcome(log)),
+    return all_of(check(outcome(log).startswith('### case rc=0 '), 'the case ended: ' + outcome(log)),
                   present(r, r'^E E1 S Password p=1 "pw-e1-not-real-phone"$'),
                   version_added(b, r, 'E1', 'H2026-11-01T14:00:00Z', False),
                   moved(b, r, 'E E1', 't.modified'), moved(b, r, 'G G', 't.modified'), moved(b, r, 'G Root', 't.modified'),

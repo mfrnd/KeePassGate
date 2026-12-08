@@ -50,4 +50,4 @@ total 312
 
 device k2a-add-r2.kdbx sha256 79fc14d9a36c6e26aefe1ae1c97c30426a47f9e3d1658238bf67fd316fdc539a 313605 bytes, mtime 2026-12-08 02:03:33.408000000 +0100
 /sdcard/Download/k2a-add-r2.kdbx: 1 file pulled, 0 skipped. 49.0 MB/s (313605 bytes in 0.006s)
-### flow rc=0 2026-12-08T01:03:37.400Z
+### case rc=0 2026-12-08T01:03:37.400Z

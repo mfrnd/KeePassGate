@@ -1,4 +1,4 @@
-### 2026-12-08T06:08:21.258Z dx-ch-delete kpdx ch-delete flow=kpdx-ch-delete.flow opened=B41 arriving=- reset=snapshot state=dx FLOW=kpdx-ch-delete.flow TYPED=typepwdx (versionName=4.5.8)
+### 2026-12-08T06:08:21.258Z dx-ch-delete kpdx ch-delete routine=kpdx-ch-delete opened=B41 arriving=- reset=snapshot state=dx ROUTINE=kpdx-ch-delete TYPED=typepwdx (versionName=4.5.8)
 OK
 load: ram.bin 100% in the page cache before, 0 MB read from the disk, console 2.9 s, adb 0.4 s
 device clock 2026-12-08T04:56:54, host 2026-12-08T06:08:25.913Z
@@ -7,8 +7,8 @@ new session after the load (8.2 s)
 state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
 <home>/kpg-emulator/files/bases/B41.kdbx: 1 file pushed, 0 skipped. 110.8 MB/s (16085 bytes in 0.000s)
 given 16085 bytes, mtime 2026-12-08 06:58:33.000000000 +0100 sha256 0f53ae61dd306a00f32e8f8fab2215f864f462f30e6bb38a65bdb91b7a7c227e
-[2026-12-08T06:08:34.570Z] kpdx-ch-delete.flow:3 include kpdx-open.flow
-[2026-12-08T06:08:34.571Z] kpdx-open.flow:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+[2026-12-08T06:08:34.570Z] kpdx-ch-delete:3 include kpdx-open
+[2026-12-08T06:08:34.571Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
   bash arg: -p
   bash arg: com.kunzisoft.keepass.libre
   bash arg: -c
@@ -25,234 +25,234 @@ args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
 data="com.kunzisoft.keepass.libre"
 data="android.intent.category.LAUNCHER"
 [2026-12-08T06:08:35.244Z]   (0.67 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
-[2026-12-08T06:08:35.244Z] kpdx-open.flow:5 waitfor open_database_button 30
+[2026-12-08T06:08:35.244Z] kpdx-open:5 waitfor open_database_button 30
 [2026-12-08T06:08:37.258Z]   (2.01 s: waitfor rid:open_database_button 30)
-[2026-12-08T06:08:37.258Z] kpdx-open.flow:6 tapuntil open_database_button Show.roots 40
+[2026-12-08T06:08:37.258Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
 [2026-12-08T06:08:37.716Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:08:43.046Z]   tapped (799, 2108) 'Open existing vault'
 [2026-12-08T06:08:44.642Z]   desc:Show roots after 2 press(es)
 [2026-12-08T06:08:44.642Z]   (7.38 s: tapuntil rid:open_database_button desc:Show roots 40)
-[2026-12-08T06:08:44.642Z] kpdx-open.flow:7 include picker.flow
-[2026-12-08T06:08:44.642Z] picker.flow:4 pick kpdx-ch-delete.kdbx
+[2026-12-08T06:08:44.642Z] kpdx-open:7 include picker
+[2026-12-08T06:08:44.642Z] picker:4 pick kpdx-ch-delete.kdbx
 [2026-12-08T06:08:45.436Z]   tapped (350, 1271) 'kpdx-ch-delete.kdbx'
 [2026-12-08T06:08:45.436Z]   (0.79 s: pick kpdx-ch-delete.kdbx)
-[2026-12-08T06:08:45.436Z] kpdx-open.flow:8 waitfor password_text_view 40
+[2026-12-08T06:08:45.436Z] kpdx-open:8 waitfor password_text_view 40
 [2026-12-08T06:08:49.914Z]   (4.48 s: waitfor rid:password_text_view 40)
-[2026-12-08T06:08:49.914Z] kpdx-open.flow:9 typepwdx <the password>
+[2026-12-08T06:08:49.914Z] kpdx-open:9 typepwdx <the password>
 [2026-12-08T06:08:52.801Z]   typed 35 characters
 [2026-12-08T06:08:52.802Z]   (2.89 s: typepw rid:password_text_view <the password>)
-[2026-12-08T06:08:52.802Z] kpdx-open.flow:10 tapuntil activity_password_open_button add_button 60
+[2026-12-08T06:08:52.802Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
 [2026-12-08T06:08:53.319Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:08:58.978Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:09:04.685Z]   tapped (895, 1435) 'Unlock'
 [2026-12-08T06:09:09.932Z]   rid:add_button after 3 press(es)
 [2026-12-08T06:09:09.933Z]   (17.13 s: tapuntil rid:activity_password_open_button rid:add_button 60)
-[2026-12-08T06:09:09.933Z] kpdx-ch-delete.flow:4 tapuntil node_text@^G$ node_text@^E2$ 40
+[2026-12-08T06:09:09.933Z] kpdx-ch-delete:4 tapuntil node_text@^G$ node_text@^E2$ 40
 [2026-12-08T06:09:10.268Z]   tapped (247, 713) 'G'
 [2026-12-08T06:09:16.835Z]   tapped (247, 713) 'G'
 [2026-12-08T06:09:17.659Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") after 2 press(es)
 [2026-12-08T06:09:17.659Z]   (7.73 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("G") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 40)
-[2026-12-08T06:09:17.659Z] kpdx-ch-delete.flow:5 sleep 3
+[2026-12-08T06:09:17.659Z] kpdx-ch-delete:5 sleep 3
 [2026-12-08T06:09:20.660Z]   (3.00 s: sleep 3)
-[2026-12-08T06:09:20.660Z] kpdx-ch-delete.flow:6 log s01 E2 to the recycle bin
+[2026-12-08T06:09:20.660Z] kpdx-ch-delete:6 log s01 E2 to the recycle bin
 [2026-12-08T06:09:20.660Z]   s01 E2 to the recycle bin
 [2026-12-08T06:09:20.660Z]   (0.00 s: log s01 E2 to the recycle bin)
-[2026-12-08T06:09:20.660Z] kpdx-ch-delete.flow:7 mark /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:09:20.660Z] kpdx-ch-delete:7 mark /sdcard/Download/kpdx-ch-delete.kdbx
 [2026-12-08T06:09:21.554Z]   marked /sdcard/Download/kpdx-ch-delete.kdbx sha256 0f53ae61dd306a00
 [2026-12-08T06:09:21.554Z]   (0.89 s: mark /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:09:21.554Z] kpdx-ch-delete.flow:8 longpressuntil node_text@^E2$ menu_move 60 2000 600
+[2026-12-08T06:09:21.554Z] kpdx-ch-delete:8 longpressuntil node_text@^E2$ menu_move 60 2000 600
 [2026-12-08T06:09:24.972Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T06:09:33.081Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T06:09:41.241Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T06:09:49.459Z]   long-pressed (600, 1043) for 2000 ms on the line of 'E2'
 [2026-12-08T06:09:49.651Z]   rid:menu_move after 4 press(es)
 [2026-12-08T06:09:49.651Z]   (28.10 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") rid:menu_move 60 2000 600)
-[2026-12-08T06:09:49.651Z] kpdx-ch-delete.flow:9 tapuntil More.options#2 ^Delete$ 30
+[2026-12-08T06:09:49.651Z] kpdx-ch-delete:9 tapuntil More.options#2 ^Delete$ 30
 [2026-12-08T06:09:50.925Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:09:50.961Z]   text:Delete || desc:Delete after 1 press(es)
 [2026-12-08T06:09:50.961Z]   (1.31 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
-[2026-12-08T06:09:50.961Z] kpdx-ch-delete.flow:10 tap ^Delete$
+[2026-12-08T06:09:50.961Z] kpdx-ch-delete:10 tap ^Delete$
 [2026-12-08T06:09:52.325Z]   tapped (799, 1702) 'Delete'
 [2026-12-08T06:09:52.325Z]   (1.36 s: tap text:Delete || desc:Delete)
-[2026-12-08T06:09:52.325Z] kpdx-ch-delete.flow:11 sleep 2
+[2026-12-08T06:09:52.325Z] kpdx-ch-delete:11 sleep 2
 [2026-12-08T06:09:54.325Z]   (2.00 s: sleep 2)
-[2026-12-08T06:09:54.325Z] kpdx-ch-delete.flow:12 dialog
+[2026-12-08T06:09:54.325Z] kpdx-ch-delete:12 dialog
 [2026-12-08T06:09:55.357Z]   (1.03 s: dialog)
-[2026-12-08T06:09:55.358Z] kpdx-ch-delete.flow:13 maybe ^OK$ 3
+[2026-12-08T06:09:55.358Z] kpdx-ch-delete:13 maybe ^OK$ 3
 [2026-12-08T06:09:58.538Z]   maybe: absent
 [2026-12-08T06:09:58.538Z]   (3.18 s: maybe text:OK 3)
-[2026-12-08T06:09:58.538Z] kpdx-ch-delete.flow:14 gone node_text@^E2$ 30
+[2026-12-08T06:09:58.538Z] kpdx-ch-delete:14 gone node_text@^E2$ 30
 [2026-12-08T06:09:58.552Z]   (0.01 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 30)
-[2026-12-08T06:09:58.553Z] kpdx-ch-delete.flow:15 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
+[2026-12-08T06:09:58.553Z] kpdx-ch-delete:15 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
 [2026-12-08T06:10:01.775Z]   waitchange: /sdcard/Download/kpdx-ch-delete.kdbx changed after 0.1 s, stable, sha256 270bfff135c84112
 [2026-12-08T06:10:01.775Z]   (3.22 s: waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45)
-[2026-12-08T06:10:01.775Z] kpdx-ch-delete.flow:16 pull <work>/work/runs/kpdx/ch-delete/s01-e2-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:01.775Z] kpdx-ch-delete:16 pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s01-e2-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
 15113 bytes, mtime 2026-12-08 07:09:50.868000000 +0100
 270bfff135c841128e3e09ba115c30180273e3ac7ad49648688c19bb06bc5e24  /sdcard/Download/kpdx-ch-delete.kdbx
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 2.8 MB/s (15113 bytes in 0.005s)
 [2026-12-08T06:10:01.851Z]   pulled /sdcard/Download/kpdx-ch-delete.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-delete/s01-e2-recycled.kdbx
 [2026-12-08T06:10:01.851Z]   (0.08 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s01-e2-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:01.851Z] kpdx-ch-delete.flow:17 key BACK
+[2026-12-08T06:10:01.851Z] kpdx-ch-delete:17 key BACK
 [2026-12-08T06:10:02.695Z]   (0.84 s: key BACK)
-[2026-12-08T06:10:02.695Z] kpdx-ch-delete.flow:18 waitfor node_text@^KeePassGate$ 20
+[2026-12-08T06:10:02.695Z] kpdx-ch-delete:18 waitfor node_text@^KeePassGate$ 20
 [2026-12-08T06:10:04.253Z]   (1.56 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") 20)
-[2026-12-08T06:10:04.253Z] kpdx-ch-delete.flow:19 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40
+[2026-12-08T06:10:04.253Z] kpdx-ch-delete:19 tapuntil node_text@^KeePassGate$ node_text@^KPG.client.build-agent$ 40
 [2026-12-08T06:10:06.153Z]   tapped (363, 584) 'KeePassGate'
 [2026-12-08T06:10:06.263Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") after 1 press(es)
 [2026-12-08T06:10:06.263Z]   (2.01 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KeePassGate") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") 40)
-[2026-12-08T06:10:06.263Z] kpdx-ch-delete.flow:20 sleep 3
+[2026-12-08T06:10:06.263Z] kpdx-ch-delete:20 sleep 3
 [2026-12-08T06:10:09.263Z]   (3.00 s: sleep 3)
-[2026-12-08T06:10:09.263Z] kpdx-ch-delete.flow:21 log s02 the admission record AD1 to the recycle bin
+[2026-12-08T06:10:09.263Z] kpdx-ch-delete:21 log s02 the admission record AD1 to the recycle bin
 [2026-12-08T06:10:09.263Z]   s02 the admission record AD1 to the recycle bin
 [2026-12-08T06:10:09.263Z]   (0.00 s: log s02 the admission record AD1 to the recycle bin)
-[2026-12-08T06:10:09.263Z] kpdx-ch-delete.flow:22 mark /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:09.263Z] kpdx-ch-delete:22 mark /sdcard/Download/kpdx-ch-delete.kdbx
 [2026-12-08T06:10:09.311Z]   marked /sdcard/Download/kpdx-ch-delete.kdbx sha256 270bfff135c84112
 [2026-12-08T06:10:09.311Z]   (0.05 s: mark /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:09.311Z] kpdx-ch-delete.flow:23 longpressuntil node_text@^KPG.client.build-agent$ menu_move 60 2000 600
+[2026-12-08T06:10:09.311Z] kpdx-ch-delete:23 longpressuntil node_text@^KPG.client.build-agent$ menu_move 60 2000 600
 [2026-12-08T06:10:12.185Z]   long-pressed (600, 585) for 2000 ms on the line of 'KPG client build-agent'
 [2026-12-08T06:10:12.270Z]   rid:menu_move after 1 press(es)
 [2026-12-08T06:10:12.270Z]   (2.96 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") rid:menu_move 60 2000 600)
-[2026-12-08T06:10:12.270Z] kpdx-ch-delete.flow:24 tapuntil More.options#2 ^Delete$ 30
+[2026-12-08T06:10:12.270Z] kpdx-ch-delete:24 tapuntil More.options#2 ^Delete$ 30
 [2026-12-08T06:10:12.823Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:10:13.729Z]   text:Delete || desc:Delete after 1 press(es)
 [2026-12-08T06:10:13.729Z]   (1.46 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
-[2026-12-08T06:10:13.729Z] kpdx-ch-delete.flow:25 tap ^Delete$
+[2026-12-08T06:10:13.729Z] kpdx-ch-delete:25 tap ^Delete$
 [2026-12-08T06:10:15.148Z]   tapped (799, 1702) 'Delete'
 [2026-12-08T06:10:15.148Z]   (1.42 s: tap text:Delete || desc:Delete)
-[2026-12-08T06:10:15.148Z] kpdx-ch-delete.flow:26 sleep 2
+[2026-12-08T06:10:15.148Z] kpdx-ch-delete:26 sleep 2
 [2026-12-08T06:10:17.149Z]   (2.00 s: sleep 2)
-[2026-12-08T06:10:17.149Z] kpdx-ch-delete.flow:27 dialog
+[2026-12-08T06:10:17.149Z] kpdx-ch-delete:27 dialog
 [2026-12-08T06:10:17.794Z]   (0.65 s: dialog)
-[2026-12-08T06:10:17.794Z] kpdx-ch-delete.flow:28 maybe ^OK$ 3
+[2026-12-08T06:10:17.794Z] kpdx-ch-delete:28 maybe ^OK$ 3
 [2026-12-08T06:10:20.863Z]   maybe: absent
 [2026-12-08T06:10:20.863Z]   (3.07 s: maybe text:OK 3)
-[2026-12-08T06:10:20.863Z] kpdx-ch-delete.flow:29 gone node_text@^KPG.client.build-agent$ 30
+[2026-12-08T06:10:20.863Z] kpdx-ch-delete:29 gone node_text@^KPG.client.build-agent$ 30
 [2026-12-08T06:10:20.932Z]   (0.07 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("KPG client build-agent") 30)
-[2026-12-08T06:10:20.932Z] kpdx-ch-delete.flow:30 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
+[2026-12-08T06:10:20.932Z] kpdx-ch-delete:30 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
 [2026-12-08T06:10:24.082Z]   waitchange: /sdcard/Download/kpdx-ch-delete.kdbx changed after 0.0 s, stable, sha256 41fb8857ebc9334a
 [2026-12-08T06:10:24.082Z]   (3.15 s: waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45)
-[2026-12-08T06:10:24.082Z] kpdx-ch-delete.flow:31 pull <work>/work/runs/kpdx/ch-delete/s02-ad1-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:24.082Z] kpdx-ch-delete:31 pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s02-ad1-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
 15257 bytes, mtime 2026-12-08 07:10:13.572000000 +0100
 41fb8857ebc9334abed680e18266430c701d2ed674a4387d8af8e98cff539b03  /sdcard/Download/kpdx-ch-delete.kdbx
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 2.5 MB/s (15257 bytes in 0.006s)
 [2026-12-08T06:10:24.184Z]   pulled /sdcard/Download/kpdx-ch-delete.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-delete/s02-ad1-recycled.kdbx
 [2026-12-08T06:10:24.185Z]   (0.10 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s02-ad1-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:24.185Z] kpdx-ch-delete.flow:32 key BACK
+[2026-12-08T06:10:24.185Z] kpdx-ch-delete:32 key BACK
 [2026-12-08T06:10:24.918Z]   (0.73 s: key BACK)
-[2026-12-08T06:10:24.918Z] kpdx-ch-delete.flow:33 waitfor node_text@^GD$ 20
+[2026-12-08T06:10:24.918Z] kpdx-ch-delete:33 waitfor node_text@^GD$ 20
 [2026-12-08T06:10:25.855Z]   (0.94 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("GD") 20)
-[2026-12-08T06:10:25.855Z] kpdx-ch-delete.flow:34 sleep 2
+[2026-12-08T06:10:25.855Z] kpdx-ch-delete:34 sleep 2
 [2026-12-08T06:10:27.855Z]   (2.00 s: sleep 2)
-[2026-12-08T06:10:27.855Z] kpdx-ch-delete.flow:35 log s03 the group GD to the recycle bin
+[2026-12-08T06:10:27.855Z] kpdx-ch-delete:35 log s03 the group GD to the recycle bin
 [2026-12-08T06:10:27.855Z]   s03 the group GD to the recycle bin
 [2026-12-08T06:10:27.855Z]   (0.00 s: log s03 the group GD to the recycle bin)
-[2026-12-08T06:10:27.855Z] kpdx-ch-delete.flow:36 mark /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:27.855Z] kpdx-ch-delete:36 mark /sdcard/Download/kpdx-ch-delete.kdbx
 [2026-12-08T06:10:27.919Z]   marked /sdcard/Download/kpdx-ch-delete.kdbx sha256 41fb8857ebc9334a
 [2026-12-08T06:10:27.919Z]   (0.06 s: mark /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:27.919Z] kpdx-ch-delete.flow:37 longpressuntil node_text@^GD$ menu_move 60 2000 600
+[2026-12-08T06:10:27.919Z] kpdx-ch-delete:37 longpressuntil node_text@^GD$ menu_move 60 2000 600
 [2026-12-08T06:10:30.821Z]   long-pressed (600, 1200) for 2000 ms on the line of 'GD'
 [2026-12-08T06:10:30.954Z]   rid:menu_move after 1 press(es)
 [2026-12-08T06:10:30.955Z]   (3.04 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("GD") rid:menu_move 60 2000 600)
-[2026-12-08T06:10:30.955Z] kpdx-ch-delete.flow:38 tapuntil More.options#2 ^Delete$ 30
+[2026-12-08T06:10:30.955Z] kpdx-ch-delete:38 tapuntil More.options#2 ^Delete$ 30
 [2026-12-08T06:10:31.165Z]   text:Delete || desc:Delete after 0 press(es)
 [2026-12-08T06:10:31.165Z]   (0.21 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
-[2026-12-08T06:10:31.165Z] kpdx-ch-delete.flow:39 tap ^Delete$
+[2026-12-08T06:10:31.165Z] kpdx-ch-delete:39 tap ^Delete$
 [2026-12-08T06:10:31.614Z]   tapped (903, 2120) 'Delete'
 [2026-12-08T06:10:31.614Z]   (0.45 s: tap text:Delete || desc:Delete)
-[2026-12-08T06:10:31.614Z] kpdx-ch-delete.flow:40 sleep 2
+[2026-12-08T06:10:31.614Z] kpdx-ch-delete:40 sleep 2
 [2026-12-08T06:10:33.617Z]   (2.00 s: sleep 2)
-[2026-12-08T06:10:33.617Z] kpdx-ch-delete.flow:41 dialog
+[2026-12-08T06:10:33.617Z] kpdx-ch-delete:41 dialog
 [2026-12-08T06:10:34.850Z]   (1.23 s: dialog)
-[2026-12-08T06:10:34.850Z] kpdx-ch-delete.flow:42 maybe ^OK$ 3
+[2026-12-08T06:10:34.850Z] kpdx-ch-delete:42 maybe ^OK$ 3
 [2026-12-08T06:10:37.963Z]   maybe: absent
 [2026-12-08T06:10:37.963Z]   (3.11 s: maybe text:OK 3)
-[2026-12-08T06:10:37.963Z] kpdx-ch-delete.flow:43 gone node_text@^GD$ 30
+[2026-12-08T06:10:37.963Z] kpdx-ch-delete:43 gone node_text@^GD$ 30
 [2026-12-08T06:10:38.084Z]   (0.12 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("GD") 30)
-[2026-12-08T06:10:38.084Z] kpdx-ch-delete.flow:44 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
+[2026-12-08T06:10:38.084Z] kpdx-ch-delete:44 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
 [2026-12-08T06:10:41.310Z]   waitchange: /sdcard/Download/kpdx-ch-delete.kdbx changed after 0.0 s, stable, sha256 8b356460a4f41039
 [2026-12-08T06:10:41.310Z]   (3.23 s: waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45)
-[2026-12-08T06:10:41.311Z] kpdx-ch-delete.flow:45 pull <work>/work/runs/kpdx/ch-delete/s03-gd-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:41.311Z] kpdx-ch-delete:45 pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s03-gd-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
 15289 bytes, mtime 2026-12-08 07:10:30.916000000 +0100
 8b356460a4f410398f2772387109b1c2b5f85b8177a19c954230847403dfcf12  /sdcard/Download/kpdx-ch-delete.kdbx
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 3.2 MB/s (15289 bytes in 0.005s)
 [2026-12-08T06:10:41.365Z]   pulled /sdcard/Download/kpdx-ch-delete.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-delete/s03-gd-recycled.kdbx
 [2026-12-08T06:10:41.365Z]   (0.05 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s03-gd-recycled.kdbx /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:41.365Z] kpdx-ch-delete.flow:46 log s04 E2 deleted for good from the bin
+[2026-12-08T06:10:41.365Z] kpdx-ch-delete:46 log s04 E2 deleted for good from the bin
 [2026-12-08T06:10:41.365Z]   s04 E2 deleted for good from the bin
 [2026-12-08T06:10:41.365Z]   (0.00 s: log s04 E2 deleted for good from the bin)
-[2026-12-08T06:10:41.365Z] kpdx-ch-delete.flow:47 mark /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:10:41.365Z] kpdx-ch-delete:47 mark /sdcard/Download/kpdx-ch-delete.kdbx
 [2026-12-08T06:10:41.400Z]   marked /sdcard/Download/kpdx-ch-delete.kdbx sha256 8b356460a4f41039
 [2026-12-08T06:10:41.400Z]   (0.04 s: mark /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:10:41.400Z] kpdx-ch-delete.flow:48 tapuntil node_text@^Recycle.Bin$ node_text@^E2$ 40
+[2026-12-08T06:10:41.400Z] kpdx-ch-delete:48 tapuntil node_text@^Recycle.Bin$ node_text@^E2$ 40
 [2026-12-08T06:10:41.849Z]   tapped (344, 1508) 'Recycle Bin'
 [2026-12-08T06:10:43.527Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") after 1 press(es)
 [2026-12-08T06:10:43.527Z]   (2.13 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("Recycle Bin") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 40)
-[2026-12-08T06:10:43.527Z] kpdx-ch-delete.flow:49 sleep 3
+[2026-12-08T06:10:43.527Z] kpdx-ch-delete:49 sleep 3
 [2026-12-08T06:10:46.527Z]   (3.00 s: sleep 3)
-[2026-12-08T06:10:46.528Z] kpdx-ch-delete.flow:50 longpressuntil node_text@^E2$ menu_move 60 2000 600
+[2026-12-08T06:10:46.528Z] kpdx-ch-delete:50 longpressuntil node_text@^E2$ menu_move 60 2000 600
 [2026-12-08T06:10:49.727Z]   long-pressed (600, 720) for 2000 ms on the line of 'E2'
 [2026-12-08T06:10:49.840Z]   rid:menu_move after 1 press(es)
 [2026-12-08T06:10:49.840Z]   (3.31 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") rid:menu_move 60 2000 600)
-[2026-12-08T06:10:49.840Z] kpdx-ch-delete.flow:51 tapuntil More.options#2 ^Delete$ 30
+[2026-12-08T06:10:49.840Z] kpdx-ch-delete:51 tapuntil More.options#2 ^Delete$ 30
 [2026-12-08T06:10:50.195Z]   tapped (1024, 2120) 'More options'
 [2026-12-08T06:10:51.114Z]   text:Delete || desc:Delete after 1 press(es)
 [2026-12-08T06:10:51.114Z]   (1.27 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
-[2026-12-08T06:10:51.114Z] kpdx-ch-delete.flow:52 tap ^Delete$
+[2026-12-08T06:10:51.114Z] kpdx-ch-delete:52 tap ^Delete$
 [2026-12-08T06:10:52.674Z]   tapped (799, 1702) 'Delete'
 [2026-12-08T06:10:52.674Z]   (1.56 s: tap text:Delete || desc:Delete)
-[2026-12-08T06:10:52.674Z] kpdx-ch-delete.flow:53 sleep 2
+[2026-12-08T06:10:52.674Z] kpdx-ch-delete:53 sleep 2
 [2026-12-08T06:10:54.675Z]   (2.00 s: sleep 2)
-[2026-12-08T06:10:54.675Z] kpdx-ch-delete.flow:54 dialog
+[2026-12-08T06:10:54.675Z] kpdx-ch-delete:54 dialog
 [2026-12-08T06:10:54.907Z]   dialog message: 'Permanently delete selected nodes?'
 [2026-12-08T06:10:55.023Z]   dialog button2: 'Cancel'
 [2026-12-08T06:10:55.058Z]   dialog button1: 'OK'
 [2026-12-08T06:10:55.058Z]   (0.38 s: dialog)
-[2026-12-08T06:10:55.058Z] kpdx-ch-delete.flow:55 maybe ^OK$ 4
+[2026-12-08T06:10:55.058Z] kpdx-ch-delete:55 maybe ^OK$ 4
 [2026-12-08T06:10:55.366Z]   maybe tapped (887, 1242) 'OK'
 [2026-12-08T06:10:55.366Z]   (0.31 s: maybe text:OK 4)
-[2026-12-08T06:10:55.366Z] kpdx-ch-delete.flow:56 gone node_text@^E2$ 30
+[2026-12-08T06:10:55.366Z] kpdx-ch-delete:56 gone node_text@^E2$ 30
 [2026-12-08T06:10:56.982Z]   (1.62 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("E2") 30)
-[2026-12-08T06:10:56.982Z] kpdx-ch-delete.flow:57 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
+[2026-12-08T06:10:56.982Z] kpdx-ch-delete:57 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
 [2026-12-08T06:11:00.306Z]   waitchange: /sdcard/Download/kpdx-ch-delete.kdbx changed after 0.1 s, stable, sha256 c2a8137bc4df16e7
 [2026-12-08T06:11:00.306Z]   (3.32 s: waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45)
-[2026-12-08T06:11:00.306Z] kpdx-ch-delete.flow:58 pull <work>/work/runs/kpdx/ch-delete/s04-e2-deleted.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:11:00.306Z] kpdx-ch-delete:58 pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s04-e2-deleted.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
 15241 bytes, mtime 2026-12-08 07:10:54.616000000 +0100
 c2a8137bc4df16e7585dcbcd9d6def77c892e2246fc1906f87f08172ab547e2c  /sdcard/Download/kpdx-ch-delete.kdbx
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 1.0 MB/s (15241 bytes in 0.014s)
 [2026-12-08T06:11:00.401Z]   pulled /sdcard/Download/kpdx-ch-delete.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-delete/s04-e2-deleted.kdbx
 [2026-12-08T06:11:00.401Z]   (0.10 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s04-e2-deleted.kdbx /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:11:00.401Z] kpdx-ch-delete.flow:59 log s05 the recycle bin emptied
+[2026-12-08T06:11:00.401Z] kpdx-ch-delete:59 log s05 the recycle bin emptied
 [2026-12-08T06:11:00.401Z]   s05 the recycle bin emptied
 [2026-12-08T06:11:00.401Z]   (0.00 s: log s05 the recycle bin emptied)
-[2026-12-08T06:11:00.401Z] kpdx-ch-delete.flow:60 mark /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:11:00.401Z] kpdx-ch-delete:60 mark /sdcard/Download/kpdx-ch-delete.kdbx
 [2026-12-08T06:11:00.431Z]   marked /sdcard/Download/kpdx-ch-delete.kdbx sha256 c2a8137bc4df16e7
 [2026-12-08T06:11:00.431Z]   (0.03 s: mark /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:11:00.431Z] kpdx-ch-delete.flow:61 tapuntil More.options ^Empty.the.recycle.bin$ 30
+[2026-12-08T06:11:00.431Z] kpdx-ch-delete:61 tapuntil More.options ^Empty.the.recycle.bin$ 30
 [2026-12-08T06:11:00.607Z]   text:Empty the recycle bin || desc:Empty the recycle bin after 0 press(es)
 [2026-12-08T06:11:00.607Z]   (0.18 s: tapuntil desc:More options text:Empty the recycle bin || desc:Empty the recycle bin 30)
-[2026-12-08T06:11:00.607Z] kpdx-ch-delete.flow:62 tap ^Empty.the.recycle.bin$
+[2026-12-08T06:11:00.607Z] kpdx-ch-delete:62 tap ^Empty.the.recycle.bin$
 [2026-12-08T06:11:00.826Z]   tapped (903, 233) 'Empty the recycle bin'
 [2026-12-08T06:11:00.826Z]   (0.22 s: tap text:Empty the recycle bin || desc:Empty the recycle bin)
-[2026-12-08T06:11:00.826Z] kpdx-ch-delete.flow:63 sleep 2
+[2026-12-08T06:11:00.826Z] kpdx-ch-delete:63 sleep 2
 [2026-12-08T06:11:02.826Z]   (2.00 s: sleep 2)
-[2026-12-08T06:11:02.826Z] kpdx-ch-delete.flow:64 dialog
+[2026-12-08T06:11:02.826Z] kpdx-ch-delete:64 dialog
 [2026-12-08T06:11:02.958Z]   dialog message: 'Permanently delete all nodes from the recycle bin?'
 [2026-12-08T06:11:03.056Z]   dialog button2: 'Cancel'
 [2026-12-08T06:11:03.129Z]   dialog button1: 'OK'
 [2026-12-08T06:11:03.129Z]   (0.30 s: dialog)
-[2026-12-08T06:11:03.130Z] kpdx-ch-delete.flow:65 tap ^OK$
+[2026-12-08T06:11:03.130Z] kpdx-ch-delete:65 tap ^OK$
 [2026-12-08T06:11:03.550Z]   tapped (887, 1257) 'OK'
 [2026-12-08T06:11:03.550Z]   (0.42 s: tap text:OK)
-[2026-12-08T06:11:03.550Z] kpdx-ch-delete.flow:66 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
+[2026-12-08T06:11:03.550Z] kpdx-ch-delete:66 waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45
 [2026-12-08T06:11:07.911Z]   waitchange: /sdcard/Download/kpdx-ch-delete.kdbx changed after 1.3 s, stable, sha256 915fca0cd03b79f1
 [2026-12-08T06:11:07.911Z]   (4.36 s: waitchange /sdcard/Download/kpdx-ch-delete.kdbx 45)
-[2026-12-08T06:11:07.911Z] kpdx-ch-delete.flow:67 pull <work>/work/runs/kpdx/ch-delete/s05-bin-emptied.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
+[2026-12-08T06:11:07.911Z] kpdx-ch-delete:67 pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s05-bin-emptied.kdbx /sdcard/Download/kpdx-ch-delete.kdbx
 14953 bytes, mtime 2026-12-08 07:11:02.940000000 +0100
 915fca0cd03b79f199b5b1e4c03f5906799f17062670d393f1ac999eb5012538  /sdcard/Download/kpdx-ch-delete.kdbx
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 2.5 MB/s (14953 bytes in 0.006s)
 [2026-12-08T06:11:07.968Z]   pulled /sdcard/Download/kpdx-ch-delete.kdbx to <home>/kpg-emulator/work/runs/kpdx/ch-delete/s05-bin-emptied.kdbx
 [2026-12-08T06:11:07.968Z]   (0.06 s: pull <home>/kpg-emulator/work/runs/kpdx/ch-delete/s05-bin-emptied.kdbx /sdcard/Download/kpdx-ch-delete.kdbx)
-[2026-12-08T06:11:07.968Z] kpdx-ch-delete.flow:68 list
+[2026-12-08T06:11:07.968Z] kpdx-ch-delete:68 list
   LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
   FrameLayout         (540, 1170)  id=content                      text='' desc=''
   DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
@@ -290,4 +290,4 @@ total 20
 
 device kpdx-ch-delete.kdbx sha256 915fca0cd03b79f199b5b1e4c03f5906799f17062670d393f1ac999eb5012538 14953 bytes, mtime 2026-12-08 07:11:02.940000000 +0100
 /sdcard/Download/kpdx-ch-delete.kdbx: 1 file pulled, 0 skipped. 1.8 MB/s (14953 bytes in 0.008s)
-### flow rc=0 2026-12-08T06:11:10.278Z
+### case rc=0 2026-12-08T06:11:10.278Z

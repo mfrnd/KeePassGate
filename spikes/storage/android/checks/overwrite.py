@@ -101,7 +101,7 @@ class Log:
 
     def step(self, rx, start=0):
         """The index of the step whose command, after its step label, matches rx."""
-        return self.find(r'^\[[^]]+\] \S+\.flow:\d+ ' + rx, start)
+        return self.find(r'^\[[^]]+\] \S+:\d+ ' + rx, start)
 
     def first_step(self):
         """The UTC time of the case's first step."""
@@ -110,7 +110,7 @@ class Log:
 
     def rc(self):
         """The case's last line, its outcome."""
-        got = [x for x in self.lines if x.startswith('### flow rc=')]
+        got = [x for x in self.lines if x.startswith('### case rc=')]
         return got[-1] if got else ''
 
     def failed(self):
@@ -364,7 +364,7 @@ def counted(x, prog, tags):
     out = []
     for t in tags:
         lg = x.log(prog, t)
-        out.append(check(lg.rc().startswith('### flow rc=0') and not lg.failed() and x.verdict(prog, t) is not None,
+        out.append(check(lg.rc().startswith('### case rc=0') and not lg.failed() and x.verdict(prog, t) is not None,
                          f'{t}: rc=0, no failure, read back', f'{t}: {lg.rc()}, {len(lg.failed())} failures'))
     out.append(check(True, f'{len(tags)} runs'))
     return all_of(*out)
@@ -600,7 +600,7 @@ def _(x):
         states, stored = (['true', 'false'], 'false') if off else (['true', 'true'], 'true')
         out.append(check(lg.check_states() == states and (lg.step(r'tapb ') >= 0) == off and
                          (lg.prefs('after-tap') or {}).get('CheckForFileChangesOnSave') == stored and
-                         dialog_at_save(lg, n)[0] and lg.rc().startswith('### flow rc=1') and
+                         dialog_at_save(lg, n)[0] and lg.rc().startswith('### case rc=1') and
                          [f for f in lg.failed() if 'this-case-expected-no-question' in f],
                          f'{n}: checked ' + ' then '.join(states) + f', stored {stored}, the dialog at Save, failed there',
                          f"{n}: {lg.check_states()}, {lg.prefs('after-tap')}, {lg.failed()}"))
@@ -644,12 +644,12 @@ def _(x):
     st, menu, dav = log('storages'), log('menu'), log('webdav')
     refused = ('Cannot connect to file provider service  Cleartext HTTP is disabled by user preference. Go to app '
                'settings/File handling if you really want to use HTTP.')
-    return all_of(check(st.rc().startswith('### flow rc=0') and menu.rc().startswith('### flow rc=0'),
+    return all_of(check(st.rc().startswith('### case rc=0') and menu.rc().startswith('### case rc=0'),
                         'the storage list and the menu: rc=0'),
                   check(menu.find(r"id=title\s+text='Synchronize database") > 0, 'the menu offers Synchronize database'),
                   check(any(f"dialog message: '{refused}'" in y for y in dav.lines), f'WebDAV: "{refused[:60]}"'),
                   check(dav.failed() and dav.failed()[-1].endswith('FAILED: tap: no node matches ^x-explore.kdbx$') and
-                        dav.rc().startswith('### flow rc=1'), 'failed at the file the browser does not list',
+                        dav.rc().startswith('### case rc=1'), 'failed at the file the browser does not list',
                         f'WebDAV: {dav.failed()}'))
 
 
@@ -1214,7 +1214,7 @@ def _(x):
     out = []
     for t in KPD['1']:
         lg = x.log('kpd', t)
-        last = lg.all(r'flow:\d+ list$')[-1]
+        last = lg.all(r'\] \S+:\d+ list$')[-1]
         out.append(check(not lg.any_dialog_titles() and any(f"text='{entry_of(t)}'" in y for y in lg.lines[last:]),
                          f'{t}: no dialog, the entry listed'))
     return all_of(*out)

@@ -196,13 +196,13 @@ def summaries(part, logs):
     for prog, tag, log, run in logs:
         with open(log, encoding='utf-8', errors='replace') as fh:
             lines = fh.read().splitlines()
-        rc = [x for x in lines if x.startswith('### flow rc=')]
+        rc = [x for x in lines if x.startswith('### case rc=')]
         failures = sum('FAILED' in x for x in lines)
         d = os.path.join(part, run) if run else ''
         files = ' '.join(sorted(n for n in os.listdir(d) if n.endswith('.kdbx'))) if d and os.path.isdir(d) else ''
         m = re.match(r'^(.*)-(r\d+)$', tag)
         name = f'{m.group(1)} {m.group(2)}' if m and run and run.startswith('B') else tag
-        out.append(f'{prog} {name}: {rc[-1] if rc else "### flow rc=?"}, {failures} failures, {files}')
+        out.append(f'{prog} {name}: {rc[-1] if rc else "### case rc=?"}, {failures} failures, {files}')
     # A second run laid out into the same record keeps the lines of the cases it did not run.
     path = os.path.join(part, 'logs', 'batch-run.txt')
     os.makedirs(os.path.dirname(path), exist_ok=True)

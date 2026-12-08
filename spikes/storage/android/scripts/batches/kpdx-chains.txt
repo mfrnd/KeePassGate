@@ -5,19 +5,19 @@
 # as the measurement found; the second keeps the program's lines of the device log (LOGCAT). The
 # bases are the KeePassDX measurement's, staged from work\keepassdx\base\.
 #   <case> <opened base> - <tag> [<VAR>=<value> ...]
-dx-save B41id - save-B41id FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save B40 - save-B40 FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save B40id - save-B40id FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save B40aes - save-B40aes FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save B41unk - save-B41unk-r1 NAME=kpdx-save-B41unk FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save HATT - save-HATT-r1 FLOW=kpdx-save.flow TYPED=typepwdx
-dx-save HATT - save-HATT-r2 FLOW=kpdx-save.flow TYPED=typepwdx
-dx-ch-history HL - ch-history-r1 FLOW=kpdx-ch-history.flow TYPED=typepwdx
-dx-save B41unk - save-B41unk-r2 NAME=kpdx-save-B41unk FLOW=kpdx-save.flow TYPED=typepwdx LOGCAT=logcat-B41unk.txt
-dx-ch-records B41 - ch-records FLOW=kpdx-ch-records.flow TYPED=typepwdx
-dx-ch-group B41 - ch-group FLOW=kpdx-ch-group.flow TYPED=typepwdx
-dx-ch-delete B41 - ch-delete FLOW=kpdx-ch-delete.flow TYPED=typepwdx
-dx-ch-copy B41 - ch-copy FLOW=kpdx-ch-copy.flow TYPED=typepwdx
-dx-ch-move B41 - ch-move FLOW=kpdx-ch-move.flow TYPED=typepwdx
-dx-ch-copy2 B41 - ch-copy2 FLOW=kpdx-ch-copy2.flow TYPED=typepwdx
-dx-ch-group2 B41 - ch-group2 FLOW=kpdx-ch-group2.flow TYPED=typepwdx
+dx-save B41id - save-B41id ROUTINE=kpdx-save TYPED=typepwdx
+dx-save B40 - save-B40 ROUTINE=kpdx-save TYPED=typepwdx
+dx-save B40id - save-B40id ROUTINE=kpdx-save TYPED=typepwdx
+dx-save B40aes - save-B40aes ROUTINE=kpdx-save TYPED=typepwdx
+dx-save B41unk - save-B41unk-r1 NAME=kpdx-save-B41unk ROUTINE=kpdx-save TYPED=typepwdx
+dx-save HATT - save-HATT-r1 ROUTINE=kpdx-save TYPED=typepwdx
+dx-save HATT - save-HATT-r2 ROUTINE=kpdx-save TYPED=typepwdx
+dx-ch-history HL - ch-history-r1 ROUTINE=kpdx-ch-history TYPED=typepwdx
+dx-save B41unk - save-B41unk-r2 NAME=kpdx-save-B41unk ROUTINE=kpdx-save TYPED=typepwdx LOGCAT=logcat-B41unk.txt
+dx-ch-records B41 - ch-records ROUTINE=kpdx-ch-records TYPED=typepwdx
+dx-ch-group B41 - ch-group ROUTINE=kpdx-ch-group TYPED=typepwdx
+dx-ch-delete B41 - ch-delete ROUTINE=kpdx-ch-delete TYPED=typepwdx
+dx-ch-copy B41 - ch-copy ROUTINE=kpdx-ch-copy TYPED=typepwdx
+dx-ch-move B41 - ch-move ROUTINE=kpdx-ch-move TYPED=typepwdx
+dx-ch-copy2 B41 - ch-copy2 ROUTINE=kpdx-ch-copy2 TYPED=typepwdx
+dx-ch-group2 B41 - ch-group2 ROUTINE=kpdx-ch-group2 TYPED=typepwdx
