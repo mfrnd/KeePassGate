@@ -1,4 +1,0 @@
-1c1
-< # file SNEW-fixed.kdbx size=2501 sha256=938d3eac23ff844c5568e43d605e2735a2bf8355dc4f66a46de575ebd7c41486
----
-> # file server-after-return.kdbx size=2501 sha256=938d3eac23ff844c5568e43d605e2735a2bf8355dc4f66a46de575ebd7c41486

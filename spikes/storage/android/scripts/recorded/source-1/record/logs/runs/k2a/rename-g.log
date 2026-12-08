@@ -1,5 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell k2a/first-rename-g k2a rename-g opened=S-argon
-  open {base}/S-argon.kdbx
-  rename-group G -phone
-  save {out}/k2a-rename-g.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

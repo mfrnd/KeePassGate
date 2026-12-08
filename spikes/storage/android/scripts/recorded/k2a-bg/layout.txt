@@ -1,8 +1,0 @@
-background: 16 cases laid out below <scratch>\pk\rec\k2a-background
-background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
-background: reading back 16 runs
-  sverdict.sh adv-r1 bg-a-amcoff-r1 bg-a-amcon-r1 bg-b-amcoff-r1 bg-b-amcon-r1 bg-b-amcon-r2 bg-c-amcoff-r1 bg-c-amcon-r1 bg-d-amcoff-r1 bg-d-amcon-r1 bg-d-amcon-r2 bg-d-amcon-r3 cancel-A-r1 cancel-B-r1 sftp-s2-r1 sftp-s4-merge-r1: exit 0, 145 lines
-synchronize: 6 cases laid out below <scratch>\pk\rec\k2a-synchronize
-synchronize: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
-synchronize: reading back 6 runs
-  sverdict.sh s4-both-cacheonly-merge-r1 s4-both-cacheonly-merge-r2 s4-both-cacheonly-overwrite-r1 s4B-both-cacheonly-bgsync-merge-r1 s4b-both-serverstopped-merge-r1 s5B-save-bgsync-merge-r1: exit 0, 41 lines

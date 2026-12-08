@@ -1,7 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell k2a/first-move k2a move opened=S-argon
-  open {base}/S-argon.kdbx
-  move-entry E1 N
-  save {out}/mid-moved-e1.kdbx
-  move-group N Root
-  save {out}/k2a-move.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

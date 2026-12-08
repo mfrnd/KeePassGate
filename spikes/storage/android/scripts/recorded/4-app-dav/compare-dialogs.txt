@@ -1,5 +1,0 @@
-same      k2a-dav dav-BA-r1 ~ dav-BA-r1: alertTitle='Merge changes?' | message='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' | button3='Cancel' | button2='No, overwrite' | button1='Yes, merge'; waits ['there', 'not there']
-DIFFERS   k2a-dav dav-BA-r2 ~ dav-BA-r2: no question; waits ['not there']
-   recorded: {'alertTitle': 'Merge changes?', 'message': 'The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.', 'button3': 'Cancel', 'button2': 'No, overwrite', 'button1': 'Yes, merge'}; waits ['there', 'not there']
-same      k2a-dav dav-BA-r3 ~ dav-BA-r1: alertTitle='Merge changes?' | message='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' | button3='Cancel' | button2='No, overwrite' | button1='Yes, merge'; waits ['there', 'not there']
-3 logs, 2 the same, 1 not

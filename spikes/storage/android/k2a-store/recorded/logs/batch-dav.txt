@@ -1,5 +1,0 @@
-2026-12-05T10:30:50.345Z dav dav-AB-r1: rc=0, 0 failures, cache-localbackup.kdbx cache.kdbx server.kdbx 
-2026-12-05T10:35:40.673Z dav dav-BA-r1: rc=0, 0 failures, cache-localbackup.kdbx cache.kdbx server.kdbx 
-2026-12-05T10:40:17.338Z dav dav-AB-r2: rc=0, 0 failures, cache-localbackup.kdbx cache.kdbx server.kdbx 
-2026-12-05T10:44:49.512Z dav dav-BA-r2: rc=0, 0 failures, cache-localbackup.kdbx cache.kdbx server.kdbx 
-### batch dav.txt done 2026-12-05T10:44:49.524Z

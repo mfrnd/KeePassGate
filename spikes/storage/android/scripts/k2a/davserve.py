@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 # cspell:ignore davserve PROPFIND MKCOL gmtime usegmt displayname getlastmodified resourcetype getcontentlength getcontenttype getetag propstat multistatus
-"""A WebDAV server of this run's own, from Python's standard library alone, standing in for the
-rclone v1.68.2 the earlier runs served with, which is not on the machine any more.
+"""Section 17's WebDAV server (RUN.md 5.1), from Python's standard library alone.
 
 It serves one directory to Keepass2Android's "HTTP (WebDav)" storage: OPTIONS, PROPFIND (depth 0
 and 1), GET, HEAD, PUT (written beside the file and renamed over it), DELETE, MOVE and MKCOL, with
-basic authentication, and logs every request with its status. It keeps no listing cache, as the
-earlier runs' server was told not to. A PUT whose body ends short writes nothing; while a file
+basic authentication, and logs every request with its status. It keeps no listing cache, as
+`rclone.sh` tells rclone not to. A PUT whose body ends short writes nothing; while a file
 `slow-put` stands beside the served directory, a PUT's body is read 2 KiB every 0.1 s.
 
     python3 davserve.py <root> <port> <user> <password> <log>

@@ -1,7 +1,0 @@
-### ow-lock-diff-plus60-r1 dialogs 0
-devstat after-save: 18605 bytes, mtime 2026-12-07 01:41:06.288000000 +0100 sha256 fa09f764bde1ff79
-kpdx-ow-lock-diff-plus60-r1.kdbx: NEW's changes KEPT | RV2 entry, key yes, record yes, P1 p1-desktop, X1 gone with record | phone: phone-ow
-### ow-noauto-save-plus60-r2 dialogs 2
-devstat after-add-before-answer: 19541 bytes, mtime 2026-12-07 01:32:33.000000000 +0100 sha256 7ab738df5b548590
-devstat after-answer: 16409 bytes, mtime 2026-12-07 01:43:35.956000000 +0100 sha256 d601067981e51980
-kpdx-ow-noauto-save-plus60-r2.kdbx: NEW's changes LOST | RV2 no entry, key no, record no, P1 p1-old, X1 there no record | phone: phone-ow

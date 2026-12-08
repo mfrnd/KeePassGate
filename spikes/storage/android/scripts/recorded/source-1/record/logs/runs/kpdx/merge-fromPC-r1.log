@@ -1,5 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-merge-fromPC-r1 kpdx merge-fromPC-r1 opened=P arriving=C
-  open {base}/P.kdbx
-  view-group Root
-  merge {base}/C.kdbx {out}/kpdx-merge-fromPC-r1.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

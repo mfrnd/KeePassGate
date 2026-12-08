@@ -113,8 +113,8 @@ DAV_MERGE = DAV_OPEN + [
 ]
 
 # DAV_MERGE without those two pauses: the synchronization pressed as soon as the save to the
-# cache is steady, the way that met the program's crash most often. For asking whether a
-# release still has that crash (batches/k2a-crash.txt), not for the measurement.
+# cache is steady. For asking whether a release still has the program's crash there
+# (batches/k2a-crash.txt, RUN.md 5.8), not for the measurement.
 DAV_QUICK = [s for s in DAV_MERGE if s[0] != 'sleep']
 
 # ---- The first measurement and the overwrite measurement, on device files. Each case makes the

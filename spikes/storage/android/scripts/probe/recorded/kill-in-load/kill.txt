@@ -1,0 +1,7 @@
+elevated: False
+command: wsl.exe -d Ubuntu-24.04 -u root --cd <home> -- sh <home>/kpg-emulator/scripts/probe/kill-in-load.sh <home>/kpg-emulator/out ow-fg-diff-plus1-r1
+2026-12-07T01:12:38Z SIGSEGV to 11916 in the load of ow-fg-diff-plus1-r1
+
+exit 0
+
+[exited with code 0]

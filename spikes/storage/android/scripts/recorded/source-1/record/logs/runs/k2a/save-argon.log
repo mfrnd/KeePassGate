@@ -1,5 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell k2a/first-save-argon k2a save-argon opened=S-argon
-  open {base}/S-argon.kdbx
-  add Root droid-added
-  save {out}/k2a-save-argon.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

@@ -1,9 +1,0 @@
-same      runs\k2a delete ~ delete: 3 listings (52 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-CP-r1 ~ merge-CP-r1: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-CP-r2 ~ merge-CP-r2: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-CP-r3 ~ merge-CP-r3: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-PC-r1 ~ merge-PC-r1: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-PC-r2 ~ merge-PC-r2: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a merge-PC-r3 ~ merge-PC-r3: 2 listings (58 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\k2a rename-g ~ rename-g: 2 listings (46 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-8 logs, 8 the same, 0 not; 0 recorded with no fresh log

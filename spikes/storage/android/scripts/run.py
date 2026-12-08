@@ -119,7 +119,7 @@ PW = 'dummy-password-for-a-throwaway-file'
 # start (None for none), and whether the device has the screen lock PIN the QuickUnlock runs had
 # (pin.sh's 4826); for KeePassDX (`PROGRAM`), all-files access allowed after its data is cleared,
 # and no PIN. Allowed or not, KeePassDX is the same: it asks for no such access, and the device
-# records no allowance for it either way (scripts\probe\h3.py), so one state serves its cases of
+# records no allowance for it either way, so one state serves its cases of
 # every kind. KeePassDroid's (`kpd`) the same, all-files access allowed.
 # State `sa` and `b`: preferences A or B written before the first start, as the background and
 # synchronize measurements' runs with PREFS=A or PREFS=B had them, `sa-pin` the first with the PIN.
@@ -398,13 +398,13 @@ def alive(session):
 def pin_set():
     """Whether the device has a screen lock credential: `locksettings get-disabled` answers for a
     device with no credential and refuses to answer, the credential not given, for a device with
-    a credential (scripts\\probe\\h2.py)."""
+    a credential."""
     return "Credential can't be null" in adb('shell', 'locksettings', 'get-disabled')
 
 
 def pin(out, wanted):
     """The screen lock PIN set or taken away. It lives in the device's storage, which a snapshot
-    load takes back to the snapshot's (scripts\\probe\\h2.py), and outlives the run unless taken away."""
+    load takes back to the snapshot's, and outlives the run unless taken away."""
     if wanted and not pin_set():
         out('screen lock: ' + ' '.join(adb('shell', 'locksettings', 'set-pin', PIN).split()))
     elif not wanted and pin_set():
@@ -450,7 +450,7 @@ def prep_dx(session, out, state):
     """A KeePassDX state (step 3 of the module's comment, for KeePassDX): its data cleared,
     all-files access allowed or left as clearing leaves it, started, at its start screen with "Open
     existing vault", and the system file picker opened once from that button and left showing
-    Download, then closed with nothing picked (scripts\\probe\\h3.py measured each); then cleared
+    Download, then closed with nothing picked; then cleared
     again, never started (`not_started`), for the case's routine to start it."""
     access, _ = STATES[state]
     adb('shell', 'am', 'force-stop', DX)
@@ -488,7 +488,7 @@ def prep_kpd(session, out, state):
     all-files access allowed, started, its first-start notices answered as the step labeled
     `kpd-open.flow:5 clear ^(OK|Accept|Allow)$ open@^OPEN$` answers them (kpd_cases.kpd_open), at
     its start screen with OPEN, and the system file picker opened once from OPEN and left showing
-    Download, then closed with nothing picked (scripts\\probe\\h3b.py measured each). The picker
+    Download, then closed with nothing picked. The picker
     opened at Recent for KeePassDroid, never given a file: a file is picked in Download once and
     KeePassDroid cleared and started again, so that the picker remembers Download for it and the
     program knows no file. Then cleared again, never started (`not_started`), for the case's
@@ -520,7 +520,7 @@ def prep_kpd(session, out, state):
     adb('shell', 'rm -f /sdcard/Download/*')
     # The system file picker remembers a folder for a program once a file is picked there, which a
     # program cleared and never given a file has not had: KeePassDroid's opened at Recent, empty
-    # (scripts\probe\h3b.py). A file picked in Download once, KeePassDroid is cleared again.
+    # A file picked in Download once, KeePassDroid is cleared again.
     base = next(iter(sorted(Path(W + '/files/bases').glob('*.kdbx'))))
     out(adb('push', str(base), '/sdcard/Download/kpd-prep.kdbx').strip())
     started()

@@ -1,6 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-rename-g kpdx rename-g opened=S-argon
-  open {base}/S-argon.kdbx
-  view-group Root
-  rename-group G -phone
-  save {out}/kpdx-rename-g.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

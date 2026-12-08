@@ -1,4 +1,0 @@
-1c1
-< # file kpdx-rename-g.kdbx size=7381 sha256=bc4fea002d2733f99f9f05030bc201cdf722092b60b2cad62292454aaf36d07f
----
-> # file into-kp.kdbx size=7957 sha256=39bc5eb06da46339b13d5eb4adf0d977138581b1a6aec694206caf9bd36e8c5d

@@ -1,7 +1,0 @@
-kpdx-edit-e1.kdbx.dump.txt:75: E E1 S Password p=1 "pw-e1-not-real"  ->  E E1 S Password p=1 "pw-e1-not-real-phone"
-kpdx-edit-e1.kdbx.dump.txt:76: E E1 S Title p=0 "E1-phone"  ->  E E1 S Title p=0 "E1"
-kpdx-edit-e1.kdbx.diff.txt:25: < E E1 S Title p=0 "E1"  ->  < E E1 S Password p=1 "pw-e1-not-real"
-kpdx-edit-e1.kdbx.diff.txt:27: > E E1 S Title p=0 "E1-phone"  ->  > E E1 S Password p=1 "pw-e1-not-real-phone"
-edit-e1.log:110: [2026-11-15T19:13:14.256Z]   appended '-phone': 'E1-phone'  ->  [2026-11-15T19:13:14.256Z]   appended '-phone': 'pw-e1-not-real-phone'
-edit-e1.log:158: TextView            (323, 856)   id=node_text                    text='E1-phone' desc=''  ->  TextView            (323, 856)   id=node_text                    text='E1' desc=''
-6 lines changed

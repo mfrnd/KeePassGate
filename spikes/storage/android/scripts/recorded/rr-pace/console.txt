@@ -1,4 +1,0 @@
-expect.sh k2a-background adv-r1: 4 lines
-expect.sh k2a-background adv-r2: 4 lines
-expect.sh k2a-background adv-r3: 4 lines
-expect.sh k2a-background adv-r4: 4 lines

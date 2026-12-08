@@ -1,5 +1,0 @@
-same      runs\kpd fg-later-diff-r1 ~ fg-later-diff-r1: 2 listings (48 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\kpd fg-later-diff-r2 ~ fg-later-diff-r2: 2 listings (48 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\kpd fg-later-diff-r3 ~ fg-later-diff-r3: 2 listings (48 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      runs\kpd lock-later-diff-r1 ~ lock-later-diff-r1: 4 listings (91 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-4 logs, 4 the same, 0 not

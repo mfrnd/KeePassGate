@@ -1,7 +1,0 @@
-same      sync s4-both-cacheonly-merge-r1 ~ s4-both-cacheonly-merge-r1: 9 listings (286 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      sync s4-both-cacheonly-merge-r2 ~ s4-both-cacheonly-merge-r2: 9 listings (286 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      sync s4-both-cacheonly-overwrite-r1 ~ s4-both-cacheonly-overwrite-r1: 9 listings (287 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      sync s4B-both-cacheonly-bgsync-merge-r1 ~ s4B-both-cacheonly-bgsync-merge-r1: 9 listings (286 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      sync s4b-both-serverstopped-merge-r1 ~ s4b-both-serverstopped-merge-r1: 6 listings (220 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-same      sync s5B-save-bgsync-merge-r1 ~ s5B-save-bgsync-merge-r1: 2 listings (40 nodes), 0 checks, 0 prefs, 0 device, 0 notif
-6 logs, 6 the same, 0 not; 0 recorded with no fresh log

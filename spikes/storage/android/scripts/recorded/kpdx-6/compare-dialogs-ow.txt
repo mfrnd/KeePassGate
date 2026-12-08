@@ -1,5 +1,0 @@
-same      runs\kpd fg-later-diff-r1 ~ fg-later-diff-r1: 0 dialogs no dialog; waits none
-same      runs\kpd fg-later-diff-r2 ~ fg-later-diff-r2: 0 dialogs no dialog; waits none
-same      runs\kpd fg-later-diff-r3 ~ fg-later-diff-r3: 0 dialogs no dialog; waits none
-same      runs\kpd lock-later-diff-r1 ~ lock-later-diff-r1: 0 dialogs no dialog; waits kpdlocklaterdiffr1 there, pass_ok there
-4 logs, 4 the same, 0 not

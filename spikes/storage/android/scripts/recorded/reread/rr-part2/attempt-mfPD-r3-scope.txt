@@ -1,3 +1,0 @@
-# mfPD-r3's attempt, its file held to the recorded mfPD-r1's, a merge that ended (RUN.md 18.15)
-expect B/kpdx/mfPD-r1/kpdx-mfPD.kdbx.dump.txt
-expect B/kpdx/mfPD-r1/kpdx-mfPD.kdbx.diff.txt

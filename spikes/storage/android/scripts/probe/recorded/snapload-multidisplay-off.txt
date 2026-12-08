@@ -11,5 +11,5 @@ adb answers 1796498497.825
 console 'avd snapshot delete kpg-probe': 'OK' after 0.16 s
 console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
 no emulator left
-log: <home>/kpg-fast/out/emu-snapload-console.log
+log: <home>/kpg-emulator/out/emu-snapload-console.log
 

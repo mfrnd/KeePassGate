@@ -1,9 +1,0 @@
-UNRECORDED runs\kpd\menus\kpd-menus.kdbx.diff.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
-UNRECORDED runs\kpd\menus\kpd-menus.kdbx.dump.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
-DIFFERS   runs\kpd\not-counted\edit-e1-password-not-typed\kpd-edit-e1.kdbx.diff.txt (12 removed, 26 added)
-   fresh only, removed:    E E1 S Password p=1 "pw-e1-not-real"
-   fresh only, added:    E E1 S Password p=1 "pw-e1-not-real-phone"
-DIFFERS   runs\kpd\not-counted\edit-e1-password-not-typed\kpd-edit-e1.kdbx.dump.txt (436 lines)
-   recorded only: E E1 S Password p=1 "pw-e1-not-real"
-   fresh only:    E E1 S Password p=1 "pw-e1-not-real-phone"
-116 files, 114 the same, 2 not; 0 recorded with no fresh counterpart; named: 2 with no record, 0 not made

@@ -1,3 +1,0 @@
-DIFFERS   sync bg-c-amcon-r2 ~ bg-c-amcon-r1: 5 listings (141 nodes), 3 checks, 4 prefs, 4 device, 5 notif
-   device #2: fresh ('state-c', 'Awake', 'a process', 'keepass2android.keepass2android/crc64c98c008c0cd742cb.FileSelectActivity', ''); recorded ('state-c', 'Awake', 'a process', 'keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity', '')
-1 logs, 0 the same, 1 not

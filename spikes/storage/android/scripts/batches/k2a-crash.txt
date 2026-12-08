@@ -1,6 +1,6 @@
 # Twelve WebDAV cases without the two pauses before "Synchronize cache copy with source"
-# (k2a_cases.DAV_QUICK), the way that meets the program's crash there most often (RUN.md 5.8):
-# for asking whether a release still has it. Not part of the measurement.
+# (k2a_cases.DAV_QUICK), for asking whether a release still has the program's crash there
+# (RUN.md 5.8). Not part of the measurement.
 #   <case> <opened base> <arriving base or -> <tag>
 davquick big-A big-B crash-AB-01
 davquick big-B big-A crash-BA-02

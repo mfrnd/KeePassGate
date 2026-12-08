@@ -1,6 +1,6 @@
 #!/bin/sh
 # cspell:ignore SIGSEGV SEGV
-# kill-in-load.sh <out dir> <tag>: the restart probe of RUN.md 18.11. Run beside a run of run.py
+# kill-in-load.sh <out dir> <tag>: the restart probe of RUN.md 5.7. Run beside a run of run.py
 # (as root, as the run is), it waits for the step log of <tag> under <out dir>/runs/kpdx/, written
 # as the case begins and before its load, then 2 s, and ends the emulator by SIGSEGV, as the
 # emulator ended by itself in a load (its crash handler's "no stack mapping", exit -11).

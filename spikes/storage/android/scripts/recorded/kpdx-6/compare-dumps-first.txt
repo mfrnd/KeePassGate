@@ -1,9 +1,0 @@
-NO RECORD runs\kpd\menus\kpd-menus.kdbx.diff.txt
-NO RECORD runs\kpd\menus\kpd-menus.kdbx.dump.txt
-DIFFERS   runs\kpd\not-counted\edit-e1-password-not-typed\kpd-edit-e1.kdbx.diff.txt (12 removed, 26 added)
-   fresh only, removed:    E E1 S Password p=1 "pw-e1-not-real"
-   fresh only, added:    E E1 S Password p=1 "pw-e1-not-real-phone"
-DIFFERS   runs\kpd\not-counted\edit-e1-password-not-typed\kpd-edit-e1.kdbx.dump.txt (436 lines)
-   recorded only: E E1 S Password p=1 "pw-e1-not-real"
-   fresh only:    E E1 S Password p=1 "pw-e1-not-real-phone"
-60 files, 56 the same, 4 not

@@ -1,2 +1,0 @@
-same      sync adv-r4 ~ adv-r1: 1 dialogs [alertTitle='Enter WebDav login data:' | button2='Cancel' | button1='OK']; waits mergechanges not there, mergechanges not there, mergechanges not there, mergechanges not there, mergechanges not there
-1 logs, 1 the same, 0 not; 0 recorded with no fresh log

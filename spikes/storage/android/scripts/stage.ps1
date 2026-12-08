@@ -12,13 +12,13 @@
     and `env.sh`) and `kpd\` (the first measurement's pins of the three programs, `verify-apks.sh`,
     `install.sh`, `env.sh` and the setup's `fetch.sh`, `sdk-setup.sh` and `avd-create.sh`), each
     `env.sh`'s work directory the run's. What is read on the Windows side alone stays here:
-    `scopes\`, `expect\`, `source\`, `timing\`, the console steps of `keepassdx\` and
-    `k2a-background\`, and this script. Besides: the two probes the background measurement's
-    scripts run through WSL's interop into `~/kpg-emulator/probe/`, the synchronize pair into
-    `~/kpg-emulator/sync/base/`, the bases named by -Bases into `~/kpg-emulator/files/bases/`
-    (only those named by -Only, when it is given), and `server\fetch-rclone.sh` with the root
-    `android.sha256` into `~/kpg-emulator/rclone/` at their places relative to each other; every
-    text file with LF line ends.
+    `scopes\`, `expect\`, `source\`, the probes' outputs in `probe\recorded\`, the console steps of
+    `keepassdx\` and `k2a-background\`, and this script. Besides: the two probes the background
+    measurement's scripts run through WSL's interop into `~/kpg-emulator/probe/`, the synchronize
+    pair into `~/kpg-emulator/sync/base/`, the bases named by -Bases into
+    `~/kpg-emulator/files/bases/` (only those named by -Only, when it is given), and
+    `server\fetch-rclone.sh` with the root `android.sha256` into `~/kpg-emulator/rclone/` at their
+    places relative to each other; every text file with LF line ends.
 
 .DESCRIPTION
     WSL's drive mounts do not work under a basic user token on this machine (`RUN.md` 5.1), so the
@@ -48,7 +48,7 @@ function Put([string] $from, [string] $to) {
     [IO.File]::WriteAllText($to, $t, $utf8)
 }
 if (Test-Path "$work\scripts") { Remove-Item -Recurse -Force "$work\scripts" }
-$windowsOnly = '^(scopes|expect|source|timing|keepassdx|k2a-background)\\|(^|\\)recorded\\'
+$windowsOnly = '^(scopes|expect|source|keepassdx|k2a-background)\\|(^|\\)recorded\\'
 foreach ($f in Get-ChildItem -Recurse -File $here | Where-Object { $_.Extension -ne '.ps1' }) {
     $rel = $f.FullName.Substring($here.Length + 1)
     if ($rel -notmatch $windowsOnly -and $rel -notmatch '\\__pycache__\\|^__pycache__\\') { Put $f.FullName "$work\scripts\$rel" }

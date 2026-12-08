@@ -1,3 +1,0 @@
-s5B-save-bgsync-r1-attempt1/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 607232ed1f80 =SOLD
-s5B-save-bgsync-r1-attempt1/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2546a72074a9
-s5B-save-bgsync-r1-attempt1/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 938d3eac23ff =SNEW-fixed

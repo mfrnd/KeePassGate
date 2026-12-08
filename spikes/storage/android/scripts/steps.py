@@ -62,7 +62,7 @@ and KeePassDroid's cases':
 A TARGET of `tapuntil`, `waitfor` and `clear` may be several specs joined by ` || `, any of which
 shows (a step label writes them `(a|b)`). `append` with a fifth element `end` moves to the end of
 the whole text (ctrl and MOVE_END), for a field whose text wraps, where MOVE_END alone goes to the
-end of the line (`scripts\\probe\\h3b.py`).
+end of the line.
 
 The bounded watch of a merge that may never end: where the file has not changed when the step's
 secs are over, the line `UNCHANGED after <secs> s` is logged and the watch goes on to the bound,
@@ -97,11 +97,11 @@ in a label is written `<the password>`, as every typed password is here.
 clickable, k checked, f focused, x checkable, D disabled), its center, its id, text and
 description. `list` reads the window in front only, as `uiautomator dump` does: the session reads
 every window for its finds (`run.new_session`), and is set to the window in front for the listing
-and back after it (`scripts\\probe\\h1.py` measured both).
+and back after it.
 
 A long press is held for 1.2 s, as the measurements' runs held it: every starting state but section
 17's keeps touch and hold at Android's default, 0.4 s (`run.prep`, RUN.md 5.2). Section 17's state
-sets 1.5 s, where 1.2 s would be a tap (`scripts\\probe\\h1.py`), and none of its cases holds an
+sets 1.5 s, where 1.2 s would be a tap, and none of its cases holds an
 element.
 
 `pick` presses the file where the picker shows it; a picker that does not show it within 10 s is
@@ -120,8 +120,7 @@ holds it, polling until the seconds are over: a toast from the page source, wher
 a toast's text for 3.5 s; a window's title from the accessibility windows (`dumpsys
 accessibility`); a notification from `dumpsys notification`, by the time it was posted. Each is
 logged as a line in events.sh's form, `events <label>: <event type> PackageName: <package> Text:
-[<text>]`, sorted and once each, as events.sh prints them (`scripts\\probe\\h2.py` measured it
-against events.sh).
+[<text>]`, sorted and once each, as events.sh prints them.
 """
 import json
 import os
@@ -341,13 +340,13 @@ class Runner:
         field, and the keys then wrote the title (the first measurement's step 2), so the keys are
         typed only once the field pressed holds the focus, and the field must then hold `value`.
         The session's typing of a whole value (`type`) lost the field it typed into on KeePassDX's
-        password field (scripts\\probe\\h3.py).
+        password field.
 
         `value` `*` takes whatever the field then holds, logged, for a field that reformats what is
         typed. `value` None is `appendpw`: a password field, whose text the session reads as a
         character for each of the password's, held to its length grown by the text's. `where`
         `end`: the cursor put at the end of the whole text by ctrl and MOVE_END, which a field whose
-        text wraps needs (scripts\\probe\\h3b.py); MOVE_END alone goes to the end of the line. A text
+        text wraps needs; MOVE_END alone goes to the end of the line. A text
         typed into a field that then holds something other than `value` is not typed again."""
         for attempt in range(4):
             el = self.wd.wait(spec, 15)
@@ -576,7 +575,7 @@ class Runner:
             raise Failed('drawer: never showed ' + a[0])
         elif cmd == 'pick':
             # The file pressed in the system file picker, which the starting state left in
-            # Download, by the session's press on its row (scripts\\probe\\h3.py). A picker
+            # Download, by the session's press on its row. A picker
             # elsewhere is taken to Download by the device's root first, each press made again
             # until its next screen shows, as run.picker_in_download does (the module's comment).
             el = wd.wait('text:' + a[0], 10)

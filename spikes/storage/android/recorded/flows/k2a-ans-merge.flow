@@ -1,3 +1,0 @@
-# The save asked: record the dialog, answer "Yes, merge".
-dialog
-tap ^Yes,.merge$

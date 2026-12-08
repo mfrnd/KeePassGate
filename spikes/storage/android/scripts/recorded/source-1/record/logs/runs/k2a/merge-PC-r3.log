@@ -1,5 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell k2a/first-merge-PC-r3 k2a merge-PC-r3 opened=P arriving=C
-  open {base}/P.kdbx
-  add Root droid-merge
-  merge {base}/C.kdbx {out}/k2a-merge-PC-r3.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

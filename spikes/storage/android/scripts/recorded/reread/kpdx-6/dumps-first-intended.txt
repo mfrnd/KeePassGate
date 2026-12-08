@@ -1,3 +1,0 @@
-UNRECORDED runs\kpd\menus\kpd-menus.kdbx.diff.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
-UNRECORDED runs\kpd\menus\kpd-menus.kdbx.dump.txt: the record keeps no dump of the menus case's file, the base as pushed (RUN.md 18.11)
-58 files, 58 the same, 0 not; 0 recorded with no fresh counterpart; named: 2 with no record, 0 not made

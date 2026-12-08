@@ -1,4 +1,0 @@
-background: 12 cases laid out below <scratch>\pace-lay\record\k2a-background
-background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
-background: reading back 12 runs
-  sverdict.sh adv-r1 adv-r2 adv-r3 adv-r4 bg-d-amcon-r1 bg-d-amcon-r2 bg-d-amcon-r3 bg-d-amcon-r4 bg-d-amcon-r5 bg-d-amcon-r6 bg-d-amcon-r7 bg-d-amcon-r8: exit 0, 164 lines

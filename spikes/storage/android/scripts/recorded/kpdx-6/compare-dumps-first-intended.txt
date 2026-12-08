@@ -1,3 +1,0 @@
-NO RECORD runs\kpd\menus\kpd-menus.kdbx.diff.txt
-NO RECORD runs\kpd\menus\kpd-menus.kdbx.dump.txt
-60 files, 58 the same, 2 not

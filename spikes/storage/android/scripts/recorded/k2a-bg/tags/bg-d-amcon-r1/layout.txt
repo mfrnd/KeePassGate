@@ -1,4 +1,0 @@
-background: 1 cases laid out below <scratch>\tags\bg-d-amcon-r1\rec\k2a-background
-background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
-background: reading back 1 runs
-  sverdict.sh bg-d-amcon-r1: exit 0, 9 lines

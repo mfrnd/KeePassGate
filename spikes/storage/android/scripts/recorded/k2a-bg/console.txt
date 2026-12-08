@@ -1,7 +1,0 @@
-expect.sh k2a-synchronize s4-both-cacheonly-merge-r1: 4 lines
-expect.sh k2a-synchronize s4-both-cacheonly-merge-r2: 4 lines
-expect.sh k2a-synchronize s4-both-cacheonly-overwrite-r1: 4 lines
-expect.sh k2a-synchronize s4B-both-cacheonly-bgsync-merge-r1: 4 lines
-expect.sh k2a-synchronize s4b-both-serverstopped-merge-r1: 4 lines
-expect.sh k2a-background adv-r1: 4 lines
-expect.sh k2a-background sftp-s4-merge-r1: 4 lines

@@ -1,7 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-edit-e1 kpdx edit-e1 opened=S-argon
-  open {base}/S-argon.kdbx
-  view-group Root
-  view-group G
-  edit E1 Title append -phone
-  save {out}/kpdx-edit-e1.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

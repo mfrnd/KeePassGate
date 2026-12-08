@@ -1,6 +1,0 @@
-### 2026-12-07T08:52:00.471Z source harness cell kpdx/first-save-aes kpdx save-aes opened=S-aes
-  open {base}/S-aes.kdbx
-  view-group Root
-  add Root droid-added
-  save {out}/kpdx-save-aes.kdbx
-### flow rc=0 2026-12-07T08:52:00.471Z

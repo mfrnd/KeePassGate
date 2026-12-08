@@ -1,9 +1,0 @@
-# The crash at "Synchronize cache copy with source" in run 11, dav-AB-r2 (Keepass2Android 1.15-r6,
-# the old flows' pauses in place), from the device's system log (device time, one hour ahead of UTC).
-12-06 03:00:19.935  3848  5606 D KP2A    : Conflict. True True True (Thread ID: 11)
-12-06 03:00:20.046  3848  3848 D KP2A    : System.InvalidOperationException: InvalidOperation_EnumFailedVersion
-12-06 03:00:20.054  3848  3848 D KP2A    : System.Exception: Database element KeePassLib.PwUuid not found in any of 1 databases!
-12-06 03:00:20.139  3848  3848 E AndroidRuntime: FATAL EXCEPTION: main
-12-06 03:00:20.139  3848  3848 E AndroidRuntime: Process: keepass2android.keepass2android, PID: 3848
-12-06 03:00:20.139  3848  3848 E AndroidRuntime: android.runtime.JavaProxyThrowable: [System.Exception]: Database element KeePassLib.PwUuid not found in any of 1 databases!
-12-06 03:00:20.139  3848  3848 E AndroidRuntime: 	at keepass2android.Kp2aApp.FindDatabaseForElement + 0x63(Unknown Source)

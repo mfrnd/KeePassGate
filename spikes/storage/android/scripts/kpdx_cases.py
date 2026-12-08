@@ -10,7 +10,7 @@ measurements ran, the password typed by `typepw`, then `typepwck`, then `typepwd
 ..." first waiting a fixed 10 s, then for the write; each case runs the form its measurement's run
 had, the variant given by the batch line (TYPED, the open routine's step 9). The changes are those
 of section 17's cases: the screen read through the session; the system file picker's row pressed
-by the session, which opens the file (`scripts\\probe\\h3.py`); and a step labeled `append` or
+by the session, which opens the file; and a step labeled `append` or
 `appendto` of a text to a field the field typed whole, its value known (E1's title `E1` becoming
 `E1-t`).
 
@@ -998,7 +998,7 @@ def k2a_merge(ctx):
 # KeePassDX measurement's (the file's time set to the device's clock less 600 s), `B` for its merge
 # paths (the target alone; the case's steps push the arriving copy). KeePassDX's state is `dx`,
 # all-files access allowed, which leaves KeePassDX as it is without, since it asks for no such
-# access (scripts\\probe\\h3.py).
+# access.
 CASES = {
     'dx-merge-ten': ('op', 'dx', b_from_ten), 'dx-edit-e1': ('op', 'dx', edit_e1),
     'dx-edit-carriers': ('op', 'dx', edit_carriers), 'dx-rename-g': ('op', 'dx', rename_g),

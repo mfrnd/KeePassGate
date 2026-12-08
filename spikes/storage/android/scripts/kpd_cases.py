@@ -12,7 +12,7 @@ listing's format; and the first measurement's last fixed sleep after a save the 
 measurement's stays a fixed sleep, when the program writes against the replacement being what it
 measures. KeePassDroid's bottom buttons, which `uiautomator dump` gives no bounds, are pressed
 through the session where it finds their bounds and tapped at the place in the step where it does
-not (`tapor`, scripts\\probe\\h3b.py), for a step labeled `tapxy` as for `tapor`.
+not (`tapor`), for a step labeled `tapxy` as for `tapor`.
 
 The harness has a thing of its own: **the edit the first measurement meant** in its attempt at
 step 2 that it did not count (`measured-android.md` 3.3): that attempt's keys meant for E1's

@@ -50,7 +50,7 @@ console 'avd snapshot load kpg-probe': 'OK' after 38.78 s
 adb answers 1796498685.884
 console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
 no emulator left
-log: <home>/kpg-fast/out/emu-snapload-console.log
+log: <home>/kpg-emulator/out/emu-snapload-console.log
 emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
 start 1796498696.974
 adb answers 1796498722.246, boot_completed=
@@ -58,5 +58,5 @@ Can't find service: activity
 console 'avd snapshot delete kpg-probe': 'OK' after 0.12 s
 console 'kill': 'OK: killing emulator, bye bye\r\nOK' after 0.00 s
 no emulator left
-log: <home>/kpg-fast/out/emu-snapload-startup.log
+log: <home>/kpg-emulator/out/emu-snapload-startup.log
 

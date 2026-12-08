@@ -1,16 +1,17 @@
 # The k2a-store measurement's saves, edits and merges (criteria 1 and 3), as jobs of the source
 # harness's Keepass2Android driver (spikes\storage\probes\source-harness\k2a\Driver.cs), one per
-# configuration of `k2a-store\batches\`. `run-source.ps1` writes {bases}, {out} and {r} (the run
-# number) and runs every job twice. What each stands for, step by step:
-#   add       k2a-A.flow: open big-A, an entry added at the root, saved
-#   edit      k2a-p1.flow: open big-A, P1 shown (touched), its password appended "-phone", saved
-#   rec       k2a-removed.flow: open big-A, the record of the removed name shown, "PHONE" typed
-#             into its KPG.Data, saved
-#   merge-AB  k2a-merge.flow: open big-A, an entry added, the save finds big-B at the file's place,
-#             "Yes, merge", saved; merge-BA the same with the two exchanged
-#   dav-AB    k2a-dav-merge.flow: open big-A, an entry added and saved to the cache, big-B on the
-#             server, "Synchronize cache copy with source" answered "Yes, merge": the merged
-#             database written to the server and to the cache; dav-BA the same, exchanged
+# configuration of section 17 (`scripts\batches\k2a-store.txt` runs add, merge and dav on the
+# emulator; edit and rec are these jobs alone). `run-source.ps1` writes {bases}, {out} and {r} (the
+# run number) and runs every job twice. What each stands for, step by step:
+#   add       open big-A, an entry added at the root, saved
+#   edit      open big-A, P1 shown (touched), its password appended "-phone", saved
+#   rec       open big-A, the record of the removed name shown, "PHONE" appended to its KPG.Data,
+#             saved
+#   merge-AB  open big-A, an entry added, the save finds big-B at the file's place, "Yes, merge",
+#             saved; merge-BA the same with the two exchanged
+#   dav-AB    open big-A, an entry added and saved to the cache, big-B on the server, "Synchronize
+#             cache copy with source" answered "Yes, merge": the merged database written to the
+#             server and to the cache; dav-BA the same, exchanged
 job add-r{r}
 open {bases}\big-A.kdbx
 add Root phone-entry

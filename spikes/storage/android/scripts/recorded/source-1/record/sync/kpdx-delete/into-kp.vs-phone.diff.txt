@@ -1,4 +1,0 @@
-1c1
-< # file kpdx-delete.kdbx size=7301 sha256=df87aee218d132bc035196536c37b7efd8b84eeabb07d3ee9565f6c669ab829d
----
-> # file into-kp.kdbx size=7877 sha256=e0ae090f21881cdb4fd1cc6bba4a3ce3d06b78b1d7541e0be6919136ff055aec

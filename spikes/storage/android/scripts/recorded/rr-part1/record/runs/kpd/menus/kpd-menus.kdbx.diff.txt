@@ -1,4 +1,0 @@
-1c1
-< # file S-argon.kdbx size=7941 sha256=ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
----
-> # file kpd-menus.kdbx size=7941 sha256=ecf23a986020b969660d676a04ad840ddad4ccab768fd0146bcbbaab90614614
