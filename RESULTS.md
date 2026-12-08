@@ -241,20 +241,26 @@ of a group whose auto-type is off (1 run).
 
 ### 2.3 Keepass2Android 1.15-r6, KeePassDroid 2.7 and KeePassDX 4.5.8
 
-`spikes\storage\android`, recorded 2026-11-15 on the emulator and read back with KeePassLib 2.62;
-the emulator runs were not made again (section 5). Counted runs: Keepass2Android 15, KeePassDroid
-8, KeePassDX 15. Saves and operations are a single run each; each merge cell is three runs, which
-read back alike. "Kept" is the read-back line equal to the base's line.
+`spikes\storage\android`, run on the emulator on 2026-12-08 and read back with KeePassLib 2.62,
+reported in `papers\ground\measured-android.md`. Its evidence is the first part of the ground,
+`spikes\storage\android\ground\`: the run of every case of the family's emulator measurements on
+that day, which every paper of the family reports (section 5). Counted runs: Keepass2Android 15,
+KeePassDroid 8, KeePassDX 15. Saves and operations are a single run each; each merge cell is three
+runs, which read back alike. Keepass2Android's four saves, its two edits and its move, and
+KeePassDX's four saves, its delete and its move, 7 and 6 of those runs, are harness cells (section
+2.7): the program's own database code wrote the file on Windows, that code held to the emulator in
+`source-harness`. Every other run is the emulator's. "Kept" is the read-back line equal to the
+base's line.
 
 | Carrier | Keepass2Android | KeePassDroid | KeePassDX |
 | --- | --- | --- | --- |
-| Operations run | save of four bases; edit of a user's entry; title edit of two entries shaped like the plugin's; group rename; recycle, then delete in the bin; move of an entry and of a group; the merge its save offers | save of four bases; entry edit; the same title edits; recycle, then delete in the bin. It offers no group edit, no move and no merge | save of four bases; title edits; group rename; delete with the bin emptied; the same moves; "Merge from" |
+| Operations run | save of four bases; edit of a user's entry; title edit of two entries shaped like the plugin's; group rename; recycle, then delete in the bin; move of an entry and of a group; the merge its save offers | save of four bases; entry edit; the same title edits; recycle, then delete in the bin. It offers no group edit, no move and no merge | save of four bases; edit of a user's entry; the same title edits; group rename; delete with the bin emptied; the same moves; "Merge from" |
 | Database custom data | values kept; the per-key time dropped by every save and merge | kept with its per-key time | kept with its per-key time |
 | Entry and group custom data | kept | **deleted at every save**, the nodes' times unmoved | kept |
 | Entry strings, plain and protected, with their flags; a value of 2,861 characters; names built from a time | kept | kept | kept |
 | Attachments, two entries holding the same bytes among them | kept | kept | kept |
 | Entry tags; a group's notes and tags | kept | kept | kept |
-| History | kept; an edit adds an item holding the whole earlier version, custom data included | kept; every editor Save adds an item, with nothing changed too, and without custom data | kept; an edit adds an item, custom data included |
+| History | kept; an edit adds an item holding the whole earlier version, custom data included | kept; an edit adds an item holding the whole earlier version, without custom data | kept; an edit adds an item, custom data included |
 | Deletion records | kept; a recycle writes none, a delete inside the bin writes a record | the same | kept; emptying the bin writes a record |
 | A node's place | a move keeps everything; no previous parent recorded | no move | a move keeps everything, records the previous parent and moves the entry's modification time |
 | Times of nodes not edited | a rename moves the group's and the root's modification times | an entry edit moves every parent group's modification time | every edit moves the parents' modification times and rewrites the edited node's expiry time |
@@ -281,15 +287,14 @@ KeePassDX merge takes the database's keys by their own times (18 of 18) and puts
 copy's group or entry custom data whichever is newer (6 of 6 runs); KeePassDX 3.2.0 and 3.3.0
 delete a group's custom data at a save.
 
-**Back into KeePass**, KeePassLib 2.62 Synchronize in both directions, run again from the files the
-phones saved: 20 labels, 200 files, as recorded. The files the first measurement did not
-synchronize, the saves under AES-KDF, Keepass2Android's rename, delete and moves and KeePassDX's
-moves, were synchronized later from the same files, in both directions
-(`papers\ground\measured-keepassdx.md` section 9, headless, no emulator run): nothing either program
-wrote was lost.
+**Back into KeePass**, KeePassLib 2.62 Synchronize in both directions over the ground's files: 20
+labels, 200 files. The files the first measurement's step 8 does not synchronize, the saves under
+AES-KDF, Keepass2Android's rename, delete and moves and KeePassDX's moves, are synchronized from the
+ground's files the same way, in both directions (`papers\ground\measured-keepassdx.md` section 9,
+headless): nothing either program wrote was lost.
 
 - **Keepass2Android**: the result is the phone's file exactly, the per-key time restored from
-  KeePass's copy, after its save, its two edits, each merge, and, synchronized later, its rename,
+  KeePass's copy, after its save, its two edits, each merge, and, in that section 9, its rename,
   delete and moves. The entry merged at equal times takes the arriving copy's version again, so its
   version flips with the direction. Its save of an AES-KDF file with no custom data, written as KDBX
   3.1 with no `SettingsChanged`, came back as KDBX 4.0 with `SettingsChanged` the moment of the
@@ -305,16 +310,17 @@ wrote was lost.
   After its merge of P into an open C, a Synchronize with C brings back, in both directions, the
   entry KeePassDX removed without a record, and with C open puts the moved entry back into the old
   group. After its merge of C into an open P, a Synchronize with P open puts the moved entry into
-  the new group again; with the phone's file open the result is the phone's merge result.
+  the new group again; with the phone's file open the result is the phone's merge result but for
+  the root group's access time, which after every merge is the arriving copy's.
 
-**Keepass2Android's own synchronization of a remote file.** `spikes\storage\android` material
-recorded 2026-11-16, reported in `papers\ground\measured-k2a-synchronize.md` with its evidence under
-`recorded\k2a-synchronize\`: Keepass2Android 1.15-r6 opening a file on a WebDAV server through its
-own storage access, which keeps a cached copy, in 21 counted runs; the server's file and the cache
-were read back with KeePassLib 2.62. The desktop's later save adds a write-once entry to a group of
-the plugin's own, a key to the database's custom data and a deletion record that names no entry,
-deletes an entry the phone leaves alone, and changes passwords; the phone changes passwords and adds
-an entry.
+**Keepass2Android's own synchronization of a remote file.** `spikes\storage\android` material run
+on the emulator on 2026-12-08, reported in `papers\ground\measured-k2a-synchronize.md` with its
+evidence the ground's `spikes\storage\android\ground\k2a-synchronize\`: Keepass2Android 1.15-r6
+opening a file on a WebDAV server through its own storage access, which keeps a cached copy, in 21
+counted runs; the server's file and the cache were read back with KeePassLib 2.62. The desktop's
+later save adds a write-once entry to a group of the plugin's own, a key to the database's custom
+data and a deletion record that names no entry, deletes an entry the phone leaves alone, and changes
+passwords; the phone changes passwords and adds an entry.
 
 | The desktop's item, in the server's file afterwards | Merged at a synchronize, "Yes, merge", 4 runs | Merged at a save, 4 runs: "Yes, merge" in 3, "Always merge on conflict" in 1 | "No, overwrite", 3 runs | Closed and opened again, 2 runs |
 | --- | --- | --- | --- | --- |
@@ -334,52 +340,59 @@ its new entry were in the server's file after every run that made them, and the 
 entries both copies held were in every file of every run.
 
 - **What "Synchronize database..." does.** With nothing changed on the phone it reads the
-  server's file into what the program holds and writes nothing (3 runs, in 2 of which the server
-  had changed and the cache kept the older file until the next save). With nothing changed on the
-  server it uploads the cache (3 runs). With the server reachable a save goes straight to the
-  server (1 run). With both changed it asks "Merge changes?", as a save does, and the answer
-  decides (section 3.1).
+  server's file into what the program holds and writes nothing to the server or the cache (3 runs;
+  in the 2 in which the server had changed, the cache kept the older file and the local backup copy
+  was rewritten as the server's file). With nothing changed on the server it uploads the cache (3
+  runs). With the server reachable a save goes straight to the server (1 run). With both changed
+  it asks "Merge changes?", as a save does, and the answer decides (section 3.1).
 - **Held against KeePass 2.62's own Synchronize** of the same two copies, run through KeePassLib
   in both directions: Keepass2Android's merge held everything KeePass's held. It differed in three
   things: at equal times KeePass keeps the arriving copy's version whole and the other nowhere,
   where Keepass2Android kept the phone's version current and the desktop's as a history item, in
   every merge run in which both had changed the entry; the file is KDBX 4.0 with the per-key
-  times of the database's custom data dropped; and the usage count.
-- **Over six alternating changes** (`spikes\storage\android` material, `RUN.md` section 16, reported
-  in `papers\ground\measured-k2a-background.md` with its evidence under `recorded\k2a-background\`;
-  1 run, "Always merge on conflict" on, the server stopped for the phone's last two turns and
-  reachable again afterwards): the phone's saves while the server was away went to the cache with no
-  question, message or notification; no synchronization started in the 60 s after the server came
-  back; "Synchronize database..." then merged with no question. The server's final file held
-  everything KeePass's Synchronize of the same two copies holds; at the equal second it kept the
-  phone's version with the desktop's as a history item, where KeePass keeps one side; and it held
-  one more history item, a copy of the phone's own current version. KDBX 4.0, the per-key time
-  dropped. No script under `checks\` holds the tables of `measured-k2a-background.md` against
-  `recorded\k2a-background\`, so its figures are the report's own (`spikes\storage\android\RUN.md`
-  section 16.4).
+  times of the database's custom data dropped; and the access times and usage counts of entries
+  and groups, which every open changes.
+- **Over six alternating changes** (`spikes\storage\android` material, reported in
+  `papers\ground\measured-k2a-background.md` with its evidence the ground's
+  `spikes\storage\android\ground\k2a-background\`; 1 counted run, "Always merge on conflict" on,
+  the server stopped for the phone's last two turns and reachable again afterwards): the phone's
+  saves while the server was away went to the cache with no question and no message; no
+  synchronization started in the 60 s after the server came back; "Synchronize database..." then
+  merged with no question. The server's final file held everything KeePass's Synchronize of the same
+  two copies holds; at the equal second it kept the phone's version with the desktop's as a history
+  item, where KeePass keeps one side; and it held one more history item, a copy of the phone's own
+  current version. KDBX 4.0, the per-key time dropped. Three repeats of the six turns, not counted,
+  ended with the same final file and no dialog. `checks\k2a_background.py` holds 157 claims of
+  `measured-k2a-background.md` on the ground, and 157 hold (`spikes\storage\android\RUN.md`
+  section 3).
 - **Over SFTP** (2 runs): the same as over WebDAV, case for case, the cache included.
 - Not run: any server but WebDAV over HTTP and SFTP; history at its limit.
 
-**Keepass2Android with the store as master writes it.** `spikes\storage\android` material recorded
-2026-12-05 (`RUN.md` section 17), reported in `papers\ground\measured-k2a-store.md` with its
-evidence under `k2a-store\recorded\`, for `STORE.md` §644 item 5. Two files written by the product's
-own acts at `master` `7a728d2d`: a store of 1,198 entries, every kind of record the product writes
-but a keep record, a ledger, a summary entry of 855 items naming 725 summary entries in `after`
-(23,995 characters), strings up to 25,032 characters; and the same a second later with a
+**Keepass2Android with the store as master writes it.** `spikes\storage\android` material run on
+the emulator on 2026-12-08, reported in `papers\ground\measured-k2a-store.md` with its evidence the
+ground's `spikes\storage\android\ground\k2a-store\`, for `STORE.md` §644 item 5. Two files written
+by the product's own acts at `master` `7a728d2d`: a store of 1,198 entries, every kind of record the
+product writes but a keep record, a ledger, a summary entry of 855 items naming 725 summary entries
+in `after` (23,995 characters), strings up to 25,032 characters; and the same a second later with a
 revocation the product wrote. Read back by the product's own reader. Seven configurations, each run
-twice alike, 14 runs and 18 files:
+twice alike, 14 runs and 18 files: a save and four merges on the emulator, 10 runs and 14 files,
+and the edit of an ordinary entry and of a record as harness cells, 4 runs and 4 files:
 
-- **A save, an edit of an ordinary entry**: every entry of the store string for string, with
-  protection, history and group, and every deletion record, kept; the same meaning, whole.
-- **A record's content edited by hand in its entry editor**: the version written kept as a history
-  item; the record counted by its history and nothing it decides changed, as `STORE.md` §622 has
-  it; the product's next write set it back.
+- **A save, an edit of an ordinary entry** (the edit a harness cell): every entry of the store
+  string for string, with protection, history and group, and every deletion record, kept; the same
+  meaning, whole.
+- **A record's content edited by hand as its entry editor edits it** (a harness cell): the version
+  written kept as a history item; the record counted by its history and nothing it decides changed,
+  as `STORE.md` §622 has it; the product's next write set it back.
 - **The file changed underneath, the save answered "Yes, merge"**, both directions, and **the
   program's synchronization over WebDAV** ("Synchronize cache copy with source", the same question,
   the same answer), both directions, the server's file and the cache: the question came before any
   write, and every result read as KeePass's own Synchronize of the same two files, line for line in
   meaning and entry for entry in the store, the revocation in force and nothing deleted brought
-  back. KDBX 4.0 under Argon2d throughout.
+  back. KDBX 4.0 under Argon2d throughout. In 1 of the 4 WebDAV runs of the ground's first session
+  the program crashed at "Synchronize cache copy with source" before any question, its own race and
+  not the store's, still in 1.16-r2 (`spikes\storage\android\RUN.md` section 5.8): nothing reached
+  the server, and its case, run again, came to the question and merged as the others did.
 - Not run: "No, overwrite", Cancel and "Always merge on conflict" on these files; a record deleted,
   moved or copied; a third copy; history at its limit.
 
@@ -390,18 +403,16 @@ single attachment when 32 bits of their MD5 agree, was run on the device in the 
 below; the pair of 48-byte bodies was found on the console in 72,707 tries
 (`spikes\storage\android`, `md5pair\`).
 
-**KeePassDX 4.5.8, measured in full.** `spikes\storage\android` material, `RUN.md` section 15,
-reported in `papers\ground\measured-keepassdx.md` with its evidence under `recorded\keepassdx\`,
-recorded 2026-11-16 on the same emulator: 83 counted runs, besides 32 attempts not counted. The
-bases hold the generic carriers, the records of the store the final evaluation recommended at the
-time (write-once entries with `KPG.` strings in a group of the plugin's own, keys of the database's
-custom data, deletion records naming no entry) and today's custom data as controls; every file was
-read back with KeePassLib 2.62 and with a reader of the raw file. No script under `checks\` holds
-this report's tables against `recorded\keepassdx\`, as `checks\overwrite.py` holds the overwrite
-measurement's, so its figures are the report's own. Its section 1.1 cites `logs\check.txt` for the
-hash of the `base.apk` the installed package runs from; the evidence holds no such file, only the
-downloaded APK's hash and signer in `logs\apksigner.txt` and `logs\verify.txt`, and nothing on the
-branch shows the installed file's hash (`spikes\storage\android\RUN.md` section 15.6).
+**KeePassDX 4.5.8, measured in full.** `spikes\storage\android` material, run on the same emulator
+on 2026-12-08, reported in `papers\ground\measured-keepassdx.md` with its evidence the ground's
+`spikes\storage\android\ground\keepassdx\`: 83 counted runs, besides 2 deliberate cases not
+counted. The bases hold the generic carriers, the records of the store the final evaluation
+recommended at the time (write-once entries with `KPG.` strings in a group of the plugin's own, keys
+of the database's custom data, deletion records naming no entry) and today's custom data as
+controls; every file was read back with KeePassLib 2.62 and with a reader of the raw file.
+`checks\keepassdx.py` holds 276 claims of the report on the ground, and 276 hold
+(`spikes\storage\android\RUN.md` section 3). In each of its sessions the APK the installed package
+runs from hashed to the pinned file (the sessions' run logs).
 
 - **Saves.** Save data with nothing changed, six bases (KDBX 4.1 and 4.0, each under Argon2d,
   Argon2id and AES-KDF), a run each: every line as given but the root group's access time, the
@@ -440,12 +451,13 @@ where each arose:
 Every store entry, key and new entry of either copy was kept. The deletion records afterwards: 6
 against KeePass's 14 with the phone's copy open, 16 against 14 with the desktop's.
 
-- **A merge that never ends.** With the phone's copy open and the desktop's arriving, 3 of 7 runs of
-  the main pair, two "Merge from" and a "Merge data", showed the progress dialog for 90 or 150 s
-  with the processor busy and wrote nothing; the other 4 wrote in about a second. A pair whose
-  arriving copy deleted a nested group tree while the open copy changed the innermost group later
-  never ended in 2 of 2; with an entry inside the tree changed later instead, the merge ended and
-  removed the whole tree, that entry and its change included, with no record (2 of 2). Read:
+- **A merge that never ends.** With the phone's copy open and the desktop's arriving, 4 of 7 runs of
+  the main pair, two of the five "Merge from" and both "Merge data", showed the progress dialog
+  until the watch ended, 148 or 161 s after the answer, with the processor busy, and wrote nothing;
+  the other 3 wrote within a second of the answer. A pair whose arriving copy deleted a nested
+  group tree while the open copy changed the innermost group later never ended in 2 of 2; with an
+  entry inside the tree changed later instead, the merge ended and removed the whole tree, that
+  entry and its change included, with no record (2 of 2). Read:
   `DatabaseKDBXMerger.firstNotDeletedParent` never walks up to the next parent. Why the same two
   files loop in some runs and not in others was not found.
 - **Deletions that come back.** KeePassDX's merge result merged on the device with a third copy
@@ -608,8 +620,8 @@ thread while the save runs on another, is placed before the write. KeePassDX: 34
 measurements, 33 line for line, the six differences of section 2.3 from KeePass's Synchronize among
 them; the 34th is a merge of the main pair that ended on the device and did not end in the recorded
 calibration. Nothing in either record disagrees with the source at the tag. The calibration held the
-two device runs of the main pair that had not ended when it ran; the KeePassDX report, written
-later, counts 3 runs of 7 that never ended (section 2.3).
+two device runs of the main pair that had not ended when it ran; on the ground the KeePassDX report
+counts 4 runs of 7 that never ended (section 2.3).
 
 - **The merge that never ends** reproduces. A thread dump holds the job in
   `DatabaseKDBXMerger.firstNotDeletedParent`. The merge of the main pair with the phone's copy open
@@ -658,7 +670,7 @@ later, counts 3 runs of 7 that never ended (section 2.3).
   1,050 edits, and no merge of 2,400 differing from KeePassLib's Synchronize. Run twice alike.
 - **Left for the emulator**: the composed store's records and long strings on a device, a move to
   the recycle bin undone by KeePassDX's merge on a device, and the version a phone writes.
-  Keepass2Android's part of the first two was run on 2026-12-05 over the store as built (section
+  Keepass2Android's part of the first two was run on 2026-12-08 over the store as built (section
   2.3); KeePassDX's was not.
 
 ### 2.8 A plugin inside KeePass's window
@@ -738,18 +750,17 @@ alike.
 
 A program holds a copy it opened earlier, the file is replaced by a newer file, and the program then
 saves or synchronizes. Four measurements on the same emulator, all `spikes\storage\android`
-material: a file on the phone's storage, recorded 2026-11-15 and reported in
-`papers\ground\measured-overwrite.md` with its evidence under `recorded\overwrite\`; a file on a
-WebDAV server reached through Keepass2Android's own storage access, recorded 2026-11-16 and reported
-in `papers\ground\measured-k2a-synchronize.md` with its evidence under `recorded\k2a-synchronize\`;
-the same server with nobody at the phone to answer, in `papers\ground\measured-k2a-background.md`,
-evidence under `recorded\k2a-background\`; and KeePassDX on the phone's storage, in
-`papers\ground\measured-keepassdx.md`, evidence under `recorded\keepassdx\`. Two more on a desktop,
-KeePass 2.62's and KeePassXC 2.8.0's windows over a file a synchronizer replaced (`desktop-windows`,
-measurements 1 and 2). Each file a program left was read back with KeePassLib 2.62. Scripts under
-`spikes\storage\android\checks\` hold the first two reports' tables against their evidence; no
-script holds those of `measured-k2a-background.md` and `measured-keepassdx.md`, whose figures below
-are the reports' own (section 2.3).
+material run on 2026-12-08, each with its evidence a part of the ground,
+`spikes\storage\android\ground\`: a file on the phone's storage, reported in
+`papers\ground\measured-overwrite.md`, its evidence `overwrite\`; a file on a WebDAV server reached
+through Keepass2Android's own storage access, in `papers\ground\measured-k2a-synchronize.md`,
+evidence `k2a-synchronize\`; the same server with nobody at the phone to answer, in
+`papers\ground\measured-k2a-background.md`, evidence `k2a-background\`; and KeePassDX on the
+phone's storage, in `papers\ground\measured-keepassdx.md`, evidence `keepassdx\`. Two more on a
+desktop, KeePass 2.62's and KeePassXC 2.8.0's windows over a file a synchronizer replaced
+(`desktop-windows`, measurements 1 and 2). Each file a program left was read back with KeePassLib
+2.62. A script under `spikes\storage\android\checks\` holds each of the four reports' tables against
+the ground, and every claim of the four holds (section 5).
 
 **Keepass2Android 1.15-r6, a file opened through the system's file picker**, 32 counted runs.
 The newer file differs from the older by three changes: a new entry holding a revocation record,
@@ -769,7 +780,7 @@ a custom string changed on an existing entry, and an entry deleted with its dele
 | the database closed and unlocked again with the password, the newer file arriving before or after the close | 4 | the newer file's content; no dialog at the save | the newer file with the phone's entry |
 | the database locked with QuickUnlock, the newer file arriving while locked, then unlocked with the last three characters of the password | 2 | the copy held in memory, not the file; the dialog at the save | by the answer |
 | "Synchronize database..." from the menu, then an entry added and saved | 1 | the newer file's content after it; no dialog at the save | the newer file with the phone's entry; the command itself wrote nothing |
-| "Check for modifications" turned off in the settings, stored as `CheckForFileChangesOnSave` false | 2, and 2 attempts not counted | **the dialog all the same**, in four runs of four | by the answer |
+| "Check for modifications" turned off in the settings, stored as `CheckForFileChangesOnSave` false | 2, besides 2 deliberate attempts that turn it off and are not counted | **the dialog all the same**, in four cases of four | by the answer |
 
 - **What it compares is the file's content.** A replacement of the same length and the same time
   was caught, and a replacement that changed the time and no byte was not. Read: the save hashes
@@ -797,7 +808,7 @@ opens it and is replaced by a desktop's later save.
 | only the phone changed, saved while the server was stopped or in "Work on internal cache only"; then a synchronize | 3 | no question and no warning at the save; no dialog at the synchronize | unchanged after the save, which went to the cache; the phone's file after the synchronize |
 | the server changed; a password edited and saved; the answer is "No, overwrite" | 1 | "Merge changes?" at the save | the older file with the phone's password; **everything the desktop wrote gone** |
 | the same with "Check for modifications" turned off | 1 | the dialog all the same | the same |
-| both changed, the phone's changes waiting in the cache; a synchronize; "No, overwrite" | 1 | the same dialog, at the synchronize | **the phone's copy whole**: no line differs from the phone's cached copy before the synchronize but access times, and the desktop's items are gone from the current entries and from every history |
+| both changed, the phone's changes waiting in the cache; a synchronize; "No, overwrite" | 1 | the same dialog, at the synchronize | **the phone's copy whole**: its dump is the phone's cached copy's before the synchronize, line for line, and the desktop's items are gone from the current entries and from every history |
 | the server changed; a password edited and saved; "Yes, merge" | 3 | the same dialog | a merge holding what the desktop wrote and what the phone wrote |
 | both changed, the phone's changes waiting in the cache; a synchronize; "Yes, merge" | 4 | the same dialog, at the synchronize | a merge holding what the desktop wrote and what the phone wrote |
 | "Always merge on conflict" turned on, stored as `AlwaysMergeOnConflict` true; the server changed; a save | 1 | no dialog | a merge |
@@ -811,8 +822,8 @@ opens it and is replaced by a desktop's later save.
   from the entries and from their histories, in 3 runs of 3: at a save, at a synchronize, and with
   "Check for modifications" turned off.
 - **The question is the same dialog at a save and at a synchronize.** With "Synchronize in
-  background" stored as on, the question came a few seconds after the save (1 run); an attempt
-  that was not counted shows the save writing the cache first and the question coming from the
+  background" stored as on, the question came 7 s after the save (1 run); a deliberate attempt
+  beside it, not counted, shows the save writing the cache first and the question coming from the
   synchronization that followed.
 - Read: the synchronization downloads the server's file and compares its hash with the cache's
   base version, and with both changed it saves with the downloaded data as the original file,
@@ -823,28 +834,31 @@ opens it and is replaced by a desktop's later save.
 **Keepass2Android 1.15-r6, a background synchronization with nobody to answer**, 16 counted runs
 over the same WebDAV server and over SFTP. The server's file changed, the phone saved a change with
 "Synchronize in background" on, and the synchronization's first request was held until the program
-was in the state named; then 45 s were watched with nothing pressed.
+was in the state named; then, the request released, 45 s were watched with nothing pressed.
 
 | State | "Always merge on conflict" | Counted runs | What the program did | The server's file and the cache |
 | --- | --- | --- | --- | --- |
 | in front, on its own Settings screen | off | 1 | the "Merge changes?" dialog over that screen at the first look | the desktop's file byte for byte; the cache the phone's copy |
-| in the background | off | 1 | an ongoing notification, "User interaction required. Please open the app.", with no action; the dialog at once on return | the same |
-| the process killed after the save | off | 1 | nothing until the next unlock; then the dialog | the same |
-| the screen off | off | 1 | the notification; the dialog when woken | the same |
-| each of the four states | on | 7: 1, 2, 1 and 3 | no question; a merge within 3 to 5 s, for the killed process within 5 s of the unlock | one merged file on both, every desktop item and the phone's change |
+| in the background | off | 1 | the synchronization's ongoing notification, never "User interaction required"; its request never reached the server, and 41 s after the release the notification was gone, with no question and no message; no dialog on return; a second save asked, the dialog standing over the entry 31 s after it | the same |
+| the process killed after the save | off | 1 | Android started the program again at once, at its password screen; nothing until the unlock; then the dialog | the same |
+| the screen off | off | 1 | an ongoing notification, "User interaction required. Please open the app.", with no action; the dialog when woken | the same |
+| each of the four states | on | 7: 1, 2, 1 and 3 | no question; a merge within 3 s of the release, for the killed process within 5 s of the unlock | one merged file on both, every desktop item and the phone's change |
 
-- **The question cannot be dismissed.** With the setting off, BACK left it standing in 4 runs of 4;
-  HOME for 30 s wrote nothing; after a force-stop, a start and an unlock it was there again before
-  the group list could be reached, so no second save could be made. Nothing of either side was lost
-  while it stood, and nothing of the phone's reached the server.
+- **The question cannot be dismissed.** With the setting off, BACK left it standing in the 3 runs
+  of 3 where it stood; HOME for 30 s wrote nothing; after a force-stop, a start and an unlock it was
+  there again before the group list could be reached, so no second save could be made. Nothing of
+  either side was lost while it stood, and nothing of the phone's reached the server. In the
+  background run no question stood: the synchronization's request never reached the server, and it
+  ended with nothing sent and no message; the next save asked.
 - **"Cancel"**, at "Synchronize database..." (1 run) and at a background synchronization after a
   save (1 run): nothing written in the 15 s watched; the next synchronize asked again, and "Yes,
   merge" then merged.
-- **A crash** in 1 of the 7 runs with the setting on: `DuplicateUuidsException` thrown on the main
-  thread 0.14 s after the merged upload ended; the merged file was on the server and in the cache,
-  nothing was lost, and the program was not running afterwards, with nothing shown. Read: two calls
-  rebuilding the program's index of entries race. The two repeats of that state, and the later run,
-  recorded no such exception.
+- **A race** in 1 of the 7 runs with the setting on: `DuplicateUuidsException` thrown on the
+  synchronization's own thread in the second the merged file reached the server, caught and logged
+  by the program; the process lived on, the merged file was on the server and in the cache, and
+  nothing was lost. Read: two calls rebuilding the program's index of entries race. No run crashed.
+  The 12 runs of the two cases repeated for the race, state d with the setting on in eight and the
+  six alternating changes in four, met neither the exception nor a crash.
 - **Turning the setting on.** Showing the File handling screen and pressing "Always merge on
   conflict" stored "Synchronize in background" as on too, in every such run. Read: the setting
   belongs to the program's installation and is off by default; only a save, an open, the menu's
@@ -959,7 +973,7 @@ the plugin's is touched when a merge decides it.
 | --- | --- | --- |
 | KeePass 2.62 | Synchronize carries a move; of two moves of a node made in two copies the later wins, so the copy that moved the node out gets it back; the three other methods that match identifiers leave each copy's place alone | `grant-only`, scenarios 09 to 13, 40 cells |
 | KeePassXC, four releases | a move arrives in both directions. When the other copy edited the moved entry, the merge into the moving copy keeps the entry in the new group with the other copy's older location time; a KeePass Synchronize then carries that regressed time, and the merge back into the other copy puts the entry into the old group, 4 of 4 releases | `ground-keepassxc`; `grant-only`, `survival\` S3 |
-| Keepass2Android 1.15-r6 | its merge carries a move made in a copy, in both directions, with the previous parent kept; its own Move keeps every carrier and records no previous parent | `spikes\storage\android` |
+| Keepass2Android 1.15-r6 | its merge carries a move made in a copy, in both directions, with the previous parent kept; its own Move keeps every carrier and records no previous parent (harness) | `spikes\storage\android` |
 | KeePassDX 4.5.8 | at equal modification times the entry follows the arriving copy: with the moving copy open and a copy without the move arriving, the entry is **back in the old group**. A KeePass Synchronize of that result with the copy that lacks the move keeps it undone in both directions; with the copy that holds the move it restores it with that copy open and keeps it undone with the phone's file open. In the full measurement a move made without a new modification time was undone in both directions, the desktop's with the desktop's copy open and the phone's with the phone's open; KeePassDX's own move gives the entry a new modification time and held both ways; a move it keeps loses its previous parent and location time | `spikes\storage\android`; `papers\ground\measured-keepassdx.md` |
 
 In the options that keep a rule in the plugin's own entries and nothing on the node, a node that
@@ -2945,10 +2959,11 @@ grant `rw`, which fails as first measured and not with the correction.
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
-emulator flows of `spikes\storage\android`, the window runs of `desktop-windows` and
-`desktop-hide-and-lock`, and the bulk runs of `source-harness`; the `RUN.md` files that give a date
-give 2026-11-15, 2026-11-16 or 2026-11-17, and those that name the machine name the machine the
-records were made on. Of the families before the later measurements, seven give neither. Each
+window runs of `desktop-windows` and `desktop-hide-and-lock` and the bulk runs of `source-harness`;
+the emulator's measurements of `spikes\storage\android` were run once more in full, and that run is
+their evidence (below). The `RUN.md` files that give a date give 2026-11-15, 2026-11-16 or
+2026-11-17, or 2026-12-08 for that emulator run, and those that name the machine name the machine
+the records were made on. Of the families before the later measurements, seven give neither. Each
 family's `RUN.md` holds a row for every number or outcome a paper quotes from it: the recorded
 value, the value of the later run, and whether it was reproduced. The seven families at the end of
 the table hold the later measurements, written on the branch and recorded from it on 2026-11-16, but
@@ -2979,7 +2994,7 @@ The counts below are the rows of the tables in each `RUN.md` that carry a "Repro
 | `grant-only` | 59 | 52 | 7 | 0 | 0 | four timings; a KeePassXC cell that fell on the other side of a second boundary in 1 of 6 runs; two counts the output does not bear out as written |
 | `crdt` | 37 | 32 | 2 | 0 | 3 | a total running time; a reading of 19 disagreements. Not run: the searches with KeePassDX's merge, whose command was not kept, and a result that is a reading of the model's source |
 | `spikes\storage\model` | 46 | 42 | 3 | 0 | 1 | a running time; two descriptions of the programs. Not run: the search that found six counterexamples, against versions of the model that were not kept |
-| `spikes\storage\android` | 69 | 25 | 3 | 0 | 39 | a running time, and two sizes of databases made again with fresh random values. Not run: the emulator flows (9 rows, and 27 of the overwrite and synchronization measurements), the side fact of measured 1.3, whose source was not kept (2 rows), and the claims marked "measured (spike)"; 2 further rows restate tables or are arithmetic |
+| `spikes\storage\android` | 16 | 14 | 1 | 0 | 1 | a running time. Not run: the side fact of measured 1.3, whose source was not kept. The emulator's figures are held by five checks instead, every claim on the emulator's run (below) |
 | `desktop-windows` | 19 | 1 | 0 | 0 | 17 | nothing: a single case of measurement 5 ran twice, alike; a further row is the runtimes, not compared |
 | `desktop-hide-and-lock` | 25 | 10 | 2 | 0 | 11 | timings: the recognizer's medians and the menu guard's time per event. Not run: the hiding and locking runs of 2026-11-16, of which only `b-block2` ran again; two further rows are runtimes, not compared |
 | `rollback-rule-models` | 25 | 25 | 0 | 0 | 0 | |
@@ -3001,7 +3016,7 @@ run, where a family has a second run, ran there.
 | `store-as-a-whole` | **downloads**, as above | twice, line for line but what `compare.py` masks and the file sizes; the store as decided, the two readings and each of the five wider readings of a copy twice as well, every output of the second run the same as its record line for line but the running times |
 | `kdbx-places` | **downloads**: KeePass 2.62 and 2.47, the four KeePassXC releases, kdbxweb from npm, pykeepass and Python packages through `uv` | twice: of 297 comparison files 288 alike line for line, 7 a file size 16 bytes apart, 2 in the record only; no outcome differs |
 | `source-harness` | **downloads**, each held to a SHA-256: both programs' sources at their tags, a JDK, the Kotlin compiler, jars, an Argon2 library; KeePass 2.62 | the calibration two or three times, its KeePassDX merges of the main pair ending in 4, 3 and 2 of 5 in three runs; the places and the version table twice; the bulk runs not again |
-| `spikes\storage\android`, the KeePassDX and background measurements | **a device**: the emulator under WSL 2, the pinned APKs, a server | not run again; their figures are their reports' |
+| `spikes\storage\android`, the emulator's measurements | **a device**: the emulator under WSL 2, Appium and its driver, the pinned APKs, a server, each held to a SHA-256 | every case of every batch once, on 2026-12-08 in six sessions: the ground, which every paper of the family cites (`RUN.md` 5.5); the k2a-store measurement's batch once more the same day, held to the ground, its reading 14 blocks of 14 and its questions 10 logs of 10 the same (`RUN.md` 5.9) |
 
 **The store as decided is a second configuration of `store-as-a-whole`.** From the branch root, in
 Windows PowerShell 5.1, `run.ps1 -Decided` runs its parts into `out\decided\`, and
@@ -3049,7 +3064,7 @@ run again after each addition printed their records line for line.
 - **A moment of the day or a random draw.** A time the probe reads off the clock (`ground-keepass`),
   an identifier a library draws at random (`rules-central`), a length that depends on a fresh key
   (`ground-inventory`), a file size that moves by a cipher block (`versioned-fields`, `kdbx-places`,
-  `store-as-a-whole`, and the databases `spikes\storage\android` makes again).
+  `store-as-a-whole`).
 - **What ran before in the same process.** Which of KeePassDX's merges of the main pair end in the
   harness changed from run to run, as on the device (`source-harness`).
 - **A second boundary.** KeePassXC merges the database's custom data by a marker kept to the
@@ -3066,25 +3081,25 @@ run again after each addition printed their records line for line.
 
 **What was run again in another way.**
 
-- **The emulator flows of `spikes\storage\android` were not run again.** What they recorded is
-  held to the paper by `checks\tables.py`: 388 claims of `measured-android.md` over the recorded
-  read-backs, diffs and step logs, of which 386 hold; the two that do not are a single wording
-  (section 6). The console part ran again: the six bases, KeePassLib's Synchronize of the 20 phone
-  files the record synchronized back into KeePass (200 files, the record's once KeePassDroid's
-  `M settingsChanged` is masked) and the MD5 pair. The record's second body of the MD5 pair is a
-  later run's file, the original having been overwritten before it was copied; it is held to the
-  digest and the nonce the recorded log prints.
-- **The later emulator measurements** (sections 2.3 and 3.1) were not run again; their figures are
-  their reports' tables. `spikes\storage\android\RUN.md` holds the overwrite and synchronization
-  measurements in its sections 11 and 12: `checks\overwrite.py` holds 117 claims of
-  `measured-overwrite.md` to the recorded output, and 115 hold; `checks\k2a_synchronize.py` holds
-  204 claims of `measured-k2a-synchronize.md`, and 203 hold; the three that do not are in its
-  sections 11.5 and 12.5. Its sections 15 and 16 hold the full KeePassDX measurement and the
-  background synchronization, with their scripts, flows and probes beside the earlier measurements'
-  and their evidence under `recorded\keepassdx\` and `recorded\k2a-background\`; those two sections
-  add no row with a "Reproduced" column, and no script under `checks\` holds those two papers'
-  tables against their record. `measured-keepassdx.md` section 1.1 cites a `logs\check.txt` for the
-  installed package's hash that the evidence does not hold (its section 15.6).
+- **The emulator's measurements of `spikes\storage\android` were run once more in full.** Every
+  case of every batch under its `scripts\batches\`, 226 cases, ran on 2026-12-08 in six sessions on
+  the emulator, the programs, the emulator and the tools held to their pins at the start of each
+  (`RUN.md` 5.5); where a save, an edit or a move leaves a file and the screen shows nothing a paper
+  uses, the cell is a harness cell, made the same day (section 2.3). That run, the ground, laid out
+  as `spikes\storage\android\ground\`, is the evidence the six Android papers report. Each paper's
+  check holds its claims there (`RUN.md` section 3): `checks\tables.py` 391 claims of
+  `measured-android.md` over the ground's read-backs, diffs and step logs, and 391 hold;
+  `checks\overwrite.py` 122 of 122 of `measured-overwrite.md`; `checks\k2a_synchronize.py` 209 of
+  209 of `measured-k2a-synchronize.md`; `checks\keepassdx.py` 276 of 276 of
+  `measured-keepassdx.md`; `checks\k2a_background.py` 157 of 157 of `measured-k2a-background.md`;
+  each with an empty list in `scripts\expect\` of the claims that do not hold.
+  `measured-k2a-store.md`'s tables are the product's reading of the files, which a later run is
+  held to block by block.
+- **The console part of `spikes\storage\android` ran again** (`run.ps1`, `RUN.md` 5.9): the bases,
+  line for line the ground's but the first line, which names the file's hash; the MD5 pair; every
+  check; and `compare.py`, which found nothing that differs. The record's second body of the MD5
+  pair is a later run's file, the original having been overwritten before it was copied; it is held
+  to the digest and the nonce the recorded log prints.
 - **The result files** that `ground-measured` re-reads, of the earlier spike's Android run and of
   a KeePassXC run earlier than the run the spike recorded, exist only on the measuring machine.
   Its re-read gave the recorded output again from those files, but for seven `SettingsChanged`
@@ -3204,13 +3219,8 @@ family, which that family's `RUN.md` answers for; and a path a paper names, whic
 
 | Where | The paper | What the output shows |
 | --- | --- | --- |
-| measured 5.3, "merge PC with C" and "merge PC with P", into the phone's file | "the same, but `M2` becomes C's version" and "the phone's merge result exactly" | both also take the root group's access time from KeePass's copy. These are the two of 388 claims `checks\tables.py` finds not to hold |
 | measured 1.3 | the side fact, 42 lines | the 42 lines are the record's file, a heading and 41 lines of diff; the source that made the base with "protect user name" on was replaced eight seconds later and not kept, so the finding stands on the record alone |
-| measured 1.2 | system image revision 16, platform-tools 37.0.1, Linux 6.18.58.1 | nothing recorded; the logs name the image, the emulator 37.2.13.0 and build-tools 37.0.0 |
-| measured 1.2 | the device's cores, memory, data size and keyboard; a wiped start as root with animations off | set by scripts whose output was not recorded |
-| measured 1.2 | the second emulator exhausted the memory (91 MB free) | its log shows a boot of 194 s and nothing about memory |
-| measured 2.1, 6 | Keepass2Android's group menu and that it offers no "empty the recycle bin" | no recorded log lists that menu; KeePassDroid's menus are recorded |
-| measured 7 | every operation, then KeePass's Synchronize in both directions | no phone file of Keepass2Android's rename, delete or move, of KeePassDX's move or of any AES-KDF save was synchronized: `recorded\sync\` holds 20 labels, none of them those runs. Synchronized later from the same files, in both directions, nothing either program wrote was lost (`papers\ground\measured-keepassdx.md` section 9) |
+| measured 1.2 | the device's cores, memory, data size and keyboard; root over `adb` and animations off | set by `scripts\kpd\avd-create.sh` and `scripts\k2a\wait-boot.sh`; the sessions' run logs record the Android release, the API, the ABI and the emulator's version, and none of these |
 | ground 5.1 | "72,707 random tries" | the probe tries the nonces 1, 2, 3 in order and draws nothing at random, which is why the count is the same in every run |
 | ground 5.1 | the pair was found in 0.16 s | 0.20 s in the later run: a running time |
 
@@ -3273,7 +3283,7 @@ The paper named in the first column of a table is in the directory its heading n
 | `design.md` §5.2 row 2 | a tie refuses when the rule's version lost | Overwrite existing into A is a cell the rule's version lost where the rule is served from history and not refused (D6) |
 | `design.md` §5.3 row 1 | the merge of scenario 08 took "both copies' other entries" | the rule in force is printed; which entries the group holds afterwards is not (D10) |
 | `design.md` §5.1, `critique-survival.md` §3 | a KeePassXC save gives the rule entry empty standard strings, and in the critique adds them "to rule entries and seals" | the probe prints the names of the rule entry's strings, not their values, and nothing of the seals (D4) |
-| `design.md` §1.1 | KeePassDX treats two attachments as the same on 32 bits of a hash, marked measured | a reading of the source in `ground-android.md` §5.1; no device run measures it |
+| `design.md` §1.1 | KeePassDX treats two attachments as the same on 32 bits of a hash, marked measured | a reading of the source in `ground-android.md` §5.1, which a later measurement bears out on the device: two bodies whose MD5 digests share four bytes became a single body at a save and at a merge (`papers\ground\measured-keepassdx.md` section 6.1) |
 | `design.md` §3, `digest.md` §5 | 1.4 ms for 2000 seals, 2.6 ms for 20000 entries, 3 microseconds a digest | 1.33 to 2.46 ms, 3.16 to 6.87 ms and 2.39 to 9.89 ms per 1000 digests over seven later runs (D19 to D21) |
 | `critique-survival.md` §0 | each widening "has a change that closes it, the first three measured here" | two are measured (V in C1 to C3, the prune without records in C4); the nonce has no variant in the probe |
 | `critique-survival.md` §3 | "silence, 4 of 4" on a row naming three methods | the 4 cells into the deleting copy include Synchronize (S4) |
@@ -3478,7 +3488,7 @@ The paper named in the first column of a table is in the directory its heading n
 | `critique-survival.md` §8 | the whole run took 12 seconds | 12.2 s for the recorded run, not in the file; 11.0 s later |
 | `critique-security-and-fit.md`, "What I ran" | a single run, 15 seconds | 14.9 s is an earlier run's; the recorded run's time was not printed; 9.0 s later |
 | `critique-security-and-fit.md`, "What I ran" | an earlier identical run differs only in one label | so it does, but no file on the branch holds that run's output, and the carried source prints the corrected label |
-| `critique-security-and-fit.md` S1, step 3 | a Keepass2Android Move reaching KeePass, cited to the Android measurement's section 5.1 | that section has no move row, and no phone file of a move had been synchronized back; `digest.md` §2 notes it as inference. Synchronized later, Keepass2Android's move reached KeePass as the phone made it (`papers\ground\measured-keepassdx.md` section 9) |
+| `critique-security-and-fit.md` S1, step 3 | a Keepass2Android Move reaching KeePass, cited to the Android measurement's section 5.1 | that section has no move row, and no phone file of a move had been synchronized back; `digest.md` §2 notes it as inference. Synchronized later, Keepass2Android's move, a harness cell, reached KeePass as the program's own code made it (`papers\ground\measured-keepassdx.md` section 9) |
 | `design.md` §4.1, the row "A rule rolled back to an older version" | "2,280 modeled rollbacks widened, none without" the older state holding a letter the newer lacks | the probe's trial puts a random other document on the node, a state the node never had; a trial of rollbacks to states the node really had is section 4.15, and this document's section 4.11 row is corrected to the trial's own terms (`rollback-rule-models`) |
 | `design.md` §5.4 | the probe's results were KDBX 4.0 without a withdrawal key and 4.1 with a key, and the key keeps the file at 4.1 | true of the 198 databases KeePassLib wrote. KeePassXC 2.4.2 and 2.6.6 wrote every merge target as 4.0, targets holding the key among them, and six results of the extra run, by 2.4.2 and 2.8.0, hold the key at 4.0 |
 
@@ -3611,22 +3621,25 @@ the composed store, a window, the emulator, or something else.
   periods with the screen off under Doze, a kill during an upload, and the periodic and Wi-Fi-only
   synchronization; the six alternating changes with "Always merge on conflict" off; a group delete;
   a permanent delete outside the bin; history at its limit; a merge of a file with no
-  `SettingsChanged`; the releases between 1.08d-r5 and 1.15-r6.
+  `SettingsChanged`; the releases between 1.08d-r5 and 1.15-r6; its own Move, an edit of an entry
+  of the plugin's, and a save of an AES-KDF file with no group tag and no node custom data, which
+  are harness cells (section 2.3).
 - **KeePassDroid**: every overwrite case but the baseline and its lock; its application timeout; its
   database settings page.
-- **KeePassDX**: the write-protected opening, which took the driver's taps in 1 attempt of 5; the
-  entry edits after the notes (tags, a custom field added, changed and removed, an attachment added
-  and removed, the icon, the expiry); the moves after the first, the group icon and expiry and the
-  rename of the plugin's group; templates, the database settings, the master key change and "Save a
-  copy to ..."; the biometric and device credential unlocks and the application timeout; why a merge
-  of the main pair ends in some runs and not in others; the files of section 2.6 on a device; any
-  flavor but libre; 3.x, but for the saves and merges of 3.2.0 and 3.3.0 in the earlier spike's
-  record.
+- **KeePassDX**: the write-protected opening, but for one deliberate case, not counted, whose group
+  screen offered no add button and no Save data; the entry edits after the notes (tags, a custom
+  field added, changed and removed, an attachment added and removed, the icon, the expiry); the
+  moves after the first, the group icon and expiry and the rename of the plugin's group; templates,
+  the database settings, the master key change and "Save a copy to ..."; the biometric and device
+  credential unlocks and the application timeout; why a merge of the main pair ends in some runs
+  and not in others; the files of section 2.6 on a device; any flavor but libre; 3.x, but for the
+  saves and merges of 3.2.0 and 3.3.0 in the earlier spike's record.
 - **Every phone program**: the composed store's records, and a string longer than 2,861 characters,
-  but for Keepass2Android's save, edit, merge and WebDAV synchronization over the store as built,
-  run on 2026-12-05 (section 2.3); the entry view of a long protected string; Keepass2Android's
-  and KeePassDroid's copy command; a group made in both copies; the version a phone writes for a
-  file of the store, but for Keepass2Android's over Argon2d, which stayed KDBX 4.0.
+  but for Keepass2Android's save, merge and WebDAV synchronization over the store as built, run on
+  2026-12-08, its edits there harness cells (section 2.3); the entry view of a long protected
+  string; Keepass2Android's and KeePassDroid's copy command; a group made in both copies; the
+  version a phone writes for a file of the store, but for Keepass2Android's over Argon2d, which
+  stayed KDBX 4.0.
 - **Any device but the emulator**, any Android but 11, any image but x86_64.
 
 ### 7.4 Other gaps
