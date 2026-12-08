@@ -81,16 +81,15 @@ def turn2_save_to_merge(x, t):
 # (what, the paper's words, the runs, the measure, the paper's number, "within" or "about").
 TIMES = [
     ('the merge after the thaw', 'within 3 s of the thaw', ON['a'] + ON['b'], thaw_to_merge, 3, 'within'),
-    ('the merge after the thaw', 'within 5 s, screen off', ON['d'], thaw_to_merge, 5, 'within'),
-    ('the merge after the press on Unlock', 'within 5 s of Unlock (prose 4 s)', ON['c'], unlock_to_merge, 5, 'within'),
-    ('"User interaction required" after the thaw', 'within 3 s', ['bg-b-amcoff-r1'], thaw_to_waiting, 3, 'within'),
+    ('the merge after the thaw', 'within 3 s, screen off', ON['d'], thaw_to_merge, 3, 'within'),
+    ('the merge after the press on Unlock', 'within 5 s of Unlock', ON['c'], unlock_to_merge, 5, 'within'),
     ('"User interaction required" after the thaw', 'within 2 s', ['bg-d-amcoff-r1'], thaw_to_waiting, 2, 'within'),
-    ('"Merge changes?" after the thaw', 'at the first look, 49 s after the thaw', ['bg-a-amcoff-r1'], thaw_to_question,
-     49, 'about'),
-    ('the second save, the cache to the server', 'within 3 s', ['bg-a-amcon-r1', 'bg-b-amcon-r1', 'bg-b-amcon-r2'],
-     second_cache_to_server, 3, 'within'),
-    ('turn 2 merged after the press on Save', 'by the first look, 29 s after Save', ['adv-r1'], turn2_save_to_merge,
-     29, 'about'),
+    ('"Merge changes?" after the thaw', 'at the first look, 50 s after the thaw', ['bg-a-amcoff-r1'], thaw_to_question,
+     50, 'about'),
+    ('the second save, the cache to the server', 'within 3 s',
+     ['bg-a-amcon-r1', 'bg-b-amcon-r1', 'bg-b-amcon-r2'] + ON['d'], second_cache_to_server, 3, 'within'),
+    ('turn 2 merged after the press on Save', 'by the first look, 30 s after Save', ['adv-r1'], turn2_save_to_merge,
+     30, 'about'),
 ]
 
 

@@ -1,0 +1,2 @@
+# The claims of checks\k2a_background.py that do not hold on the ground, a line each with why, read
+# by checks\expected.py and scripts\claims.py: none, every claim holds on the ground.

@@ -1,77 +1,106 @@
 # Measured: Keepass2Android's background synchronization with nobody to answer
 
-Run 2026-11-16 on the Android emulator of `measured-k2a-synchronize.md`, to close the questions that
-report left open: what "Synchronize in background" does when the program is not in front to ask,
-what "Cancel" at the question during a synchronize leaves, and whether the settings considered for a
-phone (the program's own access to the server, "Always merge on conflict" on, background
-synchronization as the File handling screen leaves it) lose anything over a longer sequence.
+Measured on an Android emulator on 2026-12-08, on the setup of `measured-k2a-synchronize.md`, to
+close the questions that report leaves open: what "Synchronize in background" does when the program
+is not in front to ask, what "Cancel" at the question during a synchronize leaves, and whether the
+settings considered for a phone (the program's own access to the server, "Always merge on conflict"
+on, background synchronization as the File handling screen leaves it) lose anything over a longer
+sequence.
 
 **Everything in the tables is measured**: the server's file and Keepass2Android's cached copy at
 named points of each run, read with KeePassLib 2.62. What is read from its source (`v1.15-r6`,
 commit `bbcf3787c75b`) is in prose and marked **read**.
 
-## 1. How the runs were made
+## 1. How the runs are made
 
-Only what differs from `measured-k2a-synchronize.md` 1 is written here; the program, the emulator
-`kpg30`, the WebDAV server (rclone v1.68.2 under WSL, its own invented password for these runs),
-the opening flow, the preference states A and B, the two copies SOLD and SNEW-fixed with their
-items and the read-back `sverdict.sh` are that report's.
+Only what differs from `measured-k2a-synchronize.md` 1 is written here; the emulator `kpg30` and
+the harness that drives it, the WebDAV server (rclone v1.68.2 under WSL, the session's invented
+password), the opening (`sy_open`), the preference states A and B, and the two copies SOLD and
+SNEW-fixed with their items are that report's. The read-back is that report's `sverdict.sh` in this
+measurement's copy, `spikes\storage\android\scripts\k2a-background\sverdict.sh`, reading with this
+measurement's probe.
 
-- **The program**: the installed package hashed again before the first run,
-  `5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d`, the pinned value; version
-  1.15-r6 (code 254). The emulator was started without wiping, booted in 54 s.
+- **The program**: Keepass2Android 1.15-r6 (versionCode 254). At the start of each session the APK
+  the installed package runs from hashes to the pinned file,
+  `5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d` (the session's run log). The
+  emulator boots cold and without wiping (RUN.md 5.2): in 66 s in session g4, in 50 s in g5.
+- **The sessions**, their run logs `spikes\storage\android\ground\sessions\g4.log` and `g5.log`,
+  each case from its state's snapshot (`sa` for preferences A, `b` for B):
+
+  | session | UTC | batch | cases | each case |
+  | --- | --- | --- | --- | --- |
+  | g4 | 06:21 to 07:54 | `k2a-background.txt` | the 13 of sections 2 and 3 (the batch then runs case 5 B of `measured-k2a-synchronize.md` and its attempt) | 269.1 to 516.2 s |
+  | g4 | 08:01 to 08:17 | `k2a-bg-restart.txt` | state c with the merge setting on, twice more | 484.9 s, 492.1 s |
+  | g5 | 09:10 to 09:22 | `k2a-desk.txt` | section 4 (after cases 4, 4b and 4 B of `measured-k2a-synchronize.md`) | 701.1 s |
+  | g5 | 09:22 to 09:42 | `k2a-sftp.txt` | section 5: each case's attempt, then the two cases | 152.7 to 626.5 s |
+  | g5 | 09:42 to 10:53 | `k2a-race.txt` | the six turns three times more, state d with the setting on five times more | 410.2 to 721.0 s |
+
+  Before the first case of g5, a case of the synchronize report, the device left adb unanswered
+  before its load, and the harness started the emulator again, cold, and ran the case.
+- **The pace.** Every case runs at its pace (RUN.md 5.2): each step kept at least as far after the
+  step before it as `spikes\storage\android\scripts\pace\k2a-background\<case>.txt` has it, a
+  repeat at the pace of a counted run of its case (`bg-c-amcon-r1`, `bg-d-amcon-r2`, `adv-r1`).
 - **Holding the background synchronization at its first request.** With "Synchronize in
   background" on, a save writes the cache only and starts a synchronization at once (read, below).
   To put the program in the state a case names before that synchronization reaches the server, the
-  run stops the server's process (`server.sh freeze`, SIGSTOP) before the save: the kernel still
-  accepts the connection and the request waits unanswered; after the state is set the process is
-  continued (`thaw`, SIGCONT) and the request is answered. The program's read timeout for WebDAV is
-  60 s (read: `WebDavStorage.java:233-235`); no hold lasted that long.
-- **Watching** (`watch.sh`): every 2 s, the server's file hash, the cache's `.version` and
-  `.baseversion`, and the title and text of every notification of the program, each change logged
-  with its time. `notif.sh` logs the notifications in full from `dumpsys notification --noredact`
-  (channel, flags, title, text, actions). `devstate.sh` logs the screen's state, the program's
-  process and its foreground service. `snap.sh` keeps the server's file and the cache at a named
-  point; `kill9.sh` kills the process with SIGKILL as root.
-- **The desktop's turns** in section 4 are `deskstep.sh`: the probe's new `deskstep` command
-  (`probe\Store.cs`) applied to the server's file as it is at that moment, written beside it and
-  renamed over it.
-- **The device log.** After the crash of section 2 the later runs went through `run-sy2.sh`,
-  `run-sy.sh` with the device log cleared at the start and its fatal exceptions kept at the end
-  (`logs\sync\<run>.logcat.txt`); the crash's own excerpt was taken from the device's log buffer
-  after that run.
+  case stops the server's process (`scripts\rclone.sh freeze`, SIGSTOP) before the save: the kernel
+  still accepts the connection and the request waits unanswered; after the state is set the process
+  is continued (`thaw`, SIGCONT). The server stands stopped 46 to 61 s, the save coming 19 to 31 s
+  before the thaw; the program's read timeout for WebDAV is 60 s (read:
+  `WebDavStorage.java:233-235`). In every run of states a, b and d the server's log holds the
+  synchronization's request in the second of the thaw, except in `bg-b-amcoff-r1`, whose request
+  never reaches it (section 2).
+- **Watching** (`scripts\k2a\watch.sh`): every 2 s, the server's file hash, the cache's `.version`
+  and `.baseversion`, and the title and text of every notification of the program, each change
+  logged with its time. `notif.sh` logs the notifications in full from `dumpsys notification
+  --noredact` (channel, flags, title, text, actions). `devstate.sh` logs the screen's state, the
+  program's process and its foreground service. `snap.sh` keeps the server's file and the cache at
+  a named point; `kill9.sh` kills the process with SIGKILL as root. Each is in `scripts\k2a\`, run
+  on the host by the case's steps (`scripts\k2a_bg_cases.py`).
+- **The desktop's turns** in section 4 are `scripts\k2a\deskstep.sh`: the probe's `deskstep`
+  command (`spikes\storage\android\probe\k2a-background\Store.cs`) applied to the server's file as
+  it is at that moment, written beside it and renamed over it.
+- **The device log.** Every case keeps the device log's lines of a fatal exception or a
+  `DuplicateUuidsException`, with the twelve lines after each, in `<case>.logcat.txt` beside its
+  step log, and the session's run log counts each case's fatal exceptions (RUN.md 5.2).
 - **SFTP** (section 5): the same rclone serving the same directory with `rclone serve sftp` on port
-  2022, password authentication, an invented password of its own, host keys generated by rclone
-  into the measurement's directory and deleted at the end (`server-sftp.sh`); opened through the
-  program's "SFTP (SSH File Transfer)" storage (`flows\k2a-sftp-open.flow`).
+  2022, password authentication (the user `kpg` and the session's password, no authorized keys),
+  its host keys rclone's own (`scripts\rclone.sh sftp-start`); opened through the program's "SFTP
+  (SSH File Transfer)" storage (`sftp_open` in `scripts\k2a_bg_cases.py`).
 
-**Counted**: runs whose flow ended without a failure, **16 runs**: 11 in section 2 (the first
-run, `bg-b-amcoff-r1`, and the three repeats after the crash among them), 2 in section 3, 1 in
-section 4 and 2 in section 5; 11 + 2 + 1 + 2 = 16. **Not counted**, kept in `runs\sync-not-counted\` and `logs\sync-not-counted\`: the first run of
-each SFTP case (2 runs), whose flow did not answer the program's second host key question
-("…/files/known_hosts does not exist. Are you sure you want to create it?") and stopped at the file
-list; both left the server's file as put there.
+**Counted**: the cases that end without a failure, **16 runs**: 11 in section 2, 2 in section 3, 1
+in section 4 and 2 in section 5; 11 + 2 + 1 + 2 = 16. **Not counted**: the first run of each SFTP
+case (2 runs, `sftp-s2-r1-hostkey` and `sftp-s4-merge-r1-hostkey`), a deliberate attempt of its own
+on its case's file name, run before it: it leaves the program's second host key question
+("…/files/known_hosts does not exist. Are you sure you want to create it?") unanswered and fails at
+the file list; both left the server's file as put there. **The repeats**, not counted either and
+laid out apart: state c with the merge setting on twice more (`bg-c-amcon-r2`, `r3`), for the
+screen the program shows first after the kill; and, for the race of section 2, state d with the
+setting on five times more (`bg-d-amcon-r4` to `r8`) and the six alternating turns of section 4
+three times more (`adv-r2` to `r4`). All ten end without a failure.
 
-**The evidence** is in `android-evidence\k2a-background\` beside this report: `base\` the dumps of
-SOLD and SNEW-fixed; `runs\<run>\` the dumps of the server's file and the cache at each named point
-(`server-<point>`, `cache-<point>`, the run's end as `server` and `cache`), the desktop's turns
-(`desk-*`), the phone's copy before the last synchronize and the run's SNEW where a run has them,
-and KeePass's own Synchronize (`keepass-sync\`), each with its diffs against SOLD and SNEW;
-`logs\sync\<run>.log` every step, dialog, notification, watch line, preference and file hash;
-`logs\sverdicts.txt` the read-back line of every file; `logs\expect-*.txt` the comparisons with
-KeePass's Synchronize; `logs\emu-*.log` the emulator's log; `server\` the servers' logs, the fetch
-script and the published `SHA256SUMS`; `flows\`, `scripts\`, `probe\`. Machine paths are written
-`<work>`, the WSL user `<user>` and its home `<wsl-home>`. No database is copied.
+**The evidence** is the ground's background part, `spikes\storage\android\ground\k2a-background\`:
+`base\` the dumps of SOLD and SNEW-fixed; `runs\<run>\` the dumps of the server's file and the cache
+at each named point (`server-<point>`, `cache-<point>`, the run's end as `server` and `cache`), the
+local backup copy, the desktop's turns (`desk-*`), the phone's copy before the last synchronize and
+the run's SNEW where a run has them, and KeePass's own Synchronize (`keepass-sync\`), each with its
+diffs against SOLD and SNEW; `logs\sync\<run>.log` every step, dialog, notification, watch line,
+preference and file hash, and beside it `<run>.logcat.txt`; `logs\sverdicts.txt` the read-back line
+of every file; `logs\expect-*.txt` the comparisons with KeePass's Synchronize;
+`runs\sync-not-counted\`, `logs\sync-not-counted\` and `logs\sverdicts-not-counted.txt` the same for
+the two attempts; `server\` the WebDAV and SFTP servers' logs. The repeats are laid out the same way
+in `spikes\storage\android\ground\repeats\k2a-background\`. The files are read back by
+`scripts\layout.py --dump`. Machine paths are written `<work>` and `<home>`. No database is copied.
 
 ## 2. Background synchronization with nobody to answer
 
 Every run: opened over WebDAV; SNEW-fixed put on the server (the desktop's later save); the
 server frozen; P2's password edited and saved (the cache then held the phone's copy, the server
 SNEW-fixed, in every run); back to the group list; the state set; the server thawed and 45 s
-watched with nobody pressing anything; then the program taken up again ("on return"); a question,
-if one stood, logged, BACK pressed, left for 30 s with the program at HOME, the program
-force-stopped, started and unlocked again; and, if the group list could be reached, a second save
-(Q1's password). **Off** is "Always merge on conflict" off, preferences B as written (stored:
+watched with nobody pressing anything; then the program taken up again ("on return"); a question
+that stood logged, BACK pressed, left for 30 s with the program at HOME, the program force-stopped,
+started and unlocked again; and, where the group list could be reached, a second save (Q1's
+password). **Off** is "Always merge on conflict" off, preferences B as written (stored:
 "Synchronize in background", "Database caching", "Check for modifications" and file
 transactions true, the merge setting false). **On** is preferences A with the File handling
 screen shown and "Always merge on conflict" pressed on it: in every such run the screen showed
@@ -79,91 +108,95 @@ screen shown and "Always merge on conflict" pressed on it: in every such run the
 
 | state | merge setting | counted runs | did a synchronization start by itself, and when | did it ask | the server's file afterwards | the cache afterwards | on return | the question left unanswered, a second save |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a, in front on its Settings screen (`DatabaseSettingsActivity`) | off | 1 | yes, the one the save started, at the thaw | **the "Merge changes?" dialog over the Settings screen**, at the first look, 49 s after the thaw | SNEW-fixed byte for byte, through the end of the run | the phone's copy (P2 `p2-old-phone`, nothing of the desktop's), its base version SOLD's hash | the dialog | BACK: the dialog stayed; HOME 30 s: nothing written, the notification "User interaction required. Please open the app."; force-stopped, started, unlocked: **the dialog again** at the first look after the unlock; no second save could be made |
+| a, in front on its Settings screen (`DatabaseSettingsActivity`) | off | 1 | yes, the synchronization the save started, at the thaw | **the "Merge changes?" dialog over the Settings screen**, at the first look, 50 s after the thaw | SNEW-fixed byte for byte, through the end of the run | the phone's copy (P2 `p2-old-phone`, nothing of the desktop's), its base version SOLD's hash | the dialog | BACK: the dialog stayed; HOME 30 s: nothing written, the notification "User interaction required. Please open the app."; force-stopped, started, unlocked: **the dialog again** at the first look after the unlock; no second save could be made |
 | a | on | 1 | yes, at the thaw | no | **the merge within 3 s of the thaw** | the same file | no dialog | second save merged on the server within 3 s of reaching the cache |
-| b, in the background (HOME), `BackgroundSyncService` running | off | 1 | yes, at the thaw | **a notification only**: "Synchronizing cached database…" / "Loading source file…", within 3 s "Synchronizing cached database…" / **"User interaction required. Please open the app."**; ongoing, silent, channel `BackgroundSyncServiceChannel`, no action (tapping it opens the program) | SNEW-fixed | the phone's copy | **the dialog at once** | as state a, off |
+| b, in the background (HOME), `BackgroundSyncService` running | off | 1 | yes, the synchronization the save started, its notification there at the thaw; **its request never reached the server**, and 41 s after the thaw, 62 s after the save, the notification and `BackgroundSyncService` were gone | **no**: the notification "Synchronizing cached database…" / "Loading source file…" alone, never "User interaction required" | SNEW-fixed byte for byte, through the end of the run | the phone's copy (P2, and after the second save Q1, the phone's; nothing of the desktop's), its base version SOLD's hash | **no dialog**: the group list | no question stood; **a second save** (Q1) went to the cache, its synchronization read the server's file at once, and **the dialog** stood over the entry at the first look, 31 s after the press on Save |
 | b | on | 2 | yes, at the thaw | no | **the merge within 3 s**, the program still in the background | the same file | no dialog | second save merged on the server within 3 s of reaching the cache |
-| c, the process killed (SIGKILL) after the save reached the cache | off | 1 | **no**: Android started the program again at once (a new process, the password screen in front, the database not loaded); nothing in 45 s | | SNEW-fixed | the phone's copy | password screen; unlocked: the open read the cache and synchronized, **the dialog** at the first look after the unlock | as state a, off |
+| c, the process killed (SIGKILL) after the save reached the cache | off | 1 | **no**: Android started the program again at once (a new process, `FileSelectActivity` at the first look and the password screen in front within the 45 s, the database not loaded); nothing in 45 s | | SNEW-fixed | the phone's copy | password screen; unlocked: the open read the cache and synchronized, **the dialog** at the first look after the unlock | as state a, off |
 | c | on | 1 | no, until the unlock | no | **the merge within 5 s of the press on Unlock** | the same file | no dialog | second save merged |
-| d, the screen off (`mWakefulness=Asleep`), `BackgroundSyncService` running | off | 1 | yes, at the thaw | the notification, as state b, within 2 s | SNEW-fixed | the phone's copy | woken: **the dialog at once** over the group list | as state a, off |
-| d | on | 3 | yes, at the thaw | no | **the merge within 5 s** (all three runs) | the same file | runs 2 and 3: no dialog, second save merged; **run 1: the program had crashed as the upload ended**, below | runs 2 and 3: second save merged |
+| d, the screen off (`mWakefulness=Asleep`), `BackgroundSyncService` running | off | 1 | yes, at the thaw | **a notification only**: "Synchronizing cached database…" / "Loading source file…", within 2 s "Synchronizing cached database…" / **"User interaction required. Please open the app."**; ongoing, silent, channel `BackgroundSyncServiceChannel`, no action (tapping it opens the program) | SNEW-fixed | the phone's copy | woken: **the dialog at once** over the group list | as state a, off |
+| d | on | 3 | yes, at the thaw | no | **the merge within 3 s** (all three runs), the screen still off | the same file | woken: the group list, no dialog | second save merged on the server within 3 s of reaching the cache |
 
 Totals, checked against the table: off 1 + 1 + 1 + 1 = 4 runs, on 1 + 2 + 1 + 3 = 7 runs, **11
-counted runs**. No run's flow failed; none is kept apart.
+counted runs**. No run failed; none is kept apart.
 
 **What the server and the cache held**, read back (`logs\sverdicts.txt`): in every "off" run,
 at every named point, the server's file was SNEW-fixed byte for byte and the cache the phone's
-copy, with P2 `p2-old-phone` and none of the desktop's items: nothing of either side was lost,
-and nothing of the phone's reached the server. In every "on" run, after the merge, the server's
-file and the cache were one file holding KG3, `KPG.NewKey`, DZ, X1 deleted with its record, P1,
-Q1, Q2 and Q3 the desktop's and P2 the phone's; after the second save Q1 was the phone's with the
-desktop's in its history.
+copy, with P2 `p2-old-phone` (and in `bg-b-amcoff-r1`, after its second save, Q1 `q1-old-phone`)
+and none of the desktop's items: nothing of either side was lost, and nothing of the phone's
+reached the server. In every "on" run, after the merge, the server's file and the cache were one
+file holding KG3, `KPG.NewKey`, DZ, X1 deleted with its record, P1, Q1, Q2 and Q3 the desktop's and
+P2 the phone's; after the second save, in all 7, Q1 was the phone's with the desktop's in its
+history.
 
-**The crash** (`bg-d-amcon-r1`, 1 of the 7 "on" runs): the device log holds `FATAL EXCEPTION:
-main`, `keepass2android.DuplicateUuidsException: Same UUID for entries 'KPG grant 1' and 'KPG
-grant 1'`, thrown in `Database.PopulateGlobals` from `Database.UpdateGlobals` called by
-`SaveDb.<MergeAndFinish>`, 0.14 s after the program logged the last step of the merged file's
-upload (the move into place), and `ActivityManager`: "Process
-keepass2android.keepass2android (pid 26054) has died: fg +50 FGS"
-(`logs\sync\bg-d-amcon-r1.logcat.txt`). Woken, the device showed the launcher; the program was
-not running and showed no message. The merged file had reached the server and the cache before
-the crash. **Read**, consistent with this: after a merge without a question, `SaveDB.cs:280-283`
-posts `UpdateGlobals` to the main thread, and `SynchronizeCachedDatabase.cs:105-107` calls it
-again at once on its own thread; `Database.cs:295-300` clears the two dictionaries and
-`:253-269` fills them, throwing on an identifier already present, so the two calls racing each
-other throw on the main thread. The two later runs of the same state, with the device log kept for
-every run (`run-sy2.sh`), and the run of state b after them, recorded no fatal exception.
+**The race** (`bg-b-amcon-r2`, 1 of the 7 "on" runs): its device log holds
+`keepass2android.DuplicateUuidsException: Same UUID for entries 'Q3' and 'Q3'.`, thrown in
+`Database.PopulateGlobals` from `Database.UpdateGlobals` called by
+`SynchronizeCachedDatabase.Run()`, logged by the program at level D at 07:51:43.503 UTC, in the
+second the server's log shows the merged file moved into place, and no fatal exception
+(`logs\sync\bg-b-amcon-r2.logcat.txt`, `server\rclone.log`). The process lived on (one process
+from the save to the return), the merge had reached the server and the cache, and the run went on
+as `bg-b-amcon-r1`. **Read**, consistent with this: after a merge without a question,
+`SaveDB.cs:280-283` posts `UpdateGlobals` to the main thread, and
+`SynchronizeCachedDatabase.cs:105-107` calls it again at once on its own thread;
+`Database.cs:295-300` clears the two dictionaries and `:253-269` fills them, throwing on an
+identifier already present, so the two calls racing each other throw; here the synchronization's
+own thread threw, and `SynchronizeCachedDatabase.Run()` catches and logs what it throws (RUN.md
+5.8). Every other case of this report keeps a device log with neither the exception nor a fatal
+exception, the race's repeats among them: state d with the setting on in eight runs
+(`bg-d-amcon-r1` to `r8`) and the six alternating turns of section 4 in four (`adv-r1` to `r4`),
+0 of 12. No case of the sessions crashed (their run logs: 0 fatal exceptions in every case).
 
 Each run, in the order run:
 
 - `bg-b-amcoff-r1` (state b, HOME, "Always merge on conflict" off, preferences B): after the
   save the cache held the phone's P2 and the server SNEW-fixed; the program went to the
-  background with `BackgroundSyncService` running; from the thaw on, its notification read
-  "Synchronizing cached database…" / "Loading source file…", within 3 s "Synchronizing cached
-  database…" / "User interaction required. Please open the app.", with no action; nothing was
-  written to the server or the cache in 45 s. Started from its launcher: the "Merge changes?"
-  dialog at once; BACK left it standing; HOME again for 30 s, nothing written; force-stopped,
-  started, unlocked with the password: the dialog again at the first look after the unlock. No
-  second save could be made. The server's file stayed SNEW-fixed byte for byte throughout, the
-  cache the phone's copy (P2 `p2-old-phone`, none of the desktop's items).
+  background with `BackgroundSyncService` running; at the thaw its notification read
+  "Synchronizing cached database…" / "Loading source file…". The server's log holds no request of
+  the program from its open to its second save: the synchronization the save started never reached
+  the server. The first look without the notification came 41 s after the thaw, 62 s after the
+  press on Save, a little over the program's 60 s read timeout, `BackgroundSyncService` gone with
+  it; nothing was written to the server or the cache, and no question came. Started from its
+  launcher: the group list, no dialog. A second save (Q1's password) went to the cache, its
+  synchronization read the server's file at once (the server's log), and the "Merge changes?"
+  dialog stood over the entry at the first look, 31 s after the press on Save, unanswered at the
+  run's end. The server's file stayed SNEW-fixed byte for byte throughout, the cache the phone's
+  copy (P2, then Q1 as well, the phone's; none of the desktop's items).
 - `bg-b-amcon-r1` (state b, "Always merge on conflict" pressed on its screen, which showed
   "Synchronize in background" checked and stored it true): within 3 s of the thaw the server's
   file and the cache were one merged file (every desktop item, P2 the phone's), the program still
   in the background; on return no dialog; a second save (Q1) reached the server merged within 3 s.
 - `bg-a-amcoff-r1` (state a, the program in front on its Settings screen,
   `DatabaseSettingsActivity`): nothing written in 45 s after the thaw; at the first look the
-  "Merge changes?" dialog stood over the Settings screen; the rest as `bg-b-amcoff-r1` (BACK left
-  it, HOME 30 s nothing written, after a restart and unlock the dialog again, no second save
-  possible); server SNEW-fixed, cache the phone's copy throughout.
+  "Merge changes?" dialog stood over the Settings screen. BACK left it standing; HOME for 30 s,
+  nothing written, the notification "User interaction required. Please open the app.";
+  force-stopped, started, unlocked with the password: the dialog again at the first look after the
+  unlock. No second save could be made. The server's file stayed SNEW-fixed byte for byte
+  throughout, the cache the phone's copy (P2 `p2-old-phone`, none of the desktop's items).
 - `bg-a-amcon-r1`: merged on the server and in the cache within 3 s of the thaw while the Settings
   screen stood; no dialog; the second save merged within 3 s.
-- `bg-c-amcoff-r1` (state c, SIGKILL 2 s after the save had closed the editor): Android started
-  the program again at once (a new process, `PasswordActivity` in front, the database not loaded);
-  nothing written in 45 s; unlocked with the password: the "Merge changes?" dialog at the first
-  look after the unlock (the open read the cache, which held the phone's P2, and synchronized); then as
-  `bg-b-amcoff-r1`. Server SNEW-fixed, cache the phone's copy throughout.
+- `bg-c-amcoff-r1` (state c, SIGKILL 11 s after the save had closed the editor, from the group
+  list): Android started the program again at once (a new process, `FileSelectActivity` at the
+  first look, `PasswordActivity` in front by the end of the 45 s, the database not loaded); nothing
+  written in 45 s; unlocked with the password: the "Merge changes?" dialog at the first look after
+  the unlock (the open read the cache, which held the phone's P2, and synchronized); then as
+  `bg-a-amcoff-r1`. Server SNEW-fixed, cache the phone's copy throughout.
 - `bg-c-amcon-r1`: after the kill nothing in 45 s; at the unlock the server's file and the cache
-  became one merged file within 4 s; no dialog; the second save merged.
+  became one merged file within 5 s; no dialog; the second save merged. The state's two repeats
+  (`bg-c-amcon-r2`, `r3`): at the first look after the kill no activity of the program in front,
+  then the password screen (r2), and the password screen at once (r3); the merge 9 and 7 s after
+  the press on Unlock; no dialog; the second save merged.
 - `bg-d-amcoff-r1` (state d, the screen off, `mWakefulness=Asleep`): `BackgroundSyncService`
   started; within 2 s of the thaw its notification read "User interaction required. Please open
   the app."; nothing written in 45 s; the screen woken: the dialog at once over the group list;
-  then as `bg-b-amcoff-r1`. Going to HOME with the question standing put the same notification
+  then as `bg-a-amcoff-r1`. Going to HOME with the question standing put the same notification
   back.
-- `bg-d-amcon-r1`: the merged file on the server and in the cache within 5 s of the thaw, screen
-  still off; **as the upload ended the program's process crashed** (the device log:
-  `FATAL EXCEPTION: main`, `keepass2android.DuplicateUuidsException: Same UUID for entries 'KPG
-  grant 1' and 'KPG grant 1'`, thrown from `Database.UpdateGlobals` called by
-  `SaveDb.<MergeAndFinish>`; `ActivityManager`: "Process keepass2android.keepass2android (pid
-  26054) has died: fg +50 FGS"; kept in `logs\sync\bg-d-amcon-r1.logcat.txt`). Woken, the screen
-  showed the launcher; the program was not running and showed no message. Nothing was lost: the
-  server's file and the cache were the merge, every desktop item and the phone's P2. This run's
-  return flow did not start the program again, so no second save was made; repeats follow.
-- `bg-d-amcon-r2` and `bg-d-amcon-r3` (the device log kept for each, the return flow starting the
-  program again if it was gone): the merge within 3 s of the thaw, screen off; the process alive
-  throughout; woken, the group list, no dialog; the second save merged within 3 s; no fatal
-  exception in either run's device log.
+- `bg-d-amcon-r1`, `bg-d-amcon-r2` and `bg-d-amcon-r3`: the merged file on the server and in the
+  cache within 3 s of the thaw, the screen still off; one process throughout; woken, the group
+  list, no dialog; the second save merged within 3 s. The race's five repeats of the state
+  (`bg-d-amcon-r4` to `r8`) ran the same way.
 - `bg-b-amcon-r2`: the merge within 3 s of the thaw; no dialog on return; the second save merged;
-  no fatal exception in the device log.
+  in its device log the race's exception, caught (above).
 
 ## 3. "Cancel" at the question during a synchronize
 
@@ -189,9 +222,9 @@ true. Then six turns, the server's file and the cache kept after each:
 | turn | who | server | what was done | what the program showed | server afterwards | cache afterwards |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | the desktop | reachable | step a: KG3 (`KPG.Revoked.c2`), `KPG.NewKey`, P1 `p1-desktop` | | SOLD with step a | SOLD |
-| 2 | the phone | reachable | P2 `p2-old-phone` saved | no dialog | **merged** by the first look, 29 s after the press on Save: step a and P2 the phone's | the same file |
+| 2 | the phone | reachable | P2 `p2-old-phone` saved | no dialog | **merged** by the first look, 30 s after the press on Save: step a and P2 the phone's | the same file |
 | 3 | the desktop | reachable | step b: X1 deleted with its record, DZ, Q1 `q1-desktop` at 2026-11-01T18:00Z | | turn 2's file with step b | turn 2's file |
-| 4 | the phone | **stopped** | Q1, Q2, Q3 saved | no dialog, no message (the accessibility events: the entry's keyboard notification only) | turn 3's file | the phone's three passwords, nothing of step b |
+| 4 | the phone | **stopped** | Q1, Q2, Q3 saved | no dialog, no message (the accessibility events at each save: the entry's keyboard notification and the program's window, at two of them the progress window "Working…") | turn 3's file | the phone's three passwords, nothing of step b |
 | 5 | the desktop | stopped for the phone (the file changed on its disk) | step c: Q2 `q2-desktop` an hour after the phone's edit, Q3 `q3-desktop` at the phone's edit's second | | SNEW (turn 3's file with step c) | as turn 4 |
 | 6 | the phone | stopped | `phone-new` added and saved | no dialog, no message | SNEW | the phone's copy (`phone-before-sync`) |
 | then | | started | 60 s watched, nothing pressed | nothing | **SNEW: no synchronization started by itself** | unchanged |
@@ -213,24 +246,25 @@ The server's final file, item by item, read back:
 | `phone-new` (turn 6) | yes | yes / yes |
 | KG1, KG2 | yes | yes / yes |
 
-Compared line by line with KeePass's result opened on the phone's copy (`expect.sh`, access times
-and the database's custom data times left out), the final file differs in two entries only: Q3 as
-in the table, and P2, which holds one more history item, a copy of its own current version
-(`p2-old-phone` at the phone's edit's time). Nothing that KeePass's Synchronize keeps is missing;
-both extra items are kept versions, not lost ones. The file is KDBX 4.0 with the per-key time of
-the database's custom data dropped, as every Keepass2Android write in the earlier reports.
+Compared line by line with KeePass's result opened on the phone's copy
+(`scripts\k2a-background\expect.sh`, access times and the database's custom data times left out),
+the final file differs in two entries only: Q3 as in the table, and P2, which holds one more
+history item, a copy of its own current version (`p2-old-phone` at the phone's edit's time).
+Nothing that KeePass's Synchronize keeps is missing; both extra items are kept versions, not lost
+ones. The file is KDBX 4.0 with the per-key time of the database's custom data dropped, as every
+Keepass2Android write in the earlier reports. The race's three repeats of the six turns (`adv-r2`
+to `r4`) ended with the same final file, item for item in the read-back, with no dialog in any.
 
 ## 5. A server other than WebDAV
 
-SFTP, set up in minutes from the same rclone (section 1), so this section was run. Opening it:
-Open file..., "SFTP (SSH File Transfer)", the dialog "Enter SFTP login data:" (host, port, user,
-password, initial directory `/`), OK; then the program asked twice, "The authenticity of host
-'[10.0.2.2]:2022' can't be established. ECDSA key fingerprint is SHA256:… Are you sure you want
-to continue connecting?" [No] [Yes], and "/data/user/0/keepass2android.keepass2android/files/
-known_hosts does not exist. Are you sure you want to create it?" [No] [Yes], both answered Yes; its
-file browser listed the server's directory; the password screen named the file
-`sftp://kpg@10.0.2.2/kpg-<run>.kdbx`. Preferences A. Cases 2 and 4 of `measured-k2a-synchronize.md`,
-with the same flows but the opening:
+SFTP, served by the same rclone (section 1). Opening it: Open file..., "SFTP (SSH File Transfer)",
+the dialog "Enter SFTP login data:" (host, port, user, password, initial directory `/`), OK; then
+the program asked twice, "The authenticity of host '[10.0.2.2]:2022' can't be established. ECDSA
+key fingerprint is SHA256:… Are you sure you want to continue connecting?" [No] [Yes], and
+"/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist. Are you sure you
+want to create it?" [No] [Yes], both answered Yes; its file browser listed the server's directory;
+the password screen named the file `sftp://kpg@10.0.2.2/kpg-<run>.kdbx`. Preferences A. Cases 2
+and 4 of `measured-k2a-synchronize.md`, with the same steps but the opening:
 
 | case | counted runs | what the program showed | server afterwards | cache afterwards |
 | --- | --- | --- | --- | --- |
@@ -258,8 +292,8 @@ conflict" is stored true (`SaveDB.cs:157-197`).
 `:668-774` shows it only if the program's active context is an activity; otherwise it leaves the
 question pending and sets the operation's sub-message to "User interaction required. Please open
 the app." (`Resources/values/strings.xml:1336`). An activity that resumes sets the active context
-and shows the pending question (`app/App.cs:1570-1578`, `LifecycleAwareActivity.cs:92,109`). When the
-program goes to the background with an operation running, the operation runner starts
+and shows the pending question (`app/App.cs:1570-1578`, `LifecycleAwareActivity.cs:92,109`). When
+the program goes to the background with an operation running, the operation runner starts
 `BackgroundSyncService` (`OperationRunner.cs:231-242`), a foreground service whose ongoing, silent,
 low-priority notification carries the operation's message as its title and the sub-message as its
 text, with no action but opening the program (`services/BackgroundSyncService.cs:81-110`); the
@@ -267,33 +301,39 @@ service makes itself the active context (`:68`), which is not an activity, so th
 shown while the program is away. The dialog is built non-cancelable (`app/App.cs:736-739`).
 
 **Read**, what starts a synchronization by itself: a save (above); opening the database from the
-cache when the cache may differ from the server (`PasswordActivity.cs:1654-1673`, `LoadDB.cs:112-119`);
-and, only while a group list is on screen, a check every 20 s (`GroupBaseActivity.cs:345-366`) that
-starts one when one is pending for want of the allowed Wi-Fi or when the periodic background
-synchronization is on and its interval has passed (`SyncUtil.cs:148-169`); the periodic one is off
-by default (`Resources/xml/pref_app_file_handling.xml:41-45`). Nothing else: no timer, no network
-listener, no job outside the program's own screens.
+cache when the cache may differ from the server (`PasswordActivity.cs:1654-1673`,
+`LoadDB.cs:112-119`); and, only while a group list is on screen, a check every 20 s
+(`GroupBaseActivity.cs:345-366`) that starts a synchronization when a synchronization is pending
+for want of the allowed Wi-Fi or when the periodic background synchronization is on and its
+interval has passed (`SyncUtil.cs:148-169`); the periodic synchronization is off by default
+(`Resources/xml/pref_app_file_handling.xml:41-45`). Nothing else: no timer, no network listener,
+no job outside the program's own screens.
 
 ## 7. Not run, and why
 
-- **More repeats.** Each state with the merge setting off ran once, and states a and c with it on
-  once; state d with it on ran three times because of the crash, and state b twice. The usage
-  budget of this measurement went to the other items.
+- **More repeats.** Each state with the merge setting off runs once, and state a with it on once;
+  with it on, state b runs twice, state c three times (two of them repeats, for the first screen
+  after the kill) and state d eight times (five of them repeats, for the race of section 2). The
+  measurement's budget goes to the other items. So whether a synchronization that never reaches
+  the server, as in `bg-b-amcoff-r1`, recurs in state b or elsewhere is not measured.
 - **A second save while the question stands**: not possible on this release. The dialog is not
-  cancelable (BACK left it in all four "off" runs), it comes back whenever any of the program's
-  screens resumes, and after a restart the open synchronizes and raises it again before the group
-  list can be reached (4 runs of 4). So the case "the question never answered, then a second save"
-  has no second save; what was measured is the question left standing through HOME, a
-  force-stop and a restart, with nothing written to the server or the cache.
+  cancelable (BACK left it in all three "off" runs where it stood), it comes back whenever any of
+  the program's screens resumes, and after a restart the open synchronizes and raises it again
+  before the group list can be reached (3 runs of 3). So the case "the question never answered,
+  then a second save" has no second save; what is measured is the question left standing through
+  HOME, a force-stop and a restart, with nothing written to the server or the cache. In
+  `bg-b-amcoff-r1` no question stood on return, and the second save made there asked it itself
+  (section 2).
 - **The periodic background synchronization** and "Synchronize only on Wi-Fi": off by default
   (read, section 6), not turned on.
-- **A long time with the screen off** (Doze, app standby, battery optimization): the screen was
-  off for about 60 s per run, the emulator on external power; not run.
+- **A long time with the screen off** (Doze, app standby, battery optimization): the screen is
+  off for 50 to 56 s per run, the emulator on external power; not run.
 - **A kill by the system under memory pressure**, and a kill in the middle of an upload: SIGKILL
-  after the save was used instead; not run.
-- **A crash's reproduction on demand**: the race of section 2 was seen once in 7 runs that merged
-  without a question; no run was made to provoke it.
-- **The six-turn sequence more than once**, and with the merge setting off: one run, as advised.
+  after the save is used instead; not run.
+- **The race on demand**: no run provokes it. Its exception came once, caught, in
+  `bg-b-amcon-r2`, and in none of the race's 12 runs (state d with the setting on, eight; the six
+  turns, four); no run crashed.
+- **The six-turn sequence with the merge setting off**: not run; with it on, four runs (section 4).
 - **HTTPS, Nextcloud or ownCloud, Google Drive, Dropbox, OneDrive, FTP, Samba**: not run; SFTP is
   section 5.
 - **KeePass on the desktop** reading the merged files: read with KeePassLib 2.62 headless, and
@@ -308,26 +348,27 @@ for section 5's two cases, its SFTP access), "Always merge on conflict" turned o
 handling screen, which in every such run also showed and stored "Synchronize in background" on.
 
 **No sequence measured here lost another writer's change.** With the setting on, no "Merge
-changes?" question appeared in any of the 8 runs that had it (7 in section 2, 1 in section 4), and
-every synchronization that met a changed server's file merged: with the program in front on
-another screen, in the background, with the screen off, at the first unlock after the process had
-been killed, at a second save, and over the six alternating turns with the server away twice. The
-server's file afterwards held every item the desktop had written (the write-once `KPG.` entry, the
-database custom data key, both deletion records and the deletion they record, every password)
-and every change of the phone; where both sides changed a password, the newer was current and the
-other in the entry's history, and at the equal second both were kept (the phone's current, the
-desktop's in history). Compared with KeePass's own Synchronize of the same two copies, nothing
-KeePass keeps was missing.
+changes?" question appeared in any of the 8 runs that had it (7 in section 2, 1 in section 4) or
+in the 10 repeats, and every synchronization that met a changed server's file merged: with the
+program in front on another screen, in the background, with the screen off, at the first unlock
+after the process had been killed, at a second save, and over the six alternating turns with the
+server away twice. The server's file afterwards held every item the desktop had written (the
+write-once `KPG.` entry, the database custom data key, both deletion records and the deletion they
+record, every password) and every change of the phone; where both sides changed a password, the
+newer was current and the other in the entry's history, and at the equal second both were kept
+(the phone's current, the desktop's in history). Compared with KeePass's own Synchronize of the
+same two copies, nothing KeePass keeps was missing.
 
-**Every sequence found that loses another writer's change** is one that needs the question, which
-the setting takes away (read: `SaveDB.cs:161-167` merges without asking whenever the setting is
-stored true, on a save and on a synchronize alike): the server's file changed since the phone
-last loaded it, the phone has an unsent change, and **"No, overwrite"** is answered
-(`measured-overwrite.md` 5, `measured-k2a-synchronize.md` 7; 3 runs of 3 and 18 of 18 there). On a
+**Every sequence found that loses another writer's change** needs the question, which the setting
+takes away (read: `SaveDB.cs:161-167` merges without asking whenever the setting is stored true,
+on a save and on a synchronize alike): the server's file changed since the phone last loaded it,
+the phone has an unsent change, and **"No, overwrite"** is answered
+(`measured-overwrite.md` 5, 18 runs of 18; `measured-k2a-synchronize.md` 7, 3 runs of 3). On a
 phone where the setting is off, that answer stays reachable at every save and synchronize,
 including on return after a background synchronization (section 2: the question waited, with
 nothing written, through HOME, a screen off, a force-stop and a restart, for whoever next opened
-the program). **Cancel** loses nothing (section 3).
+the program; where the synchronization never reached the server, the next save asked it).
+**Cancel** loses nothing (section 3).
 
 **What the setting does not cover**, each measured or read here, none of them a loss of another
 writer's change:
@@ -338,19 +379,21 @@ writer's change:
   overwrite", is back.
 - **A phone's own change made while the server is unreachable waits in its cache**, with no
   question, message or notification (section 4, turns 4 and 6), and **no synchronization starts by
-  itself when the server is back** (section 4: 60 s watched; read, section 6: only a save, an open,
-  the periodic synchronization when turned on, or the menu start one). Until the next save, open or
-  "Synchronize database...", the desktop does not see that change, and a phone lost or cleared in
-  between loses it: its own change, not another writer's.
-- **A crash after a background merge** (section 2, 1 run of 7 with the setting on): the merged file
-  had reached the server and the cache before it, and nothing was lost; the program was simply not
-  running afterwards, with nothing shown. Read: the race behind it can only begin after the merged
-  file is written (`SaveDB.cs:279-283`, the save before the post), so it cannot cost the merge.
+  itself when the server is back** (section 4: 60 s watched; read, section 6: a synchronization
+  starts only at a save, an open, the menu, or the periodic synchronization when turned on). A
+  synchronization whose request the server never answers ends with nothing sent and no message
+  about it (section 2, `bg-b-amcoff-r1`). Until the next save, open or "Synchronize database...",
+  the desktop does not see that change, and a phone lost or cleared in between loses it: its own
+  change, not another writer's.
+- **The race after a background merge** (section 2: its exception once, caught, in 1 run of 7 with
+  the setting on; no crash in any run): the merged file had reached the server and the cache, and
+  nothing was lost. Read: the race can only begin after the merged file is written
+  (`SaveDB.cs:279-283`, the save before the post), so it cannot cost the merge.
 
 **Whether the advice can be given as worded.** For the measured server types, "open the database
 through the program's own access to the server, turn 'Always merge on conflict' on, never answer
 'No, overwrite'" held in every run here, and with the setting on the third clause has nothing left
-to act on. It needs one condition added, and one recommended: the setting must be checked on
+to act on. It needs a condition added, and a habit recommended: the setting must be checked on
 **every** phone and again after any reinstall or cleared data (the screen shows it; the question
 appearing at all means it is off), and after working away from the server, "Synchronize
 database..." once the server is reachable, so that the phone's own changes reach the desktop. Not
