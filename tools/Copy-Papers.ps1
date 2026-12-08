@@ -1,11 +1,20 @@
 <#
 .SYNOPSIS
-    Copies the evaluation's reports into `papers\` as they were written, with the paths of the
-    machine they were written on replaced by paths on this branch and the phrases that make a
-    program's place in the evaluation a person's replaced by the evaluation's terms, and counts each
-    replacement.
+    Copies the evaluation's reports as they were written into `papers\` below a destination, with
+    the paths of the machine they were written on replaced by paths on this branch and the phrases
+    that make a program's place in the evaluation a person's replaced by the evaluation's terms,
+    and counts each replacement.
 
 .DESCRIPTION
+    **Never into the repository.** The copy it makes is what `papers\` held when the reports were
+    carried onto the branch. The Android reports there have since been rewritten on the emulator's
+    ground (`measured-android.md`, `measured-overwrite.md`, `measured-k2a-synchronize.md`,
+    `measured-keepassdx.md` and `measured-k2a-background.md`), and `measured-source-harness.md` and
+    `measured-store-as-a-whole.md` corrected to it, so a copy written over them would put back what
+    each replaced. The destination is therefore a parameter, and the repository's own root is
+    refused: the copy goes into a directory of its own, where it can be held to the originals and
+    to `papers\` alike.
+
     The reports are working papers, kept as written: nothing in them is corrected, reflowed or
     brought up to date. They cannot keep two things. The first is where they were written. They name
     the agents' working directories under a session's temporary directory, which carries the user's
@@ -86,6 +95,10 @@
 .PARAMETER Source
     The directory holding the reports as the evaluation left them.
 
+.PARAMETER Destination
+    The directory the copy is written into, each report at its place below `papers\` there. Not
+    the repository's root, which is refused.
+
 .PARAMETER ProductTree
     The worktree of the product the reports read, at `a42e38aa`.
 
@@ -99,14 +112,15 @@
     The directory holding the worktrees, which the reports name for the same reason.
 
 .EXAMPLE
-    .\tools\Copy-Papers.ps1 -Source <reports> -ProductTree <product worktree> `
-        -RevocationMergeTree <revocation-merge worktree> -MainCheckout <main checkout> `
-        -Worktrees <directory of worktrees>
+    .\tools\Copy-Papers.ps1 -Source <reports> -Destination <a directory of its own> `
+        -ProductTree <product worktree> -RevocationMergeTree <revocation-merge worktree> `
+        -MainCheckout <main checkout> -Worktrees <directory of worktrees>
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $Source,
+    [Parameter(Mandatory)] [string] $Destination,
     [Parameter(Mandatory)] [string] $ProductTree,
     [Parameter(Mandatory)] [string] $RevocationMergeTree,
     [Parameter(Mandatory)] [string] $MainCheckout,
@@ -116,7 +130,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $PSScriptRoot
+$repository = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)).TrimEnd('\')
+$root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination).TrimEnd('\')
+if ($root -ieq $repository) {
+    throw "The destination is the repository, whose papers have been rewritten since they were copied. Copy into a directory of its own."
+}
 $Source = (Resolve-Path -LiteralPath $Source).Path.TrimEnd('\')
 
 $options = @(
@@ -205,7 +223,7 @@ $laterPlaces = @{
     'scripts\setprefs.sh'     = 'spikes\storage\android\scripts\k2a\setprefs.sh'
     'scripts\expect.sh'       = 'spikes\storage\android\scripts\expect.sh'
     'flows\'                  = 'spikes\storage\android\scripts\k2a_cases.py'
-    'flows\k2a-sy-open.flow'  = 'spikes\storage\android\scripts\k2a_cases.py`, its routine `k2a-sy-open.flow'
+    'flows\k2a-sy-open.flow'  = 'spikes\storage\android\scripts\k2a_cases.py`, its routine `k2a-sy-open'
     'probe\'                  = 'spikes\storage\android\probe\overwrite\'
     'probe\Store.cs'          = 'spikes\storage\android\probe\overwrite\Store.cs'
 }
