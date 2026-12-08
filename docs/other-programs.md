@@ -95,11 +95,14 @@ and stays out of force (`measured-desktop-windows`, `measured-store-as-a-whole`,
 `measured-decided-store`, `measured-rules-cut-parts`).
 
 **Keepass2Android 1.15-r6.** Run on an Android 11 emulator over two files the plugin wrote, with
-1,198 entries in its group and fields of up to 25,032 characters: every save, edit and merge kept
-every entry of the plugin's group with its protection and history, and every deletion record, and
-the plugin read each result as it read the file opened, or as KeePass's own Synchronize of the same
-two files. "Merge changes?" came before anything was written, on the phone's own storage and over
-WebDAV, and "Yes, merge" gave KeePass's result line for line. Its own code, compiled for the
+1,198 entries in its group and fields of up to 25,032 characters: every save and merge kept every
+entry of the plugin's group with its protection and history, and every deletion record, and so did
+an edit and a record edited by hand in its own code, compiled for the desktop. The plugin read each
+result as it read the file opened, or as KeePass's own Synchronize of the same two files. "Merge
+changes?" came before anything was written, on the phone's own storage and over WebDAV, in every
+run that reached it: one WebDAV run ended first in a crash of the program's own, its
+[issue #1936](https://github.com/PhilippC/keepass2android/issues/1936), and wrote nothing. "Yes,
+merge" gave KeePass's result line for line. Its own code, compiled for the
 desktop, ran 2,100 saves and 2,400 merges with no difference from KeePass's (`measured-k2a-store`).
 "No, overwrite" puts the phone's older copy over the file (`measured-overwrite`,
 `measured-k2a-synchronize`). "Always merge on conflict" takes the question away and merges every
