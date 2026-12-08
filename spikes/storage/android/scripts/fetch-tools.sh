@@ -38,6 +38,10 @@ case "$1" in
     mkdir -p "$T/appium"
     APPIUM_HOME=$T/appium; export APPIUM_HOME
     cd "$T/appium"
+    # Appium keeps the driver's install path in a manifest of its own, which a tools directory moved
+    # elsewhere (RUN.md 18.16) leaves naming the old place: taken away, Appium writes it again from
+    # what npm installed, at the listing below.
+    rm -f node_modules/.cache/appium/extensions.yaml
     [ -f package.json ] || echo '{"name":"kpg-appium-home","private":true}' > package.json
     npm install --no-audit --no-fund --save-exact appium@4.0.0 appium-uiautomator2-driver@9.2.0
     for p in appium appium-uiautomator2-driver; do
