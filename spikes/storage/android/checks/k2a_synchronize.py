@@ -1,17 +1,19 @@
-"""Holds every table of `papers\\ground\\measured-k2a-synchronize.md` to its record, on the branch.
+"""Holds every table of `papers\\ground\\measured-k2a-synchronize.md` to the ground.
 
-The emulator runs cannot be repeated here, so what is checked is what they left under
-`recorded\\k2a-synchronize\\`: the dumps of the two given copies, of the server's file, the cache, the
-local backup, the phone's copy before a synchronize, the run's SNEW and KeePass's own Synchronize of
-the same two, the diffs, the verdict lines, the step logs and the server's log. Each claim below is
-one cell of a table, or one number of the prose around it, named by its section and case; the check
-states it over the lines that decide it, prints `holds` or `DOES NOT HOLD` with those lines, and
-exits 0 when exactly the claims listed in `KNOWN` do not hold.
+What is checked is what the emulator's cases left under `ground\\k2a-synchronize\\`: the dumps of
+the two given copies, of the server's file, the cache, the local backup, the phone's copy before a
+synchronize, the case's SNEW and KeePass's own Synchronize of the same two, the diffs, the verdict
+lines, the step logs and the server's log, and beside them the sessions' run logs,
+`ground\\sessions\\<session>.log`, with the program's pin and every case's outcome and times. Each
+claim below is one cell of a table, or one number of the prose around it, named by its section and
+case; the check states it over the lines that decide it, prints `holds` or `DOES NOT HOLD` with
+those lines, and exits 0 when exactly the claims listed in `scripts\\expect\\k2a-synchronize.txt`
+do not hold.
 
 Every item of the synchronize pair is read off a dump the way `sverdict.sh` reads it: an entry is
 there when its `parent` line is, a password is the current `S Password` line, and "in history" is
 an `H<time> S Password` line holding the other side's value. "Server" is `server.kdbx`, "cache" is
-`cache.kdbx`, both pulled at the end of the run. Two readings are this checker's, not the paper's:
+`cache.kdbx`, both pulled at the end of the case. Two readings are this checker's, not the paper's:
 "SOLD with ..." sets aside the access times and usage counts every open changes, and "none" of the
 phone's own changes sets aside the per-key time every Keepass2Android save drops.
 
@@ -21,13 +23,14 @@ import os
 import re
 import sys
 from collections import Counter
+from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RECORDED = os.path.join(HERE, '..', 'recorded', 'k2a-synchronize')
-PINS = os.path.join(HERE, '..', '..', '..', '..', 'android.sha256')
+sys.path.insert(0, HERE)
+import expected
 
-# Claims the record does not bear out, by identifier, each named in RUN.md.
-KNOWN = {'4-9-sequence'}
+GROUND = os.path.join(HERE, '..', 'ground', 'k2a-synchronize')
+PINS = os.path.join(HERE, '..', '..', '..', '..', 'android.sha256')
 
 MERGE_TITLE = 'Merge changes?'
 MERGE_TEXT = ('The database file was modified externally. Do you want to load and merge the changes before '
@@ -37,8 +40,19 @@ DESK = {'P1': 'p1-desktop', 'Q1': 'q1-desktop', 'Q2': 'q2-desktop', 'Q3': 'q3-de
 B_PREFS = {'UseOfflineCache': 'true', 'SyncOfflineCacheInBackground_key': 'true', 'CheckForFileChangesOnSave': 'true',
            'UseFileTransactions': 'true', 'AlwaysMergeOnConflict': 'false'}
 # What every open of a file changes, an entry's or a group's access time and usage count, which the
-# paper's "SOLD with ..." does not count as a change and its "the usage count" names once.
+# paper's "SOLD with ..." does not count as a change and its "the access times and usage counts"
+# names once.
 READS = r'(E|G) \S+ (H\S+ )?(t\.accessed|usage) '
+# The accessibility events the cases logged, each as events.sh prints it: the program's own window,
+# a notification at a save with the server out of reach, and the progress window of such a save.
+WINDOW = 'TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android Text: [Keepass2Android]'
+WORKING = 'TYPE_WINDOW_STATE_CHANGED PackageName:  Text: [Working' + chr(0x2026) + ']'
+NOTIFIED = re.compile(r'^TYPE_NOTIFICATION_STATE_CHANGED PackageName: keepass2android\.keepass2android '
+                      r'Text: \[(\w+): Entry is available through KP2A Keyboard\]$')
+STAMP = '%Y-%m-%dT%H:%M:%S'
+K2A_APK = '5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d'
+RCLONE = '3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425'
+RCLONE_ZIP = '0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c'
 
 
 def read(path):
@@ -66,12 +80,12 @@ class Dump:
         return m.group(1) if m else None
 
     def pw(self, alias):
-        cur = [re.search(r'"(.*)"$', y).group(1) for y in self.get(r'^E %s S Password ' % alias)]
-        hist = [re.search(r'"(.*)"$', y).group(1) for y in self.get(r'^E %s H\S+ S Password ' % alias)]
+        cur = [re.search(r'"(.*)"$', y).group(1) for y in self.get(rf'^E {alias} S Password ')]
+        hist = [re.search(r'"(.*)"$', y).group(1) for y in self.get(rf'^E {alias} H\S+ S Password ')]
         return (cur[0] if cur else None), hist
 
     def modified(self, alias):
-        got = self.get(r'^E %s t\.modified ' % alias)
+        got = self.get(rf'^E {alias} t\.modified ')
         return got[0].split()[-1] if got else None
 
 
@@ -129,7 +143,7 @@ class Log:
 
     def stat(self, label):
         """The server's file at a named point: (size, mtime, sha)."""
-        i = self.find(r'server \S+ at %s: ' % re.escape(label))
+        i = self.find(rf'server \S+ at {re.escape(label)}: ')
         if i < 0:
             return None
         m = re.search(r': (\d+) bytes, mtime (\S+ \S+ \S+) sha256 (\w+)', self.lines[i])
@@ -144,10 +158,14 @@ class Log:
         return {'at': i, 'sha': m.group(3), 'from': m.group(4)}
 
     def events(self, label):
-        return [x.split(label + ': ', 1)[1] for x in self.lines if re.search(r'events %s: ' % re.escape(label), x)]
+        return [x.split(label + ': ', 1)[1] for x in self.lines if re.search(rf'events {re.escape(label)}: ', x)]
+
+    def all_events(self):
+        """Every event the log holds, as (label, event)."""
+        return [(m.group(1), m.group(2)) for m in (re.search(r'events (\S+): (.*)$', y) for y in self.lines) if m]
 
     def prefs(self, label):
-        i = self.find(r'prefs %s:' % re.escape(label))
+        i = self.find(rf'prefs {re.escape(label)}:')
         if i < 0:
             return None
         return dict(re.findall(r'name="(\w+)" value="(\w+)"', self.lines[i]))
@@ -160,25 +178,35 @@ class Log:
         return [m.group(1) for m in (re.search(r"text='([^']*)'", y) for y in self.lines[start:end]) if m]
 
     def version_files(self):
-        return dict((m.group(1), m.group(2)) for m in
-                    (re.search(r'^cache file \S+\.(cache\.(?:base)?version): (\w+)$', y) for y in self.lines) if m)
+        return {m.group(1): m.group(2) for m in
+                (re.search(r'^cache file \S+\.(cache\.(?:base)?version): (\w+)$', y) for y in self.lines) if m}
 
 
 class Ctx:
     def __init__(self, root):
         self.root = root
         self.cache = {}
-        self.verdicts = {}
+        self.verdicts = self.read_verdicts('sverdicts.txt')
+        self.verdicts_nc = self.read_verdicts('sverdicts-not-counted.txt')
+
+    def read_verdicts(self, name):
+        out = {}
+        path = os.path.join(self.root, 'logs', name)
+        # A layout of batches without the attempt has no verdicts of it, and the claims about it do
+        # not hold there.
+        if not os.path.exists(path):
+            return out
         current = None
-        for x in read(os.path.join(root, 'logs', 'sverdicts.txt')):
+        for x in read(path):
             m = re.match(r'^(\S+)/(\S+): (.*)$', x)
             if not m:
                 continue
             if m.group(1) != 'keepass-sync':
                 current = m.group(1)
-                self.verdicts[(current, m.group(2))] = m.group(3)
+                out[(current, m.group(2))] = m.group(3)
             else:
-                self.verdicts[(current, 'keepass-sync/' + m.group(2))] = m.group(3)
+                out[(current, 'keepass-sync/' + m.group(2))] = m.group(3)
+        return out
 
     def dump(self, run, name):
         p = os.path.join(self.root, 'runs', run, name + '.kdbx.dump.txt')
@@ -204,6 +232,13 @@ class Ctx:
     def snew(self, run):
         p = os.path.join(self.root, 'runs', run, 'SNEW.kdbx.dump.txt')
         return self.dump(run, 'SNEW') if os.path.exists(p) else self.base('SNEW-fixed')
+
+    def session(self, name):
+        """A session's run log, beside the part as the ground lays it out."""
+        p = os.path.join(self.root, '..', 'sessions', name + '.log')
+        if p not in self.cache:
+            self.cache[p] = read(p)
+        return self.cache[p]
 
 
 CLAIMS = []
@@ -234,7 +269,7 @@ def only_changes(a, b, allowed):
     gone, new = list((ca - cb).elements()), list((cb - ca).elements())
     rx = re.compile(allowed) if allowed else None
     bad = [x for x in gone + new if not (rx and rx.search(x))]
-    return check(not bad, '%d lines differ, all of them %s' % (len(gone) + len(new), allowed or 'none'),
+    return check(not bad, f'{len(gone) + len(new)} lines differ, all of them {allowed or "none"}',
                  'also differs: ' + ' | '.join(x[:100] for x in bad[:4]))
 
 
@@ -260,19 +295,28 @@ SECTION2 = S1 + S2 + S3A + S3B + S3C + S4M + S4O + S4B + S4P
 SECTION3 = S5M + S5O + S5P + S6 + S7
 SECTION4 = S8 + S9
 BOTH = S4M + S4O + S4B + S4P
+# The deliberate attempt of case 5 B, a case of its own below `sync-not-counted\`, on the file name
+# of the counted case it stands beside.
+ATTEMPT = 's5B-save-bgsync-r1-attempt1'
+# The sessions the cases ran in, by batch: (session, cases, UTC from, UTC to, shortest, longest).
+SESSIONS = [('g1', S6 + S7 + S9, '02:13', '02:28', 126.1, 288.7),
+            ('g1', S1 + S2 + S3A + S3B + S3C + S5M + S5O + S8, '02:29', '02:55', 95.4, 164.8),
+            ('g4', [ATTEMPT] + S5P, '07:54', '08:01', 197.2, 222.6),
+            ('g5', S4M + S4O + S4B + S4P, '08:20', '09:10', 525.7, 724.7)]
+PACED = S4M + S4O + S4B + S4P + S5P + S6 + S7
 
 
 def counted(x, tags):
     out = [check(x.log(t).rc().startswith('### flow rc=0') and not x.log(t).failed() and
                  os.path.exists(os.path.join(x.root, 'runs', t, 'server.kdbx.dump.txt')),
-                 '', '%s: %s, %d failures' % (t, x.log(t).rc(), len(x.log(t).failed()))) for t in tags]
-    out.append(check(True, '%d runs: rc=0, no failure, the server read back' % len(tags)))
+                 '', f'{t}: {x.log(t).rc()}, {len(x.log(t).failed())} failures') for t in tags]
+    out.append(check(True, f'{len(tags)} runs: rc=0, no failure, the server read back'))
     return all_of(*out)
 
 
 def no_question(x, tags):
-    return all_of(*[check(not x.log(t).merge_dialogs(), '', '%s: "Merge changes?" came' % t) for t in tags] +
-                  [check(True, 'no "Merge changes?" in %d runs' % len(tags))])
+    return all_of(*[check(not x.log(t).merge_dialogs(), '', f'{t}: "Merge changes?" came') for t in tags] +
+                  [check(True, f'no "Merge changes?" in {len(tags)} runs')])
 
 
 def the_question(x, tags, after_rx, answer):
@@ -282,13 +326,13 @@ def the_question(x, tags, after_rx, answer):
         a = lg.step(after_rx)
         md = lg.merge_dialogs()
         d = lg.dialog_text(md[0]) if md else {}
-        ans = lg.step(r'tap \^%s' % answer, md[0]) if md else -1
+        ans = lg.step(rf'tap \^{answer}', md[0]) if md else -1
         out.append(check(a >= 0 and md and md[0] > a and ans > md[0] and
                          d == {'alertTitle': MERGE_TITLE, 'message': MERGE_TEXT, 'button3': 'Cancel',
                                'button2': 'No, overwrite', 'button1': 'Yes, merge'},
-                         '', '%s: step %d, dialogs %s, answer %d, %s' % (t, a, md[:2], ans, d)))
-    out.append(check(True, '"Merge changes?" with its text and buttons after %s, answered %s, in %d runs'
-                     % (after_rx, answer, len(tags))))
+                         '', f'{t}: step {a}, dialogs {md[:2]}, answer {ans}, {d}'))
+    out.append(check(True, f'"Merge changes?" with its text and buttons after {after_rx}, answered {answer}, '
+                           f'in {len(tags)} runs'))
     return all_of(*out)
 
 
@@ -297,24 +341,24 @@ def server_is(x, tags, base):
     for t in tags:
         s = x.dump(t, 'server')
         b = x.base(base)
-        out.append(check(s.sha == b.sha, '', '%s: the server %s, not %s' % (t, s.sha[:12], base)))
-    out.append(check(True, 'the server is %s byte for byte in %d runs' % (base, len(tags))))
+        out.append(check(s.sha == b.sha, '', f'{t}: the server {s.sha[:12]}, not {base}'))
+    out.append(check(True, f'the server is {base} byte for byte in {len(tags)} runs'))
     return all_of(*out)
 
 
 def cache_is_server(x, tags):
     return all_of(*[check(x.dump(t, 'cache').sha == x.dump(t, 'server').sha, '',
-                          '%s: cache %s, server %s' % (t, x.dump(t, 'cache').sha[:12], x.dump(t, 'server').sha[:12]))
-                    for t in tags] + [check(True, 'the cache is the server\'s file in %d runs' % len(tags))])
+                          f"{t}: cache {x.dump(t, 'cache').sha[:12]}, server {x.dump(t, 'server').sha[:12]}")
+                    for t in tags] + [check(True, f"the cache is the server's file in {len(tags)} runs")])
 
 
 def merged(d, label, q1, q2, q3, phone_new):
     """The desktop's additions there, P1 the desktop's, P2 the phone's, and Q1 to Q3 as given."""
-    out = [check(all(item(d, n) for n in ('KG3', 'NewKey', 'DZ', 'X1')), '%s: KG3, NewKey, DZ, X1 deleted' % label,
-                 '%s: %s' % (label, [n for n in ('KG3', 'NewKey', 'DZ', 'X1') if not item(d, n)])),
+    out = [check(all(item(d, n) for n in ('KG3', 'NewKey', 'DZ', 'X1')), f'{label}: KG3, NewKey, DZ, X1 deleted',
+                 f"{label}: {[n for n in ('KG3', 'NewKey', 'DZ', 'X1') if not item(d, n)]}"),
            check(d.pw('P1')[0] == 'p1-desktop' and d.pw('P2')[0] == 'p2-old-phone', 'P1 the desktop\'s, P2 the phone\'s',
-                 '%s: P1 %s, P2 %s' % (label, d.pw('P1')[0], d.pw('P2')[0])),
-           check(item(d, 'NP') == phone_new, 'phone-new %s' % ('there' if phone_new else 'not made'))]
+                 f"{label}: P1 {d.pw('P1')[0]}, P2 {d.pw('P2')[0]}"),
+           check(item(d, 'NP') == phone_new, f"phone-new {'there' if phone_new else 'not made'}")]
     for alias, want in (('Q1', q1), ('Q2', q2), ('Q3', q3)):
         cur, hist = d.pw(alias)
         if want == 'desk':
@@ -323,17 +367,17 @@ def merged(d, label, q1, q2, q3, phone_new):
             ok = cur == DESK[alias] and PHONE[alias] in hist
         else:
             ok = cur == PHONE[alias] and DESK[alias] in hist
-        out.append(check(ok, '%s %s' % (alias, want), '%s: %s current %s, history %s' % (label, alias, cur, hist)))
+        out.append(check(ok, f'{alias} {want}', f'{label}: {alias} current {cur}, history {hist}'))
     return all_of(*out)
 
 
 def phone_copy(d, label):
     """SOLD with the phone's own changes and nothing of the desktop's, current or in history."""
     out = [check(not any(item(d, n) for n in ('KG3', 'NewKey', 'DZ')) and d.has(r'^E X1 parent ') and
-                 not d.has(r'^D X1 '), '%s: KG3, NewKey, DZ gone, X1 back without a record' % label)]
+                 not d.has(r'^D X1 '), f'{label}: KG3, NewKey, DZ gone, X1 back without a record')]
     for alias, v in DESK.items():
         cur, hist = d.pw(alias)
-        out.append(check(cur != v and v not in hist, '', '%s: %s %s in %s %s' % (label, alias, v, cur, hist)))
+        out.append(check(cur != v and v not in hist, '', f'{label}: {alias} {v} in {cur} {hist}'))
     out.append(check(True, 'none of the desktop\'s passwords, current or in history'))
     return all_of(*out)
 
@@ -343,37 +387,91 @@ def per_key_dropped(d):
                  'KDBX 4.0, every per-key time dropped')
 
 
+def case_lines(x, session):
+    """A session's CASE lines by tag: (start, end, rc, seconds, the snapshot load's seconds)."""
+    out = {}
+    for y in x.session(session):
+        m = re.match(r'^CASE (\S+)Z \S+ (\S+): rc=(\d+), ([\d.]+) s: snapshot load ([\d.]+) s', y)
+        if m:
+            end = datetime.strptime(m.group(1)[:19], STAMP)
+            secs = float(m.group(4))
+            out[m.group(2)] = (end - timedelta(seconds=secs), end, int(m.group(3)), secs, float(m.group(5)))
+    return out
+
+
+def apk_block(lines, name):
+    """The lines verify-apks.sh printed for one APK, below its `=== dl/<name>/` line."""
+    out, inside = [], False
+    for y in lines:
+        if y.startswith('  === '):
+            inside = y.startswith(f'  === dl/{name}/')
+        elif inside and y.startswith('  '):
+            out.append(y.strip())
+        else:
+            inside = False
+    return out
+
+
 # ------------------------------------------------------------------ 1.1 program, emulator, server
 
-@claim('1.1-rclone', '1.1', 'rclone v1.68.2 linux-amd64, held to the published SHA256SUMS: 0e6fa180...a13c, matched; '
-       'the server answering on port 8080')
+@claim('1.1-emulator', '1.1', 'sessions g1, g4 and g5: Android 11, API 30, x86_64, emulator 37.2.13.0 (build '
+       '16740729); the pinned Keepass2Android APK held to a verifying signature and its one signer, the installed '
+       'package 1.15-r6 (versionCode 254) running from the pinned file 5c446a4f...891d')
+def _(x):
+    out = []
+    for g in ('g1', 'g4', 'g5'):
+        s = x.session(g)
+        b = apk_block(s, 'k2a-1.15-r6')
+        out.append(check(any(y.startswith('android 11 api 30 abi x86_64,') for y in s) and
+                         'emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)' in s and
+                         'Verifies' in b and 'Number of signers: 1' in b and 'SIGNER MATCH' in b and
+                         f'keepass2android.keepass2android installed apk sha256 {K2A_APK} (the pinned file)' in s and
+                         any(y.startswith('keepass2android.keepass2android installed: versionCode=254 ') and
+                             y.endswith(' versionName=1.15-r6') for y in s),
+                         '', f'{g}: {b[:3]}'))
+    out.append(check(True, 'g1, g4, g5: Android 11, emulator 37.2.13.0, the APK verified, the installed one pinned'))
+    return all_of(*out)
+
+
+@claim('1.1-rclone', '1.1', 'rclone v1.68.2 linux-amd64, held to the published SHA256SUMS and to android.sha256: '
+       '0e6fa180...a13c, matched; the binary 3f08f965...5425 in each session\'s run log; the server answering on '
+       'port 8080')
 def _(x):
     sums = read(os.path.join(x.root, 'server', 'SHA256SUMS'))
-    want = '0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c'
     line = [y for y in sums if y.endswith(' rclone-v1.68.2-linux-amd64.zip')]
     pins = [y.split()[0] for y in read(PINS) if 'rclone-v1.68.2-linux-amd64.zip' in y and not y.startswith('#')]
     log = read(os.path.join(x.root, 'server', 'rclone.log'))
     started = [y for y in log if 'WebDav Server started on [http://[::]:8080/]' in y]
-    return all_of(check(line and line[0].split()[0] == want, 'SHA256SUMS: %s' % (line[0][:20] if line else '')),
-                  check(pins == [want], 'android.sha256 pins the same hash'),
-                  check(len(started) >= 1, 'rclone.log: the server started on :8080, %d times' % len(started)))
+    sessions = [g for g in ('g1', 'g4', 'g5') if 'rclone v1.68.2' in x.session(g) and
+                f'{RCLONE}  rclone' in x.session(g) and f'{RCLONE_ZIP}  rclone-v1.68.2-linux-amd64.zip' in x.session(g)]
+    return all_of(check(line and line[0].split()[0] == RCLONE_ZIP, f"SHA256SUMS: {line[0][:20] if line else ''}"),
+                  check(pins == [RCLONE_ZIP], 'android.sha256 pins the same hash'),
+                  check(sessions == ['g1', 'g4', 'g5'], 'the version and both hashes in g1, g4 and g5',
+                        f'only in {sessions}'),
+                  check(len(started) >= 1, f'rclone.log: the server started on :8080, {len(started)} times'))
 
 
-@claim('1.1-open', '1.1, how the file was opened', 'every run: Open file..., HTTP (WebDav), "Enter WebDav login data:", '
-       '10.0.2.2:8080/, the user kpg; the file pressed in the program\'s browser; the cache, its version files and '
-       'the local backup copy pulled')
+@claim('1.1-open', '1.1, how the file is opened', 'every case: the change log answered OK, Open file..., HTTP (WebDav), '
+       '"Enter WebDav login data:", 10.0.2.2:8080/, the user kpg; the browser listing Root and the file, the file '
+       'pressed; the password screen naming http://10.0.2.2:8080/kpg-<case>.kdbx; the cache, its version files and the '
+       'local backup copy pulled')
 def _(x):
     out = []
     for t in SECTION2 + SECTION3 + SECTION4:
         lg = x.log(t)
-        ok = (lg.step(r'tap \^HTTP\.\.WebDav\.\$') >= 0 and lg.find(r"dialog alertTitle: 'Enter WebDav login data:'") >= 0
+        o, u = lg.step(r'include k2a-sy-open\.flow'), lg.step(r'tap pass_ok')
+        c = lg.step(r'clear \^OK\$ start_open_file', o)
+        seen = lg.listed(o, u)
+        ok = (o >= 0 and c > o and any(re.search(r"tapped (text:OK|\(\d+, \d+\) 'OK')$", y) for y in lg.lines[c + 1:c + 4])
+              and lg.step(r'tap \^HTTP\.\.WebDav\.\$') >= 0 and lg.find(r"dialog alertTitle: 'Enter WebDav login data:'") >= 0
               and lg.step(r'type http_url 10\.0\.2\.2:8080/$') >= 0 and lg.step(r'type http_user kpg$') >= 0
-              and lg.step(r'tap \^kpg-%s\.kdbx\$' % re.escape(t)) >= 0
+              and 'Root' in seen and f'kpg-{t}.kdbx' in seen and f'http://10.0.2.2:8080/kpg-{t}.kdbx' in seen
+              and lg.step(rf'tap \^kpg-{re.escape(t)}\.kdbx\$') >= 0
               and lg.find(r'^pulled /data/data/keepass2android\.keepass2android/no_backup/OfflineCache/[0-9A-F]{64}\.cache -> cache\.kdbx') >= 0
               and set(lg.version_files()) == {'cache.version', 'cache.baseversion'}
-              and lg.find(r'^pulled local backup http10\.0\.2\.28080kpg-%s\.kdbx -> ' % re.escape(t)) >= 0)
-        out.append(check(ok, '', '%s: a step of the opening or a pulled file missing' % t))
-    out.append(check(True, '%d runs' % (len(out))))
+              and lg.find(rf'^pulled local backup http10\.0\.2\.28080kpg-{re.escape(t)}\.kdbx -> ') >= 0)
+        out.append(check(ok, '', f'{t}: a step of the opening, a listed text or a pulled file missing'))
+    out.append(check(True, f'{len(out)} runs'))
     return all_of(*out)
 
 
@@ -388,9 +486,91 @@ def _(x):
         want = {'permit_cleartext_traffic': 'true'}
         if mode == 'B':
             want.update(B_PREFS)
-        out.append(check(got == want, '', '%s: %s %s' % (t, mode, got)))
+        out.append(check(got == want, '', f'{t}: {mode} {got}'))
     b = [t for t in SECTION2 + SECTION3 + SECTION4 if 'PREFS=B' in x.log(t).lines[0]]
-    out.append(check(sorted(b) == sorted(S4P + S5P), 'A everywhere but %s, which ran B' % ', '.join(b)))
+    out.append(check(sorted(b) == sorted(S4P + S5P), f"A everywhere but {', '.join(b)}, which ran B"))
+    return all_of(*out)
+
+
+# ------------------------------------------------------------------ 1.3 the cases
+
+@claim('1.3-states', '1.3', 'each case from its state\'s snapshot: sa (preferences A), sa-pin for case 9 (the screen '
+       'lock PIN set), b for cases 4 B and 5 B; SOLD put on the server as kpg-<case>.kdbx')
+def _(x):
+    out = []
+    for t in SECTION2 + SECTION3 + SECTION4:
+        lg = x.log(t)
+        want = 'sa-pin' if t in S9 else 'b' if t in S4P + S5P else 'sa'
+        p = lg.put()
+        out.append(check(f' reset=snapshot state={want} ' in lg.lines[0] + ' ' and
+                         p and p['from'] == 'SOLD.kdbx' and p['sha'] == x.base('SOLD').sha and
+                         lg.find(rf'^server kpg-{re.escape(t)}\.kdbx after: ') >= 0,
+                         '', f'{t}: {lg.lines[0][-90:]}; {p}'))
+    out.append(check(True, f'{len(out)} runs: sa, sa-pin for case 9, b for 4 B and 5 B; SOLD put on the server'))
+    return all_of(*out)
+
+
+@claim('1.3-events', '1.3', 'the events that carry text: the program\'s own window, at a save with the server out of '
+       'reach the notification "<entry>: Entry is available through KP2A Keyboard", at three such saves the progress '
+       'window "Working..."; no toast')
+def _(x):
+    logs = [(t, x.log(t)) for t in SECTION2 + SECTION3 + SECTION4] + [(ATTEMPT, x.nc_log(ATTEMPT))]
+    seen, notes, working, odd = 0, [], [], []
+    for t, lg in logs:
+        for label, ev in lg.all_events():
+            seen += 1
+            if ev.strip() == WINDOW:
+                continue
+            m = NOTIFIED.match(ev.strip())
+            if m and label == 'save-' + m.group(1) and t in S3B + S4B:
+                notes.append(f'{t} {label}')
+            elif ev.strip() == WORKING and label.startswith('save-') and t in S3B + S4B:
+                working.append(f'{t} {label}')
+            else:
+                odd.append(f'{t} {label}: {ev[:80]}')
+    return all_of(check(not odd, f'{seen} events', f"also: {' | '.join(odd[:3])}"),
+                  check(len(notes) == 5, f'{len(notes)} notifications, each at the save of its entry, the server '
+                                         'stopped'),
+                  check(len(working) == 3, f"the progress window at three saves: {', '.join(working)}"))
+
+
+@claim('1.3-pace', '1.3', 'cases 4, 4b, 4 B, 5 B and its attempt, 6 and 7 run at their pace, each to '
+       'scripts\\pace\\k2a-synchronize\\<case>.txt; the others not')
+def _(x):
+    out = []
+    logs = [(t, x.log(t)) for t in SECTION2 + SECTION3 + SECTION4] + [(ATTEMPT, x.nc_log(ATTEMPT))]
+    for t, lg in logs:
+        paced = lg.find(rf'^paced to the steps of pace/k2a-synchronize/{re.escape(t)}\.txt, \d+ steps$') >= 0
+        want = t in PACED + [ATTEMPT]
+        out.append(check(paced == want and (f'PACE=k2a-synchronize/{t}' in lg.lines[0]) == want, '',
+                         f"{t}: {'paced' if paced else 'not paced'}"))
+    out.append(check(True, f'{len(PACED) + 1} cases paced, {len(logs) - len(PACED) - 1} not'))
+    return all_of(*out)
+
+
+@claim('1.3-sessions', '1.3', 'g1 02:13 to 02:28 (6, 7, 9; 126.1 to 288.7 s) and 02:29 to 02:55 (1 to 3c, 5, 8; '
+       '95.4 to 164.8 s); g4 07:54 to 08:01 (5 B\'s attempt 197.2 s, 5 B 222.6 s); g5 08:20 to 09:10 (4, 4b, 4 B; '
+       '525.7 to 724.7 s), the emulator started again before the first (its load 146.3 s); no fatal exception')
+def _(x):
+    out = []
+    for g, tags, begin, end, low, high in SESSIONS:
+        c = case_lines(x, g)
+        missing = [t for t in tags if t not in c]
+        if missing:
+            return False, f'{g}: no CASE line for {missing}'
+        b = min(c[t][0] for t in tags).strftime('%H:%M')
+        e = max(c[t][1] for t in tags).strftime('%H:%M')
+        secs = [c[t][3] for t in tags]
+        rcs = {t: c[t][2] for t in tags}
+        fatal = [t for t in tags if f'  {t}: 0 fatal exception(s) in the device log' not in x.session(g)]
+        out.append(check((b, e, min(secs), max(secs)) == (begin, end, low, high) and not fatal and
+                         all(v == (1 if t == ATTEMPT else 0) for t, v in rcs.items()),
+                         f'{g}: {b} to {e}, {min(secs):.1f} to {max(secs):.1f} s',
+                         f'{g}: {b} to {e}, {min(secs):.1f} to {max(secs):.1f} s, rc {rcs}, fatal in {fatal}'))
+    c = case_lines(x, 'g5')
+    again = 'the emulator adb did not answer before the load of s4-both-cacheonly-merge-r1: started again (1 of 3)'
+    out.append(check(again in x.session('g5') and c['s4-both-cacheonly-merge-r1'][4] == 146.3,
+                     'g5: the emulator started again before the first case, its load 146.3 s'))
     return all_of(*out)
 
 
@@ -399,51 +579,35 @@ def _(x):
     logs = sorted(f[:-4] for f in os.listdir(os.path.join(x.root, 'logs', 'sync')) if f.endswith('.log'))
     return all_of(check((len(SECTION2), len(SECTION3), len(SECTION4)) == (12, 6, 3), '12, 6 and 3'),
                   check(logs == sorted(SECTION2 + SECTION3 + SECTION4), '21 step logs, each a case\'s run',
-                        'logs %s' % logs), counted(x, SECTION2 + SECTION3 + SECTION4))
+                        f'logs {logs}'), counted(x, SECTION2 + SECTION3 + SECTION4))
 
 
-@claim('1.3-not-counted', '1.3', 'not counted: the first case 1 (a stale listing); four runs stopped by hand (cases 2, '
-       '3c, 3c and 4); two attempts at 3c (a checkbox, the wrong menu item); the first case 4 (server SNEW, cache the '
-       'phone\'s copy); the first case 5 in B; the exploration x-webdav')
+@claim('1.3-not-counted', '1.3', 'not counted: the deliberate attempt of case 5 B alone, on the file name '
+       'kpg-s5B-save-bgsync-r1.kdbx, which expects no question and fails at the question it meets')
 def _(x):
     nc = sorted(f[:-4] for f in os.listdir(os.path.join(x.root, 'logs', 'sync-not-counted')) if f.endswith('.log'))
-    stale = x.nc_log('s1-nothing-r1-attempt1')
-    a1, a2 = x.nc_log('s3c-phone-cacheonly-r1-attempt1'), x.nc_log('s3c-phone-cacheonly-r1-attempt2')
-    s5b = x.nc_log('s5B-save-bgsync-r1-attempt1')
-    stopped = ['s2-server-r1-attempt1', 's3c-phone-cacheonly-r2-attempt1', 's3c-phone-cacheonly-r2-attempt2',
-               's4-both-cacheonly-r2-attempt1']
-    v = dict((k, val) for k, val in
-             (re.match(r'^(\S+): (.*)$', y).groups() for y in read(os.path.join(x.root, 'logs', 'sverdicts-not-counted.txt'))
-              if y))
+    runs = sorted(os.listdir(os.path.join(x.root, 'runs', 'sync-not-counted')))
+    lg = x.nc_log(ATTEMPT)
     return all_of(
-        check(len(nc) == 10 and 'x-webdav-attempt1' in nc, '10 logs, the exploration among them', 'logs %s' % nc),
-        check(any("text='kpg-x-webdav.kdbx'" in y for y in stale.lines) and
-              any('no node matches ^kpg-s1-nothing-r1.kdbx$' in y for y in stale.failed()),
-              'the first case 1 listed the file before it'),
-        check(all(not x.nc_log(n).rc() and not x.nc_log(n).failed() for n in stopped),
-              'four logs end part way, with no result and no failure'),
-        check(any('no checkbox after ^Work.on.internal.cache.only$' in y for y in a1.failed()) and
-              any('no node matches ^Work.on.internal.cache.only$' in y for y in a2.failed()),
-              'the two 3c attempts: a checkbox, the item not in the menu'),
-        check('=SNEW' in v['s4-both-cacheonly-r1-attempt1/server'] and
-              'P2=p2-old-phone' in v['s4-both-cacheonly-r1-attempt1/cache'] and
-              'KG3:NO' in v['s4-both-cacheonly-r1-attempt1/cache'], 'the first case 4: server SNEW, cache the phone\'s'),
-        check(s5b.merge_dialogs() and any('this-case-expected-no-question' in y for y in s5b.failed()),
-              'the first case 5 in B met the question'))
+        check(nc == [ATTEMPT] and runs == [ATTEMPT] and sorted({r for r, _ in x.verdicts_nc}) == [ATTEMPT],
+              'its step log, read-backs and verdicts alone', f'logs {nc}, runs {runs}'),
+        check(lg.find(r"tap \^kpg-s5B-save-bgsync-r1\.kdbx\$") >= 0 and lg.rc().startswith('### flow rc=1') and
+              lg.merge_dialogs() and any('assert failed: ^this-case-expected-no-question$' in y for y in lg.failed()),
+              'kpg-s5B-save-bgsync-r1.kdbx; the question came, the case failed there'))
 
 
 # ------------------------------------------------------------------ 1.2 the two copies
 
 def row12(name, sold, snew, phone):
-    @claim('1.2-%s-sold' % name, '1.2, %s, SOLD' % name, sold[0])
+    @claim(f'1.2-{name}-sold', f'1.2, {name}, SOLD', sold[0])
     def _(x):
         return sold[1](x, x.base('SOLD'))
 
-    @claim('1.2-%s-snew' % name, '1.2, %s, SNEW' % name, snew[0])
+    @claim(f'1.2-{name}-snew', f'1.2, {name}, SNEW', snew[0])
     def _(x):
         return snew[1](x, x.base('SNEW-fixed'))
 
-    @claim('1.2-%s-phone' % name, "1.2, %s, the phone's own changes" % name, phone[0])
+    @claim(f'1.2-{name}-phone', f"1.2, {name}, the phone's own changes", phone[0])
     def _(x):
         return all_of(*[phone[1](x, t, x.dump(t, 'phone-before-sync'), x.base('SOLD')) for t in BOTH])
 
@@ -453,16 +617,16 @@ def same_as_sold(rx):
     def fn(x, t, ph, sold):
         a = [re.sub(r' @\S+$', '', y) for y in sold.get(rx)]
         b = [re.sub(r' @\S+$', '', y) for y in ph.get(rx)]
-        return check(a == b, '', '%s: %s' % (t, set(a) ^ set(b)))
+        return check(a == b, '', f'{t}: {set(a) ^ set(b)}')
     return fn
 
 
 def pw_row(alias, old, new):
     def s(x, d):
-        return check(d.pw(alias)[0] == old, '%s %s' % (alias, old), '%s %s' % (alias, d.pw(alias)[0]))
+        return check(d.pw(alias)[0] == old, f'{alias} {old}', f'{alias} {d.pw(alias)[0]}')
 
     def n(x, d):
-        return check(d.pw(alias)[0] == new, '%s %s' % (alias, new), '%s %s' % (alias, d.pw(alias)[0]))
+        return check(d.pw(alias)[0] == new, f'{alias} {new}', f'{alias} {d.pw(alias)[0]}')
     return s, n
 
 
@@ -501,13 +665,13 @@ for _a, _o, _n in (('P1', 'p1-old', 'p1-desktop'), ('P2', 'p2-old', 'p2-old')):
     _s, _w = pw_row(_a, _o, _n)
     row12(_a, (_o, _s), (_n if _a == 'P1' else 'unchanged', _w),
           ('none', same_as_sold(r'^E P1 S Password ')) if _a == 'P1' else
-          ('p2-old-phone', lambda x, t, ph, s: check(ph.pw('P2')[0] == 'p2-old-phone', '', '%s: P2 %s' % (t, ph.pw('P2')[0]))))
+          ('p2-old-phone', lambda x, t, ph, s: check(ph.pw('P2')[0] == 'p2-old-phone', '', f"{t}: P2 {ph.pw('P2')[0]}")))
 
 
 def q_snew(alias):
     def fn(x, d):
         out = [check(d.pw(alias)[0] == DESK[alias] and d.pw(alias)[1] == [alias.lower() + '-old'],
-                     '%s %s, the old value in history' % (alias, DESK[alias]))]
+                     f'{alias} {DESK[alias]}, the old value in history')]
         if alias == 'Q1':
             out.append(check(d.modified('Q1') == '2026-11-01T18:00:00Z', 'at 2026-11-01T18:00Z'))
         return all_of(*out)
@@ -516,19 +680,18 @@ def q_snew(alias):
 
 def q_phone(alias):
     def fn(x, t, ph, sold):
-        out = [check(ph.pw(alias)[0] == PHONE[alias], '', '%s: %s %s' % (t, alias, ph.pw(alias)[0]))]
+        out = [check(ph.pw(alias)[0] == PHONE[alias], '', f'{t}: {alias} {ph.pw(alias)[0]}')]
         sn = x.snew(t)
         tp, ts = ph.modified(alias), sn.modified(alias)
         if alias == 'Q1':
             out.append(check(tp > '2026-11-15' and ts == '2026-11-01T18:00:00Z', '',
-                             '%s: Q1 at the phone %s, the desktop %s' % (t, tp, ts)))
+                             f'{t}: Q1 at the phone {tp}, the desktop {ts}'))
         elif alias == 'Q2':
-            from datetime import datetime, timedelta
             f = '%Y-%m-%dT%H:%M:%SZ'
             out.append(check(datetime.strptime(ts, f) - datetime.strptime(tp, f) == timedelta(hours=1), '',
-                             '%s: Q2 at the phone %s, the desktop %s' % (t, tp, ts)))
+                             f'{t}: Q2 at the phone {tp}, the desktop {ts}'))
         else:
-            out.append(check(tp == ts, '', '%s: Q3 at the phone %s, the desktop %s' % (t, tp, ts)))
+            out.append(check(tp == ts, '', f'{t}: Q3 at the phone {tp}, the desktop {ts}'))
         return all_of(*out)
     return fn
 
@@ -549,7 +712,7 @@ row12('K', ('untouched', lambda x, d: check(d.get(r'^E K ') == x.base('SOLD').ge
       ('untouched', same_as_sold(r'^E K (?!t\.accessed)')))
 
 
-@claim('1.2-SNEW-fixed', '1.2, after the table', 'SNEW-fixed: Q2 at 2027-01-01, Q3 at 18:00Z; a run that changes '
+@claim('1.2-SNEW-fixed', '1.2, after the table', 'SNEW-fixed: Q2 at 2027-01-01, Q3 at 18:00Z; a case that changes '
        'both sides builds its own SNEW, Q2 an hour after the phone\'s edit, Q3 at the same second, renamed over the file')
 def _(x):
     f = x.base('SNEW-fixed')
@@ -559,31 +722,31 @@ def _(x):
         lg = x.log(t)
         p = lg.put(lg.step(r'host sh \S+/mksnew\.sh '))
         out.append(check(p and p['from'] == 'SNEW.kdbx' and p['sha'] == x.dump(t, 'SNEW').sha, '',
-                         '%s: put %s' % (t, p)))
-    out.append(check(True, 'each of the %d runs put its own SNEW' % len(BOTH)))
+                         f'{t}: put {p}'))
+    out.append(check(True, f'each of the {len(BOTH)} runs put its own SNEW'))
     return all_of(*out)
 
 
 # ------------------------------------------------------------------ 2 "Synchronize database..."
 
 def sync_row(case, tags, n, seq, showed, server, cache):
-    @claim('2-%s-runs' % case, '2, case %s, counted runs' % case, str(n))
+    @claim(f'2-{case}-runs', f'2, case {case}, counted runs', str(n))
     def _(x):
-        return all_of(check(len(tags) == n, '%d runs' % n), counted(x, tags))
+        return all_of(check(len(tags) == n, f'{n} runs'), counted(x, tags))
 
-    @claim('2-%s-sequence' % case, '2, case %s, sequence' % case, seq[0])
+    @claim(f'2-{case}-sequence', f'2, case {case}, sequence', seq[0])
     def _(x):
         return seq[1](x, tags)
 
-    @claim('2-%s-showed' % case, '2, case %s, what the program showed' % case, showed[0])
+    @claim(f'2-{case}-showed', f'2, case {case}, what the program showed', showed[0])
     def _(x):
         return showed[1](x, tags)
 
-    @claim('2-%s-server' % case, '2, case %s, server afterwards' % case, server[0])
+    @claim(f'2-{case}-server', f'2, case {case}, server afterwards', server[0])
     def _(x):
         return server[1](x, tags)
 
-    @claim('2-%s-cache' % case, '2, case %s, cache afterwards' % case, cache[0])
+    @claim(f'2-{case}-cache', f'2, case {case}, cache afterwards', cache[0])
     def _(x):
         return cache[1](x, tags)
 
@@ -599,8 +762,8 @@ def in_order(*rxs):
                 idx.append(at)
                 if at < 0:
                     break
-            out.append(check(all(i >= 0 for i in idx), '', '%s: %s not found in that order' % (t, rxs[len(idx) - 1])))
-        out.append(check(True, 'in that order in %d runs' % len(tags)))
+            out.append(check(all(i >= 0 for i in idx), '', f'{t}: {rxs[len(idx) - 1]} not found in that order'))
+        out.append(check(True, f'in that order in {len(tags)} runs'))
         return all_of(*out)
     return fn
 
@@ -610,8 +773,7 @@ def events_only_window(label):
         out = []
         for t in tags:
             ev = x.log(t).events(label)
-            out.append(check(ev and all(e.strip() == 'TYPE_WINDOW_STATE_CHANGED PackageName: keepass2android.keepass2android '
-                                        'Text: [Keepass2Android]' for e in ev), '', '%s: %s' % (t, ev)))
+            out.append(check(ev and all(e.strip() == WINDOW for e in ev), '', f'{t}: {ev}'))
         return all_of(*out + [check(True, 'the events after it: the window\'s own only')])
     return fn
 
@@ -628,16 +790,16 @@ def stat_same(label_a, label_b):
         for t in tags:
             a, b = x.log(t).stat(label_a), x.log(t).stat(label_b)
             out.append(check(a and b and a['sha'] == b['sha'] and a['mtime'] == b['mtime'], '',
-                             '%s: %s %s, %s %s' % (t, label_a, a, label_b, b)))
-        return all_of(*out + [check(True, 'the server\'s file at %s is the file at %s, its time too' % (label_b, label_a))])
+                             f'{t}: {label_a} {a}, {label_b} {b}'))
+        return all_of(*out + [check(True, f'the server\'s file at {label_b} is the file at {label_a}, its time too')])
     return fn
 
 
 def stat_is(label, base):
     def fn(x, tags):
         return all_of(*[check(x.log(t).stat(label)['sha'] == x.base(base).sha, '',
-                              '%s: %s at %s' % (t, x.log(t).stat(label)['sha'][:12], label)) for t in tags] +
-                      [check(True, 'at %s the server held %s' % (label, base))])
+                              f"{t}: {x.log(t).stat(label)['sha'][:12]} at {label}") for t in tags] +
+                      [check(True, f'at {label} the server held {base}')])
     return fn
 
 
@@ -649,8 +811,8 @@ def kpg_revocation_listed(want):
             i = lg.step(r'tap \^KeePassGate\$', lg.step(r'tap \^Synchronize\.database'))
             j = lg.step(r'key BACK', i)
             got = 'KPG revocation' in lg.listed(i, j)
-            out.append(check(got == want, '', '%s: KeePassGate %s KPG revocation' % (t, 'listed' if got else 'did not list')))
-        return all_of(*out + [check(True, 'KeePassGate %s KPG revocation' % ('listed' if want else 'did not list'))])
+            out.append(check(got == want, '', f"{t}: KeePassGate {'listed' if got else 'did not list'} KPG revocation"))
+        return all_of(*out + [check(True, f"KeePassGate {'listed' if want else 'did not list'} KPG revocation")])
     return fn
 
 
@@ -659,7 +821,7 @@ def server_phone_p2(x, tags):
     for t in tags:
         s = x.dump(t, 'server')
         out.append(only_changes(x.base('SOLD'), s, r'^(E P2 |F version |M CD |' + READS + ')'))
-        out.append(check(s.pw('P2')[0] == 'p2-old-phone', '%s: P2 p2-old-phone' % t))
+        out.append(check(s.pw('P2')[0] == 'p2-old-phone', f'{t}: P2 p2-old-phone'))
     return all_of(*out)
 
 
@@ -670,7 +832,7 @@ def sync_changed_nothing(label_before):
             lg = x.log(t)
             a, b, e = lg.stat(label_before), lg.stat('after-sync'), lg.stat('end')
             out.append(check(a['sha'] == b['sha'] == e['sha'] == x.dump(t, 'server').sha, '',
-                             '%s: %s, after-sync, end differ' % (t, label_before)))
+                             f'{t}: {label_before}, after-sync, end differ'))
         return all_of(*out + [check(True, 'Synchronize changed nothing on the server')])
     return fn
 
@@ -695,8 +857,8 @@ def s2_cache(x, tags):
         out.append(check(x.dump(t, 'cache').sha == x.base('SOLD').sha and
                          vf.get('cache.version', '').lower() == vf.get('cache.baseversion', '').lower() == x.base('SOLD').sha and
                          x.dump(t, 'cache-localbackup').sha == x.base('SNEW-fixed').sha,
-                         '', '%s: cache %s, versions %s, backup %s' % (t, x.dump(t, 'cache').sha[:12], vf,
-                                                                       x.dump(t, 'cache-localbackup').sha[:12])))
+                         '', f"{t}: cache {x.dump(t, 'cache').sha[:12]}, versions {vf}, "
+                             f"backup {x.dump(t, 'cache-localbackup').sha[:12]}"))
     return all_of(*out + [check(True, 'the cache SOLD, its versions SOLD\'s hash, the local backup SNEW-fixed')])
 
 
@@ -716,13 +878,21 @@ sync_row('3a', S3A, 1, ('open; P2 edited and saved; Synchronize database...',
          ('the same file', same_file))
 
 
+def save_events(lg, alias, working):
+    """At the save of an entry with the server out of reach: its notification, the progress window
+    "Working..." as `working` has it, and nothing else but the program's window."""
+    ev = [e.strip() for e in lg.events('save-' + alias)]
+    note = [e for e in ev if (NOTIFIED.match(e) or [None, None])[1] == alias]
+    return (len(note) == 1 and (WORKING in ev) == working and
+            all(e in (WINDOW, WORKING) or e in note for e in ev)), ev
+
+
 def s3b_showed(x, tags):
     out = [no_question(x, tags)]
     for t in tags:
-        ev = x.log(t).events('save-P2')
-        out.append(check(any('TYPE_NOTIFICATION_STATE_CHANGED' in e and 'P2: Entry is available through KP2A Keyboard' in e
-                             for e in ev) and all('KP2A Keyboard' in e or 'TYPE_WINDOW_STATE_CHANGED' in e for e in ev),
-                         'at the save only the notification "P2: Entry is available through KP2A Keyboard"', '%s: %s' % (t, ev)))
+        ok, ev = save_events(x.log(t), 'P2', True)
+        out.append(check(ok, 'at the save the notification "P2: Entry is available through KP2A Keyboard" and the '
+                             'progress window "Working..."', f'{t}: {ev}'))
     out.append(events_only_window('synchronize')(x, tags))
     return all_of(*out)
 
@@ -730,7 +900,8 @@ def s3b_showed(x, tags):
 sync_row('3b', S3B, 1, ('open; server stopped; P2 edited and saved; server started; Synchronize database...',
                         in_order(r'host sh \S+/server\.sh stop$', r'tap menu_save$', r'host sh \S+/server\.sh start$',
                                  r'tap \^Synchronize\.database')),
-         ('no dialog and no toast at the save, only a notification; none at Synchronize', s3b_showed),
+         (('no dialog and no toast at the save, its events the notification and the progress window "Working..."; '
+           'none at Synchronize'), s3b_showed),
          ('SOLD while stopped; after Synchronize, the phone\'s file (P2 p2-old-phone)',
           plus(stat_is('after-save-server-stopped', 'SOLD'), server_phone_p2,
                lambda x, t: all_of(*[check(x.log(r).stat('after-sync')['sha'] == x.dump(r, 'server').sha, 'after-sync') for r in t]))),
@@ -746,14 +917,14 @@ def menu_in_cache_mode(x, tags):
         items = lg.listed(i, j)
         out.append(check('Synchronize cache copy with source' in items and not any(y.startswith('Synchronize database')
                                                                                 for y in items) and
-                         'Work on internal cache only' not in items, '', '%s: the menu %s' % (t, items)))
+                         'Work on internal cache only' not in items, '', f'{t}: the menu {items}'))
     return all_of(*out + [check(True, 'the menu in that mode: "Synchronize cache copy with source", neither of the others')])
 
 
-sync_row('3c', S3C, 2, ('open; Work on internal cache only; P2 edited and saved; Synchronize cache copy with source; '
-                        'Synchronize database...', plus(in_order(r'tap \^Work\.on\.internal\.cache\.only\$', r'tap menu_save$',
-                                                                 r'tap \^Synchronize\.cache\.copy\.with\.source\$',
-                                                                 r'tap \^Synchronize\.database'), menu_in_cache_mode)),
+sync_row('3c', S3C, 2, (('open; Work on internal cache only; P2 edited and saved; Synchronize cache copy with source; '
+                         'Synchronize database...'), plus(in_order(r'tap \^Work\.on\.internal\.cache\.only\$', r'tap menu_save$',
+                                                                   r'tap \^Synchronize\.cache\.copy\.with\.source\$',
+                                                                   r'tap \^Synchronize\.database'), menu_in_cache_mode)),
          ('no dialog; nothing at the save', lambda x, t: no_question(x, t)),
          ('SOLD after the save (nothing sent); after "Synchronize cache copy with source", the phone\'s file',
           plus(stat_is('after-save-cache-only', 'SOLD'), server_phone_p2,
@@ -770,15 +941,16 @@ def s4_seq(offline):
         out = [in_order(*steps)(x, tags)]
         for t in tags:
             lg = x.log(t)
-            edits = [lg.step(r'tap \^%s\$' % a) for a in ('P2', 'Q1', 'Q2', 'Q3')]
+            edits = [lg.step(rf'tap \^{a}\$') for a in ('P2', 'Q1', 'Q2', 'Q3')]
             saved = lg.all(r'flow:\d+ tap menu_save$')
-            first_q = lg.merge_dialogs()[0] if lg.merge_dialogs() else len(lg.lines)
             put = lg.step(r'host sh \S+/mksnew\.sh ')
-            out.append(check(all(e >= 0 for e in edits) and len([s for s in saved if s < put]) == 5 and put < first_q,
-                             '', '%s: edits %s, saves before the put %d' % (t, edits, len([s for s in saved if s < put]))))
+            first_q = lg.merge_dialogs()[0] if lg.merge_dialogs() else len(lg.lines)
+            before = len([s for s in saved if s < put])
+            out.append(check(all(e >= 0 for e in edits) and before == 5 and put < first_q,
+                             '', f'{t}: edits {edits}, saves before the put {before}'))
             pre = x.dump(t, 'phone-before-sync')
             out.append(check(x.log(t).put(put)['sha'] == x.dump(t, 'SNEW').sha and pre.sha != x.base('SOLD').sha,
-                             '', '%s: the SNEW put, the cache changed' % t))
+                             '', f'{t}: the SNEW put, the cache changed'))
         out.append(check(True, 'five saves to the cache before the SNEW was put'))
         return all_of(*out)
     return fn
@@ -790,9 +962,9 @@ def s4_saves_quiet(x, tags):
     for t in tags:
         lg = x.log(t)
         put = lg.step(r'host sh \S+/mksnew\.sh ')
-        out.append(check(not [i for i in lg.merge_dialogs() if i < put], '', '%s: a question before the put' % t))
+        out.append(check(not [i for i in lg.merge_dialogs() if i < put], '', f'{t}: a question before the put'))
         b = lg.find(r'server \S+ before: ', put)
-        out.append(check(b > 0 and x.base('SOLD').sha in lg.lines[b], '', '%s: the server was not SOLD before the put' % t))
+        out.append(check(b > 0 and x.base('SOLD').sha in lg.lines[b], '', f'{t}: the server was not SOLD before the put'))
     return all_of(*out + [check(True, 'no question at the five saves; the server SOLD until the put')])
 
 
@@ -810,9 +982,9 @@ def s4_merged(x, tags):
     return all_of(*out)
 
 
-sync_row('4-merge', S4M, 2, ('open; Work on internal cache only; P2, Q1, Q2, Q3 edited and saved, phone-new added, each '
-                             'with no question, the server still SOLD; SNEW put; Synchronize cache copy with source; '
-                             'Synchronize database...; look', plus(s4_seq(False), s4_saves_quiet)),
+sync_row('4-merge', S4M, 2, (('open; Work on internal cache only; P2, Q1, Q2, Q3 edited and saved, phone-new added, each '
+                              'with no question, the server still SOLD; SNEW put; Synchronize cache copy with source; '
+                              'Synchronize database...; look'), plus(s4_seq(False), s4_saves_quiet)),
          ('at "Synchronize cache copy with source" the "Merge changes?" dialog; Yes, merge; nothing at Synchronize database... after it',
           plus(lambda x, t: the_question(x, t, r'tap \^Synchronize\.cache\.copy\.with\.source\$', r'Yes'),
                lambda x, t: all_of(*[check(len(x.log(r).merge_dialogs()) == 1, '', r) for r in t]))),
@@ -823,7 +995,7 @@ def s4_overwrite_server(x, tags):
     out = []
     for t in tags:
         s, pre = x.dump(t, 'server'), x.dump(t, 'phone-before-sync')
-        out.append(only_changes(pre, s, r' t\.accessed '))
+        out.append(only_changes(pre, s, None))
         out.append(phone_copy(s, t))
     return all_of(*out)
 
@@ -832,8 +1004,8 @@ sync_row('4-overwrite', S4O, 1, ('as above, the dialog answered No, overwrite', 
          ('the same dialog at "Synchronize cache copy with source"; nothing at Synchronize database... after it',
           plus(lambda x, t: the_question(x, t, r'tap \^Synchronize\.cache\.copy\.with\.source\$', r'No'),
                lambda x, t: all_of(*[check(len(x.log(r).merge_dialogs()) == 1, '', r) for r in t]))),
-         ('the phone\'s copy whole: no line differs from the phone\'s copy before the synchronize but access times; '
-          'every item of the desktop\'s gone, from the entries and every history', s4_overwrite_server),
+         (('the phone\'s copy whole: its dump the phone\'s cached copy\'s before the synchronize, line for line; '
+           'every item of the desktop\'s gone, from the entries and every history'), s4_overwrite_server),
          ('the same file', same_file))
 
 
@@ -842,17 +1014,17 @@ def s4b_showed(x, tags):
     for t in tags:
         lg = x.log(t)
         for a in ('P2', 'Q1', 'Q2', 'Q3'):
-            ev = lg.events('save-' + a)
-            out.append(check(any('%s: Entry is available through KP2A Keyboard' % a in e for e in ev) and
-                             all('KP2A Keyboard' in e or 'TYPE_WINDOW_STATE_CHANGED' in e for e in ev), '',
-                             '%s: save-%s %s' % (t, a, ev)))
-    return all_of(*out + [check(True, 'at each save only the notification "<entry>: Entry is available through KP2A Keyboard"')])
+            ok, ev = save_events(lg, a, a in ('P2', 'Q1'))
+            out.append(check(ok, '', f'{t}: save-{a} {ev}'))
+    return all_of(*out + [check(True, 'at each password\'s save the notification "<entry>: Entry is available through '
+                                      'KP2A Keyboard", at P2\'s and Q1\'s the progress window "Working..." as well')])
 
 
-sync_row('4b', S4B, 1, ('open; server stopped; the four password edits and phone-new, each saved with no question and '
-                        'no warning, to the cache only; SNEW put; server started; Synchronize database...',
+sync_row('4b', S4B, 1, (('open; server stopped; the four password edits and phone-new, each saved with no question and '
+                         'no warning, to the cache only; SNEW put; server started; Synchronize database...'),
                         plus(s4_seq(True), s4_saves_quiet)),
-         ('the "Merge changes?" dialog at Synchronize database...; Yes, merge', s4b_showed),
+         (('the "Merge changes?" dialog at Synchronize database...; Yes, merge; at each password\'s save its '
+           'notification, at P2\'s and Q1\'s the progress window as well'), s4b_showed),
          ('the same merge as case 4', s4_merged), ('the same file', same_file))
 sync_row('4-B', S4P, 1, ('as case 4, preferences B', plus(s4_seq(False), s4_saves_quiet)),
          ('the same dialog at "Synchronize cache copy with source"',
@@ -868,7 +1040,7 @@ def _(x):
 @claim('2-real-merge', '2, "Is it a real merge?"', 'KeePass 2.62\'s own Synchronize of the same two, in both directions: '
        'Keepass2Android\'s result held everything KeePass\'s held and differed in three ways only: Q3 (KeePass keeps the '
        'arriving copy\'s whole, the other nowhere; Keepass2Android the phone\'s with the desktop\'s in history), KDBX 4.0 '
-       'with the per-key times dropped, and the usage count')
+       'with the per-key times dropped, and the access times and usage counts of entries and groups')
 def _(x):
     out = []
     for t in S4M + S4B + S4P:
@@ -877,14 +1049,14 @@ def _(x):
             kp = x.dump(t, 'keepass-sync/' + k)
             cur, hist = kp.pw('Q3')
             out.append(check(cur == q3 and not [h for h in hist if h in ('q3-desktop', 'q3-old-phone')], '',
-                             '%s %s: Q3 %s, history %s' % (t, k, cur, hist)))
+                             f'{t} {k}: Q3 {cur}, history {hist}'))
             out.append(check(all(item(kp, n) for n in ('KG3', 'NewKey', 'DZ', 'X1', 'NP')) and kp.has(r'^D D1 ') and
                              kp.pw('P1')[0] == 'p1-desktop' and kp.pw('P2')[0] == 'p2-old-phone' and
                              kp.pw('Q1')[0] == 'q1-old-phone' and 'q1-desktop' in kp.pw('Q1')[1] and
                              kp.pw('Q2')[0] == 'q2-desktop' and 'q2-old-phone' in kp.pw('Q2')[1], '',
-                             '%s %s: not everything' % (t, k)))
+                             f'{t} {k}: not everything'))
             out.append(only_changes(kp, s, r'^(E Q3 |F version |M CD |' + READS + ')'))
-    out.append(check(True, '%d runs, both directions' % len(S4M + S4B + S4P)))
+    out.append(check(True, f'{len(S4M + S4B + S4P)} runs, both directions'))
     return all_of(*out)
 
 
@@ -904,31 +1076,31 @@ def s5_overwritten(x, tags):
 
 
 def save_row(case, tags, n, prefs, showed, server):
-    @claim('3-%s-runs' % case, '3, case %s, counted runs' % case, str(n))
+    @claim(f'3-{case}-runs', f'3, case {case}, counted runs', str(n))
     def _(x):
-        return all_of(check(len(tags) == n, '%d runs' % n), counted(x, tags), save_seq(x, tags))
+        return all_of(check(len(tags) == n, f'{n} runs'), counted(x, tags), save_seq(x, tags))
 
-    @claim('3-%s-prefs' % case, '3, case %s, prefs' % case, prefs[0])
+    @claim(f'3-{case}-prefs', f'3, case {case}, prefs', prefs[0])
     def _(x):
         return prefs[1](x, tags)
 
-    @claim('3-%s-showed' % case, '3, case %s, what the program showed' % case, showed[0])
+    @claim(f'3-{case}-showed', f'3, case {case}, what the program showed', showed[0])
     def _(x):
         return showed[1](x, tags)
 
-    @claim('3-%s-server' % case, '3, case %s, server afterwards' % case, server[0])
+    @claim(f'3-{case}-server', f'3, case {case}, server afterwards', server[0])
     def _(x):
         return server[1](x, tags)
 
-    @claim('3-%s-cache' % case, '3, case %s, cache afterwards' % case, 'the same file')
+    @claim(f'3-{case}-cache', f'3, case {case}, cache afterwards', 'the same file')
     def _(x):
         return same_file(x, tags)
 
 
 def prefs_mode(mode):
     def fn(x, tags):
-        return all_of(*[check(('PREFS=%s' % mode) in x.log(t).lines[0], '', t) for t in tags] +
-                      [check(True, 'preferences %s' % mode)])
+        return all_of(*[check(f'PREFS={mode}' in x.log(t).lines[0], '', t) for t in tags] +
+                      [check(True, f'preferences {mode}')])
     return fn
 
 
@@ -940,9 +1112,9 @@ def screen_then(setting, before, after, stored):
             p = lg.prefs('after-tap') or {}
             out.append(check(lg.prefs('before-settings') == {} and lg.prefs('on-file-handling-screen') == B_PREFS and
                              lg.check_states() == [before, after] and p.get(setting) == stored, '',
-                             '%s: %s, %s, %s' % (t, lg.prefs('on-file-handling-screen'), lg.check_states(), p)))
-        return all_of(*out + [check(True, 'A, then what the screen stores (B); checkbox %s, pressed, %s; stored %s %s'
-                                    % (before, after, setting, stored))])
+                             f"{t}: {lg.prefs('on-file-handling-screen')}, {lg.check_states()}, {p}"))
+        return all_of(*out + [check(True, f'A, then what the screen stores (B); checkbox {before}, pressed, {after}; '
+                                          f'stored {setting} {stored}')])
     return fn
 
 
@@ -955,23 +1127,33 @@ save_row('5-overwrite', S5O, 1, ('A', prefs_mode('A')),
          ('SOLD with the phone\'s P2 and nothing of the desktop\'s', s5_overwritten))
 
 
+def question_after_save(lg):
+    """The seconds between the press on Save and the question found on the screen."""
+    s = lg.step(SAVE_Q)
+    found = lg.find(r"'Merge\.changes' is there", s)
+    if s < 0 or found < 0:
+        return None
+    t0, t1 = (datetime.strptime(lg.lines[i][1:24], STAMP + '.%f') for i in (s, found))
+    return (t1 - t0).total_seconds()
+
+
 def s5b_showed(x, tags):
     out = [the_question(x, tags, SAVE_Q, r'Yes')]
-    for t in tags:
-        lg = x.log(t)
-        s = lg.step(SAVE_Q)
-        found = lg.find(r"'Merge\.changes' is there", s)
-        gap = (lg.lines[found][1:24], lg.lines[s][1:24])
-        out.append(check(found > s and gap[0] > gap[1], 'the dialog found %s, Save pressed %s' % gap))
-    nc = x.nc_log('s5B-save-bgsync-r1-attempt1')
-    v = dict(re.match(r'^(\S+): (.*)$', y).groups() for y in read(os.path.join(x.root, 'logs', 'sverdicts-not-counted.txt')) if y)
-    out.append(check(nc.merge_dialogs() and 'P2=p2-old-phone' in v['s5B-save-bgsync-r1-attempt1/cache'] and
-                     '=SNEW-fixed' in v['s5B-save-bgsync-r1-attempt1/server'],
-                     'the first attempt: the dialog, the cache the phone\'s P2, the server SNEW-fixed'))
+    nc = x.nc_log(ATTEMPT)
+    gaps = [question_after_save(x.log(t)) for t in tags] + [question_after_save(nc)]
+    out.append(check(all(g is not None and 5 <= g <= 10 for g in gaps),
+                     'the dialog found ' + ', '.join(f'{g:.1f}' for g in gaps) + ' s after the save (the case, the attempt)',
+                     f'gaps {gaps}'))
+    v = x.verdicts_nc
+    out.append(check(nc.merge_dialogs() and 'P2=p2-old-phone' in v.get((ATTEMPT, 'cache'), '') and
+                     '=SNEW-fixed' in v.get((ATTEMPT, 'server'), ''),
+                     'the attempt: the dialog, the cache the phone\'s P2, the server SNEW-fixed'))
     return all_of(*out)
 
 
-save_row('5-B', S5P, 1, ('B', prefs_mode('B')), ('the same dialog, raised a few seconds after the save', s5b_showed),
+save_row('5-B', S5P, 1, ('B', prefs_mode('B')),
+         (('the same dialog, raised a few seconds after the save (7 s, as in the attempt); in the attempt the cache '
+           'held the phone\'s P2 while the dialog stood and the server SNEW-fixed'), s5b_showed),
          ('a merge, as above', s5_merged))
 save_row('6', S6, 1, ('A, and then what showing the screen stores (B); Always merge on conflict false, pressed, true; stored true',
                       screen_then('AlwaysMergeOnConflict', 'false', 'true', 'true')),
@@ -990,11 +1172,18 @@ def _(x):
     return counted(x, S8)
 
 
-@claim('4-8-sequence', '4, case 8, sequence', 'open; lock; Close database; SNEW-fixed put; started again, unlocked; '
-       'look; Synchronize database...; look')
+@claim('4-8-sequence', '4, case 8, sequence', 'open; lock; the lock screen\'s Close database; SNEW-fixed put; started '
+       'again, the password screen for the same URL, unlocked; look; Synchronize database...; look')
 def _(x):
-    return in_order(r'tap menu_lock$', r'tap QuickUnlock_buttonLock$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
-                    r'include k2a-reopen\.flow', r'tap \^Synchronize\.database')(x, S8)
+    out = [in_order(r'tap menu_lock$', r'tap QuickUnlock_buttonLock$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
+                    r'include k2a-reopen\.flow', r'tap pass_ok$', r'tap \^Synchronize\.database')(x, S8)]
+    for t in S8:
+        lg = x.log(t)
+        r = lg.step(r'include k2a-reopen\.flow')
+        out.append(check(f'http://10.0.2.2:8080/kpg-{t}.kdbx' in lg.listed(r, lg.step(r'tap pass_ok$', r)), '',
+                         f'{t}: the password screen after the reopen does not name the URL'))
+    out.append(check(True, 'the password screen after the reopen named the same URL'))
+    return all_of(*out)
 
 
 @claim('4-8-showed', '4, case 8, what the program showed', 'no dialog at the unlock or at Synchronize')
@@ -1015,7 +1204,7 @@ def _(x):
         vers = [y.rsplit(': ', 1)[1].lower() for y in lg.lines[pull:pull + 3] if 'cache file' in y]
         out.append(check('KPG revocation' in lg.listed(i, j) and
                          x.dump(t, 'cache-after-reopen').sha == x.base('SNEW-fixed').sha and
-                         vers == [x.base('SNEW-fixed').sha] * 2, '', '%s: %s %s' % (t, lg.listed(i, j)[:6], vers)))
+                         vers == [x.base('SNEW-fixed').sha] * 2, '', f'{t}: {lg.listed(i, j)[:6]} {vers}'))
     return all_of(*out + [check(True, 'KPG revocation listed; the cache after the unlock SNEW-fixed, both versions its hash')])
 
 
@@ -1029,16 +1218,19 @@ def _(x):
     return counted(x, S9)
 
 
-@claim('4-9-sequence', '4, case 9, sequence', 'open; the lock button; the QuickUnlock screen ("Enter last 3 characters '
-       'of your password:"); SNEW-fixed put; the last three characters, QuickUnlock!; look; P2 edited and saved')
+@claim('4-9-sequence', '4, case 9, sequence', 'open; the lock button; the QuickUnlock screen (its password field); '
+       'SNEW-fixed put; the last three characters, its QuickUnlock button; look; P2 edited and saved')
 def _(x):
-    out = [in_order(r'tap menu_lock$', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
-                    r'typepw QuickUnlock_password ile$', r'tap QuickUnlock_button', r'tap menu_save$')(x, S9)]
+    out = [in_order(r'tap menu_lock$', r'waitfor QuickUnlock_password ', r'host sh \S+/srv-put\.sh \S+ \S+/SNEW-fixed\.kdbx',
+                    r'typepw QuickUnlock_password ile$', r'tap QuickUnlock_button\$', r'include k2a-sy-look\.flow',
+                    r'tap menu_save$')(x, S9)]
     lg = x.log(S9[0])
-    field = lg.step(r'waitfor QuickUnlock_password ') >= 0 and lg.find(r"tapped \(\d+, \d+\) 'QuickUnlock!'") >= 0
-    out.append(check(any("text='Enter last 3 characters of your password:'" in y for y in lg.lines), 'the QuickUnlock screen',
-                     'the label is not in this run\'s log, which shows the screen by its field QuickUnlock_password and '
-                     'its button QuickUnlock! (%s) and lists nothing of it' % ('both there' if field else 'not even those')))
+    i = lg.step(r'typepw QuickUnlock_password ile$')
+    b = lg.step(r'tap QuickUnlock_button\$', i)
+    out.append(check(i >= 0 and lg.lines[i + 1].endswith('typed 3 characters') and b > i and
+                     re.search(r'tapped (rid:QuickUnlock_button|\(\d+, \d+\) .+)$', lg.lines[b + 1]),
+                     'three characters typed into the QuickUnlock field, its button pressed',
+                     f'{lg.lines[i + 1:i + 2]} {lg.lines[b + 1:b + 2]}'))
     return all_of(*out)
 
 
@@ -1102,7 +1294,7 @@ def table5(col, tags, q1, q2, q3, np_):
         want.update({'KG3': 'no', 'NewKey': 'no', 'DZ': 'no', 'X1': 'no', 'P1': 'no'})
     for name in ('KG3', 'NewKey', 'DZ', 'X1', 'P1', 'Q1', 'Q2', 'Q3'):
         def mk(name):
-            @claim('5-%s-%s' % (name, col), '5, %s, %s' % (name, col), want[name])
+            @claim(f'5-{name}-{col}', f'5, {name}, {col}', want[name])
             def _(x):
                 got = [(t, desk_item(x.dump(t, 'server'), name)) for t in tags]
                 extra = []
@@ -1112,25 +1304,25 @@ def table5(col, tags, q1, q2, q3, np_):
                 if col == '4-sync-overwrite' and name == 'X1':
                     extra = [check(all(x.dump(t, 'server').has(r'^E X1 parent ') and not x.dump(t, 'server').has(r'^D X1 ')
                                        for t in tags), 'X1 back, no record')]
-                return all_of(check(all(g == want[name] for _, g in got), '%s in %d runs' % (want[name], len(tags)),
-                                    'got %s' % got), *extra)
+                return all_of(check(all(g == want[name] for _, g in got), f'{want[name]} in {len(tags)} runs',
+                                    f'got {got}'), *extra)
         mk(name)
 
-    @claim('5-P2-%s' % col, '5, P2, %s' % col, '(not changed)' if col == '8-reopened' else 'yes')
+    @claim(f'5-P2-{col}', f'5, P2, {col}', '(not changed)' if col == '8-reopened' else 'yes')
     def _(x):
         want_p2 = 'p2-old' if col == '8-reopened' else 'p2-old-phone'
         got = [(t, x.dump(t, 'server').pw('P2')[0]) for t in tags]
         extra = [check(all(x.log(t).step(r'appendpw entry_password -phone$') < 0 for t in tags), 'no edit by the phone')] \
             if col == '8-reopened' else []
-        return all_of(check(all(g == want_p2 for _, g in got), 'P2 %s' % want_p2, 'got %s' % got), *extra)
+        return all_of(check(all(g == want_p2 for _, g in got), f'P2 {want_p2}', f'got {got}'), *extra)
 
-    @claim('5-phone-new-%s' % col, '5, phone-new, %s' % col, np_ if np_ == 'yes' else '(not made)')
+    @claim(f'5-phone-new-{col}', f'5, phone-new, {col}', np_ if np_ == 'yes' else '(not made)')
     def _(x):
         made = [x.log(t).step(r'text phone-new$') >= 0 for t in tags]
         there = [item(x.dump(t, 'server'), 'NP') for t in tags]
         if np_ == 'yes':
-            return check(all(made) and all(there), 'made and there in %d runs' % len(tags))
-        return check(not any(made) and not any(there), 'not made in %d runs' % len(tags))
+            return check(all(made) and all(there), f'made and there in {len(tags)} runs')
+        return check(not any(made) and not any(there), f'not made in {len(tags)} runs')
 
 
 for _c in COLUMNS:
@@ -1150,7 +1342,7 @@ def _(x):
             if f.endswith('.kdbx.dump.txt'):
                 d = Dump(os.path.join(top, f))
                 out.append(check(d.has(r'^E KG1 parent KG ') and d.has(r'^E KG2 parent KG '), '', os.path.join(top, f)))
-    return all_of(*out + [check(True, '%d read-backs' % len(out))])
+    return all_of(*out + [check(True, f'{len(out)} read-backs')])
 
 
 @claim('2-verdicts', '1.2, the read-back', 'sverdicts.txt is what the dumps hold: every line\'s KG3, NewKey, DZ, X1, '
@@ -1159,13 +1351,12 @@ def _(x):
     out = []
     for (run, name), line in x.verdicts.items():
         d = x.dump(run, name)
-        got = 'KG3:%s NewKey:%s DZ:%s X1:%s' % ('yes' if item(d, 'KG3') else 'NO', 'yes' if item(d, 'NewKey') else 'NO',
-                                                 'yes' if item(d, 'DZ') else 'NO',
-                                                 ('there' if d.has(r'^E X1 parent ') else 'gone') + '/' +
-                                                 ('rec' if d.has(r'^D X1 ') else 'norec'))
+        x1 = ('there' if d.has(r'^E X1 parent ') else 'gone') + '/' + ('rec' if d.has(r'^D X1 ') else 'norec')
+        got = (f"KG3:{'yes' if item(d, 'KG3') else 'NO'} NewKey:{'yes' if item(d, 'NewKey') else 'NO'} "
+               f"DZ:{'yes' if item(d, 'DZ') else 'NO'} X1:{x1}")
         out.append(check(got in line and ('NP:yes' in line) == item(d, 'NP') and
-                         ('P2=%s' % d.pw('P2')[0]) in line, '', '%s/%s: %s against %s' % (run, name, got, line[:80])))
-    return all_of(*out + [check(True, '%d lines' % len(out))])
+                         f"P2={d.pw('P2')[0]}" in line, '', f'{run}/{name}: {got} against {line[:80]}'))
+    return all_of(*out + [check(True, f'{len(out)} lines')])
 
 
 # ---------------------------------------------- 7 what a phone that synchronizes keeps and loses
@@ -1178,8 +1369,8 @@ def _(x):
     phone_kept = all(x.dump(t, 'server').pw('P2')[0] == 'p2-old-phone' for t in SECTION2 + SECTION3 + SECTION4
                      if x.log(t).step(r'appendpw entry_password -phone$') >= 0 and
                      x.log(t).step(r'tap \^P2\$') >= 0)
-    return all_of(check(sorted(lost) == sorted(S4O + S5O + S7), '3 runs lost the desktop\'s items: %s' % ', '.join(lost),
-                        'lost: %s' % lost), check(phone_kept, 'P2 the phone\'s wherever the phone changed it'))
+    return all_of(check(sorted(lost) == sorted(S4O + S5O + S7), f"3 runs lost the desktop's items: {', '.join(lost)}",
+                        f'lost: {lost}'), check(phone_kept, 'P2 the phone\'s wherever the phone changed it'))
 
 
 @claim('7-kdbx-4.0', '7, not a loss', 'every Keepass2Android write drops the database custom data\'s per-key times and '
@@ -1192,8 +1383,8 @@ def _(x):
             if d.sha in (x.base('SOLD').sha, x.base('SNEW-fixed').sha) or d.sha == x.snew(t).sha:
                 continue
             out.append(check(d.has(r'^F version 4\.0$') and all(y.endswith('@none') for y in d.get(r'^M CD ')), '',
-                             '%s/%s: %s' % (t, name, d.get(r'^F version '))))
-    return all_of(*out + [check(True, '%d files Keepass2Android wrote, all KDBX 4.0 without per-key times' % len(out))])
+                             f"{t}/{name}: {d.get(r'^F version ')}"))
+    return all_of(*out + [check(True, f'{len(out)} files Keepass2Android wrote, all KDBX 4.0 without per-key times')])
 
 
 @claim('7-cache-older', '7, not a loss', 'after a synchronize that only loaded the server\'s changes, the cache kept the '
@@ -1204,26 +1395,28 @@ def _(x):
 
 
 def main(argv):
-    root = RECORDED
+    root = GROUND
     if '--root' in argv:
         root = os.path.abspath(argv[argv.index('--root') + 1])
     x = Ctx(root)
+    known = expected.known('k2a-synchronize', [c[0] for c in CLAIMS])
     bad = []
     for cid, where, text, fn in CLAIMS:
         try:
             ok, note = fn(x)
         except (OSError, IndexError, ValueError, AttributeError, TypeError, KeyError) as e:
-            ok, note = False, 'cannot check: %s: %s' % (type(e).__name__, e)
+            ok, note = False, f'cannot check: {type(e).__name__}: {e}'
         if not ok:
             bad.append(cid)
-        print('%-15s %-28s %s' % ('holds' if ok else 'DOES NOT HOLD', cid, text[:150]))
+        print(f"{'holds' if ok else 'DOES NOT HOLD':<15} {cid:<28} {text[:150]}")
         if not ok or '-v' in argv:
-            print('%15s %s' % ('', note[:400]))
-    unexpected = set(bad) - KNOWN
-    missing = KNOWN - set(bad)
-    print('== %d claims, %d hold, %d do not: %s' % (len(CLAIMS), len(CLAIMS) - len(bad), len(bad), ', '.join(bad) or 'none'))
+            print(f"{'':>15} {note[:400]}")
+    unexpected = set(bad) - known
+    missing = known - set(bad)
+    print(f"== {len(CLAIMS)} claims, {len(CLAIMS) - len(bad)} hold, {len(bad)} do not: {', '.join(bad) or 'none'}")
     if unexpected or missing:
-        print('== UNEXPECTED: %s; listed in KNOWN but held: %s' % (sorted(unexpected), sorted(missing)))
+        print(f'== UNEXPECTED: {sorted(unexpected)}; listed in scripts\\expect\\k2a-synchronize.txt but held: '
+              f'{sorted(missing)}')
         return 1
     return 0
 
