@@ -17,9 +17,10 @@ directory, and each family's check is pointed at its part with `--root`:
   (`FIRST_NOT_COUNTED`) below `not-counted\\` in both;
 - overwrite, below `overwrite\\`: the same, and an exploration's step log (a tag `x-<name>`, a
   case that pulls no file) in `logs\\explore\\<program>-<name>.log`;
-- synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`, an attempt
-  the measurement did not count (`SYNC_NOT_COUNTED`) in `runs\\sync-not-counted\\` and
-  `logs\\sync-not-counted\\`, its verdicts in `logs\\sverdicts-not-counted.txt`;
+- synchronize, below `k2a-synchronize\\`: `runs\\<tag>\\` and `logs\\sync\\<tag>.log`, with the
+  device log's exceptions the case kept beside it (`<tag>.logcat.txt`), an attempt the measurement
+  did not count (`SYNC_NOT_COUNTED`) in `runs\\sync-not-counted\\` and `logs\\sync-not-counted\\`,
+  its verdicts in `logs\\sverdicts-not-counted.txt`;
 - keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
   and `logs\\B\\<program>\\<tag>.log`, an attempt the measurement did not count where its record
   keeps it (`KEEPASSDX_NOT_COUNTED`), any other as the first;
@@ -248,6 +249,11 @@ def main(argv):
                 shutil.copytree(src, os.path.join(part, run))
             os.makedirs(os.path.dirname(os.path.join(part, log)), exist_ok=True)
             shutil.copy(os.path.join(logs, prog, name), os.path.join(part, log))
+            # The device log's exceptions a synchronize or background case keeps (run.py's
+            # `<tag>.logcat.txt`), beside its step log.
+            excerpt = os.path.join(logs, prog, tag + '.logcat.txt')
+            if family in ('synchronize', 'background') and os.path.exists(excerpt):
+                shutil.copy(excerpt, os.path.join(part, log[:-len('.log')] + '.logcat.txt'))
             runs = laid.setdefault(family, [])
             if run:
                 runs.append((run, opened(os.path.join(logs, prog, name))))
