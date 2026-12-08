@@ -32,16 +32,18 @@ SUBS = ('overwrite', 'k2a-synchronize', 'k2a-background', 'keepassdx')
 # matches: the ground's layout, and the scope a batch's cases are expected in.
 FAMILIES = [
     ('first', (r'^(rename-g|delete|merge-(CP|PC)-r\d|save-(argon|aes|aes-nocd|aes-plain)|edit-e1|edit-carriers'
-               r'|edit-e1-password-not-typed|menus|move|merge-from(CP|PC)-r\d)$')),
+               r'|edit-e1-password-not-typed|edit-e1-unchanged-r\d|menus|move|merge-from(CP|PC)-r\d)$')),
     ('overwrite', r'^(x-|fg-|bg-(later|equal)-|close-|openclose-|look-|sync-|nocheck|qu-|lock-)'),
     ('synchronize', r'^s\d'),
     ('keepassdx', r'^(ro-|mf|ext|save-(B4|HATT)|ch-|ow-|k2a-)'),
     ('background', r'^(bg-[a-d]-(amcon|amcoff)-r1|bg-b-amcon-r2|bg-d-amcon-r[23]|cancel-[AB]-r1|adv-r1|sftp-.*)$'),
 ]
-# The runs beyond the measurement's batches (k2a-race.txt, k2a-bg-restart.txt), laid out alone in
-# `repeats\\`, and the run of their case each is read in the place of: the run whose pace it keeps.
-REPEATS = r'^(bg-c-amcon-r[23]|bg-d-amcon-r[4-8]|adv-r[2-4])$'
-CASE_RUN = ((r'^adv-r\d+$', 'adv-r1'), (r'^bg-c-amcon-r\d+$', 'bg-c-amcon-r1'), (r'^bg-d-amcon-r\d+$', 'bg-d-amcon-r2'))
+# The runs beyond the measurement's batches (k2a-race.txt, k2a-bg-restart.txt, k2a-bg-off.txt),
+# laid out alone in `repeats\\`, and the run of their case each is read in the place of: the run
+# whose pace it keeps.
+REPEATS = r'^(bg-b-amcoff-r[23]|bg-c-amcon-r[23]|bg-d-amcon-r[4-8]|adv-r[2-4])$'
+CASE_RUN = ((r'^adv-r\d+$', 'adv-r1'), (r'^bg-b-amcoff-r\d+$', 'bg-b-amcoff-r1'), (r'^bg-c-amcon-r\d+$', 'bg-c-amcon-r1'),
+            (r'^bg-d-amcon-r\d+$', 'bg-d-amcon-r2'))
 # Each part: its name, its directory below the record (the first measurement's part is the record
 # but the others), its family, the screens' set-aside that a run's moment decides (RUN.md 5.6).
 PARTS = [

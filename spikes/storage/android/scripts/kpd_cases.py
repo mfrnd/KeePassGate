@@ -108,6 +108,17 @@ def edit_e1(ctx):
     ]
 
 
+def edit_unchanged(ctx):
+    """kpd-edit-unchanged.flow: E1 opened in the editor by EDIT and saved with nothing typed into
+    any field. Whether the program writes at all is what the case measures, so the wait after SAVE
+    is a fixed 8 s and not the wait for the write; the file is pulled 2 s after the listing."""
+    u = 'kpd-edit-unchanged.flow:'
+    return kpd_open(u + '4') + edit(u, 5, lambda s: '', 'G', 'E1', []) + [
+        (u + '13 sleep 8', 'sleep', 8),
+        (u + '14 list', 'list'),
+    ]
+
+
 def edit_carriers(ctx):
     """kpd-edit-carriers.flow (step 3): KPG record 1's title, back twice, KPG marker's title in G."""
     c = 'kpd-edit-carriers.flow:'
@@ -233,7 +244,8 @@ def ow_lock(ctx):
 # (the file's time set to the device's clock less 600 s), both from KeePassDroid's state `kpd`.
 CASES = {
     'kpd-add': ('op', 'kpd', add), 'kpd-edit-e1': ('op', 'kpd', edit_e1),
-    'kpd-edit-carriers': ('op', 'kpd', edit_carriers), 'kpd-delete': ('op', 'kpd', delete),
+    'kpd-edit-carriers': ('op', 'kpd', edit_carriers), 'kpd-edit-unchanged': ('op', 'kpd', edit_unchanged),
+    'kpd-delete': ('op', 'kpd', delete),
     'kpd-menus': ('op', 'kpd', menus),
     'kpd-ow-fg': ('ow', 'kpd', ow_fg), 'kpd-ow-lock': ('ow', 'kpd', ow_lock),
 }

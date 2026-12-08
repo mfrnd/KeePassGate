@@ -69,9 +69,10 @@ FAMILIES = {
 # The KeePassDX measurement's bases its own cases make of the files they leave (`KEEP`), beside the
 # probe's.
 KEPT_BASES = ('DXAES', 'DXEDIT', 'DXMFPD', 'DXSAVE')
-# The first measurement's attempts a case makes, which a record keeps under not-counted\:
-# KeePassDroid's step 2, the attempt the measurement did not count (`measured-android.md` 3.3).
-FIRST_NOT_COUNTED = ('edit-e1-password-not-typed',)
+# The first measurement's deliberate cases, which a record keeps under not-counted\: KeePassDroid's
+# step 2, the attempt the measurement did not count (`measured-android.md` 3.3), and E1's editor
+# saved with nothing changed, twice (3.4).
+FIRST_NOT_COUNTED = ('edit-e1-password-not-typed', 'edit-e1-unchanged-r1', 'edit-e1-unchanged-r2')
 # The KeePassDX measurement's attempts a case makes, where its record keeps them: the
 # write-protected opening's first attempt, its step log alone, and the first Merge from PD pulled
 # before its save, its files under a name of their own.

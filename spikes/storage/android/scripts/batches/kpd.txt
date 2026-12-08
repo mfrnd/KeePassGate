@@ -3,8 +3,9 @@
 # run in the measurements' order, from KeePassDroid's own state `kpd`. edit-e1-password-not-typed
 # is the first measurement's attempt at step 2 it did not count, its file and log named as the
 # measurement names them, made with the edit its routine means (OLDER: the routine's steps as that
-# attempt ran them). The bases are run.ps1's, staged from work\base\: the first measurement's and
-# the overwrite measurement's.
+# attempt ran them). edit-e1-unchanged-r1 and r2 are deliberate cases of their own: E1's editor
+# saved with nothing typed, for whether the program writes, and what. The bases are run.ps1's,
+# staged from work\base\: the first measurement's and the overwrite measurement's.
 #   <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 kpd-add S-argon - save-argon FLOW=kpd-A.flow
 kpd-add S-aes - save-aes FLOW=kpd-A.flow
@@ -15,6 +16,8 @@ kpd-delete S-argon - delete FLOW=kpd-delete.flow
 kpd-menus S-argon - menus FLOW=kpd-menus.flow
 kpd-edit-e1 S-argon - edit-e1 FLOW=kpd-edit-e1.flow
 kpd-edit-carriers S-argon - edit-carriers FLOW=kpd-edit-carriers.flow
+kpd-edit-unchanged S-argon - edit-e1-unchanged-r1 FLOW=kpd-edit-unchanged.flow
+kpd-edit-unchanged S-argon - edit-e1-unchanged-r2 FLOW=kpd-edit-unchanged.flow
 kpd-ow-fg OLD NEW-diff fg-later-diff-r1 FLOW=kpd-ow-fg.flow TMODE=later ENTRY=phone-fg-later-diff-r1
 kpd-ow-fg OLD NEW-diff fg-later-diff-r2 FLOW=kpd-ow-fg.flow TMODE=later ENTRY=phone-fg-later-diff-r2
 kpd-ow-fg OLD NEW-diff fg-later-diff-r3 FLOW=kpd-ow-fg.flow TMODE=later ENTRY=phone-fg-later-diff-r3

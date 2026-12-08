@@ -381,8 +381,8 @@ def ow_close(ctx):
 
 
 def ow_openclose(ctx):
-    """k2a-ow-openclose.flow: replaced while open, locked, the lock screen logged, the database
-    closed, reopened, KPG listed, the edit."""
+    """k2a-ow-openclose.flow: replaced while open, locked, the lock screen logged and listed, the
+    database closed, reopened, KPG listed, the edit."""
     o = 'k2a-ow-openclose.flow:'
     return open_file(o + '6') + [
         (o + '7 sleep 2', 'sleep', 2),
@@ -391,9 +391,10 @@ def ow_openclose(ctx):
         (o + '10 tap menu_lock', 'tap', 'rid:menu_lock'),
         (o + '11 waitfor QuickUnlock_buttonLock 20', 'waitfor', 'rid:QuickUnlock_buttonLock', 20),
         (o + '12 dialog', 'dialog'),
-        (o + '13 tap QuickUnlock_buttonLock', 'tap', 'rid:QuickUnlock_buttonLock'),
-        (o + '14 sleep 3', 'sleep', 3),
-    ] + reopen(o + '15') + look_kpg(o + '16') + ow_edit(ctx, o + '17')
+        (o + '13 list', 'list'),
+        (o + '14 tap QuickUnlock_buttonLock', 'tap', 'rid:QuickUnlock_buttonLock'),
+        (o + '15 sleep 3', 'sleep', 3),
+    ] + reopen(o + '16') + look_kpg(o + '17') + ow_edit(ctx, o + '18')
 
 
 def ow_look(ctx):
