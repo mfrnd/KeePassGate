@@ -52,11 +52,13 @@
       `spikes\storage\model`;
     - in the two later Android reports only, `measured-overwrite.md` and
       `measured-k2a-synchronize.md`, their evidence: `android-evidence\overwrite\` and
-      `android-evidence\k2a-synchronize\` "beside this report" by the record under
-      `spikes\storage\android\recorded\`, and the evidence's `scripts\`, `flows\` and `probe\` by
-      the family's `scripts\`, `scripts\flows\` and `probe\overwrite\`. A path below the evidence
-      that the record keeps, `base\`, `runs\`, `logs\` or `server\`, is left as written, since it
-      holds below the record as it held below the evidence. `measured-android.md` keeps its
+      `android-evidence\k2a-synchronize\` "beside this report" by that measurement's part of the
+      ground, `spikes\storage\android\ground\overwrite\` and `...\ground\k2a-synchronize\`, and
+      each of the evidence's `scripts\`, `flows\` and `probe\` paths the reports name by its place
+      in the family, by a table of its own (below): a script by the script that does its work, a
+      flow by the harness's cases, which carry its steps under its name. A path below the evidence
+      that the ground keeps, `base\`, `runs\`, `logs\` or `server\`, is left as written, since it
+      holds below the ground as it held below the evidence. `measured-android.md` keeps its
       `android-evidence\` as written, which the family's `RUN.md` maps, and so do the reports of
       the measurements made after the first draft: they were written with no path of the machine
       in them, each naming its family on the branch, and the `desktop-evidence\` or
@@ -193,10 +195,19 @@ $sourceDir = [regex]::Escape($Source)
 # branch. Their rules apply to those two reports only: `measured-android.md` names an evidence
 # directory of the same shape, which the family's `RUN.md` maps instead.
 $laterAndroid = @('measured-overwrite.md', 'measured-k2a-synchronize.md')
+# Each path into the evidence's `scripts\`, `flows\` and `probe\` the two reports name, by its place
+# in the family; a path this table does not name stops the copy rather than being guessed at.
 $laterPlaces = @{
-    'scripts' = 'spikes\storage\android\scripts\'
-    'flows'   = 'spikes\storage\android\scripts\flows\'
-    'probe'   = 'spikes\storage\android\probe\overwrite\'
+    'scripts\'                = 'spikes\storage\android\scripts\'
+    'scripts\check.sh'        = 'spikes\storage\android\scripts\run.py'
+    'scripts\pin.sh'          = 'spikes\storage\android\scripts\run.py'
+    'scripts\server.sh'       = 'spikes\storage\android\scripts\rclone.sh'
+    'scripts\setprefs.sh'     = 'spikes\storage\android\scripts\k2a\setprefs.sh'
+    'scripts\expect.sh'       = 'spikes\storage\android\scripts\expect.sh'
+    'flows\'                  = 'spikes\storage\android\scripts\k2a_cases.py'
+    'flows\k2a-sy-open.flow'  = 'spikes\storage\android\scripts\k2a_cases.py`, its routine `k2a-sy-open.flow'
+    'probe\'                  = 'spikes\storage\android\probe\overwrite\'
+    'probe\Store.cs'          = 'spikes\storage\android\probe\overwrite\Store.cs'
 }
 
 $rules = @(
@@ -266,11 +277,18 @@ $rules = @(
     @{ Name = 'the evidence of a later Android report, "beside this report"'
        Reports = $laterAndroid
        Pattern = '`android-evidence\\(?<m>overwrite|k2a-synchronize)\\(?<rest>[^`]*)`(?: beside this report)?'
-       With = { param($m) '`spikes\storage\android\recorded\' + $m.Groups['m'].Value + '\' + $m.Groups['rest'].Value + '`' } }
+       With = { param($m) '`spikes\storage\android\ground\' + $m.Groups['m'].Value + '\' + $m.Groups['rest'].Value + '`' } }
     @{ Name = 'the scripts, flows and probe in the evidence of a later Android report'
        Reports = $laterAndroid
-       Pattern = '`(?<d>scripts|flows|probe)\\(?<rest>[^`]*)`'
-       With = { param($m) '`' + $laterPlaces[$m.Groups['d'].Value] + $m.Groups['rest'].Value + '`' } }
+       Pattern = '`(?<path>(?:scripts|flows|probe)\\[^`]*)`'
+       With = {
+           param($m)
+           $path = $m.Groups['path'].Value
+           if (-not $laterPlaces.ContainsKey($path)) {
+               throw "A later Android report names '$path' in its evidence, which has no place in the table of this script."
+           }
+           '`' + $laterPlaces[$path] + '`'
+       } }
 )
 
 # The wording. Each entry is a phrase of a report, as written and as it reads on the branch, with
