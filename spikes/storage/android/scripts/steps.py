@@ -192,7 +192,7 @@ class Runner:
             due = self.paced_at[0] + rec - self.paced_at[1]
             wait = due - time.monotonic()
             if wait > 0:
-                self.log(f'  paced: {wait:.2f} s waited, the record\'s interval {rec - self.paced_at[1]:.2f} s')
+                self.log(f'  paced: {wait:.2f} s waited, the interval {rec - self.paced_at[1]:.2f} s')
                 time.sleep(wait)
         self.paced_at = (time.monotonic(), rec)
         self.pi = hit + 1

@@ -879,7 +879,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         if 'PACE' in given:
             # PACE=<name>: the record's pace, the moments of its step log (pace.py).
             pace = load_pace(f'{HERE}/pace/{given["PACE"]}.txt')
-            out(f'paced to the record\'s steps of pace/{given["PACE"]}.txt, {len(pace)} steps')
+            out(f'paced to the steps of pace/{given["PACE"]}.txt, {len(pace)} steps')
         try:
             # A case carrying its old flow's name logs a press in k.py's form as well, as the
             # KeePassDX measurement's check reads it (steps.py); a `sy` or `sftp` case its waits and

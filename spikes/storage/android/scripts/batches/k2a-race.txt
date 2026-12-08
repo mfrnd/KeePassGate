@@ -1,17 +1,12 @@
-# cspell:ignore RUNSY RETURND amcon
-# The pace measurement (RUN.md 18.14): E11's case, the six alternating turns, four times, and E8's
-# state, the background synchronization with the merge setting on and the screen off, eight times,
-# each at the record's pace (PACE), to count the DuplicateUuidsException and the crashes against the
-# record's rate and the fast pace's (RUN.md 18.12: E11 3 crashes in the 4 runs that passed the
-# opening and the exception in all 4; E8 1 crash in 8). E8's first run as the record's first, its
-# return flow the old form and its pace that run's, the others as the record's second.
-adv SOLD - adv-r1 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
+# cspell:ignore RUNSY amcon
+# The race inside Keepass2Android run more times: E11's case, the six alternating turns, three times
+# more than k2a-desk.txt runs it, and E8's state, the background synchronization with the merge
+# setting on and the screen off, five times more than k2a-background.txt runs it, each at its case's
+# pace (PACE), for how often the program meets the DuplicateUuidsException and how often it crashes
+# on it. Laid out apart from the measurement's runs and read each in the place of the run of its case.
 adv SOLD - adv-r2 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
 adv SOLD - adv-r3 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
 adv SOLD - adv-r4 FLOW=k2a-adv-run.flow SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none ENTRY=phone-new PREFS=A PACE=k2a-background/adv-r1
-bg-on SOLD - bg-d-amcon-r1 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RETURND=old PACE=k2a-background/bg-d-amcon-r1
-bg-on SOLD - bg-d-amcon-r2 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
-bg-on SOLD - bg-d-amcon-r3 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r3
 bg-on SOLD - bg-d-amcon-r4 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
 bg-on SOLD - bg-d-amcon-r5 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
 bg-on SOLD - bg-d-amcon-r6 FLOW=k2a-bg-d-run.flow ALWAYSMERGE=on SETTING=^Always.merge.on.conflict$ ANSWER=none SANSWER=none PREFS=A RUNSY=2 PACE=k2a-background/bg-d-amcon-r2
