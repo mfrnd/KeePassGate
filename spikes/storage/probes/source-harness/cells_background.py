@@ -1,6 +1,6 @@
-"""The cells of Keepass2Android's background synchronization (2026-11-16), read from that record
-as the branch carries it: `spikes\\storage\\android\\recorded\\k2a-background\\` (`RUN.md` 16 of
-that family), the set `k2a-bg` of calibrate.py.
+"""The cells of Keepass2Android's background synchronization, read from the ground's part of that
+measurement: `spikes\\storage\\android\\ground\\k2a-background\\` (that directory's RUN.md 5.5), the
+set `k2a-bg` of calibrate.py.
 
 A run of that measurement leaves the server's file and the cache at several named points; its
 `logs\\sverdicts.txt` holds a line per file with the file's hash and, for a file that is a given
@@ -14,25 +14,26 @@ line reads in it:
                 desktop's)
   second.kdbx   the second save after it (Q1 the phone's over the desktop's)
 
-The phone's steps are its flows': an entry shown, its password appended `-phone` and saved, the
+The phone's steps are its cases': an entry shown, its password appended `-phone` and saved, the
 entry shown again when the editor returns. Shown again, it is touched on the screen's thread while
 the save runs on a worker thread, so whether the save holds that touch is a race, which the
-variant names (as for the synchronize record's cells); a merge started later, by the background
+variant names (as for the synchronize measurement's cells); a merge started later, by the background
 synchronization or by "Synchronize database...", holds it in every run.
 
-  item 1, setting off (bg-*-amcoff): the phone's save, which the cache holds at every point
+  item 1, setting off (bg-*-amcoff): the phone's save, which the cache holds at every point until a
+          second save
   item 1, setting on (bg-*-amcon): the phone's save, the merge, the second save; in state c the
           process is killed after the save and the merge is of the file opened again
   item 2 (cancel-A, cancel-B): the phone's save, which Cancel leaves; the merge at the next
           "Synchronize database...", answered "Yes, merge"
   item 3 (adv): the six turns, the desktop's run by the probe's `deskstep` (dumper-bg\\) between
           the harness's steps, every turn's file held
-  item 4 (sftp-s4): the synchronize record's case 4, over SFTP: four passwords and an entry saved
+  item 4 (sftp-s4): the synchronize measurement's case 4, over SFTP: four passwords and an entry saved
           to the cache, this run's SNEW made from the phone's file by `newsync`, the merge
 
 Not cells: `sftp-s2`, which writes nothing of the database code's own (the cache is SOLD and the
 local backup the server's file), and what only the device shows: whether and when the program
-wrote, what stood on the screen, the crash of `bg-d-amcon-r1`. A script line holding `{out}` or
+wrote, what stood on the screen, a crash. A script line holding `{out}` or
 `{base}` is filled in by calibrate.py with str.format, so those lines are joined with `+`.
 """
 # cspell:ignore amcoff amcon
@@ -41,7 +42,7 @@ import re
 import common as c
 from cells_android import Cell
 
-REC = c.RECORDED_ANDROID / "k2a-background"
+REC = c.GROUND / "k2a-background"
 PROBE_BG = c.HERE / "dumper-bg" / "bin" / "Release" / "net48" / "StoreProbeBg.exe"
 
 
@@ -63,11 +64,14 @@ def _verdicts():
 
 
 def _write_of(items):
-    """Which of the three writes of items 1 and 2 a verdict line reads as."""
+    """Which of the writes of items 1 and 2 a verdict line reads as: the three above, or the phone's
+    second save with nothing of the desktop's, `second-phone.kdbx`."""
     if "Q1=q1-desktop-phone" in items:
         return "second.kdbx"
     if "KG3:yes" in items and "P2=p2-old-phone" in items:
         return "server.kdbx"
+    if "KG3:NO" in items and "P2=p2-old-phone" in items and "Q1=q1-old-phone" in items:
+        return "second-phone.kdbx"
     if "KG3:NO" in items and "P2=p2-old-phone" in items:
         return "phone.kdbx"
     return None
@@ -100,8 +104,11 @@ def _item1_and_2(run, lines):
         if second:
             variant += raced_second
         kind = "bg-cancel-merge" if run.startswith("cancel-") else "bg-save-merge"
+    # The phone's second save with the setting off, where no question stood (state b), is not held:
+    # its file holds the touches the group list's screens make of its groups, which no harness step
+    # makes.
     files = [(_write_of(items), _point(run, point)) for point, items, given in lines
-             if not given and _write_of(items)]
+             if not given and _write_of(items) not in (None, "second-phone.kdbx")]
     return Cell(_name(run), kind, script, files, (("re-shown entry written", variant),))
 
 
@@ -133,7 +140,7 @@ def _adv(run, lines):
     files = [(ADV_AT[point], _point(run, point)) for point, _, given in lines
              if point in ADV_AT and given in (None, "SNEW")]
     # The save of turn 2 meets the desktop's file and merges it: the entry shown again before that
-    # save is written is the race the synchronize record's merging saves have.
+    # save is written is the race the synchronize measurement's merging saves have.
     turn2 = "merge {out}/desk-a.kdbx {out}/turn-2.kdbx"
     i = script.index(turn2)
     variant = [*script[:i], "view P2", turn2, *script[i + 2:]]

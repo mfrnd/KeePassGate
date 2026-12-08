@@ -31,7 +31,9 @@ def cells():
 def merge_path_cells(logs, runs, bases, base_dumps, given=None):
     """The cells of every run of the merge paths whose step log is in logs: its dumps in
     runs\\<run>\\, the bases it opens in bases\\ (or the file `given` names for a base) and their
-    dumps in base_dumps\\. cells_keepassdx.py reads the record as the branch carries it this way."""
+    dumps in base_dumps\\. cells_keepassdx.py reads the ground's part of the measurement this way,
+    whose first log lines name a run `kpdx <op>-r<n> ... target=... source=...` where this record's
+    name it `B kpdx <op> r<n> target=... source=...`."""
     out = []
     given = given or {}
     if not logs.exists():
@@ -42,7 +44,7 @@ def merge_path_cells(logs, runs, bases, base_dumps, given=None):
 
     for log in sorted(logs.glob("*.log")):
         text = log.read_text(encoding="utf-8", errors="replace").splitlines()
-        m = re.search(r" B kpdx (\S+) (r\d+) target=(\S+) source=(\S+)", text[0])
+        m = re.search(r" kpdx (\S+?)[ -](r\d+) (?:.* )?target=(\S+) source=(\S+)", text[0])
         if not m:
             continue
         op, r, target, source = m.groups()

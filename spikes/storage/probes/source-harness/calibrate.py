@@ -1,4 +1,4 @@
-"""Calibration: the emulator's recorded cells, made again by the harnesses and held to the record.
+"""Calibration: the emulator's cells, made again by the harnesses and held to the emulator's ground.
 
     uv run --no-project python -I -X utf8 spikes\\storage\\probes\\source-harness\\calibrate.py [k2a] [kpdx] [-v]
     uv run --no-project python -I -X utf8 spikes\\storage\\probes\\source-harness\\calibrate.py kpdx-dx k2a-dx k2a-bg
@@ -7,10 +7,10 @@ The second form runs the later sets of cells_android.cells, each into its own di
 (`calibrate-<set>.txt`): `kpdx-dx` and `k2a-dx` are cells_keepassdx.py's, `k2a-bg`
 cells_background.py's; `k2a-dx` opens files the `kpdx-dx` set writes, so it runs after it.
 
-Each cell is a script for a harness (the steps the emulator flow took, as far as a step changes
-the object model or writes the file), the record's dumps of the files the program left, and the
+Each cell is a script for a harness (the steps the emulator's case took, as far as a step changes
+the object model or writes the file), the ground's dumps of the files the program left, and the
 kind of cell. The harness writes work\\calibrate\\<program>\\<cell>\\, the dumper dumps it, and every
-dump is compared with the record after common.normalize.
+dump is compared with the ground's after common.normalize.
 
 A cell may carry variants: the same steps with a step of the app's surrounding code placed
 otherwise (a touch made by the screen while a save runs on another thread). A cell agrees when its
@@ -71,7 +71,7 @@ def run_program(program, cell_list):
         r = c.run_kpdx(["batch", jobs_file])
     (outdir / "harness.log").write_text(r.stdout + r.stderr, encoding="utf-8")
     c.dumpdir(outdir)
-    # The second KeePassDX record names its nodes by its own probe's aliases: its cells' files
+    # The second KeePassDX measurement names its nodes by its own probe's aliases: its cells' files
     # are dumped again by that probe (dumper2\, cells_kpdx2.py).
     for cell in cell_list:
         if cell.name.startswith("r2-") and any((outdir / cell.name).glob("*.kdbx")):
@@ -112,10 +112,10 @@ def run_program(program, cell_list):
         if not ok:
             for fname, v, oh, orr in verdicts:
                 if v != "agrees":
-                    lines.append("    %s: %s, %d lines only in the harness, %d only in the record" % (fname, v, len(oh), len(orr)))
+                    lines.append("    %s: %s, %d lines only in the harness, %d only in the ground" % (fname, v, len(oh), len(orr)))
                     if VERBOSE or len(oh) + len(orr) <= 40:
                         lines += ["      harness  " + x for x in oh]
-                        lines += ["      record   " + x for x in orr]
+                        lines += ["      ground   " + x for x in orr]
     lines.append("")
     lines += ["harness: " + x for x in log if x.startswith(("FAILED", harness + ":"))]
     lines.append("")

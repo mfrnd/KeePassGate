@@ -1,27 +1,27 @@
-"""The cells of the second KeePassDX emulator measurement (2026-11-16) that the calibration of
-cells_kpdx2.py does not hold, read from that record as the branch carries it.
+"""The cells of the second KeePassDX emulator measurement that the calibration of cells_kpdx2.py
+does not hold, read from the ground's part of that measurement.
 
-    spikes\\storage\\android\\recorded\\keepassdx\\   the record (`RUN.md` 15 of that family)
+    spikes\\storage\\android\\ground\\keepassdx\\     the ground's part (that directory's RUN.md 5.5)
     work\\base-dx\\                                    the bases, made by dumper2's `makedx`
 
 Two sets, each a program of calibrate.py:
 
   kpdx-dx  KeePassDX 4.5.8: the plain saves (`kpdx-save.flow`), the refusal of the base with
            unknown elements, every chain (one cell each: its steps and their saves in order, the
-           file of every step the record counted), the overwrites whose file was read back (the
-           copy the program held, or the arriving copy where it read the file again), and the
-           runs of the merge paths the earlier calibration did not have (its record was frozen
-           before them); and a cell that makes DXMFPD, the record's `mfPD-r1` result, which a
-           later merge opens
-  k2a-dx   Keepass2Android 1.15-r6 on four files KeePassDX wrote (the record's DX* bases), each
+           file of every step the measurement counted), the overwrites whose file was read back
+           (the copy the program held, or the arriving copy where it read the file again), and the
+           runs of the merge paths the calibration of cells_kpdx2.py does not hold; and a cell
+           that makes DXMFPD, the first "Merge from" of the main pair that ended, which a later
+           merge opens
+  k2a-dx   Keepass2Android 1.15-r6 on four files KeePassDX wrote (the ground's DX* bases), each
            the harness's own KeePassDX output of the same run, held to the base's dump first
 
-Every file is dumped by dumper2 (a cell named `r2-...`), whose dump names this record's nodes.
+Every file is dumped by dumper2 (a cell named `r2-...`), whose dump names this measurement's nodes.
 A node with an identifier the probe drew (AD1, GR1, MR) is named by those 32 hexadecimal digits,
 since its title holds spaces. A script line holding `{out}` or `{work}` is filled in by
 calibrate.py with str.format, so those lines are joined with `+` and not formatted here.
 
-What no cell holds: the overwrites whose file has no read-back in the record (`ow-lock-*`,
+What no cell holds: the overwrites whose file has no read-back in the ground (`ow-lock-*`,
 `ow-noauto-save-plus60-r2`) and the one that wrote nothing (`ow-noauto-merge-plus60-r1`); the
 chains' steps after a failed one; and the storage layer's own facts (that the arriving copy of a
 "Merge from" stayed byte for byte, when a write happened). Those stay with the emulator.
@@ -31,10 +31,10 @@ import hashlib
 import re
 
 import common as c
-from cells_android import Cell
+from cells_android import Cell, header
 from cells_kpdx2 import merge_path_cells
 
-REC = c.RECORDED_ANDROID / "keepassdx"
+REC = c.GROUND / "keepassdx"
 BASES = c.WORK / "base-dx"
 DX = "{work}/calibrate/kpdx-dx"
 
@@ -53,7 +53,7 @@ def _base_dump(name):
 
 
 def _held():
-    """The cells the recorded calibration of KeePassDX already holds."""
+    """The cells the kept calibration of KeePassDX (cells_kpdx2.py's) already holds."""
     text = (c.HERE / "recorded" / "calibrate-kpdx.txt").read_text(encoding="utf-8").splitlines()
     return {x.split()[1] for x in text if x.startswith("kpdx ")}
 
@@ -61,7 +61,7 @@ def _held():
 # ---------------------------------------------------------------------- KeePassDX
 
 # The saves of item 1: open, the root shown, Save data with nothing else done. Two of them are
-# the record's DXSAVE and DXAES bases, which Keepass2Android's cells open.
+# the ground's DXSAVE and DXAES bases, which Keepass2Android's cells open.
 SAVES = (("B41", "DXSAVE"), ("B41id", None), ("B41aes", "DXAES"), ("B40", None), ("B40id", None),
          ("B40aes", None), ("HATT", None))
 
@@ -95,7 +95,7 @@ def _drawn(alias):
 # The chains of item 1: each step an editor session or a dialog validated, then autosave, the file
 # pulled after it. An entry is selected by a long press, which shows nothing; a group is shown when
 # its screen opens and again when the screen comes back (TouchGroupRunnable). A chain is one cell:
-# every step and its save in order, and the file of every step the record counted.
+# every step and its save in order, and the file of every step the measurement counted.
 #
 # The device's steps were a minute or more apart, the harness's a few milliseconds: two versions
 # of an entry made in the same second have the same time, which the history keeps (KDBX times are
@@ -114,7 +114,7 @@ def _chain(tag, base, steps):
     return [Cell("r2-" + tag, "r2-chain", script, files)]
 
 
-GROUP_NOTES = '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."-n}}'
+GROUP_NOTES = '{"kpg.rules":{"reader":".R...L..","writer":"CRU..L.."}}-n'
 
 
 def _chains():
@@ -132,15 +132,14 @@ def _chains():
         ("s04-mr-title", ["view-group Root", "view-group PS", "view-group HE",
                           f"edit {_drawn('MR')} Title append -phone"]),
     ])
-    # s02 typed `-n` at the end of the field, and the record holds it before the last two
-    # characters of G's JSON, where the end key left the cursor in a field that wraps (the paper's
-    # 2.4): the step sets the notes the record holds, its braces doubled for str.format.
+    # s02 typed `-n` at the end of G's notes, after its JSON, as the ground holds them: the step sets
+    # the notes the ground holds, its braces doubled for str.format.
     out += _chain("ch-group", "B41", [
         ("s01-rename", ["rename-group G -r"]),
         ("s02-notes", ["group-notes G set " + GROUP_NOTES.replace("{", "{{").replace("}", "}}")]),
     ])
     # The second part, from the base again: the tags field read back `added;kpg.reader`, the tag
-    # `team` lost to the driver's keystrokes (the paper's 2.4); the step sets what the record holds.
+    # `team` lost to the driver's keystrokes (the paper's 2.4); the step sets what the ground holds.
     out += _chain("ch-group2", "B41", [
         ("s04-tags", ["group-tags G set added,kpg.reader"]),
     ])
@@ -155,7 +154,7 @@ def _chains():
         ("s01-e1-into-n", ["view-group G", "move-entry E1 N", "view-group N"]),
     ])
     # The paste meant for N landed in G itself: the flow pasted before it had entered N (the
-    # paper's 2.7), which the record's file holds.
+    # paper's 2.7), which the ground's file holds.
     out += _chain("ch-copy", "B41", [
         ("s01-e1-copied", ["view-group G", "copy-entry E1 G"]),
         ("s02-new-entry-kg", ["view-group Root", "view-group KG", "add KG phone-entry-in-kg"]),
@@ -173,7 +172,7 @@ def _chains():
     return out
 
 
-# The overwrite of item 3 (`run-ow.sh`): OLD opened, the arriving copy put over the file, then
+# The overwrite of item 3 (`kpdx_cases.py`'s `dx-ow-*` cases): OLD opened, the arriving copy put over the file, then
 # the phone's change saved by autosave. By the paper's 4.1, the change was written over the
 # arriving copy from the copy the program held in every case but a new process, which read the
 # arriving copy first. A run's file is read back in `runs\\kpdx\\<tag>\\` or as the phone's file of
@@ -188,13 +187,12 @@ def _overwrites():
     for tag in sorted(held):
         lines = (REC / "logs" / "runs" / "kpdx" / (tag + ".log")).read_text(encoding="utf-8").splitlines()
         if not any(x.startswith("### flow rc=0") for x in lines):
-            continue  # an attempt the record does not count, its flow failed (`ow-fg-diff-plus11-r1`)
-        flow = re.search(r"flow=(\S+)", lines[0]).group(1)
-        arriving = re.search(r"ARR=(\S+)", lines[0]).group(1)
-        # The entry's title is the one the run typed: `phone-<run>` in the earlier runs, `phone-ow`
-        # in the later ones, as the flow then stood.
+            continue  # an attempt the measurement does not count, its case failed (`ow-fg-diff-plus11-r1`)
+        p = header(lines[0])
+        flow, arriving = p["flow"], p["ARRIVING"]
+        # The entry's title is the case's TITLE, or the one the run typed.
         typed = [m.group(1) for m in (re.search(r"type \^Title\$ (\S+)", x) for x in lines) if m]
-        entry = typed[-1] if typed else "phone-ow"
+        entry = p.get("TITLE") or (typed[-1] if typed else "phone-ow")
         name = f"kpdx-{tag}.kdbx"
         files = []
         run = REC / "runs" / "kpdx" / tag / (name + ".dump.txt")
@@ -226,8 +224,9 @@ def _merge_paths():
 
 
 def _dxmfpd():
-    # The record's DXMFPD is its `mfPD-r1` result, which the merge of the stale copy opens; the
-    # harness makes it the same way and holds it to that base's dump first.
+    # The ground's DXMFPD is the result of the first "Merge from" of PHONE and DESK that ended,
+    # which the merge of the stale copy opens; the harness makes it the same way and holds it to
+    # that base's dump first.
     return [Cell("r2-dx-mfPD", "r2-dx-base", ["open " + _base("PHONE"), "view-group Root",
                                                "merge " + _base("DESK") + " {out}/kpdx-mfPD.kdbx"],
                  [("kpdx-mfPD.kdbx", _base_dump("DXMFPD"))])]
@@ -251,7 +250,7 @@ def kpdx_cells():
 # Item 7 (the paper's 8.2): Keepass2Android's `k2a-A.flow` (open, an entry added, save) on four of
 # KeePassDX's files, and its `k2a-merge.flow` (open, DESK put over the file, an entry added, the
 # save's question answered "Yes, merge") on one. Each file is the harness's own KeePassDX output
-# of the same run, held to the record's base in the kpdx-dx set.
+# of the same run, held to the ground's base in the kpdx-dx set.
 DX_FILES = {
     "DXMFPD": DX + "/r2-dx-mfPD/kpdx-mfPD.kdbx",
     "DXSAVE": DX + "/r2-save-B41/kpdx-save-B41.kdbx",

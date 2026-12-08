@@ -1,63 +1,63 @@
 k2a-bg bg-adv-r1                                bg-turns           agrees as variant: re-shown entry written
-    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the record
+    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the record
+      ground   E P2 usage 3
+    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the ground
       harness  G PW usage 6
       harness  G Root usage 6
-      record   G PW usage 5
-      record   G Root usage 5
-    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the record
+      ground   G PW usage 5
+      ground   G Root usage 5
+    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the ground
       harness  G PW usage 6
       harness  G Root usage 6
-      record   G PW usage 5
-      record   G Root usage 5
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   G PW usage 5
+      ground   G Root usage 5
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 H<now> usage 2
-      record   E P2 H<now> usage 3
-    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 H<now> usage 3
+    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the record
+      ground   E P2 usage 3
+    turn-4.kdbx: differs, 2 lines only in the harness, 2 only in the ground
       harness  G PW usage 6
       harness  G Root usage 6
-      record   G PW usage 5
-      record   G Root usage 5
-    phone-before-sync.kdbx: differs, 2 lines only in the harness, 2 only in the record
+      ground   G PW usage 5
+      ground   G Root usage 5
+    phone-before-sync.kdbx: differs, 2 lines only in the harness, 2 only in the ground
       harness  G PW usage 7
       harness  G Root usage 7
-      record   G PW usage 6
-      record   G Root usage 6
-    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   G PW usage 6
+      ground   G Root usage 6
+    turn-2.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-b.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    desk-c.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 H<now> usage 2
-      record   E P2 H<now> usage 3
+      ground   E P2 H<now> usage 3
 k2a-bg bg-a-amcoff-r1                           bg-phone-only      agrees
 k2a-bg bg-a-amcon-r1                            bg-save-merge      agrees
 k2a-bg bg-b-amcoff-r1                           bg-phone-only      agrees
@@ -73,7 +73,7 @@ k2a-bg bg-cancel-A-r1                           bg-cancel-merge    agrees
 k2a-bg bg-cancel-B-r1                           bg-cancel-merge    agrees
 k2a-bg bg-sftp-s4-merge-r1                      bg-both-merge      agrees
 
-harness: k2a: 29 jobs, 0 failed, 1714 ms
+harness: k2a: 29 jobs, 0 failed, 1756 ms
 
 k2a-bg bg-both-merge        1 of   1 agree
 k2a-bg bg-cancel-merge      2 of   2 agree

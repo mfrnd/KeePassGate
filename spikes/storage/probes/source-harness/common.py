@@ -1,5 +1,6 @@
 """What every script of this family shares: the paths, running a harness and the dumper, and the
-normalized comparison of a harness's dump with a recorded dump.
+normalized comparison of a harness's dump with a dump of the emulator's ground
+(`spikes\\storage\\android\\ground\\`, that directory's RUN.md 5.5).
 
 The normalization is the whole of what is set aside when a harness's file is held to the emulator's:
   - the first line, which names the file and its hash (salts and IVs change every save);
@@ -17,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 STORAGE = HERE.parent.parent
 ANDROID = STORAGE / "android"
-RECORDED_ANDROID = ANDROID / "recorded"
+GROUND = ANDROID / "ground"
 WORK = HERE / "work"
 OUT = HERE / "out"
 BASE = WORK / "base"

@@ -2,8 +2,8 @@
 
 Run 2026-11-16 on Windows, for the storage rethink. The question: what Keepass2Android 1.15-r6's
 and KeePassDX 4.5.8's own database code does to a KDBX file on save and on merge, measured in bulk
-from their source with no emulator, after each harness was held to the cells the emulator
-measurements recorded. A harness is a filter, not a proof: when the code drops something, no run of
+from their source with no emulator, after each harness was held to the cells of the emulator
+measurements. A harness is a filter, not a proof: when the code drops something, no run of
 the app keeps it on that path, which section 6 lists as exclusions; when the code keeps something,
 the emulator still confirms it, and section 6 lists those as candidates. When the app reads, writes
 or asks (buttons, dialogs, settings, caching, background work, the storage provider) is not
@@ -90,19 +90,24 @@ alike, section 2); an edit is the entry screen's `EntryInfo` with one field chan
 `UpdateEntryRunnable`; a new entry is `buildNewEntryInfo`, then `AddEntryRunnable`; and showing an
 entry or a group is `TouchEntryRunnable` or `TouchGroupRunnable`, which the screens start.
 
-## 2. Calibration against the emulator's record
+## 2. Calibration against the emulator's ground
 
-**How a cell is held to the record.** The bases are made again by the emulator measurement's own
-probe (`spikes\storage\android\probe\overwrite\Store.cs`, built unchanged): every base's dump is the
-record's line for line but the first, which names the file's hash. A cell is the steps of its
-emulator flow that change the object model or write the file, in the harness's script language,
-taken from the flow and its step log; the harness writes the files, the same probe dumps them, and
-each dump is compared with the recorded dump of the file the program left. Three things are set
-aside, and nothing else: the first line; an identifier the program drew at random (an entry it
-added); and a time of the run's own moment (any time from 2026-11-15T12:00:00Z on that is not
-inside a quoted value, which every base time precedes). The comparison discriminates: the harness's
-save of `S-argon` held to the record's save of `S-aes` differs in its KDF line, and a swapped
-history in measurement 2's analysis shows as losses (`RUN.md` section 7).
+**How a cell is held to the ground.** The emulator's evidence is the ground of the android family,
+`spikes\storage\android\ground\`, one run of every case of its harness (that family's `RUN.md` 5.5);
+the calibration was run against it on 2026-12-08. The bases are made again by the emulator
+measurement's own probe (`spikes\storage\android\probe\overwrite\Store.cs`, built unchanged): every
+base's dump is the ground's line for line but the first, which names the file's hash. A cell is the
+steps of its emulator case that change the object model or write the file, in the harness's script
+language, taken from the case and its step log; the harness writes the files, the same probe dumps
+them, and each dump is compared with the ground's dump of the file the program left. Where the
+screen shows nothing a paper reports, the ground holds this harness's own cell in the place of the
+emulator's case (the first measurement's saves, edits and move of Keepass2Android and its saves,
+delete and move of KeePassDX, 13 cells): those cells hold the harness to its own earlier output.
+Three things are set aside, and nothing else: the first line; an identifier the program drew at
+random (an entry it added); and a time of the run's own moment (any time from 2026-11-15T12:00:00Z
+on that is not inside a quoted value, which every base time precedes). The comparison
+discriminates: the harness's save of `S-argon` held to the ground's save of `S-aes` differs in its
+KDF line, and a swapped history in measurement 2's analysis shows as losses (`RUN.md` section 7).
 
 **A variant** is a cell's steps with one step of the app's surrounding code placed otherwise. It is
 used for one thing only: Keepass2Android shows an entry again when its editor returns
@@ -112,8 +117,9 @@ its variant is counted apart.
 
 ### 2.1 Keepass2Android
 
-60 cells, 94 recorded dumps: every Keepass2Android run of the first measurement, of the overwrite
-measurement and of the synchronize measurement that writes a file through the database code.
+60 cells, 94 dumps of the ground: every Keepass2Android run of the first measurement, of the
+overwrite measurement and of the synchronize measurement that writes a file through the database
+code, 7 of them this harness's own cells.
 
 | Kind | Cells | Agree | Agree as the variant |
 | --- | --- | --- | --- |
@@ -122,14 +128,14 @@ measurement and of the synchronize measurement that writes a file through the da
 | delete (recycled, then deleted for good), with the copy pulled between | 1 | 1 | |
 | move (E1 into N, N to the root), with the copy pulled between | 1 | 1 | |
 | merge (C with P arriving, P with C, three runs each) | 6 | 6 | |
-| overwrite record: "No, overwrite", no question, the check off | 21 | 21 | |
-| overwrite record: "Yes, merge" | 3 | 3 | |
-| overwrite record: reopened or reloaded, then an entry added | 5 | 5 | |
-| synchronize record: the phone's change only, uploaded | 4 | 4 | |
-| synchronize record: both changed, merged at the synchronize | 4 | 4 | |
-| synchronize record: both changed, written over at the synchronize | 1 | 1 | |
-| synchronize record: a save that merges the server's file | 5 | 3 | 2 |
-| synchronize record: a save that writes over it | 2 | 1 | 1 |
+| overwrite measurement: "No, overwrite", no question, the check off | 21 | 21 | |
+| overwrite measurement: "Yes, merge" | 3 | 3 | |
+| overwrite measurement: reopened or reloaded, then an entry added | 5 | 5 | |
+| synchronize measurement: the phone's change only, uploaded | 4 | 4 | |
+| synchronize measurement: both changed, merged at the synchronize | 4 | 4 | |
+| synchronize measurement: both changed, written over at the synchronize | 1 | 1 | |
+| synchronize measurement: a save that merges the server's file | 5 | 3 | 2 |
+| synchronize measurement: a save that writes over it | 2 | 1 | 1 |
 | **all** | **60** | **57** | **3** |
 
 **The three that agree only as the variant** (cases 5B, 6 and 7 of the synchronize measurement):
@@ -141,47 +147,46 @@ surrounding code and not its database code. No other line differs.
 **One harness defect was found and fixed on the way**: the first script of the synchronize cases 3a
 to 3c saved again after the touch, where the run uploaded the edit's own save.
 
-**Not cells, and why**: the overwrite record's two "look" runs and its "Cancel" run write nothing,
-so the file is the arriving copy; the synchronize record's cases 1, 2 and 8 reload or copy the
-server's file into the cache and write nothing of the database code's own. Those are the storage
-layer's and the screen's, which no harness runs.
+**Not cells, and why**: the overwrite measurement's two "look" runs and its "Cancel" run write
+nothing, so the file is the arriving copy; the synchronize measurement's cases 1, 2 and 8 reload or
+copy the server's file into the cache and write nothing of the database code's own. Those are the
+storage layer's and the screen's, which no harness runs.
 
-**Source against the released app**: nothing in this record disagrees with the source at the tag.
+**Source against the released app**: nothing in the ground disagrees with the source at the tag.
 
 ### 2.2 KeePassDX
 
-34 cells: the 15 KeePassDX runs of the first measurement, and 19 runs of the second KeePassDX
-emulator measurement of 2026-11-16 that write a file. That second record was not yet carried on the
-branch; its bases, dumps and step logs were copied from that measurement's working directory when
-the calibration ran, and its own probe dumps these cells' files, since its dump names its bases'
-nodes by its own aliases.
+34 cells: the 15 KeePassDX runs of the first measurement in the ground, 6 of them this harness's
+own cells, and 19 runs of the second KeePassDX emulator measurement of 2026-11-16 that write a
+file, read from a record of their own: its bases, dumps and step logs were copied from that
+measurement's working directory when the calibration was first run, and its own probe dumps these
+cells' files, since its dump names its bases' nodes by its own aliases.
 
 | Kind | Cells | Agree |
 | --- | --- | --- |
-| first record: save, edit (E1, R1 and Gm, G renamed), delete with the copy pulled between, move with the copy pulled between | 9 | 9 |
-| first record: "Merge from ..." C with P and P with C, three runs each | 6 | 6 |
-| second record: "Merge from ..." and "Merge data", the phone's copy with the desktop's both ways, and the bases with attachments, history, history limits and nested groups | 13 | 12 |
+| first measurement: save, edit (E1, R1 and Gm, G renamed), delete with the copy pulled between, move with the copy pulled between | 9 | 9 |
+| first measurement: "Merge from ..." C with P and P with C, three runs each | 6 | 6 |
+| second record: "Merge from ..." and "Merge data", the phone's copy with the desktop's both ways, and the bases with attachments, history, history limits and nested groups | 13 | 13 |
 | second record: "Save data" after the external-change dialog | 2 | 2 |
 | second record: "Reload data", then an entry added | 2 | 2 |
-| second record: the merge that never ended on the device (section 2.3) | 2 | 2 |
-| **all** | **34** | **33** |
+| second record: the merge that never ended on the device (section 2.3) | 2 | 0 |
+| **all** | **34** | **32** |
 
 Every merge cell whose merge ended in the harness agrees, among them the six ways section 3.2 of
 the KeePassDX emulator report lists in which KeePassDX's merge differs from KeePass's: arriving
 deletion records applied and not kept, a record kept beside an entry that came back newer, the open
 copy winning at equal times, a move without a new modification time following the arriving copy,
 a group deleted on one side taking a later-changed entry with it, and deleted groups coming back
-empty. **The one cell that does not agree** is `mfPD-r2`: the device's merge ended, and the
-harness's merge of the same copies did not end in the recorded calibration. The two runs that
-never ended on the device, `mfPD-r4` and `extmPD-r3`, did not end in the harness either. Which of
-these merges ends varied between the three calibration runs made here (section 2.3), and in an
-earlier run `extmPD-r3` ended in the harness and wrote the record's `extmPD-r2` line for line.
+empty. **The two cells that do not agree** are the two runs that never ended on the device,
+`mfPD-r4` and `extmPD-r3`: in the recorded calibration the harness's merge of the same copies
+ended, as it did in every run of that merge there. Which of these merges ends varied between the
+four calibration runs made here (section 2.3).
 
-**The first record's `edit-e1`** edits E1's title: its flow meant to append to the password, and
-its step log records the text landing in the title, which the record's file holds.
+**The first measurement's `edit-e1`** appends `-phone` to E1's password, as the ground's file holds
+it.
 
-**Source against the released app**: nothing in either record disagrees with the source at the
-tag.
+**Source against the released app**: nothing in the ground or the second record disagrees with
+the source at the tag.
 
 ### 2.3 A KeePassDX merge that does not end
 
@@ -202,9 +207,9 @@ desktop copy's deletion of the nested groups `NA`, `NB`, `NC` is such a case.
 merge that ends takes under 2 s): the merge with PHONE open, run 30 times, each as the first job of
 a fresh JVM, did not end 30 times; the reverse, DESK open, ended 30 times, each file the record's
 `mfDP-r1` line for line. In the calibration runs, where the same merge followed other jobs in the
-same JVM, it ended in some runs and not in others: in the recorded calibration, `mfPD-r1` and
-`extmPD-r2` ended and `mfPD-r2`, `mfPD-r4` and `extmPD-r3` did not. Why the order of earlier jobs
-matters was not found in the source; the device's record shows the same mixture.
+same JVM, it ended in some runs and not in others: in four calibration runs, 4, 3, 2 and 5 of its
+five runs ended, all five in the recorded one. Why the order of earlier jobs matters was not found
+in the source; the device's record shows the same mixture.
 
 ## 3. The places of the format
 

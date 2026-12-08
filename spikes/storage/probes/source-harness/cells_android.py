@@ -1,15 +1,17 @@
-"""The recorded emulator cells, as harness scripts.
+"""The emulator's cells, as harness scripts, held to the ground (`spikes\\storage\\android\\ground\\`).
 
-A cell names the steps the emulator flow took that change the object model or write the file, in
+A cell names the steps the emulator's case took that change the object model or write the file, in
 the harness's script language (k2a\\Driver.cs and kpdx\\Driver.kt read the same one), and the
-record's dumps it is held to. {base}, {out} and {work} are filled in by calibrate.py.
+ground's dumps it is held to. {base}, {out} and {work} are filled in by calibrate.py. The ground's
+saves, edits and move of Keepass2Android in the first measurement are this harness's own cells
+(that directory's RUN.md 5.3), so those cells hold the harness to its own earlier output.
 """
 from collections import namedtuple
 
 import common as c
 
 Cell = namedtuple("Cell", "name kind script files variants", defaults=((),))
-R = c.RECORDED_ANDROID
+R = c.GROUND
 
 
 def _k2a_first():
@@ -70,18 +72,33 @@ def _k2a_first():
     return out
 
 
+def header(first):
+    """A step log's first line as the parameters of its case. The line names the case after its
+    time (`### <time> <case> <program> <tag> opened=... arriving=...`), or, for a case run at its
+    pace, after the program's version (`### <time> sync <tag> flow=... (versionName=...) <case>
+    ...`). `flow` is the routine the case's steps are labeled with, `k2a-<case>.flow` where the line
+    names none; `ARRIVING` the arriving base."""
+    words = first.split()
+    params = dict(w.split("=", 1) for w in words if "=" in w and not w.startswith("("))
+    case = words[2]
+    if case == "sync":
+        after = [i for i, w in enumerate(words) if w.startswith("(versionName=")]
+        case = words[after[0] + 1] if after and after[0] + 1 < len(words) else ""
+    params.setdefault("flow", f"k2a-{case}.flow")
+    if "ARRIVING" not in params and params.get("arriving", "-") != "-":
+        params["ARRIVING"] = params["arriving"]
+    return params
+
+
 def _headers(log_dir):
-    """The first line of every step log: run name and the flow's parameters."""
+    """The first line of every step log: run name and the case's parameters."""
     out = []
     for log in sorted(log_dir.glob("*.log")):
-        first = log.read_text(encoding="utf-8").splitlines()[0]
-        words = first.split()
-        params = dict(w.split("=", 1) for w in words if "=" in w and not w.startswith("("))
-        out.append((log.stem, params))
+        out.append((log.stem, header(log.read_text(encoding="utf-8").splitlines()[0])))
     return out
 
 
-# What each overwrite flow leaves for the harness, from the flow's own comment (scripts\flows):
+# What each overwrite case leaves for the harness, from its routine in k2a_cases.py:
 #   fg, bg, qu, setting: OLD stays open; the arriving copy is put over the file; an entry is added
 #       and saved; the save's question answered ANSWER (none: no question, the hash was the same,
 #       or the check was off): overwrite and none write the open copy, merge merges the file in,
@@ -115,7 +132,7 @@ def _k2a_overwrite():
     return out
 
 
-# The synchronize record: the phone's edits are those of k2a-sy-pw-<X>.flow (the entry shown, its
+# The synchronize measurement: the phone's edits are those of k2a-sy-pw-<X>.flow (the entry shown, its
 # password appended -phone and saved, the entry shown again on return) and k2a-ow-edit.flow (an
 # entry added at the root); a run's own SNEW is made from the phone's file by the probe's newsync,
 # as mksnew.sh made it; the synchronize or the save then merges the server's file in or writes over

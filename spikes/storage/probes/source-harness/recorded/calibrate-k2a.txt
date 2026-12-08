@@ -55,37 +55,37 @@ k2a    sy-s5-save-merge-r1                      sy-save-merge      agrees
 k2a    sy-s5-save-merge-r2                      sy-save-merge      agrees
 k2a    sy-s5-save-overwrite-r1                  sy-save-overwrite  agrees
 k2a    sy-s5B-save-bgsync-merge-r1              sy-save-merge      agrees as variant: re-shown entry written
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
+      ground   E P2 usage 3
 k2a    sy-s6-alwaysmerge-r1                     sy-save-merge      agrees as variant: re-shown entry written
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
-    server.kdbx: differs, 1 lines only in the harness, 1 only in the record
+      ground   E P2 usage 3
+    server.kdbx: differs, 1 lines only in the harness, 1 only in the ground
       harness  E P2 usage 2
-      record   E P2 usage 3
+      ground   E P2 usage 3
 k2a    sy-s7-nocheck-r1                         sy-save-overwrite  agrees as variant: re-shown entry written
-    server.kdbx: differs, 3 lines only in the harness, 3 only in the record
+    server.kdbx: differs, 3 lines only in the harness, 3 only in the ground
       harness  E P2 usage 2
       harness  G PW usage 1
       harness  G Root usage 1
-      record   E P2 usage 3
-      record   G PW usage 2
-      record   G Root usage 2
-    server.kdbx: differs, 3 lines only in the harness, 3 only in the record
+      ground   E P2 usage 3
+      ground   G PW usage 2
+      ground   G Root usage 2
+    server.kdbx: differs, 3 lines only in the harness, 3 only in the ground
       harness  E P2 usage 2
       harness  G PW usage 1
       harness  G Root usage 1
-      record   E P2 usage 3
-      record   G PW usage 2
-      record   G Root usage 2
+      ground   E P2 usage 3
+      ground   G PW usage 2
+      ground   G Root usage 2
 k2a    sy-s9-quickunlock-merge-r1               sy-save-merge      agrees
 
-harness: k2a: 67 jobs, 0 failed, 24178 ms
+harness: k2a: 67 jobs, 0 failed, 2070 ms
 
 k2a    delete               1 of   1 agree
 k2a    edit                 3 of   3 agree

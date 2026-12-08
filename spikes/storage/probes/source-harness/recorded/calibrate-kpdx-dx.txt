@@ -47,29 +47,24 @@ kpdx-dx r2-mfHL-r2                               r2-merge           agrees
 kpdx-dx r2-mfHNESTe-r1                           r2-merge           agrees
 kpdx-dx r2-mfHNESTe-r2                           r2-merge           agrees
 kpdx-dx r2-mfHNESTrev-r1                         r2-merge           agrees
-kpdx-dx r2-mfPDhang-r2                           r2-merge           DIFFERS
-    kpdx-mfPDhang.kdbx: missing, 0 lines only in the harness, 0 only in the record
+kpdx-dx r2-mfPDhang-r1                           r2-merge           agrees
+kpdx-dx r2-mfPDhang-r2                           r2-merge           agrees
 kpdx-dx r2-mfHNESTg-r1                           r2-merge-did-not-end agrees
 kpdx-dx r2-mfHNESTg-r2                           r2-merge-did-not-end agrees
-kpdx-dx r2-mfPDhang-r1                           r2-merge-did-not-end agrees
 
 harness: FAILED r2-save-B41unk: XMLMalformedDatabaseException: Invalid end element: Context MetaEnd element: KPGUnknownMeta
-harness: FAILED r2-mfPDhang-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
-harness: FAILED r2-mfHNESTg-r1: TIMEOUT: did not end in 60 s of processor time, at HashMap$HashIterator.nextNode:1601 < HashMap$KeyIterator.next:1620 < DatabaseKDBXMerger.containsNode:598
-harness: FAILED r2-mfHNESTg-r2: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
-harness: FAILED r2-mfPDhang-r1: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
-harness: kpdx: stopped after job 50 of 53, 86360 ms
-harness: kpdx: stopped after job 51 of 53, 61956 ms
-harness: kpdx: stopped after job 52 of 53, 61932 ms
-harness: kpdx: stopped after job 53 of 53, 61959 ms
-harness: kpdx: 53 jobs, 0 failed, 14 ms
+harness: FAILED r2-mfHNESTg-r1: TIMEOUT: did not end in 60 s of processor time, at DatabaseKDBXMerger.containsNode:598 < DatabaseKDBXMerger.firstNotDeletedParent:347 < DatabaseKDBXMerger.deleteGroup:389
+harness: FAILED r2-mfHNESTg-r2: TIMEOUT: did not end in 60 s of processor time, at HashMap$HashIterator.nextNode:1601 < HashMap$KeyIterator.next:1620 < DatabaseKDBXMerger.containsNode:598
+harness: kpdx: stopped after job 52 of 53, 86326 ms
+harness: kpdx: stopped after job 53 of 53, 61396 ms
+harness: kpdx: 53 jobs, 0 failed, 16 ms
 
 kpdx-dx r2-chain             9 of   9 agree
 kpdx-dx r2-dx-base           1 of   1 agree
-kpdx-dx r2-merge             6 of   7 agree
-kpdx-dx r2-merge-did-not-end   3 of   3 agree
+kpdx-dx r2-merge             8 of   8 agree
+kpdx-dx r2-merge-did-not-end   2 of   2 agree
 kpdx-dx r2-overwrite        23 of  23 agree
 kpdx-dx r2-refused           1 of   1 agree
 kpdx-dx r2-save              8 of   8 agree
 kpdx-dx r2-save-data         1 of   1 agree
-kpdx-dx all                 52 of  53 agree
+kpdx-dx all                 53 of  53 agree

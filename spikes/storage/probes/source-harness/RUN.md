@@ -2,7 +2,7 @@
 
 Keepass2Android 1.15-r6 and KeePassDX 4.5.8, run from their own source on Windows without an
 emulator, so that what each program's database code does to a KDBX file on save and on merge can be
-measured in bulk. Each harness was first held to the cells the emulator measurements recorded, then
+measured in bulk. Each harness was first held to the cells of the emulator measurements, then
 used for three measurements: every place of a KDBX file, the recommended store's records under
 thousands of histories, and the format version and key derivation each program writes. The report
 is `papers\ground\measured-source-harness.md`, cited below as "the report", with its section
@@ -19,7 +19,7 @@ path the harness does not take, and the emulator confirms it.
 **What no harness here shows**: when the app reads, writes or asks. Buttons, dialogs, settings,
 caching, background work, a write racing a screen, and how Android's storage reports a changed file
 are the app's and the device's. A harness script states the answer a person gave and the order of
-the steps, as the emulator flows did, and takes both as given.
+the steps, as the emulator's cases did, and takes both as given.
 
 ## 2. The layout
 
@@ -148,16 +148,25 @@ at the next job, since a thread cannot be stopped without leaving the module's s
 
 ## 7. The calibration
 
-**How a cell is held to the record.** `run.ps1` makes the bases again with the emulator
-measurement's own probe, and every base's dump is the record's line for line but the first, which
-names the file's hash (the same comparison the android family's `RUN.md` reports). A cell (in
-`cells_android.py`, `cells_kpdx.py` and `cells_kpdx2.py`) is the steps of its emulator flow that
-change the object model or write the file, read from the flow and its step log. The harness writes
-the files into `work\calibrate\<program>\<cell>\`, the probe dumps them, and `common.normalize`
-sets aside three things and nothing else before each dump is compared with the recorded dump: the
-first line; an identifier the program drew at random, written `~new`; and a time of the run's own
-moment, any time from 2026-11-15T12:00:00Z on outside a quoted value, which every base time
-precedes. A cell agrees when every file it names agrees.
+**How a cell is held to the ground.** The emulator's evidence is the android family's ground,
+`spikes\storage\android\ground\` (that family's `RUN.md` 5.5), one run of every case of its
+harness, whose step logs and dumps the cells read (`common.GROUND`). `run.ps1` makes the bases
+again with the emulator measurement's own probe, and every base's dump is the ground's line for
+line but the first, which names the file's hash (the same comparison the android family's `RUN.md`
+reports). A cell (in `cells_android.py`, `cells_kpdx.py` and `cells_kpdx2.py`) is the steps of its
+emulator case that change the object model or write the file, read from the case's routine in the
+android family's `scripts\` and its step log, the case and its parameters named on the log's first
+line (`cells_android.header`). The harness writes the files into `work\calibrate\<program>\<cell>\`,
+the probe dumps them, and `common.normalize` sets aside three things and nothing else before each
+dump is compared with the ground's dump: the first line; an identifier the program drew at random,
+written `~new`; and a time of the run's own moment, any time from 2026-11-15T12:00:00Z on outside a
+quoted value, which every base time precedes. A cell agrees when every file it names agrees.
+
+**The ground's cells that are this harness's own.** The ground lays out, in the place of the
+emulator's case, the cells this harness makes where the screen shows nothing a paper reports: the
+first measurement's four saves, two edits and move of Keepass2Android and its four saves, delete
+and move of KeePassDX (the android family's `RUN.md` 5.3). Those 13 cells hold the harness to its
+own earlier output; every other cell holds it to a file the emulator left.
 
 **A variant** is a cell's steps with a step of the app's surrounding code placed otherwise, and is
 counted apart: Keepass2Android shows an entry again when its editor returns, and touches it, on the
@@ -166,15 +175,16 @@ screen's thread while the save runs on a worker thread.
 **A cell with no file** is a run whose program never ended on the device (its file is a base
 unchanged); it agrees when the harness's job does not end within its timeout and writes nothing.
 
-**That the comparison discriminates**: the harness's save of `S-argon` held to the record's save of
+**That the comparison discriminates**: the harness's save of `S-argon` held to the ground's save of
 `S-aes` differs in its KDF line, and `StoreLab`'s analysis, run on histories whose files were
 swapped, reported every swapped file (section 9).
 
 ### 7.1 Keepass2Android
 
-60 cells, 94 recorded dumps: every Keepass2Android run of the first measurement, of the overwrite
-measurement and of the synchronize measurement that writes a file through the database code.
-`recorded\calibrate-k2a.txt` lists every cell.
+60 cells, 94 dumps of the ground: every Keepass2Android run of the first measurement, of the
+overwrite measurement and of the synchronize measurement that writes a file through the database
+code, 7 of them this harness's own cells. `recorded\calibrate-k2a.txt` lists every cell, held to the
+ground on 2026-12-08.
 
 | Kind in `calibrate-k2a.txt` | Cells | Agree | Agree as the variant |
 | --- | --- | --- | --- |
@@ -187,44 +197,42 @@ measurement and of the synchronize measurement that writes a file through the da
 
 The three that agree only as the variant are cases 5B, 6 and 7 of the synchronize measurement:
 P2's usage count, and in case 7 its groups' counts, hold the touch of the entry shown again, where
-cases 5 and 9 do not. Not cells: the overwrite record's two "look" runs and its "Cancel" run, which
-write nothing, and the synchronize record's cases 1, 2 and 8, which reload or copy the server's
-file. One harness defect was found and fixed: the first script of cases 3a to 3c saved again after
-the touch.
+cases 5 and 9 do not. Not cells: the overwrite measurement's two "look" runs and its "Cancel" run,
+which write nothing, and the synchronize measurement's cases 1, 2 and 8, which reload or copy the
+server's file. One harness defect was found and fixed: the first script of cases 3a to 3c saved
+again after the touch.
 
 ### 7.2 KeePassDX
 
-34 cells: the 15 KeePassDX runs of the first measurement (`cells_kpdx.py`), and 19 runs of the
-second KeePassDX emulator measurement of 2026-11-16 (`cells_kpdx2.py`), whose record was not yet
-on the branch: the bases, the dumps and the step logs of that measurement's working directory were
-copied into `work\kpdx-record2\` when this calibration ran, and its own probe (its `Store.cs` and
-`DX.cs`, SHA-256 `3d5505fc...72f0` and `c6bb1452...034d`) is built from that copy by
-`dumper2\Dumper2.csproj` to dump the files of these cells, since its dump names the nodes of its
-bases by its own aliases. Its runs that write nothing (Reload data alone) are not cells.
-`recorded\calibrate-kpdx.txt` lists every cell.
+34 cells: the 15 KeePassDX runs of the first measurement in the ground (`cells_kpdx.py`), 6 of them
+this harness's own cells, and 19 runs of the second KeePassDX emulator measurement of 2026-11-16
+(`cells_kpdx2.py`), read from a record of its own: the bases, the dumps and the step logs of that
+measurement's working directory were copied into `work\kpdx-record2\` when this calibration was
+first run, and its own probe (its `Store.cs` and `DX.cs`, SHA-256 `3d5505fc...72f0` and
+`c6bb1452...034d`) is built from that copy by `dumper2\Dumper2.csproj` to dump the files of these
+cells, since its dump names the nodes of its bases by its own aliases. Its runs that write nothing
+(Reload data alone) are not cells. `recorded\calibrate-kpdx.txt` lists every cell, the first
+measurement's held to the ground on 2026-12-08.
 
 | Kind in `calibrate-kpdx.txt` | Cells | Agree |
 | --- | --- | --- |
-| first record: `save`, `edit`, `delete`, `move` | 9 | 9 |
-| first record: `merge` ("Merge from ...", both directions, three runs each) | 6 | 6 |
-| second record: `r2-merge` ("Merge from ..." and "Merge data", the phone's and the desktop's copies both ways, and the attachment, history, history-limit and nested-group bases) | 13 | 12 |
+| first measurement: `save`, `edit`, `delete`, `move` | 9 | 9 |
+| first measurement: `merge` ("Merge from ...", both directions, three runs each) | 6 | 6 |
+| second record: `r2-merge` ("Merge from ..." and "Merge data", the phone's and the desktop's copies both ways, and the attachment, history, history-limit and nested-group bases) | 13 | 13 |
 | second record: `r2-save-data` ("Save data" after the external-change dialog) | 2 | 2 |
 | second record: `r2-reload-add` ("Reload data", then an entry added) | 2 | 2 |
-| second record: `r2-merge-did-not-end` | 2 | 2 |
-| **all** | **34** | **33** |
+| second record: `r2-merge-did-not-end` | 2 | 0 |
+| **all** | **34** | **32** |
 
-**The first record's `edit-e1`**: its flow meant to append to E1's password, and its step log
-records the text landing in the title (`appended '-phone': 'E1-phone'`); the record's file holds
-that, so the cell edits the title. **The six `-src` dumps** of the first record's merges are the
-bases P and C exactly: the program reads the arriving file and does not write it, so they are not
-cells.
+**The first measurement's `edit-e1`** appends `-phone` to E1's password, as the ground's file holds
+it. **The six `-src` dumps** of the first measurement's merges are the bases P and C exactly: the
+program reads the arriving file and does not write it, so they are not cells.
 
 **`r2-merge-did-not-end`** is the two runs whose merge never ended on the device (the report,
-section 2.3); in the recorded calibration neither ended in the harness, which stops a job after 60 s
-of its own processor time. **The one cell that does not agree**, `mfPD-r2`, is a run of the same
-merge that ended on the device and did not end in the harness. Which of the five runs of that
-merge end varied between the three calibration runs made here: in an earlier one `extmPD-r3`
-ended, its file the record's `extmPD-r2` line for line.
+section 2.3); the harness stops a job after 60 s of its own processor time. **The two cells that do
+not agree** are those two: in the recorded calibration every one of the five runs of that merge
+ended in the harness, the two that never ended on the device among them. Which of the five end
+varied between the four calibration runs made here, 4, 3, 2 and 5 of 5, the recorded one the last.
 
 ### 7.3 The KeePassDX merge that does not end
 
@@ -366,8 +374,8 @@ run here gave, where one was made.
 
 | Number | Quoted in the report | Recorded | Reproduced |
 | --- | --- | --- | --- |
-| Keepass2Android: 60 cells, 94 dumps; 57 agree, 3 more as the variant | 2.1 | `calibrate-k2a.txt` | yes, every cell alike in two runs |
-| KeePassDX: 34 cells; 33 agree (first record 15 of 15, second record 18 of 19) | 2.2 | `calibrate-kpdx.txt` | differs: in three runs the five merges of PHONE with DESK arriving ended in 4, 3 and 2 of 5 (the record is the third); every other cell agreed in all three |
+| Keepass2Android: 60 cells, 94 dumps; 57 agree, 3 more as the variant | 2.1 | `calibrate-k2a.txt` | yes, every cell alike in three runs |
+| KeePassDX: 34 cells; 32 agree (first measurement 15 of 15, second record 17 of 19) | 2.2 | `calibrate-kpdx.txt` | differs: in four runs the five merges of PHONE with DESK arriving ended in 4, 3, 2 and 5 of 5 (the recorded run is the fourth); every other cell agreed in all four |
 | the merge of PHONE with DESK arriving as the first job of its JVM: 30 of 30 did not end; DESK with PHONE arriving: 30 of 30 ended, each the record's `mfDP-r1` line for line | 2.3, `RUN.md` 7.3 | `repeat-kpdx.txt` | not run again with the processor-time limit; an earlier run with a limit on the clock stopped jobs for a slow disk and is not counted |
 | KeePassDX refused 6 of the 20 place bases, with the reasons given | 3 | `places-kpdx-harness.txt`, `places-table.md` | yes, in three runs |
 | every row of the place table | 3 | `places-table.md` | yes, but for KeePassDX's refusals, in two runs |
@@ -383,8 +391,9 @@ run here gave, where one was made.
 
 Nothing outside this directory was changed. Read and run as they stood: the emulator
 measurement's probe (`spikes\storage\android\probe\overwrite\Store.cs`, compiled by
-`dumper\Dumper.csproj`), its record (`spikes\storage\android\recorded\`) and its flows and step
-logs (`scripts\flows\`, `recorded\**\logs\`), which the cells cite; the kdbx-places family's
+`dumper\Dumper.csproj`), its ground (`spikes\storage\android\ground\`) with its step logs
+(`ground\**\logs\`), and its cases (`spikes\storage\android\scripts\*_cases.py`), which the cells
+cite; the kdbx-places family's
 `android\make-bases.py`, `android\check.py` and the scripts they import (section 8, with their
 hashes), and its built `probe\bin\Release\net48\Kpl.exe`; and the KeePassDX emulator measurement's
 working directory, copied into `work\kpdx-record2\` (section 7.2).

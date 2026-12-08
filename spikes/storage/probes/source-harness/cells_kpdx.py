@@ -1,17 +1,19 @@
-"""The recorded KeePassDX 4.5.8 cells of the first emulator measurement, as harness scripts.
+"""The KeePassDX 4.5.8 cells of the first emulator measurement, as harness scripts, held to the
+ground's runs (`spikes\\storage\\android\\ground\\runs\\kpdx\\`).
 
-Each script follows its flow under spikes\\storage\\android\\scripts\\flows\\kpdx-*.flow, step by step
-as far as a step changes the object model or writes the file: the root group is shown when the
-database opens and every group the flow goes into is shown (TouchGroupRunnable), an entry selected
-by a long press is not shown, and every action saves at once (auto-save on). A group's touch moves
-only its access time, which common.normalize sets aside with every time of the run. The `-src`
-dump a merge cell's record holds is the copy pushed beside the target, which the program reads and
-does not write; it is not a cell.
+Each script follows its case in spikes\\storage\\android\\scripts\\kpdx_cases.py, step by step as far
+as a step changes the object model or writes the file: the root group is shown when the database
+opens and every group the case goes into is shown (TouchGroupRunnable), an entry selected by a long
+press is not shown, and every action saves at once (auto-save on). A group's touch moves only its
+access time, which common.normalize sets aside with every time of the run. The `-src` dump a merge
+cell's run holds is the copy pushed beside the target, which the program reads and does not write;
+it is not a cell. The ground's save, delete and move of this program are this harness's own cells
+(that RUN.md 5.3), so those cells hold the harness to its own earlier output.
 """
 import common as c
 from cells_android import Cell
 
-R = c.RECORDED_ANDROID / "runs" / "kpdx"
+R = c.GROUND / "runs" / "kpdx"
 
 
 def _dump(run, name=None):
@@ -29,13 +31,11 @@ def cells():
             "add Root droid-added",
             "save {out}/kpdx-%s.kdbx" % run,
         ], [_dump(run)]))
-    # The flow meant to append to the password; its log records the text landing in the title
-    # ("appended '-phone': 'E1-phone'"), and the record's file holds that, so the cell does too.
     out.append(Cell("first-edit-e1", "edit", [
         "open {base}/S-argon.kdbx",
         "view-group Root",
         "view-group G",
-        "edit E1 Title append -phone",
+        "edit E1 Password append -phone",
         "save {out}/kpdx-edit-e1.kdbx",
     ], [_dump("edit-e1")]))
     out.append(Cell("first-edit-carriers", "edit", [
