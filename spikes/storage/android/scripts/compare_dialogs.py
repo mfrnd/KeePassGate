@@ -5,7 +5,7 @@ step logs to the ground's (RUN.md 5.6), or any two runs' alike.
     uv run --no-project python -I -X utf8 compare_dialogs.py <fresh logs> <recorded logs>
         [--tag a=b]... [--all] [--waits <regex>] [--scope <scope file>]
 
-Both are directories of step logs, `<dir>\\<tag>.log` at any depth: section 17's `k2a\\` and
+Both are directories of step logs, `<dir>\\<tag>.log` at any depth: the k2a-store measurement's `k2a\\` and
 `k2a-dav\\`, or a family's record layout (`runs\\<program>\\`, `sync\\`, `B\\kpdx\\` under
 `logs\\`). Every fresh log is held to the recorded log at the same place with the same tag, or the
 tag `--tag` maps it to (a fresh tag ending in a, read as ending in b). And every recorded log the
@@ -15,7 +15,7 @@ log. A recorded log with no fresh log is a failure, and so is a fresh log with n
 the scope names it. Prints a line per log and exits 0 when every fresh log has a recorded log,
 every expected recorded log a fresh one, and both agree in each.
 
-By default, for section 17's cases (RUN.md 5.3): the "Merge changes?" question as the screen gave
+By default, for the k2a-store measurement's cases (RUN.md 5.3): the "Merge changes?" question as the screen gave
 it (its title, its message and its buttons, from a `dialog` step or a `list` step's listing), and,
 where a case waited for the question to come or not (`ifthen`), the answer in order: there, or not
 there.

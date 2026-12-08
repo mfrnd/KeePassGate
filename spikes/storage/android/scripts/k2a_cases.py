@@ -1,10 +1,10 @@
 # cspell:ignore cachemark cachesaved cachestable davmark davpw davquick davrequest devsaved
 # cspell:ignore openedsha serversaved sname srcsha textre devsha tmode tapb appendpw typepwck cancelsync
 """Keepass2Android's emulator cases, in the steps of `steps.py`: the k2a-store measurement's
-(section 17), and below them the first measurement's and the overwrite measurement's on device
+(the k2a-store measurement), and below them the first measurement's and the overwrite measurement's on device
 files, and the synchronize measurement's over WebDAV.
 
-Each of section 17's does on the screen what the k2a-store measurement's runs did, from the
+Each of the k2a-store measurement's does on the screen what the k2a-store measurement's runs did, from the
 snapshot's state (Keepass2Android at its start screen, the first-start notices gone, the system
 file picker left in Download, preferences A): the screen is read through the live session, not by
 a dump per step; a wait is for the thing it waits for (the file written, the server's file
@@ -120,7 +120,7 @@ DAV_QUICK = [s for s in DAV_MERGE if s[0] != 'sleep']
 # ---- The first measurement and the overwrite measurement, on device files. Each case makes the
 # measurement's presses in the measurement's order, every step under its step label (steps.py),
 # from the starting state `none` (nothing stored in the program's preferences, as those runs had
-# it, the program cleared and started by the case's routine), with the changes of section 17's
+# it, the program cleared and started by the case's routine), with the changes of the k2a-store measurement's
 # cases and three more: a `list` is the screen listed in the listing's format; a step labeled
 # `append` of `-phone` to a field is the field typed whole, `G` becoming `G-phone` (the same
 # value); and a `list` straight after a `dialog` waits 2.5 s (PAUSE). The first measurement's last
@@ -800,11 +800,11 @@ def x_webdav(ctx):
 
 
 # <case>: (kind, starting state, steps or a function of the context giving them). The kind decides
-# how the opened file is put in place and what is pulled after (run.py): `main` for section 17's
+# how the opened file is put in place and what is pulled after (run.py): `main` for the k2a-store measurement's
 # cases on device files, `dav` for its WebDAV cases, `op` for the first measurement's, `ow` for the
 # overwrite measurement's (the file's time set to the device's clock less 600 s), `explore` for its
 # explorations (nothing pulled), `sy` for the synchronize measurement's. The state is
-# run.STATES': section 17's `a`, or `none` and `none-pin` (the first and overwrite measurements')
+# run.STATES': the k2a-store measurement's `a`, or `none` and `none-pin` (the first and overwrite measurements')
 # and `sa` and `sa-pin` (the synchronize measurement's, PREFS=A).
 CASES = {'save': ('main', 'a', SAVE), 'merge': ('main', 'a', MERGE), 'dav': ('dav', 'a', DAV_MERGE),
          'davquick': ('dav', 'a', DAV_QUICK),

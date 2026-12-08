@@ -115,9 +115,9 @@ def self_tests(work):
     proof('the ground\'s background part held to itself, times', 'holds', *tool('compare_times', bg, bg))
     store = os.path.join(GROUND, 'k2a-store')
     for f in ('read.txt', os.path.join('source', 'read.txt')):
-        proof(f'the ground\'s section 17 reading {f} held to itself', 'holds',
+        proof(f'the ground\'s k2a-store reading {f} held to itself', 'holds',
               *tool('compare_read', os.path.join(store, f), os.path.join(store, f)))
-    proof('the ground\'s section 17 step logs held to themselves, questions', 'holds',
+    proof('the ground\'s k2a-store step logs held to themselves, questions', 'holds',
           *tool('compare_dialogs', os.path.join(store, 'logs'), os.path.join(store, 'logs')))
     return first
 
@@ -157,7 +157,7 @@ def missing(work, first):
     r = os.path.join(work, 'gone-read.txt')
     shutil.copy(reading, r)
     edit(r, lambda t: re.sub(r'(?ms)^== k2a merge-BA-r2:.*?(?=^== )', '', t))
-    proof('section 17\'s reading, a block taken away', 'fail',
+    proof('the k2a-store reading, a block taken away', 'fail',
           *tool('compare_read', r, reading, '--batch', 'k2a-store.txt'))
     bg = os.path.join(GROUND, 'k2a-background')
     c = copy(bg, os.path.join(work, 'gone-bg'))

@@ -30,7 +30,7 @@ measurement kept the refusal's. The run:
 3. brings the program to each state the batch's cases start from (`STATES`, `HOW`): KeePassDX's
    (`dx`, `prep_dx`) cleared, started and its picker left in Download; KeePassDroid's (`kpd`,
    `prep_kpd`) the same, its first-start notices answered; Keepass2Android's data cleared,
-   for section 17's state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP"
+   for the k2a-store measurement's state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP"
    stored), for state `none` nothing stored, as the first and overwrite measurements' runs had it,
    with the screen lock PIN of the QuickUnlock runs for `none-pin`; for those, all-files access
    allowed, started, the first-start notices answered, back at its start screen, and the system
@@ -127,7 +127,7 @@ STATES = {'a': ('A', False), 'none': (None, False), 'none-pin': (None, True), 's
           'sa-pin': ('A', True), 'b': ('B', False), 'dx': ('allow', False), 'kpd': ('allow', False)}
 PROGRAM = {'dx': 'kpdx', 'kpd': 'kpd'}
 SNAPS = {state: 'kpg-' + state for state in STATES}
-# How each state leaves the program (RUN.md 5.2): section 17's `a` started at its start screen,
+# How each state leaves the program (RUN.md 5.2): the k2a-store measurement's `a` started at its start screen,
 # the system file picker opened once and left in Download, touch and hold 1.5 s (RUN.md 5.7);
 # every other at Android's default, 0.4 s, as the measurements' runs were made, and the program
 # cleared and never started, the case's routine starting it. `device`: all-files access allowed,
@@ -146,7 +146,7 @@ PIN = '4826'
 # loading the state's snapshot logs, so that each step log names the preferences its case started
 # from.
 PREPARED = {}
-# The server each kind of case reaches over WebDAV, and its log of requests: section 17's
+# The server each kind of case reaches over WebDAV, and its log of requests: the k2a-store measurement's
 # davserve.py, or the synchronize measurement's rclone, both on port 8080. A case of the kind
 # `sftp` is a `sy` case over the same rclone's `serve sftp` on port 2022 beside it, as the
 # background measurement ran its SFTP cases, the WebDAV server running as well.
@@ -556,7 +556,7 @@ def prep(session, out, state='a'):
     adb('shell', 'am', 'force-stop', PKG)
     # The PIN first: a state without the PIN may follow a state with it in the same run.
     pin(out, with_pin)
-    # Section 17's state: touch and hold at its longest, 1.5 s: a tap that reaches a slow screen
+    # The k2a-store measurement's state: touch and hold at its longest, 1.5 s: a tap that reaches a slow screen
     # late was once taken as a long press, which marked a file in the picker rather than opening
     # it (RUN.md 5.7). Every other state: Android's default, as the measurements' runs were made.
     hold(out, '1500' if HOW[state] == 'store' else DEFAULT_HOLD)

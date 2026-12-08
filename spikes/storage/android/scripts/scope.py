@@ -7,7 +7,7 @@ and so is one of the run with no counterpart in the ground unless named (RUN.md 
         [--tag <fresh suffix>=<recorded suffix>]... [--unit <glob>]...
 
 prints the scope of the part of a record that a family's cases are laid out in (`layout.py`'s
-families, and `store`, section 17's `k2a-store\\`): for every case of the batch lines whose tag the
+families, and `store`, the k2a-store measurement's `k2a-store\\`): for every case of the batch lines whose tag the
 regex matches, the run directory and the step log `layout.py` gives it, its verdict keys, and in the
 KeePassDX measurement's part its way back (`sync\\back-<tag>-*`); `--tag` maps a tag as the
 comparisons' own `--tag` does, for a later run of a case held to an earlier one; `--unit` adds a

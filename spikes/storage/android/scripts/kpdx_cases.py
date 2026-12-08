@@ -9,7 +9,7 @@ KeePassDX measurement's check finds a step by its label. The routines changed wh
 measurements ran, the password typed by `typepw`, then `typepwck`, then `typepwdx`, and "Merge from
 ..." first waiting a fixed 10 s, then for the write; each case runs the form its measurement's run
 had, the variant given by the batch line (TYPED, the open routine's step 9). The changes are those
-of section 17's cases: the screen read through the session; the system file picker's row pressed
+of the k2a-store measurement's cases: the screen read through the session; the system file picker's row pressed
 by the session, which opens the file; and a step labeled `append` or
 `appendto` of a text to a field the field typed whole, its value known (E1's title `E1` becoming
 `E1-t`).

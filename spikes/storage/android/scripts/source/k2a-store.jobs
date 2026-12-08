@@ -1,6 +1,6 @@
 # The k2a-store measurement's saves, edits and merges (criteria 1 and 3), as jobs of the source
 # harness's Keepass2Android driver (spikes\storage\probes\source-harness\k2a\Driver.cs), one per
-# configuration of section 17 (`scripts\batches\k2a-store.txt` runs add, merge and dav on the
+# configuration of the k2a-store measurement (`scripts\batches\k2a-store.txt` runs add, merge and dav on the
 # emulator; edit and rec are these jobs alone). `run-source.ps1` writes {bases}, {out} and {r} (the
 # run number) and runs every job twice. What each stands for, step by step:
 #   add       open big-A, an entry added at the root, saved

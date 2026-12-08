@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # cspell:ignore davserve PROPFIND MKCOL gmtime usegmt displayname getlastmodified resourcetype getcontentlength getcontenttype getetag propstat multistatus
-"""Section 17's WebDAV server (RUN.md 5.1), from Python's standard library alone.
+"""The k2a-store measurement's WebDAV server (RUN.md 5.1), from Python's standard library alone.
 
 It serves one directory to Keepass2Android's "HTTP (WebDav)" storage: OPTIONS, PROPFIND (depth 0
 and 1), GET, HEAD, PUT (written beside the file and renamed over it), DELETE, MOVE and MKCOL, with

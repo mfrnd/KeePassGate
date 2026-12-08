@@ -1,4 +1,4 @@
-"""Holds a fresh reading to the recorded one, block by block, in both directions: section 17's
+"""Holds a fresh reading to the recorded one, block by block, in both directions: the k2a-store measurement's
 reading of a run to the ground's (RUN.md 5.6), or any two readings alike.
 
     uv run --no-project python -I -X utf8 compare_read.py <fresh read.txt> <recorded read.txt>...

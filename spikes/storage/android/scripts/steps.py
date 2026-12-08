@@ -99,8 +99,8 @@ description. `list` reads the window in front only, as `uiautomator dump` does: 
 every window for its finds (`run.new_session`), and is set to the window in front for the listing
 and back after it.
 
-A long press is held for 1.2 s, as the measurements' runs held it: every starting state but section
-17's keeps touch and hold at Android's default, 0.4 s (`run.prep`, RUN.md 5.2). Section 17's state
+A long press is held for 1.2 s, as the measurements' runs held it: every starting state but the k2a-store
+measurement's keeps touch and hold at Android's default, 0.4 s (`run.prep`, RUN.md 5.2). The k2a-store measurement's state
 sets 1.5 s, where 1.2 s would be a tap, and none of its cases holds an
 element.
 

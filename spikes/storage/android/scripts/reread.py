@@ -1,7 +1,7 @@
 # cspell:ignore sverdicts amcon amcoff kpdx keepassdx
 """Holds a run's laid-out record to the ground (RUN.md 5.6): each part the ground holds by
 `compare_dumps.py`, `compare_dialogs.py --all` and `compare_screens.py`, the KeePassDX part's classes
-by `compare_classes.py`, the background part's times by `compare_times.py`, section 17's readings by
+by `compare_classes.py`, the background part's times by `compare_times.py`, the k2a-store measurement's readings by
 `compare_read.py` and its step logs by `compare_dialogs.py`, and every check pointed at the record,
 each check's output held to the claims the ground leaves not holding (`claims.py`, `expect\\`). The
 runs of `repeats\\` are each read in the place of the ground's run of their case.
@@ -158,7 +158,7 @@ def parts(out, record, batches):
 
 
 def store(out, record, batches):
-    """Section 17's part: the product's readings of the files and the step logs' questions."""
+    """The k2a-store measurement's part: the product's readings of the files and the step logs' questions."""
     s, gs = os.path.join(record, 'k2a-store'), os.path.join(GROUND, 'k2a-store')
     if batches and 'k2a-store.txt' not in [os.path.basename(b) for b in batches]:
         return

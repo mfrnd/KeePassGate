@@ -49,10 +49,10 @@ evidence to its place here.
 | `ground/measured-store-as-a-whole.md` | `spikes\storage\probes\store-as-a-whole\` | `recorded\` there |
 | `ground/measured-kdbx-places.md` | `spikes\storage\probes\kdbx-places\` | `recorded\` there |
 | `ground/measured-source-harness.md` | `spikes\storage\probes\source-harness\` | `recorded\` there |
-| `ground/measured-keepassdx.md` | `spikes\storage\android\`, `RUN.md` section 15 | `recorded\keepassdx\` there |
+| `ground/measured-keepassdx.md` | `spikes\storage\android\`, `RUN.md` section 5 | `ground\keepassdx\` there |
 | `ground/measured-edited-refusals.md` | `spikes\storage\probes\edited-refusals\` | `recorded\` there |
 | `ground/measured-hide-and-lock.md` | `spikes\storage\probes\desktop-hide-and-lock\` | `recorded\` there, the report's `desktop-evidence\hide-and-lock\` |
-| `ground/measured-k2a-background.md` | `spikes\storage\android\`, `RUN.md` section 16 | `recorded\k2a-background\` there |
+| `ground/measured-k2a-background.md` | `spikes\storage\android\`, `RUN.md` section 5 | `ground\k2a-background\` there |
 | `ground/measured-decided-store.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Decided` | `recorded-decided\` there |
 | `ground/measured-two-readings.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Rewrite` and with `-Copies` | `recorded-rewrite\` and `recorded-copies\` there |
 | `ground/measured-copies-extended.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Reading` and each of `nothing`, `profile`, `verb`, `cap` and `cap-items` | `recorded-reading-<name>\` there, a directory for each |
