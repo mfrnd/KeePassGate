@@ -1,4 +1,5 @@
-# cspell:ignore bginst pids tcpdump wlan dport bgmon logcat threadtime conntrack dumpsys netpolicy jobscheduler deviceidle
+# cspell:ignore bginst pids tcpdump wlan dport bgmon logcat threadtime conntrack dumpsys netpolicy
+# cspell:ignore jobscheduler deviceidle appium
 """What `bgmon.py` and the packets kept of each case, cut to the case: one text file per case,
 `<tag>.inst.txt`, for beside its step log.
 
@@ -6,8 +7,9 @@
 
 Each case's span is its step log's, from its first line to `### case rc=`. Into the file, each
 part in UTC: the program's own lines of the device log (every line of a process the program ran
-in), and the system's lines naming the program; the host's TCP connections to and from port 8080
-and the server process's state, each change of them; the device's sockets to port 8080 and the
+in), and the system's lines naming the program but those of the search app, the keyboard and the
+driver (`OTHERS`), each line cut at 300 characters; the host's TCP connections to and from port
+8080 and the server process's state, each change of them; the device's sockets to port 8080 and the
 connection tracking of the device and of its `router` namespace, each change; at the press on Save,
 at the thaw and 5 s after it, the default network and the networks' state, the program's jobs and
 alarms, its network policy, the idle state, the screen and its services; and the packets of port
@@ -26,6 +28,9 @@ MON, LOGS, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 TAGS = sys.argv[4:]
 HOME = os.path.expanduser('~')
 PKG = 'keepass2android.keepass2android'
+# Lines naming the program that other programs write about what is on the screen or typed: the
+# search app's query lines, the keyboard's, the driver's.
+OTHERS = {'QueryController', 'ConversationToQueryExtension', 'AndroidIME', 'appium', 'Monkey'}
 
 
 def iso(s):
@@ -62,10 +67,10 @@ def logcat(t0, t1):
         if m:
             pids.add(m[1])
     own = [r for r in uniq if r[1] in pids]
-    system = [r for r in uniq if r[1] not in pids and PKG in r[5]]
+    system = [r for r in uniq if r[1] not in pids and PKG in r[5] and r[4] not in OTHERS]
 
     def fmt(r):
-        return f'{r[0].strftime("%H:%M:%S.%f")[:-3]} {r[1]} {r[2]} {r[3]} {r[4]}: {r[5]}'
+        return f'{r[0].strftime("%H:%M:%S.%f")[:-3]} {r[1]} {r[2]} {r[3]} {r[4]}: {r[5]}'[:300]
     return [fmt(r) for r in own], [fmt(r) for r in system]
 
 
