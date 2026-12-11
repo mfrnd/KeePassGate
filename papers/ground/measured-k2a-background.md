@@ -405,8 +405,10 @@ synchronization with it, nothing written, and the handler that `SaveDB.cs:234-24
 text to the program's message presenter (`app/App.cs:1508-1515`), which while the program's screens
 are paused keeps it for the next of them (`LockingActivity.cs:83`, `:92-106`,
 `app/App.cs:1517-1541`). No question and no notification come of it. The one alarm a paused
-screen sets is the database's lock after its timeout (`LockingActivity.cs:82`). Each file cited
-in this paragraph is the same line for line at `v1.16-r2`.
+screen sets is the database's lock after its timeout (`LockingActivity.cs:82`). At `v1.16-r2`
+each file cited in this paragraph is the same line for line but `app/App.cs` and `strings.xml`,
+where the same code and string stand 42 and 14 lines further down (`app/App.cs:1550-1583`,
+`strings.xml:519`).
 
 ## 7. Not run, and why
 
