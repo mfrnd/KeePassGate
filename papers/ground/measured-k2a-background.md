@@ -251,12 +251,11 @@ the thaw:
    13 runs with the setting off the open's last request came 34 to 40 s before the freeze and 83 to
    98 s before the thaw, so the 60 s passed with the server stopped and the request waiting.
 3. **At the thaw the server answers the request or resets the connection, a race inside the
-   server.** Continued, rclone either reads the waiting request first, or first closes the
-   connection whose time ran out, which with the request unread is a reset. Held so without the
-   emulator (`idlerace.py`), it answered 10 of 18 connections and reset 8; with the thaw inside
-   the 60 s, it answered 6 of 6. In g7 it answered on the open's
-   connection in 5 runs of 8 (`r5`, `r6`, `r8`, `r9`, `r11`) and reset it in 3 (`r4`, `r7`,
-   `r10`), each within 0.01 s of the thaw.
+   server.** Continued (SIGCONT), rclone either reads the waiting request first, or first closes
+   the connection whose time ran out, which with the request unread is a reset. Held so without the
+   emulator (`idlerace.py`), it answered 10 of 18 connections and reset 8; with the thaw inside the
+   60 s, it answered 6 of 6. In g7 it answered on the open's connection in 5 runs of 8 (`r5`, `r6`,
+   `r8`, `r9`, `r11`) and reset it in 3 (`r4`, `r7`, `r10`), each within 0.01 s of the thaw.
 4. **After a reset the program sends the request again.** The reset reached the device (its
    connection tracking closed the connection at the thaw in `r4`, `r7` and `r10`; on its wlan0 the
    reset came before the new connection's first packet in `r7` and `r10`), and the program sent the
