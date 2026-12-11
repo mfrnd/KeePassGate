@@ -226,9 +226,9 @@ class Steps:
             return
         if p != self.path:
             # A step log already there when this script starts is read from its end, so that a
-            # moment it passed is not taken again.
+            # moment it passed is not taken again; its case is the one the log is named after.
             self.pos = os.path.getsize(p) if self.path is None else 0
-            self.path = p
+            self.path, self.tag = p, os.path.basename(p)[:-4]
         with open(p, encoding='utf-8', errors='replace') as f:
             f.seek(self.pos)
             text = f.read()
