@@ -704,6 +704,12 @@ run inside WSL beside a running emulator, root where they read another user's pr
    to 3.2 s, and `snapload-gap.sh` over 60 loads 45 s apart, plain, from 17:57 to 18:43 through
    the moments due at 18:08, 18:23 and 18:38, took 1.3 to 2.1 s a load, none slow
    (`snapload-gap.txt`), where with page combining on the loads after a pass took 17.8 to 24.8 s.
+   The states `sa` and `b`, whose cases run 7 to 12 minutes, met it off on 2026-12-11 in g7
+   (5.5) and in a session after it, g8, `k2a-background.txt` again with the watch and `bgmon.sh`
+   beside it, its runs not laid out: 15 loads of `b` took 1.8 to 4.1 s and 8 of `sa` 1.7 to 7.0 s,
+   the console's and adb's waits together, none after a pass, and neither session's log holds a
+   `PASS`. That is 23 loads of the 120 proposed, 60 of each state: `k2a-race.txt`, 8 loads of `sa`
+   more, was left for a later session, the stage's emulator time spent.
    The warming and the watch stay in `run.py`: should page combining come back on, as an update or
    another machine may have it, the watch marks the passes, the loads after them are warmed, and a
    case a pass came during is named.
