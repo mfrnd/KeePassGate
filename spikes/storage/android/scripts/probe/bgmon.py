@@ -51,10 +51,8 @@ def now():
 
 
 def log(source, text):
-    with LOCK:
-        for ln in text.splitlines() or ['']:
-            MON.write(f'{now()} {source} {ln}\n')
-        MON.flush()
+    with LOCK, open(MON, 'a', encoding='utf-8') as f:
+        f.writelines(f'{now()} {source} {ln}\n' for ln in text.splitlines() or [''])
 
 
 def stopped():
