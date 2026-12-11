@@ -1,0 +1,13 @@
+# cspell:ignore amcoff bgmon
+# State b with the merge setting off eight times more, at the pace of bg-b-amcoff-r1, the
+# measurement's run of the state (PACE), for what decides whether the synchronization the save
+# starts reaches the server: each run watched beside the harness (probe\bgmon.sh, bgmon.py), its
+# steps the measurement's. Laid out apart and read in its place.
+bg-off SOLD - bg-b-amcoff-r4 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r5 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r6 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r7 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r8 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r9 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r10 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r11 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
