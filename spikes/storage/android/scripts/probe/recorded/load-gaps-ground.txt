@@ -1,0 +1,29 @@
+# load_gaps.py ground
+233 loads, 40 over 15 s
+by state:
+  a           23 loads,   2 slow
+  b           10 loads,   4 slow
+  dx          91 loads,  13 slow
+  kpd         15 loads,   2 slow
+  none        50 loads,   4 slow
+  none-pin     2 loads,   0 slow
+  sa          41 loads,  15 slow
+  sa-pin       1 loads,   0 slow
+by the time since the run's load before (the case before it and its load):
+  under 90 s        73 loads,   4 slow
+  90 to 150 s       84 loads,   9 slow
+  150 to 300 s      43 loads,  10 slow
+  300 to 600 s      22 loads,  11 slow
+  600 s and more     9 loads,   5 slow
+by the time since the session's last slow load:
+   0 to  3 min   27 loads,   0 slow
+   3 to  6 min   40 loads,   0 slow
+   6 to  9 min   45 loads,   0 slow
+   9 to 12 min   38 loads,   3 slow
+  12 to 15 min   40 loads,  15 slow
+  15 to 18 min   15 loads,  12 slow
+  18 to 21 min    7 loads,   4 slow
+  21 to 24 min    5 loads,   0 slow
+  24 to 27 min    4 loads,   0 slow
+  27 to 30 min    4 loads,   2 slow
+  30 to 33 min    2 loads,   2 slow

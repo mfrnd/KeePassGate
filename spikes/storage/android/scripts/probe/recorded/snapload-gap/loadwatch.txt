@@ -1,0 +1,134 @@
+load kpg-gap at 2026-12-11T15:23:28Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1548 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running 
+  at 1.5 s thread 245: running get_page_from_freelist __alloc_frozen_pages_noprof 
+  at 2.0 s thread 245: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 2.0 s thread 252: running 
+  took 4.5 s; blocks of 64 MB after 0, free 1364 MB
+  thread 245: user 0.59 s, kernel 3.10 s, minor faults 209804
+  thread 252: user 0.69 s, kernel 0.04 s, minor faults 189
+  thread 251: user 0.69 s, kernel 0.04 s, minor faults 242
+load kpg-gap at 2026-12-11T15:27:41Z: ram.bin 100% and cache.img.qcow2 99% in the page cache, free 645 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 1.5 s thread 245: running 
+  at 1.5 s thread 252: running kvm_apic_has_interrupt kvm_cpu_has_interrupt __vmx_vcpu_run 
+  took 3.0 s; blocks of 64 MB after 0, free 573 MB
+  thread 245: user 0.95 s, kernel 1.40 s, minor faults 118059
+  thread 251: user 0.55 s, kernel 0.02 s, minor faults 3
+  thread 252: user 0.52 s, kernel 0.04 s, minor faults 3
+load kpg-gap at 2026-12-11T15:31:45Z: ram.bin 100% and cache.img.qcow2 99% in the page cache, free 177 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 1.5 s thread 245: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 1.5 s thread 252: running 
+  took 2.9 s; blocks of 64 MB after 0, free 147 MB
+  thread 245: user 0.68 s, kernel 1.52 s, minor faults 16110
+  thread 252: user 0.50 s, kernel 0.02 s, minor faults 0
+  thread 251: user 0.51 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T15:35:55Z: ram.bin 100% and cache.img.qcow2 100% in the page cache, free 107 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 1.0 s thread 245: running 
+  at 1.5 s thread 252: running kvm_arch_vcpu_put 
+  at 1.5 s thread 251: running 
+  took 2.8 s; blocks of 64 MB after 0, free 97 MB
+  thread 245: user 0.85 s, kernel 0.91 s, minor faults 1357
+  thread 252: user 0.87 s, kernel 0.05 s, minor faults 0
+  thread 251: user 0.86 s, kernel 0.06 s, minor faults 4
+load kpg-gap at 2026-12-11T15:39:57Z: ram.bin 100% and cache.img.qcow2 100% in the page cache, free 149 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running 
+  at 1.5 s thread 245: running __x64_sys_pread64 x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 2.0 s thread 245: running 
+  at 2.5 s thread 245: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 3.0 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 3.0 s thread 245: running 
+  at 3.5 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 3.5 s thread 245: running 
+  at 4.0 s thread 245: running 
+  at 4.0 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 4.5 s thread 88936: running copy_page_to_iter filemap_read generic_file_read_iter ext4_file_read_iter vfs_read __x64_sys_pread64 
+  at 4.5 s thread 245: running 
+  at 5.0 s thread 245: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 5.0 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 5.5 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 5.5 s thread 245: running 
+  at 6.0 s thread 245: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 6.0 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 6.5 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 6.5 s thread 245: running 
+  at 7.0 s thread 245: running 
+  at 7.0 s thread 88936: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 7.5 s thread 245: running filemap_get_pages filemap_read hrtimer_start_range_ns 
+  at 8.0 s thread 245: running 
+  at 8.5 s thread 245: running 
+  at 9.0 s thread 245: running 
+  at 9.5 s thread 245: running 
+  at 9.5 s thread 93189: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 10.0 s thread 245: running 
+  at 10.5 s thread 245: running 
+  at 10.5 s thread 93189: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 11.0 s thread 245: running 
+  at 11.5 s thread 245: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 11.5 s thread 93189:  
+  took 17.6 s; blocks of 64 MB after 0, free 128 MB
+  thread 245: user 11.99 s, kernel 1.35 s, minor faults 320
+  thread 252: user 0.19 s, kernel 0.01 s, minor faults 0
+  thread 251: user 0.19 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T15:45:03Z: ram.bin 100% and cache.img.qcow2 100% in the page cache, free 163 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running 
+  at 1.5 s thread 245: running 
+  at 2.0 s thread 245: running 
+  at 2.5 s thread 245: running 
+  at 3.0 s thread 245: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 3.5 s thread 245: running 
+  at 4.0 s thread 245: running 
+  at 4.5 s thread 251: running kvm_arch_vcpu_ioctl_run gfn_to_hva __x64_sys_ioctl x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 4.5 s thread 250: running 
+  took 7.7 s; blocks of 64 MB after 0, free 149 MB
+  thread 245: user 3.38 s, kernel 3.21 s, minor faults 59
+  thread 251: user 0.85 s, kernel 0.02 s, minor faults 0
+  thread 252: user 0.83 s, kernel 0.03 s, minor faults 2
+load kpg-gap at 2026-12-11T15:49:11Z: ram.bin 100% and cache.img.qcow2 100% in the page cache, free 184 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 1.0 s thread 245: running filemap_get_read_batch filemap_get_pages 
+  at 1.5 s thread 252: running kvm_apic_has_interrupt 
+  at 1.5 s thread 250: running 
+  took 2.8 s; blocks of 64 MB after 0, free 173 MB
+  thread 245: user 0.88 s, kernel 0.73 s, minor faults 224
+  thread 252: user 0.99 s, kernel 0.08 s, minor faults 4
+  thread 250: user 0.99 s, kernel 0.08 s, minor faults 0
+load kpg-gap at 2026-12-11T15:53:58Z: ram.bin 100% and cache.img.qcow2 100% in the page cache, free 197 MB, blocks of 64 MB 0
+  at 0.5 s thread 245: running 
+  at 1.0 s thread 245: running 
+  at 1.5 s thread 245: running 
+  at 2.0 s thread 245: running 
+  at 2.5 s thread 245: running ext4_file_read_iter vfs_read __x64_sys_pread64 x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 3.0 s thread 245: running 
+  at 3.5 s thread 245: running 
+  at 4.0 s thread 245: running 
+  at 4.5 s thread 245: running 
+  at 5.0 s thread 245: running 
+  at 5.5 s thread 245: running 
+  at 6.0 s thread 245: running 
+  at 6.5 s thread 245: running 
+  at 7.0 s thread 245: running 
+  at 7.5 s thread 245: running 
+  at 8.0 s thread 245: running 
+  at 8.5 s thread 245: running 
+  at 9.0 s thread 245: running 
+  at 9.5 s thread 171666: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 9.5 s thread 245: running 
+  at 10.0 s thread 245: running 
+  at 10.5 s thread 245: running 
+  at 11.0 s thread 245: running 
+  at 11.5 s thread 245: running 
+  at 12.0 s thread 245: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 12.0 s thread 171666: running 
+  at 12.5 s thread 252: running 
+  at 12.5 s thread 251: running 
+  took 19.3 s; blocks of 64 MB after 0, free 175 MB
+  thread 245: user 14.60 s, kernel 2.49 s, minor faults 197
+  thread 252: user 1.20 s, kernel 0.03 s, minor faults 0
+  thread 251: user 1.21 s, kernel 0.02 s, minor faults 0
