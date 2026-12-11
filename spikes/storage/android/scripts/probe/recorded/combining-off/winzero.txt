@@ -1,0 +1,4 @@
+# winzero.ps1 from 17:43 to 18:33 UTC, page combining off; a line only where a read or the faults rose.
+utc zeros_ms same_ms page_faults ws_mb
+17:42:58 0,4 0,3 1782 200
+17:56:38 41,6 19,6 0 201

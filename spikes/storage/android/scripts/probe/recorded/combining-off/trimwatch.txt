@@ -1,0 +1,4 @@
+# trimwatch.py from 17:59:50 to 18:35:52 UTC, Windows' page combining off since 17:39:09.
+2026-12-11T18:15:13Z 16 MB of zeros read in 43 ms; 15 s later 128 MB of zeros read by one thread in 0.10 s (1343 MB/s), 128 MB by eight in 0.11 s (1147 MB/s)
+2026-12-11T18:17:29Z 16 MB of zeros read in 40 ms; 15 s later 128 MB of zeros read by one thread in 0.04 s (3491 MB/s), 128 MB by eight in 0.09 s (1452 MB/s)
+2026-12-11T18:22:18Z 16 MB of zeros read in 33 ms; 15 s later 128 MB of zeros read by one thread in 0.03 s (3974 MB/s), 128 MB by eight in 0.08 s (1590 MB/s)

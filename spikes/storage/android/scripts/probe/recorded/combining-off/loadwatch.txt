@@ -1,0 +1,440 @@
+load kpg-gap at 2026-12-11T17:56:54Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2972 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726059: running 
+  at 1.0 s thread 726060: running 
+  took 2.5 s; blocks of 64 MB after 0, free 2774 MB
+  kernel: pgfault +435461 pgmajfault +4 pgpgin +9028
+  thread 726053: user 0.27 s, kernel 1.16 s, minor faults 212845
+  thread 726059: user 0.92 s, kernel 0.01 s, minor faults 148
+  thread 726058: user 0.90 s, kernel 0.03 s, minor faults 58
+load kpg-gap at 2026-12-11T17:57:42Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2457 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 2465 MB
+  kernel: pgfault +253013
+  thread 726053: user 0.41 s, kernel 0.44 s, minor faults 131597
+  thread 726059: user 0.29 s, kernel 0.02 s, minor faults 0
+  thread 726058: user 0.28 s, kernel 0.02 s, minor faults 1
+load kpg-gap at 2026-12-11T17:58:30Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2452 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2457 MB
+  kernel: pgfault +99444
+  thread 726053: user 0.40 s, kernel 0.37 s, minor faults 3621
+  thread 726060: user 0.24 s, kernel 0.01 s, minor faults 0
+  thread 726058: user 0.24 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T17:59:17Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2439 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2434 MB
+  kernel: pgfault +100079
+  thread 726053: user 0.38 s, kernel 0.43 s, minor faults 8225
+  thread 726059: user 0.20 s, kernel 0.02 s, minor faults 0
+  thread 726060: user 0.19 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:00:04Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1691 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726058: running 
+  at 1.0 s thread 726060: running kvm_vcpu_block kvm_vcpu_halt kvm_arch_vcpu_ioctl_run gfn_to_hva __x64_sys_ioctl x64_sys_call 
+  took 2.1 s; blocks of 64 MB after 0, free 1696 MB
+  kernel: pgfault +164129
+  thread 726060: user 0.95 s, kernel 0.03 s, minor faults 0
+  thread 726059: user 0.94 s, kernel 0.04 s, minor faults 0
+  thread 726058: user 0.95 s, kernel 0.03 s, minor faults 0
+load kpg-gap at 2026-12-11T18:00:51Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1684 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1679 MB
+  kernel: pgfault +98233 pgpgin +16
+  thread 726053: user 0.41 s, kernel 0.35 s, minor faults 232
+  thread 726060: user 0.23 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.21 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:01:37Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1687 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1689 MB
+  kernel: pgfault +94364
+  thread 726053: user 0.37 s, kernel 0.36 s, minor faults 154
+  thread 726060: user 0.19 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.18 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:02:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1690 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1688 MB
+  kernel: pgfault +95254 pgpgin +4
+  thread 726053: user 0.39 s, kernel 0.35 s, minor faults 201
+  thread 726060: user 0.23 s, kernel 0.02 s, minor faults 0
+  thread 726057: user 0.23 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:03:11Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1679 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1687 MB
+  kernel: pgfault +94426
+  thread 726053: user 0.38 s, kernel 0.39 s, minor faults 161
+  thread 726060: user 0.24 s, kernel 0.00 s, minor faults 0
+  thread 726059: user 0.23 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:03:58Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1697 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1704 MB
+  kernel: pgfault +102762
+  thread 726053: user 0.35 s, kernel 0.40 s, minor faults 2606
+  thread 726059: user 0.38 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.33 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:04:44Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1699 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1703 MB
+  kernel: pgfault +103697
+  thread 726053: user 0.41 s, kernel 0.40 s, minor faults 12522
+  thread 726060: user 0.27 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.27 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:05:34Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1701 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  took 1.1 s; blocks of 64 MB after 0, free 1703 MB
+  kernel: pgfault +91697
+  thread 726053: user 0.38 s, kernel 0.38 s, minor faults 155
+  thread 726060: user 0.16 s, kernel 0.03 s, minor faults 0
+  thread 726058: user 0.19 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:06:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1705 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1707 MB
+  kernel: pgfault +91710
+  thread 726053: user 0.42 s, kernel 0.37 s, minor faults 350
+  thread 726060: user 0.22 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.21 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:07:10Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1701 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1694 MB
+  kernel: pgfault +89156
+  thread 726053: user 0.45 s, kernel 0.34 s, minor faults 276
+  thread 726060: user 0.10 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.10 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:07:56Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1700 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1702 MB
+  kernel: pgfault +90942
+  thread 726053: user 0.40 s, kernel 0.41 s, minor faults 70
+  thread 726060: user 0.21 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.21 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:08:42Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1666 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726060: running 
+  at 1.0 s thread 726059: running 
+  took 1.9 s; blocks of 64 MB after 0, free 1668 MB
+  kernel: pgfault +138490 pgpgin +4
+  thread 726053: user 0.51 s, kernel 0.50 s, minor faults 125
+  thread 726060: user 0.69 s, kernel 0.03 s, minor faults 1
+  thread 726059: user 0.64 s, kernel 0.05 s, minor faults 0
+load kpg-gap at 2026-12-11T18:09:30Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1655 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1665 MB
+  kernel: pgfault +95421
+  thread 726053: user 0.44 s, kernel 0.37 s, minor faults 311
+  thread 726060: user 0.32 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.33 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:10:16Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1657 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1658 MB
+  kernel: pgfault +96150
+  thread 726053: user 0.39 s, kernel 0.42 s, minor faults 256
+  thread 726060: user 0.18 s, kernel 0.03 s, minor faults 0
+  thread 726059: user 0.20 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:11:03Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1642 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1633 MB
+  kernel: pgfault +107819
+  thread 726053: user 0.30 s, kernel 0.41 s, minor faults 2507
+  thread 726058: user 0.38 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.36 s, kernel 0.03 s, minor faults 0
+load kpg-gap at 2026-12-11T18:11:53Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1621 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1621 MB
+  kernel: pgfault +93730
+  thread 726053: user 0.36 s, kernel 0.41 s, minor faults 253
+  thread 726060: user 0.15 s, kernel 0.02 s, minor faults 0
+  thread 726058: user 0.16 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:12:40Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1607 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 
+  took 1.1 s; blocks of 64 MB after 0, free 1598 MB
+  kernel: pgfault +96166
+  thread 726053: user 0.40 s, kernel 0.38 s, minor faults 2806
+  thread 726059: user 0.18 s, kernel 0.01 s, minor faults 0
+  thread 726058: user 0.15 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:13:27Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1585 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1579 MB
+  kernel: pgfault +91719
+  thread 726053: user 0.35 s, kernel 0.37 s, minor faults 163
+  thread 726060: user 0.15 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.14 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:14:14Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1586 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1592 MB
+  kernel: pgfault +91811
+  thread 726053: user 0.39 s, kernel 0.35 s, minor faults 285
+  thread 726060: user 0.20 s, kernel 0.02 s, minor faults 0
+  thread 726058: user 0.20 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:15:00Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1561 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1577 MB
+  kernel: pgfault +99735
+  thread 726053: user 0.47 s, kernel 0.41 s, minor faults 157
+  thread 726060: user 0.18 s, kernel 0.01 s, minor faults 0
+  thread 726058: user 0.18 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:15:50Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1574 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726060: running 
+  at 1.0 s thread 726059: running 
+  took 2.4 s; blocks of 64 MB after 0, free 1577 MB
+  kernel: pgfault +148101
+  thread 726053: user 0.53 s, kernel 0.60 s, minor faults 239
+  thread 726060: user 0.71 s, kernel 0.03 s, minor faults 0
+  thread 726059: user 0.70 s, kernel 0.04 s, minor faults 0
+load kpg-gap at 2026-12-11T18:16:37Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1567 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1569 MB
+  kernel: pgfault +95674
+  thread 726053: user 0.40 s, kernel 0.40 s, minor faults 204
+  thread 726060: user 0.24 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.24 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:17:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1571 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1570 MB
+  kernel: pgfault +105456
+  thread 726053: user 0.36 s, kernel 0.39 s, minor faults 71
+  thread 726059: user 0.35 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.30 s, kernel 0.05 s, minor faults 0
+load kpg-gap at 2026-12-11T18:18:11Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2011 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 202 
+  at 1.0 s thread 726057: running mark_page_dirty_in_slot 
+  at 1.0 s thread 726060: running 
+  took 2.1 s; blocks of 64 MB after 0, free 2015 MB
+  kernel: pgfault +146222
+  thread 726053: user 0.48 s, kernel 0.48 s, minor faults 291
+  thread 726059: user 0.87 s, kernel 0.07 s, minor faults 0
+  thread 726058: user 0.88 s, kernel 0.06 s, minor faults 0
+load kpg-gap at 2026-12-11T18:18:59Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2026 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2017 MB
+  kernel: pgfault +91487
+  thread 726053: user 0.44 s, kernel 0.41 s, minor faults 38
+  thread 726060: user 0.17 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.15 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:19:47Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2009 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1983 MB
+  kernel: pgfault +95814
+  thread 726053: user 0.42 s, kernel 0.39 s, minor faults 5123
+  thread 726060: user 0.24 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.23 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:20:36Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1978 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1962 MB
+  kernel: pgfault +95573
+  thread 726053: user 0.39 s, kernel 0.38 s, minor faults 4996
+  thread 726060: user 0.21 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.21 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:21:23Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1895 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726060: running 
+  at 1.0 s thread 726059: running 
+  took 2.0 s; blocks of 64 MB after 0, free 1888 MB
+  kernel: pgfault +137182 pgpgin +8
+  thread 726053: user 0.52 s, kernel 0.41 s, minor faults 50
+  thread 726059: user 0.75 s, kernel 0.03 s, minor faults 0
+  thread 726060: user 0.71 s, kernel 0.06 s, minor faults 0
+load kpg-gap at 2026-12-11T18:22:09Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1894 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1890 MB
+  kernel: pgfault +89924
+  thread 726053: user 0.42 s, kernel 0.31 s, minor faults 125
+  thread 726057: user 0.18 s, kernel 0.03 s, minor faults 0
+  thread 726059: user 0.18 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:22:59Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1898 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1897 MB
+  kernel: pgfault +89344
+  thread 726053: user 0.40 s, kernel 0.37 s, minor faults 256
+  thread 726060: user 0.21 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.20 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:23:50Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1891 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1882 MB
+  kernel: pgfault +89373
+  thread 726053: user 0.41 s, kernel 0.41 s, minor faults 252
+  thread 726059: user 0.14 s, kernel 0.02 s, minor faults 0
+  thread 726060: user 0.13 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:24:37Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1879 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1858 MB
+  kernel: pgfault +97562
+  thread 726053: user 0.45 s, kernel 0.38 s, minor faults 2777
+  thread 726060: user 0.16 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.15 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:25:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1855 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1835 MB
+  kernel: pgfault +100273
+  thread 726053: user 0.42 s, kernel 0.42 s, minor faults 5099
+  thread 726057: user 0.15 s, kernel 0.02 s, minor faults 0
+  thread 726060: user 0.14 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:26:15Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1839 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1831 MB
+  kernel: pgfault +95083
+  thread 726053: user 0.39 s, kernel 0.44 s, minor faults 191
+  thread 726060: user 0.15 s, kernel 0.01 s, minor faults 0
+  thread 726058: user 0.14 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:27:02Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1840 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 
+  took 1.1 s; blocks of 64 MB after 0, free 1830 MB
+  kernel: pgfault +93203
+  thread 726053: user 0.46 s, kernel 0.39 s, minor faults 53
+  thread 726059: user 0.15 s, kernel 0.00 s, minor faults 0
+  thread 726060: user 0.14 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:27:49Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1844 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1841 MB
+  kernel: pgfault +93605
+  thread 726053: user 0.48 s, kernel 0.36 s, minor faults 203
+  thread 726060: user 0.19 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.20 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:28:35Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1843 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 
+  took 1.1 s; blocks of 64 MB after 0, free 1838 MB
+  kernel: pgfault +93231
+  thread 726053: user 0.40 s, kernel 0.34 s, minor faults 164
+  thread 726060: user 0.21 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.23 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:29:22Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1832 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1814 MB
+  kernel: pgfault +94872
+  thread 726053: user 0.37 s, kernel 0.36 s, minor faults 2682
+  thread 726060: user 0.23 s, kernel 0.01 s, minor faults 0
+  thread 726057: user 0.23 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:30:10Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1827 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1808 MB
+  kernel: pgfault +93219
+  thread 726053: user 0.40 s, kernel 0.42 s, minor faults 40
+  thread 726058: user 0.14 s, kernel 0.02 s, minor faults 0
+  thread 726060: user 0.15 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:30:57Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1826 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1820 MB
+  kernel: pgfault +92427
+  thread 726053: user 0.46 s, kernel 0.39 s, minor faults 146
+  thread 726058: user 0.11 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.10 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:31:43Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1824 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1822 MB
+  kernel: pgfault +91843
+  thread 726053: user 0.42 s, kernel 0.35 s, minor faults 274
+  thread 726060: user 0.18 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.16 s, kernel 0.03 s, minor faults 0
+load kpg-gap at 2026-12-11T18:32:30Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1819 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1817 MB
+  kernel: pgfault +91125
+  thread 726053: user 0.43 s, kernel 0.37 s, minor faults 381
+  thread 726059: user 0.15 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.14 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:33:16Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1819 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running __x64_sys_read x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  at 1.0 s thread 726060: running 
+  at 1.0 s thread 726059: running 
+  took 2.0 s; blocks of 64 MB after 0, free 1778 MB
+  kernel: pgfault +139732
+  thread 726053: user 0.54 s, kernel 0.42 s, minor faults 2511
+  thread 726060: user 0.75 s, kernel 0.04 s, minor faults 0
+  thread 726057: user 0.77 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:34:03Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1809 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1801 MB
+  kernel: pgfault +90411
+  thread 726053: user 0.39 s, kernel 0.36 s, minor faults 156
+  thread 726060: user 0.19 s, kernel 0.00 s, minor faults 0
+  thread 726058: user 0.19 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:34:50Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1779 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1768 MB
+  kernel: pgfault +94523
+  thread 726053: user 0.38 s, kernel 0.38 s, minor faults 169
+  thread 726058: user 0.24 s, kernel 0.00 s, minor faults 0
+  thread 726060: user 0.22 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:35:37Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1786 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 1776 MB
+  kernel: pgfault +90359 pgpgin +4
+  thread 726053: user 0.41 s, kernel 0.39 s, minor faults 44
+  thread 726060: user 0.19 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.16 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:36:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2055 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726059: running 
+  at 1.0 s thread 726060: running 
+  took 2.0 s; blocks of 64 MB after 0, free 2018 MB
+  kernel: pgfault +144384
+  thread 726059: user 0.81 s, kernel 0.08 s, minor faults 2
+  thread 726053: user 0.45 s, kernel 0.44 s, minor faults 5125
+  thread 726060: user 0.83 s, kernel 0.05 s, minor faults 0
+load kpg-gap at 2026-12-11T18:37:11Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2031 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2014 MB
+  kernel: pgfault +108084
+  thread 726053: user 0.44 s, kernel 0.38 s, minor faults 2650
+  thread 726060: user 0.18 s, kernel 0.02 s, minor faults 0
+  thread 726059: user 0.19 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:37:57Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2023 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 202 futex_do_wait __futex_wait futex_wait do_futex __x64_sys_futex x64_sys_call 
+  at 1.0 s thread 726060: running 
+  at 1.0 s thread 726058: running kvm_arch_supports_gmem_init_shared 
+  took 2.0 s; blocks of 64 MB after 0, free 2020 MB
+  kernel: pgfault +159807
+  thread 726053: user 0.48 s, kernel 0.46 s, minor faults 39
+  thread 726058: user 0.86 s, kernel 0.05 s, minor faults 0
+  thread 726060: user 0.87 s, kernel 0.03 s, minor faults 0
+load kpg-gap at 2026-12-11T18:38:45Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2023 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2018 MB
+  kernel: pgfault +96462
+  thread 726053: user 0.48 s, kernel 0.31 s, minor faults 120
+  thread 726060: user 0.20 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.18 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:39:31Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2023 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 2020 MB
+  kernel: pgfault +98463
+  thread 726053: user 0.40 s, kernel 0.41 s, minor faults 247
+  thread 726059: user 0.25 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.23 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:40:18Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2024 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.1 s; blocks of 64 MB after 0, free 2019 MB
+  kernel: pgfault +97985
+  thread 726053: user 0.37 s, kernel 0.41 s, minor faults 46
+  thread 726060: user 0.19 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.18 s, kernel 0.01 s, minor faults 0
+load kpg-gap at 2026-12-11T18:41:04Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 2019 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1993 MB
+  kernel: pgfault +113497
+  thread 726053: user 0.35 s, kernel 0.40 s, minor faults 5160
+  thread 726059: user 0.36 s, kernel 0.01 s, minor faults 0
+  thread 726058: user 0.34 s, kernel 0.02 s, minor faults 0
+load kpg-gap at 2026-12-11T18:41:50Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1976 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.2 s; blocks of 64 MB after 0, free 1962 MB
+  kernel: pgfault +104925
+  thread 726053: user 0.40 s, kernel 0.36 s, minor faults 2554
+  thread 726060: user 0.32 s, kernel 0.01 s, minor faults 0
+  thread 726059: user 0.31 s, kernel 0.00 s, minor faults 0
+load kpg-gap at 2026-12-11T18:42:37Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1966 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: running 
+  at 1.0 s thread 726059: 16 
+  at 1.0 s thread 726058: running 
+  took 2.0 s; blocks of 64 MB after 0, free 1964 MB
+  kernel: pgfault +151679
+  thread 726053: user 0.50 s, kernel 0.49 s, minor faults 142
+  thread 726059: user 0.86 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.80 s, kernel 0.05 s, minor faults 0
+load kpg-gap at 2026-12-11T18:43:24Z: ram.bin 100% and cache.img.qcow2 8% in the page cache, free 1941 MB, blocks of 64 MB 0
+  at 0.5 s thread 726053: 271 poll_schedule_timeout.constprop.0 do_sys_poll __x64_sys_ppoll x64_sys_call do_syscall_64 entry_SYSCALL_64_after_hwframe 
+  took 1.3 s; blocks of 64 MB after 0, free 1927 MB
+  kernel: pgfault +108947
+  thread 726053: user 0.43 s, kernel 0.37 s, minor faults 5124
+  thread 726058: user 0.31 s, kernel 0.01 s, minor faults 0
+  thread 726060: user 0.30 s, kernel 0.01 s, minor faults 0

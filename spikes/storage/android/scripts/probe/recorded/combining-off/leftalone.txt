@@ -1,0 +1,4 @@
+# leftalone.py beside it, a round at each of trimwatch.py's marks.
+mark                   zeros read zeros w-after zeros w-alone      ff read   ff w-after   ff w-alone    same read same w-after same w-alone  unique read unique w-after unique w-alone
+2026-12-11T18:15:13Z         3823          366          598        34980         2290         2300        30123         2495         2401        45461         1460         2341
+2026-12-11T18:17:29Z        26372          698         2157        25869         2091         2043        54274         1855         2274        83160         2648         2649
