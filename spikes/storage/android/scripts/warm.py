@@ -1,19 +1,20 @@
-# cspell:ignore smaps RDONLY preadv pread qcow vmstate QIHH
+# cspell:ignore smaps RDONLY preadv pread qcow vmstate QIHH urandom
 """After Windows has taken WSL's zero-filled pages back, what a snapshot load would touch of them,
 touched first by eight threads together (RUN.md 5.7).
 
-Windows takes the pages of WSL that hold only zeros out of WSL's memory in a pass about every 15
-minutes, and the first touch of each such page afterwards waits on the host. A load touches about
-1 GB of them, one page at a time: in the emulator's own memory, where the blocks of the device
-state, zero-filled for the most part, are restored into heap memory that held the blocks before,
-and in the page cache, where the device state is read from. Eight threads bring pages back about
-four times as fast as one.
+Windows' page combining takes the pages that hold one byte value over and over, zeros above all,
+out of every process's memory, WSL's among them, in a pass about every 15 minutes, and the first
+touch of each such page afterwards waits on the host. A load touches about 1 GB of them, one page
+at a time: in the emulator's own memory, where the blocks of the device state, zero-filled for the
+most part, are restored into heap memory that held the blocks before, and in the page cache,
+where the device state is read from. Eight threads bring pages back about four times as fast as
+one.
 
-`Canary` tells whether a pass has come: 16 MB of this process's memory written with zeros, which
-a pass takes back with the rest, read again at each look. `warm` reads the emulator's writable
-memory, every mapping of it that holds 1 MB or more, through /proc/<pid>/mem, and what the page
-cache holds of the snapshot's device state in the qcow2 image the emulator keeps it in
-(`vmstate`).
+`Watch` tells when a pass has come: a thread looks at a `Canary` every 2 s, 4 MB of zeros and 4 MB
+of random bytes of this process, which a pass takes the zeros of and leaves the bytes of. `warm`
+reads the emulator's writable memory, every mapping of it that holds 1 MB or more, through
+/proc/<pid>/mem, and what the page cache holds of the snapshot's device state in the qcow2 image
+the emulator keeps it in (`vmstate`).
 
     python3 warm.py <emulator pid> [<image> <snapshot>]
 
@@ -38,40 +39,46 @@ THREADS = 8
 RESIDENT = 1024
 
 
-# A canary read slower than this, in ms, comes after a pass.
-PASSED = 20
-# Marks closer together than this, in s, belong to one pass.
-ONE_PASS = 60
+# A pass is marked where the canary's zeros read slower than PASSED ms and RATIO times slower than
+# its random bytes: a machine merely busy, or swapping, slows both alike.
+PASSED = 10
+RATIO = 8
 
 
 class Canary:
-    """4 MB written with zeros; `look` reads it again through /proc/self/mem, the kernel touching
-    each page with the interpreter's lock let go, and answers the milliseconds the read took: a few
-    when no pass has come since the last look, and tens or hundreds when one has."""
+    """4 MB written with zeros and 4 MB of random bytes, which a pass leaves; `look` reads both
+    again through /proc/self/mem, the kernel touching each page with the interpreter's lock let
+    go, and answers the milliseconds each read took: under 1 each where no pass has come since the
+    last look, and for the zeros tens or hundreds where one has."""
 
     SIZE = 4 << 20
 
     def __init__(self):
-        self.mem = mmap.mmap(-1, self.SIZE)
-        self.mem.write(bytes(self.SIZE))
-        self.at = ctypes.addressof(ctypes.c_char.from_buffer(self.mem))
+        self.zeros = mmap.mmap(-1, self.SIZE)
+        self.zeros.write(bytes(self.SIZE))
+        self.bytes = mmap.mmap(-1, self.SIZE)
+        self.bytes.write(os.urandom(self.SIZE))
+        self.at = [ctypes.addressof(ctypes.c_char.from_buffer(m)) for m in (self.zeros, self.bytes)]
         self.buf = bytearray(CHUNK)
 
     def look(self):
         fd = os.open('/proc/self/mem', os.O_RDONLY)
         try:
-            t = time.perf_counter()
-            for off in range(self.at, self.at + self.SIZE, CHUNK):
-                os.preadv(fd, [self.buf], off)
-            return (time.perf_counter() - t) * 1000
+            took = []
+            for at in self.at:
+                t = time.perf_counter()
+                for off in range(at, at + self.SIZE, CHUNK):
+                    os.preadv(fd, [self.buf], off)
+                took.append((time.perf_counter() - t) * 1000)
+            return took
         finally:
             os.close(fd)
 
 
 class Watch:
-    """The canary looked at every 2 s by a thread of its own; `since(t)` answers the passes that
-    came after the moment t (time.time()), each as its moment and the canary's milliseconds, marks
-    less than ONE_PASS s apart counted once."""
+    """The canary looked at every 2 s by a thread of its own, a mark made where its zeros turn
+    slow (`PASSED`, `RATIO`) after a look where they were not; `since(t)` answers the marks after
+    the moment t (time.time()), each as its moment and the zeros' milliseconds."""
 
     def __init__(self, period=2):
         self.canary = Canary()
@@ -81,12 +88,13 @@ class Watch:
         threading.Thread(target=self.run, daemon=True).start()
 
     def run(self):
+        slow = False
         while True:
-            ms = self.canary.look()
-            if ms > PASSED:
+            zeros, other = self.canary.look()
+            was, slow = slow, zeros > PASSED and zeros > RATIO * other
+            if slow and not was:
                 with self.lock:
-                    if not self.marks or time.time() - self.marks[-1][0] > ONE_PASS:
-                        self.marks.append((time.time(), ms))
+                    self.marks.append((time.time(), zeros))
             time.sleep(self.period)
 
     def since(self, t):

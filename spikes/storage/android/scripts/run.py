@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # cspell:ignore appium appops davlog davpw davroot dumpsys fstat libc lmkd logcat lowmemorykiller tmode
 # cspell:ignore mincore munmap netdelay netns netspeed openedsha sname srcsha tcpdump textre srcname
-# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV RUNSY
+# cspell:ignore threadtime toybox udid davserve locksettings KPDS SIGSEGV RUNSY qcow
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
 
@@ -43,6 +43,10 @@ measurement kept the refusal's. The run:
    the program;
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
+   the emulator's memory and the snapshot's device state read first by eight threads where
+   Windows has taken WSL's zero-filled pages back since the load before (warm.py's watch, which
+   marks each such pass in the run's log, and names in the step log and the case's line a pass
+   that came during the case),
    the emulator started again, cold, where it ended or hung before the load or in it (`restart`,
    up to three starts, and the load made up to three times), every state then prepared and saved
    again by the emulator started again (`save_again`), makes a new session when the load ended
@@ -96,6 +100,7 @@ import kpdx_cases
 import steps
 import wd
 from pace import load as load_pace
+from warm import Watch, warm
 
 HOME = os.environ['HOME']
 W = os.environ.get('KPG_EMULATOR_WORK', HOME + '/kpg-emulator')
@@ -188,6 +193,24 @@ def say(m):
 
 def part(name):
     say(f'PART {name} {up():.2f} {utc()}')
+
+
+def moment(when):
+    """A moment of time.time() in UTC, to the millisecond."""
+    return datetime.fromtimestamp(when, UTC).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+
+
+# A case's parts, by the name `one_case` marks each one's beginning with.
+PARTS = {'load': 'load', 'file': 'putting its file in place', 'steps': 'steps', 'pull': 'pull'}
+
+
+def passes(state):
+    """Each pass the watch saw since the run's log last named one, named there: a moment Windows
+    took WSL's zero-filled pages back (RUN.md 5.7)."""
+    marks = state['watch'].since(0)
+    for when, ms in marks[state['logged']:]:
+        say(f"PASS {moment(when)}: Windows took WSL's zero-filled pages back, the canary read in {ms:.0f} ms")
+    state['logged'] = len(marks)
 
 
 def adb(*a, timeout=180):
@@ -750,6 +773,9 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f'### case rc=2 {utc()}')
             say(f'CASE {utc()} {prog} {tag}: rc=2, not run: no base {" ".join(missing)}')
             return 1
+        passes(state)
+        # Where the case's parts begin, for a pass that comes during the case (RUN.md 5.7).
+        begun = {'load': time.time()}
         t0 = time.monotonic()
         if reset == 'snapshot':
             # The program is stopped first, which closes its connections. The emulator's network
@@ -767,13 +793,25 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 adb('shell', 'am', 'force-stop', p)
             time.sleep(0.5)
             # What a load costs and why: the share of the snapshot's memory file in the page
-            # cache before it, what the emulator then read from the disk, the console's wait and
-            # adb's. The file is read whole at every load (RUN.md 5.7).
+            # cache before it, what was warmed and in how long, what the emulator then read from
+            # the disk, the console's wait and adb's. The file is read whole at every load
+            # (RUN.md 5.7).
             snap = SNAPS[start]
-            ram = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd/snapshots/{snap}/ram.bin"
+            avd = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd"
+            ram = f'{avd}/snapshots/{snap}/ram.bin'
             for attempt in (1, 2, 3):
                 cached = cached_share(ram)
                 disk0 = read_bytes(state['emu'])
+                # Windows takes the pages of WSL that hold only zeros back in a pass about every
+                # 15 minutes, and the first touch of each afterwards waits on the host; a load
+                # touches about 1 GB of them one page at a time, 15 to 22 s after a pass (RUN.md
+                # 5.7). After a pass, which the watch's canary tells, the emulator's memory and
+                # the snapshot's device state in the page cache are read first by eight threads
+                # together (warm.py).
+                passed = state['watch'].since(state['loaded'])
+                warmed, warmed_mb = (warm(state['emu'], f'{avd}/cache.img.qcow2', snap) if passed
+                                     else (0, 0))
+                state['loaded'] = time.time()
                 t1 = time.monotonic()
                 try:
                     out(adb('emu', 'avd', 'snapshot', 'load', snap).strip())
@@ -796,6 +834,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                     restart(state, out, f'{"hung" if hung else "ended"} in the load of {tag}')
                     save_again(state, out)
             out(f'load: ram.bin {cached}% in the page cache before, '
+                f'{"a pass" if passed else "no pass"} since the load before, {warmed_mb} MB warmed in {warmed:.1f} s, '
                 f'{(read_bytes(state["emu"]) - disk0) // 2**20} MB read from the disk, '
                 f'console {t2 - t1:.1f} s, adb {time.monotonic() - t2:.1f} s')
             # A load brings back the clock of the moment the snapshot was saved, and the device
@@ -819,6 +858,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             times.append(('app reset', time.monotonic() - t0))
         session = state['session']
         t1 = time.monotonic()
+        begun['file'] = time.time()
         # NAME on the batch line: the file's name, for a case run under an attempt's tag
         # (`<tag>-attempt<n>`) whose file is named after its run.
         name = given.get('NAME') or (f'kpg-{tag}' if kind in ('dav', *SY) else f'{prog}-{tag}')
@@ -871,6 +911,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f"arriving sha256 {ctx['SRCSHA']}")
         times.append(('the file put in place', time.monotonic() - t1))
         t2 = time.monotonic()
+        begun['steps'] = time.time()
         pace = None
         if 'PACE' in given:
             # PACE=<name>: the case's pace, the moments its steps are kept apart by (pace.py).
@@ -907,6 +948,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 f.writelines(f'## {c}\n' + adb('shell', f"su 0 sh -c '{c}' 2>&1") + '\n' for c in asked)
         times.append(('the steps', time.monotonic() - t2))
         t3 = time.monotonic()
+        begun['pull'] = time.time()
         if 'LOGCAT' in given:
             # LOGCAT=<file>: the program's own process's lines of the device log, kept in out/<file>
             # as the KeePassDX measurement kept the refusal's (logs\logcat-B41unk.txt), whatever
@@ -970,6 +1012,17 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f'nothing pulled of {" ".join(missing)}')
         if rc == 0 and 'KEEP' in given:
             keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
+        # A pass during the case: whatever the case touched of the pages Windows took back waited
+        # on the host, the program's steps among them; a case whose timing is its observation is
+        # run again (RUN.md 5.7).
+        overlap = [(when, next(p for p, at in reversed(begun.items()) if at <= when))
+                   for when, _ in state['watch'].since(begun['load'])]
+        for when, where in overlap:
+            out(f"A PASS of Windows at {moment(when)}, in the case's {PARTS[where]}: WSL's zero-filled "
+                'pages taken back, what the case touched of them after it waited on the host; where the '
+                'timing is what the case observes, run it again')
+        if overlap:
+            state['overlapped'].append(f'{tag} ({", ".join(PARTS[w] for _, w in overlap)})')
         out(f'### case rc={rc} {utc()}')
         times.append(('the pull', time.monotonic() - t3))
     if rc == 0 and got and os.path.exists(got):
@@ -985,7 +1038,8 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
         with open(man, 'w') as f:
             f.write('\n'.join(keep + lines) + '\n')
     total = sum(d for _, d in times)
-    say(f'CASE {utc()} {prog} {tag}: rc={rc}, {total:.1f} s: ' + ', '.join(f'{n} {d:.1f} s' for n, d in times))
+    say(f'CASE {utc()} {prog} {tag}: rc={rc}, {total:.1f} s: ' + ', '.join(f'{n} {d:.1f} s' for n, d in times)
+        + ''.join(f'; A PASS at {moment(when)} in its {PARTS[where]}' for when, where in overlap))
     return rc
 
 
@@ -1037,8 +1091,11 @@ def run_cases(argv, reset, stamp):
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 5.7).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
-    state ={'session': None, 'stamp': stamp, 'starts': 0, 'kept': {},
-             'states': starts if reset == 'snapshot' else []}
+    # The watch: a canary of zeros looked at every 2 s, which marks each pass in which Windows takes
+    # WSL's zero-filled pages back (warm.py, RUN.md 5.7); `loaded`, the moment of the last load.
+    state = {'session': None, 'stamp': stamp, 'starts': 0, 'kept': {},
+             'states': starts if reset == 'snapshot' else [], 'watch': Watch(), 'loaded': time.time(),
+             'logged': 0, 'overlapped': []}
     emulator(state)
     appium = None
     failed = 0
@@ -1109,7 +1166,10 @@ def run_cases(argv, reset, stamp):
                 state['proc'].kill()
             adb('kill-server')
             part('stopped')
+    passes(state)
     say(f'{len(cases)} cases, {failed} failed')
+    # The cases a pass came during, each to be run again where its timing is what it observes.
+    say(f'{len(state["overlapped"])} cases a pass came during' + ''.join(f'\n  {c}' for c in state['overlapped']))
     return 1 if failed else 0
 
 

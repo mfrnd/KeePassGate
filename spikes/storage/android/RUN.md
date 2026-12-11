@@ -211,6 +211,13 @@ wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/rclone/s
   directory's bases into `~/kpg-emulator/files/bases/`; the KeePassDX measurement's OLD and NEW-*
   share their names with the overwrite measurement's, so a session of the KeePassDX batches has them
   staged over the others (`-Only` stages bases by name).
+- **Windows' page combining off.** The Windows machine the emulator runs on has page combining
+  turned off, since 2026-12-11 at 17:39 UTC: in an elevated PowerShell, `Disable-MMAgent
+  -PageCombining`, which `Get-MMAgent` then shows as `PageCombining : False`, and which
+  `Enable-MMAgent -PageCombining` undoes. With it on, Windows takes the pages of every process that
+  hold one byte value over and over out of memory about every 15 minutes, and the first snapshot
+  load after each such pass takes 18 to 25 s (5.7). The setting is the machine's, outside the
+  harness, and made by its owner.
 
 `stage.ps1` copies `scripts\` into `~/kpg-emulator/scripts/` as it stands, the scripts of `k2a\`,
 `kpdx\` and `kpd\` with the work directory written into their `env.sh`, and leaves out what the
@@ -256,13 +263,15 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
    Download, opens there at the case's first press; a picker that does not show the file within
    10 s is taken to Download by the device's root.
 4. **Each case**: the program stopped, so that it closes its connections while the device still
-   knows them (5.7); its state's snapshot loaded, 1.2 to 3.5 s; the device's clock set to the
-   host's, since a load brings back the clock as it was saved; a new session, since a load ends the
-   driver's instrumentation; the opened base put in place as the case's kind has it; the case's
-   steps; and, 2 s after its last step in the measurements' kinds (all but the k2a-store
-   measurement's), as their runs waited, everything it left pulled: every file in Download, or the
-   server's file and the cache, into `work/runs/<program>/<tag>/`, each with a line of its hash,
-   size and time. A case that ended without a failure copies its file to
+   knows them (5.7); where Windows has taken WSL's zero-filled pages back since the load before,
+   the emulator's memory read first by eight threads (5.7); its state's snapshot loaded, 1.2 to
+   3.5 s; the device's clock set to the host's, since a load brings back the clock as it was
+   saved; a new session, since a load ends the driver's instrumentation; the opened base put in
+   place as the case's kind has it; the case's steps; and, 2 s after its last step in the
+   measurements' kinds (all but the k2a-store measurement's), as their runs waited, everything it
+   left pulled: every file in Download, or the server's file and the cache, into
+   `work/runs/<program>/<tag>/`, each with a line of its hash, size and time. A case that ended
+   without a failure copies its file to
    `files/pulled/<program>/<tag>.kdbx` with a line in `files/pulled/manifest.txt`. A failed case
    keeps the device's whole system log and its network state beside its step log (`<tag>.logcat`,
    `<tag>.net`; they name the device's packages and paths and are not committed). An emulator that
@@ -270,7 +279,9 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
    prepared and saved again, and the case it stopped runs again, once. A case under which the device
    leaves an adb call unanswered past its bound fails (`guarded`); with the emulator found ended or
    hung after a failed case, the case runs again the same way, its first step log kept beside as
-   `<tag>.log.ended`.
+   `<tag>.log.ended`. A case during which Windows took WSL's zero-filled pages back is named so in
+   its step log, on its `CASE` line and in the run's last lines, to be run again where its timing
+   is what it observes (5.7).
 5. **The end**: the PIN taken away if a state set it, the snapshots deleted, the driver's server
    uninstalled, the emulator, the servers and adb stopped.
 
@@ -575,21 +586,115 @@ pinned in `tools.sha256` and fetched by `fetch-tools.sh emulator`). The loader's
 a page when the guest touches it, is refused while `QuickbootFileBacked` is on, as it is by default,
 and needs `userfaultfd`, which `vm.unprivileged_userfaultfd = 0` denies a user here.
 
-**A slow load.** On the ground a case's load, from the program stopped to the device answering
-after the snapshot, took 4.1 s at the median and 2.5 s at the least, and 43 of the 233 took over 15
-s, up to 52.9 s: 20 of the 52 loads of the states `sa` and `b`, those of the synchronize and
-background measurements, and 23 of the other 181. `snapload-repeat.sh` loads the
-snapshot over and over with nothing running and dumps every thread of a load still going after 4 s
-and after 8 s: 1 slow load in 60, 32.9 s (`snapload-repeat-1.txt`, `snapload-repeat-2.txt`). In it,
-the stretch of the emulator's own lines from the boot properties to the multi-display pipe, 0.2 s in
-a fast load, took 20.5 s, and two threads used a whole processor each throughout it
-(`snapload-repeat-slow.txt`): one in `AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::
-load`, restoring a block of the memory the graphics share with the host, waiting in `ppoll` for the
-stream it reads the block from, and one feeding that stream with `pread` 1 MB at a time, at about 21
-MB/s. The file was wholly in the page cache before every load, slow or not, and no load read more
-than 7 MB from the disk: the time is not the disk. Why in one load and not the next was not found.
+**A slow load.** On the ground a case's load, the console's wait and adb's, took 2.4 s at the median
+and 1.4 s at the least, and 40 of the 233 took over 15 s, up to 51.1 s: 19 of the 52 loads of the
+states `sa`, `sa-pin` and `b`, those of the synchronize and background measurements, and 21 of the
+other 181 (`scripts\probe\load_gaps.py`, `recorded\load-gaps-ground.txt`; by the `CASE` line's
+"snapshot load", which counts the program's stop and the clock's setting as well, 43). The state is
+not what decides; the moment is. **About every 15 minutes Windows takes out of every process's
+memory the pages that hold one byte value over and over, zeros above all, WSL's memory among them,
+and the first touch of each such page afterwards waits on the host**, at about 50 MB/s to a thread
+where memory is read at gigabytes a second. The first load after such a pass touches about a
+gigabyte of them and took 17.8 to 24.8 s in the probes below, the others 1.4 to 7.4 s. The probes,
+run inside WSL beside a running emulator, root where they read another user's process (outputs in
+`recorded\`):
+
+<!-- cspell:ignore vmmem dupread trimwatch loadwatch vmwatch hostmem slowstack memcpy smaps qcow vmstate -->
+<!-- cspell:ignore leftalone winzero guestbench -->
+
+1. **The passes.** `dupread.py` keeps three files and three buffers of 32 MB beside the emulator,
+   one of each holding zeros, one the same 4 KB page over and over and one random bytes, and reads
+   each every 30 s (`dupread.txt`): in 40 minutes, three times, 15.6 and 14.8 minutes apart, the
+   zeros were read at 23 to 93 MB/s from memory and from the page cache alike, while every other
+   read ran at gigabytes a second and nothing came from the disk. At each pass Windows' own figure
+   for WSL, the working set of `vmmemWSL`, fell at once, by 3.7 GB at the first, its private bytes
+   staying where they were (`hostmem.ps1`, run unelevated on the Windows side), and inside WSL
+   nothing moved: no page reclaimed, none read from the disk (`vmwatch.sh`). `trimwatch.py` marks
+   each pass by 16 MB of zeros of its own read every 2 s, and 15 s later reads 128 MB more of zeros
+   back with one thread and with eight: 48 to 52 MB/s, and 187 to 240 MB/s; six passes in a row
+   came 15.1 to 15.3 minutes apart (`snapload-trim\trimwatch.txt`). Which pages, and whose:
+   `leftalone.py` holds 64 MB each of zeros, of 0xFF bytes, of one random 4 KB page over and over
+   and of random bytes untouched across a pass, and at the pass of 17:22:59 the zeros and the 0xFF
+   bytes read back at 51 and 53 MB/s and wrote at 51 and 25, the other two read at 8,750 and 3,749
+   MB/s (`leftalone.txt`); and `winzero.ps1`, a Windows process of its own run unelevated, had its
+   64 MB of zeros taken in the same second, 33,632 page faults on the read after it, while its 64
+   MB of a repeated page stayed (`winzero.txt`). So the pass is Windows' memory manager, working
+   on every process alike, and not WSL's free page reporting, which reports free pages and only
+   WSL's: by the test of zeros and 0xFF taken and unique pages kept it is page combining, which
+   `Get-MMAgent` showed on, though pages repeating a random 4 KB block were kept too. Turning page
+   combining off ended the passes (item 6).
+2. **A slow load is the first after a pass.** `snapload-gap.sh` loads a snapshot every 4 minutes
+   with Settings drawn between, `loadwatch.sh` beside it (`snapload-gap\`): the two loads after a
+   pass took 17.8 and 24.8 s, the six others 2.3 to 7.4 s. `snapload-trim.sh` loads 40 s after
+   every pass and every 3 minutes between, `warm.py` before every second load of each kind
+   (`snapload-trim\`, whose `run.txt` names the forms `warm.py` took): the three plain loads after
+   a pass took 18.7, 21.9 and 19.8 s, the 26 loads between passes 1.4 to 5.8 s. In a slow load
+   the loading thread spends 9 to 15 s, most of it in user mode, and gdb found it writing the
+   snapshot's RAM into the guest's (`RamLoader::readDataFromDisk`) and copying the device state's
+   blocks of memory shared with the graphics into memory of the emulator's heap
+   (`MemBlock::load`, `memcpy`; `slowstack.sh`, `snapload-trim\slowstack.txt`), the blocks
+   zero-filled for the most part; the working set of `vmmemWSL` grew by 0.9 to 1.2 GB over each
+   such load, the pages the pass had taken coming back one at a time. The earlier repeat,
+   `snapload-repeat.sh`, ran without a watch for 6.5 and 5 minutes, loads 16 s apart: its one slow
+   load in 60 fits a pass, one coming in 11.5 minutes of loads, and so do its two threads at a
+   whole processor each, the block's loader in `ppoll` and the reader at 21 MB/s, which read the
+   device state back from the page cache (`snapload-repeat-slow.txt`).
+3. **Why `sa` and `b` more often.** Their cases run 7 to 12 minutes, against 1 to 4 for most
+   others, so most of their loads come after a pass. On the ground no load within 9 minutes of a
+   slow load was slow (0 of 112), and 31 of the 62 loads 12 to 21 minutes after one were; by the
+   time since the run's load before, 4 of 73 loads under 90 s were slow, and 16 of 31 at 300 s and
+   more.
+4. **The change, and the guard.** Eight threads bring the pages back about four times as fast as
+   one. `run.py` keeps a watch through the run (`warm.py`): a thread that reads 4 MB of zeros and
+   4 MB of random bytes of its own every 2 s, each in under 1 ms where no pass has come, and marks
+   a pass where the zeros turn more than 10 ms and eight times as slow as the bytes, since a
+   machine merely busy, or swapping, slows both alike. Before a load that a pass came before,
+   `run.py` reads the emulator's writable memory, every mapping holding 1 MB or more, about 4.9
+   GB, through `/proc/<pid>/mem` with eight threads, which Yama's ptrace scope 1 allows the
+   emulator's parent, and the snapshot's device state where the page cache holds it, its clusters
+   found in `cache.img.qcow2`'s own tables (`vmstate`, 194 MB for a snapshot at the launcher): 0.8
+   to 2.2 s where nothing was taken. After the pass of 17:22:59 it read 5.3 GB in 5.1 s and the load
+   then took 3.9 s, 9.0 s in all against 18.7 to 21.9 s for the plain loads after the passes before
+   (`snapload-trim\run.txt`, loads 29 and 4, 14, 24). A pass can still come during a load or
+   during a case's steps, and whatever the guest or the emulator then touches of the pages taken
+   waits on the host in the middle of what the case times. The guest's own fresh memory did not
+   show it: `guestbench.sh`, the guest's `dd` over 256 MB of new memory every 5 s, took 740 ms
+   across the pass of 17:22:59 against 200 at the median and up to 1,250 between passes
+   (`snapload-trim\guestbench.txt`), since the guest's free pages hold old data and not zeros;
+   the guest's zero-filled data, a program's cleared buffers among them, was not measured before
+   page combining was turned off. So the watch is a guard: each pass is a `PASS` line in the run's
+   log, a case it came during gets a line `A PASS of Windows at <moment>, in the case's <part>` in
+   its step log and `; A PASS at <moment> in its <part>` on its `CASE` line, and the run's last
+   lines name every such case. **A case a pass came during whose timing is what it observes is run
+   again**: the background measurement's, the races of 5.8, the paced cases of 5.2.
+5. **What was not taken.** Reading the snapshot's two files whole before each load
+   (`snapload-gap.sh`'s even loads): `ram.bin` holds no page of zeros and was never slow, while
+   `cache.img.qcow2` held 1.6 GB of zeros no load reads, 41 and 45 s to one thread after a pass.
+   Dropping `cache.img.qcow2` from the page cache after a pass, for the device state to come from
+   the disk: 4 s more a load, the block layer reading it at about 50 MB/s. The guest's memory alone
+   (`snapload-trim.sh`'s first form of `warm.py`): the pass had taken little of it, 3 GB read in
+   0.7 s after it, and the load still took 15.7 s. Fewer or smaller graphics blocks, through
+   `-gpu`, `-feature -HasSharedSlotsHostMemoryAllocator` or a smaller `hw.ramSize`: each changes the
+   device the program sees, and none was measured.
+6. **Page combining turned off.** A setting outside WSL's working area is not the harness's to
+   change; proposed to the machine's owner, who turned it off at 17:39 (5.1), with no restart.
+   The pass due at 17:53, 15.1 minutes after the one of 17:38:03 that `winzero.ps1` still saw, did
+   not come, nor the three after it (`combining-off\`). Over the hour after, the working set of
+   `vmmemWSL` fell only where WSL gave memory back, its private bytes falling with it
+   (`hostmem.txt`); `winzero.ps1` saw no page of its zeros taken; `trimwatch.py`'s three marks,
+   its canary slowed by the loads beside it, found its 128 MB of zeros read back at 1.1 to 4.0
+   GB/s; and `leftalone.py`'s zeros and 0xFF bytes, left alone 16 and 18 minutes, read back at 3.8
+   to 35 GB/s. The gate of 5.9 ran through the moment due at 17:53 with no `PASS`, its loads 1.5
+   to 3.2 s, and `snapload-gap.sh` over 60 loads 45 s apart, plain, from 17:57 to 18:43 through
+   the moments due at 18:08, 18:23 and 18:38, took 1.3 to 2.1 s a load, none slow
+   (`snapload-gap.txt`), where with page combining on the loads after a pass took 17.8 to 24.8 s.
+   The warming and the watch stay in `run.py`: should page combining come back on, as an update or
+   another machine may have it, the watch marks the passes, the loads after them are warmed, and a
+   case a pass came during is named.
+
 `run.py` writes a line for each load into the step log: the share of `ram.bin` in the page cache
-before it, what the emulator then read from the disk, and the console's and adb's waits.
+before it, whether a pass came since the load before, what was warmed and in how long, what the
+emulator then read from the disk, and the console's and adb's waits.
 
 **A load keeps the device's connections on the emulator's side.** A WebDAV case ends with the
 program holding its connection to the server open. The load that starts the next case takes the
@@ -617,7 +722,13 @@ went on so (`scripts\probe\recorded\kill-in-load\`). On the ground the device le
 once before a load, g5's first: the emulator started again, the states saved again in 41.2 s, the
 case run, its load 146.3 s. And the emulator hung once inside a case, under g2's `extmPD-r3`, an adb
 call of the case unanswered: `guarded` fails such a case and, the emulator found hung, the case
-runs again on the emulator started again (5.2); g2 ran without it and ended there (5.5).
+runs again on the emulator started again (5.2); g2 ran without it and ended there (5.5). The ending
+in a load does not share the slow load's cause. No load ended the emulator in the ground's 233, nor
+in the 113 of `snapload-gap.sh`, `snapload-trim.sh` and the gates of 5.9, 9 of them after a
+pass; the endings in a load came on 2026-12-06, five in one run within 15 minutes, each in the
+second or third load after the emulator started, where the passes come once in 15 minutes and slow
+the memory a load touches without failing it. `warm.py` reads the emulator's memory and writes
+none of it.
 
 **A press in the picker taken as a long press.** With touch and hold at Android's 0.4 s, which the
 measurements' states keep, a press on the file in the system picker can be taken as a long press:
@@ -687,9 +798,12 @@ their four (`adv-r1` to `r4`).
 - The tools' own tests, `scripts\proofs.py`: 48 of 48 as they must (5.6).
 - The ground read against itself, `reread.py <out> ground`: every part and every check as 5.6 has
   it.
-- The k2a-store measurement's batch on the emulator, run on 2026-12-08 from 12:47 to 13:00 UTC with
-  the steps its cases run as they stand, staged by `stage.ps1`: 10 of 10 cases ended, and held to the ground, its
-  reading 14 blocks of 14 the same and its questions 10 logs of 10.
+- The k2a-store measurement's batch on the emulator, run on 2026-12-11 from 17:42 to 17:56 UTC with
+  `run.py`'s watch and warming, staged by `stage.ps1`: 9 of 10 cases ended, `dav-AB-r1` at the
+  crash of 5.8 at "Synchronize cache copy with source", and ended when run again from 18:44 to
+  18:47; no pass came, Windows' page combining being off (5.1), and its loads took 1.5 to 3.2 s.
+  Held to the ground with the case run again in the place of its first run: its reading 14 blocks
+  of 14 the same and its questions 10 logs of 10.
 
 ## 6. `md5pair\`: KeePassDX's 32-bit attachment identity
 
