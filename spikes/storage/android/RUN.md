@@ -26,8 +26,8 @@ full run of every batch of the harness, laid out as the papers name their eviden
 paper cites and every check of `checks\` reads. A later run is held to the ground (5.6).
 
 The ground ran on 2026-12-08: 226 cases in six sessions on the emulator, and in a seventh, g6, four
-cases more and one case again (5.5), laid out into `ground\`, where every claim of the five checks
-holds (section 3).
+cases more and one case again (5.5); on 2026-12-11 an eighth, g7, ran a case eight times more; all
+laid out into `ground\`, where every claim of the five checks holds (section 3).
 
 ## 1. Where the papers' evidence is
 
@@ -81,7 +81,7 @@ exits 0 when exactly the claims its list in `scripts\expect\` names do not hold,
 | overwrite | `checks\overwrite.py` | 123 | 123 | `expect\overwrite.txt`: none |
 | synchronize | `checks\k2a_synchronize.py` | 209 | 209 | `expect\k2a-synchronize.txt`: none |
 | keepassdx | `checks\keepassdx.py` | 276 | 276 | `expect\keepassdx.txt`: none |
-| background | `checks\k2a_background.py` | 158 | 158 | `expect\k2a-background.txt`: none |
+| background | `checks\k2a_background.py` | 164 | 164 | `expect\k2a-background.txt`: none |
 
 `checks\tables.py --bases` holds measured 1.3's three base claims on the bases `run.ps1` makes
 again, and `scripts\compare_times.py` the background paper's 16 times on the ground. k2a-store's
@@ -358,8 +358,9 @@ second question, the write-protected mode's missing add button).
 | `k2a-sftp.txt` | background 5 | Keepass2Android over SFTP, with the first run of each case, whose host key question stands | 4 | `sa` |
 | `k2a-race.txt` | 5.8 | the six alternating turns three times more and state d with the merge setting on five times more, at their cases' pace, for the rate of the race | 8 | `sa` |
 | `k2a-bg-off.txt` | background 2 | state b with the merge setting off twice more, at its case's pace, for whether the synchronization the save starts reaches the server | 2 | `b` |
+| `k2a-bg-off-cause.txt` | background 2 | state b with the merge setting off eight times more, at its case's pace, watched beside the harness (`probe\bgmon.sh`), for what decides whether the synchronization the save starts reaches the server | 8 | `b` |
 
-230 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
+238 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.
@@ -420,8 +421,11 @@ throwaway files' password `<the password>`.
 
 ### 5.5 The ground
 
+<!-- cspell:ignore bgmon bginst idlerace -->
+
 Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, and its
-four lines the six did not run in a seventh, g6 (below), WSL's page cache dropped before and after
+four lines the six did not run in a seventh, g6, and `k2a-bg-off-cause.txt` on 2026-12-11 in an
+eighth, g7 (below), WSL's page cache dropped before and after
 each (5.7), the programs, the emulator and the tools the pinned ones
 of 5.1, each held to its pin at the start of each session, the bases `run.ps1`'s of that day. The
 harness ran as it stands but for one guard: sessions g1 to g3 ran without `guarded` in `run.py`,
@@ -437,6 +441,7 @@ without it the session ended (g2, below). Each session's run log is `ground\sess
 | g5 | 08:17 to 10:53 | `k2a-desk`, `k2a-sftp`, `k2a-race` | 18 | the two first runs of the SFTP cases, the second host key question left standing, as background 1 reports them |
 | again | 10:56 to 11:46 | the cases run again, in their batches' order | 22 | `ro-r1-a1`, the write-protected opening, which offers no add button (keepassdx 5) |
 | g6 | 14:51 to 15:14 | `kpd`'s two saves with nothing changed, `k2a-device`'s case 3b again, `k2a-bg-off` | 5 | none |
+| g7 | 2026-12-11, 20:35 to 21:40 | `k2a-bg-off-cause` | 8 | none |
 
 **What ran again**, in the session `again`, each ending without a failure but the deliberate
 `ro-r1-a1`: KeePassDX's `edit-carriers`; `kpdx-merge.txt` from `extmPD-r3` on (14 cases),
@@ -456,10 +461,21 @@ KeePassDroid and background cases were given the ground's `S-argon`, `SOLD` and 
 3b the `OLD` and `NEW-diff` `run.ps1` made again that day, whose dumps are the ground's but the first
 line (overwrite 1.4).
 
-230 cases in all, 233 with the two run again and case 3b, in 11.3 hours of sessions. Loads of a
-state's snapshot: 233, 43 of them over 15 s (5.7); the emulator was started again, cold, once,
+On 2026-12-08, 230 cases, 233 with the two run again and case 3b, in 11.3 hours of sessions. Loads
+of a state's snapshot: 233, 43 of them over 15 s (5.7); the emulator was started again, cold, once,
 before the first case of g5, the device leaving adb unanswered before the load, and every state
 prepared and saved again in 41.2 s.
+
+**The session g7**, on 2026-12-11, ran `k2a-bg-off-cause.txt`: state b of the background
+measurement with the merge setting off eight times more (`bg-b-amcoff-r4` to `r11`), each ending
+without a failure, laid out as repeats, with Windows' page combining off (5.1). Beside it,
+`scripts\probe\bgmon.sh` kept, apart from the cases' steps, the device log, the device's and the
+host's packets of the server's port, every change of the connections to the server, and the
+device's network, jobs, alarms and policy at the save and the thaw; `scripts\probe\bginst.py` cut
+them to each case, `<tag>.inst.txt` beside its step log. `scripts\probe\idlerace.py` holds the
+server as those cases hold it, without the emulator (`recorded\idlerace.txt`). What they decide is
+background 2. Its 8 loads took 1.9 to 2.9 s at the console and 0.2 to 0.7 s for adb, none after a
+pass. In all, 238 cases, 241 with the cases run again, in 12.4 hours of sessions.
 
 **Laid out** (5.4) into `ground\`: the source harness's cells first, then each session's cases in
 turn, a later session's tag over an earlier one's; `ground\sessions\layout.txt` and `console.txt`
