@@ -493,6 +493,90 @@ words:
   - fromcopy
   - nrewrites
   - nstops
+  # More identifiers of the store-as-a-whole probes and model, kept as they were recorded. The
+  # names the vectors print, as the mainline's word list has them: the field `inforce`,
+  # the acts `sealsee`, `compactsee`, `giveup` and `keepstore`, the rule letters `acdlprsu`,
+  # `CRUDLA`, `RLLA`, `CRUDL` and `crudl`, and the model's masks `crudla`, `crula`, `cula`
+  # and `rlap`. The model's own: the act `nmove`, the items `refid` and `refsub` and the sets
+  # `refids` and `refsubs`, the members `notafter`, `sealshown`, `compactshown` and `keptread`,
+  # the option `depform` of `store_runs.py`, the alphabet `handw`, the locals `rels`, `srcs`,
+  # `vrep`, `srep`, `rown`, `dadm`, `adms`, `byothers`, `sealwait`, `oldl`, `lednames`, `lohi`,
+  # `endmov`, `curx`, `gtxt`, `sjobs`, `sealcmp`, `sealdiff`, `usealing` and `unothing`,
+  # `unshrunk` in a comment of `restart_runs.py`, and `sflagged` and `scounted`, where a format
+  # string of `prune_runs.py` puts `%s` before a word. The probe's own: the case `offlist` of
+  # `owed.py` and its locals `eids`, `hsize`, `nitems`, `nmerge`, `lwhat` and `itemlen`; the
+  # steps `HEADDEL` and `VERDEL`; `nver` and `notarrived` of `prune.py`; `dkind` and `dtext`
+  # of `s34.py`; `byname`, `lostsets` and `HEXCHARS` of `read.py`; `KEYLABEL` of `store.py`;
+  # and `lruled`, `lrestates`, `ROWV` and `LEDGERING` of `vectors.py`.
+  - inforce
+  - sealsee
+  - compactsee
+  - giveup
+  - keepstore
+  - acdlprsu
+  - CRUDLA
+  - RLLA
+  - CRUDL
+  - crudl
+  - crudla
+  - crula
+  - cula
+  - rlap
+  - nmove
+  - refid
+  - refsub
+  - refids
+  - refsubs
+  - notafter
+  - sealshown
+  - compactshown
+  - keptread
+  - depform
+  - handw
+  - rels
+  - srcs
+  - vrep
+  - srep
+  - rown
+  - dadm
+  - adms
+  - byothers
+  - sealwait
+  - oldl
+  - lednames
+  - lohi
+  - endmov
+  - curx
+  - gtxt
+  - sjobs
+  - sealcmp
+  - sealdiff
+  - usealing
+  - unothing
+  - unshrunk
+  - sflagged
+  - scounted
+  - offlist
+  - eids
+  - hsize
+  - nitems
+  - nmerge
+  - lwhat
+  - itemlen
+  - HEADDEL
+  - VERDEL
+  - nver
+  - notarrived
+  - dkind
+  - dtext
+  - byname
+  - lostsets
+  - HEXCHARS
+  - KEYLABEL
+  - lruled
+  - lrestates
+  - ROWV
+  - LEDGERING
   # Git's setting for paths past Windows' limit, which the README names for a checkout.
   - longpaths
   # What the kdbx-places probes name, kept as they were recorded: the cipher ChaCha20 as
@@ -551,7 +635,9 @@ words:
   # switches of the `HideLock` plugin, `hideonly`, `keyfilter`, `dragsel`, `guardbin`,
   # `defaultaction`, `cancelsave`, `disableok` and `lockall`, its local `mvec`; the probe's command
   # `hlbase`, its tag `kpgtag` and the invented value `zqxsecret`; and the step names of `Cases.ps1`,
-  # `dblclick`, `dbase`, `disok`, `disyes`, `canyes` and `shiftdel`.
+  # `dblclick`, `dbase`, `disok`, `disyes`, `canyes` and `shiftdel`. And the window guard's: the
+  # commands `guardnames` and `guardcost` of `Desk.cs`, the locals `sgid` and `brnd` of `Guard.cs`,
+  # and the tour `gnames` of `Guard.ps1`.
   - hideonly
   - keyfilter
   - dragsel
@@ -570,6 +656,11 @@ words:
   - disyes
   - canyes
   - shiftdel
+  - guardnames
+  - guardcost
+  - sgid
+  - brnd
+  - gnames
   # Identifiers in the two Android measurements of 2026-11-16, which are carried unchanged: the
   # harness's step kinds and label words `appendto`, `typepwdx` and `waitchange`; the verbs
   # `makedx`, `mverdict` and `owverdict`, the base prefixes `HATT`, `HHIS` and `HNES`, the local
