@@ -1,0 +1,43 @@
+# snapload-trim.sh probe 95. warm.py took five forms over the run: at load 2 the guest's
+# memory and the whole of ram.bin and cache.img.qcow2 held in the page cache; at load 5 the
+# guest's memory, cache.img.qcow2 dropped from the page cache; at loads 7 and 9 the guest's
+# memory alone; at loads 10 to 19 every writable mapping of 1 MB or more; from load 20 on
+# that and the snapshot's device state (warm.py as committed).
+# Loads 14 and 19 had gdb attached twice each by slowstack.sh, which pauses the emulator.
+15:56:09
+### 2026-12-11T15:56:50.068Z booted after 40 s
+console 'avd snapshot save kpg-trim': 'OK' after 14.90 s
+load 1 at 16:00:21, no mark since the last load, plain: console 3.8 s, adb 0.3 s
+load 2 at 16:03:30, no mark since the last load, warmed: warmed 6917 MB in 3.8 s: console 4.7 s, adb 0.3 s
+load 3 at 16:06:33, no mark since the last load, plain: console 1.7 s, adb 0.3 s
+load 4 at 16:08:19, after the mark of 2026-12-11T16:07:10Z, plain: console 18.4 s, adb 0.3 s
+load 5 at 16:11:28, no mark since the last load, warmed: warmed 3072 MB in 0.5 s: console 5.5 s, adb 0.3 s
+load 6 at 16:14:30, no mark since the last load, plain: console 1.6 s, adb 0.3 s
+load 7 at 16:17:34, no mark since the last load, warmed: warmed 3072 MB in 0.5 s: console 1.4 s, adb 0.3 s
+load 8 at 16:20:36, no mark since the last load, plain: console 1.7 s, adb 0.3 s
+load 9 at 16:23:31, after the mark of 2026-12-11T16:22:29Z, warmed: warmed 3072 MB in 0.7 s: console 15.7 s, adb 0.3 s
+load 10 at 16:26:36, no mark since the last load, warmed: warmed 4867 MB in 1.4 s: console 3.5 s, adb 0.3 s
+load 11 at 16:29:41, no mark since the last load, plain: console 1.5 s, adb 0.3 s
+load 12 at 16:32:44, no mark since the last load, warmed: warmed 4866 MB in 0.8 s: console 1.2 s, adb 0.2 s
+load 13 at 16:35:47, no mark since the last load, plain: console 1.4 s, adb 0.2 s
+load 14 at 16:38:41, after the mark of 2026-12-11T16:37:35Z, plain: console 21.6 s, adb 0.3 s
+load 15 at 16:41:46, no mark since the last load, warmed: warmed 4896 MB in 1.4 s: console 2.5 s, adb 0.2 s
+load 16 at 16:44:50, no mark since the last load, plain: console 1.2 s, adb 0.2 s
+load 17 at 16:47:52, no mark since the last load, warmed: warmed 4896 MB in 0.8 s: console 1.1 s, adb 0.3 s
+load 18 at 16:50:54, no mark since the last load, plain: console 1.1 s, adb 0.3 s
+load 19 at 16:53:41, after the mark of 2026-12-11T16:52:43Z, warmed: warmed 4897 MB in 3.9 s: console 8.1 s, adb 0.6 s
+load 20 at 16:56:44, no mark since the last load, warmed: warmed 5101 MB in 0.9 s: console 1.5 s, adb 0.3 s
+load 21 at 16:59:48, no mark since the last load, plain: console 1.6 s, adb 0.3 s
+load 22 at 17:02:51, no mark since the last load, warmed: warmed 5141 MB in 0.8 s: console 1.1 s, adb 1.1 s
+load 23 at 17:05:57, no mark since the last load, plain: console 1.1 s, adb 1.1 s
+load 24 at 17:08:57, after the mark of 2026-12-11T17:07:49Z, plain: console 19.5 s, adb 0.3 s
+load 25 at 17:12:06, no mark since the last load, warmed: warmed 5261 MB in 2.2 s: console 2.9 s, adb 0.3 s
+load 26 at 17:15:07, no mark since the last load, plain: console 1.4 s, adb 0.3 s
+load 27 at 17:18:12, no mark since the last load, warmed: warmed 5262 MB in 0.8 s: console 1.7 s, adb 0.5 s
+load 28 at 17:21:14, no mark since the last load, plain: console 1.2 s, adb 0.3 s
+load 29 at 17:23:52, after the mark of 2026-12-11T17:22:59Z, warmed: warmed 5262 MB in 5.1 s: console 3.6 s, adb 0.3 s
+load 30 at 17:26:55, no mark since the last load, warmed: warmed 5262 MB in 0.8 s: console 1.4 s, adb 0.3 s
+load 31 at 17:29:57, no mark since the last load, plain: console 1.3 s, adb 0.2 s
+load 32 at 17:33:01, no mark since the last load, warmed: warmed 5326 MB in 0.9 s: console 1.3 s, adb 0.3 s
+no emulator left
+17:33:11

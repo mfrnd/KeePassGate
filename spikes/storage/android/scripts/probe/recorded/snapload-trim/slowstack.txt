@@ -1,0 +1,110 @@
+# slowstack.sh beside snapload-trim.sh, its stacks cut to the loading thread (LWP 176021) and the
+# thread busiest between the two captures (LWP 518501, the block layer's reader of the device state).
+== load still going after 4 s, at 2026-12-11T16:38:24Z
+Thread 113 (Thread 0x7955199f96c0 (LWP 176021) "qemu-system-x86"):
+#0  0x00007955298fa575 in __libc_pread64 (offset=<optimized out>, count=4096, buf=0x7954d1d41000, fd=53) at ../sysdeps/unix/sysv/linux/pread64.c:25
+#1  __libc_pread64 (fd=53, buf=0x7954d1d41000, count=4096, offset=947433480) at ../sysdeps/unix/sysv/linux/pread64.c:23
+#2  0x000055a0ca0f7de3 in android::snapshot::RamLoader::readDataFromDisk(android::snapshot::RamLoader::Page*, unsigned char*) ()
+#3  0x000055a0ca0f6f83 in android::snapshot::RamLoader::readAllPages() ()
+#4  0x000055a0ca1068f7 in ?? ()
+#5  0x000055a0c9f9c655 in ?? ()
+#6  0x000055a0c9d605da in ?? ()
+#7  0x000055a0c9f9fffd in ?? ()
+#8  0x000055a0c9f9fb68 in ?? ()
+#9  0x000055a0c9fa1675 in ?? ()
+#10 0x000055a0ca02e255 in ?? ()
+#11 0x000055a0ca12c55f in ?? ()
+#12 0x000055a0ca1268c6 in ?? ()
+#13 0x000055a0ca126db6 in ?? ()
+#14 0x000055a0ca01b4f8 in ?? ()
+#15 0x000055a0ca0839c7 in ?? ()
+#16 0x000055a0ca082b5e in ?? ()
+#17 0x000055a0ca084156 in ?? ()
+#18 0x000079552a5a0362 in ?? () from <home>/android-sdk/emulator/lib64/libglib2_linux-x86_64.so
+#19 0x000079552a5a01e2 in g_main_context_dispatch () from <home>/android-sdk/emulator/lib64/libglib2_linux-x86_64.so
+
+== after 8 s; the busiest thread between: LWP 176021, 265 ticks of 10 ms
+Thread 102 (Thread 0x7955199f96c0 (LWP 176021) "qemu-system-x86"):
+#0  __memcpy_avx_unaligned_erms () at ../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:660
+#1  0x000055a0c9f9cc95 in ?? ()
+#2  0x000055a0ca009bfc in ?? ()
+#3  0x000055a0ca0bc45b in android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::load(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*, android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock*) ()
+#4  0x000055a0ca0bd1e4 in android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::globalStateLoad(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*) ()
+#5  0x000055a0ca0b22db in android::emulation::goldfish_address_space_memory_state_load(android::base::Stream*) ()
+#6  0x000055a0ca01cfac in ?? ()
+#7  0x000055a0c9fa37b5 in ?? ()
+#8  0x000055a0c9f9ff17 in ?? ()
+#9  0x000055a0c9f9fb68 in ?? ()
+#10 0x000055a0c9fa1675 in ?? ()
+#11 0x000055a0ca02e255 in ?? ()
+#12 0x000055a0ca12c55f in ?? ()
+#13 0x000055a0ca1268c6 in ?? ()
+#14 0x000055a0ca126db6 in ?? ()
+#15 0x000055a0ca01b4f8 in ?? ()
+#16 0x000055a0ca0839c7 in ?? ()
+#17 0x000055a0ca082b5e in ?? ()
+#18 0x000055a0ca084156 in ?? ()
+#19 0x000079552a5a0362 in ?? () from <home>/android-sdk/emulator/lib64/libglib2_linux-x86_64.so
+
+== the load took 21.5 s
+== load still going after 4 s, at 2026-12-11T16:53:36Z
+Thread 93 (Thread 0x7955199f96c0 (LWP 176021) "qemu-system-x86"):
+#0  0x000079552991bc90 in __GI_ppoll (fds=0x55a10af27c40, nfds=1, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#1  0x000055a0ca083088 in ?? ()
+#2  0x000055a0c9e5979e in ?? ()
+#3  0x000055a0c9e59826 in ?? ()
+#4  0x000055a0c9fa24c6 in ?? ()
+#5  0x000055a0c9f9cc42 in ?? ()
+#6  0x000055a0ca009bfc in ?? ()
+#7  0x000055a0ca0bc45b in android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock::load(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*, android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::MemBlock*) ()
+#8  0x000055a0ca0bd1e4 in android::emulation::AddressSpaceSharedSlotsHostMemoryAllocatorContext::globalStateLoad(android::base::Stream*, address_space_device_control_ops const*, AddressSpaceHwFuncs const*) ()
+#9  0x000055a0ca0b22db in android::emulation::goldfish_address_space_memory_state_load(android::base::Stream*) ()
+#10 0x000055a0ca01cfac in ?? ()
+#11 0x000055a0c9fa37b5 in ?? ()
+#12 0x000055a0c9f9ff17 in ?? ()
+#13 0x000055a0c9f9fb68 in ?? ()
+#14 0x000055a0c9fa1675 in ?? ()
+#15 0x000055a0ca02e255 in ?? ()
+#16 0x000055a0ca12c55f in ?? ()
+#17 0x000055a0ca1268c6 in ?? ()
+#18 0x000055a0ca126db6 in ?? ()
+#19 0x000055a0ca01b4f8 in ?? ()
+
+Thread 2 (Thread 0x79541901b6c0 (LWP 518501) "qemu-system-x86"):
+#0  0x0000795529898e31 in __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x79541901a548, op=393, expected=0, futex_word=0x55a10af1ee78) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x79541901a548, clockid=0, expected=0, futex_word=0x55a10af1ee78) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55a10af1ee78, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x79541901a548, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x00007955298a4db0 in do_futex_wait (sem=sem@entry=0x55a10af1ee78, abstime=abstime@entry=0x79541901a548, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x00007955298a4e53 in __new_sem_wait_slow64 (sem=0x55a10af1ee78, abstime=0x79541901a548, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x000055a0ca097e4b in ?? ()
+#6  0x000055a0ca09dfe4 in ?? ()
+#7  0x000055a0ca098300 in ?? ()
+#8  0x000079552989cb64 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x0000795529929e8c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+== after 8 s; the busiest thread between: LWP 518501, 241 ticks of 10 ms
+Thread 79 (Thread 0x7955199f96c0 (LWP 176021) "qemu-system-x86"):
+#0  0x000079552991bc90 in __GI_ppoll (fds=0x55a10fee5d00, nfds=18, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+#1  0x000055a0ca098bc1 in ?? ()
+#2  0x000055a0ca08ca98 in ?? ()
+#3  0x000055a0c9e208b7 in ?? ()
+#4  0x000055a0c9e1cd3a in ?? ()
+#5  0x000055a0c9e1897e in ?? ()
+#6  0x000055a0c9e01ff4 in ?? ()
+#7  0x000055a0ca1ba293 in ?? ()
+#8  0x000079552989cb64 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x0000795529929e8c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+Thread 25 (Thread 0x79541901b6c0 (LWP 518501) "qemu-system-x86"):
+#0  0x0000795529898e31 in __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x79541901a548, op=393, expected=0, futex_word=0x55a10af1ee78) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x79541901a548, clockid=0, expected=0, futex_word=0x55a10af1ee78) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55a10af1ee78, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x79541901a548, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x00007955298a4db0 in do_futex_wait (sem=sem@entry=0x55a10af1ee78, abstime=abstime@entry=0x79541901a548, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x00007955298a4e53 in __new_sem_wait_slow64 (sem=0x55a10af1ee78, abstime=0x79541901a548, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x000055a0ca097e4b in ?? ()
+#6  0x000055a0ca09dfe4 in ?? ()
+#7  0x000055a0ca098300 in ?? ()
+#8  0x000079552989cb64 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#9  0x0000795529929e8c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+
+== the load took 8.6 s
