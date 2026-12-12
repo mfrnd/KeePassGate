@@ -17,7 +17,9 @@ using KeePassLib.Serialization;
 
 public static class Store
 {
-    const string Password = "test";
+    // ADDED (bins on the phones): the password a phone program's harness types, where the
+    // environment names it in KPG_STORE_PASSWORD; "test" otherwise, as every other part has it.
+    static readonly string Password = Environment.GetEnvironmentVariable("KPG_STORE_PASSWORD") ?? "test";
     public static readonly DateTime T0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     const string Notes = "KeePassGate data. Managed on the KPG tab in KeePass. Deleting an entry here revokes nothing.";
     static readonly byte[] Prefix = Encoding.ASCII.GetBytes("KPG/STOR");

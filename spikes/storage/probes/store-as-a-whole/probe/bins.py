@@ -88,7 +88,10 @@ def base(host, path, with_bin=False):
 def xc_rm(version, path, title):
     """keepassxc-cli rm: an entry deleted by KeePassXC, into its bin where the database keeps a bin."""
     import subprocess
-    p = subprocess.run([kp.XC[version], 'rm', path, '/General/' + title], input='test\n', capture_output=True,
+    # ADDED (bins on the phones): the password Store.cs is given, "test" unless the environment
+    # names a password
+    pw = os.environ.get('KPG_STORE_PASSWORD', 'test')
+    p = subprocess.run([kp.XC[version], 'rm', path, '/General/' + title], input=pw + '\n', capture_output=True,
                        text=True, creationflags=kp.NOWIN, cwd=os.path.dirname(path), timeout=600, check=False)
     return p.returncode, (p.stdout + p.stderr).strip()
 

@@ -4624,6 +4624,15 @@ Each line added or changed carries "ADDED (bins)".
   know (`STORE.md` §621 and §658).
 - `probe\bins.py`, `model\bin_runs.py`: new. `run.ps1`: `-Bins`. `compare.py`: `--bins`.
 
+For the phone programs, each line marked "ADDED (bins on the phones)": `Store.cs` takes its
+password from `KPG_STORE_PASSWORD` where the environment names a password, `"test"` otherwise, and
+`bins.py`'s `keepassxc-cli rm` types the same; `probe\bins_phone.py` is new. Its `make <dir>` writes
+the bases the Android harness's bins cases open (`spikes\storage\android\scripts\bins_cases.py`)
+under the harness's password, and keeps the model's state of each pair of copies in
+`work\phone-bins\`, which `run.ps1 -Bins` leaves alone; its `read <run> <dir>` reads what a session
+of those cases left. The Android family's `RUN.md` 5.4 has where its output goes. No part of
+`-Bins` sets the variable, so its outputs are unchanged.
+
 ### Defects and limits of this configuration
 
 Reported, not fixed.
