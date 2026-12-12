@@ -11,12 +11,13 @@ As the WSL user, KVM opened to that user first (the family's root-setup.sh, as r
 
     <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 
-with <case> one of `k2a_cases.CASES`, `kpdx_cases.CASES` or `kpd_cases.CASES`, and each VAR=value put into the
-case's context for its steps (ENTRY, TMODE, ANSWER, SETTING, PREFS, SRCNAME; NAME, the file's name,
-for a case run under an attempt's tag or a run the KeePassDX measurement named by its operation
-alone). Some are the run's own: ROUTINE, the routine the case runs, which its log's first line names
-with the program's version, and which makes its presses logged with their center and label as well
-(steps.py); KEEP=<base>[:<file>], the file the case left made a base for the cases after it, as the
+with <case> one of `k2a_cases.CASES`, `kpdx_cases.CASES`, `kpd_cases.CASES` or
+`bins_cases.CASES`, and each VAR=value put into the case's context for its steps (ENTRY, TMODE,
+ANSWER, SETTING, PREFS, SRCNAME; NAME, the file's name, for a case run under an attempt's tag or a
+run the KeePassDX measurement named by its operation alone). Some are the run's own: ROUTINE, the
+routine the case runs, which its log's first line names with the program's version, and which
+makes its presses logged with their center and label as well (steps.py); KEEP=<base>[:<file>],
+the file the case left made a base for the cases after it, as the
 KeePassDX measurement made its DX* bases of its own runs' files (only when the program wrote it,
 and only once a run); and the cases opening a base no case made are not run. PACE=<name> holds the
 case to its pace, `pace\\<name>.txt` (pace.py, steps.py). LOGCAT=<file> keeps the program's
@@ -93,6 +94,7 @@ from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import bins_cases
 import k2a_bg_cases
 import k2a_cases
 import kpd_cases
@@ -679,7 +681,7 @@ def server_for(state, kind, out):
         out(sh(script, 'sftp-start'))
 
 
-CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES}
+CASES = {**k2a_cases.CASES, **k2a_bg_cases.CASES, **kpdx_cases.CASES, **kpd_cases.CASES, **bins_cases.CASES}
 
 
 def keep_base(state, tag, work, name, opened_sha, what, out):

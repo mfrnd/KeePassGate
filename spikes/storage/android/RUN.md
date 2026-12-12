@@ -365,8 +365,12 @@ second question, the write-protected mode's missing add button).
 | `k2a-race-again.txt` | 5.8 | `k2a-race.txt`'s eight cases again under tags of their own, at their cases' pace, for the rate of the race | 8 | `sa` |
 | `k2a-bg-off-silent-more.txt` | background 2 | state b with the merge setting off eight times more after `k2a-bg-off-silent.txt`, as it runs them, for the outcome its eight did not bring | 8 | `b` |
 | `k2a-bg-off-pass-again.txt` | background 2 | the two runs of `k2a-bg-off-silent-more.txt` a pass of the watch came during, again under their own tags (5.7) | 2 | `b` |
+| `k2a-bins.txt` | bins, `measured-bins.md` 3.3, 4.4 | Keepass2Android: its delete in a database that keeps a bin and has none, then the bin deleted for good and a delete again, and a delete where the bin was deleted for good; its Synchronize over WebDAV ("Yes, merge" at a save) of the pairs of copies of the design's cells 2, 3, 4a, 4b, 4d and 4e, both forms, the program opening each copy | 26 | `none`, `sa` |
+| `kpd-bins.txt` | bins 3.3 | KeePassDroid: its delete in the same two databases | 2 | `kpd` |
+| `kpdx-bins.txt` | bins 3.3, 4.4 | KeePassDX: its deletes as Keepass2Android's, its bin selected where Keepass2Android deletes it; its "Merge from ..." of the same pairs, cells 4a and 4b in both forms and the others without the second item | 20 | `dx` |
+| `kpdx-bins-ext.txt` | bins 4.4 | KeePassDX's external-change path, OK and Merge data, over the pairs of 4a in both forms and 4e without the second item | 6 | `dx` |
 
-264 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
+318 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.
@@ -424,6 +428,14 @@ k2a-store measurement's files (`files/pulled/`) are read by the product's reader
 are laid out with the run's cases by `source_work.py <work>`, before them, so that a case of the
 emulator takes the place of a cell of the same tag; the k2a-store measurement's source jobs are read
 as its files are.
+
+The bins measurement's cases (`bn-`) are laid out as the family `bins`, `--family bins:^bn-`, below
+`bins\`: `runs\<program>\<tag>\` and `logs\runs\<program>\<tag>.log`, a WebDAV case's device-log
+excerpt beside its step log. Its files are read by the store-as-a-whole family's
+`probe\bins_phone.py read <record>\bins <bases>` into `bins\read.txt`, where `<bases>` is the
+directory `bins_phone.py make` wrote the session's bases into: the reading takes back the model's
+state of those same bases (`work\phone-bins\` of that family), so a later run is read over the bases
+it was given, and its files are held to the ground by the check alone (5.6).
 
 A record holds no database: what is kept of it is its text (dumps, diffs, verdicts, step logs, the
 console steps' labels), each file with LF line ends, the WSL home written `<home>` and the

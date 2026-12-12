@@ -1,0 +1,27 @@
+# cspell:ignore BNOBIN BPURGED SRCNAME typepwdx kkx kxx dxmf
+# The recycle bin as a record of the store (papers/ground/measured-bins.md), KeePassDX: who stamps,
+# as k2a-bins.txt has it, the bin selected where Keepass2Android deletes it; then its "Merge from
+# ..." of the pairs of copies of bins_phone.py, the program opening copy 0 and then copy 1, PHONE its
+# delete before the merge (`-`: none), the wait for the merge's write bounded at 150 s (WATCH). Cells
+# 4a and 4b in both forms, the others without the second item: on files cells 3, 4d and 4e read
+# alike in both forms (measured-bins.md 4), and a KeePassDX case takes five minutes.
+bn-dx-stamp BNOBIN - bn-dx-stamp-nobin DELS=NA,bin,NB TYPED=typepwdx
+bn-dx-stamp BPURGED - bn-dx-stamp-purged DELS=NB TYPED=typepwdx
+bn-dxmf BN-2kkx-0o BN-2kkx-0a bn-dxmf-2kkx-0 PHONE=- SRCNAME=kpdx-bn-dxmf-2kkx-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-2kkx-1o BN-2kkx-1a bn-dxmf-2kkx-1 PHONE=- SRCNAME=kpdx-bn-dxmf-2kkx-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-2kxx-0o BN-2kxx-0a bn-dxmf-2kxx-0 PHONE=- SRCNAME=kpdx-bn-dxmf-2kxx-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-2kxx-1o BN-2kxx-1a bn-dxmf-2kxx-1 PHONE=- SRCNAME=kpdx-bn-dxmf-2kxx-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-3x-0o BN-3x-0a bn-dxmf-3x-0 PHONE=- SRCNAME=kpdx-bn-dxmf-3x-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-3x-1o BN-3x-1a bn-dxmf-3x-1 PHONE=- SRCNAME=kpdx-bn-dxmf-3x-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4ax-0o BN-4ax-0a bn-dxmf-4ax-0 PHONE=NA SRCNAME=kpdx-bn-dxmf-4ax-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4ax-1o BN-4ax-1a bn-dxmf-4ax-1 PHONE=NB SRCNAME=kpdx-bn-dxmf-4ax-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4aw-0o BN-4aw-0a bn-dxmf-4aw-0 PHONE=NA SRCNAME=kpdx-bn-dxmf-4aw-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4aw-1o BN-4aw-1a bn-dxmf-4aw-1 PHONE=NB SRCNAME=kpdx-bn-dxmf-4aw-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4bx-0o BN-4bx-0a bn-dxmf-4bx-0 PHONE=- SRCNAME=kpdx-bn-dxmf-4bx-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4bx-1o BN-4bx-1a bn-dxmf-4bx-1 PHONE=NB SRCNAME=kpdx-bn-dxmf-4bx-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4bw-0o BN-4bw-0a bn-dxmf-4bw-0 PHONE=- SRCNAME=kpdx-bn-dxmf-4bw-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4bw-1o BN-4bw-1a bn-dxmf-4bw-1 PHONE=NB SRCNAME=kpdx-bn-dxmf-4bw-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4dx-0o BN-4dx-0a bn-dxmf-4dx-0 PHONE=- SRCNAME=kpdx-bn-dxmf-4dx-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4dx-1o BN-4dx-1a bn-dxmf-4dx-1 PHONE=- SRCNAME=kpdx-bn-dxmf-4dx-1-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4ex-0o BN-4ex-0a bn-dxmf-4ex-0 PHONE=NB SRCNAME=kpdx-bn-dxmf-4ex-0-src TYPED=typepwdx WATCH=150
+bn-dxmf BN-4ex-1o BN-4ex-1a bn-dxmf-4ex-1 PHONE=NB SRCNAME=kpdx-bn-dxmf-4ex-1-src TYPED=typepwdx WATCH=150

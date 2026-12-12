@@ -24,7 +24,10 @@ directory, and each family's check is pointed at its part with `--root`:
 - keepassdx, below `keepassdx\\`: a merge path's case (`mf...`, `ext...`) in `B\\<program>\\<tag>\\`
   and `logs\\B\\<program>\\<tag>.log`, an attempt the measurement did not count where its record
   keeps it (`KEEPASSDX_NOT_COUNTED`), any other as the first;
-- background, below `k2a-background\\`: as synchronize.
+- background, below `k2a-background\\`: as synchronize;
+- bins, below `bins\\`: as the first, with a WebDAV case's device-log excerpt beside its step log;
+  no base dumps and nothing read back here, its files being read by the store-as-a-whole family's
+  `bins_phone.py read` (RUN.md 5.4).
 
 A case goes to the first family whose regex matches its tag (`.*` when none is given). The bases'
 dumps of the family's record are copied from where `run.ps1` makes them (`work\\base\\`,
@@ -65,6 +68,9 @@ FAMILIES = {
                   'names': None},
     'background': {'dir': 'k2a-background', 'bases': os.path.join(ANDROID, 'sync', 'base'),
                    'names': ('SOLD', 'SNEW-fixed')},
+    # The recycle bin's cases: their bases are bins_phone.py's, which keeps no dumps, and their files
+    # are read by `bins_phone.py read` (RUN.md 5.4).
+    'bins': {'dir': 'bins', 'bases': None, 'names': ()},
 }
 # The KeePassDX measurement's bases its own cases make of the files they leave (`KEEP`), beside the
 # probe's.
@@ -253,7 +259,7 @@ def main(argv):
             # The device log's exceptions a synchronize or background case keeps (run.py's
             # `<tag>.logcat.txt`), beside its step log.
             excerpt = os.path.join(logs, prog, tag + '.logcat.txt')
-            if family in ('synchronize', 'background') and os.path.exists(excerpt):
+            if family in ('synchronize', 'background', 'bins') and os.path.exists(excerpt):
                 shutil.copy(excerpt, os.path.join(part, log[:-len('.log')] + '.logcat.txt'))
             runs = laid.setdefault(family, [])
             if run:
@@ -262,6 +268,8 @@ def main(argv):
     for family, runs in laid.items():
         part = os.path.join(fresh, FAMILIES[family]['dir'])
         print(f'{family}: {len(runs)} cases laid out below {part}')
+        if family == 'bins':
+            continue
         copy_bases(family, part, work)
         if family == 'keepassdx':
             summaries(part, each[family])

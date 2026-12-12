@@ -84,7 +84,7 @@ def first_part(record, name):
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     for n in os.listdir(record):
-        if n not in SUBS and n not in ('repeats', 'k2a-store', 'k2a-crash', 'sessions'):
+        if n not in SUBS and n not in ('repeats', 'k2a-store', 'k2a-crash', 'sessions', 'bins'):
             src = os.path.join(record, n)
             (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(d, n))
     return d

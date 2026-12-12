@@ -1,0 +1,13 @@
+# cspell:ignore typepwdx dxext
+# The recycle bin as a record of the store (papers/ground/measured-bins.md), KeePassDX's merge of an
+# external change: the pairs of copies of bins_phone.py whose cells have the program delete before
+# the merge, 4a in both forms and 4e without the second item, the program opening copy 0 and then
+# copy 1, PHONE its delete first, the arriving copy pushed over the file, "Merge data"; the wait for
+# the merge's write bounded at 150 s (WATCH). The other cells ran through "Merge from ..." alone
+# (kpdx-bins.txt), whose merge measured-keepassdx.md 3.2 reads alike to Merge data's where both end.
+bn-dxext BN-4ax-0o BN-4ax-0a bn-dxext-4ax-0 PHONE=NA TYPED=typepwdx WATCH=150
+bn-dxext BN-4ax-1o BN-4ax-1a bn-dxext-4ax-1 PHONE=NB TYPED=typepwdx WATCH=150
+bn-dxext BN-4aw-0o BN-4aw-0a bn-dxext-4aw-0 PHONE=NA TYPED=typepwdx WATCH=150
+bn-dxext BN-4aw-1o BN-4aw-1a bn-dxext-4aw-1 PHONE=NB TYPED=typepwdx WATCH=150
+bn-dxext BN-4ex-0o BN-4ex-0a bn-dxext-4ex-0 PHONE=NB TYPED=typepwdx WATCH=150
+bn-dxext BN-4ex-1o BN-4ex-1a bn-dxext-4ex-1 PHONE=NB TYPED=typepwdx WATCH=150

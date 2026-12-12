@@ -1,0 +1,32 @@
+# cspell:ignore BNOBIN BPURGED kkx kxx
+# The recycle bin as a record of the store (papers/ground/measured-bins.md), Keepass2Android: who
+# stamps, a delete in a database that keeps a bin and has none, then the bin deleted for good, then
+# a delete again, and a delete where KeePass deleted the bin for good; then its Synchronize of every
+# pair of copies of bins_phone.py, over WebDAV, the program opening copy 0 and then copy 1, PHONE
+# its delete before the save that merges (`-`: an entry added).
+bn-k2a-stamp BNOBIN - bn-k2a-stamp-nobin DELS=NA,bin,NB
+bn-k2a-stamp BPURGED - bn-k2a-stamp-purged DELS=NB
+bn-k2a BN-2kkx-0o BN-2kkx-0a bn-k2a-2kkx-0 PHONE=-
+bn-k2a BN-2kkx-1o BN-2kkx-1a bn-k2a-2kkx-1 PHONE=-
+bn-k2a BN-2kxx-0o BN-2kxx-0a bn-k2a-2kxx-0 PHONE=-
+bn-k2a BN-2kxx-1o BN-2kxx-1a bn-k2a-2kxx-1 PHONE=-
+bn-k2a BN-3x-0o BN-3x-0a bn-k2a-3x-0 PHONE=-
+bn-k2a BN-3x-1o BN-3x-1a bn-k2a-3x-1 PHONE=-
+bn-k2a BN-3w-0o BN-3w-0a bn-k2a-3w-0 PHONE=-
+bn-k2a BN-3w-1o BN-3w-1a bn-k2a-3w-1 PHONE=-
+bn-k2a BN-4ax-0o BN-4ax-0a bn-k2a-4ax-0 PHONE=NA
+bn-k2a BN-4ax-1o BN-4ax-1a bn-k2a-4ax-1 PHONE=NB
+bn-k2a BN-4aw-0o BN-4aw-0a bn-k2a-4aw-0 PHONE=NA
+bn-k2a BN-4aw-1o BN-4aw-1a bn-k2a-4aw-1 PHONE=NB
+bn-k2a BN-4bx-0o BN-4bx-0a bn-k2a-4bx-0 PHONE=-
+bn-k2a BN-4bx-1o BN-4bx-1a bn-k2a-4bx-1 PHONE=NB
+bn-k2a BN-4bw-0o BN-4bw-0a bn-k2a-4bw-0 PHONE=-
+bn-k2a BN-4bw-1o BN-4bw-1a bn-k2a-4bw-1 PHONE=NB
+bn-k2a BN-4dx-0o BN-4dx-0a bn-k2a-4dx-0 PHONE=-
+bn-k2a BN-4dx-1o BN-4dx-1a bn-k2a-4dx-1 PHONE=-
+bn-k2a BN-4dw-0o BN-4dw-0a bn-k2a-4dw-0 PHONE=-
+bn-k2a BN-4dw-1o BN-4dw-1a bn-k2a-4dw-1 PHONE=-
+bn-k2a BN-4ex-0o BN-4ex-0a bn-k2a-4ex-0 PHONE=NB
+bn-k2a BN-4ex-1o BN-4ex-1a bn-k2a-4ex-1 PHONE=NB
+bn-k2a BN-4ew-0o BN-4ew-0a bn-k2a-4ew-0 PHONE=NB
+bn-k2a BN-4ew-1o BN-4ew-1a bn-k2a-4ew-1 PHONE=NB

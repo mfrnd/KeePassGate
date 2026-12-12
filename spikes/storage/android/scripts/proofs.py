@@ -42,7 +42,7 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 A = os.path.dirname(SCRIPTS)
 GROUND = os.path.join(A, 'ground')
 SUBS = ('overwrite', 'k2a-synchronize', 'k2a-background', 'keepassdx', 'repeats', 'k2a-store', 'k2a-crash',
-        'sessions')
+        'sessions', 'bins')
 TIME = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ')
 rows = []
 

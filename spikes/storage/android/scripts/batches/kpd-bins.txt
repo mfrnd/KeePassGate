@@ -1,0 +1,6 @@
+# cspell:ignore BNOBIN BPURGED
+# The recycle bin as a record of the store (papers/ground/measured-bins.md), KeePassDroid: who
+# stamps, a delete in a database that keeps a bin and has none, and a delete where KeePass deleted
+# the bin for good. KeePassDroid offers no delete of a group and no merge.
+bn-kpd-stamp BNOBIN - bn-kpd-stamp-nobin DELS=NA
+bn-kpd-stamp BPURGED - bn-kpd-stamp-purged DELS=NB
