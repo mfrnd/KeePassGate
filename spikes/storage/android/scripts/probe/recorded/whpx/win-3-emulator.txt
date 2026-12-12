@@ -1,0 +1,28 @@
+# The lines of round 3's cold boot on Windows (win-3.txt) that name WHPX, a snapshot, adb or the stop,
+# each stamped with the UTC time it arrived; the SDK's place is <sdk>. Piped, the emulator writes
+# through a buffer: its lines arrived at 02:34:59 (98), 02:35:00 (36), 02:36:03 (7), 02:45:15,
+# 02:51:10, 02:54:38 and 02:58:42 (67 each), 03:00:31 (36) and 03:00:32 (19), so a stamp is when
+# its flush arrived, not when it was written: the snapshot saved at 02:37:50 arrived at 02:45:15.
+02:34:59 INFO         | Graphics backend: gfxstream
+02:34:59 INFO         | Initializing gfxstream backend
+02:34:59 WHPX on Windows 10.0.26300 detected.
+02:34:59 Windows Hypervisor Platform accelerator is operational
+02:36:03 INFO         | Boot completed in 63906 ms
+02:45:15 INFO         | Saving with gfxstream=1
+03:00:31 INFO         | Deleting snapshot kpg-bench
+03:00:32 INFO         | Wait for emulator (pid 4764) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+03:00:32 INFO         | Saving snapshot 'default_boot' took 1 ms
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015
+03:00:32 <sdk>\emulator\qemu\windows-x86_64\qemu-system-x86_64-headless.exe: WHPX: Failed to set virtual processor context, hr=c0350015

@@ -1,0 +1,48 @@
+02:30:59 host Windows; Android Debug Bridge version 1.0.41
+02:30:59 emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+02:30:59 accel-check: accel: | 0 | WHPX(10.0.26300) is installed and usable. | accel
+02:32:26 first boot (data wiped): adb online after 43.8 s, booted after 83.4 s
+02:34:54 first boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+02:35:59 cold boot: adb online after 30.5 s, booted after 59.6 s
+02:36:51 adb shell round trip ms: n=30 median 26.64 min 21.04 max 44.06
+02:36:53 guest shell loop 300000 ms: n=3 median 700.00 min 700.00 max 740.00
+02:36:54 guest dd 4 x 64 MB fresh memory ms: n=5 median 60.00 min 40.00 max 490.00
+02:36:55 guest md5sum 128 MB file ms: n=3 median 170.00 min 160.00 max 240.00
+02:36:57 guest write 256 MB and sync ms: n=3 median 710.00 min 700.00 max 850.00
+02:37:31 Settings cold start TotalTime ms: n=6 median 1440.50 min 1072.00 max 1767.00; host wall s: n=6 median 1.50 min 1.13 max 1.82
+02:37:40 uiautomator dump s: n=5 median 1.78 min 1.64 max 2.46
+02:37:50 snapshot save: 'OK' after 9.42 s
+02:39:53 load 1: 'OK' console 2.51 s, adb 120.15 s (adb never answered)
+02:40:25 load 2: 'OK' console 2.60 s, adb 0.24 s
+02:41:00 load 3: 'OK' console 2.36 s, adb 0.24 s
+02:41:35 load 4: 'OK' console 2.56 s, adb 0.24 s
+02:44:08 load 5: 'OK' console 2.37 s, adb 120.15 s (adb never answered)
+02:44:41 load 6: 'OK' console 3.06 s, adb 0.24 s
+02:47:16 load 7: 'OK' console 2.38 s, adb 120.13 s (adb never answered)
+02:47:49 load 8: 'OK' console 2.76 s, adb 0.25 s
+02:48:22 load 9: 'OK' console 2.37 s, adb 0.25 s
+02:48:56 load 10: 'OK' console 2.31 s, adb 0.24 s
+02:49:32 load 11: 'OK' console 2.39 s, adb 0.24 s
+02:50:05 load 12: 'OK' console 2.37 s, adb 0.24 s
+02:50:38 load 13: 'OK' console 2.39 s, adb 0.24 s
+02:51:11 load 14: 'OK' console 2.41 s, adb 0.24 s
+02:51:47 load 15: 'OK' console 2.38 s, adb 0.24 s
+02:52:20 load 16: 'OK' console 2.57 s, adb 0.24 s
+02:52:53 load 17: 'OK' console 2.37 s, adb 0.24 s
+02:53:25 load 18: 'OK' console 2.47 s, adb 0.24 s
+02:54:02 load 19: 'OK' console 2.39 s, adb 0.24 s
+02:54:38 load 20: 'OK' console 2.38 s, adb 0.24 s
+02:55:15 load 21: 'OK' console 2.40 s, adb 0.25 s
+02:55:47 load 22: 'OK' console 2.46 s, adb 0.24 s
+02:56:24 load 23: 'OK' console 2.36 s, adb 0.24 s
+02:57:00 load 24: 'OK' console 2.37 s, adb 0.24 s
+02:57:33 load 25: 'OK' console 2.38 s, adb 0.24 s
+02:58:06 load 26: 'OK' console 2.41 s, adb 0.24 s
+02:58:42 load 27: 'OK' console 2.34 s, adb 0.24 s
+02:59:18 load 28: 'OK' console 2.32 s, adb 0.24 s
+02:59:55 load 29: 'OK' console 2.37 s, adb 0.24 s
+03:00:31 load 30: 'OK' console 2.32 s, adb 0.24 s
+03:00:31 loads console s: n=30 median 2.38 min 2.31 max 3.06; adb s: n=30 median 0.24 min 0.24 max 120.15
+03:00:31 snapshot delete: 'OK'
+03:00:51 cold boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+03:00:52 done

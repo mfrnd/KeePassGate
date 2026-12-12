@@ -718,6 +718,52 @@ run inside WSL beside a running emulator, root where they read another user's pr
 before it, whether a pass came since the load before, what was warmed and in how long, what the
 emulator then read from the disk, and the console's and adb's waits.
 
+<!-- cspell:ignore WHPX emubench uiautomator -->
+
+**Windows' own hypervisor runs the guest faster and the emulator slower, and leaves the device
+unanswered after some loads.** Here the emulator runs on KVM inside WSL 2, which runs on Windows'
+hypervisor in a machine that is itself a guest. With the Windows feature `HypervisorPlatform` turned
+on, which takes a restart, the emulator built for Windows runs on Windows' hypervisor directly
+(WHPX), one level less. `scripts\probe\emubench.py` measures one emulator the same way on either
+host: emulator 37.2.13.0 and the system image of 5.1 on both, Windows' fetched by `whpx-setup.ps1`
+and pinned in `tools.sha256`; an AVD made from `kpg30`'s `config.ini` with data of its own, booted
+with its data wiped, then cold, with the harness's flags and `ANDROID_SNAPSHOT_COMPRESS=0`; the
+hosts one at a time, three rounds each on 2026-12-12, the median of each round (`recorded\whpx\`):
+
+| | WSL, KVM | Windows, WHPX |
+| --- | --- | --- |
+| A cold boot | 39.6, 37.9, 81.1 s | 62.5, 61.5, 59.6 s |
+| A snapshot saved | 10.2, 11.7, 11.4 s | 6.1, 6.5, 9.4 s |
+| A snapshot loaded, the console's wait | 1.20, 1.05, 1.06 s | 2.36, 2.38, 2.38 s |
+| Loads after which adb never answered in 120 s | 0 of 10, 0 of 10, 0 of 30 | 0 of 10, 1 of 10, 3 of 30 |
+| adb's round trip | 32, 29, 35 ms | 27, 27, 27 ms |
+| The guest's shell loop | 780, 730, 770 ms | 670, 620, 700 ms |
+| `dd` over 256 MB of fresh memory | 340, 550, 670 ms | 90, 80, 60 ms |
+| `md5sum` over a file of 128 MB | 550, 480, 390 ms | 170, 200, 170 ms |
+| 256 MB written and synced | 2.38, 1.81, 2.30 s | 0.74, 0.84, 0.71 s |
+| Settings started cold, `am start -W` | 1.63, 1.71, 1.66 s | 1.18, 1.22, 1.44 s |
+| A `uiautomator dump` | 2.00, 1.94, 1.92 s | 1.65, 1.84, 1.78 s |
+
+The guest's own work is quicker on WHPX, by most where it touches memory and the disk: `dd` over
+fresh memory took a quarter to a tenth as long, `md5sum` and the write a third to a half, a cold
+start of Settings 12 to 31 percent less and a dump of the screen 4 to 18 percent less. The
+emulator's work around the guest is slower: a cold boot 59.6 to 62.5 s against WSL's 37.9 and
+39.6 s (its third took 81.1 s, longer than any of Windows'), and a load about 1.2 s longer;
+only the save, which writes the guest's memory out, is quicker. After 4 of the 50 loads on Windows
+the device answered adb for none of the probe's 120 s, and the load after each was answered in
+0.24 or 0.25 s; after none of the 50 in WSL. The emulator's `WHPX: Failed to set virtual
+processor context, hr=c0350015` is in the logs of the three cold boots that loaded, 1, 2 and 14
+times against their 0, 1 and 3 loads left unanswered, and in none of the three first boots, which
+load nothing. When it was written the logs do not show: piped, the emulator writes through a
+buffer, whose lines arrived 67 at a time while the loads ran (`win-3-emulator.txt`). **So the
+harness stays in WSL.** Of the 11.8 h the 241 `CASE` lines of `ground\sessions\` account for,
+10.5 h are the cases' steps, and most of the longest batches' time goes to the pace and the
+program's own timers, which no hypervisor shortens; each load would take about 1.2 s more; and a
+device left unanswered after a load is a case run again after a cold start with every state
+prepared again (5.2), at the rate measured about 19 of those 241 loads. Windows Defender's
+real-time scanning was on for the emulator's files on Windows, and nothing was measured without
+it. `HypervisorPlatform` stays on: the WSL rounds above ran with it.
+
 **A load keeps the device's connections on the emulator's side.** A WebDAV case ends with the
 program holding its connection to the server open. The load that starts the next case takes the
 device back to a state that knows nothing of that connection, and the emulator's network side keeps

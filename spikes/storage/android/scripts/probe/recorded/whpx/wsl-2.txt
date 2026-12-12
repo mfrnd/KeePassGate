@@ -1,0 +1,28 @@
+01:33:59 host Linux; Android Debug Bridge version 1.0.41
+01:33:59 emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+01:33:59 accel-check: accel: | 0 | KVM (version 12) is installed and usable. | accel
+01:34:48 first boot (data wiped): adb online after 29.1 s, booted after 48.8 s
+01:36:58 first boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+01:37:41 cold boot: adb online after 25.5 s, booted after 37.9 s
+01:38:31 adb shell round trip ms: n=30 median 28.82 min 9.88 max 99.52
+01:38:34 guest shell loop 300000 ms: n=3 median 730.00 min 670.00 max 820.00
+01:38:37 guest dd 4 x 64 MB fresh memory ms: n=5 median 550.00 min 330.00 max 740.00
+01:38:40 guest md5sum 128 MB file ms: n=3 median 480.00 min 470.00 max 570.00
+01:38:45 guest write 256 MB and sync ms: n=3 median 1810.00 min 1180.00 max 1960.00
+01:39:23 Settings cold start TotalTime ms: n=6 median 1712.00 min 1589.00 max 2637.00; host wall s: n=6 median 1.82 min 1.68 max 2.89
+01:39:33 uiautomator dump s: n=5 median 1.94 min 1.75 max 2.75
+01:39:45 snapshot save: 'OK' after 11.67 s
+01:39:50 load 1: 'OK' console 4.36 s, adb 0.29 s
+01:40:25 load 2: 'OK' console 1.17 s, adb 0.27 s
+01:40:58 load 3: 'OK' console 1.03 s, adb 0.24 s
+01:41:31 load 4: 'OK' console 1.06 s, adb 0.27 s
+01:42:04 load 5: 'OK' console 1.03 s, adb 0.26 s
+01:42:37 load 6: 'OK' console 1.06 s, adb 0.25 s
+01:43:11 load 7: 'OK' console 1.03 s, adb 0.27 s
+01:43:44 load 8: 'OK' console 1.04 s, adb 0.25 s
+01:44:18 load 9: 'OK' console 1.06 s, adb 0.26 s
+01:44:51 load 10: 'OK' console 1.05 s, adb 0.26 s
+01:44:51 loads console s: n=10 median 1.05 min 1.03 max 4.36; adb s: n=10 median 0.26 min 0.24 max 0.29
+01:44:51 snapshot delete: 'OK'
+01:44:54 cold boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+01:44:54 done

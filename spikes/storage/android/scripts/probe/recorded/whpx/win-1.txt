@@ -1,0 +1,28 @@
+01:05:55 host Windows; Android Debug Bridge version 1.0.41
+01:05:55 emulator: Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+01:05:55 accel-check: accel: | 0 | WHPX(10.0.26300) is installed and usable. | accel
+01:07:30 first boot (data wiped): adb online after 49.9 s, booted after 90.5 s
+01:10:09 first boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+01:11:17 cold boot: adb online after 32.6 s, booted after 62.5 s
+01:12:08 adb shell round trip ms: n=30 median 26.64 min 18.57 max 50.46
+01:12:10 guest shell loop 300000 ms: n=3 median 670.00 min 640.00 max 750.00
+01:12:11 guest dd 4 x 64 MB fresh memory ms: n=5 median 90.00 min 60.00 max 280.00
+01:12:13 guest md5sum 128 MB file ms: n=3 median 170.00 min 170.00 max 230.00
+01:12:16 guest write 256 MB and sync ms: n=3 median 740.00 min 720.00 max 900.00
+01:12:48 Settings cold start TotalTime ms: n=6 median 1177.00 min 1011.00 max 1588.00; host wall s: n=6 median 1.25 min 1.05 max 1.68
+01:12:57 uiautomator dump s: n=5 median 1.65 min 1.64 max 2.04
+01:13:03 snapshot save: 'OK' after 6.08 s
+01:13:06 load 1: 'OK' console 2.60 s, adb 0.25 s
+01:13:39 load 2: 'OK' console 2.36 s, adb 0.24 s
+01:14:13 load 3: 'OK' console 2.37 s, adb 0.24 s
+01:14:46 load 4: 'OK' console 2.34 s, adb 0.24 s
+01:15:19 load 5: 'OK' console 2.59 s, adb 0.25 s
+01:15:52 load 6: 'OK' console 2.31 s, adb 0.24 s
+01:16:26 load 7: 'OK' console 2.96 s, adb 0.25 s
+01:17:02 load 8: 'OK' console 2.34 s, adb 0.24 s
+01:17:36 load 9: 'OK' console 2.52 s, adb 0.24 s
+01:18:08 load 10: 'OK' console 2.35 s, adb 0.24 s
+01:18:08 loads console s: n=10 median 2.36 min 2.31 max 2.96; adb s: n=10 median 0.24 min 0.24 max 0.25
+01:18:09 snapshot delete: 'OK'
+01:18:29 cold boot: stopped ('OK: killing emulator, bye bye\r\nOK')
+01:18:29 done

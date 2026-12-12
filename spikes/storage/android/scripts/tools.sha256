@@ -24,6 +24,18 @@ sha512-OMGqOnxH1Gk0oCwThprn39PtG+prKOx5b6K9rUjichv5TAhZzeIMiPcJ2ZvJvwdJAEBXF2Yar
 # fetch-tools.sh checks as well; the SHA-256 is the file's that arrived with that SHA-1.
 a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26  emulator-37.3.10/emulator-linux_x64-16970787.zip  -  https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip
 #
+# The harness's emulator 37.2.13 (build 16740729), platform tools and system image built for
+# Windows, for the measurement of RUN.md 5.7 that runs the emulator on Windows' own hypervisor
+# (WHPX) beside WSL's KVM; `probe\whpx-setup.ps1` fetches them. On 2026-12-12 Google's SDK
+# repository listed 37.3.10 and 37.4.3 and no longer this build, so the emulator's SHA-256 is the
+# file's that arrived from dl.google.com at 455,344,678 bytes, its emulator.exe and QEMU signed by
+# Google LLC; the platform tools' and the image's SHA-1, which the repository publishes
+# (7fea85bc18d0480bc81d3603952d666f49496e5a, 6ae21030eaadc041078444d3798e4b399f3e787d), the script
+# checks as well. The image is the package the harness's SDK installed in WSL.
+625276a1d3ac6b15d00f8aad5e233e7dc3a7cb71435f97d64e3be298399e171d  emulator-37.2.13-win/emulator-windows_x64-16740729.zip  -  https://dl.google.com/android/repository/emulator-windows_x64-16740729.zip
+89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d  platform-tools-37.0.3-win/platform-tools_r37.0.3-win.zip  -  https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip
+daae27654be74ae83a484daea4db2c0c77b4f4ad661a645bd5f36d96ce03e4d5  sysimg-30-google_apis-x86_64-r16/x86_64-30_r16.zip  -  https://dl.google.com/android/repository/sys-img/google_apis/x86_64-30_r16.zip
+#
 # Keepass2Android 1.16-r2 (2026-11-30), the newest release on 2026-12-06, for one question only:
 # whether the crash at "Synchronize cache copy with source" of RUN.md 5.8 is still in it. The
 # measurement's release stays 1.15-r6, pinned in the family's android.sha256. The hash is the
