@@ -110,6 +110,7 @@ time reads as the moment of reading (X12).
 | A node's place | kept | Synchronize carries a move, and of two moves of a node the later move wins; Overwrite if newer, Overwrite existing and Keep existing leave the node where the open copy had it (`grant-only`, `rules-central`) | |
 | Entries as such | kept | two different entries added to the same group, in a copy each, both arrive under all five methods in both directions | X1 |
 | Groups as such | kept | Create new IDs makes the arriving root an empty group and adds the arriving top-level groups again, so every group and entry is present twice; a deleted entry comes back as a copy under a new identifier | X1, X3, X4 |
+| The recycle bin, `RecycleBinUuid` and `RecycleBinChanged` | the step of the window's delete that makes a first bin, `EnsureRecycleBin`, leaves `RecycleBinChanged` as it was, and so does a new bin made once the bin is deleted for good (`store-as-a-whole`, `-Bins`) | a single bin is kept. Synchronize and Overwrite if newer take the arriving copy's where its `RecycleBinChanged` is strictly newer or the open copy names none, and keep the open copy's otherwise, so between two bins KeePass made the direction decides; Synchronize writes the choice to both files. Overwrite existing takes the arriving copy's always, Keep existing the open copy's always, an absent bin included; Create new IDs keeps the open copy's and takes the arriving `RecycleBinChanged` where newer. Every method but Keep existing names no bin where the bin it would name is absent. The bin that loses is an ordinary group, holding what the method moved into it; under Create new IDs the arriving bin is a new group under a new identifier, holding copies (180 cells, `store-as-a-whole`, `-Bins`) | |
 
 **Two commands behind KeePass's menus**, called through KeePassLib (X10). Delete Empty Groups
 deleted 4 groups, a group holding only notes and custom data among them. Delete Duplicate Entries
@@ -205,6 +206,7 @@ of 8), whose claims are about entries, groups and deletion records.
 | Deletion records | kept, with the recycle bin | never applied and never copied: everything a copy deleted comes back into that copy beside its records (16 of 16 in each of four scenarios), and the other copy never receives a record (16 of 16) |
 | A node's place | kept; the previous parent dropped by 2.4.2 and 2.6.6 | a move arrives. When the other copy edited the moved entry, the result holds that copy's content in the new group with that copy's older location time; into the moving copy with no previous parent, into the other copy with the previous parent from 2.7.12 |
 | Entries and groups as such | kept | an entry or a group only one copy holds arrives (16 of 16); no merge removes an entry or a group the target holds (16 of 16). The source's recycle bin arrives as an ordinary group |
+| The recycle bin, `RecycleBinUuid` and `RecycleBinChanged` | `keepassxc-cli rm` makes a bin where the database has none and sets `RecycleBinChanged` to the moment of the command, 4 of 4 releases (`store-as-a-whole`, `-Bins`) | the target's bin, in every release and either direction; a bin the target names that is absent from the file is cleared. The source's bin arrives as an ordinary group holding what was deleted into it (`store-as-a-whole`, `-Bins`) |
 
 A plain save also drops unknown XML elements at 8 positions in every release, keeps the exclusion
 from reports in 2.7.12 and 2.8.0 and loses it in 2.4.2 and 2.6.6, and writes 4.0 in 2.4.2 and
@@ -546,6 +548,13 @@ time.
   arrives, and loses its location time when the other copy edited the entry. Keepass2Android:
   carried in both directions. KeePassDX: a move made without a new modification time follows the
   arriving copy, and KeePassDX's own move gives the entry a new modification time.
+- **Which recycle bin a merge keeps.** A database names a single bin, so of two copies that each
+  made a bin a merge keeps a single bin, and the other is an ordinary group from then on, holding
+  what the method moved into it. KeePass's Synchronize and Overwrite if newer decide by
+  `RecycleBinChanged`, which KeePass's delete leaves as it was and KeePassXC's stamps; Overwrite
+  existing takes the arriving copy's bin, and Keep existing, Create new IDs and every KeePassXC
+  merge keep the open copy's (sections 2.1 and 2.2; the store's record of the bin, section 4.31).
+  The phone programs were not run for it.
 - **Whether a program merges or asks before it writes over a changed file** (section 3.1): KeePass
   at every save through its save command, not at Save As; KeePassXC in every sequence run;
   Keepass2Android at every save and synchronization; KeePassDX and KeePassDroid never.
@@ -2963,6 +2972,33 @@ from outside, and no failure but one: a history in which a write over a split co
 foreign retirement for one of `a0`, deleted the database's authority and let the foreign store
 grant `rw`, which fails as first measured and not with the correction.
 
+### 4.31 The recycle bin as a record of the store
+
+`store-as-a-whole`, run with its switch `-Bins`; its record is `recorded-bins\` and its report
+`papers\ground\measured-bins.md`. Review 4's T049, and the design measured before it is built: a
+version of the object `bin:<group>` out of reach, written at every write of the plugin's own where
+the database keeps a bin and the current bin has none in force; a bin made with the store at Create
+where the database keeps none; every group such a version names out of the API's reach wherever it
+sits; a version kept for good, restated by the summary entry and read by its history; and a release
+by the operator alone, which a concurrent version out of reach meets as out of reach. Every part
+ran twice with the same outputs.
+
+**Closed**: every cell in which both copies' bins were recorded before the merge, 64 of 64 under
+every method that matches identifiers and every `keepassxc-cli` release in both directions; a
+recorded bin deleted for good and brought back by a KeePassXC merge, out of reach by its record in
+4 of 4; and, with the bin made with the store, the first deletes in KeePass or in KeePassXC merged
+before any write. **Open**: Create new IDs, whose copy of a bin no record names, 18 of 180 cells
+in each form; and a bin no write of the plugin's own recorded before the merge, 7 cells with the
+bin made with the store, all of them a new bin made after the shared bin was deleted for good, and
+24 without it. In the model, 20,000 histories over two copies and over three in each form, a bin
+never recorded ended reachable in 26 and 16 with the bin made with the store, 910 and 853 without
+it and 1,467 and 1,351 with no record of the bin; no history ended narrower than its ideal where a
+release is in force, and the store's own failures were the same with every act of the bin's taken
+out. **The rest of the store**: the record outlived a deletion by hand with and without a deletion
+record, an edit, Compact store and Seal again, and the group became reachable only where the record
+and the summary entry were both deleted with no deletion record and the store sealed again
+(`STORE.md` §639 row 3); a reading that knows no type `bin` stops the store as `outdated`.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
@@ -3606,7 +3642,8 @@ the composed store, a window, the emulator, or something else.
   Entries, Delete Empty Groups and Database Maintenance. Not run: the template menu; XML Replace,
   which is read; what each import method kept, item by item, in a file, since an import is not saved
   by itself and only its counts in memory were read; Synchronize with a file under another key, or
-  over a network URL.
+  over a network URL; the window's delete that makes a first recycle bin, whose step
+  `EnsureRecycleBin` was called by reflection with no window (section 4.31).
 - **The entry and group dialogs.** The entry dialog against a plugin's write was run (section 2.1);
   not run: a rule written from the grant editor at OK, Cancel and Escape; a plugin's write to an
   open entry's attachments, tags or custom data; the group dialog against a plugin's write, which is
