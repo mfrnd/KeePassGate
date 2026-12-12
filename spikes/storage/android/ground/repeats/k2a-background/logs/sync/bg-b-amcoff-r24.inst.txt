@@ -1,0 +1,1184 @@
+# bg-b-amcoff-r24: what bgmon.py and the packets kept of the case, 2026-12-12T11:59:13Z to 12:07:03Z
+## the program's lines of the device log
+11:59:30.711 5490 5490 W keepass2androi: Unexpected CPU variant for X86 using defaults: x86_64
+11:59:30.808 5490 5490 I keepass2androi: The ClassLoaderContext is a special shared library.
+11:59:30.823 5490 5490 I keepass2androi: The ClassLoaderContext is a special shared library.
+11:59:30.959 5490 5490 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+11:59:30.961 5490 5490 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+11:59:31.064 5490 5490 D DOTNET: AndroidCryptoNative_InitLibraryOnLoad: jint AndroidCryptoNative_InitLibraryOnLoad(JavaVM *, void *) in /__w/1/s/src/native/libs/System.Security.Cryptography.Native.Android/pal_jni.c
+11:59:31.065 5490 5490 D DOTNET: GetOptionalClassGRef: optional class com/android/org/conscrypt/OpenSSLEngineImpl was not found
+11:59:31.943 5490 5490 D KP2A: Creating application keepass2android.keepass2android. Version=254 (Thread ID: 1) (Main Looper)
+11:59:32.309 5490 5530 D libEGL: loaded /vendor/lib64/egl/libEGL_emulation.so
+11:59:32.312 5490 5530 D libEGL: loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11:59:32.314 5490 5530 D libEGL: loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11:59:32.469 5490 5490 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+11:59:32.660 5490 5490 D KP2A: KeePass.OnCreate 0 (instance=0) (Thread ID: 1) (Main Looper)
+11:59:32.665 5490 5490 D KP2A: KeePass:apptask= 0 (Thread ID: 1) (Main Looper)
+11:59:32.666 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+11:59:32.667 5490 5490 D KP2A: Task in activity KeePass 0 changed to NullTask (Thread ID: 1) (Main Looper)
+11:59:32.667 5490 5490 D KP2A: KeePass.OnCreate (Thread ID: 1) (Main Looper)
+11:59:32.742 5490 5490 D KP2A: KeePass.OnStart 0 (Thread ID: 1) (Main Looper)
+11:59:32.742 5490 5490 D KP2A: KeePass.OnStart (Thread ID: 1) (Main Looper)
+11:59:32.778 5490 5490 I WebViewFactory: Loading com.google.android.webview version 83.0.4103.106 (code 410410686)
+11:59:32.826 5490 5490 I keepass2androi: The ClassLoaderContext is a special shared library.
+11:59:32.830 5490 5490 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product
+11:59:32.845 5490 5490 I keepass2androi: The ClassLoaderContext is a special shared library.
+11:59:32.851 5490 5490 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/WebViewGoogle/lib/x86_64:/product/app/WebViewGoogle/WebViewGoogle.apk!/lib/x86_64:/product/app/TrichromeLibrary/TrichromeLibrary.apk!/lib/x86_64:/product/lib64:/system/product
+11:59:33.003 5490 5543 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+11:59:33.036 5490 5490 I cr_LibraryLoader: Loaded native library version number "83.0.4103.106"
+11:59:33.038 5490 5490 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+11:59:33.042 5490 5490 I TetheringManager: registerTetheringEventCallback:keepass2android.keepass2android
+11:59:33.084 5490 5490 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/keepass2android.keepass2android/cache/WebView/Crashpad: No such file or directory (2)
+11:59:33.487 5490 5608 D HostConnection: HostConnection::get() New Host Connection established 0x7ac202da97d0, tid 5608
+11:59:33.494 5490 5592 W cr_media: Requires BLUETOOTH permission
+11:59:33.494 5490 5608 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_
+11:59:33.503 5490 5608 D EGL_emulation: eglCreateContext: 0x7ac1f2dfaa70: maj 3 min 0 rcv 3
+11:59:33.504 5490 5608 D EGL_emulation: eglMakeCurrent: 0x7ac1f2dfaa70: ver 3 0 (tinfo 0x7ac192e5f260) (first time)
+11:59:33.641 5490 5608 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+11:59:33.642 5490 5608 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+11:59:33.651 5490 5608 D EGL_emulation: eglCreateContext: 0x7ac1f2dfd3b0: maj 3 min 0 rcv 3
+11:59:33.676 5490 5490 D KP2A: Going to foreground (Thread ID: 1) (Main Looper)
+11:59:33.720 5490 5490 D KP2A: KeePass.OnResume 0 (Thread ID: 1) (Main Looper)
+11:59:33.720 5490 5490 D KP2A:  DB null 0 (Thread ID: 1) (Main Looper)
+11:59:33.720 5490 5490 D KP2A: KeePass.OnResume (Thread ID: 1) (Main Looper)
+11:59:33.796 5490 5490 I Choreographer: Skipped 124 frames!  The application may be doing too much work on its main thread.
+11:59:33.867 5490 5528 D HostConnection: HostConnection::get() New Host Connection established 0x7ac202db5b90, tid 5528
+11:59:33.887 5490 5528 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_
+11:59:33.890 5490 5528 D EGL_emulation: eglCreateContext: 0x7ac1f2e0ae50: maj 3 min 0 rcv 3
+11:59:33.892 5490 5528 D EGL_emulation: eglMakeCurrent: 0x7ac1f2e0ae50: ver 3 0 (tinfo 0x7ac192e71e60) (first time)
+11:59:33.945 5490 5528 I Gralloc4: mapper 4.x is not supported
+11:59:33.951 5490 5528 D HostConnection: createUnique: call
+11:59:33.952 5490 5528 D HostConnection: HostConnection::get() New Host Connection established 0x7ac202db4690, tid 5528
+11:59:33.975 5490 5528 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_
+11:59:34.467 5490 5528 I OpenGLRenderer: Davey! duration=2743ms; Flags=1, IntendedVsync=80760170506, Vsync=82826837090, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=82842952031, AnimationStart=82842961316, PerformTraversalsStart=82865948745, DrawStart=83029029526, SyncQ
+11:59:34.710 5490 5528 I OpenGLRenderer: Davey! duration=2989ms; Flags=1, IntendedVsync=80760170506, Vsync=82826837090, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=82842952031, AnimationStart=82842961316, PerformTraversalsStart=82865948745, DrawStart=83637045678, SyncQ
+11:59:34.904 5490 5490 D BackgroundSyncService: OnCreate
+11:59:34.915 5490 5490 D BackgroundSyncService: OnStartCommand: STOP
+11:59:34.932 5490 5490 I Choreographer: Skipped 66 frames!  The application may be doing too much work on its main thread.
+11:59:34.992 5490 5528 I OpenGLRenderer: Davey! duration=1157ms; Flags=0, IntendedVsync=82876889787, Vsync=83976889743, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=83978980085, AnimationStart=83979000194, PerformTraversalsStart=83992389928, DrawStart=83994477551, SyncQ
+11:59:35.004 5490 5490 D BackgroundSyncService: OnDestroy
+11:59:39.302 5490 5679 D ProfileInstaller: Installing profile for keepass2android.keepass2android
+11:59:45.369 5490 5490 D KP2A: KeePass.OnPause 0 (Thread ID: 1) (Main Looper)
+11:59:45.541 5490 5490 D KP2A: SelectCurrentDbActivity.OnCreate 1 (instance=1) (Thread ID: 1) (Main Looper)
+11:59:45.545 5490 5490 D KP2A: SelectCurrentDbActivity:apptask= 1 (Thread ID: 1) (Main Looper)
+11:59:45.578 5490 5490 I AppCompatViewInflater: app:theme is now deprecated. Please move to using android:theme instead.
+11:59:45.593 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+11:59:45.593 5490 5490 D KP2A: Task in activity SelectCurrentDbActivity 1 changed to NullTask (Thread ID: 1) (Main Looper)
+11:59:45.608 5490 5490 D KP2A: SelectCurrentDbActivity.OnStart 1 (Thread ID: 1) (Main Looper)
+11:59:45.610 5490 5490 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+11:59:45.610 5490 5490 D KP2A:  DB null 1 (Thread ID: 1) (Main Looper)
+11:59:45.626 5490 5490 D KP2A: SelectCurrentDbActivity.OnPause 1 (Thread ID: 1) (Main Looper)
+11:59:45.671 5490 5490 D KP2A: FileSelect.OnCreate (Thread ID: 1) (Main Looper)
+11:59:45.733 5490 5490 D KP2A: OnCreateView
+11:59:45.741 5490 5490 D KP2A: Recent files invisible
+11:59:45.762 5490 5490 D KP2A: SetAdapter
+11:59:45.763 5490 5490 D KP2A: OnActCreated
+11:59:45.763 5490 5490 D KP2A: RefreshList
+11:59:45.768 5490 5490 D KP2A: FileSelect.OnStart (Thread ID: 1) (Main Looper)
+11:59:45.769 5490 5490 D KP2A: FileSelect.OnResume (Thread ID: 1) (Main Looper)
+11:59:46.626 5490 5490 D KP2A: SelectCurrentDbActivity.OnStop 1 (Thread ID: 1) (Main Looper)
+11:59:46.657 5490 5490 D KP2A: KeePass.OnStop 0 (Thread ID: 1) (Main Looper)
+11:59:46.668 5490 5490 D KP2A: KeePass.OnDestroyTrue (Thread ID: 1) (Main Looper)
+11:59:46.678 5490 5490 D KP2A: KeePass.OnDestroy True 0 (Thread ID: 1) (Main Looper)
+11:59:51.158 5490 5490 D KP2A: FileSelect.OnPause (Thread ID: 1) (Main Looper)
+11:59:51.257 5490 5490 D KP2A: SelectStorageLocationActivity.OnCreate (Thread ID: 1) (Main Looper)
+11:59:51.771 5490 5490 I AppCompatViewInflater: app:theme is now deprecated. Please move to using android:theme instead.
+11:59:51.946 5490 5490 D KP2A: Initializing Dropbox storage. Update for use with short-lived access tokens.
+11:59:52.026 5490 5490 D KP2AJ: Creating Dropbox Session without accessToken
+11:59:52.044 5490 5490 D KP2A: Initializing Dropbox storage. Update for use with short-lived access tokens.
+11:59:52.044 5490 5490 D KP2AJ: Creating Dropbox Session without accessToken
+11:59:52.168 5490 5490 D KP2AJ: Creating GDrive FileStorage.
+11:59:52.168 5490 5490 W keepass2android: type=1400 audit(0.0:24): avc: denied { read } for name="sdcard" dev="tmpfs" ino=324 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+11:59:52.196 5490 5490 W keepass2android: type=1400 audit(0.0:25): avc: denied { read } for name="sdcard" dev="tmpfs" ino=324 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+11:59:52.199 5490 5490 D KP2AJ: Creating GDrive FileStorage.
+11:59:52.802 5490 5490 D KP2A: Init pcloud with protocol pcloud, prefix=, clientId=yCeH59Ffgtm
+11:59:52.804 5490 5490 D KP2A: Init pcloud with protocol pcloudall, prefix=PCLOUDALL_, clientId=FLm22de7bdS
+11:59:52.934 5490 5490 I Choreographer: Skipped 76 frames!  The application may be doing too much work on its main thread.
+11:59:52.988 5490 5528 I OpenGLRenderer: Davey! duration=1310ms; Flags=0, IntendedVsync=100709317694, Vsync=101975984310, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=101980776003, AnimationStart=101980777945, PerformTraversalsStart=101980779867, DrawStart=101985420688,
+11:59:53.273 5490 5528 I OpenGLRenderer: Davey! duration=1604ms; Flags=1, IntendedVsync=100709317694, Vsync=101975984310, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=101980776003, AnimationStart=101980777945, PerformTraversalsStart=101980779867, DrawStart=102175665962,
+11:59:53.692 5490 5490 D KP2A: FileSelect.OnStop (Thread ID: 1) (Main Looper)
+11:59:54.980 5490 5490 D KP2A: onAR (Thread ID: 1) (Main Looper)
+11:59:54.986 5490 5490 D KP2A: base.onAR (Thread ID: 1) (Main Looper)
+11:59:55.712 5490 5528 I OpenGLRenderer: Davey! duration=762ms; Flags=1, IntendedVsync=103992744022, Vsync=104259410678, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=104270346176, AnimationStart=104270348040, PerformTraversalsStart=104270349988, DrawStart=104715590579, 
+11:59:55.751 5490 5490 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12:01:13.343 5490 5490 I AssistStructure: Flattened final assist data: 3264 bytes, containing 2 windows, 20 views
+12:01:16.172 5490 5490 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12:01:16.174 5490 5490 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12:01:16.175 5490 5490 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12:01:16.212 5490 5490 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12:01:16.212 5490 5490 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12:01:44.376 5490 5490 D KP2A_FC: getLaunchFileChooserIntent
+12:01:44.754 5490 5507 W System: A resource failed to call release. 
+12:01:44.847 5490 5933 D WEBDAV: starting query for http://10.0.2.2:8080
+12:01:45.454 5490 5933 D PARSE: 1eventtype=2
+12:01:45.454 5490 5933 D PARSE: 1name = response
+12:01:45.455 5490 5933 D PARSE: readResponse
+12:01:45.455 5490 5933 D PARSE: 2eventtype=2
+12:01:45.455 5490 5933 D PARSE: 2name=href
+12:01:45.455 5490 5933 D PARSE: read text /
+12:01:45.455 5490 5933 D PARSE: 2name=propstat
+12:01:45.455 5490 5933 D PARSE: readPropStat
+12:01:45.455 5490 5933 D PARSE: 3eventtype=2
+12:01:45.455 5490 5933 D PARSE: 3name=prop
+12:01:45.455 5490 5933 D PARSE: readProp
+12:01:45.455 5490 5933 D PARSE: eventtype=2
+12:01:45.455 5490 5933 D PARSE: 4name = displayname
+12:01:45.455 5490 5933 D PARSE: read text 
+12:01:45.455 5490 5933 D PARSE: 4name = getlastmodified
+12:01:45.455 5490 5933 D PARSE: read text Sat, 12 Dec 2026 11:27:15 GMT
+12:01:45.455 5490 5933 D PARSE: 3name=status
+12:01:45.455 5490 5933 D PARSE: read text HTTP/1.1 200 OK
+12:01:45.455 5490 5933 D PARSE: 4name = getcontentlength
+12:01:45.455 5490 5933 D PARSE: read text HTTP/1.1 404 Not Found
+12:01:45.582 5490 5933 D WEBDAV: starting query for http://10.0.2.2:8080
+12:01:45.699 5490 5933 D PARSE: 1eventtype=2
+12:01:45.702 5490 5933 D PARSE: 1name = response
+12:01:45.702 5490 5933 D PARSE: readResponse
+12:01:45.702 5490 5933 D PARSE: 2eventtype=2
+12:01:45.702 5490 5933 D PARSE: 2name=href
+12:01:45.702 5490 5933 D PARSE: read text /
+12:01:45.702 5490 5933 D PARSE: 2name=propstat
+12:01:45.702 5490 5933 D PARSE: readPropStat
+12:01:45.702 5490 5933 D PARSE: 3eventtype=2
+12:01:45.702 5490 5933 D PARSE: 3name=prop
+12:01:45.702 5490 5933 D PARSE: readProp
+12:01:45.702 5490 5933 D PARSE: eventtype=2
+12:01:45.702 5490 5933 D PARSE: 4name = displayname
+12:01:45.702 5490 5933 D PARSE: read text 
+12:01:45.702 5490 5933 D PARSE: 4name = getlastmodified
+12:01:45.702 5490 5933 D PARSE: read text Sat, 12 Dec 2026 11:27:15 GMT
+12:01:45.702 5490 5933 D PARSE: 3name=status
+12:01:45.702 5490 5933 D PARSE: read text HTTP/1.1 200 OK
+12:01:45.702 5490 5933 D PARSE: 4name = getcontentlength
+12:01:45.703 5490 5933 D PARSE: read text 
+12:01:45.703 5490 5933 D PARSE: 3eventtype=2
+12:01:45.703 5490 5933 D PARSE: 3name=status
+12:01:45.703 5490 5933 D PARSE: read text HTTP/1.1 404 Not Found
+12:01:46.278 5490 5933 D WEBDAV: starting query for http://10.0.2.2:8080
+12:01:46.322 5490 5933 D PARSE: 1eventtype=2
+12:01:46.323 5490 5933 D PARSE: 1name = response
+12:01:46.323 5490 5933 D PARSE: readResponse
+12:01:46.323 5490 5933 D PARSE: 2eventtype=2
+12:01:46.323 5490 5933 D PARSE: 2name=href
+12:01:46.323 5490 5933 D PARSE: read text /
+12:01:46.323 5490 5933 D PARSE: 2name=propstat
+12:01:46.323 5490 5933 D PARSE: readPropStat
+12:01:46.323 5490 5933 D PARSE: 3eventtype=2
+12:01:46.323 5490 5933 D PARSE: 3name=prop
+12:01:46.323 5490 5933 D PARSE: readProp
+12:01:46.323 5490 5933 D PARSE: eventtype=2
+12:01:46.323 5490 5933 D PARSE: 4name = displayname
+12:01:46.323 5490 5933 D PARSE: read text 
+12:01:46.323 5490 5933 D PARSE: 4name = getlastmodified
+12:01:46.323 5490 5933 D PARSE: read text Sat, 12 Dec 2026 11:27:15 GMT
+12:01:46.323 5490 5933 D PARSE: 3name=status
+12:01:46.323 5490 5933 D PARSE: read text HTTP/1.1 200 OK
+12:01:46.323 5490 5933 D PARSE: 4name = getcontentlength
+12:01:46.323 5490 5933 D PARSE: read text HTTP/1.1 404 Not Found
+12:01:46.323 5490 5933 D PARSE: 1eventtype=2
+12:01:46.323 5490 5933 D PARSE: read text /kpg-bg-b-amcoff-r24.kdbx
+12:01:46.324 5490 5933 D PARSE: eventtype=2
+12:01:46.324 5490 5933 D PARSE: 4name = displayname
+12:01:46.324 5490 5933 D PARSE: read text kpg-bg-b-amcoff-r24.kdbx
+12:01:46.324 5490 5933 D PARSE: 4name = getlastmodified
+12:01:46.324 5490 5933 D PARSE: read text Sat, 12 Dec 2026 11:59:30 GMT
+12:01:46.324 5490 5933 D PARSE: 4name = getcontentlength
+12:01:46.324 5490 5933 D PARSE: read text 2165
+12:01:46.324 5490 5933 D PARSE: 3eventtype=2
+12:01:46.324 5490 5933 D PARSE: 3name=status
+12:01:46.324 5490 5933 D PARSE: read text HTTP/1.1 200 OK
+12:01:57.780 5490 5505 I keepass2androi: Background concurrent copying GC freed 17065(730KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 5214KB/10MB, paused 71us total 193.267ms
+12:01:57.784 5490 5490 D KP2A: onAR (Thread ID: 1) (Main Looper)
+12:01:57.784 5490 5490 D KP2A: base.onAR (Thread ID: 1) (Main Looper)
+12:01:57.868 5490 5507 W System: A resource failed to call release. 
+12:01:58.159 5490 5490 D KP2A: SetAdapter
+12:01:58.370 5490 5490 D KP2A: PasswordActivity.OnCreate 2 (instance=2) (Thread ID: 1) (Main Looper)
+12:01:58.376 5490 5490 D KP2A: PasswordActivity:apptask= 2 (Thread ID: 1) (Main Looper)
+12:01:58.414 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:01:58.606 5490 5490 D KP2A: GetIocFromLaunchIntent() (Thread ID: 1) (Main Looper)
+12:01:58.606 5490 5490 D KP2A: no keyprovider specified (Thread ID: 1) (Main Looper)
+12:01:58.629 5490 5490 D KP2A: Reset keyfile (Thread ID: 1) (Main Looper)
+12:01:58.680 5490 5490 D KP2A: PasswordActivity.OnStart 2 (Thread ID: 1) (Main Looper)
+12:01:58.738 5490 5490 D KP2A: PasswordActivity.OnResume 2 (Thread ID: 1) (Main Looper)
+12:01:58.738 5490 5490 D KP2A:  DB null 2 (Thread ID: 1) (Main Looper)
+12:01:58.740 5490 5490 D KP2A: starting: True, Finishing: False, _performingLoad: False (Thread ID: 1) (Main Looper)
+12:01:58.774 5490 5490 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = False (Thread ID: 1) (Main Looper)
+12:01:58.808 5490 6944 D KP2A: Pre-loading database file starting (Thread ID: 4)
+12:01:58.815 5490 6944 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = False (Thread ID: 4)
+12:01:58.816 5490 6944 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = False (Thread ID: 4)
+12:01:58.816 5490 6944 D KP2A: CFS: OpenWhenNoLocalChanges (Thread ID: 4)
+12:01:58.959 5490 6944 D KP2A: CFS: Updated Cache (Thread ID: 4)
+12:01:59.032 5490 5490 D KP2A: GlobalLayout
+12:01:59.032 5490 5490 D KP2A: ActualHeight=0
+12:01:59.032 5490 5490 D KP2A: ProposedHeight=2063
+12:01:59.043 5490 6944 D KP2A: Pre-loading database file completed, requiresSubsequentSync=False (Thread ID: 4)
+12:01:59.435 5490 5490 D KP2A: PasswordModeSpinner item selected: 0 (Thread ID: 1) (Main Looper)
+12:01:59.473 5490 5490 D KP2A: GlobalLayout
+12:01:59.474 5490 5490 D KP2A: ActualHeight=2063
+12:01:59.474 5490 5490 D KP2A: ProposedHeight=2063
+12:01:59.823 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 36771(2005KB) AllocSpace objects, 3(60KB) LOS objects, 49% free, 5593KB/10MB, paused 87us total 92.857ms
+12:01:59.834 5490 5490 D KP2A: FileSelect.OnDestroyTrue (Thread ID: 1) (Main Looper)
+12:01:59.878 5490 5490 D AutofillManager: onActivityFinishing(): calling cancelLocked()
+12:02:00.047 5490 5490 I AssistStructure: Flattened final assist data: 5964 bytes, containing 1 windows, 41 views
+12:02:00.135 5490 5490 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12:02:00.225 5490 5528 I OpenGLRenderer: Davey! duration=758ms; Flags=0, IntendedVsync=228509767547, Vsync=229176434187, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=229182321370, AnimationStart=229182338998, PerformTraversalsStart=229182522661, DrawStart=229184328562, 
+12:02:00.262 5490 5490 E chromium: [ERROR:aw_browser_terminator.cc(125)] Renderer process (5558) crash detected (code -1).
+12:02:00.518 5490 5490 D KP2A: GlobalLayout
+12:02:00.522 5490 5490 D KP2A: ActualHeight=2063
+12:02:00.522 5490 5490 D KP2A: ProposedHeight=1378
+12:02:00.623 5490 5490 D KP2A: GlobalLayout
+12:02:00.625 5490 5490 D KP2A: ActualHeight=2063
+12:02:00.625 5490 5490 D KP2A: ProposedHeight=1378
+12:02:03.058 5490 5490 D KP2A: GlobalLayout
+12:02:03.059 5490 5490 D KP2A: ActualHeight=1378
+12:02:03.059 5490 5490 D KP2A: ProposedHeight=1378
+12:02:28.247 5490 5490 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 1) (Main Looper)
+12:02:28.274 5490 5490 D KP2A: LockingActivity: OnActivityResult  (Thread ID: 1) (Main Looper)
+12:02:28.334 5490 5490 D KP2A: PasswordActivity.OnActivityResult 874348/1000 (Thread ID: 1) (Main Looper)
+12:02:28.616 5490 5490 W keepass2android.keepass2android: type=1400 audit(0.0:28): avc: denied { getattr } for comm=4173796E635461736B202333 path="/sys/kernel/tracing/trace_marker" dev="tracefs" ino=7937 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:debugfs_trace_marker:s0 tc
+12:02:28.690 5490 5490 D KP2A: status message:  (Thread ID: 1) (Main Looper)
+12:02:28.690 5490 5490 D KP2A: status submessage:  (Thread ID: 1) (Main Looper)
+12:02:28.749 5490 7172 D KP2A: status message: Loading database… (Thread ID: 10)
+12:02:28.863 5490 7172 D KP2A: LoadDb: Copying database in memory (Thread ID: 10)
+12:02:28.940 5490 7172 D KP2A: LoadData: Retrieving stream (Thread ID: 10)
+12:02:28.940 5490 7172 D KP2A: LoadData: GetCurrentFileVersion (Thread ID: 10)
+12:02:28.940 5490 7172 D KP2A: LoadData: PopulateDatabaseFromStream (Thread ID: 10)
+12:02:29.134 5490 7172 D KP2A: Starting to load KDBX file... (Thread ID: 10)
+12:02:29.275 5490 7172 D KP2A: status message: Transforming master key… (Thread ID: 10)
+12:02:29.439 5490 7172 D KP2A: status message: Parsing database… (Thread ID: 10)
+12:02:29.739 5490 7172 D KP2A: ReadXmlStreamed: 291ms (Thread ID: 10)
+12:02:29.745 5490 7172 D KP2A: Finished loading KDBX file. (Thread ID: 10)
+12:02:29.745 5490 7172 D KP2A: status submessage:  (Thread ID: 10)
+12:02:29.751 5490 7172 D KP2A: status message: Updating local backup... (Thread ID: 10)
+12:02:29.896 5490 7172 D KP2A: Timeout cancel (Thread ID: 10)
+12:02:29.918 5490 7172 D KP2A: LoadDB OK (Thread ID: 10)
+12:02:29.925 5490 5490 D KP2A: Starting/Updating OngoingNotificationsService. Database Unlocked (Thread ID: 1) (Main Looper)
+12:02:30.299 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 28739(1212KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 5525KB/10MB, paused 41us total 28.667ms
+12:02:30.317 5490 5507 W System: A resource failed to call release. 
+12:02:30.572 5490 5490 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12:02:30.641 5490 5490 D KP2A: PasswordActivity.OnPause 2 (Thread ID: 1) (Main Looper)
+12:02:30.647 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:02:30.675 5490 5490 D KP2A: SelectCurrentDbActivity 1: OnActivityResult Ok/1 (Thread ID: 1) (Main Looper)
+12:02:30.676 5490 5490 D KP2A: No AppTask in OnActivityResult (Thread ID: 1) (Main Looper)
+12:02:30.859 5490 5490 D KP2A: SelectCurrentDbActivity.OnStart 1 (Thread ID: 1) (Main Looper)
+12:02:30.882 5490 5490 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+12:02:30.883 5490 5490 D KP2A:  DatabaseIsUnlocked=True 1 (Thread ID: 1) (Main Looper)
+12:02:30.904 5490 5490 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+12:02:30.905 5490 5490 D KP2A:  DatabaseIsUnlocked=True 1 (Thread ID: 1) (Main Looper)
+12:02:31.069 5490 5490 D KP2A: SelectCurrentDbActivity.OnPause 1 (Thread ID: 1) (Main Looper)
+12:02:31.295 5490 5490 W Resources: Drawable keepass2android.keepass2android:drawable/baseline_file_open_24 has unresolved theme attributes! Consider using Resources.getDrawable(int, Theme) or Context.getDrawable(int).
+12:02:31.295 5490 5490 W Resources: java.lang.RuntimeException
+12:02:31.295 5490 5490 W Resources: 	at android.content.res.Resources.getDrawable(Resources.java:899)
+12:02:31.295 5490 5490 W Resources: 	at crc64c98c008c0cd742cb.SelectCurrentDbActivity_OpenDatabaseAdapter.n_getView(Native Method)
+12:02:31.295 5490 5490 W Resources: 	at crc64c98c008c0cd742cb.SelectCurrentDbActivity_OpenDatabaseAdapter.getView(SelectCurrentDbActivity_OpenDatabaseAdapter.java:53)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.AbsListView.obtainView(AbsListView.java:2387)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.GridView.makeAndAddView(GridView.java:1459)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.GridView.makeRow(GridView.java:384)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.GridView.fillDown(GridView.java:325)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.GridView.fillFromTop(GridView.java:461)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.GridView.layoutChildren(GridView.java:1303)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.AbsListView.onLayout(AbsListView.java:2184)
+12:02:31.295 5490 5490 W Resources: 	at android.view.View.layout(View.java:22844)
+12:02:31.295 5490 5490 W Resources: 	at android.view.ViewGroup.layout(ViewGroup.java:6389)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.LinearLayout.setChildFrame(LinearLayout.java:1829)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.LinearLayout.layoutVertical(LinearLayout.java:1673)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.LinearLayout.onLayout(LinearLayout.java:1582)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.FrameLayout.layoutChildren(FrameLayout.java:332)
+12:02:31.295 5490 5490 W Resources: 	at android.widget.FrameLayout.onLayout(FrameLayout.java:270)
+12:02:31.295 5490 5490 W Resources: 	at com.android.internal.policy.DecorView.onLayout(DecorView.java:784)
+12:02:31.295 5490 5490 W Resources: 	at android.view.ViewRootImpl.performLayout(ViewRootImpl.java:3470)
+12:02:31.295 5490 5490 W Resources: 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:2938)
+12:02:31.295 5490 5490 W Resources: 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1952)
+12:02:31.295 5490 5490 W Resources: 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:8171)
+12:02:31.295 5490 5490 W Resources: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:972)
+12:02:31.295 5490 5490 W Resources: 	at android.view.Choreographer.doCallbacks(Choreographer.java:796)
+12:02:31.295 5490 5490 W Resources: 	at android.view.Choreographer.doFrame(Choreographer.java:731)
+12:02:31.295 5490 5490 W Resources: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:957)
+12:02:31.295 5490 5490 W Resources: 	at android.os.Handler.handleCallback(Handler.java:938)
+12:02:31.295 5490 5490 W Resources: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12:02:31.295 5490 5490 W Resources: 	at android.os.Looper.loop(Looper.java:223)
+12:02:31.295 5490 5490 W Resources: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12:02:31.295 5490 5490 W Resources: 	at java.lang.reflect.Method.invoke(Native Method)
+12:02:31.295 5490 5490 W Resources: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12:02:31.295 5490 5490 W Resources: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12:02:31.547 5490 5490 D KP2A: GroupActivity.OnCreate 3 (instance=3) (Thread ID: 1) (Main Looper)
+12:02:31.548 5490 5490 D KP2A: GroupActivity:apptask= 3 (Thread ID: 1) (Main Looper)
+12:02:31.550 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:02:31.630 5490 5490 D KP2A: Creating GBA
+12:02:31.638 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:02:31.639 5490 5490 D KP2A: Task in activity GroupActivity 3 changed to NullTask (Thread ID: 1) (Main Looper)
+12:02:31.864 5490 5490 W Group Activity:: Creating group view
+12:02:31.864 5490 5490 W Group Activity:: Retrieved group
+12:02:31.906 5490 5490 W Group Activity:: Finished creating group
+12:02:31.929 5490 5490 D KP2A: GroupActivity.OnStart 3 (Thread ID: 1) (Main Looper)
+12:02:31.932 5490 5490 D KP2A: GroupActivity.OnResume 3 (Thread ID: 1) (Main Looper)
+12:02:31.932 5490 5490 D KP2A:  DatabaseIsUnlocked=True 3 (Thread ID: 1) (Main Looper)
+12:02:31.932 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:02:31.996 5490 5490 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12:02:32.090 5490 5528 I OpenGLRenderer: Davey! duration=992ms; Flags=0, IntendedVsync=260143365896, Vsync=261043365860, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=261043932031, AnimationStart=261043932031, PerformTraversalsStart=261044194533, DrawStart=261044674726, 
+12:02:32.359 5490 5528 I OpenGLRenderer: Davey! duration=1257ms; Flags=1, IntendedVsync=260143365896, Vsync=261043365860, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=261043932031, AnimationStart=261043932031, PerformTraversalsStart=261044194533, DrawStart=261328935915,
+12:02:32.562 5490 5490 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12:02:32.853 5490 5490 D KP2A: SelectCurrentDbActivity.OnStop 1 (Thread ID: 1) (Main Looper)
+12:02:32.912 5490 5490 D KP2A: PasswordActivity.OnStop 2 (Thread ID: 1) (Main Looper)
+12:02:32.959 5490 5490 D AutofillManager: onActivityFinishing(): calling cancelLocked()
+12:02:32.960 5490 5490 D KP2A: PasswordActivity.OnDestroy True 2 (Thread ID: 1) (Main Looper)
+12:02:33.006 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 33546(1702KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 6098KB/11MB, paused 34us total 26.622ms
+12:02:33.251 5490 5490 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12:02:41.228 5490 5490 D KP2A: GroupActivity.OnPause 3 (Thread ID: 1) (Main Looper)
+12:02:41.230 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:02:41.362 5490 5490 D KP2A: GroupActivity.OnCreate 4 (instance=4) (Thread ID: 1) (Main Looper)
+12:02:41.364 5490 5490 D KP2A: GroupActivity:apptask= 4 (Thread ID: 1) (Main Looper)
+12:02:41.365 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:02:41.369 5490 5490 D KP2A: Creating GBA
+12:02:41.370 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:02:41.370 5490 5490 D KP2A: Task in activity GroupActivity 4 changed to NullTask (Thread ID: 1) (Main Looper)
+12:02:41.472 5490 5490 W Group Activity:: Creating group view
+12:02:41.479 5490 5490 W Group Activity:: Retrieved group
+12:02:41.485 5490 5490 W Group Activity:: Finished creating group
+12:02:41.491 5490 5490 D KP2A: GroupActivity.OnStart 4 (Thread ID: 1) (Main Looper)
+12:02:41.504 5490 5490 D KP2A: GroupActivity.OnResume 4 (Thread ID: 1) (Main Looper)
+12:02:41.505 5490 5490 D KP2A:  DatabaseIsUnlocked=True 4 (Thread ID: 1) (Main Looper)
+12:02:41.508 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:02:42.317 5490 5490 D KP2A: GroupActivity.OnStop 3 (Thread ID: 1) (Main Looper)
+12:02:44.974 5490 5490 D KP2A: GroupActivity.OnPause 4 (Thread ID: 1) (Main Looper)
+12:02:44.976 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:02:45.215 5490 5490 D KP2A: EntryActivity.OnCreate 5 (instance=5) (Thread ID: 1) (Main Looper)
+12:02:45.216 5490 5490 D KP2A: EntryActivity:apptask= 5 (Thread ID: 1) (Main Looper)
+12:02:45.217 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:02:45.269 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:02:45.269 5490 5490 D KP2A: Task in activity EntryActivity 5 changed to NullTask (Thread ID: 1) (Main Looper)
+12:02:45.421 5490 5490 D KP2A: EntryActivity.OnStart 5 (Thread ID: 1) (Main Looper)
+12:02:45.443 5490 5490 D KP2A: EntryActivity.OnResume 5 (Thread ID: 1) (Main Looper)
+12:02:45.443 5490 5490 D KP2A:  DatabaseIsUnlocked=True 5 (Thread ID: 1) (Main Looper)
+12:02:45.443 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:02:45.484 5490 5490 D KP2A: Received intent to provide access to entry (Thread ID: 1) (Main Looper)
+12:02:45.592 5490 5490 D KP2AAF: Notify new data: null
+12:02:45.610 5490 5490 D KP2A: Create Combined Notifications: True True True False (Thread ID: 1) (Main Looper)
+12:02:46.068 5490 5490 D KP2A: GroupActivity.OnStop 4 (Thread ID: 1) (Main Looper)
+12:02:52.023 5490 7162 D KP2A: Quit TriggerBackgroundSyncIfNeeded (Thread ID: 7)
+12:02:53.487 5490 5490 D KP2A: EntryActivity.OnPause 5 (Thread ID: 1) (Main Looper)
+12:02:53.507 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:02:53.684 5490 5490 D KP2A: EntryEditActivity.OnCreate 6 (instance=6) (Thread ID: 1) (Main Looper)
+12:02:53.687 5490 5490 D KP2A: EntryEditActivity:apptask= 6 (Thread ID: 1) (Main Looper)
+12:02:53.688 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:02:53.725 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:02:53.727 5490 5490 D KP2A: Task in activity EntryEditActivity 6 changed to NullTask (Thread ID: 1) (Main Looper)
+12:02:53.768 5490 5490 I TextInputLayout: EditText added is not a TextInputEditText. Please switch to using that class instead.
+12:02:53.789 5490 5490 I chatty: uid=10191(keepass2android.keepass2android) identical 4 lines
+12:02:53.792 5490 5490 I TextInputLayout: EditText added is not a TextInputEditText. Please switch to using that class instead.
+12:02:53.841 5490 5490 D KP2A: EntryEditActivity.OnStart 6 (Thread ID: 1) (Main Looper)
+12:02:53.842 5490 5490 D KP2A: EntryEditActivity.OnResume 6 (Thread ID: 1) (Main Looper)
+12:02:53.842 5490 5490 D KP2A:  DatabaseIsUnlocked=True 6 (Thread ID: 1) (Main Looper)
+12:02:53.842 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:02:54.416 5490 5490 D KP2A: EntryActivity.OnStop 5 (Thread ID: 1) (Main Looper)
+12:03:01.616 5490 7162 D KP2A: Quit TriggerBackgroundSyncIfNeeded (Thread ID: 7)
+12:03:10.560 5490 5505 I keepass2androi: Background young concurrent copying GC freed 75988(2845KB) AllocSpace objects, 12(432KB) LOS objects, 27% free, 8886KB/11MB, paused 54us total 114.412ms
+12:03:10.672 5490 5490 W AssistStructure: Skipping window with dettached view: PopupWindow:cbe751f
+12:03:10.683 5490 5490 I AssistStructure: Flattened final assist data: 7820 bytes, containing 1 windows, 58 views
+12:03:13.845 5490 5490 D KP2A: status message: Saving database… (Thread ID: 1) (Main Looper)
+12:03:13.845 5490 5490 D KP2A: status submessage:  (Thread ID: 1) (Main Looper)
+12:03:14.327 5490 7548 D KP2A: Xml WriteDocument: 304ms (Thread ID: 13)
+12:03:14.333 5490 7548 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 13)
+12:03:14.334 5490 7548 D KP2A: couldn't save to remote http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx (Thread ID: 13)
+12:03:14.342 5490 7548 D KP2A: keepass2android.Io.OfflineModeException: Working offline.
+12:03:14.342 5490 7548 D KP2A:    at keepass2android.Io.OfflineSwitchableFileStorage.AssertOnline()
+12:03:14.342 5490 7548 D KP2A:    at keepass2android.Io.OfflineSwitchableFileStorage.OpenWriteTransaction(IOConnectionInfo ioc, Boolean useFileTransaction)
+12:03:14.342 5490 7548 D KP2A:    at keepass2android.Io.CachingFileStorage.UpdateRemoteFile(Stream cachedData, IOConnectionInfo ioc, Boolean useFileTransaction, String hash)
+12:03:14.342 5490 7548 D KP2A:    at keepass2android.Io.CachingFileStorage.TryUpdateRemoteFile(Stream cachedData, IOConnectionInfo ioc, Boolean useFileTransaction, String hash) (Thread ID: 13)
+12:03:14.351 5490 7548 D KP2A: status message: Synchronizing cached database… (Thread ID: 13)
+12:03:14.351 5490 7548 D KP2A: status submessage: Loading source file… (Thread ID: 13)
+12:03:14.642 5490 5490 D KP2A: EntryEditActivity.OnPause 6 (Thread ID: 1) (Main Looper)
+12:03:14.644 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:03:14.676 5490 5490 D KP2A: LockingActivity: OnActivityResult  (Thread ID: 1) (Main Looper)
+12:03:14.676 5490 5490 D KP2A: TryGetFromActivityResult: no data (Thread ID: 1) (Main Looper)
+12:03:14.760 5490 5490 D KP2A: EntryActivity.OnStart 5 (Thread ID: 1) (Main Looper)
+12:03:14.773 5490 5490 D KP2A: EntryActivity.OnResume 5 (Thread ID: 1) (Main Looper)
+12:03:14.774 5490 5490 D KP2A:  DatabaseIsUnlocked=True 5 (Thread ID: 1) (Main Looper)
+12:03:14.774 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:03:14.986 5490 5490 D KP2A: EntryActivity.OnPause 5 (Thread ID: 1) (Main Looper)
+12:03:14.987 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:03:14.995 5490 5490 D KP2A: EntryActivity.OnStop 5 (Thread ID: 1) (Main Looper)
+12:03:15.058 5490 5490 D KP2A: EntryActivity.OnDestroy False 5 (Thread ID: 1) (Main Looper)
+12:03:15.287 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 56086(2030KB) AllocSpace objects, 1(120KB) LOS objects, 49% free, 8173KB/15MB, paused 49us total 204.287ms
+12:03:15.325 5490 5507 W System: A resource failed to call release. 
+12:03:15.522 5490 5490 D KP2A: EntryActivity.OnCreate 7 (instance=5) (Thread ID: 1) (Main Looper)
+12:03:15.523 5490 5490 D KP2A: EntryActivity:apptask= 7 (Thread ID: 1) (Main Looper)
+12:03:15.525 5490 5490 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:03:15.576 5490 5490 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:03:15.576 5490 5490 D KP2A: Task in activity EntryActivity 7 changed to NullTask (Thread ID: 1) (Main Looper)
+12:03:15.655 5490 5490 D KP2A: EntryActivity.OnStart 7 (Thread ID: 1) (Main Looper)
+12:03:15.657 5490 5490 D KP2A: EntryActivity.OnResume 7 (Thread ID: 1) (Main Looper)
+12:03:15.657 5490 5490 D KP2A:  DatabaseIsUnlocked=True 7 (Thread ID: 1) (Main Looper)
+12:03:15.657 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:03:15.733 5490 5490 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12:03:15.947 5490 5528 I OpenGLRenderer: Davey! duration=1121ms; Flags=1, IntendedVsync=303859633837, Vsync=304776300467, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=304788487626, AnimationStart=304788556010, PerformTraversalsStart=304789029467, DrawStart=304904179481,
+12:03:16.030 5490 5490 D KP2A: EntryEditActivity.OnStop 6 (Thread ID: 1) (Main Looper)
+12:03:16.060 5490 5490 D AutofillManager: onActivityFinishing(): calling cancelLocked()
+12:03:16.064 5490 5490 D KP2A: EntryEditActivity.OnDestroy True 6 (Thread ID: 1) (Main Looper)
+12:03:16.186 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 27832(1160KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 7832KB/15MB, paused 91us total 58.043ms
+12:03:16.343 5490 5490 D KP2A: Received intent to provide access to entry (Thread ID: 1) (Main Looper)
+12:03:16.355 5490 5490 D KP2AAF: Notify new data: null
+12:03:16.355 5490 5490 D KP2A: Create Combined Notifications: True True True False (Thread ID: 1) (Main Looper)
+12:03:16.405 5490 5490 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12:03:16.507 5490 5528 I OpenGLRenderer: Davey! duration=742ms; Flags=0, IntendedVsync=304809852180, Vsync=305443185488, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=305452233694, AnimationStart=305452254625, PerformTraversalsStart=305452325502, DrawStart=305468788461, 
+12:03:22.368 5490 5490 D KP2A: EntryActivity.OnPause 7 (Thread ID: 1) (Main Looper)
+12:03:22.370 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:03:22.422 5490 5490 D KP2A: LockingActivity: OnActivityResult  (Thread ID: 1) (Main Looper)
+12:03:22.423 5490 5490 D KP2A: TryGetFromActivityResult: no data (Thread ID: 1) (Main Looper)
+12:03:22.431 5490 5490 D KP2A: GroupActivity.OnStart 4 (Thread ID: 1) (Main Looper)
+12:03:22.434 5490 5490 D KP2A: GroupActivity.OnResume 4 (Thread ID: 1) (Main Looper)
+12:03:22.434 5490 5490 D KP2A:  DatabaseIsUnlocked=True 4 (Thread ID: 1) (Main Looper)
+12:03:22.434 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:03:23.099 5490 5490 D KP2A: EntryActivity.OnStop 7 (Thread ID: 1) (Main Looper)
+12:03:23.125 5490 5490 D KP2A: EntryActivity.OnDestroy True 7 (Thread ID: 1) (Main Looper)
+12:03:23.208 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 20092(835KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 7445KB/14MB, paused 106us total 55.119ms
+12:03:23.220 5490 5507 W System: A resource failed to call release. 
+12:03:23.221 5490 5507 I chatty: uid=10191(keepass2android.keepass2android) FinalizerDaemon identical 1 line
+12:03:23.221 5490 5507 W System: A resource failed to call release. 
+12:03:25.291 5490 5490 D KP2A: GroupActivity.OnPause 4 (Thread ID: 1) (Main Looper)
+12:03:25.296 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:03:25.383 5490 5490 D KP2A: LockingActivity: OnActivityResult  (Thread ID: 1) (Main Looper)
+12:03:25.385 5490 5490 D KP2A: AppTask keepass2android.NullTask in OnActivityResult (Thread ID: 1) (Main Looper)
+12:03:25.385 5490 5490 D KP2A: Task in activity GroupActivity 3 changed to NullTask (Thread ID: 1) (Main Looper)
+12:03:25.389 5490 5490 D KP2A: GroupActivity.OnStart 3 (Thread ID: 1) (Main Looper)
+12:03:25.392 5490 5490 D KP2A: GroupActivity.OnResume 3 (Thread ID: 1) (Main Looper)
+12:03:25.392 5490 5490 D KP2A:  DatabaseIsUnlocked=True 3 (Thread ID: 1) (Main Looper)
+12:03:25.392 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:03:25.958 5490 5490 D KP2A: GroupActivity.OnStop 4 (Thread ID: 1) (Main Looper)
+12:03:25.965 5490 5490 D KP2A: GroupActivity.OnDestroy True 4 (Thread ID: 1) (Main Looper)
+12:03:26.074 5490 5490 I keepass2androi: Explicit concurrent copying GC freed 8458(337KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 7364KB/14MB, paused 75us total 56.541ms
+12:03:26.087 5490 5507 W System: A resource failed to call release. 
+12:03:30.487 5490 5490 D KP2A: GroupActivity.OnPause 3 (Thread ID: 1) (Main Looper)
+12:03:30.488 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:03:31.234 5490 5490 D KP2A: GroupActivity.OnStop 3 (Thread ID: 1) (Main Looper)
+12:03:31.248 5490 5490 D KP2A: Going to background (Thread ID: 1) (Main Looper)
+12:03:31.272 5490 5490 D BackgroundSyncService: OnCreate
+12:03:31.273 5490 5490 D BackgroundSyncService: OnStartCommand
+12:03:34.555 5490 7548 D KP2A: Checking for file change. Current hash = 1306F2B2141B509DE0D2338F4EDC6B57F34EF59E855DAF0DFCE77C1B97989195 (Thread ID: 13)
+12:03:34.559 5490 7548 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 13)
+12:03:34.560 5490 7548 D KP2A: Checking for file change. baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 13)
+12:03:34.560 5490 7548 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 13)
+12:03:34.560 5490 7548 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx localVersionHash = 1AB913C777779BA7EE9CFF05F8EE0C329D5C9DC666B6FD063A7F0A555717694A (Thread ID: 13)
+12:03:34.560 5490 7548 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 13)
+12:03:34.585 5490 7548 D KP2A: Conflict. True True True (Thread ID: 13)
+12:03:42.582 5490 7719 D KP2A: Quit TriggerBackgroundSyncIfNeeded (Thread ID: 15)
+12:03:45.463 5490 7719 D KP2A: Quit TriggerBackgroundSyncIfNeeded (Thread ID: 15)
+12:04:22.265 5490 5490 D KP2A: GroupActivity.OnStart 3 (Thread ID: 1) (Main Looper)
+12:04:22.266 5490 5490 D KP2A: Going to foreground (Thread ID: 1) (Main Looper)
+12:04:22.393 5490 5490 D KP2A: GroupActivity.OnResume 3 (Thread ID: 1) (Main Looper)
+12:04:22.403 5490 5490 D KP2A:  DatabaseIsUnlocked=True 3 (Thread ID: 1) (Main Looper)
+12:04:22.405 5490 5490 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:04:22.887 5490 5490 D BackgroundSyncService: OnDestroy
+12:04:22.921 5490 5490 D BackgroundSyncService: OnCreate
+12:04:22.924 5490 5490 D BackgroundSyncService: OnStartCommand: STOP
+12:04:23.154 5490 5490 D BackgroundSyncService: OnDestroy
+12:04:47.583 5490 5490 D KP2A: GroupActivity.OnPause 3 (Thread ID: 1) (Main Looper)
+12:04:47.584 5490 5490 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:04:48.442 5490 5490 D KP2A: GroupActivity.OnStop 3 (Thread ID: 1) (Main Looper)
+12:04:48.454 5490 5490 D KP2A: Going to background (Thread ID: 1) (Main Looper)
+12:04:48.474 5490 5490 D BackgroundSyncService: OnCreate
+12:04:48.476 5490 5490 D BackgroundSyncService: OnStartCommand
+12:05:02.571 5490 7719 D KP2A: Quit TriggerBackgroundSyncIfNeeded (Thread ID: 15)
+12:05:22.727 9098 9098 W keepass2androi: Unexpected CPU variant for X86 using defaults: x86_64
+12:05:22.820 9098 9098 I keepass2androi: The ClassLoaderContext is a special shared library.
+12:05:22.860 9098 9098 I keepass2androi: The ClassLoaderContext is a special shared library.
+12:05:22.893 9098 9098 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12:05:22.896 9098 9098 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: false
+12:05:22.907 9098 9098 D DOTNET: AndroidCryptoNative_InitLibraryOnLoad: jint AndroidCryptoNative_InitLibraryOnLoad(JavaVM *, void *) in /__w/1/s/src/native/libs/System.Security.Cryptography.Native.Android/pal_jni.c
+12:05:22.908 9098 9098 D DOTNET: GetOptionalClassGRef: optional class com/android/org/conscrypt/OpenSSLEngineImpl was not found
+12:05:23.350 9098 9098 D KP2A: Creating application keepass2android.keepass2android. Version=254 (Thread ID: 1) (Main Looper)
+12:05:23.426 9098 9129 D libEGL: loaded /vendor/lib64/egl/libEGL_emulation.so
+12:05:23.429 9098 9129 D libEGL: loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12:05:23.432 9098 9129 D libEGL: loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12:05:23.461 9098 9098 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12:05:23.551 9098 9098 D KP2A: KeePass.OnCreate 0 (instance=0) (Thread ID: 1) (Main Looper)
+12:05:23.555 9098 9098 D KP2A: KeePass:apptask= 0 (Thread ID: 1) (Main Looper)
+12:05:23.558 9098 9098 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:05:23.558 9098 9098 D KP2A: Task in activity KeePass 0 changed to NullTask (Thread ID: 1) (Main Looper)
+12:05:23.558 9098 9098 D KP2A: KeePass.OnCreate (Thread ID: 1) (Main Looper)
+12:05:23.592 9098 9098 D KP2A: KeePass.OnStart 0 (Thread ID: 1) (Main Looper)
+12:05:23.592 9098 9098 D KP2A: KeePass.OnStart (Thread ID: 1) (Main Looper)
+12:05:23.707 9098 9098 D KP2A: Going to foreground (Thread ID: 1) (Main Looper)
+12:05:23.847 9098 9098 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12:05:23.950 9098 9098 D BackgroundSyncService: OnCreate
+12:05:23.954 9098 9098 D BackgroundSyncService: OnStartCommand: STOP
+12:05:23.979 9098 9098 D KP2A: SelectCurrentDbActivity.OnCreate 1 (instance=1) (Thread ID: 1) (Main Looper)
+12:05:23.979 9098 9098 D KP2A: SelectCurrentDbActivity:apptask= 1 (Thread ID: 1) (Main Looper)
+12:05:24.073 9098 9098 I AppCompatViewInflater: app:theme is now deprecated. Please move to using android:theme instead.
+12:05:24.133 9098 9098 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:05:24.134 9098 9098 D KP2A: Task in activity SelectCurrentDbActivity 1 changed to NullTask (Thread ID: 1) (Main Looper)
+12:05:24.219 9098 9098 D KP2A: SelectCurrentDbActivity.OnStart 1 (Thread ID: 1) (Main Looper)
+12:05:24.239 9098 9098 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+12:05:24.239 9098 9098 D KP2A:  DB null 1 (Thread ID: 1) (Main Looper)
+12:05:24.332 9098 9098 D BackgroundSyncService: OnDestroy
+12:05:24.344 9098 9098 D KP2A: SelectCurrentDbActivity.OnPause 1 (Thread ID: 1) (Main Looper)
+12:05:24.479 9098 9098 D KP2A: FileSelect.OnCreate (Thread ID: 1) (Main Looper)
+12:05:24.582 9098 9098 D KP2A: OnCreateView
+12:05:24.662 9098 9098 D KP2A: Recent files visible
+12:05:24.745 9098 9098 D KP2A: SetAdapter
+12:05:24.746 9098 9098 D KP2A: OnActCreated
+12:05:24.746 9098 9098 D KP2A: RefreshList
+12:05:24.750 9098 9098 D KP2A: FileSelect.OnStart (Thread ID: 1) (Main Looper)
+12:05:24.777 9098 9098 D KP2A: Initializing Dropbox storage. Update for use with short-lived access tokens.
+12:05:24.780 9098 9098 D KP2AJ: Creating Dropbox Session without accessToken
+12:05:24.782 9098 9098 D KP2A: Initializing Dropbox storage. Update for use with short-lived access tokens.
+12:05:24.782 9098 9098 D KP2AJ: Creating Dropbox Session without accessToken
+12:05:24.832 9098 9098 W keepass2android: type=1400 audit(0.0:31): avc: denied { read } for name="sdcard" dev="tmpfs" ino=324 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+12:05:24.835 9098 9098 D KP2AJ: Creating GDrive FileStorage.
+12:05:24.836 9098 9098 W keepass2android: type=1400 audit(0.0:32): avc: denied { read } for name="sdcard" dev="tmpfs" ino=324 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:mnt_sdcard_file:s0 tclass=lnk_file permissive=0 app=keepass2android.keepass2android
+12:05:24.839 9098 9098 D KP2AJ: Creating GDrive FileStorage.
+12:05:24.929 9098 9098 D KP2A: Init pcloud with protocol pcloud, prefix=, clientId=yCeH59Ffgtm
+12:05:24.931 9098 9098 D KP2A: Init pcloud with protocol pcloudall, prefix=PCLOUDALL_, clientId=FLm22de7bdS
+12:05:25.030 9098 9098 D KP2A: KeePass.OnStop 0 (Thread ID: 1) (Main Looper)
+12:05:25.055 9098 9098 D KP2A: KeePass.OnDestroyTrue (Thread ID: 1) (Main Looper)
+12:05:25.061 9098 9098 D KP2A: KeePass.OnDestroy True 0 (Thread ID: 1) (Main Looper)
+12:05:25.219 9098 9098 D KP2A: PasswordActivity.OnCreate 2 (instance=2) (Thread ID: 1) (Main Looper)
+12:05:25.223 9098 9098 D KP2A: PasswordActivity:apptask= 2 (Thread ID: 1) (Main Looper)
+12:05:25.264 9098 9098 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:05:25.396 9098 9098 D KP2A: GetIocFromLaunchIntent() (Thread ID: 1) (Main Looper)
+12:05:25.397 9098 9098 D KP2A: no keyprovider specified (Thread ID: 1) (Main Looper)
+12:05:25.402 9098 9098 D KP2A: Reset keyfile (Thread ID: 1) (Main Looper)
+12:05:25.415 9098 9098 D KP2A: PasswordActivity.OnStart 2 (Thread ID: 1) (Main Looper)
+12:05:25.422 9098 9098 D KP2A: PasswordActivity.OnResume 2 (Thread ID: 1) (Main Looper)
+12:05:25.422 9098 9098 D KP2A:  DB null 2 (Thread ID: 1) (Main Looper)
+12:05:25.440 9098 9098 D KP2A: starting: True, Finishing: False, _performingLoad: False (Thread ID: 1) (Main Looper)
+12:05:25.443 9098 9098 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 1) (Main Looper)
+12:05:25.450 9098 9159 D KP2A: Pre-loading database file starting (Thread ID: 3)
+12:05:25.451 9098 9159 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 3)
+12:05:25.452 9098 9159 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 3)
+12:05:25.458 9098 9159 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx localVersionHash = 1AB913C777779BA7EE9CFF05F8EE0C329D5C9DC666B6FD063A7F0A555717694A (Thread ID: 3)
+12:05:25.458 9098 9159 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 3)
+12:05:25.458 9098 9159 D KP2A: CFS: OpenWhenLocalChanges (Thread ID: 3)
+12:05:25.459 9098 9159 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 3)
+12:05:25.462 9098 9159 D KP2A: keepass2android.Io.OfflineModeException: Working offline.
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.OfflineSwitchableFileStorage.AssertOnline()
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.OfflineSwitchableFileStorage.OpenFileForRead(IOConnectionInfo ioc)
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.CachingFileStorage.GetRemoteDataAndHash(IOConnectionInfo ioc, String& hash)
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.CachingFileStorage.CalculateHash(IOConnectionInfo ioc)
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.CachingFileStorage.OpenFileForReadWhenLocalChanges(IOConnectionInfo ioc, String cachedFilePath)
+12:05:25.462 9098 9159 D KP2A:    at keepass2android.Io.CachingFileStorage.OpenFileForRead(IOConnectionInfo ioc) (Thread ID: 3)
+12:05:25.463 9098 9159 D KP2A: Pre-loading database file completed, requiresSubsequentSync=True (Thread ID: 3)
+12:05:25.636 9098 9127 D HostConnection: HostConnection::get() New Host Connection established 0x7ac202dcf810, tid 9127
+12:05:25.660 9098 9127 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_
+12:05:25.663 9098 9098 D KP2A: GlobalLayout
+12:05:25.664 9098 9098 D KP2A: ActualHeight=0
+12:05:25.664 9098 9098 D KP2A: ProposedHeight=2063
+12:05:25.678 9098 9127 D EGL_emulation: eglCreateContext: 0x7ac1f2dfdca0: maj 3 min 0 rcv 3
+12:05:25.682 9098 9127 D EGL_emulation: eglMakeCurrent: 0x7ac1f2dfdca0: ver 3 0 (tinfo 0x7ac192e8d820) (first time)
+12:05:25.711 9098 9127 I Gralloc4: mapper 4.x is not supported
+12:05:25.711 9098 9127 D HostConnection: createUnique: call
+12:05:25.713 9098 9127 D HostConnection: HostConnection::get() New Host Connection established 0x7ac202dce6d0, tid 9127
+12:05:25.747 9098 9127 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_
+12:05:26.319 9098 9127 I OpenGLRenderer: Davey! duration=834ms; Flags=1, IntendedVsync=434526754886, Vsync=434526754886, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=434527357803, AnimationStart=434527359764, PerformTraversalsStart=434527361564, DrawStart=434800585311, 
+12:05:26.349 9098 9098 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+12:05:26.477 9098 9127 I OpenGLRenderer: Davey! duration=962ms; Flags=0, IntendedVsync=434559799596, Vsync=435393132896, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=435397417937, AnimationStart=435397457349, PerformTraversalsStart=435399450720, DrawStart=435403341568, 
+12:05:26.565 9098 9098 D KP2A: PasswordModeSpinner item selected: 0 (Thread ID: 1) (Main Looper)
+12:05:26.572 9098 9098 D KP2A: GlobalLayout
+12:05:26.573 9098 9098 D KP2A: ActualHeight=2063
+12:05:26.573 9098 9098 D KP2A: ProposedHeight=2063
+12:05:26.599 9098 9098 I AssistStructure: Flattened final assist data: 6164 bytes, containing 1 windows, 41 views
+12:05:26.684 9098 9098 D KP2A: FileSelect.OnStop (Thread ID: 1) (Main Looper)
+12:05:26.830 9098 9098 I keepass2androi: Explicit concurrent copying GC freed 20264(1363KB) AllocSpace objects, 3(60KB) LOS objects, 49% free, 4185KB/8371KB, paused 69us total 114.368ms
+12:05:26.853 9098 9098 D KP2A: FileSelect.OnDestroyTrue (Thread ID: 1) (Main Looper)
+12:05:26.866 9098 9098 D KP2A: SelectCurrentDbActivity.OnStop 1 (Thread ID: 1) (Main Looper)
+12:05:26.984 9098 9098 D KP2A: GlobalLayout
+12:05:26.985 9098 9098 D KP2A: ActualHeight=2063
+12:05:26.985 9098 9098 D KP2A: ProposedHeight=1378
+12:05:27.108 9098 9098 D KP2A: GlobalLayout
+12:05:27.135 9098 9098 D KP2A: ActualHeight=2063
+12:05:27.135 9098 9098 D KP2A: ProposedHeight=1378
+12:05:27.239 9098 9098 D KP2A: GlobalLayout
+12:05:27.240 9098 9098 D KP2A: ActualHeight=2063
+12:05:27.240 9098 9098 D KP2A: ProposedHeight=1378
+12:05:29.589 9098 9200 D ProfileInstaller: Installing profile for keepass2android.keepass2android
+12:06:02.261 9098 9098 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 1) (Main Looper)
+12:06:02.269 9098 9098 D KP2A: LockingActivity: OnActivityResult  (Thread ID: 1) (Main Looper)
+12:06:02.285 9098 9098 D KP2A: PasswordActivity.OnActivityResult 874348/1000 (Thread ID: 1) (Main Looper)
+12:06:02.568 9098 9098 W keepass2android.keepass2android: type=1400 audit(0.0:33): avc: denied { getattr } for comm=4173796E635461736B202332 path="/sys/kernel/tracing/trace_marker" dev="tracefs" ino=7937 scontext=u:r:untrusted_app:s0:c191,c256,c512,c768 tcontext=u:object_r:debugfs_trace_marker:s0 tc
+12:06:02.649 9098 9098 D KP2A: status message:  (Thread ID: 1) (Main Looper)
+12:06:02.650 9098 9098 D KP2A: status submessage:  (Thread ID: 1) (Main Looper)
+12:06:02.650 9098 9098 D KP2A: status message:  (Thread ID: 1) (Main Looper)
+12:06:02.707 9098 9479 D KP2A: status message: Loading database… (Thread ID: 10)
+12:06:02.729 9098 9479 D KP2A: LoadDb: Copying database in memory (Thread ID: 10)
+12:06:02.809 9098 9479 D KP2A: LoadData: Retrieving stream (Thread ID: 10)
+12:06:02.810 9098 9479 D KP2A: LoadData: GetCurrentFileVersion (Thread ID: 10)
+12:06:02.810 9098 9479 D KP2A: LoadData: PopulateDatabaseFromStream (Thread ID: 10)
+12:06:02.877 9098 9479 D KP2A: Starting to load KDBX file... (Thread ID: 10)
+12:06:02.960 9098 9479 D KP2A: status message: Transforming master key… (Thread ID: 10)
+12:06:03.187 9098 9479 D KP2A: status message: Parsing database… (Thread ID: 10)
+12:06:03.428 9098 9479 D KP2A: ReadXmlStreamed: 231ms (Thread ID: 10)
+12:06:03.469 9098 9479 D KP2A: Finished loading KDBX file. (Thread ID: 10)
+12:06:03.470 9098 9479 D KP2A: status submessage:  (Thread ID: 10)
+12:06:03.480 9098 9479 D KP2A: status message: Updating local backup... (Thread ID: 10)
+12:06:03.635 9098 9479 D KP2A: Timeout cancel (Thread ID: 10)
+12:06:03.675 9098 9479 D KP2A: LoadDB OK (Thread ID: 10)
+12:06:03.685 9098 9098 D KP2A: Starting/Updating OngoingNotificationsService. Database Unlocked (Thread ID: 1) (Main Looper)
+12:06:04.180 9098 9098 I keepass2androi: Explicit concurrent copying GC freed 28644(1132KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4211KB/8423KB, paused 70us total 72.358ms
+12:06:04.659 9098 9098 I Choreographer: Skipped 49 frames!  The application may be doing too much work on its main thread.
+12:06:04.734 9098 9127 I OpenGLRenderer: Davey! duration=899ms; Flags=0, IntendedVsync=472876688441, Vsync=473693355075, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=473706013816, AnimationStart=473706034626, PerformTraversalsStart=473706036748, DrawStart=473732562067, 
+12:06:04.771 9098 9098 D KP2A: PasswordActivity.OnPause 2 (Thread ID: 1) (Main Looper)
+12:06:04.774 9098 9098 D KP2A: Timeout start (Thread ID: 1) (Main Looper)
+12:06:04.843 9098 9098 D KP2A: SelectCurrentDbActivity 1: OnActivityResult Ok/1 (Thread ID: 1) (Main Looper)
+12:06:04.845 9098 9098 D KP2A: No AppTask in OnActivityResult (Thread ID: 1) (Main Looper)
+12:06:04.929 9098 9512 D KP2A: status message: Synchronizing cached database… (Thread ID: 11)
+12:06:04.930 9098 9512 D KP2A: status submessage: Loading source file… (Thread ID: 11)
+12:06:05.024 9098 9098 D KP2A: SelectCurrentDbActivity.OnStart 1 (Thread ID: 1) (Main Looper)
+12:06:05.035 9098 9098 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+12:06:05.035 9098 9098 D KP2A:  DatabaseIsUnlocked=True 1 (Thread ID: 1) (Main Looper)
+12:06:05.046 9098 9098 D KP2A: SelectCurrentDbActivity.OnResume 1 (Thread ID: 1) (Main Looper)
+12:06:05.046 9098 9098 D KP2A:  DatabaseIsUnlocked=True 1 (Thread ID: 1) (Main Looper)
+12:06:05.146 9098 9098 D KP2A: SelectCurrentDbActivity.OnPause 1 (Thread ID: 1) (Main Looper)
+12:06:05.486 9098 9098 W Resources: Drawable keepass2android.keepass2android:drawable/baseline_file_open_24 has unresolved theme attributes! Consider using Resources.getDrawable(int, Theme) or Context.getDrawable(int).
+12:06:05.486 9098 9098 W Resources: java.lang.RuntimeException
+12:06:05.486 9098 9098 W Resources: 	at android.content.res.Resources.getDrawable(Resources.java:899)
+12:06:05.486 9098 9098 W Resources: 	at crc64c98c008c0cd742cb.SelectCurrentDbActivity_OpenDatabaseAdapter.n_getView(Native Method)
+12:06:05.486 9098 9098 W Resources: 	at crc64c98c008c0cd742cb.SelectCurrentDbActivity_OpenDatabaseAdapter.getView(SelectCurrentDbActivity_OpenDatabaseAdapter.java:53)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.AbsListView.obtainView(AbsListView.java:2387)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.GridView.makeAndAddView(GridView.java:1459)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.GridView.makeRow(GridView.java:384)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.GridView.fillDown(GridView.java:325)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.GridView.fillFromTop(GridView.java:461)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.GridView.layoutChildren(GridView.java:1325)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.AbsListView.onLayout(AbsListView.java:2184)
+12:06:05.486 9098 9098 W Resources: 	at android.view.View.layout(View.java:22844)
+12:06:05.486 9098 9098 W Resources: 	at android.view.ViewGroup.layout(ViewGroup.java:6389)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.LinearLayout.setChildFrame(LinearLayout.java:1829)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.LinearLayout.layoutVertical(LinearLayout.java:1673)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.LinearLayout.onLayout(LinearLayout.java:1582)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.FrameLayout.layoutChildren(FrameLayout.java:332)
+12:06:05.486 9098 9098 W Resources: 	at android.widget.FrameLayout.onLayout(FrameLayout.java:270)
+12:06:05.486 9098 9098 W Resources: 	at com.android.internal.policy.DecorView.onLayout(DecorView.java:784)
+12:06:05.486 9098 9098 W Resources: 	at android.view.ViewRootImpl.performLayout(ViewRootImpl.java:3470)
+12:06:05.486 9098 9098 W Resources: 	at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:2938)
+12:06:05.486 9098 9098 W Resources: 	at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1952)
+12:06:05.486 9098 9098 W Resources: 	at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:8171)
+12:06:05.486 9098 9098 W Resources: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:972)
+12:06:05.486 9098 9098 W Resources: 	at android.view.Choreographer.doCallbacks(Choreographer.java:796)
+12:06:05.486 9098 9098 W Resources: 	at android.view.Choreographer.doFrame(Choreographer.java:731)
+12:06:05.486 9098 9098 W Resources: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:957)
+12:06:05.486 9098 9098 W Resources: 	at android.os.Handler.handleCallback(Handler.java:938)
+12:06:05.486 9098 9098 W Resources: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12:06:05.486 9098 9098 W Resources: 	at android.os.Looper.loop(Looper.java:223)
+12:06:05.486 9098 9098 W Resources: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12:06:05.486 9098 9098 W Resources: 	at java.lang.reflect.Method.invoke(Native Method)
+12:06:05.486 9098 9098 W Resources: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12:06:05.486 9098 9098 W Resources: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12:06:05.548 9098 9512 D KP2A: Checking for file change. Current hash = 1306F2B2141B509DE0D2338F4EDC6B57F34EF59E855DAF0DFCE77C1B97989195 (Thread ID: 11)
+12:06:05.551 9098 9512 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 11)
+12:06:05.551 9098 9512 D KP2A: Checking for file change. baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 11)
+12:06:05.552 9098 9512 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx isCached = True (Thread ID: 11)
+12:06:05.552 9098 9512 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx localVersionHash = 1AB913C777779BA7EE9CFF05F8EE0C329D5C9DC666B6FD063A7F0A555717694A (Thread ID: 11)
+12:06:05.552 9098 9512 D KP2A: http://10.0.2.2:8080/kpg-bg-b-amcoff-r24.kdbx baseVersionHash = 0A1CD52AAB1BB742AF66DF805962F2ED7E2DC1C9209EA07F4196EE89AD7E9DDF (Thread ID: 11)
+12:06:05.585 9098 9512 D KP2A: Conflict. True True True (Thread ID: 11)
+12:06:05.863 9098 9098 D KP2A: GroupActivity.OnCreate 3 (instance=3) (Thread ID: 1) (Main Looper)
+12:06:05.864 9098 9098 D KP2A: GroupActivity:apptask= 3 (Thread ID: 1) (Main Looper)
+12:06:05.865 9098 9098 D KP2A: Setting FLAG_SECURE. (Thread ID: 1) (Main Looper)
+12:06:05.889 9098 9098 D KP2A: Creating GBA
+12:06:05.891 9098 9098 D KP2A: Loaded task keepass2android.NullTask (Thread ID: 1) (Main Looper)
+12:06:05.892 9098 9098 D KP2A: Task in activity GroupActivity 3 changed to NullTask (Thread ID: 1) (Main Looper)
+12:06:06.070 9098 9098 W Group Activity:: Creating group view
+12:06:06.070 9098 9098 W Group Activity:: Retrieved group
+12:06:06.084 9098 9098 W Group Activity:: Finished creating group
+12:06:06.300 9098 9098 D KP2A: GroupActivity.OnStart 3 (Thread ID: 1) (Main Looper)
+12:06:06.461 9098 9098 D KP2A: GroupActivity.OnResume 3 (Thread ID: 1) (Main Looper)
+12:06:06.461 9098 9098 D KP2A:  DatabaseIsUnlocked=True 3 (Thread ID: 1) (Main Looper)
+12:06:06.463 9098 9098 D KP2A: Timeout cancel (Thread ID: 1) (Main Looper)
+12:06:06.845 9098 9098 I Choreographer: Skipped 92 frames!  The application may be doing too much work on its main thread.
+12:06:06.911 9098 9127 I OpenGLRenderer: Davey! duration=1612ms; Flags=0, IntendedVsync=474343450443, Vsync=475876783715, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=475892774883, AnimationStart=475892821375, PerformTraversalsStart=475893370181, DrawStart=475922562944,
+12:06:07.029 9098 9127 I OpenGLRenderer: Davey! duration=1729ms; Flags=1, IntendedVsync=474343450443, Vsync=475876783715, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=475892774883, AnimationStart=475892821375, PerformTraversalsStart=475893370181, DrawStart=476045352066,
+12:06:07.403 9098 9127 I OpenGLRenderer: Davey! duration=2096ms; Flags=1, IntendedVsync=474343450443, Vsync=475876783715, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=475892774883, AnimationStart=475892821375, PerformTraversalsStart=475893370181, DrawStart=476356425916,
+12:06:07.761 9098 9098 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12:06:07.800 9098 9127 I OpenGLRenderer: Davey! duration=917ms; Flags=0, IntendedVsync=475926767055, Vsync=476793433687, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=476808622750, AnimationStart=476808643170, PerformTraversalsStart=476808917195, DrawStart=476809468664, 
+12:06:07.913 9098 9127 I OpenGLRenderer: Davey! duration=1025ms; Flags=0, IntendedVsync=475926767055, Vsync=476793433687, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=476808622750, AnimationStart=476808643170, PerformTraversalsStart=476808917195, DrawStart=476826506873,
+12:06:08.107 9098 9127 I OpenGLRenderer: Davey! duration=1222ms; Flags=1, IntendedVsync=475926767055, Vsync=476793433687, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=476808622750, AnimationStart=476808643170, PerformTraversalsStart=476808917195, DrawStart=477084437438,
+12:06:08.477 9098 9098 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12:06:08.738 9098 9127 I OpenGLRenderer: Davey! duration=944ms; Flags=1, IntendedVsync=476826602276, Vsync=477509935582, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=477524885026, AnimationStart=477524886931, PerformTraversalsStart=477525242333, DrawStart=477680284997, 
+12:06:08.791 9098 9127 I OpenGLRenderer: Davey! duration=1005ms; Flags=1, IntendedVsync=476826602276, Vsync=477509935582, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=477524885026, AnimationStart=477524886931, PerformTraversalsStart=477525242333, DrawStart=477791200362,
+12:06:08.856 9098 9127 I OpenGLRenderer: Davey! duration=1045ms; Flags=1, IntendedVsync=476826602276, Vsync=477509935582, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=477524885026, AnimationStart=477524886931, PerformTraversalsStart=477525242333, DrawStart=477814164749,
+12:06:09.222 9098 9098 D KP2A: SelectCurrentDbActivity.OnStop 1 (Thread ID: 1) (Main Looper)
+12:06:09.230 9098 9098 D KP2A: PasswordActivity.OnStop 2 (Thread ID: 1) (Main Looper)
+12:06:09.233 9098 9098 D AutofillManager: onActivityFinishing(): calling cancelLocked()
+12:06:09.235 9098 9098 D KP2A: PasswordActivity.OnDestroy True 2 (Thread ID: 1) (Main Looper)
+12:06:09.310 9098 9098 I keepass2androi: Explicit concurrent copying GC freed 35586(1906KB) AllocSpace objects, 6(472KB) LOS objects, 49% free, 5782KB/11MB, paused 39us total 57.091ms
+12:06:09.331 9098 9114 W System: A resource failed to call release. 
+12:06:09.332 9098 9114 W System: A resource failed to call release. 
+## the system's lines naming the program
+11:59:13.861 557 3497 W InputDispatcher: Attempted to unregister already unregistered input channel '78e20a4 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)'
+11:59:23.760 1820 3199 I Icing: doRemovePackageData keepass2android.keepass2android [CONTEXT service_id=21 ]
+11:59:23.783 1518 4812 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:keepass2android.keepass2android flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+11:59:23.788 1518 4812 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:keepass2android.keepass2android flg=0x1000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+11:59:30.485 557 2274 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass} from uid 0
+11:59:30.700 557 596 I ActivityManager: Start proc 5490:keepass2android.keepass2android/u0a191 for pre-top-activity {keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass}
+11:59:33.082 557 596 I ActivityManager: Start proc 5558:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {keepass2android.keepass2android/org.chromium.content.app.SandboxedProcessService0:0}
+11:59:33.317 557 2274 D ConnectivityService: requestNetwork for uid/pid:10191/5490 NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10191 AdministratorUids: [] RequestorUid: 10191 RequestorPackageName: keepass2android.keepass2android] ]
+11:59:33.322 557 681 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10191 AdministratorUids: [] RequestorUid: 10191 RequestorPackageName: keepass2android.keepass2android] ] with score 60 and providerId 3
+11:59:33.323 557 681 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10191 AdministratorUids: [] RequestorUid: 10191 RequestorPackageName: keepass2android.keepass2android] ] with score 60 and providerId 3
+11:59:33.323 1019 1019 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10191 AdministratorUids: [] RequestorUid: 10191 RequestorPackageName: keepass2android.keepass2android] ] with score 60 and providerId 3
+11:59:34.785 557 594 D ArtManagerInternalImpl: /data/misc/iorapd/keepass2android.keepass2android/254/crc64c98c008c0cd742cb.KeePass/compiled_traces/compiled_trace.pb doesn't exist
+11:59:34.845 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass: +4s289ms
+11:59:35.748 445 5479 I iorapd: Perfetto TraceBuffer saved to file: /data/misc/iorapd/keepass2android.keepass2android/254/crc64c98c008c0cd742cb.KeePass/raw_traces/1797076775744592540.perfetto_trace.pb
+11:59:45.238 557 3497 I ActivityTaskManager: START u0 {flg=0x2000000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.SelectCurrentDbActivity (has extras)} from uid 10191
+11:59:45.613 557 2274 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.FileSelectActivity (has extras)} from uid 10191
+11:59:46.285 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.FileSelectActivity: +1s21ms
+11:59:51.049 557 3497 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.SelectStorageLocationActivity (has extras)} from uid 10191
+11:59:51.272 557 3497 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.FileStorageSelectionActivity (has extras)} from uid 10191
+11:59:53.358 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.FileStorageSelectionActivity: +2s304ms
+12:01:44.386 557 1902 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/group.pals.android.lib.ui.filechooser.FileChooserActivity (has extras)} from uid 10191
+12:01:45.239 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/group.pals.android.lib.ui.filechooser.FileChooserActivity: +835ms
+12:01:58.183 557 636 I ActivityTaskManager: START u0 {flg=0x2000000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity (has extras)} from uid 10191
+12:01:59.281 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity: +1s92ms
+12:02:00.219 557 685 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10191 AdministratorUids: [] RequestorUid: 10191 RequestorPackageName: keepass2android.keepass2android] ] (release request)
+12:02:30.280 756 756 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|keepass2android.keepass2android|200|null|10191
+12:02:30.280 756 756 D InterruptionStateProvider: No heads up: unimportant notification: 0|keepass2android.keepass2android|200|null|10191
+12:02:30.762 557 1902 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (has extras)} from uid 10191
+12:02:31.954 557 1902 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:02:32.478 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity: +1s715ms
+12:02:41.164 557 636 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (has extras)} from uid 10191
+12:02:41.541 557 1902 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:02:42.115 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity: +949ms
+12:02:44.847 557 2188 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.EntryActivity (has extras)} from uid 10191
+12:02:45.845 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.EntryActivity: +997ms
+12:02:46.064 756 756 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|keepass2android.keepass2android|5|null|10191
+12:02:46.068 756 756 D InterruptionStateProvider: No heads up: unimportant notification: 0|keepass2android.keepass2android|5|null|10191
+12:02:53.384 557 3497 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.EntryEditActivity (has extras)} from uid 10191
+12:02:54.218 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.EntryEditActivity: +828ms
+12:03:16.744 756 756 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|keepass2android.keepass2android|5|null|10191
+12:03:16.744 756 756 D InterruptionStateProvider: No heads up: unimportant notification: 0|keepass2android.keepass2android|5|null|10191
+12:03:22.448 557 1902 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:03:25.400 557 2188 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:03:31.308 557 1902 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service keepass2android.keepass2android/crc648367a66e4eff940f.BackgroundSyncService
+12:04:21.936 557 659 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass} from uid 0
+12:04:22.446 557 1902 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:04:22.949 557 594 D ArtManagerInternalImpl: /data/misc/iorapd/keepass2android.keepass2android/254/crc64c98c008c0cd742cb.GroupActivity/compiled_traces/compiled_trace.pb doesn't exist
+12:04:48.483 557 2188 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service keepass2android.keepass2android/crc648367a66e4eff940f.BackgroundSyncService
+12:05:19.707 557 2188 I ActivityManager: Force stopping keepass2android.keepass2android appid=10191 user=0: from pid 9052
+12:05:19.719 557 2188 I ActivityManager: Killing 5490:keepass2android.keepass2android/u0a191 (adj 200): stop keepass2android.keepass2android due to from pid 9052
+12:05:19.727 557 2188 W ActivityTaskManager: Force removing ActivityRecord{feee16c u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t326 f}}: app died, no saved state
+12:05:19.740 557 2188 W ActivityTaskManager: Force removing ActivityRecord{7116e6 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.SelectCurrentDbActivity t326 f}}: app died, no saved state
+12:05:22.538 557 999 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass} from uid 0
+12:05:22.708 557 596 I ActivityManager: Start proc 9098:keepass2android.keepass2android/u0a191 for pre-top-activity {keepass2android.keepass2android/crc64c98c008c0cd742cb.KeePass}
+12:05:23.645 557 636 I ActivityTaskManager: START u0 {flg=0x2000000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.SelectCurrentDbActivity (has extras)} from uid 10191
+12:05:24.251 557 636 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.FileSelectActivity (has extras)} from uid 10191
+12:05:25.004 557 1895 I ActivityTaskManager: START u0 {flg=0x2000000 cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity (has extras)} from uid 10191
+12:05:26.470 557 594 D ArtManagerInternalImpl: /data/misc/iorapd/keepass2android.keepass2android/254/crc64c98c008c0cd742cb.PasswordActivity/compiled_traces/compiled_trace.pb doesn't exist
+12:05:26.481 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.PasswordActivity: +3s821ms
+12:05:27.574 445 9091 I iorapd: Perfetto TraceBuffer saved to file: /data/misc/iorapd/keepass2android.keepass2android/254/crc64c98c008c0cd742cb.KeePass/raw_traces/1797077127573979322.perfetto_trace.pb
+12:06:04.090 756 756 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|keepass2android.keepass2android|200|null|10191
+12:06:04.092 756 756 D InterruptionStateProvider: No heads up: unimportant notification: 0|keepass2android.keepass2android|200|null|10191
+12:06:04.951 557 999 I ActivityTaskManager: START u0 {cmp=keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (has extras)} from uid 10191
+12:06:06.555 557 659 D BiometricService: Package: keepass2android.keepass2android Authenticator ID: 0 Modality: 2 Reported Modality: 2 Status: 6
+12:06:07.471 557 594 I ActivityTaskManager: Displayed keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity: +2s517ms
+12:07:02.651 557 999 I ActivityManager: Force stopping keepass2android.keepass2android appid=10191 user=0: from pid 10116
+12:07:02.655 557 999 I ActivityManager: Killing 9098:keepass2android.keepass2android/u0a191 (adj 0): stop keepass2android.keepass2android due to from pid 10116
+12:07:02.660 557 999 W ActivityTaskManager: Force removing ActivityRecord{579a9bd u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity t327 f}}: app died, no saved state
+12:07:02.876 557 999 W ActivityTaskManager: Force removing ActivityRecord{86bfe6f u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.SelectCurrentDbActivity t327 f}}: app died, no saved state
+12:07:02.927 557 663 W InputDispatcher: channel 'd6a63a4 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12:07:02.927 557 663 E InputDispatcher: channel 'd6a63a4 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12:07:02.927 557 663 W InputDispatcher: channel '479430f keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12:07:02.927 557 663 E InputDispatcher: channel '479430f keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12:07:02.932 557 1895 I WindowManager: WIN DEATH: Window{479430f u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity}
+12:07:02.932 557 1895 W InputDispatcher: Attempted to unregister already unregistered input channel '479430f keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)'
+12:07:02.935 557 1895 W InputDispatcher: Attempted to unregister already unregistered input channel 'd6a63a4 keepass2android.keepass2android/crc64c98c008c0cd742cb.GroupActivity (server)'
+## the host's connections to and from port 8080, each change
+11:59:14.764 TIME-WAIT rq=0 sq=0 127.0.0.1:39302 > 127.0.0.1:8080 -
+11:59:30.388 TIME-WAIT rq=0 sq=0 127.0.0.1:39302 > 127.0.0.1:8080 -
+11:59:30.388 TIME-WAIT rq=0 sq=0 127.0.0.1:58080 > 127.0.0.1:8080 -
+12:00:16.355 TIME-WAIT rq=0 sq=0 127.0.0.1:58080 > 127.0.0.1:8080 -
+12:00:32.379 (none)
+12:01:46.596 ESTAB rq=0 sq=0 127.0.0.1:50234 > 127.0.0.1:8080 netsimd
+12:01:46.596 ESTAB rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 rclone
+12:03:15.440 ESTAB rq=0 sq=0 127.0.0.1:50234 > 127.0.0.1:8080 netsimd
+12:03:15.440 ESTAB rq=137 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 rclone
+12:03:35.447 ESTAB rq=0 sq=0 127.0.0.1:50234 > 127.0.0.1:8080 netsimd
+12:03:35.447 ESTAB rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 rclone
+12:04:35.404 CLOSE-WAIT rq=0 sq=0 127.0.0.1:50234 > 127.0.0.1:8080 netsimd
+12:04:35.404 FIN-WAIT-2 rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 -
+12:05:21.448 TIME-WAIT rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 -
+12:06:06.528 ESTAB rq=0 sq=0 127.0.0.1:38802 > 127.0.0.1:8080 netsimd
+12:06:06.528 ESTAB rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:38802 rclone
+12:06:06.528 TIME-WAIT rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:50234 -
+12:06:22.468 ESTAB rq=0 sq=0 127.0.0.1:38802 > 127.0.0.1:8080 netsimd
+12:06:22.468 ESTAB rq=0 sq=0 [::ffff:127.0.0.1]:8080 > [::ffff:127.0.0.1]:38802 rclone
+## the server process's state (S running, T stopped), each change
+12:02:39.389 47137 T
+12:03:35.447 47137 S
+## the device's sockets to port 8080 and its connection tracking, each change
+11:59:14.764 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=33320 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=33320 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+11:59:14.764 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56676 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56676 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+11:59:14.764 sock TIME_WAIT 10.0.2.16:33320 > 10.0.2.2:8080 tx=0 rx=0 uid=0
+11:59:21.553 (none)
+11:59:30.388 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56734 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56734 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+11:59:30.388 sock FIN_WAIT2 10.0.2.16:56734 > 10.0.2.2:8080 tx=0 rx=0 uid=0
+11:59:31.450 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56734 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56734 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+11:59:31.450 sock TIME_WAIT 10.0.2.16:56734 > 10.0.2.2:8080 tx=0 rx=0 uid=0
+12:00:32.379 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56734 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56734 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:01:30.362 (none)
+12:01:46.596 ct ipv4 2 tcp 6 ESTABLISHED src=10.0.2.16 dst=10.0.2.2 sport=56676 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56676 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:01:46.596 sock ESTABLISHED 10.0.2.16:56676 > 10.0.2.2:8080 tx=0 rx=0 uid=10191
+12:04:35.404 ct ipv4 2 tcp 6 CLOSE_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56676 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56676 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:04:35.404 sock CLOSE_WAIT 10.0.2.16:56676 > 10.0.2.2:8080 tx=0 rx=1 uid=10191
+12:05:21.448 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56676 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56676 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:06:06.528 ct ipv4 2 tcp 6 ESTABLISHED src=10.0.2.16 dst=10.0.2.2 sport=33320 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=33320 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:06:06.528 ct ipv4 2 tcp 6 TIME_WAIT src=10.0.2.16 dst=10.0.2.2 sport=56676 dport=8080 src=10.0.2.2 dst=10.0.2.16 sport=8080 dport=56676 [ASSURED] mark=0 secctx=u:object_r:unlabeled:s0 use=2
+12:06:06.528 sock ESTABLISHED 10.0.2.16:33320 > 10.0.2.2:8080 tx=0 rx=0 uid=10191
+## the snapshots
+12:03:15.496 bg-b-amcoff-r24 save taken from 2026-12-12T12:03:14.338Z
+12:03:35.894 bg-b-amcoff-r24 thaw taken from 2026-12-12T12:03:35.347Z
+12:03:40.689 bg-b-amcoff-r24 thaw5 taken from 2026-12-12T12:03:40.350Z
+## at save
+bg-b-amcoff-r24 save from 2026-12-12T12:03:14.338Z to 2026-12-12T12:03:15.496Z, the program's user id 10191
+   Active default network: 101
+   NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: (unspecified), extra: epc.tmobile.com, failover: false, available: true, roaming: false]}  network{100}  nethandle{432902426637}  lp{{InterfaceName: eth0 LinkAddresses: [ fe80::5054:ff:fe12:3456/64,fec0::5054:ff:fe12:3456/64,10.0.2.15/24 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 1500 TcpBufferSizes: 524288,1048576,
+   NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{101}  nethandle{437197393933}  lp{{InterfaceName: wlan0 LinkAddresses: [ fe80::8448:7c2d:cd36:b2e9/64,10.0.2.16/24,fec0::601b:5239:b7f7:5039/64,fec0::9917:aca7:16:4f62/64 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 0 ServerAddress: /10.0.2
+   Current state:
+-- jobs
+   10169: {io.appium.settings}
+   10171: {io.appium.uiautomator2.server}
+   10191: {keepass2android.keepass2android}
+   #u0a132/-1481937176 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/-1305128564 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/1338805651 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/1 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/0 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a118/234835906 from u0a118
+-- alarms
+-- policy
+   Restrict background: false
+   Restrict power: false
+   mRestrictBackgroundLowPowerMode: falsemRestrictBackgroundBeforeBsm: falsemLoadedRestrictBackground: falsemRestrictBackgroundChangedInBsm: false
+   Default restrict background whitelist uids:
+   Admin restricted uids for metered data:
+   isUidNetworkingBlocked(): count=1153, total=997.9ms, avg=0.866ms, max calls/s=174 max dur/s=293.6ms max time=257.7ms
+   2026-12-12T10:15:41:944 - Metered restricted uids: {}
+   mNetworkBlockedLogs (most recent first):
+-- idle
+   mScreenOn=true
+   mCharging=true
+   mState=ACTIVE mLightState=ACTIVE
+-- power
+   mWakefulness=Awake
+   mIsPowered=true
+   mLightDeviceIdleMode=false
+   mDeviceIdleMode=false
+   mIsPowered=true
+-- services
+   * ServiceRecord{76626b6 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.CopyToClipboardService}
+   createTime=-29s352ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+   * ServiceRecord{fe92999 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.OngoingNotificationsService}
+   isForeground=true foregroundId=200 foregroundNoti=Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC)
+   createTime=-44s826ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+-- standby
+   10
+## at thaw
+bg-b-amcoff-r24 thaw from 2026-12-12T12:03:35.347Z to 2026-12-12T12:03:35.894Z, the program's user id 10191
+   Active default network: 101
+   NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: (unspecified), extra: epc.tmobile.com, failover: false, available: true, roaming: false]}  network{100}  nethandle{432902426637}  lp{{InterfaceName: eth0 LinkAddresses: [ fe80::5054:ff:fe12:3456/64,fec0::5054:ff:fe12:3456/64,10.0.2.15/24 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 1500 TcpBufferSizes: 524288,1048576,
+   NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{101}  nethandle{437197393933}  lp{{InterfaceName: wlan0 LinkAddresses: [ fe80::8448:7c2d:cd36:b2e9/64,10.0.2.16/24,fec0::601b:5239:b7f7:5039/64,fec0::9917:aca7:16:4f62/64 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 0 ServerAddress: /10.0.2
+   Current state:
+-- jobs
+   10169: {io.appium.settings}
+   10171: {io.appium.uiautomator2.server}
+   10191: {keepass2android.keepass2android}
+   #u0a132/-1481937176 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/-1305128564 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/1338805651 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/1 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/0 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a118/234835906 from u0a118
+-- alarms
+   listener=android.app.AlarmManager$ListenerWrapper@481f95d
+   Batch{4ad54ca num=1 start=619535 end=844506}:
+   RTC #0: Alarm{bded63b type 1 when 1797077310488 keepass2android.keepass2android}
+   tag=*alarm*:keepass2android.keepass2android.lock_database_by_timeout
+   type=1 expectedWhenElapsed=+4m55s596ms expectedMaxWhenElapsed=+8m40s567ms whenElapsed=+4m55s596ms maxWhenElapsed=+8m40s567ms when=2026-12-12 13:08:30.488
+   window=+3m44s971ms repeatInterval=0 count=0 flags=0x0
+   operation=PendingIntent{fc96158: PendingIntentRecord{67772b1 keepass2android.keepass2android broadcastIntent}}
+   Batch{bb3f396 num=1 start=769896 end=769896 flgs=0x5}:
+   ELAPSED_WAKEUP #0: Alarm{4074fa3 type 2 when 769896 com.google.android.gms}
+   tag=*walarm*:com.google.android.gms.gcm.HEARTBEAT_ALARM
+   type=2 expectedWhenElapsed=+7m25s957ms expectedMaxWhenElapsed=+7m25s957ms whenElapsed=+7m25s957ms maxWhenElapsed=+7m25s957ms when=+7m25s957ms
+   window=0 repeatInterval=0 count=0 flags=0x5
+   operation=PendingIntent{c72c2a0: PendingIntentRecord{be9ce59 com.google.android.gms/app broadcastIntent}}
+   Batch{bda9b17 num=3 start=959965 end=1068946 flgs=0x8}:
+   ELAPSED #2: Alarm{33542ff type 3 when 959965 com.google.android.configupdater}
+-- policy
+   Restrict background: false
+   Restrict power: false
+   mRestrictBackgroundLowPowerMode: falsemRestrictBackgroundBeforeBsm: falsemLoadedRestrictBackground: falsemRestrictBackgroundChangedInBsm: false
+   Default restrict background whitelist uids:
+   Admin restricted uids for metered data:
+   isUidNetworkingBlocked(): count=1161, total=998.2ms, avg=0.860ms, max calls/s=174 max dur/s=293.6ms max time=257.7ms
+   2026-12-12T10:15:41:944 - Metered restricted uids: {}
+   mNetworkBlockedLogs (most recent first):
+-- idle
+   mScreenOn=true
+   mCharging=true
+   mState=ACTIVE mLightState=ACTIVE
+-- power
+   mWakefulness=Awake
+   mIsPowered=true
+   mLightDeviceIdleMode=false
+   mDeviceIdleMode=false
+   mIsPowered=true
+-- services
+   * ServiceRecord{435de75 u0 keepass2android.keepass2android/crc648367a66e4eff940f.BackgroundSyncService}
+   isForeground=true foregroundId=1 foregroundNoti=Notification(channel=BackgroundSyncServiceChannel shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=silent vis=PRIVATE)
+   createTime=-3s886ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+   * ServiceRecord{76626b6 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.CopyToClipboardService}
+   createTime=-49s752ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=2
+   * ServiceRecord{fe92999 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.OngoingNotificationsService}
+   isForeground=true foregroundId=200 foregroundNoti=Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC)
+   createTime=-1m5s225ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+-- standby
+   10
+## at thaw5
+bg-b-amcoff-r24 thaw5 from 2026-12-12T12:03:40.350Z to 2026-12-12T12:03:40.689Z, the program's user id 10191
+   Active default network: 101
+   NetworkAgentInfo{ ni{[type: MOBILE[LTE], state: CONNECTED/CONNECTED, reason: (unspecified), extra: epc.tmobile.com, failover: false, available: true, roaming: false]}  network{100}  nethandle{432902426637}  lp{{InterfaceName: eth0 LinkAddresses: [ fe80::5054:ff:fe12:3456/64,fec0::5054:ff:fe12:3456/64,10.0.2.15/24 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 1500 TcpBufferSizes: 524288,1048576,
+   NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{101}  nethandle{437197393933}  lp{{InterfaceName: wlan0 LinkAddresses: [ fe80::8448:7c2d:cd36:b2e9/64,10.0.2.16/24,fec0::601b:5239:b7f7:5039/64,fec0::9917:aca7:16:4f62/64 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 0 ServerAddress: /10.0.2
+   Current state:
+-- jobs
+   10169: {io.appium.settings}
+   10171: {io.appium.uiautomator2.server}
+   10191: {keepass2android.keepass2android}
+   #u0a132/-1481937176 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/-1305128564 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a132/1338805651 from u0a132
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/1 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a139/0 from u0a139
+   ACTIVE, within quota, 600000ms remaining in quota
+   #u0a118/234835906 from u0a118
+-- alarms
+   listener=android.app.AlarmManager$ListenerWrapper@481f95d
+   Batch{4ad54ca num=1 start=619535 end=844506}:
+   RTC #0: Alarm{bded63b type 1 when 1797077310488 keepass2android.keepass2android}
+   tag=*alarm*:keepass2android.keepass2android.lock_database_by_timeout
+   type=1 expectedWhenElapsed=+4m50s661ms expectedMaxWhenElapsed=+8m35s632ms whenElapsed=+4m50s661ms maxWhenElapsed=+8m35s632ms when=2026-12-12 13:08:30.488
+   window=+3m44s971ms repeatInterval=0 count=0 flags=0x0
+   operation=PendingIntent{fc96158: PendingIntentRecord{67772b1 keepass2android.keepass2android broadcastIntent}}
+   Batch{bb3f396 num=1 start=769896 end=769896 flgs=0x5}:
+   ELAPSED_WAKEUP #0: Alarm{4074fa3 type 2 when 769896 com.google.android.gms}
+   tag=*walarm*:com.google.android.gms.gcm.HEARTBEAT_ALARM
+   type=2 expectedWhenElapsed=+7m21s22ms expectedMaxWhenElapsed=+7m21s22ms whenElapsed=+7m21s22ms maxWhenElapsed=+7m21s22ms when=+7m21s22ms
+   window=0 repeatInterval=0 count=0 flags=0x5
+   operation=PendingIntent{c72c2a0: PendingIntentRecord{be9ce59 com.google.android.gms/app broadcastIntent}}
+   Batch{bda9b17 num=3 start=959965 end=1068946 flgs=0x8}:
+   ELAPSED #2: Alarm{33542ff type 3 when 959965 com.google.android.configupdater}
+-- policy
+   Restrict background: false
+   Restrict power: false
+   mRestrictBackgroundLowPowerMode: falsemRestrictBackgroundBeforeBsm: falsemLoadedRestrictBackground: falsemRestrictBackgroundChangedInBsm: false
+   Default restrict background whitelist uids:
+   Admin restricted uids for metered data:
+   isUidNetworkingBlocked(): count=1161, total=998.2ms, avg=0.860ms, max calls/s=174 max dur/s=293.6ms max time=257.7ms
+   2026-12-12T10:15:41:944 - Metered restricted uids: {}
+   mNetworkBlockedLogs (most recent first):
+-- idle
+   mScreenOn=true
+   mCharging=true
+   mState=ACTIVE mLightState=ACTIVE
+-- power
+   mWakefulness=Awake
+   mIsPowered=true
+   mLightDeviceIdleMode=false
+   mDeviceIdleMode=false
+   mIsPowered=true
+-- services
+   * ServiceRecord{435de75 u0 keepass2android.keepass2android/crc648367a66e4eff940f.BackgroundSyncService}
+   isForeground=true foregroundId=1 foregroundNoti=Notification(channel=BackgroundSyncServiceChannel shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=silent vis=PRIVATE)
+   createTime=-8s690ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+   * ServiceRecord{76626b6 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.CopyToClipboardService}
+   createTime=-54s556ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=2
+   * ServiceRecord{fe92999 u0 keepass2android.keepass2android/crc64c98c008c0cd742cb.OngoingNotificationsService}
+   isForeground=true foregroundId=200 foregroundNoti=Notification(channel=channel_db_unlocked_5 shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PUBLIC)
+   createTime=-1m10s29ms startingBgTimeout=--
+   startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+-- standby
+   10
+## the packets of port 8080 on the host's loopback
+11:59:14.102800 IP 127.0.0.1.39302 > 127.0.0.1.8080: Flags [F.], seq 3580698599, ack 525157644, win 92, length 0
+11:59:14.103004 IP 127.0.0.1.8080 > 127.0.0.1.39302: Flags [F.], seq 525157644, ack 3580698600, win 64, length 0
+11:59:14.103092 IP 127.0.0.1.39302 > 127.0.0.1.8080: Flags [.], ack 525157645, win 92, length 0
+11:59:30.199228 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [S], seq 957678090, win 65495, length 0
+11:59:30.199257 IP 127.0.0.1.8080 > 127.0.0.1.58080: Flags [S.], seq 2594612535, ack 957678091, win 65483, length 0
+11:59:30.199281 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [.], ack 2594612536, win 64, length 0
+11:59:30.237920 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [P.], seq 957678091:957678110, ack 2594612536, win 64, length 19: HTTP: HEAD / HTTP/1.0
+11:59:30.238000 IP 127.0.0.1.8080 > 127.0.0.1.58080: Flags [.], ack 957678110, win 64, length 0
+11:59:30.238108 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [F.], seq 957678110, ack 2594612536, win 64, length 0
+11:59:30.240399 IP 127.0.0.1.8080 > 127.0.0.1.58080: Flags [P.], seq 2594612536:2594612682, ack 957678111, win 64, length 146: HTTP: HTTP/1.0 401 Unauthorized
+11:59:30.240446 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [.], ack 2594612682, win 64, length 0
+11:59:30.240538 IP 127.0.0.1.8080 > 127.0.0.1.58080: Flags [F.], seq 2594612682, ack 957678111, win 64, length 0
+11:59:30.240598 IP 127.0.0.1.58080 > 127.0.0.1.8080: Flags [.], ack 2594612683, win 64, length 0
+12:01:45.591279 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [S], seq 553958685, win 65495, length 0
+12:01:45.591303 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [S.], seq 1284890637, ack 553958686, win 65483, length 0
+12:01:45.591324 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284890638, win 64, length 0
+12:01:45.682086 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553958686:553959038, ack 1284890638, win 64, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:45.682181 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553959038, win 64, length 0
+12:01:45.685514 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284890638:1284890801, ack 553959038, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:45.685573 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284890801, win 64, length 0
+12:01:46.139034 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553959038:553959453, ack 1284890801, win 64, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:46.140607 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284890801:1284891403, ack 553959453, win 64, length 602: HTTP: HTTP/1.1 207 Multi-Status
+12:01:46.140711 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284891403, win 64, length 0
+12:01:46.321079 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553959453:553959805, ack 1284891403, win 64, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:46.321395 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284891403:1284891566, ack 553959805, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:46.321473 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284891566, win 64, length 0
+12:01:46.398017 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553959805:553960220, ack 1284891566, win 64, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:46.398871 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284891566:1284892168, ack 553960220, win 64, length 602: HTTP: HTTP/1.1 207 Multi-Status
+12:01:46.398972 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284892168, win 64, length 0
+12:01:47.012333 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553960220:553960572, ack 1284892168, win 64, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:47.012977 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284892168:1284892331, ack 553960572, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:47.013004 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284892331, win 64, length 0
+12:01:47.029479 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553960572:553960987, ack 1284892331, win 64, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:47.030800 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284892331:1284893246, ack 553960987, win 64, length 915: HTTP: HTTP/1.1 207 Multi-Status
+12:01:47.074605 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284893246, win 64, length 0
+12:01:59.549938 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553960987:553961124, ack 1284893246, win 64, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:01:59.550856 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284893246:1284893409, ack 553961124, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:59.550929 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284893409, win 64, length 0
+12:01:59.567645 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553961124:553961324, ack 1284893409, win 64, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:01:59.569330 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284893409:1284895813, ack 553961324, win 64, length 2404: HTTP: HTTP/1.1 200 OK
+12:01:59.610899 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:02:14.766651 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961324, win 64, length 0
+12:02:14.766671 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:02:29.870624 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961324, win 64, length 0
+12:02:29.870644 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:02:44.970599 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961324, win 64, length 0
+12:02:44.970618 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:03:00.074644 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961324, win 64, length 0
+12:03:00.074658 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:03:15.082442 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553961324:553961461, ack 1284895813, win 89, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:03:15.126807 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961461, win 64, length 0
+12:03:30.282630 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961461, win 64, length 0
+12:03:30.282644 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895813, win 89, length 0
+12:03:35.224938 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284895813:1284895976, ack 553961461, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:03:35.225015 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284895976, win 91, length 0
+12:03:35.249217 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [P.], seq 553961461:553961661, ack 1284895976, win 91, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:03:35.249529 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961661, win 64, length 0
+12:03:35.250399 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [P.], seq 1284895976:1284898732, ack 553961661, win 64, length 2756: HTTP: HTTP/1.1 200 OK
+12:03:35.290832 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284898732, win 92, length 0
+12:03:50.506982 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961661, win 64, length 0
+12:03:50.507031 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284898732, win 92, length 0
+12:04:05.610679 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961661, win 64, length 0
+12:04:05.610690 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284898732, win 92, length 0
+12:04:20.714677 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961661, win 64, length 0
+12:04:20.714693 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284898732, win 92, length 0
+12:04:35.251029 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [F.], seq 1284898732, ack 553961661, win 64, length 0
+12:04:35.294657 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [.], ack 1284898733, win 92, length 0
+12:05:20.605633 IP 127.0.0.1.50234 > 127.0.0.1.8080: Flags [F.], seq 553961661, ack 1284898733, win 92, length 0
+12:05:20.605654 IP 127.0.0.1.8080 > 127.0.0.1.50234: Flags [.], ack 553961662, win 64, length 0
+12:06:05.708683 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [S], seq 4220111590, win 65495, length 0
+12:06:05.708702 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [S.], seq 612897985, ack 4220111591, win 65483, length 0
+12:06:05.708720 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612897986, win 64, length 0
+12:06:05.747424 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [P.], seq 4220111591:4220111728, ack 612897986, win 64, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:06:05.747505 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [.], ack 4220111728, win 64, length 0
+12:06:05.747972 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [P.], seq 612897986:612898149, ack 4220111728, win 64, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:06:05.747990 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612898149, win 64, length 0
+12:06:06.234254 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [P.], seq 4220111728:4220111928, ack 612898149, win 64, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:06:06.235571 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [P.], seq 612898149:612900905, ack 4220111928, win 64, length 2756: HTTP: HTTP/1.1 200 OK
+12:06:06.235670 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612900905, win 92, length 0
+12:06:21.258859 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [.], ack 4220111928, win 64, length 0
+12:06:21.258920 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612900905, win 92, length 0
+12:06:36.394640 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [.], ack 4220111928, win 64, length 0
+12:06:36.394651 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612900905, win 92, length 0
+12:06:51.498685 IP 127.0.0.1.8080 > 127.0.0.1.38802: Flags [.], ack 4220111928, win 64, length 0
+12:06:51.498696 IP 127.0.0.1.38802 > 127.0.0.1.8080: Flags [.], ack 612900905, win 92, length 0
+## the packets of port 8080 on the device's wlan0
+11:59:29.475375 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [S], seq 1997916464, win 65535, length 0
+11:59:29.495826 IP 10.0.2.2.8080 > 10.0.2.16.56734: Flags [S.], seq 1255936001, ack 1997916465, win 65535, length 0
+11:59:29.497911 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [.], ack 1255936002, win 65535, length 0
+11:59:29.514254 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [P.], seq 1997916465:1997916484, ack 1255936002, win 65535, length 19: HTTP: HEAD / HTTP/1.0
+11:59:29.515133 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [F.], seq 1997916484, ack 1255936002, win 65535, length 0
+11:59:29.521963 IP 10.0.2.2.8080 > 10.0.2.16.56734: Flags [.], ack 1997916484, win 65535, length 0
+11:59:29.523075 IP 10.0.2.2.8080 > 10.0.2.16.56734: Flags [.], ack 1997916485, win 65535, length 0
+11:59:29.630991 IP 10.0.2.2.8080 > 10.0.2.16.56734: Flags [P.], seq 1255936002:1255936148, ack 1997916485, win 65535, length 146: HTTP: HTTP/1.0 401 Unauthorized
+11:59:29.631224 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [.], ack 1255936148, win 65535, length 0
+11:59:29.631257 IP 10.0.2.2.8080 > 10.0.2.16.56734: Flags [F.], seq 1255936148, ack 1997916485, win 65535, length 0
+11:59:29.631318 IP 10.0.2.16.56734 > 10.0.2.2.8080: Flags [.], ack 1255936149, win 65535, length 0
+12:01:44.868244 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [S], seq 2368801350, win 65535, length 0
+12:01:44.879519 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [S.], seq 1273216001, ack 2368801351, win 65535, length 0
+12:01:44.881840 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273216002, win 65535, length 0
+12:01:44.959112 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368801351:2368801703, ack 1273216002, win 65535, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:44.980192 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368801703, win 65535, length 0
+12:01:45.377704 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273216002:1273216165, ack 2368801703, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:45.378898 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273216165, win 65535, length 0
+12:01:45.415901 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368801703:2368802118, ack 1273216165, win 65535, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:45.421046 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368802118, win 65535, length 0
+12:01:45.427582 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273216165:1273216767, ack 2368802118, win 65535, length 602: HTTP: HTTP/1.1 207 Multi-Status
+12:01:45.427916 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273216767, win 65535, length 0
+12:01:45.591820 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368802118:2368802470, ack 1273216767, win 65535, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:45.605009 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368802470, win 65535, length 0
+12:01:45.640285 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273216767:1273216930, ack 2368802470, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:45.640543 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273216930, win 65535, length 0
+12:01:45.673172 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368802470:2368802885, ack 1273216930, win 65535, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:45.682725 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368802885, win 65535, length 0
+12:01:45.683603 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273216930:1273217532, ack 2368802885, win 65535, length 602: HTTP: HTTP/1.1 207 Multi-Status
+12:01:45.684002 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273217532, win 65535, length 0
+12:01:46.289146 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368802885:2368803237, ack 1273217532, win 65535, length 352: HTTP: PROPFIND / HTTP/1.1
+12:01:46.295803 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368803237, win 65535, length 0
+12:01:46.298384 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273217532:1273217695, ack 2368803237, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:46.298599 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273217695, win 65535, length 0
+12:01:46.306996 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368803237:2368803652, ack 1273217695, win 65535, length 415: HTTP: PROPFIND / HTTP/1.1
+12:01:46.312641 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368803652, win 65535, length 0
+12:01:46.314029 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273217695:1273218610, ack 2368803652, win 65535, length 915: HTTP: HTTP/1.1 207 Multi-Status
+12:01:46.357950 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273218610, win 65535, length 0
+12:01:58.826688 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368803652:2368803789, ack 1273218610, win 65535, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:01:58.833773 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368803789, win 65535, length 0
+12:01:58.834603 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273218610:1273218773, ack 2368803789, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:01:58.834733 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273218773, win 65535, length 0
+12:01:58.844633 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368803789:2368803989, ack 1273218773, win 65535, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:01:58.851445 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368803989, win 65535, length 0
+12:01:58.852423 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], seq 1273218773:1273220213, ack 2368803989, win 65535, length 1440: HTTP: HTTP/1.1 200 OK
+12:01:58.852584 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273220213, win 65535, length 0
+12:01:58.852834 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273220213:1273221177, ack 2368803989, win 65535, length 964: HTTP
+12:01:58.852852 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273221177, win 65535, length 0
+12:03:14.359272 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368803989:2368804126, ack 1273221177, win 65535, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:03:14.367174 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368804126, win 65535, length 0
+12:03:34.505535 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273221177:1273221340, ack 2368804126, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:03:34.506191 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273221340, win 65535, length 0
+12:03:34.526529 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [P.], seq 2368804126:2368804326, ack 1273221340, win 65535, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:03:34.531682 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368804326, win 65535, length 0
+12:03:34.533326 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], seq 1273221340:1273222780, ack 2368804326, win 65535, length 1440: HTTP: HTTP/1.1 200 OK
+12:03:34.533686 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273222780, win 65535, length 0
+12:03:34.534046 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [P.], seq 1273222780:1273224096, ack 2368804326, win 65535, length 1316: HTTP
+12:03:34.534065 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273224096, win 65535, length 0
+12:04:34.531233 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [F.], seq 1273224096, ack 2368804326, win 65535, length 0
+12:04:34.573656 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [.], ack 1273224097, win 65535, length 0
+12:05:19.881898 IP 10.0.2.16.56676 > 10.0.2.2.8080: Flags [F.], seq 2368804326, ack 1273224097, win 65535, length 0
+12:05:19.885791 IP 10.0.2.2.8080 > 10.0.2.16.56676: Flags [.], ack 2368804327, win 65535, length 0
+12:06:04.985866 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [S], seq 3021946043, win 65535, length 0
+12:06:04.997713 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [S.], seq 1306240001, ack 3021946044, win 65535, length 0
+12:06:04.997949 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [.], ack 1306240002, win 65535, length 0
+12:06:05.023354 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [P.], seq 3021946044:3021946181, ack 1306240002, win 65535, length 137: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:06:05.027537 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [.], ack 3021946181, win 65535, length 0
+12:06:05.491435 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [P.], seq 1306240002:1306240165, ack 3021946181, win 65535, length 163: HTTP: HTTP/1.1 401 Unauthorized
+12:06:05.492225 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [.], ack 1306240165, win 65535, length 0
+12:06:05.511066 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [P.], seq 3021946181:3021946381, ack 1306240165, win 65535, length 200: HTTP: GET /kpg-bg-b-amcoff-r24.kdbx HTTP/1.1
+12:06:05.516418 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [.], ack 3021946381, win 65535, length 0
+12:06:05.517527 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [.], seq 1306240165:1306241605, ack 3021946381, win 65535, length 1440: HTTP: HTTP/1.1 200 OK
+12:06:05.517684 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [.], ack 1306241605, win 65535, length 0
+12:06:05.518023 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [P.], seq 1306241605:1306242921, ack 3021946381, win 65535, length 1316: HTTP
+12:06:05.518044 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [.], ack 1306242921, win 65535, length 0
+12:07:02.820957 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [F.], seq 3021946381, ack 1306242921, win 65535, length 0
+12:07:02.826870 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [.], ack 3021946382, win 65535, length 0
+12:07:02.829043 IP 10.0.2.2.8080 > 10.0.2.16.33320: Flags [F.], seq 1306242921, ack 3021946382, win 65535, length 0
+12:07:02.831815 IP 10.0.2.16.33320 > 10.0.2.2.8080: Flags [.], ack 1306242922, win 65535, length 0

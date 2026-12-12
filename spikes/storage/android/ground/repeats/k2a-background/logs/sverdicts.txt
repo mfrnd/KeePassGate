@@ -220,3 +220,261 @@ bg-b-amcoff-r9/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/re
 bg-b-amcoff-r9/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
 bg-b-amcoff-r9/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
 bg-b-amcoff-r9/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+adv-r5/SNEW: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 32cd03b428b6 =SNEW
+adv-r5/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r5/cache-turn-1: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r5/cache-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | b96ef45ac221
+adv-r5/cache-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | b96ef45ac221
+adv-r5/cache-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 7258e74492c9
+adv-r5/cache-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 7258e74492c9
+adv-r5/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | f6a2ac203de3
+adv-r5/desk-a-in: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r5/desk-a: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 62e19a7eff13
+adv-r5/desk-b-in: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | b96ef45ac221
+adv-r5/desk-b: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | d03de6a613ec
+adv-r5/desk-c-in: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | d03de6a613ec
+adv-r5/desk-c: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 32cd03b428b6 =SNEW
+adv-r5/phone-before-c: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 7258e74492c9
+adv-r5/phone-before-sync-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r5/phone-before-sync: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:yes | f2b90448d6d8
+adv-r5/server-turn-1: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 62e19a7eff13
+adv-r5/server-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | b96ef45ac221
+adv-r5/server-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | d03de6a613ec
+adv-r5/server-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | d03de6a613ec
+adv-r5/server-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 32cd03b428b6 =SNEW
+adv-r5/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | f6a2ac203de3
+adv-r6/SNEW: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 96cf35331d9a =SNEW
+adv-r6/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r6/cache-turn-1: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r6/cache-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7fea63fd5f01
+adv-r6/cache-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7fea63fd5f01
+adv-r6/cache-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 2cbca03a3628
+adv-r6/cache-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 2cbca03a3628
+adv-r6/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | f7cd023fe0f6
+adv-r6/desk-a-in: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r6/desk-a: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 3f496df6ce9d
+adv-r6/desk-b-in: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7fea63fd5f01
+adv-r6/desk-b: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8a8ca274fa9a
+adv-r6/desk-c-in: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8a8ca274fa9a
+adv-r6/desk-c: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 96cf35331d9a =SNEW
+adv-r6/phone-before-c: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 2cbca03a3628
+adv-r6/phone-before-sync-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r6/phone-before-sync: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:yes | 37eb3b60752c
+adv-r6/server-turn-1: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 3f496df6ce9d
+adv-r6/server-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7fea63fd5f01
+adv-r6/server-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8a8ca274fa9a
+adv-r6/server-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8a8ca274fa9a
+adv-r6/server-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 96cf35331d9a =SNEW
+adv-r6/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | f7cd023fe0f6
+adv-r7/SNEW: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 28e5296e004d =SNEW
+adv-r7/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r7/cache-turn-1: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r7/cache-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | f957bed8b007
+adv-r7/cache-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | f957bed8b007
+adv-r7/cache-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 8745a647a91d
+adv-r7/cache-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 8745a647a91d
+adv-r7/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | efecd682e87f
+adv-r7/desk-a-in: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r7/desk-a: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 6d01d1385c95
+adv-r7/desk-b-in: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | f957bed8b007
+adv-r7/desk-b: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 5c952ce1d6e2
+adv-r7/desk-c-in: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 5c952ce1d6e2
+adv-r7/desk-c: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 28e5296e004d =SNEW
+adv-r7/phone-before-c: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:NO | 8745a647a91d
+adv-r7/phone-before-sync-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+adv-r7/phone-before-sync: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone Q2=q2-old-phone Q3=q3-old-phone K=k-old | NP:yes | 0161d3677201
+adv-r7/server-turn-1: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 6d01d1385c95
+adv-r7/server-turn-2: KG1 KG2 KG3:yes NewKey:yes DZ:NO X1:there/norec | P1=p1-desktop P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | f957bed8b007
+adv-r7/server-turn-3: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 5c952ce1d6e2
+adv-r7/server-turn-4: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-old Q3=q3-old K=k-old | NP:NO | 5c952ce1d6e2
+adv-r7/server-turn-5: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 28e5296e004d =SNEW
+adv-r7/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-old-phone[h:q1-desktop] Q2=q2-desktop[h:q2-old-phone] Q3=q3-old-phone[h:q3-desktop] K=k-old | NP:yes | efecd682e87f
+bg-b-amcoff-r12/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 15699af0e7ec
+bg-b-amcoff-r12/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 15699af0e7ec
+bg-b-amcoff-r12/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 15699af0e7ec
+bg-b-amcoff-r12/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 15699af0e7ec
+bg-b-amcoff-r12/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 15699af0e7ec
+bg-b-amcoff-r12/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r12/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r12/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r12/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r13/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8fc53fe091d9
+bg-b-amcoff-r13/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8fc53fe091d9
+bg-b-amcoff-r13/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8fc53fe091d9
+bg-b-amcoff-r13/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8fc53fe091d9
+bg-b-amcoff-r13/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 8fc53fe091d9
+bg-b-amcoff-r13/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r13/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r13/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r13/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r14/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 090294b64a27
+bg-b-amcoff-r14/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 090294b64a27
+bg-b-amcoff-r14/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 090294b64a27
+bg-b-amcoff-r14/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 090294b64a27
+bg-b-amcoff-r14/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 090294b64a27
+bg-b-amcoff-r14/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r14/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r14/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r14/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r15/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 320348fa2084
+bg-b-amcoff-r15/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 320348fa2084
+bg-b-amcoff-r15/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 320348fa2084
+bg-b-amcoff-r15/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 320348fa2084
+bg-b-amcoff-r15/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 320348fa2084
+bg-b-amcoff-r15/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r15/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r15/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r15/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r16/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 27262842fa84
+bg-b-amcoff-r16/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 27262842fa84
+bg-b-amcoff-r16/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 27262842fa84
+bg-b-amcoff-r16/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 27262842fa84
+bg-b-amcoff-r16/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 27262842fa84
+bg-b-amcoff-r16/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r16/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r16/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r16/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r17/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 084f6d35fa5a
+bg-b-amcoff-r17/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 084f6d35fa5a
+bg-b-amcoff-r17/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 084f6d35fa5a
+bg-b-amcoff-r17/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 084f6d35fa5a
+bg-b-amcoff-r17/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 084f6d35fa5a
+bg-b-amcoff-r17/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r17/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r17/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r17/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r18/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 4d7e40d0ae78
+bg-b-amcoff-r18/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 4d7e40d0ae78
+bg-b-amcoff-r18/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 4d7e40d0ae78
+bg-b-amcoff-r18/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 4d7e40d0ae78
+bg-b-amcoff-r18/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 4d7e40d0ae78
+bg-b-amcoff-r18/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r18/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r18/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r18/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r19/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 32afadf93200
+bg-b-amcoff-r19/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 32afadf93200
+bg-b-amcoff-r19/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 32afadf93200
+bg-b-amcoff-r19/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 32afadf93200
+bg-b-amcoff-r19/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 32afadf93200
+bg-b-amcoff-r19/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r19/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r19/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r19/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r21/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7109e5da3613
+bg-b-amcoff-r21/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7109e5da3613
+bg-b-amcoff-r21/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7109e5da3613
+bg-b-amcoff-r21/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7109e5da3613
+bg-b-amcoff-r21/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 7109e5da3613
+bg-b-amcoff-r21/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r21/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r21/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r21/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r22/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c7cf942b415
+bg-b-amcoff-r22/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c7cf942b415
+bg-b-amcoff-r22/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c7cf942b415
+bg-b-amcoff-r22/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c7cf942b415
+bg-b-amcoff-r22/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c7cf942b415
+bg-b-amcoff-r22/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r22/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r22/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r22/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r23/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4730b6793cb
+bg-b-amcoff-r23/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4730b6793cb
+bg-b-amcoff-r23/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4730b6793cb
+bg-b-amcoff-r23/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4730b6793cb
+bg-b-amcoff-r23/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4730b6793cb
+bg-b-amcoff-r23/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r23/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r23/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r23/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r24/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 1ab913c77777
+bg-b-amcoff-r24/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 1ab913c77777
+bg-b-amcoff-r24/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 1ab913c77777
+bg-b-amcoff-r24/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 1ab913c77777
+bg-b-amcoff-r24/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 1ab913c77777
+bg-b-amcoff-r24/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r24/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r24/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r24/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r25/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cbba3e1cd776
+bg-b-amcoff-r25/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cbba3e1cd776
+bg-b-amcoff-r25/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cbba3e1cd776
+bg-b-amcoff-r25/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cbba3e1cd776
+bg-b-amcoff-r25/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cbba3e1cd776
+bg-b-amcoff-r25/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r25/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r25/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r25/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r27/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cad95837412d
+bg-b-amcoff-r27/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cad95837412d
+bg-b-amcoff-r27/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cad95837412d
+bg-b-amcoff-r27/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cad95837412d
+bg-b-amcoff-r27/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | cad95837412d
+bg-b-amcoff-r27/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r27/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r27/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r27/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-d-amcon-r10/cache-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | e4a340d09b2c
+bg-d-amcon-r10/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+bg-d-amcon-r10/cache-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 94ae348541e4
+bg-d-amcon-r10/cache-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | e4a340d09b2c
+bg-d-amcon-r10/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 94ae348541e4
+bg-d-amcon-r10/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | e4a340d09b2c
+bg-d-amcon-r10/server-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 94ae348541e4
+bg-d-amcon-r10/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | e4a340d09b2c
+bg-d-amcon-r10/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 94ae348541e4
+bg-d-amcon-r11/cache-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | f27c3abefd5c
+bg-d-amcon-r11/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+bg-d-amcon-r11/cache-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ab29d0cc39c7
+bg-d-amcon-r11/cache-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | f27c3abefd5c
+bg-d-amcon-r11/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ab29d0cc39c7
+bg-d-amcon-r11/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | f27c3abefd5c
+bg-d-amcon-r11/server-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ab29d0cc39c7
+bg-d-amcon-r11/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | f27c3abefd5c
+bg-d-amcon-r11/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ab29d0cc39c7
+bg-d-amcon-r12/cache-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | d1e1f48cfda8
+bg-d-amcon-r12/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+bg-d-amcon-r12/cache-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | c8221167d466
+bg-d-amcon-r12/cache-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | d1e1f48cfda8
+bg-d-amcon-r12/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | c8221167d466
+bg-d-amcon-r12/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | d1e1f48cfda8
+bg-d-amcon-r12/server-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | c8221167d466
+bg-d-amcon-r12/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | d1e1f48cfda8
+bg-d-amcon-r12/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | c8221167d466
+bg-d-amcon-r13/cache-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ed7c98a495fe
+bg-d-amcon-r13/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+bg-d-amcon-r13/cache-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 470acf5252c0
+bg-d-amcon-r13/cache-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ed7c98a495fe
+bg-d-amcon-r13/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 470acf5252c0
+bg-d-amcon-r13/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ed7c98a495fe
+bg-d-amcon-r13/server-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 470acf5252c0
+bg-d-amcon-r13/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | ed7c98a495fe
+bg-d-amcon-r13/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 470acf5252c0
+bg-d-amcon-r9/cache-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | bdd5fabe8acd
+bg-d-amcon-r9/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 0a1cd52aab1b =SOLD
+bg-d-amcon-r9/cache-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 626605bd6086
+bg-d-amcon-r9/cache-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | bdd5fabe8acd
+bg-d-amcon-r9/cache: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 626605bd6086
+bg-d-amcon-r9/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | bdd5fabe8acd
+bg-d-amcon-r9/server-second-save: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 626605bd6086
+bg-d-amcon-r9/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | bdd5fabe8acd
+bg-d-amcon-r9/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old-phone Q1=q1-desktop-phone[h:q1-desktop] Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 626605bd6086
+bg-b-amcoff-r20/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4f92350d0a8
+bg-b-amcoff-r20/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4f92350d0a8
+bg-b-amcoff-r20/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4f92350d0a8
+bg-b-amcoff-r20/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4f92350d0a8
+bg-b-amcoff-r20/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | d4f92350d0a8
+bg-b-amcoff-r20/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r20/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r20/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r20/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r26/cache-after-return: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c635a401ede
+bg-b-amcoff-r26/cache-localbackup: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c635a401ede
+bg-b-amcoff-r26/cache-question-left: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c635a401ede
+bg-b-amcoff-r26/cache-unattended: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c635a401ede
+bg-b-amcoff-r26/cache: KG1 KG2 KG3:NO NewKey:NO DZ:NO X1:there/norec | P1=p1-old P2=p2-old-phone Q1=q1-old Q2=q2-old Q3=q3-old K=k-old | NP:NO | 2c635a401ede
+bg-b-amcoff-r26/server-after-return: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r26/server-question-left: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r26/server-unattended: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed
+bg-b-amcoff-r26/server: KG1 KG2 KG3:yes NewKey:yes DZ:yes X1:gone/rec | P1=p1-desktop P2=p2-old Q1=q1-desktop Q2=q2-desktop Q3=q3-desktop K=k-old | NP:NO | 1306f2b2141b =SNEW-fixed

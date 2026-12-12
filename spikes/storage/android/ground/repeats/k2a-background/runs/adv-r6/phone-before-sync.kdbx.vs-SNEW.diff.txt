@@ -1,0 +1,138 @@
+1c1
+< # file SNEW.kdbx size=2549 sha256=96cf35331d9a32489800a889e9831865798d265641a6e8b311f33c3f68937991
+---
+> # file phone-before-sync.kdbx size=2741 sha256=37eb3b60752c249f4fd436639747d3f1ce8385496c9ee32c69b0c856779ec5e4
+3,5c3
+< D DZ 2026-11-01T18:00:00Z
+< D X1 2026-11-01T18:00:00Z
+< D count 3
+---
+> D count 1
+150c148
+< E Q1 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q1 H2026-11-01T10:20:00Z t.accessed 2026-12-12T10:35:24Z
+156c154
+< E Q1 H2026-11-01T10:20:00Z usage 0
+---
+> E Q1 H2026-11-01T10:20:00Z usage 1
+158c156
+< E Q1 S Password p=1 "q1-desktop"
+---
+> E Q1 S Password p=1 "q1-old-phone"
+167c165
+< E Q1 t.accessed 2026-11-01T18:00:00Z
+---
+> E Q1 t.accessed 2026-12-12T10:35:46Z
+171c169
+< E Q1 t.modified 2026-11-01T18:00:00Z
+---
+> E Q1 t.modified 2026-12-12T10:35:45Z
+173c171
+< E Q1 usage 0
+---
+> E Q1 usage 3
+182c180
+< E Q2 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q2 H2026-11-01T10:20:00Z t.accessed 2026-12-12T10:36:26Z
+188c186
+< E Q2 H2026-11-01T10:20:00Z usage 0
+---
+> E Q2 H2026-11-01T10:20:00Z usage 1
+190c188
+< E Q2 S Password p=1 "q2-desktop"
+---
+> E Q2 S Password p=1 "q2-old-phone"
+199c197
+< E Q2 t.accessed 2026-12-12T11:36:47Z
+---
+> E Q2 t.accessed 2026-12-12T10:36:48Z
+203c201
+< E Q2 t.modified 2026-12-12T11:36:47Z
+---
+> E Q2 t.modified 2026-12-12T10:36:47Z
+205c203
+< E Q2 usage 0
+---
+> E Q2 usage 3
+214c212
+< E Q3 H2026-11-01T10:20:00Z t.accessed 2026-11-01T10:20:00Z
+---
+> E Q3 H2026-11-01T10:20:00Z t.accessed 2026-12-12T10:37:29Z
+220c218
+< E Q3 H2026-11-01T10:20:00Z usage 0
+---
+> E Q3 H2026-11-01T10:20:00Z usage 1
+222c220
+< E Q3 S Password p=1 "q3-desktop"
+---
+> E Q3 S Password p=1 "q3-old-phone"
+231c229
+< E Q3 t.accessed 2026-12-12T10:37:49Z
+---
+> E Q3 t.accessed 2026-12-12T10:37:51Z
+237c235,269
+< E Q3 usage 0
+---
+> E Q3 usage 3
+> E X1 S Notes p=0 ""
+> E X1 S Password p=1 "x1-old"
+> E X1 S Title p=0 "X1"
+> E X1 S URL p=0 ""
+> E X1 S UserName p=0 "user-x1"
+> E X1 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E X1 history.count 0
+> E X1 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E X1 parent PW (Passwords)
+> E X1 prev -
+> E X1 t.accessed 2026-11-01T10:20:00Z
+> E X1 t.created 2026-11-01T10:20:00Z
+> E X1 t.expires 0 2026-11-01T10:00:00Z
+> E X1 t.location 2026-11-01T10:20:00Z
+> E X1 t.modified 2026-11-01T10:20:00Z
+> E X1 tags []
+> E X1 usage 0
+> E ~245efc8f S Notes p=0 ""
+> E ~245efc8f S Password p=1 ""
+> E ~245efc8f S Title p=0 "phone-new"
+> E ~245efc8f S URL p=0 ""
+> E ~245efc8f S UserName p=0 ""
+> E ~245efc8f autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~245efc8f history.count 0
+> E ~245efc8f misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~245efc8f parent Root (Synchronize probe)
+> E ~245efc8f prev -
+> E ~245efc8f t.accessed 2026-12-12T10:38:48Z
+> E ~245efc8f t.created 2026-12-12T10:38:36Z
+> E ~245efc8f t.expires 0 2026-12-12T10:32:36Z
+> E ~245efc8f t.location 2026-12-12T10:38:36Z
+> E ~245efc8f t.modified 2026-12-12T10:38:48Z
+> E ~245efc8f tags []
+> E ~245efc8f usage 1
+240c272
+< F groups 4 entries 9
+---
+> F groups 4 entries 11
+269c301
+< G PW children groups=0 entries=6
+---
+> G PW children groups=0 entries=7
+275c307
+< G PW t.accessed 2026-11-01T10:05:00Z
+---
+> G PW t.accessed 2026-12-12T10:37:51Z
+281,282c313,314
+< G PW usage 0
+< G Root children groups=3 entries=0
+---
+> G PW usage 6
+> G Root children groups=3 entries=1
+288c320
+< G Root t.accessed 2026-11-01T10:00:00Z
+---
+> G Root t.accessed 2026-12-12T10:37:51Z
+294c326
+< G Root usage 0
+---
+> G Root usage 6
