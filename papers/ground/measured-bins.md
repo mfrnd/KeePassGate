@@ -36,7 +36,7 @@ window, and the merges were KeePassLib's five methods and `keepassxc-cli merge -
 
 **How to read it.** On files, `NA` and `NB` are the operator's entries that copy 0 (file A) and
 copy 1 (file B) delete; in the model they are `x1` and `x2`. `a` is the first bin a sequence makes
-in a file, `b` the second and `c` the third; `0` is a bin made with the store. A label with a
+in either copy, `b` the second and `c` the third; `0` is a bin made with the store. A label with a
 prime, `b'`, is the group Create new IDs makes of `b` under a new identifier. A group that was a
 bin is **the bin** where `RecycleBinUuid` names it, **out of reach** where a `bin` record in force
 names it and it is not the bin, **unrecorded** where no record names it, and **gone** where the
@@ -66,7 +66,7 @@ first bin becomes a former bin. The cells of the first deletes merged before any
 
 - **Create new IDs** (section 5.1). The import makes every group of the source again under a new
   identifier, so the copy of a former bin is a group no record names: 18 of 180 cells in each form,
-  every sequence where the source's former bin holds a deleted entry, and 1,011 and 844 histories
+  every cell where a bin of the source holds a deleted entry, and 1,011 and 844 histories
   of 20,000 in the model over two and three copies. Recognizing the copy would mean recognizing a
   bin by how it was built. It is the import of rows 6 and 10 of `EVALUATION.md` section 6.
 - **A bin no write of the plugin's own recorded before a merge** (section 5.2). With the second
@@ -164,9 +164,9 @@ each (the first maker is A's). Which bin the file the merge wrote names, 72 cell
   since both carry the move. Under Overwrite if newer, Overwrite existing and Keep existing an entry
   stays where the open copy has it, so the group holds what the open copy itself deleted into it,
   which is something only where the open copy's own bin lost: under Overwrite existing always, and
-  under Overwrite if newer where the arriving bin's stamp is newer. Under
-  Create new IDs the arriving bin is a new group under a new identifier, icon 43, holding copies of
-  what was deleted into it.
+  under Overwrite if newer where the arriving bin's stamp is newer. Under Create new IDs the
+  arriving bin is a new group under a new identifier, icon 43, holding copies of what was deleted
+  into it.
 
 **A single copy making a first bin** (A deletes `NA` by KeePass or by KeePassXC, B keeps none; 36
 cells): Synchronize, Overwrite if newer and Overwrite existing name `a` in both directions; Keep
@@ -215,10 +215,10 @@ plugin's own in each file; 180 cells in each form.
 In cell 2 every group that was a bin in either copy is named by a record in force in every file the
 merge wrote, and the losing bin is out of reach with what was deleted into it, under every method
 but Create new IDs and in both forms: 64 of 64 cells. In the form without the second item each copy
-records its own first bin at its write, and the four pairs of makers end alike; the stamps decide
-which bin is current, and the record decides that the other is out of reach whichever it is. In the
-form with it both copies delete into `0`, and every merge but Create new IDs ends with `NA` and `NB`
-in `0`, or each in its own copy's `0` where the method moves nothing.
+records its own first bin at its write, and the four pairs of makers all end closed; the stamps
+decide which bin is current, and the record decides that the other is out of reach whichever it
+is. In the form with it both copies delete into `0`, and every merge but Create new IDs ends with
+`NA` and `NB` in `0`, or each in its own copy's `0` where the method moves nothing.
 
 ### 4.2 A recorded bin deleted for good, coming back (measurement 3)
 
@@ -248,8 +248,8 @@ the group out of reach: item 4 holds for the case it is there for.
   existing into copy 1, and with Create new IDs 7 cells are open; KeePassLib's Synchronize into copy
   0 takes the KeePassXC bin for its stamp, and copy 0's recorded bin goes out of reach. With the
   second item only Create new IDs is open.
-- **An import with new identifiers**: open in every sequence where the source's former bin, or its
-  current bin, holds a deleted entry, 18 cells in each form (section 5.1).
+- **An import with new identifiers**: open in every cell where a bin of the source, former or
+  current, holds a deleted entry, 18 cells in each form (section 5.1).
 - **The bin deleted for good and a new first bin made in two copies** (4d, 4e). With a write of the
   plugin's own in each copy before the merge (4d) both new bins are recorded and only Create new
   IDs is open. With none (4e), 7 cells more are open, in both forms: the second item does not reach
@@ -303,9 +303,11 @@ A store started again under a new key passes over every record under the lost ke
 the `bin` records among them. Without the second item, 3 histories of 20,000 over two copies ended
 with a former bin's contents reachable for that reason, each after the authority's entry was
 deleted or edited by hand and Create made a store again: `adel 1 x2 ; edit 1 (auth) ;
-merge kp_over 1 0 ; create 1`. None was found with the second item, where Create records the
-current bin, and none over three copies in either form. It is the class of a store started again,
-which decision 19 accepts for every record of the store.
+merge kp_over 1 0 ; create 1`. None was found with the second item, where the deletes go into the
+shared bin, and none over three copies in either form. A longer history reaches it there as well:
+the shared bin deleted for good, a new bin recorded, that bin made a former bin by a merge, then the
+key lost and Create (reasoning). It is the class of a store started again, which decision 19
+accepts for every record of the store.
 
 ## 6. The model (measurement 5)
 
