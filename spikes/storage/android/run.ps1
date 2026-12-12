@@ -25,7 +25,9 @@
          `probe\k2a-background\Probe.csproj`, which that measurement's `expect.sh` and
          `sverdict.sh` read with; and `checks\keepassdx.py` and `checks\k2a_background.py`
          against `ground\`, into `out\keepassdx.txt` and `out\k2a-background.txt`;
-      7. `compare.py`, the fresh output against the ground.
+      7. `checks\bins.py`, the recycle bin's claims of measured-bins.md against `ground\bins\`,
+         into `out\bins.txt`;
+      8. `compare.py`, the fresh output against the ground.
 
     Python through `uv run --no-project`, with no package. What a program prints is written byte
     for byte through a process of its own rather than PowerShell's pipeline.
@@ -121,11 +123,12 @@ $overwrite = Invoke-Python (Join-Path $here 'checks\overwrite.py') @() (Join-Pat
 $synchronize = Invoke-Python (Join-Path $here 'checks\k2a_synchronize.py') @() (Join-Path $here 'out\k2a-synchronize.txt')
 $keepassdx = Invoke-Python (Join-Path $here 'checks\keepassdx.py') @() (Join-Path $here 'out\keepassdx.txt')
 $background = Invoke-Python (Join-Path $here 'checks\k2a_background.py') @() (Join-Path $here 'out\k2a-background.txt')
+$bins = Invoke-Python (Join-Path $here 'checks\bins.py') @() (Join-Path $here 'out\bins.txt')
 
 & uv run --no-project python -I -X utf8 (Join-Path $here 'compare.py')
 $compare = $LASTEXITCODE
 if ($tables -ne 0 -or $tablesBases -ne 0 -or $overwrite -ne 0 -or $synchronize -ne 0 -or $keepassdx -ne 0 -or
-    $background -ne 0 -or $compare -ne 0) {
+    $background -ne 0 -or $bins -ne 0 -or $compare -ne 0) {
     throw "a check differs: tables $tables, tables against the fresh bases $tablesBases, overwrite $overwrite, " +
-        "synchronize $synchronize, keepassdx $keepassdx, background $background, compare $compare"
+        "synchronize $synchronize, keepassdx $keepassdx, background $background, bins $bins, compare $compare"
 }

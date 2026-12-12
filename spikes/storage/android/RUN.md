@@ -5,7 +5,7 @@
 Keepass2Android 1.15-r6, KeePassDroid 2.7 and KeePassDX 4.5.8 against databases holding every
 candidate carrier for KPG data and the store as `master` writes it, on an emulated Android 11
 device, every file they leave read back with KeePassLib 2.62 and synchronized into KeePass again.
-Six papers report it, each named after its question:
+Seven papers report it, each named after its question:
 
 | Paper | What it asks | Short name here |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Six papers report it, each named after its question:
 | `papers\ground\measured-keepassdx.md` | KeePassDX 4.5.8 in full: every operation, both merge paths, its overwrite | keepassdx |
 | `papers\ground\measured-k2a-background.md` | Keepass2Android's background synchronization with nobody to answer | background |
 | `papers\ground\measured-k2a-store.md` | Keepass2Android over two files the product at `master` `7a728d2d` wrote | k2a-store |
+| `papers\ground\measured-bins.md`, its phone sections 3.1, 3.3 and 4.4 | which recycle bin each phone program makes and keeps, and the record of the bin over their merges | bins |
 
 "measured 2.1" means section 2.1 of the first, and so on. `papers\ground\ground-android.md` read
 the same programs' source and measured the MD5 pair of its section 5.1 on the console; "ground
@@ -28,8 +29,9 @@ paper cites and every check of `checks\` reads. A later run is held to the groun
 The ground ran on 2026-12-08: 226 cases in six sessions on the emulator, and in a seventh, g6, four
 cases more and one case again (5.5); on 2026-12-11 an eighth, g7, ran a case eight times more, and
 on 2026-12-12 a ninth, g9, the same case sixteen times more and the race's eight cases again, and
-a tenth, g10, two of those sixteen again; all laid out into `ground\`, where every claim of the
-five checks holds (section 3).
+a tenth, g10, two of those sixteen again; and the same day, for the recycle bin, an eleventh, g11,
+Keepass2Android's and KeePassDroid's bins cases; all laid out into `ground\`, where every claim of
+the six checks holds (section 3).
 
 ## 1. Where the papers' evidence is
 
@@ -47,6 +49,7 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 | the runs beyond the measurements' batches | `ground\repeats\k2a-background\` |
 | the k2a-store measurement's | `ground\k2a-store\`: `read.txt` (the emulator's files), `source\read.txt` (the source harness's), `logs\k2a\`, `logs\k2a-dav\`, `made.txt` (the two files as the product read them) |
 | the crash batch's, and every crash | `ground\k2a-crash\logs\k2a-dav\`, `ground\crashes.txt` |
+| the bins measurement's, `measured-bins.md` 3.1, 3.3 and 4.4 | `ground\bins\`: `read.txt` (the reading of every file its cases pulled), `logs\runs\<program>\` |
 | the sessions | `ground\sessions\<session>.log` (each session's run log: the emulator, the pins, every load and case), `layout.txt`, `console.txt` |
 | the bases' making, the side fact of measured 1.3 | `probe\` (section 4), `probe\recorded\base-memprot\`, `probe\recorded\keepasslib-memprot-reset.txt` |
 | `logs\md5pair.log` and `out\md5pair\` in ground 5.1 | `md5pair\recorded\md5pair.log` and `md5pair\recorded\md5pair\` |
@@ -84,6 +87,7 @@ exits 0 when exactly the claims its list in `scripts\expect\` names do not hold,
 | synchronize | `checks\k2a_synchronize.py` | 209 | 209 | `expect\k2a-synchronize.txt`: none |
 | keepassdx | `checks\keepassdx.py` | 276 | 276 | `expect\keepassdx.txt`: none |
 | background | `checks\k2a_background.py` | 164 | 164 | `expect\k2a-background.txt`: none |
+| bins | `checks\bins.py` | 75 | 75 | `expect\bins.txt`: none |
 
 `checks\tables.py --bases` holds measured 1.3's three base claims on the bases `run.ps1` makes
 again, and `scripts\compare_times.py` the background paper's 16 times on the ground. k2a-store's

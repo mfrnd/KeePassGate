@@ -55,7 +55,7 @@ PARTS = [
     ('background', 'k2a-background', 'background', 'sftp_password'),
 ]
 CHECKS = [('tables', ''), ('overwrite', 'overwrite'), ('k2a_synchronize', 'k2a-synchronize'),
-          ('keepassdx', 'keepassdx'), ('k2a_background', 'k2a-background')]
+          ('keepassdx', 'keepassdx'), ('k2a_background', 'k2a-background'), ('bins', 'bins')]
 SHORT = ''
 rows = []
 

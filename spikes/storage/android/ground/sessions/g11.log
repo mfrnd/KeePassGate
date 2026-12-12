@@ -1,0 +1,182 @@
+run 20261212T152033Z: 28 cases, reset by snapshot, states none sa kpd
+PART emulator 110.86 2026-12-12T15:20:33.107Z
+### 2026-12-12T15:20:33.169Z waiting for boot (up to 600 s)
+### 2026-12-12T15:21:15.350Z booted after 42 s
+restarting adbd as root
+android 11 api 30 abi x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+Sat Dec 12 15:21:24 UTC 2026
+Sat Dec 12 15:21:24 UTC 2026
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+emulator process 527: qemu-system-x86
+emulator Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+  === dl/k2a-1.15-r6/keepass2android.keepass2android-Signed-x64.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V3.0 Signer: certificate SHA-256 digest: 0bf8056d3a394ed7c77173c4b42c800565b4f0a42977569cf3472c271c562939
+  package: name='keepass2android.keepass2android' versionCode='254' versionName='1.15-r6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'x86_64'
+  SIGNER MATCH
+  === dl/kpdx-4.5.8/KeePassDX-4.5.8-libre.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04
+  package: name='com.kunzisoft.keepass.libre' versionCode='45800' versionName='4.5.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+  === dl/kpd-2.7/app-general-release.apk
+  Verifies
+  Verified using v1 scheme (JAR signing): true
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Verified for SourceStamp: false
+  Number of signers: 1
+  V2 Signer: certificate SHA-256 digest: 692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5
+  package: name='com.android.keepass' versionCode='223' versionName='2.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+  native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+  SIGNER MATCH
+keepass2android.keepass2android installed: versionCode=254 minSdk=21 targetSdk=36 versionName=1.15-r6
+keepass2android.keepass2android installed apk sha256 5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d (the pinned file)
+com.android.keepass installed: versionCode=223 minSdk=16 targetSdk=36 versionName=2.7
+com.android.keepass installed apk sha256 513b2555dbebf8324d81455642f1b709c3692e7558110b576f90f715035ca762 (the pinned file)
+rclone v1.68.2
+3f08f96554f1902378c0a73b1bdd8cd963bae65db382ce0a41de290be0d45425  rclone
+0e6fa18051e67fc600d803a2dcb10ddedb092247fc6eee61be97f64ec080a13c  rclone-v1.68.2-linux-amd64.zip
+PART driver 169.35 2026-12-12T15:21:31.595Z
+PART prep none 179.09 2026-12-12T15:21:41.338Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state none: no preferences set
+appops set
+  answered 'Change log' with OK
+[2026-12-12T15:21:55.204Z] tap rid:start_open_file
+[2026-12-12T15:21:55.447Z]   tapped rid:start_open_file
+[2026-12-12T15:21:55.447Z]   (0.24 s)
+[2026-12-12T15:21:55.447Z] tap text:System file picker
+[2026-12-12T15:21:57.947Z]   tapped text:System file picker
+[2026-12-12T15:21:57.947Z]   (2.50 s)
+[2026-12-12T15:21:57.947Z] waitfor desc:Show roots 30
+[2026-12-12T15:22:00.844Z]   (2.90 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+  app data: ls: no_backup: No such file or directory files: shared_prefs: WebViewChromiumPrefs.xml keepass2android.keepass2android_preferences.xml
+  preferences stored: LastInfoVersion=254
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save none 206.22 2026-12-12T15:22:08.472Z
+OK
+PART prep sa 217.11 2026-12-12T15:22:19.364Z
+screen lock PIN set: False
+long press after 400 ms
+Success
+state sa: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts
+  not started: process none
+PART snapshot-save sa 221.06 2026-12-12T15:22:23.312Z
+OK
+PART prep kpd 228.46 2026-12-12T15:22:30.706Z
+screen lock PIN set: False
+long press after 400 ms
+<home>/kpg-emulator/files/bases/B40.kdbx: 1 file pushed, 0 skipped. 11.5 MB/s (15941 bytes in 0.001s)
+Success
+appops set
+[2026-12-12T15:22:37.946Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-12T15:22:38.175Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-12T15:22:39.613Z]   desc:Show roots after 1 press(es)
+[2026-12-12T15:22:39.614Z]   (1.67 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+[2026-12-12T15:22:40.484Z] pick kpd-prep.kdbx
+[2026-12-12T15:22:41.167Z]   tapped text:kpd-prep.kdbx
+[2026-12-12T15:22:41.167Z]   (0.68 s)
+[2026-12-12T15:22:41.167Z] waitfor rid:pass_ok 30
+[2026-12-12T15:22:43.054Z]   (1.89 s)
+Success
+appops set
+[2026-12-12T15:22:47.771Z] tapuntil ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN") desc:Show roots 40
+[2026-12-12T15:22:48.101Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/open").text("OPEN")
+[2026-12-12T15:22:49.834Z]   desc:Show roots after 1 press(es)
+[2026-12-12T15:22:49.834Z]   (2.06 s)
+  the picker opened at sdk_gphone_x86_64 > Download
+state kpd: all-files access No operations. Default mode: default
+  app data: files: profileinstaller_profileWrittenFor_lastUpdateTime.dat shared_prefs:
+  preferences stored: 
+  cleared again: Success
+  appops set
+  not started: process none
+PART snapshot-save kpd 254.22 2026-12-12T15:22:56.474Z
+OK
+PART cases 257.98 2026-12-12T15:23:00.231Z
+CASE 2026-12-12T15:24:21.612Z k2a bn-k2a-stamp-nobin: rc=0, 81.3 s: snapshot load 7.1 s, session 10.0 s, the file put in place 0.1 s, the steps 61.7 s, the pull 2.4 s
+CASE 2026-12-12T15:25:16.282Z k2a bn-k2a-stamp-purged: rc=0, 54.6 s: snapshot load 3.2 s, session 9.1 s, the file put in place 0.0 s, the steps 40.1 s, the pull 2.2 s
+  bn-k2a-2kkx-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:26:45.362Z k2a-sy bn-k2a-2kkx-0: rc=0, 89.0 s: snapshot load 6.8 s, session 11.1 s, the file put in place 2.8 s, the steps 65.8 s, the pull 2.4 s
+  bn-k2a-2kkx-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:28:02.334Z k2a-sy bn-k2a-2kkx-1: rc=0, 76.9 s: snapshot load 4.9 s, session 8.0 s, the file put in place 0.3 s, the steps 61.1 s, the pull 2.5 s
+  bn-k2a-2kxx-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:29:21.217Z k2a-sy bn-k2a-2kxx-0: rc=0, 78.8 s: snapshot load 3.1 s, session 8.0 s, the file put in place 0.7 s, the steps 62.6 s, the pull 4.3 s
+  bn-k2a-2kxx-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:30:39.992Z k2a-sy bn-k2a-2kxx-1: rc=0, 78.7 s: snapshot load 3.7 s, session 8.1 s, the file put in place 0.4 s, the steps 63.7 s, the pull 2.6 s
+  bn-k2a-3x-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:31:59.665Z k2a-sy bn-k2a-3x-0: rc=0, 79.5 s: snapshot load 3.4 s, session 7.8 s, the file put in place 0.7 s, the steps 65.0 s, the pull 2.7 s
+  bn-k2a-3x-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:33:25.287Z k2a-sy bn-k2a-3x-1: rc=0, 85.5 s: snapshot load 3.4 s, session 8.1 s, the file put in place 0.7 s, the steps 70.3 s, the pull 2.9 s
+  bn-k2a-3w-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:34:48.627Z k2a-sy bn-k2a-3w-0: rc=0, 83.2 s: snapshot load 3.9 s, session 8.2 s, the file put in place 0.3 s, the steps 68.2 s, the pull 2.7 s
+  bn-k2a-3w-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:36:30.942Z k2a-sy bn-k2a-3w-1: rc=0, 102.2 s: snapshot load 3.8 s, session 8.0 s, the file put in place 0.6 s, the steps 86.9 s, the pull 2.8 s
+  bn-k2a-4ax-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:37:56.810Z k2a-sy bn-k2a-4ax-0: rc=0, 85.8 s: snapshot load 5.7 s, session 9.0 s, the file put in place 0.2 s, the steps 68.1 s, the pull 2.7 s
+  bn-k2a-4ax-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:39:18.858Z k2a-sy bn-k2a-4ax-1: rc=0, 81.9 s: snapshot load 3.6 s, session 8.5 s, the file put in place 0.8 s, the steps 66.4 s, the pull 2.6 s
+  bn-k2a-4aw-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:40:39.648Z k2a-sy bn-k2a-4aw-0: rc=0, 80.7 s: snapshot load 3.1 s, session 8.2 s, the file put in place 0.7 s, the steps 66.1 s, the pull 2.6 s
+  bn-k2a-4aw-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:41:57.239Z k2a-sy bn-k2a-4aw-1: rc=0, 77.5 s: snapshot load 3.7 s, session 8.4 s, the file put in place 0.3 s, the steps 62.6 s, the pull 2.7 s
+  bn-k2a-4bx-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:43:14.298Z k2a-sy bn-k2a-4bx-0: rc=0, 76.9 s: snapshot load 3.1 s, session 7.8 s, the file put in place 0.6 s, the steps 63.0 s, the pull 2.5 s
+  bn-k2a-4bx-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:44:37.524Z k2a-sy bn-k2a-4bx-1: rc=0, 83.1 s: snapshot load 2.9 s, session 7.9 s, the file put in place 0.4 s, the steps 68.8 s, the pull 3.1 s
+  bn-k2a-4bw-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:46:18.153Z k2a-sy bn-k2a-4bw-0: rc=0, 100.5 s: snapshot load 5.0 s, session 9.0 s, the file put in place 0.5 s, the steps 83.4 s, the pull 2.7 s
+  bn-k2a-4bw-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:47:45.407Z k2a-sy bn-k2a-4bw-1: rc=0, 87.1 s: snapshot load 5.3 s, session 9.2 s, the file put in place 0.4 s, the steps 69.4 s, the pull 2.8 s
+  bn-k2a-4dx-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:49:06.732Z k2a-sy bn-k2a-4dx-0: rc=0, 81.2 s: snapshot load 3.3 s, session 8.1 s, the file put in place 0.2 s, the steps 66.9 s, the pull 2.7 s
+  bn-k2a-4dx-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:50:23.645Z k2a-sy bn-k2a-4dx-1: rc=0, 76.8 s: snapshot load 2.8 s, session 8.2 s, the file put in place 0.3 s, the steps 62.9 s, the pull 2.6 s
+  bn-k2a-4dw-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:51:42.090Z k2a-sy bn-k2a-4dw-0: rc=0, 78.4 s: snapshot load 3.5 s, session 8.2 s, the file put in place 0.7 s, the steps 63.4 s, the pull 2.6 s
+  bn-k2a-4dw-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:53:00.920Z k2a-sy bn-k2a-4dw-1: rc=0, 78.7 s: snapshot load 3.3 s, session 8.0 s, the file put in place 0.3 s, the steps 64.4 s, the pull 2.6 s
+  bn-k2a-4ex-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:54:22.576Z k2a-sy bn-k2a-4ex-0: rc=0, 81.6 s: snapshot load 2.9 s, session 8.0 s, the file put in place 0.8 s, the steps 67.3 s, the pull 2.5 s
+  bn-k2a-4ex-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:55:38.039Z k2a-sy bn-k2a-4ex-1: rc=0, 75.4 s: snapshot load 3.0 s, session 8.3 s, the file put in place 0.3 s, the steps 61.3 s, the pull 2.6 s
+  bn-k2a-4ew-0: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:56:55.208Z k2a-sy bn-k2a-4ew-0: rc=0, 77.1 s: snapshot load 3.0 s, session 8.0 s, the file put in place 0.3 s, the steps 63.2 s, the pull 2.5 s
+  bn-k2a-4ew-1: 0 fatal exception(s) in the device log
+CASE 2026-12-12T15:58:12.986Z k2a-sy bn-k2a-4ew-1: rc=0, 77.7 s: snapshot load 3.2 s, session 8.2 s, the file put in place 0.7 s, the steps 63.0 s, the pull 2.5 s
+CASE 2026-12-12T15:58:53.974Z kpd bn-kpd-stamp-nobin: rc=0, 40.9 s: snapshot load 6.4 s, session 7.6 s, the file put in place 0.1 s, the steps 24.5 s, the pull 2.2 s
+CASE 2026-12-12T15:59:30.581Z kpd bn-kpd-stamp-purged: rc=0, 36.5 s: snapshot load 3.7 s, session 8.0 s, the file put in place 0.1 s, the steps 22.6 s, the pull 2.2 s
+PART cases-done 2448.33 2026-12-12T15:59:30.582Z
+PART stopped 2457.45 2026-12-12T15:59:39.701Z
+28 cases, 0 failed
+0 cases a pass came during
