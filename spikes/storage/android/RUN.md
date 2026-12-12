@@ -359,8 +359,11 @@ second question, the write-protected mode's missing add button).
 | `k2a-race.txt` | 5.8 | the six alternating turns three times more and state d with the merge setting on five times more, at their cases' pace, for the rate of the race | 8 | `sa` |
 | `k2a-bg-off.txt` | background 2 | state b with the merge setting off twice more, at its case's pace, for whether the synchronization the save starts reaches the server | 2 | `b` |
 | `k2a-bg-off-cause.txt` | background 2 | state b with the merge setting off eight times more, at its case's pace, watched beside the harness (`probe\bgmon.sh`), for what decides whether the synchronization the save starts reaches the server | 8 | `b` |
+| `k2a-bg-off-silent.txt` | background 2 | state b with the merge setting off eight times more, at its case's pace, watched as `k2a-bg-off-cause.txt` is, for whether the synchronization the save starts ends with nothing at the server and what the server and the device did at its thaw | 8 | `b` |
+| `k2a-race-again.txt` | 5.8 | `k2a-race.txt`'s eight cases again under tags of their own, at their cases' pace, for the rate of the race | 8 | `sa` |
+| `k2a-bg-off-silent-more.txt` | background 2 | state b with the merge setting off eight times more after `k2a-bg-off-silent.txt`, as it runs them, for the outcome its eight did not bring | 8 | `b` |
 
-238 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
+262 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.

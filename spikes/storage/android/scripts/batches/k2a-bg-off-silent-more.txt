@@ -1,0 +1,12 @@
+# cspell:ignore amcoff bgmon
+# State b with the merge setting off eight times more after k2a-bg-off-silent.txt, as it runs them,
+# for the outcome its eight did not bring: the synchronization the save starts ending with nothing
+# at the server, as in bg-b-amcoff-r1 and r3. Laid out apart and read in its place.
+bg-off SOLD - bg-b-amcoff-r20 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r21 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r22 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r23 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r24 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r25 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r26 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r27 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
