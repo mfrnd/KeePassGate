@@ -33,7 +33,7 @@ def keybytes(label):
 # identifier where a summary entry carries its height.
 KEYLABEL = {}
 STARTED = ('kept', 'format')
-PLUGIN = {1: '0.3.0', 2: '0.4.0'}     # the plugin that writes each format
+PLUGIN = {1: '0.3.0', 2: '0.4.0', 3: '0.5.0'}     # the plugin that writes each format; ADDED (bins, format 2): 3
 
 
 def keyname(key):

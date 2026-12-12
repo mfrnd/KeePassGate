@@ -126,6 +126,11 @@ SEAL = False
 # restates stops it. With ROOM, a store whose next summary entry does not fit the product's ceilings
 # (StoreFormat.MaxWritten for its content, MaxItems for its items) is stopped, after every other check.
 STARTS = False
+# ADDED (bins, format 2): FORMAT, the format of the plugin reading: with STARTS, a version record or an item
+# `format` above it makes the store outdated, and so does a number above 0 and below it, the operator's ruling of
+# 2026-12-12 that a plugin of format 2 starts a store of format 1 again rather than raising it (STORE.md 651).
+# 1, the plugin of 0.3.0: every output as before.
+FORMAT = 1
 ROOM = False
 MAX_WRITTEN, MAX_ITEMS = 262144, 9999
 # ADDED (compaction): the ledger of replaced entries, PLAN 2.1 of the compaction, read here as the product
@@ -175,6 +180,24 @@ HEXCHARS = set('0123456789abcdef')
 # or an item of a version whose object is of another type makes the store `outdated`.
 BINS = False
 TYPES = None
+# ADDED (bins, the product's texts): BIN_TEXTS, where set beside BINS, the product's texts of a bin's version,
+# each with the model's text it reads as, {'bin': 'const:', 'released': 'const:rw'}: a version of a bin's object
+# holding any other text is out of form and holds its group out of reach, as `const:` does, and an object `bin:`
+# that holds anything but 32 lowercase hexadecimal characters is the object of nothing, with no answer in `bins`
+# (STORE.md 619). None, the model's texts read as they are: every output as before.
+BIN_TEXTS = None
+
+
+def bin_group_form(g):
+    """ADDED (bins, the product's texts): whether a bin's object names a group: 32 lowercase hexadecimal
+    characters."""
+    return len(g) == 32 and set(g) <= HEXCHARS
+
+
+def outdated_format(n):
+    """ADDED (bins, format 2): whether a store whose highest format is n is outdated for a plugin of FORMAT:
+    above it, or above 0 and below it; 0, a store that states no format, is read as it is."""
+    return n > FORMAT or 0 < n < FORMAT
 
 
 def ledger_carried(c):
@@ -430,6 +453,8 @@ def value_of(obj, doc):
     """ADDED (renewal answers): a version's value: an answer's text as it stands, or the text read."""
     if ANSWERS and obj.startswith('renew:'):
         return ('ans', doc)
+    if BIN_TEXTS is not None and obj.startswith('bin:'):    # ADDED (bins, the product's texts): out of form held
+        return und(BIN_TEXTS.get(doc, 'const:'))
     return und(doc)
 
 
@@ -1197,7 +1222,7 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
             kept_alone = kept_alone and room['has']     # ADDED (kept store)
         if split:
             status = 'split'
-        elif held and max(fmts + items_fmt + [0]) > 1:
+        elif held and outdated_format(max(fmts + items_fmt + [0])):     # ADDED (bins, format 2): FORMAT
             status = 'outdated'
     # ADDED (bins): a version whose object is of a type the reading does not know stops the store as a store
     # raised above the plugin does (STORE.md 621 and 658)
@@ -1376,7 +1401,8 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
     if BINS:        # ADDED (bins): every object of type bin with a value, by its group
         extra['bins'] = {}
         for o in sorted(set(vers) | set(lost) | supers):
-            if o.startswith('bin:'):
+            # ADDED (bins, the product's texts): with BIN_TEXTS, an object that names a group
+            if o.startswith('bin:') and (BIN_TEXTS is None or bin_group_form(o[4:])):
                 f = freg(o)
                 extra['bins'][o[4:]] = ('lost' if o in lost else 'hidden' if f is None or not app(f, ALL)
                                         else 'released')

@@ -1743,6 +1743,15 @@ T13, T14 and T15, and the compaction's family without the 22 sequences it printe
 the bytes of `recorded-families\vectors\` (section "The seal's ledger in the configurations before
 it" below).
 
+Added on 2026-12-12, as the product records the recycle bin and moves the store to format 2:
+`vectors.py --bins` is `--keep-stops` played and read for a plugin of format 2, with the records
+and the stores of a bin added (section "The vectors, at format 2" below). The files the product
+keeps under `tests\Shared` are printed with it, each argument after `--bins`:
+`StoreReadingVectors.json`, `StoreRecordVectors.json`, `StoreMeaningVectors.json`,
+`StoreCarryVectors.json` and `StoreTrimVectors.json` by `--readings`, `--records`, `--meanings`,
+`--carried` and `--trimmed`; `StoreWriteSealVectors.json` by `--trim-writes --writes --split DIR`;
+and every other `StoreWrite<Family>Vectors.json` by `--writes --split DIR`.
+
 ### The rules
 
 Added on 2026-11-20 for the rules kept in the store, `STORE.md` §617, and printed anew the same
@@ -4613,6 +4622,50 @@ of "Running it": 7 files (`compare.py --bins`).
 | `search-3`: a bin never recorded; a copy under a new identifier; the store's own failures | 16, 853, 1,351; 844, 869, 867; 1 in each form | the same | yes |
 | both searches: `bin-narrower` | none | none | yes |
 
+### The vectors, at format 2
+
+Added on 2026-12-12 for the product. The new type of object moves the store to format 2, and by
+the operator's ruling of that day a plugin of format 2 reads a store of format 1 as outdated, which
+the operator starts again, rather than raising it. `vectors.py --bins` is `--keep-stops` with:
+
+- every vector played and read for a plugin of format 2, `crdt_model.FORMAT` and `read.FORMAT`:
+  the version record a start writes and every item `format` are of format 2 and the plugin 0.4.0,
+  Raise the format writes format 3 and the plugin 0.5.0 (`store.PLUGIN`), and a store of a format
+  above the plugin's, or above 0 and below it, is outdated;
+- the records of a bin's versions in the product's texts, `bin` and `released`, a summary entry
+  restating a bin and a release, and `binTexts`, texts of a bin's version each with whether
+  `read.py` reads it as a release;
+- the stores whose names begin `bins:`, read with `read.BINS` and `read.BIN_TEXTS`: a bin held, two
+  groups held, a bin carried only by an item, alone and beside its deletion record, a bin edited
+  by hand and read by its history, a bin whose group the tree no longer holds, a lost version of a
+  group the tree holds and of one it does not, a lost version settled by a release, a release
+  naming the version it replaces, present and deleted, a bin and a release made apart, a release
+  naming one and both of two bins made apart, a bin again naming a release, a text out of form
+  alone, beside a release and named by one, a version beside its own deletion record, and an
+  object that names no group;
+- the stores whose names begin `format:`, read with `read.STARTS`: a store of the plugin's format,
+  of the format before it with its version record and by the item alone, and of the format after
+  it. A summary entry with no item `format` is not among them: `read.py` reads it as a store that
+  states no format, where the product reads a summary entry as its kind only with exactly a single
+  item `format` (`STORE.md` §658).
+
+`read.BIN_TEXTS` reads `bin` as the model's `const:` and `released` as `const:rw`; any other text
+of a bin's version reads as `const:`, and an object `bin:` that holds anything but 32 lowercase
+hexadecimal characters is answered for nothing. The parts of `-Bins` set neither, and with
+`FORMAT` 1, as every other mode leaves it, the model and the reading are as before.
+
+**Compared.** Every file `vectors.py --keep-stops` prints, the five single files and the families
+`--writes --split` and `--trim-writes --writes --split` write, is the same bytes as before the
+change but the line ends, the sixteen files `tests\Shared` held at `293ee38a` among them. Of the
+sixteen `--bins` prints in their place, seven differ: `StoreReadingVectors.json`,
+`StoreRecordVectors.json`, `StoreMeaningVectors.json`, `StoreCarryVectors.json` and the families
+Compaction, Keeps and Starts, each by the format, and the records and the meanings by what was
+added as well; the other nine are the same bytes. The product's fixtures over the sixteen pass.
+`model\bin_runs.py hand`, `search 2 20000 7 4` and `search 3 20000 8 4`, run again over the changed
+model and reading, print `recorded-bins\` line for line but the running times. The parts on files
+were not run again: they set neither `FORMAT` nor `BIN_TEXTS`, and with both as they are every line
+changed reads as before.
+
 ### What was added for it
 
 Each line added or changed carries "ADDED (bins)".
@@ -4623,6 +4676,10 @@ Each line added or changed carries "ADDED (bins)".
   `TYPES`, which stops as `outdated` a store that holds a version of a type the reading does not
   know (`STORE.md` §621 and §658).
 - `probe\bins.py`, `model\bin_runs.py`: new. `run.ps1`: `-Bins`. `compare.py`: `--bins`.
+- Carrying "ADDED (bins, format 2)": `crdt_model.py` and `read.py`, `FORMAT` and
+  `outdated_format`; `store.py`, the plugin of format 3 in `PLUGIN`. Carrying "ADDED (bins, the
+  product's texts)": `read.py`, `BIN_TEXTS` and `bin_group_form`. `vectors.py`: `--bins`,
+  `PLUGIN_FORMAT` and `bin_vectors`.
 
 For the phone programs, each line marked "ADDED (bins on the phones)": `Store.cs` takes its
 password from `KPG_STORE_PASSWORD` where the environment names a password, `"test"` otherwise, and
@@ -4647,7 +4704,8 @@ Reported, not fixed.
 - **KeePassXC is a single program in the model**, and on files every release chose the bin and
   moved the entries the same.
 - **The format number is read, not written**: the older plugin of `parts` is `read.py` with
-  `TYPES`, and no version record of `STORE.md` §650 is written or compared.
+  `TYPES`, and no part writes or compares a version record of `STORE.md` §650. `vectors.py
+  --bins` writes them at format 2 in the model's sequences of a start, for the product's tests.
 - **A copy under a new identifier** of a group that was a bin counts for the property as such a
   group, which the design cannot know without recognizing a bin by how it was built; those
   histories are a class of their own, counted beside the others.

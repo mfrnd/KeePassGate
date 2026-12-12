@@ -225,6 +225,20 @@ ARGS = sys.argv[1:]
 # ADDED (kept store, stop): `--keep-stops` is `--keeps` with the keep writing a stop under each key it sets aside
 # (crdt_model.KEEP_STOPS on while the keeps' vectors are made): the keep records and the stores of the family kept: in
 # that form, two stores and a record added, and the sequences played with the stop, K1ds and K4d among them.
+# ADDED (bins): `--bins` is `--keep-stops` with the recycle bin as a record of the store, review 4's T049, and
+# the format 2 its new type of object makes (measured-bins, and the operator's ruling of 2026-12-12 that a plugin
+# of format 2 starts a store of format 1 again): every vector played and read with crdt_model.FORMAT and
+# read.FORMAT 2, so that every item `format` and the version record a start writes are of format 2 and the plugin
+# 0.4.0, and Raise the format writes format 3; with the records of a bin's versions, and the stores of the
+# families bins: and format:, each made with read.BINS and BIN_TEXTS on, and read.STARTS for format:, while it is
+# made, and off for everything else.
+BINNING = '--bins' in ARGS
+if BINNING:
+    ARGS.remove('--bins')
+    if '--keep-stops' not in ARGS:
+        ARGS.append('--keep-stops')
+    M.FORMAT = R.FORMAT = 2
+PLUGIN_FORMAT = M.FORMAT    # ADDED (bins): the format of every item `format` and of the version record a start writes
 KEEP_STOPPING = '--keep-stops' in ARGS
 if KEEP_STOPPING:
     ARGS.remove('--keep-stops')
@@ -359,7 +373,7 @@ out['subjects'] = {s: S.subject_hash(ONE, s) for s in subjects}
 out['key-names'] = {'one': S.hm(ONE, 'key').hex(), 'two': S.hm(TWO, 'key').hex()}
 
 # 2. A summary entry: its height in bytes 9 and 10, its items in ordinal order of their names.
-fmt = S.dumps({'format': '1', 'kind': 'format', 'plugin': '0.3.0'})
+fmt = S.dumps({'format': str(PLUGIN_FORMAT), 'kind': 'format', 'plugin': S.PLUGIN[PLUGIN_FORMAT]})     # ADDED (bins)
 rev = S.dumps({'client': 'c3' * 32, 'kind': 'revoked'})
 heads = {}
 for height in (1, 258, 65535):
@@ -497,7 +511,7 @@ def record(kind, d, items=(), height=0, subject=None, number=None):
 
 
 NONCE2 = 'ffeeddccbbaa99887766554433221100'
-FORMAT = {'format': '1', 'kind': 'format', 'plugin': '0.3.0'}
+FORMAT = {'format': str(PLUGIN_FORMAT), 'kind': 'format', 'plugin': S.PLUGIN[PLUGIN_FORMAT]}     # ADDED (bins)
 
 
 def authority(aid):
@@ -2307,7 +2321,8 @@ def starts_vectors():
     stop = kept(ONE, n2, '')
     start = kept(TWO, n1, stop['id'])
     sealed = kept(ONE, n2, stop['id'], NONCE2)
-    fmt2 = under(TWO, 'format', {'format': '1', 'nonce': NONCE, 'plugin': '0.3.0'}, subject='format:1', number=1)
+    fmt2 = under(TWO, 'format', {'format': str(PLUGIN_FORMAT), 'nonce': NONCE, 'plugin': S.PLUGIN[PLUGIN_FORMAT]},
+                 subject='format:%d' % PLUGIN_FORMAT, number=PLUGIN_FORMAT)     # ADDED (bins)
     head2 = under(TWO, 'head', {'after': '', 'height': '1', 'nonce': NONCE}, [FORMAT, item(start)], 1)
     out['records']['records'].update({
         'kept, the stop a start writes under the key it sets aside, naming the new key': stop,
@@ -2409,11 +2424,12 @@ def starts_vectors():
         'the model\'s label, and keys gives the store key of each label. Start again is the model\'s restart: a '
         'new key, an authority holding it, under each key found a stop naming the new key that no summary entry '
         'restates, under the new key a keep record naming each key found and, in after, every keep record read '
-        'and every stop, a version record of format 1 and a summary entry of height 1 restating them; it deletes '
+        'and every stop, a version record of format ' + str(PLUGIN_FORMAT)     # ADDED (bins)
+        + ' and a summary entry of height 1 restating them; it deletes '
         'nothing. Seal again over a store a start stopped writes a keep record under its key naming the key the '
         'stop names and the stop in after. Edit past the limit is the model\'s edit, which the files of these '
         'sequences write as the content followed by a space with no history; Raise the format is its newer, a '
-        'version record of format 2 under the store key.')
+        'version record of format ' + str(PLUGIN_FORMAT + 1) + ' under the store key.')     # ADDED (bins)
     if LEDGERING:   # ADDED (seal's ledger)
         out['writes']['about'] += (
             ' In the sequences that hold Seal again, T13, T14 and T15, ' + SEAL_LEDGER_ABOUT
@@ -3086,7 +3102,8 @@ def keep_vectors():
     stop = kept(ONE, n2, '')
     start = kept(TWO, n1, stop['id'])
     sealed = kept(ONE, n2, stop['id'], NONCE2)
-    fmt2 = under(TWO, 'format', {'format': '1', 'nonce': NONCE, 'plugin': '0.3.0'}, subject='format:1', number=1)
+    fmt2 = under(TWO, 'format', {'format': str(PLUGIN_FORMAT), 'nonce': NONCE, 'plugin': S.PLUGIN[PLUGIN_FORMAT]},
+                 subject='format:%d' % PLUGIN_FORMAT, number=PLUGIN_FORMAT)     # ADDED (bins)
     # the choice: over two first stores, naming the other key and nothing in after; over the circle a start, a lost new
     # key and Seal again leave once the new key comes back, naming the other key and every keep record read
     first = kept(ONE, n2, '', NONCE4)
@@ -3322,6 +3339,173 @@ def keep_vectors():
 
 if KEEPING:
     keep_vectors()
+
+
+def bin_vectors():
+    """ADDED (bins): the records of a bin's versions, and the stores of the families bins: and format:, with
+    read.BINS and BIN_TEXTS on while they are made, and read.STARTS for format:."""
+    R.BINS, R.BIN_TEXTS = True, {'bin': 'const:', 'released': 'const:rw'}
+    GONE = invented('group/gone', 16).hex()     # a group the tree no longer holds
+    NONCES = [invented('nonce/bin/%d' % k, 16).hex() for k in range(4)]
+
+    def bin_record(text, after=(), nonce=NONCE, lost=(), group=N):
+        """A version of a bin as `record` composes it: its subject the object, its number 0."""
+        obj = 'bin:' + group
+        d = {'after': ' '.join(sorted(after)), 'doc': text, 'nonce': nonce, 'object': obj}
+        if lost:
+            d['lost'] = ' '.join(sorted(lost))
+        made = record('version', d)
+        assert made['id'] == S.ident(ONE, 'version', obj, 0, made['check'])
+        return made
+
+    held_r = bin_record('bin')
+    released_r = bin_record('released', after=[held_r['id']])
+    ghost_r = bin_record('bin', nonce=NONCES[0])
+    settling_r = bin_record('released', lost=[ghost_r['id']])
+    out_of_form_r = bin_record('Bin')
+    BIN_RECORDS = {
+        'version, a bin held out of reach': held_r,
+        'version, a release naming the version it replaces': released_r,
+        'version, a bin whose content no store holds, lost': ghost_r,
+        'version, a release settling a lost version': settling_r,
+        'version, a bin whose text is out of form': out_of_form_r,
+    }
+    out['records']['records'].update(BIN_RECORDS)
+    out['records']['records']['head of height 1, restating a bin and a release'] = record(
+        'head', {'after': '', 'height': '1', 'nonce': NONCE},
+        [FORMAT] + [restating_version(x) for x in (bin_record('bin', group=BELOW), released_r)], 1)
+    out['records']['binTexts'] = {t: R.value_of('bin:' + N, t) == R.value_of('bin:' + N, 'released')
+                                  for t in ('bin', 'released', 'Bin', 'Released', 'released ', 'bin:', '',
+                                            'const:', 'const:rw', 'refuse:forever')}
+    out['records']['about'] += (
+        ' The records whose names hold a bin or a release are the recycle bin as a record of the store of '
+        'measured-bins, review 4\'s T049: a version of the object bin: and a group\'s identifier in 32 '
+        'lowercase hexadecimal characters, its subject that object and its number 0. Its doc is bin, which '
+        'holds the group out of the API\'s reach, or released, by which the operator serves the group '
+        'again; any other text is out of form and holds the group out of reach, as bin does. A release '
+        'names in after the versions it replaces and in lost the lost versions it settles. The version '
+        'whose content no store holds is composed so that its identifier is lost wherever a store holds '
+        'its deletion record and nothing names it. The summary entry restating a bin and a release holds '
+        'an item for a bin of the group below N and for the release. binTexts holds texts of a bin\'s '
+        'version, each with whether read.py reads it as a release; every other text holds the group.')
+
+    def ver(text, after=(), lost=(), n=NONCE, group=N):
+        d = {'after': ' '.join(sorted(after)), 'doc': text, 'nonce': n, 'object': 'bin:' + group}
+        if lost:
+            d['lost'] = ' '.join(sorted(lost))
+        return entry('version', d)
+
+    def item(v):
+        """The item that restates a version, with its `lost` where the version holds that member."""
+        d = json.loads(v[1]['KPG.Data'])
+        it = {'after': d['after'], 'doc': d['doc'], 'id': v[0], 'kind': 'version', 'object': d['object']}
+        if 'lost' in d:
+            it['lost'] = d['lost']
+        return it
+
+    def store(versions, dels=(), restated=None, history=()):
+        present = [AUTH1, PROFILE, ADMITTED] + list(versions) + list(history)
+        if restated is None:
+            named = set(dels)
+            for v in list(versions) + list(history):
+                named |= set(json.loads(v[1]['KPG.Data'])['after'].split())
+            restated = [v for v in list(versions) + list(history) if v[0] not in named]
+        d = dump(present + [summary(*(item(v) for v in restated))], dels)
+        d['groups'] = {g: {'parent': p} for g, p in TREE.items()}
+        return d
+
+    H = ver('bin')
+    H2 = ver('bin', n=NONCE2)
+    REL = ver('released', after=[H[0]])
+    G = ver('bin', n=NONCES[0])      # whose content no store holds: held_r's ghost
+    X = ver('Bin')
+    edited = dict(H[1])
+    edited['KPG.Data'] = edited['KPG.Data'].replace('"bin"', '"released"', 1)
+    stores = {
+        'bins: no bin': store([]),
+        'bins: a bin held out of reach': store([H]),
+        'bins: two groups held out of reach': store([H, ver('bin', group=BELOW)]),
+        'bins: a bin carried only by an item': store([], restated=[H]),
+        'bins: a bin carried only by an item, beside its deletion record': store([], [H[0]], restated=[H]),
+        'bins: a bin edited by hand, the written version in the history': store(
+            [], history=[(H[0], edited, [H[1]])], restated=[H]),
+        'bins: a bin whose group the tree no longer holds': store([ver('bin', group=GONE)]),
+        'bins: a lost version': store([], [G[0]]),
+        'bins: a lost version of a group the tree no longer holds': store(
+            [], [ver('bin', n=NONCES[1], group=GONE)[0]]),
+        'bins: a lost version settled by a release': store([ver('released', lost=[G[0]])], [G[0]]),
+        'bins: a release naming the version it replaces, both present': store([H, REL]),
+        'bins: a release whose version it replaces is deleted': store([REL], [H[0]]),
+        'bins: a bin and a release made apart, which did not see it': store([H2, REL], [H[0]]),
+        'bins: a release naming one of two bins made apart': store([H, H2, REL]),
+        'bins: a release naming both bins made apart': store([H, H2, ver('released', after=[H[0], H2[0]])]),
+        'bins: a release, then a bin again naming it': store(
+            [ver('bin', after=[REL[0]], n=NONCES[2]), REL], [H[0]]),
+        'bins: a text out of form': store([X]),
+        'bins: a text out of form, beside a release': store([X, REL], [H[0]]),
+        'bins: a text out of form, named by a release': store([X, ver('released', after=[X[0]])]),
+        'bins: a version present beside its own deletion record': store([H], [H[0]]),
+        'bins: a version under an object that names no group': store([ver('bin', group=N.upper())]),
+    }
+    for name, d in sorted(stores.items()):
+        r = R.read(d, history=True)
+        out['meanings']['meanings'][name] = dict(
+            files(d), **answer(r), bins=r['bins'],
+            tree={'groups': {g: p for g, p in sorted(TREE.items())}, 'root': ROOT})
+    out['meanings']['about'] += (
+        ' The stores whose names begin with bins: are about the recycle bin as a record of the store of '
+        'measured-bins, read by read.py with its reading of bins on (read.BINS) and the texts of the '
+        'records file (read.BIN_TEXTS). Each holds the first authority, the profile record, the '
+        'admission of the client K1, the versions of the object bin: its name gives, of the group N '
+        'where it names no other, and a summary entry restating every version present that no deletion '
+        'record and no version names, or the versions its name gives, in the tree of the stores of '
+        'rules:. Versions made apart differ in their nonce; the version whose content no store holds is '
+        'that of the records file. bins holds, for each group a version present, restated, lost or beside '
+        'its deletion record is of, hidden where the group is out of the API\'s reach, released where '
+        'it is served again, and lost where a version of it is lost and no version settles it, which '
+        'holds the group out of reach as well. Versions that neither named the other meet narrower, so '
+        'a single standing version that is not a release holds the group; a text out of form holds it; '
+        'a group the tree no longer holds is answered as any other; and an object bin: that holds '
+        'anything but 32 lowercase hexadecimal characters is the object of nothing.')
+
+    kinds = S.KINDS
+    if 'kept' not in S.KINDS:
+        S.KINDS = S.KINDS + S.STARTED
+    R.STARTS = True
+
+    def head(*formats):
+        return rec(ONE, 'head', {'after': '', 'height': '1', 'nonce': NONCE}, numbered(
+            [{'format': str(n), 'kind': 'format', 'plugin': S.PLUGIN[n]} for n in formats]), 1) + ([],)
+
+    def version_record(n):
+        return rec(ONE, 'format', {'format': str(n), 'nonce': NONCE, 'plugin': S.PLUGIN[n]},
+                   subject='format:%d' % n, number=n) + ([],)
+
+    def plain(*more):
+        return dump([AUTH1, PROFILE, ADMITTED] + list(more))
+
+    formats = {
+        'format: a store of the plugin\'s format': plain(version_record(PLUGIN_FORMAT), head(PLUGIN_FORMAT)),
+        'format: a store of the format before it': plain(version_record(PLUGIN_FORMAT - 1), head(PLUGIN_FORMAT - 1)),
+        'format: a store of the format before it, stated by the item alone': plain(head(PLUGIN_FORMAT - 1)),
+        'format: a store of the format after it': plain(version_record(PLUGIN_FORMAT + 1), head(PLUGIN_FORMAT + 1)),
+    }
+    for name, d in sorted(formats.items()):
+        out['meanings']['meanings'][name] = dict(files(d), **answer(R.read(d, history=True)))
+    out['meanings']['about'] += (
+        ' The stores whose names begin with format: are about the format of STORE.md 650 and 651, read by '
+        'read.py with its reading of the keys of STORE.md 649 on (read.STARTS) for a plugin of format %d '
+        '(read.FORMAT): the first authority, the profile record, the admission, a version record of the '
+        'format the name gives and a summary entry of height 1 restating it by the item format, or the '
+        'item alone. A store of a format above the plugin\'s, and of a format above 0 and below it, is '
+        'outdated, which the operator starts again.' % PLUGIN_FORMAT)
+    R.STARTS = False
+    S.KINDS = kinds
+    R.BINS, R.BIN_TEXTS = False, None
+
+
+if BINNING:
+    bin_vectors()
 
 
 def product(readings):

@@ -460,6 +460,18 @@ def grants_nothing(obj, f):
 #     are written under the key that stands, and a write of the plugin's own looks at nothing under any
 #     other key.
 STARTS = False
+# ADDED (bins, format 2): FORMAT, the plugin's format: the version record `restart` writes holds it, `newer`
+# raises the format to FORMAT + 1, and a store whose number is above it, or above 0 and below it, is outdated,
+# the operator's ruling of 2026-12-12 that a plugin of format 2 starts a store of format 1 again rather than
+# raising it (STORE.md 651). 1, the plugin of 0.3.0: every output as before.
+FORMAT = 1
+
+
+def outdated_format(n):
+    """ADDED (bins, format 2): whether a store whose highest format is n is outdated under FORMAT."""
+    return n > FORMAT or 0 < n < FORMAT
+
+
 # ADDED (started again): a start stops the store it sets aside. With START_STOPS on, `restart`
 # also writes, under each key it sets aside, a keep record naming the new key that no summary entry under
 # that key restates, so that the earlier store, should its key stand alone again, is stopped (STORE.md 624,
@@ -1272,8 +1284,9 @@ class World:
         if STARTS and not fl.idealkeys:     # ADDED (started again): split, then outdated, STORE.md 656
             if len(held) > 1:
                 status = 'split'
-            elif held and max([e.data for e in ents.values() if e.kind == 'fmt']
-                              + [h.data.get('fmt', 0) for h in heads] + [0]) > 1:
+            # ADDED (bins, format 2): outdated_format
+            elif held and outdated_format(max([e.data for e in ents.values() if e.kind == 'fmt']
+                                              + [h.data.get('fmt', 0) for h in heads] + [0])):
                 status = 'outdated'
         # ADDED (retirement under its own key): STORE.md 614, a retirement under another store key retires
         # nothing. Under STARTS with several keys held, a split store or the oracle reading several keys of the
@@ -2696,12 +2709,12 @@ class World:
             new += stops
             new += [self.mk('kept', k, after=set(v['keptread']) | set(s.id for s in stops), key=key)
                     for k in sorted(v['found'])]
-            new.append(self.mk('fmt', 'format', data=1, key=key))
+            new.append(self.mk('fmt', 'format', data=FORMAT, key=key))     # ADDED (bins, format 2): FORMAT
         # ADDED (started again): a plugin of a later format, holding the store key, raises the format
         elif kind == 'newer':
             if not STARTS or v['status'] != 'ok' or len(v['held']) != 1:
                 return False
-            new.append(self.mk('fmt', 'format', data=2))
+            new.append(self.mk('fmt', 'format', data=FORMAT + 1))     # ADDED (bins, format 2): FORMAT + 1
         elif v['status'] != 'ok':
             return False
         # ADDED (store-as-a-whole): a rule waits in memory for the next save (change 4)
