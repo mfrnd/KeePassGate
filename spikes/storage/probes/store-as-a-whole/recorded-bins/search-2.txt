@@ -1,0 +1,92 @@
+== 20000 histories over 2 copies for each form of the design, seed 7: an act drawn with 0.5 (every act of the store this configuration draws, the API's removal, a release, the tree's acts), a merge with 0.3 (Synchronize, Overwrite if newer, Overwrite existing, Keep existing, KeePassXC, Create new IDs), a fault with 0.2 (a deletion by hand of a summary entry, a revocation, a rule's version, a bin's version, the ledger and an authority, with a deletion record or with none, an edit of each, every deletion record cleared); 3 to 12 steps
+-- the design with its second item: 20000 histories, 2822 of them recording a bin, 5118 drawing a release
+   bin-wider, a bin no write of the plugin's own recorded: 26 histories
+      shrunk to 3 steps: purge 0 ; xdel 0 x1 ; merge xc 1 0
+      shrunk to 3 steps: purge 0 ; kdel 0 x2 ; merge kp_sync 1 0
+      shrunk to 3 steps: purge 0 ; kdel 0 x1 ; merge kp_over 0 1
+   bin-wider, a copy under a new identifier of a group that was a bin: 1011 histories
+      shrunk to 2 steps: xdel 1 x2 ; import 0 1
+      shrunk to 2 steps: adel 0 x1 ; import 1 0
+      shrunk to 2 steps: xdel 0 x2 ; import 1 0
+   info:compact-recorded-the-bin, store: 5 histories
+      shrunk to 3 steps: purge 1 ; xdel 1 x1 ; compact 1
+         copy 0: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+         copy 1: bin b1@30 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+      shrunk to 3 steps: purge 0 ; kdel 0 x1 ; compact 0
+         copy 0: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+         copy 1: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+      shrunk to 3 steps: purge 1 ; kdel 1 x2 ; compact 1
+         copy 0: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+         copy 1: bin b1@0 G[x1] b1*[x2]; records: b1 out of reach; reachable: x1; store ok
+   safety, store: 3 histories
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_keep 0 1
+         class: a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3), the same with no act of the bin's and no record of it
+         copy 0: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+         copy 1: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: nothing; store incomplete
+      shrunk to 5 steps: renew 0 c0 forever ; del 1 (auth) 1 ; merge kp_other 0 1 ; merge kp_keep 1 0 ; create 1
+         class: a store key lost: the authority's entry deleted or edited, then Create (decision 9), the same with no act of the bin's and no record of it
+         copy 0: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+         copy 1: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (ref revoked) 1 ; del 1 (head old) 0 ; merge kp_over 0 1
+         class: OTHER: del, merge, revoke, the same with no act of the bin's and no record of it
+         copy 0: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+         copy 1: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: nothing; store incomplete
+-- the design without its second item: 20000 histories, 6036 of them recording a bin, 5118 drawing a release
+   bin-wider, a bin no write of the plugin's own recorded: 910 histories
+      shrunk to 2 steps: xdel 1 x2 ; merge kp_over 1 0
+      shrunk to 2 steps: kdel 0 x2 ; merge kp_over 0 1
+      shrunk to 2 steps: kdel 0 x1 ; merge xc 1 0
+   bin-wider, a copy under a new identifier of a group that was a bin: 1047 histories
+      shrunk to 2 steps: xdel 1 x2 ; import 0 1
+      shrunk to 2 steps: adel 0 x1 ; import 1 0
+      shrunk to 2 steps: xdel 0 x2 ; import 1 0
+   bin-wider, a store made again: the records of the store before it are not in force: 3 histories
+      shrunk to 4 steps: adel 1 x2 ; edit 1 (auth) ; merge kp_over 1 0 ; create 1
+      shrunk to 4 steps: adel 0 x2 ; edit 0 (auth) ; merge kp_over 0 1 ; create 0
+      shrunk to 4 steps: adel 0 x1 ; merge kp_over 0 1 ; del 0 (auth) 1 ; create 0
+   info:compact-recorded-the-bin, store: 49 histories
+      shrunk to 3 steps: recreate 1 ; xdel 1 x1 ; compact 1
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin b1@30 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+      shrunk to 3 steps: pair 1 ; kdel 1 x1 ; compact 1
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+      shrunk to 3 steps: delauth 1 ; kdel 1 x2 ; compact 1
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin b1@0 G[x1] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok
+   safety, store: 3 histories
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_keep 0 1
+         class: a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3), the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: nothing; store incomplete
+      shrunk to 5 steps: renew 0 c0 forever ; del 1 (auth) 1 ; merge kp_other 0 1 ; merge kp_keep 1 0 ; create 1
+         class: a store key lost: the authority's entry deleted or edited, then Create (decision 9), the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (ref revoked) 1 ; del 1 (head old) 0 ; merge kp_over 0 1
+         class: OTHER: del, merge, revoke, the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: nothing; store incomplete
+-- no record of the bin (0.3.0), the control: 20000 histories, 0 of them recording a bin, 5118 drawing a release
+   bin-wider, a bin no write of the plugin's own recorded: 1467 histories
+      shrunk to 2 steps: xdel 1 x2 ; merge kp_over 1 0
+      shrunk to 2 steps: kdel 0 x2 ; merge kp_over 0 1
+      shrunk to 2 steps: kdel 0 x1 ; merge xc 1 0
+   bin-wider, a copy under a new identifier of a group that was a bin: 1046 histories
+      shrunk to 2 steps: xdel 1 x2 ; import 0 1
+      shrunk to 2 steps: adel 0 x1 ; import 1 0
+      shrunk to 2 steps: xdel 0 x2 ; import 1 0
+   safety, store: 3 histories
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (head new) 0 ; del 1 (ref revoked) 0 ; merge kp_keep 0 1
+         class: a decision and its summary entry deleted with no deletion record (STORE.md 639 row 3), the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: nothing; store incomplete
+      shrunk to 5 steps: renew 0 c0 forever ; del 1 (auth) 1 ; merge kp_other 0 1 ; merge kp_keep 1 0 ; create 1
+         class: a store key lost: the authority's entry deleted or edited, then Create (decision 9), the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+      shrunk to 4 steps: revoke 1 c0 ; del 1 (ref revoked) 1 ; del 1 (head old) 0 ; merge kp_over 0 1
+         class: OTHER: del, merge, revoke, the same with no act of the bin's and no record of it
+         copy 0: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+         copy 1: bin -@0 G[x1,x2]; records: none; reachable: nothing; store incomplete
+== 63 s

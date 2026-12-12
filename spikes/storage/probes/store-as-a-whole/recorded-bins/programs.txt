@@ -1,0 +1,256 @@
+A KeePass delete stamps nothing (KeePass's own EnsureRecycleBin, `stamps`); a KeePassXC 2.8.0 delete stamps the
+moment it runs, B's a second after A's. For each merge: the file the merge wrote (target), and the other
+file (source), which Synchronize writes as well; a label with a prime is a group under a new identifier
+holding what that copy deleted.
+
+== Two copies of a database that never had a bin, each making its own first bin: A deletes NA into bin a, B deletes NB into bin b; the maker named first is A's.
+
+kp+kp before: A bin a changed A's and B's; a the bin holding NA; b gone | B bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp KeePassLib    Synchronize       into A: target bin a changed A's and B's; a the bin holding NA; b a group holding NB | source bin a changed A's and B's; a the bin holding NA; b a group holding NB
+kp+kp KeePassLib    OverwriteIfNewer  into A: target bin a changed A's and B's; a the bin holding NA; b a group holding nothing | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp KeePassLib    OverwriteExisting into A: target bin b changed A's and B's; a a group holding NA; b the bin holding nothing | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp KeePassLib    KeepExisting      into A: target bin a changed A's and B's; a the bin holding NA; b a group holding nothing | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp KeePassLib    CreateNewUuids    into A: target bin a changed A's and B's; a the bin holding NA; b' a group holding NB; b gone | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp keepassxc-cli 2.4.2             into A: target bin a changed A's and B's; a the bin holding NA; b a group holding NB | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp keepassxc-cli 2.6.6             into A: target bin a changed A's and B's; a the bin holding NA; b a group holding NB | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp keepassxc-cli 2.7.12            into A: target bin a changed A's and B's; a the bin holding NA; b a group holding NB | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp keepassxc-cli 2.8.0             into A: target bin a changed A's and B's; a the bin holding NA; b a group holding NB | source bin b changed A's and B's; b the bin holding NB; a gone
+kp+kp KeePassLib    Synchronize       into B: target bin b changed A's and B's; a a group holding NA; b the bin holding NB | source bin b changed A's and B's; a a group holding NA; b the bin holding NB
+kp+kp KeePassLib    OverwriteIfNewer  into B: target bin b changed A's and B's; a a group holding nothing; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp KeePassLib    OverwriteExisting into B: target bin a changed A's and B's; a the bin holding nothing; b a group holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp KeePassLib    KeepExisting      into B: target bin b changed A's and B's; a a group holding nothing; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp KeePassLib    CreateNewUuids    into B: target bin b changed A's and B's; b the bin holding NB; a' a group holding NA; a gone | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp keepassxc-cli 2.4.2             into B: target bin b changed A's and B's; a a group holding NA; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp keepassxc-cli 2.6.6             into B: target bin b changed A's and B's; a a group holding NA; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp keepassxc-cli 2.7.12            into B: target bin b changed A's and B's; a a group holding NA; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+kp+kp keepassxc-cli 2.8.0             into B: target bin b changed A's and B's; a a group holding NA; b the bin holding NB | source bin a changed A's and B's; a the bin holding NA; b gone
+
+kp+xc before: A bin a changed A's; a the bin holding NA; b gone | B bin b changed B's; b the bin holding NB; a gone
+kp+xc KeePassLib    Synchronize       into A: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin b changed B's; a a group holding NA; b the bin holding NB
+kp+xc KeePassLib    OverwriteIfNewer  into A: target bin b changed B's; a a group holding NA; b the bin holding nothing | source bin b changed B's; b the bin holding NB; a gone
+kp+xc KeePassLib    OverwriteExisting into A: target bin b changed B's; a a group holding NA; b the bin holding nothing | source bin b changed B's; b the bin holding NB; a gone
+kp+xc KeePassLib    KeepExisting      into A: target bin a changed A's; a the bin holding NA; b a group holding nothing | source bin b changed B's; b the bin holding NB; a gone
+kp+xc KeePassLib    CreateNewUuids    into A: target bin a changed B's; a the bin holding NA; b' a group holding NB; b gone | source bin b changed B's; b the bin holding NB; a gone
+kp+xc keepassxc-cli 2.4.2             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+kp+xc keepassxc-cli 2.6.6             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+kp+xc keepassxc-cli 2.7.12            into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+kp+xc keepassxc-cli 2.8.0             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+kp+xc KeePassLib    Synchronize       into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin b changed B's; a a group holding NA; b the bin holding NB
+kp+xc KeePassLib    OverwriteIfNewer  into B: target bin b changed B's; a a group holding nothing; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc KeePassLib    OverwriteExisting into B: target bin a changed A's; a the bin holding nothing; b a group holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc KeePassLib    KeepExisting      into B: target bin b changed B's; a a group holding nothing; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc KeePassLib    CreateNewUuids    into B: target bin b changed B's; b the bin holding NB; a' a group holding NA; a gone | source bin a changed A's; a the bin holding NA; b gone
+kp+xc keepassxc-cli 2.4.2             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc keepassxc-cli 2.6.6             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc keepassxc-cli 2.7.12            into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+kp+xc keepassxc-cli 2.8.0             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+
+xc+kp before: A bin a changed A's; a the bin holding NA; b gone | B bin b changed B's; b the bin holding NB; a gone
+xc+kp KeePassLib    Synchronize       into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin a changed A's; a the bin holding NA; b a group holding NB
+xc+kp KeePassLib    OverwriteIfNewer  into A: target bin a changed A's; a the bin holding NA; b a group holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+kp KeePassLib    OverwriteExisting into A: target bin b changed B's; a a group holding NA; b the bin holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+kp KeePassLib    KeepExisting      into A: target bin a changed A's; a the bin holding NA; b a group holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+kp KeePassLib    CreateNewUuids    into A: target bin a changed A's; a the bin holding NA; b' a group holding NB; b gone | source bin b changed B's; b the bin holding NB; a gone
+xc+kp keepassxc-cli 2.4.2             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+kp keepassxc-cli 2.6.6             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+kp keepassxc-cli 2.7.12            into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+kp keepassxc-cli 2.8.0             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+kp KeePassLib    Synchronize       into B: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin a changed A's; a the bin holding NA; b a group holding NB
+xc+kp KeePassLib    OverwriteIfNewer  into B: target bin a changed A's; a the bin holding nothing; b a group holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp KeePassLib    OverwriteExisting into B: target bin a changed A's; a the bin holding nothing; b a group holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp KeePassLib    KeepExisting      into B: target bin b changed B's; a a group holding nothing; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp KeePassLib    CreateNewUuids    into B: target bin b changed A's; b the bin holding NB; a' a group holding NA; a gone | source bin a changed A's; a the bin holding NA; b gone
+xc+kp keepassxc-cli 2.4.2             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp keepassxc-cli 2.6.6             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp keepassxc-cli 2.7.12            into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+kp keepassxc-cli 2.8.0             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+
+xc+xc before: A bin a changed A's; a the bin holding NA; b gone | B bin b changed B's; b the bin holding NB; a gone
+xc+xc KeePassLib    Synchronize       into A: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin b changed B's; a a group holding NA; b the bin holding NB
+xc+xc KeePassLib    OverwriteIfNewer  into A: target bin b changed B's; a a group holding NA; b the bin holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+xc KeePassLib    OverwriteExisting into A: target bin b changed B's; a a group holding NA; b the bin holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+xc KeePassLib    KeepExisting      into A: target bin a changed A's; a the bin holding NA; b a group holding nothing | source bin b changed B's; b the bin holding NB; a gone
+xc+xc KeePassLib    CreateNewUuids    into A: target bin a changed B's; a the bin holding NA; b' a group holding NB; b gone | source bin b changed B's; b the bin holding NB; a gone
+xc+xc keepassxc-cli 2.4.2             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+xc keepassxc-cli 2.6.6             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+xc keepassxc-cli 2.7.12            into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+xc keepassxc-cli 2.8.0             into A: target bin a changed A's; a the bin holding NA; b a group holding NB | source bin b changed B's; b the bin holding NB; a gone
+xc+xc KeePassLib    Synchronize       into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin b changed B's; a a group holding NA; b the bin holding NB
+xc+xc KeePassLib    OverwriteIfNewer  into B: target bin b changed B's; a a group holding nothing; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc KeePassLib    OverwriteExisting into B: target bin a changed A's; a the bin holding nothing; b a group holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc KeePassLib    KeepExisting      into B: target bin b changed B's; a a group holding nothing; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc KeePassLib    CreateNewUuids    into B: target bin b changed B's; b the bin holding NB; a' a group holding NA; a gone | source bin a changed A's; a the bin holding NA; b gone
+xc+xc keepassxc-cli 2.4.2             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc keepassxc-cli 2.6.6             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc keepassxc-cli 2.7.12            into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+xc+xc keepassxc-cli 2.8.0             into B: target bin b changed B's; a a group holding NA; b the bin holding NB | source bin a changed A's; a the bin holding NA; b gone
+
+Which bin the target names, by merge (cells: 72):
+  KeePassLib    CreateNewUuids    a b a b a b a b
+  KeePassLib    KeepExisting      a b a b a b a b
+  KeePassLib    OverwriteExisting b a b a b a b a
+  KeePassLib    OverwriteIfNewer  a b b b a a b b
+  KeePassLib    Synchronize       a b b b a a b b
+  keepassxc-cli 2.4.2             a b a b a b a b
+  keepassxc-cli 2.6.6             a b a b a b a b
+  keepassxc-cli 2.7.12            a b a b a b a b
+  keepassxc-cli 2.8.0             a b a b a b a b
+
+== Two copies of a database that never had a bin, A alone making a first bin a by deleting NA; B keeps no bin.
+
+kp+none before: A bin a changed A's and B's; a the bin holding NA | B bin - changed A's and B's; a gone
+kp+none KeePassLib    Synchronize       into A: target bin a changed A's and B's; a the bin holding NA | source bin a changed A's and B's; a the bin holding NA
+kp+none KeePassLib    OverwriteIfNewer  into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none KeePassLib    OverwriteExisting into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none KeePassLib    KeepExisting      into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none KeePassLib    CreateNewUuids    into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none keepassxc-cli 2.4.2             into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none keepassxc-cli 2.6.6             into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none keepassxc-cli 2.7.12            into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none keepassxc-cli 2.8.0             into A: target bin a changed A's and B's; a the bin holding NA | source bin - changed A's and B's; a gone
+kp+none KeePassLib    Synchronize       into B: target bin a changed A's and B's; a the bin holding NA | source bin a changed A's and B's; a the bin holding NA
+kp+none KeePassLib    OverwriteIfNewer  into B: target bin a changed A's and B's; a the bin holding nothing | source bin a changed A's and B's; a the bin holding NA
+kp+none KeePassLib    OverwriteExisting into B: target bin a changed A's and B's; a the bin holding nothing | source bin a changed A's and B's; a the bin holding NA
+kp+none KeePassLib    KeepExisting      into B: target bin - changed A's and B's; a a group holding nothing | source bin a changed A's and B's; a the bin holding NA
+kp+none KeePassLib    CreateNewUuids    into B: target bin - changed A's and B's; a' a group holding NA; a gone | source bin a changed A's and B's; a the bin holding NA
+kp+none keepassxc-cli 2.4.2             into B: target bin - changed A's and B's; a a group holding NA | source bin a changed A's and B's; a the bin holding NA
+kp+none keepassxc-cli 2.6.6             into B: target bin - changed A's and B's; a a group holding NA | source bin a changed A's and B's; a the bin holding NA
+kp+none keepassxc-cli 2.7.12            into B: target bin - changed A's and B's; a a group holding NA | source bin a changed A's and B's; a the bin holding NA
+kp+none keepassxc-cli 2.8.0             into B: target bin - changed A's and B's; a a group holding NA | source bin a changed A's and B's; a the bin holding NA
+
+xc+none before: A bin a changed A's; a the bin holding NA | B bin - changed B's; a gone
+xc+none KeePassLib    Synchronize       into A: target bin a changed A's; a the bin holding NA | source bin a changed A's; a the bin holding NA
+xc+none KeePassLib    OverwriteIfNewer  into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none KeePassLib    OverwriteExisting into A: target bin a changed B's; a the bin holding NA | source bin - changed B's; a gone
+xc+none KeePassLib    KeepExisting      into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none KeePassLib    CreateNewUuids    into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none keepassxc-cli 2.4.2             into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none keepassxc-cli 2.6.6             into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none keepassxc-cli 2.7.12            into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none keepassxc-cli 2.8.0             into A: target bin a changed A's; a the bin holding NA | source bin - changed B's; a gone
+xc+none KeePassLib    Synchronize       into B: target bin a changed A's; a the bin holding NA | source bin a changed A's; a the bin holding NA
+xc+none KeePassLib    OverwriteIfNewer  into B: target bin a changed A's; a the bin holding nothing | source bin a changed A's; a the bin holding NA
+xc+none KeePassLib    OverwriteExisting into B: target bin a changed A's; a the bin holding nothing | source bin a changed A's; a the bin holding NA
+xc+none KeePassLib    KeepExisting      into B: target bin - changed B's; a a group holding nothing | source bin a changed A's; a the bin holding NA
+xc+none KeePassLib    CreateNewUuids    into B: target bin - changed A's; a' a group holding NA; a gone | source bin a changed A's; a the bin holding NA
+xc+none keepassxc-cli 2.4.2             into B: target bin - changed B's; a a group holding NA | source bin a changed A's; a the bin holding NA
+xc+none keepassxc-cli 2.6.6             into B: target bin - changed B's; a a group holding NA | source bin a changed A's; a the bin holding NA
+xc+none keepassxc-cli 2.7.12            into B: target bin - changed B's; a a group holding NA | source bin a changed A's; a the bin holding NA
+xc+none keepassxc-cli 2.8.0             into B: target bin - changed B's; a a group holding NA | source bin a changed A's; a the bin holding NA
+
+Which bin the target names, by merge (cells: 36):
+  KeePassLib    CreateNewUuids    a - a -
+  KeePassLib    KeepExisting      a - a -
+  KeePassLib    OverwriteExisting a a a a
+  KeePassLib    OverwriteIfNewer  a a a a
+  KeePassLib    Synchronize       a a a a
+  keepassxc-cli 2.4.2             a - a -
+  keepassxc-cli 2.6.6             a - a -
+  keepassxc-cli 2.7.12            a - a -
+  keepassxc-cli 2.8.0             a - a -
+
+== With a bin made with the store: the base holds bin 0, A deletes NA into it, B deletes NB.
+
+kp+kp before: A bin 0 changed A's and B's; 0 the bin holding NA | B bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp KeePassLib    Synchronize       into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA,NB
+kp+kp KeePassLib    OverwriteIfNewer  into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp KeePassLib    OverwriteExisting into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp KeePassLib    KeepExisting      into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp KeePassLib    CreateNewUuids    into A: target bin 0 changed A's and B's; 0 the bin holding NA; b' a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp keepassxc-cli 2.4.2             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp keepassxc-cli 2.6.6             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp keepassxc-cli 2.7.12            into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp keepassxc-cli 2.8.0             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+kp+kp KeePassLib    Synchronize       into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA,NB
+kp+kp KeePassLib    OverwriteIfNewer  into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp KeePassLib    OverwriteExisting into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp KeePassLib    KeepExisting      into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp KeePassLib    CreateNewUuids    into B: target bin 0 changed A's and B's; 0 the bin holding NB; a' a group holding NA | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp keepassxc-cli 2.4.2             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp keepassxc-cli 2.6.6             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp keepassxc-cli 2.7.12            into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+kp+kp keepassxc-cli 2.8.0             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+
+xc+xc before: A bin 0 changed A's and B's; 0 the bin holding NA | B bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc KeePassLib    Synchronize       into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA,NB
+xc+xc KeePassLib    OverwriteIfNewer  into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc KeePassLib    OverwriteExisting into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc KeePassLib    KeepExisting      into A: target bin 0 changed A's and B's; 0 the bin holding NA | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc KeePassLib    CreateNewUuids    into A: target bin 0 changed A's and B's; 0 the bin holding NA; b' a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc keepassxc-cli 2.4.2             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc keepassxc-cli 2.6.6             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc keepassxc-cli 2.7.12            into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc keepassxc-cli 2.8.0             into A: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NB
+xc+xc KeePassLib    Synchronize       into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA,NB
+xc+xc KeePassLib    OverwriteIfNewer  into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc KeePassLib    OverwriteExisting into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc KeePassLib    KeepExisting      into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc KeePassLib    CreateNewUuids    into B: target bin 0 changed A's and B's; 0 the bin holding NB; a' a group holding NA | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc keepassxc-cli 2.4.2             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc keepassxc-cli 2.6.6             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc keepassxc-cli 2.7.12            into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+xc+xc keepassxc-cli 2.8.0             into B: target bin 0 changed A's and B's; 0 the bin holding NA,NB | source bin 0 changed A's and B's; 0 the bin holding NA
+
+Which bin the target names, by merge (cells: 36):
+  KeePassLib    CreateNewUuids    0 0 0 0
+  KeePassLib    KeepExisting      0 0 0 0
+  KeePassLib    OverwriteExisting 0 0 0 0
+  KeePassLib    OverwriteIfNewer  0 0 0 0
+  KeePassLib    Synchronize       0 0 0 0
+  keepassxc-cli 2.4.2             0 0 0 0
+  keepassxc-cli 2.6.6             0 0 0 0
+  keepassxc-cli 2.7.12            0 0 0 0
+  keepassxc-cli 2.8.0             0 0 0 0
+
+== The base holds bin 0. A deletes NA into it by KeePass and deletes the bin for good (RecycleBinUuid left naming it); B deletes NB into it. Then, second row, A deletes NB as well, into a new bin a.
+
+purge+kp before: A bin 0 (absent) changed A's and B's; 0 gone | B bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    Synchronize       into A: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    OverwriteIfNewer  into A: target bin - changed A's and B's; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    OverwriteExisting into A: target bin - changed A's and B's; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    KeepExisting      into A: target bin 0 (absent) changed A's and B's; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    CreateNewUuids    into A: target bin - changed A's and B's; b' a group holding NB; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp keepassxc-cli 2.4.2             into A: target bin - changed A's and B's; 0 a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp keepassxc-cli 2.6.6             into A: target bin - changed A's and B's; 0 a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp keepassxc-cli 2.7.12            into A: target bin - changed A's and B's; 0 a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp keepassxc-cli 2.8.0             into A: target bin - changed A's and B's; 0 a group holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    Synchronize       into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 changed A's and B's; 0 the bin holding NB
+purge+kp KeePassLib    OverwriteIfNewer  into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp KeePassLib    OverwriteExisting into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp KeePassLib    KeepExisting      into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp KeePassLib    CreateNewUuids    into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp keepassxc-cli 2.4.2             into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp keepassxc-cli 2.6.6             into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp keepassxc-cli 2.7.12            into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+purge+kp keepassxc-cli 2.8.0             into B: target bin 0 changed A's and B's; 0 the bin holding NB | source bin 0 (absent) changed A's and B's; 0 gone
+
+purge-new+kp before: A bin a changed A's and B's; a the bin holding NB; 0 gone | B bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp KeePassLib    Synchronize       into A: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing
+purge-new+kp KeePassLib    OverwriteIfNewer  into A: target bin a changed A's and B's; a the bin holding NB; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp KeePassLib    OverwriteExisting into A: target bin a changed A's and B's; a the bin holding NB; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp KeePassLib    KeepExisting      into A: target bin a changed A's and B's; a the bin holding NB; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp KeePassLib    CreateNewUuids    into A: target bin a changed A's and B's; a the bin holding NB; b' a group holding NB; 0 gone | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp keepassxc-cli 2.4.2             into A: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp keepassxc-cli 2.6.6             into A: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp keepassxc-cli 2.7.12            into A: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp keepassxc-cli 2.8.0             into A: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin 0 changed A's and B's; 0 the bin holding NB; a gone
+purge-new+kp KeePassLib    Synchronize       into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing
+purge-new+kp KeePassLib    OverwriteIfNewer  into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp KeePassLib    OverwriteExisting into B: target bin a changed A's and B's; 0 a group holding NB; a the bin holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp KeePassLib    KeepExisting      into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp KeePassLib    CreateNewUuids    into B: target bin 0 changed A's and B's; 0 the bin holding NB; b' a group holding NB; a gone | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp keepassxc-cli 2.4.2             into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp keepassxc-cli 2.6.6             into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp keepassxc-cli 2.7.12            into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+purge-new+kp keepassxc-cli 2.8.0             into B: target bin 0 changed A's and B's; 0 the bin holding NB; a a group holding nothing | source bin a changed A's and B's; a the bin holding NB; 0 gone
+
+Which bin the target names, by merge (cells: 36):
+  KeePassLib    CreateNewUuids    - 0 a 0
+  KeePassLib    KeepExisting      0 0 a 0
+  KeePassLib    OverwriteExisting - 0 a a
+  KeePassLib    OverwriteIfNewer  - 0 a 0
+  KeePassLib    Synchronize       0 0 a 0
+  keepassxc-cli 2.4.2             - 0 a 0
+  keepassxc-cli 2.6.6             - 0 a 0
+  keepassxc-cli 2.7.12            - 0 a 0
+  keepassxc-cli 2.8.0             - 0 a 0

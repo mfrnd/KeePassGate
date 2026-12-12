@@ -1,0 +1,326 @@
+== without the second item: the base keeps no bin
+-- 2: copy 0 deletes x1 by kp, copy 1 x2 by kp, each copy then writes
+   before the merge:
+     copy 0: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin b2@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin b1@0 G[x2] b1*[x1] b2'17*[x2.17]; records: b1 out of reach; reachable: x2 x2.17; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1'17*[x1.17] b2*[x2]; records: b2 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by kp, copy 1 x2 by xc, each copy then writes
+   before the merge:
+     copy 0: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b2@40 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin b2@40 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin b1@40 G[x2] b1*[x1] b2'17*[x2.17]; records: b1 out of reach; reachable: x2 x2.17; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1'17*[x1.17] b2*[x2]; records: b2 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by xc, copy 1 x2 by kp, each copy then writes
+   before the merge:
+     copy 0: bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b1@20 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin b2@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin b1@20 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin b1@20 G[x2] b1*[x1] b2'17*[x2.17]; records: b1 out of reach; reachable: x2 x2.17; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@20 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@20 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@20 G[x1] b1'17*[x1.17] b2*[x2]; records: b2 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by xc, copy 1 x2 by xc, each copy then writes
+   before the merge:
+     copy 0: bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b2@40 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin b2@40 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin b1@20 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin b1@20 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin b1@40 G[x2] b1*[x1] b2'17*[x2.17]; records: b1 out of reach; reachable: x2 x2.17; store ok | bin b2@40 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@20 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@20 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@40 G[x1] b1'17*[x1.17] b2*[x2]; records: b2 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 3: copy 0 deletes x1 by KeePass and writes, both synchronized; copy 0 deletes its bin for good
+   before the merge:
+     copy 0: bin b1@0 G[x2]; records: none; reachable: x2; store ok
+     copy 1: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Synchronize into 0       closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin -@0 G[x2]; records: none; reachable: x2; store ok
+   Overwrite if newer into 0 closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Overwrite existing into 0 closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Keep existing into 0     closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   KeePassXC into 0         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Create new IDs into 0    open   bin -@0 G[x2] b1'14*[x1.14]; records: none; reachable: x1.14 x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin -@0 G[x2]; records: none; reachable: x2; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Overwrite existing into 1 closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Keep existing into 1     closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   KeePassXC into 1         closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Create new IDs into 1    closed bin b1@0 G[x2]; records: none; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+-- 4a: the operator's first deletes in KeePass, each copy, synchronized before any write
+   before the merge:
+     copy 0: bin b1@0 G[x2] b1*[x1]; records: none; reachable: x2; store ok
+     copy 1: bin b2@0 G[x1] b2*[x2]; records: none; reachable: x1; store ok
+   Synchronize into 0       open   bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach; reachable: x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Overwrite if newer into 0 closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 open   bin b2@0 G[x2] b1*[x1] b2*[]; records: b2 out of reach; reachable: x1 x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 0     closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         open   bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a bin no write of the plugin's own recorded
+   Create new IDs into 0    open   bin b1@0 G[x2] b1*[x1] b2'9*[x2.9]; records: b1 out of reach; reachable: x2 x2.9; store ok | bin b2@0 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       open   bin b2@0 G[] b1*[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok | bin b2@0 G[] b1*[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a bin no write of the plugin's own recorded
+   Overwrite if newer into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1*[] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach; reachable: x1 x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 1     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1*[] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[] b1*[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a bin no write of the plugin's own recorded
+   Create new IDs into 1    open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[x1] b1'9*[x1.9] b2*[x2]; records: b2 out of reach; reachable: x1 x1.9; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4b: copy 0 deletes x1 by KeePass and writes; copy 1 deletes x2 by KeePassXC
+   before the merge:
+     copy 0: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin b2@60 G[x1] b2*[x2]; records: none; reachable: x1; store ok
+   Synchronize into 0       closed bin b2@60 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@60 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b2@60 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin b2@60 G[x2] b1*[x1] b2*[]; records: b1 out of reach, b2 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin b1@0 G[x2] b1*[x1] b2*[]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok
+   KeePassXC into 0         open   bin b1@0 G[] b1*[x1] b2*[x2]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a bin no write of the plugin's own recorded
+   Create new IDs into 0    open   bin b1@60 G[x2] b1*[x1] b2'12*[x2.12]; records: b1 out of reach; reachable: x2 x2.12; store ok | bin b2@60 G[x1] b2*[x2]; records: b2 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@60 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@60 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1] b1*[] b2*[x2]; records: b1 out of reach; reachable: x1 x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 1     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[] b1*[x1] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b2@60 G[x1] b1'14*[x1.14] b2*[x2]; records: b2 out of reach; reachable: x1 x1.14; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4c: copy 0 deletes x1 by KeePass and writes; copy 1 untouched
+   before the merge:
+     copy 0: bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+     copy 1: bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   Synchronize into 0       closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Overwrite if newer into 0 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   Overwrite existing into 0 closed bin -@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   Keep existing into 0     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   KeePassXC into 0         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   Create new IDs into 0    closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2]; records: none; reachable: x1 x2; store ok
+   Synchronize into 1       closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1,x2] b1*[]; records: b1 out of reach; reachable: x1 x2; store ok
+   Overwrite existing into 1 closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[x1,x2] b1*[]; records: b1 out of reach; reachable: x1 x2; store ok
+   Keep existing into 1     closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2] b1*[]; records: b1 out of reach; reachable: x1 x2; store ok
+   KeePassXC into 1         closed bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok
+   Create new IDs into 1    open   bin b1@0 G[x2] b1*[x1]; records: b1 out of reach; reachable: x2; store ok | bin -@0 G[x1,x2] b1'14*[x1.14]; records: none; reachable: x1 x1.14 x2; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4d: both copies delete x1 by KeePass, write, synchronize; each deletes the bin for good, then deletes x2 by KeePass into a new bin and writes
+   before the merge:
+     copy 0: bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+     copy 1: bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Synchronize into 0       closed bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b2@0 G[] b2*[x2] b3*[]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Overwrite existing into 0 closed bin b3@0 G[] b2*[x2] b3*[]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Keep existing into 0     closed bin b2@0 G[] b2*[x2] b3*[]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   KeePassXC into 0         closed bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Create new IDs into 0    open   bin b2@0 G[] b2*[x2] b3'21*[x2.21]; records: b2 out of reach; reachable: x2.21; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b3@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   Overwrite existing into 1 closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   Keep existing into 1     closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   KeePassXC into 1         closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b2 out of reach, b3 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2'21*[x2.21] b3*[x2]; records: b3 out of reach; reachable: x2.21; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4e: 4d with no write between the new bins and the merge
+   before the merge:
+     copy 0: bin b2@0 G[] b2*[x2]; records: none; reachable: nothing; store ok
+     copy 1: bin b3@0 G[] b3*[x2]; records: none; reachable: nothing; store ok
+   Synchronize into 0       open   bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach; reachable: x2; store ok | bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach; reachable: x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Overwrite if newer into 0 closed bin b2@0 G[] b2*[x2] b3*[]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Overwrite existing into 0 open   bin b3@0 G[] b2*[x2] b3*[]; records: b3 out of reach; reachable: x2; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 0     closed bin b2@0 G[] b2*[x2] b3*[]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   KeePassXC into 0         open   bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach; reachable: x2; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok; bin-wider a bin no write of the plugin's own recorded
+   Create new IDs into 0    open   bin b2@0 G[] b2*[x2] b3'14*[x2.14]; records: b2 out of reach; reachable: x2.14; store ok | bin b3@0 G[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b3@0 G[] b2*[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Overwrite existing into 1 open   bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[] b3*[x2]; records: b2 out of reach; reachable: x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 1     closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   KeePassXC into 1         closed bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2*[] b3*[x2]; records: b3 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b3@0 G[] b2'14*[x2.14] b3*[x2]; records: b3 out of reach; reachable: x2.14; store ok; bin-wider a copy under a new identifier of a group that was a bin
+== cells, closed and open, by measurement: 2: 40 closed, 8 open; 3: 11 closed, 1 open; 4a: 4 closed, 8 open; 4b: 8 closed, 4 open; 4c: 11 closed, 1 open; 4d: 10 closed, 2 open; 4e: 6 closed, 6 open
+
+== with the second item: the base holds bin B0, made with the store and recorded
+-- 2: copy 0 deletes x1 by kp, copy 1 x2 by kp, each copy then writes
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'17*[x2.17] G[x2]; records: B0 out of reach; reachable: x2 x2.17; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'17*[x1.17] G[x1]; records: B0 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by kp, copy 1 x2 by xc, each copy then writes
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'17*[x2.17] G[x2]; records: B0 out of reach; reachable: x2 x2.17; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'17*[x1.17] G[x1]; records: B0 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by xc, copy 1 x2 by kp, each copy then writes
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'17*[x2.17] G[x2]; records: B0 out of reach; reachable: x2 x2.17; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'17*[x1.17] G[x1]; records: B0 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 2: copy 0 deletes x1 by xc, copy 1 x2 by xc, each copy then writes
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'17*[x2.17] G[x2]; records: B0 out of reach; reachable: x2 x2.17; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'17*[x1.17] G[x1]; records: B0 out of reach; reachable: x1 x1.17; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 3: copy 0 deletes x1 by KeePass and writes, both synchronized; copy 0 deletes its bin for good
+   before the merge:
+     copy 0: bin B0@0 G[x2]; records: none; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Synchronize into 0       closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin -@0 G[x2]; records: none; reachable: x2; store ok
+   Overwrite if newer into 0 closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Overwrite existing into 0 closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Keep existing into 0     closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Create new IDs into 0    open   bin -@0 B0'15*[x1.15] G[x2]; records: none; reachable: x1.15 x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin -@0 G[x2]; records: none; reachable: x2; store ok | bin -@0 G[x2]; records: none; reachable: x2; store ok
+   Overwrite if newer into 1 closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Overwrite existing into 1 closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Keep existing into 1     closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   KeePassXC into 1         closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Create new IDs into 1    closed bin B0@0 G[x2]; records: none; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+-- 4a: the operator's first deletes in KeePass, each copy, synchronized before any write
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'12*[x2.12] G[x2]; records: B0 out of reach; reachable: x2 x2.12; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'12*[x1.12] G[x1]; records: B0 out of reach; reachable: x1 x1.12; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4b: copy 0 deletes x1 by KeePass and writes; copy 1 deletes x2 by KeePassXC
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Create new IDs into 0    open   bin B0@0 B0*[x1] B0'14*[x2.14] G[x2]; records: B0 out of reach; reachable: x2 x2.14; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] G[x1]; records: B0 out of reach; reachable: x1; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1,x2] G[]; records: B0 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x2] B0'15*[x1.15] G[x1]; records: B0 out of reach; reachable: x1 x1.15; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4c: copy 0 deletes x1 by KeePass and writes; copy 1 untouched
+   before the merge:
+     copy 0: bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+     copy 1: bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Synchronize into 0       closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Overwrite if newer into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Overwrite existing into 0 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Keep existing into 0     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   KeePassXC into 0         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Create new IDs into 0    closed bin B0@0 B0*[x1] B0'14*[] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Synchronize into 1       closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Overwrite if newer into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Overwrite existing into 1 closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   Keep existing into 1     closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] G[x1,x2]; records: B0 out of reach; reachable: x1 x2; store ok
+   KeePassXC into 1         closed bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok
+   Create new IDs into 1    open   bin B0@0 B0*[x1] G[x2]; records: B0 out of reach; reachable: x2; store ok | bin B0@0 B0*[] B0'15*[x1.15] G[x1,x2]; records: B0 out of reach; reachable: x1 x1.15 x2; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4d: both copies delete x1 by KeePass, write, synchronize; each deletes the bin for good, then deletes x2 by KeePass into a new bin and writes
+   before the merge:
+     copy 0: bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok
+     copy 1: bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Synchronize into 0       closed bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 0 closed bin b1@0 G[] b1*[x2] b2*[]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Overwrite existing into 0 closed bin b2@0 G[] b1*[x2] b2*[]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Keep existing into 0     closed bin b1@0 G[] b1*[x2] b2*[]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   KeePassXC into 0         closed bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 0    open   bin b1@0 G[] b1*[x2] b2'22*[x2.22]; records: b1 out of reach; reachable: x2.22; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Overwrite existing into 1 closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Keep existing into 1     closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   KeePassXC into 1         closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b1 out of reach, b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1'22*[x2.22] b2*[x2]; records: b2 out of reach; reachable: x2.22; store ok; bin-wider a copy under a new identifier of a group that was a bin
+-- 4e: 4d with no write between the new bins and the merge
+   before the merge:
+     copy 0: bin b1@0 G[] b1*[x2]; records: none; reachable: nothing; store ok
+     copy 1: bin b2@0 G[] b2*[x2]; records: none; reachable: nothing; store ok
+   Synchronize into 0       open   bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach; reachable: x2; store ok | bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach; reachable: x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Overwrite if newer into 0 closed bin b1@0 G[] b1*[x2] b2*[]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Overwrite existing into 0 open   bin b2@0 G[] b1*[x2] b2*[]; records: b2 out of reach; reachable: x2; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 0     closed bin b1@0 G[] b1*[x2] b2*[]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   KeePassXC into 0         open   bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach; reachable: x2; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok; bin-wider a bin no write of the plugin's own recorded
+   Create new IDs into 0    open   bin b1@0 G[] b1*[x2] b2'15*[x2.15]; records: b1 out of reach; reachable: x2.15; store ok | bin b2@0 G[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok; bin-wider a copy under a new identifier of a group that was a bin
+   Synchronize into 1       closed bin b2@0 G[] b1*[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Overwrite if newer into 1 closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Overwrite existing into 1 open   bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b1@0 G[] b1*[] b2*[x2]; records: b1 out of reach; reachable: x2; store ok; bin-wider a bin no write of the plugin's own recorded
+   Keep existing into 1     closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   KeePassXC into 1         closed bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1*[] b2*[x2]; records: b2 out of reach; reachable: nothing; store ok
+   Create new IDs into 1    open   bin b1@0 G[] b1*[x2]; records: b1 out of reach; reachable: nothing; store ok | bin b2@0 G[] b1'15*[x2.15] b2*[x2]; records: b2 out of reach; reachable: x2.15; store ok; bin-wider a copy under a new identifier of a group that was a bin
+== cells, closed and open, by measurement: 2: 40 closed, 8 open; 3: 11 closed, 1 open; 4a: 10 closed, 2 open; 4b: 10 closed, 2 open; 4c: 11 closed, 1 open; 4d: 10 closed, 2 open; 4e: 6 closed, 6 open
+

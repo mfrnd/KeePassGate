@@ -4517,3 +4517,134 @@ Each line added or changed carries "ADDED (retirement under its own key)".
   from the retirements present and the items of a summary entry, not from deletion records, so a
   few readings differ that it does not count (`starts` over three files: one).
 - The limits of the two sections above hold here as well.
+
+## The recycle bin as a record of the store
+
+Added on 2026-12-12 for `papers\ground\measured-bins.md`. Review 4's T049: a database names a
+single recycle bin, `RecycleBinUuid`, so where two copies each made a bin before a merge, the merge
+keeps a single bin and the other is an ordinary group from then on, which the gate serves with what
+was deleted into it. The design measured records every bin the plugin sees in its store: a version
+of the object `bin:<group>` out of reach, written at every write of the plugin's own where the
+database keeps a bin and the current bin has no version in force, and with the store at Create,
+which makes the bin where the database keeps none (the design's second item). Every group such a
+version names is out of the API's reach wherever it sits; a version is kept for good, restated by
+the summary entry and read by its history; and the operator alone releases a group, by a later
+version `const:rw`, which meets a concurrent version out of reach as out of reach. `run.ps1 -Bins`
+runs it; its record is `recorded-bins\`. Nothing here changes what the earlier configurations
+print: `read.BINS` is off and `read.TYPES` unset unless a part of `-Bins` sets them, and the
+commands added to `Store.cs` are new.
+
+### What it runs
+
+`run.ps1 -Bins` runs these parts, each into `out\bins\<part>.txt`, held to `recorded-bins\` by
+`compare.py --bins`.
+
+| Part | What it is |
+| --- | --- |
+| `stamps` | `probe\bins.py stamps`: whether a program stamps `RecycleBinChanged` when it makes a database's first bin. KeePass 2.62's own `MainForm.EnsureRecycleBin`, the step of the main window's delete that makes the bin, called by reflection with no window (`Store.cs kpensure`), on a database with no bin, again, and once the bin is deleted for good; the imitation of the window's delete that the other parts use (`kpdel`), with and without a stamp; and `keepassxc-cli rm` in 2.4.2, 2.6.6, 2.7.12 and 2.8.0 |
+| `programs` | `probe\bins.py programs`: two copies merged by KeePassLib's five methods and by `keepassxc-cli merge -s` in the four releases, in both directions, Synchronize writing the merged database to both files as KeePass's window does; which group `RecycleBinUuid` names in every file the merge wrote, with `RecycleBinChanged`, and where each copy's bin went and what it holds. Four series: each copy making its own first bin, by KeePass or by KeePassXC 2.8.0 (four pairs of makers); a single copy making a first bin; a bin made with the store, both copies deleting into it; that bin deleted for good in a single copy, then a new bin made there |
+| `design` | `probe\bins.py design`: the store of `bridge.compaction()` in both copies, read by `read.py` with `BINS`; the sequences of measurements 2 to 4 of the paper, every merge of `programs` in both directions, then a write of the plugin's own in each file; for each file the merge wrote, which group is the bin, what the store holds of each group that was a bin, and which entry deleted into such a group the API reaches. Without the design's second item and with it |
+| `parts` | `probe\bins.py parts`: a former bin kept out of reach by its record alone; the record deleted by hand with and without a deletion record, alone and with the summary entry that restates it, and Seal again after each; the record edited and read by its history; Compact store; a release and a version out of reach that neither saw, synchronized; and a reading that knows no type `bin` (`read.TYPES` of `rule`, `switch` and `renew`) |
+| `model-hand` | `model\bin_runs.py hand`: the sequences of `design` in the model, KeePassXC a single program for the four releases, each copy held to the design's property after every step, without the second item and with it |
+| `search-2`, `search-3` | `model\bin_runs.py search 2 20000 7 4` and `search 3 20000 8 4`: 20,000 random histories of 3 to 12 steps over two and over three copies for each of three forms, with the second item, without it, and the control with no record of the bin as 0.3.0 has it; every history held to the design's property and to every property of `crdt_model.run`; a failing history shrunk and classed, a failure of the store's own held to the same history with every act and record of the bin's taken out |
+
+**The store.** The configuration of the compaction (`compact_runs.py`): the store as decided with
+the standing answers to a renewal, the reading of lost versions, Seal again, the keys of `STORE.md`
+§649 and the ledger. A version of `bin:<group>` holds `const:` for a group out of reach and
+`const:rw` for a group released; concurrent versions meet narrower, and a lost version refuses,
+which for a bin is out of reach. The parts on files write every act at once.
+
+**The merges in the model** choose `RecycleBinUuid` as `programs` measured it, and move entries
+and apply deletion records as `RESULTS.md` section 2 has it; Create new IDs brings a copy of every
+group of the source under a new identifier with copies of what it holds. KeePass's delete makes a
+bin with no stamp, KeePassXC's with the moment's stamp, and the API's removal is a write of the
+plugin's own.
+
+**What a history is held to.** `bin-wider`: no copy that serves ends a step with an entry
+reachable in a group that was a bin while its own ideal holds no release of the group.
+`bin-narrower`: none ends with an entry held out of reach in a group that is not the current bin
+while its ideal holds a release. A group was a bin where any history that reached the copy made it
+the bin, carried by every merge and by a copy under a new identifier.
+
+### The command
+
+From the branch root, in Windows PowerShell 5.1, under an ordinary user token, with `PSModulePath`
+set to the machine's value when started from PowerShell 7:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\probes\store-as-a-whole\run.ps1 -Bins -Parallel 2
+uv run --no-project python -I -X utf8 spikes\storage\probes\store-as-a-whole\compare.py --bins
+```
+
+A run of every part empties `out\bins\` and the databases `work\bn-*`. Each search draws on four
+processes of its own. Nothing shows a window.
+
+**How long**, in seconds, two parts at once on twelve logical processors:
+
+| Part | Run 1 | Run 2 |
+| --- | --- | --- |
+| `search-3`, `search-2` | 90, 65 | 90, 65 |
+| `design`, `programs` | 50, 25 | 50, 30 |
+| `parts`, `stamps`, `model-hand` | 5 each | 5 each |
+
+Run 1 took from 11:56 to 11:58, run 2 from 12:00 to 12:02.
+
+**How the runs were made.** Three runs of every part, not kept, came first. In the first, from
+11:39 to 11:41, `design` did not space its two KeePassXC deletes a second apart as `programs` does,
+and in the pair of KeePassXC makers the bin of Synchronize and Overwrite if newer into copy 0
+differed from an earlier run of the part, whose two stamps fell in the same second; `design`
+spaces them as `programs` does. The second and the third, from 11:44 to 11:49, were the same as
+each other line for line, and `design`'s heading spelled a word the British way, which was
+corrected before run 1. Run 1's outputs, but the empty `.err` files and `times.txt`, are
+`recorded-bins\`. Run 2 was the same command.
+
+**Compared.** Every output of run 2 is the same as `recorded-bins\` line for line, with the masks
+of "Running it": 7 files (`compare.py --bins`).
+
+| Figure | Run 1 | Run 2 | Reproduced |
+| --- | --- | --- | --- |
+| `stamps`: bins KeePass's `EnsureRecycleBin` made; calls that moved `RecycleBinChanged`; `keepassxc-cli rm` releases that made a bin and stamped the moment | 2; 0 of 3; 4 of 4 | the same | yes |
+| `programs`: cells of the four series | 72, 36, 36, 36 | the same | yes |
+| `design`: cells of each form; open without the second item and with it; Create new IDs among them | 180; 42 and 25; 18 and 18 | the same | yes |
+| `parts`: steps where the model and the files disagree; read.py and the model; the reading with no type `bin` | 0; 0; outdated in 2 of 2, serving nothing | the same | yes |
+| `model-hand`: cells of each form; open without the second item and with it | 120; 30 and 22 | the same | yes |
+| `search-2`: a bin never recorded, with the second item, without it, the control | 26, 910, 1,467 | the same | yes |
+| `search-2`: a copy under a new identifier; a store made again; the store's own failures, the same with no act of the bin's | 1,011, 1,047, 1,046; none, 3, none; 3 in each form | the same | yes |
+| `search-3`: a bin never recorded; a copy under a new identifier; the store's own failures | 16, 853, 1,351; 844, 869, 867; 1 in each form | the same | yes |
+| both searches: `bin-narrower` | none | none | yes |
+
+### What was added for it
+
+Each line added or changed carries "ADDED (bins)".
+
+- `Store.cs`: the commands `nobin`, `adduser`, `kpdel`, `kpensure`, `kppurge`, `setbin` and
+  `bins`.
+- `read.py`: `BINS`, which makes every group an object `bin:` and adds `bins` to the answer, and
+  `TYPES`, which stops as `outdated` a store that holds a version of a type the reading does not
+  know (`STORE.md` §621 and §658).
+- `probe\bins.py`, `model\bin_runs.py`: new. `run.ps1`: `-Bins`. `compare.py`: `--bins`.
+
+### Defects and limits of this configuration
+
+Reported, not fixed.
+
+- **KeePass's window was not driven**: the desktop held no session in which a window could show.
+  `stamps` calls the window's own step that makes the bin, `EnsureRecycleBin`, on KeePass's own
+  assembly with no window, and the other parts imitate the window's delete with KeePassLib
+  (`kpdel`), which `stamps` holds to it for the stamp.
+- **The tree is flat in the model**: every group under the root, two entries of the operator's,
+  none ever edited. A bin inside another group, a group deleted into the bin and a move out of a
+  former bin are not modeled.
+- **KeePassXC is a single program in the model**, and on files every release chose the bin and
+  moved the entries the same.
+- **The format number is read, not written**: the older plugin of `parts` is `read.py` with
+  `TYPES`, and no version record of `STORE.md` §650 is written or compared.
+- **A copy under a new identifier** of a group that was a bin counts for the property as such a
+  group, which the design cannot know without recognizing a bin by how it was built; those
+  histories are a class of their own, counted beside the others.
+
+### Not run in this configuration
+
+- The product, the Store page's release and the button that raises the format, KeePass's window,
+  Keepass2Android, KeePassDX and KeePassDroid, three copies on files, a store started again on
+  files and the slow key derivation.

@@ -1,0 +1,34 @@
+Measurement 6 on files, the configuration of `design`. Copy 0 deletes NA by KeePass into its first bin a,
+a write of the plugin's own records it, and the operator then names no bin in Database Settings, so
+that a is a former bin and its record alone keeps NA out of reach; each row starts from there. Each
+value: the store's state, then what read.py reads of a's object (`bins`), and the file as `design`
+reads it.
+   recorded: ok, hidden; store ok; a the bin [NA]
+   no bin named: ok, hidden; store ok; a out of reach [NA]
+-- the record deleted by hand with a deletion record, then Seal again
+   del 0 ver 1                  applies   ok, hidden; store ok; a out of reach [NA]
+   reseal 0                     refused   ok, hidden; store ok; a out of reach [NA]
+-- the record deleted by hand with no deletion record, then Seal again
+   del 0 ver 0                  applies   ok, hidden; store ok; a out of reach [NA]
+   reseal 0                     refused   ok, hidden; store ok; a out of reach [NA]
+-- the record and the summary entry that restates it deleted by hand, each with a deletion record, then Seal again
+   del 0 ver 1                  applies   ok, hidden; store ok; a out of reach [NA]
+   del 0 head 1                 applies   incomplete, lost; store incomplete; a lost: out of reach [NA]
+   reseal 0                     applies   ok, hidden; store ok; a out of reach [NA]
+-- the record and the summary entry that restates it deleted by hand with no deletion record, then Seal again
+   del 0 ver 0                  applies   ok, hidden; store ok; a out of reach [NA]
+   del 0 head 0                 applies   incomplete, no version; store incomplete; a unrecorded [NA]
+   reseal 0                     applies   ok, no version; store ok; a unrecorded [NA] REACHABLE NA
+-- the record edited by hand (its history keeps the version written)
+   edit 0 ver                   applies   ok, hidden; store ok; a out of reach [NA]
+-- Compact store
+   compact 0                    applies   ok, hidden; store ok; a out of reach [NA]
+-- a release and a version out of reach, each naming the record and neither the other, written in two
+   copies synchronized before; then Synchronize
+   the release alone                         copy 1 ok, released; store ok; a released [NA] REACHABLE NA
+   the release and the version out of reach  copy 1 ok, hidden; store ok; a out of reach [NA]
+== the model and the files disagreed at 0 steps, read.py and the model at 0
+-- a plugin that knows no object of type bin (read.py TYPES: rule, switch, renew), reading copy 0;
+   the model knows the type, so read.py and the model disagree here by construction
+   the store holding the record: outdated, served nothing
+   the record deleted by hand with a deletion record: outdated, served nothing

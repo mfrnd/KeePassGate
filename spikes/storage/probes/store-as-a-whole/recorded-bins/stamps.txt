@@ -1,0 +1,10 @@
+Whether a program stamps RecycleBinChanged when it makes a first bin; the database's own moment is T0.
+KeePass 2.62 MainForm.EnsureRecycleBin, no bin: group a made named group a icon 43 changed 0 -> 0
+KeePass 2.62 MainForm.EnsureRecycleBin, again: group a named group a icon 43 changed 0 -> 0
+KeePass 2.62 MainForm.EnsureRecycleBin, the bin deleted for good: group b made named group b icon 43 changed 0 -> 0
+KeePassLib, the window's delete imitated with stamp 0: bin made, RecycleBinChanged T0
+KeePassLib, the window's delete imitated with stamp 1: bin made, RecycleBinChanged the delete
+keepassxc-cli 2.4.2 rm: exit 0, NA in a bin it made: yes, RecycleBinChanged the moment of the rm
+keepassxc-cli 2.6.6 rm: exit 0, NA in a bin it made: yes, RecycleBinChanged the moment of the rm
+keepassxc-cli 2.7.12 rm: exit 0, NA in a bin it made: yes, RecycleBinChanged the moment of the rm
+keepassxc-cli 2.8.0 rm: exit 0, NA in a bin it made: yes, RecycleBinChanged the moment of the rm
