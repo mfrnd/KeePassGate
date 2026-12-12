@@ -590,8 +590,8 @@ namespace KeePassGate.Host.Tests.Live
                                     driver.Diagnostics);
                     }
 
-                    // Five seconds in, as the still of this dialog is.
-                    var second = (int)new KeePassGate.Pairing.PairingOptions().ApprovalTimeout.TotalSeconds - 5;
+                    // Fifteen seconds in, as the still of this dialog is.
+                    var second = (int)new KeePassGate.Pairing.PairingOptions().ApprovalTimeout.TotalSeconds - 15;
                     approval = Take(story, driver, dialog, "the approval dialog", new Countdown(dialog, second));
 
                     var button = Button(dialog, GateTab.ApproveButtonText);
