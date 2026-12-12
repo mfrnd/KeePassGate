@@ -506,7 +506,7 @@ def part_design(host, only=None):
     design_setup()
     print('The design on files: the store of bridge.compaction() in both copies, a bin recorded at a write of the')
     print('plugin\'s own (a version of `bin:<group>` out of reach), every merge in both directions, then a write in')
-    print('each file. Each file the merge wrote: the store\'s state, then each group that was a bin, labelled as')
+    print('each file. Each file the merge wrote: the store\'s state, then each group that was a bin, labeled as')
     print('bins.py `programs` labels them: what the store holds of it, what it holds, and what the API reaches in it.')
     print('A cell is open where an entry deleted into a group that was a bin is reachable in a file the merge wrote.')
     tally = {}
