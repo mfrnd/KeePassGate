@@ -554,7 +554,10 @@ time.
   `RecycleBinChanged`, which KeePass's delete leaves as it was and KeePassXC's stamps; Overwrite
   existing takes the arriving copy's bin, and Keep existing, Create new IDs and every KeePassXC
   merge keep the open copy's (sections 2.1 and 2.2; the store's record of the bin, section 4.31).
-  The phone programs were not run for it.
+  On the phones Keepass2Android's and KeePassDroid's delete leave the stamp as it was and
+  KeePassDX's stamps it at the delete that makes its bin, and Keepass2Android's Synchronize and
+  KeePassDX's Merge from and external change keep a bin as KeePass's Synchronize does
+  (`measured-bins.md` sections 3.1 and 3.3).
 - **Whether a program merges or asks before it writes over a changed file** (section 3.1): KeePass
   at every save through its save command, not at Save As; KeePassXC in every sequence run;
   Keepass2Android at every save and synchronization; KeePassDX and KeePassDroid never.
@@ -680,7 +683,9 @@ counts 4 runs of 7 that never ended (section 2.3).
 - **Left for the emulator**: the composed store's records and long strings on a device, a move to
   the recycle bin undone by KeePassDX's merge on a device, and the version a phone writes.
   Keepass2Android's part of the first two was run on 2026-12-08 over the store as built (section
-  2.3); KeePassDX's was not.
+  2.3); KeePassDX's was not. The move to the bin undone was seen on the device on 2026-12-12:
+  KeePassDX's Merge from put an entry KeePass had deleted into its bin back in General in 5 of 18
+  cases (`measured-bins.md` section 3.3).
 
 ### 2.8 A plugin inside KeePass's window
 
@@ -2999,6 +3004,16 @@ record, an edit, Compact store and Seal again, and the group became reachable on
 and the summary entry were both deleted with no deletion record and the store sealed again
 (`STORE.md` §639 row 3); a reading that knows no type `bin` stops the store as `outdated`.
 
+**On the phones**, in the family `spikes\storage\android\` (its `checks\bins.py` over its
+`ground\bins\`): Keepass2Android 1.15-r6, KeePassDX 4.5.8 and KeePassDroid 2.7 each made a bin at a
+delete, and KeePassDX alone stamped `RecycleBinChanged`. Over 48 merges of the same cells,
+Keepass2Android's Synchronize over WebDAV and KeePassDX's Merge from and external change, each
+followed by a write of the plugin's own, 40 cells were closed and 8 open, every open cell a first
+delete merged before any write without the bin made with the store; with it, 16 of 16 closed. Every
+entry of the store either copy held arrived intact, 316 over the 48 files. KeePassDX's merge put an
+entry the opened copy's KeePass deleted back in its group in 5 of 18 cases, a move without a new
+modification time following the arriving copy (section 2.3), which no record of a bin reaches.
+
 ## 5. Running everything again
 
 Every probe whose source and command the branch carries was run again from the branch, except the
@@ -3667,11 +3682,11 @@ the composed store, a window, the emulator, or something else.
 - **Keepass2Android**: a file reached by a path and not through the system's picker or its own
   storage access; its application timeout; a server other than WebDAV over HTTP and SFTP; long
   periods with the screen off under Doze, a kill during an upload, and the periodic and Wi-Fi-only
-  synchronization; the six alternating changes with "Always merge on conflict" off; a group delete;
-  a permanent delete outside the bin; history at its limit; a merge of a file with no
-  `SettingsChanged`; the releases between 1.08d-r5 and 1.15-r6; its own Move, an edit of an entry
-  of the plugin's, and a save of an AES-KDF file with no group tag and no node custom data, which
-  are harness cells (section 2.3).
+  synchronization; the six alternating changes with "Always merge on conflict" off; a group delete
+  but of its bin (`measured-bins.md` section 3.1); a permanent delete outside the bin; history at
+  its limit; a merge of a file with no `SettingsChanged`; the releases between 1.08d-r5 and
+  1.15-r6; its own Move, an edit of an entry of the plugin's, and a save of an AES-KDF file with no
+  group tag and no node custom data, which are harness cells (section 2.3).
 - **KeePassDroid**: every overwrite case but the baseline and its lock; its application timeout; its
   database settings page.
 - **KeePassDX**: the write-protected opening, but for one deliberate case, not counted, whose group
@@ -3688,6 +3703,10 @@ the composed store, a window, the emulator, or something else.
   string; Keepass2Android's and KeePassDroid's copy command; a group made in both copies; the
   version a phone writes for a file of the store, but for Keepass2Android's over Argon2d, which
   stayed KDBX 4.0.
+- **The recycle bin as a record of the store** (section 4.31), beyond the cells run: KeePassDX's
+  two merge paths in the cells and forms they did not run, both copies' first bins made by phone
+  programs, the order of 4e in which the arriving copy's delete is the later, three copies and a
+  store started again (`measured-bins.md` section 9).
 - **Any device but the emulator**, any Android but 11, any image but x86_64.
 
 ### 7.4 Other gaps

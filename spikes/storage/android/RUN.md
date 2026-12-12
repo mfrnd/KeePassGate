@@ -88,7 +88,7 @@ exits 0 when exactly the claims its list in `scripts\expect\` names do not hold,
 | synchronize | `checks\k2a_synchronize.py` | 209 | 209 | `expect\k2a-synchronize.txt`: none |
 | keepassdx | `checks\keepassdx.py` | 276 | 276 | `expect\keepassdx.txt`: none |
 | background | `checks\k2a_background.py` | 164 | 164 | `expect\k2a-background.txt`: none |
-| bins | `checks\bins.py` | 150 | 150 | `expect\bins.txt`: none |
+| bins | `checks\bins.py` | 151 | 151 | `expect\bins.txt`: none |
 
 `checks\tables.py --bases` holds measured 1.3's three base claims on the bases `run.ps1` makes
 again, and `scripts\compare_times.py` the background paper's 16 times on the ground. k2a-store's

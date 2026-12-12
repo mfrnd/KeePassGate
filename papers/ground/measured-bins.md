@@ -29,10 +29,19 @@ it out costs.
 It was run on 2026-12-12 in the family `spikes\storage\probes\store-as-a-whole\` over `9f1067c2`
 of the branch `spikes/storage-survival`, as `run.ps1 -Bins`, with its record in `recorded-bins\`;
 the family's `RUN.md`, section "The recycle bin as a record of the store", has the commands, both
-runs' times and the comparison. Nothing ran in a window or on a phone: the files were made and
-changed by KeePassLib 2.62, KeePass 2.62's own `EnsureRecycleBin` was called by reflection with no
-window, and the merges were KeePassLib's five methods and `keepassxc-cli merge -s` in 2.4.2, 2.6.6,
-2.7.12 and 2.8.0.
+runs' times and the comparison. Nothing there ran in a window or on a phone: the files were made
+and changed by KeePassLib 2.62, KeePass 2.62's own `EnsureRecycleBin` was called by reflection with
+no window, and the merges were KeePassLib's five methods and `keepassxc-cli merge -s` in 2.4.2,
+2.6.6, 2.7.12 and 2.8.0.
+
+**The phone programs** ran the same day on the emulated Android 11 device of the family
+`spikes\storage\android\`, its cases at `503097b9` of the same branch: Keepass2Android 1.15-r6,
+KeePassDX 4.5.8 and KeePassDroid 2.7, each driven through its own screens, in the sessions g11 to
+g13 of that family's `RUN.md` section 5.5 (sections 3.1, 3.3 and 4.4 here). The bases they were
+given are those `probe\bins_phone.py make` writes, the copies of section 4 under the harness's
+password; the files they left were read at `62fa57ad` by `probe\bins_phone.py read` into the
+family's `ground\bins\read.txt`, and its `checks\bins.py` holds every claim of those three
+sections about them to that ground.
 
 **How to read it.** On files, `NA` and `NB` are the operator's entries that copy 0 (file A) and
 copy 1 (file B) delete; in the model they are `x1` and `x2`. `a` is the first bin a sequence makes
@@ -62,6 +71,16 @@ first bin becomes a former bin. The cells of the first deletes merged before any
 14 open of 18 to 2, and those of a bin made in KeePassXC losing at the merge into KeePass (4b) from
 7 to 2; the 2 left in each are Create new IDs.
 
+**The phone programs choose the bin as KeePass's Synchronize does, and the design holds over their
+merges as over KeePass's** (sections 3.3 and 4.4). Keepass2Android and KeePassDroid make a bin and
+leave `RecycleBinChanged` as it was, as KeePass does; KeePassDX stamps it, as KeePassXC does. Over
+the 48 phone merges of the cells of section 4, 40 cells are closed and 8 open, every open cell a
+first delete merged before any write without the second item: class 5.2. With the second item 16
+of 16 are closed. Every entry of the store either copy held arrived intact, 316 over the 48 files.
+KeePassDX's merge put an entry the opened copy's KeePass deleted back in General in 5 of its 18
+Merge from cases: it is the delete that is undone, which no record of a bin reaches, and the entry
+is served in General as row 9 of `EVALUATION.md` section 6 has a moved node served.
+
 **Two classes stay open**, both outside what the rulings let the design do.
 
 - **Create new IDs** (section 5.1). The import makes every group of the source again under a new
@@ -73,9 +92,10 @@ first bin becomes a former bin. The cells of the first deletes merged before any
   item: the shared bin deleted for good, a new bin made by a delete in each copy, merged before a
   write, 7 cells of 4e beyond Create new IDs, and 26 and 16 histories of 20,000 in the model,
   shrunk to the bin deleted for good, a delete that makes a new bin and a merge before a write.
-  Without the second item the first deletes are open as well: 24 cells (4a 12, 4b 5, 4e 7), and
-  910 and 853 histories. This is what leaving out the write at KeePass's delete costs; such a write
-  would reach KeePass's deletes alone, not KeePassXC's or a phone's.
+  Without the second item the first deletes are open as well: 24 cells (4a 12, 4b 5, 4e 7), 910
+  and 853 histories, and 8 of the 32 phone cells (4a 6, 4b 2). This is what leaving out the write
+  at KeePass's delete costs; such a write would reach KeePass's deletes alone, not KeePassXC's or
+  a phone's.
 
 **The rest of the store holds with the new kind** (section 7). The summary entry restates the
 record; a record deleted or edited by hand, Compact store and Seal again leave the group out of
@@ -129,12 +149,25 @@ recorded with it.
 | the same, called again | kept that bin | as it was |
 | the same, once the bin is deleted for good | made a new bin | as it was |
 | `keepassxc-cli rm` 2.4.2, 2.6.6, 2.7.12, 2.8.0 | exit 0; the entry in a bin the command made | the moment of the command, 4 of 4 |
+| Keepass2Android 1.15-r6, its delete, on a database with no bin | asked "Delete permanently?", "Press No to recycle.", with Cancel, No and Yes; on No made a bin, a new group "Recycle Bin" with icon 43 | as it was |
+| the same, the bin itself deleted | asked "Delete permanently?" with Cancel and Yes alone; on Yes deleted it for good, `RecycleBinUuid` left naming it | as it was |
+| the same, a delete after that | asked as at the first; made a new bin | as it was |
+| the same, on a database whose bin KeePass deleted for good | asked as at the first; made a new bin | as it was |
+| KeePassDroid 2.7, its delete, on a database with no bin and on a database whose bin was deleted for good | asked nothing; made a bin, a new group "RecycleBin" with icon 43 | as it was, 2 of 2 |
+| KeePassDX 4.5.8, its delete, on a database with no bin | asked nothing; made a bin, a new group "Recycle bin" with icon 43 | the moment of the delete |
+| the same, a second delete | into that bin | as the first delete left it |
+| the same, its bin selected | offered Move and Open and no Delete, so the bin was not deleted | as it was |
+| the same, on a database whose bin KeePass deleted for good | asked nothing; made a new bin | the moment of the delete |
 
 So two KeePass copies tie, at whatever time the database held before (its creation here), and a
 bin KeePassXC makes is newer than a bin KeePass makes in a copy of the same database. The window
 itself could not be driven (section 9); `EnsureRecycleBin` is the step of its delete that makes the
-bin. Keepass2Android and KeePassDX were not run; review 4 read in their sources that KeePassDX
-stamps and Keepass2Android does not.
+bin. On the phones, as review 4 read in their sources, KeePassDX stamps and Keepass2Android does
+not; KeePassDX stamps at the delete that makes its bin and not at a later delete into it, and
+KeePassDroid does not stamp either. A bin Keepass2Android or KeePassDroid makes therefore ties with
+a KeePass bin, and a KeePassDX bin is newer than both, as a KeePassXC bin is. A database whose bin
+was deleted for good gets a new bin at the next delete in all three, and Keepass2Android, like
+KeePass, leaves `RecycleBinUuid` naming the deleted bin until then.
 
 ### 3.2 The choice
 
@@ -193,6 +226,85 @@ Every method but Keep existing names no bin where the bin it would name is absen
 Synchronize brings the deleted bin back because B holds `NB` in it: a deletion record of a group
 that still holds something is dropped. KeePassXC brings it back as an ordinary group, since it
 applies no deletion record.
+
+### 3.3 The phone merges
+
+Each phone merge was run over the copies of the cells of section 4, the program opening copy 0 or
+copy 1 and the other copy arriving. Where the cell has the opened copy make a first bin before the
+merge, the program made it with its own delete in the case (the deletes of 4a, 4b's copy 1 and 4e's
+new bins); every other step of the cell was made on the host as in section 4, by KeePass or by
+`keepassxc-cli` 2.8.0. Which bin the file the merge wrote names, and what each other bin of either
+copy became, in the labels of the cell (in 4d and 4e, `b` is copy 0's new bin and `c` copy 1's; in
+their form with the second item, `a` and `b`):
+
+**Keepass2Android's Synchronize**, over WebDAV: the opened copy is the database the program holds,
+the other is put on the server, and a save after the program's step (its delete, or an entry added
+where the cell has no delete in that copy) asks "Merge changes?", answered "Yes, merge". The program
+writes the merged database to the server and to its cache, the same file after every merge, 24 of
+24.
+
+| Cell | Form | Opening copy 0 | Opening copy 1 |
+| --- | --- | --- | --- |
+| 2, KeePass and KeePass | without | a; b a group holding `NB` | b; a a group holding `NA` |
+| 2, KeePass and KeePassXC | without | b; a a group holding `NA` | b; a a group holding `NA` |
+| 3 | both | none; the bin copy 0 deleted gone | none; the bin copy 0 deleted gone |
+| 4a | without | a; b a group holding `NB` | b; a a group holding `NA` |
+| 4a | with | 0, holding `NA` and `NB` | 0, holding `NA` and `NB` |
+| 4b | without | a; b a group holding `NB` | b; a a group holding `NA` |
+| 4b | with | 0, holding `NA` and `NB` | 0, holding `NA` and `NB` |
+| 4d | without | b, empty; c a group holding `NB` | c, holding `NB`; b an empty group |
+| 4d | with | a, empty; b a group holding `NB` | b, holding `NB`; a an empty group |
+| 4e | without | b, holding `NB`; c an empty group | c, holding `NB`; b an empty group |
+| 4e | with | a, holding `NB`; b an empty group | b, holding `NB`; a an empty group |
+
+Keepass2Android chooses as KeePass's Synchronize does (3.2): it keeps the bin of the copy it holds
+and takes the arriving copy's where that copy's `RecycleBinChanged` is newer, which only the
+KeePassXC bin of cell 2 is. Like Synchronize it moves the entries both ways, so the bin that loses
+holds what its own copy deleted into it, and it names no bin where the bin it would keep is deleted
+for good (cell 3). In 4e both copies delete `NB`; the program's delete, made in the case, is the
+later move and lands in the bin the merge keeps.
+
+**KeePassDX's Merge from**: the opened copy is the file the program has open, the other copy is
+put beside it on the device after the unlock, and "Merge from ..." merges it in and saves at once
+(`measured-keepassdx.md` section 3); 18 cases, cells 4a and 4b in both forms and the others without
+the second item.
+
+| Cell | Form | Opening copy 0 | Opening copy 1 |
+| --- | --- | --- | --- |
+| 2, KeePass and KeePass | without | a, empty; b a group holding `NB`; `NA` back in General | b, empty; a a group holding `NA`; `NB` back in General |
+| 2, KeePass and KeePassXC | without | b, holding `NB`; a an empty group; `NA` back in General | b, holding `NB`; a a group holding `NA` |
+| 3 | without | a, back as the bin, empty; `NA` still deleted | a, named and absent: the bin gone |
+| 4a | without | a, holding `NA`; b a group holding `NB` | b, holding `NB`; a a group holding `NA` |
+| 4a | with | 0, holding `NA` and `NB` | 0, holding `NA` and `NB` |
+| 4b | without | a, empty; b a group holding `NB`; `NA` back in General | b, holding `NB`; a a group holding `NA` |
+| 4b | with | 0, holding `NB`; `NA` back in General | 0, holding `NA` and `NB` |
+| 4d | without | b, empty; c a group holding `NB` | c, empty; b a group holding `NB` |
+| 4e | without | b, holding `NB`; c an empty group | c, holding `NB`; b an empty group |
+
+**KeePassDX's external change**: after the program's own delete, the other copy is pushed over
+the file the program has open, 11 s later, and given the device's clock as its time; brought back
+from the home screen, the program shows "The information contained in your database has been
+modified outside the app." with OK alone, and its overflow menu's "Merge data" merges and saves
+(`measured-keepassdx.md` section 3); 6 cases, 4a in both forms and 4e without the second item.
+Each file it wrote is, in the bin it names and in where each entry sits, the file Merge from wrote
+in the same cell and direction (the table above).
+
+KeePassDX chooses the bin as Synchronize does too: the opened copy's, but where the arriving copy's
+`RecycleBinChanged` is newer (cell 2's KeePassXC bin); its own bin, stamped at its delete, is kept
+over a KeePass bin arriving (4a, and 4b opening copy 1). Where the entries go is its own rule, a
+move with no new modification time following the arriving copy (`RESULTS.md` section 2.3,
+`measured-keepassdx.md` section 6.4): an entry the opened copy's KeePass deleted, which the
+arriving copy holds in General, is back in General after the merge, 5 of the 18 cases (cell 2
+three times, 4b twice). That entry is an ordinary entry again, in no group that was a bin, and the
+gate serves it as such; no record of a bin reaches it, since it is the delete that is undone, and
+it is the class of row 9 of `EVALUATION.md` section 6, a node's place decided by a merge. An entry
+KeePassDX itself deleted keeps the new modification time its move gave it and stays in its bin. In
+4d, both copies having deleted `NB` by KeePass, `NB` follows the arriving copy, into the bin that
+loses, which its record keeps out of reach.
+
+**KeePassDroid has no merge**: it opens and saves a file and asks nothing about a file changed
+by another program (`RESULTS.md` section 2.5), so a bin it makes reaches another copy only through
+a merge elsewhere, where it is a KeePass bin by its stamp.
 
 ## 4. The design on real files (measurements 2 to 4)
 
@@ -255,6 +367,48 @@ the group out of reach: item 4 holds for the case it is there for.
   IDs is open. With none (4e), 7 cells more are open, in both forms: the second item does not reach
   a bin made after the shared bin is gone.
 
+### 4.4 The design over the phone merges
+
+Each file a phone merge of section 3.3 wrote was put in the place of every copy it was written to
+(Keepass2Android: the server's file and the cache, so both copies; KeePassDX: the file it opened),
+and a write of the plugin's own followed in each copy, as on the files of section 4. A cell is
+open or closed as there.
+
+| Cell | Form | Keepass2Android's Synchronize: closed, open | KeePassDX's Merge from | KeePassDX's external change | Open |
+| --- | --- | --- | --- | --- | --- |
+| 2, KeePass and KeePass | without | 2, 0 | 2, 0 | not run | |
+| 2, KeePass and KeePassXC | without | 2, 0 | 2, 0 | not run | |
+| 3 | without | 2, 0 | 2, 0 | not run | |
+| 3 | with | 2, 0 | not run | not run | |
+| 4a | without | 0, 2 | 0, 2 | 0, 2 | both directions, every merge |
+| 4a | with | 2, 0 | 2, 0 | 2, 0 | |
+| 4b | without | 1, 1 | 1, 1 | not run | opening copy 0, both programs |
+| 4b | with | 2, 0 | 2, 0 | not run | |
+| 4d | without | 2, 0 | 2, 0 | not run | |
+| 4d | with | 2, 0 | not run | not run | |
+| 4e | without | 2, 0 | 2, 0 | 2, 0 | |
+| 4e | with | 2, 0 | not run | not run | |
+| all | | 21, 3 | 15, 3 | 4, 2 | |
+
+- **Keepass2Android**: 21 closed and 3 open. The 3 are the form without the second item, the
+  first deletes of 4a in both directions and 4b opening copy 0, where the arriving copy's bin was
+  made by a delete with no write of the plugin's own after it, lost to the bin the program holds,
+  and held its entry: class 5.2. With the second item every cell is closed, 10 of 10. 4d and 4e are
+  closed in both forms, 4e because both copies delete `NB` and the program's delete, the later
+  move, puts it in the bin the merge keeps; the bin that loses holds nothing. Where the arriving
+  copy's delete is the later, the bin that loses holds `NB`, as in the desktop cells of 4e under
+  Synchronize (reasoning: that order was not run on the phone).
+- **KeePassDX**: Merge from 15 closed and 3 open, the external change 4 closed and 2 open, the open
+  cells those of Keepass2Android: the first deletes of 4a without the second item in both
+  directions, under both paths, and 4b opening copy 0, where the arriving copy's bin, made by a
+  delete with no write of the plugin's own after it, lost and held its entry: class 5.2. With the
+  second item 6 of 6 are closed. In the 5 cases where the merge put an entry back in General
+  (3.3), that entry sits in no group that was a bin, and the cell is decided by the other entry.
+- **The store's records arrive intact** through every phone merge: in the 48 files the merges
+  wrote, 24 by Keepass2Android, 18 by KeePassDX's Merge from and 6 by its external change, every
+  entry of the store either copy held that no deletion record names, 316 in all, is there and
+  passes its check, and no other entry of the store is.
+
 ## 5. The open classes
 
 ### 5.1 Create new IDs
@@ -281,6 +435,7 @@ single bin, and where the other is the unrecorded bin, the gate serves what was 
 | Where | With the second item | Without it | The control, 0.3.0 |
 | --- | --- | --- | --- |
 | Real files, beyond Create new IDs | 7 cells (4e) | 24 cells (4a 12, 4b 5, 4e 7) | not run |
+| The phone merges (4.4) | none of 16 cells | 8 of 32 cells (4a 6, 4b 2) | not run |
 | Model, two copies, of 20,000 | 26 | 910 | 1,467 |
 | Model, three copies, of 20,000 | 16 | 853 | 1,351 |
 
@@ -294,8 +449,10 @@ copy and a merge: `kdel 0 x2 ; merge kp_over 0 1` or `xdel 1 x2 ; merge kp_over 
 **What leaving out the write at KeePass's delete costs** is this class. A write at the moment
 KeePass's delete makes a bin would record the bins of 4a and of 4e, both made by KeePass's delete,
 and close their cells but Create new IDs (reasoning: no such write was run). It would reach nothing
-made by KeePassXC (4b's copy 1), by a phone program or by a KeePass without the plugin. With the
-second item the class left is the 7 cells of 4e; without it, the 24 cells.
+made by KeePassXC (4b's copy 1), by a phone program or by a KeePass without the plugin. On the
+phones it would close the 6 open cells of 4a, whose losing bin KeePass made, and not the 2 of 4b,
+whose losing bin KeePassXC made (reasoning). With the second item the class left is the 7 cells of
+4e and none on the phones; without it, the 24 cells and 8 on the phones.
 
 ### 5.3 A store started again
 
@@ -363,7 +520,8 @@ count. A flat tree: every group under the root, two entries of the operator's, n
 a bin inside another group, a group deleted into the bin and a move out of a former bin are not
 modeled. KeePassXC is a single program, as the four releases were on files. Synchronize writes both
 files, as KeePass's window does, and the window's merge at a save is not modeled apart. The phone
-programs are not modeled, since their choice of the bin was not measured. The format number is not
+programs are not modeled apart: their merges choose the bin as Synchronize does (3.3), which the
+model has, and KeePassDX's rule for where an entry goes is not modeled. The format number is not
 modeled. The property counts a copy under a new identifier as a group that was a bin, which the
 design cannot know (5.1).
 
@@ -415,6 +573,10 @@ still tell of it (`STORE.md` §621 and §658). The format number itself was not 
   before that write can serve what was deleted into the bin that loses (5.2). A store started again
   passes over the records of bins under the lost key, as decision 19 passes over every record
   (5.3).
+- **Nothing more for the phones.** Their merges choose the bin as KeePass's Synchronize does
+  (3.3), every cell they leave open is class 5.2, and item 2 closes them all (4.4). KeePassDX's
+  undoing of a KeePass delete is row 9 of `EVALUATION.md` section 6, which decision 9 accepts and
+  which no record of a bin reaches.
 - **No write at KeePass's delete** (the operator, 2026-12-12). Such a write, taken from the event
   KeePass raises at the end of every redraw of its main window, would close 4e and nothing that a
   program other than KeePass with the plugin makes (5.2). It is not taken up: the classes of
@@ -426,7 +588,11 @@ still tell of it (`STORE.md` §621 and §658). The format number itself was not 
   through the main window was not driven. `stamps` calls the window's own step that makes the bin,
   `EnsureRecycleBin`, on KeePass's own assembly with no window, and the other parts imitate the
   window's delete with KeePassLib, held to that step for the stamp.
-- **Keepass2Android, KeePassDX and KeePassDroid**: their choice of the bin and their stamps.
+- **On the phones** (sections 3.3 and 4.4 ran the rest): KeePassDroid's merge, which it does not
+  have; Keepass2Android's merges but its Synchronize at a save over WebDAV (its background
+  synchronization, SFTP); KeePassDX's Merge from with the second item beyond 4a and 4b, and its
+  external-change path beyond 4a and 4e; the order of 4e in which the arriving copy's delete is the
+  later; both copies' first bins made by phone programs; three copies; and a store started again.
 - **The product**, the Store page's release, the button that raises the format and a version
   record of `STORE.md` §650.
 - **Three copies on files**, a store started again on files, and the slow key derivation.

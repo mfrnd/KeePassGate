@@ -407,6 +407,13 @@ for _word, _form, _cell, _closed, _open in (
           f'{_word}, {_form}, cell {_cell}: {_closed} closed, {_open} open')(tally(_word, _form, _cell, _closed, _open))
 claim('4.4-mf-all', '4.4', f'{MF} in all: 15 closed, 3 open')(tally(MF, 'in all:', '', 15, 3))
 claim('4.4-ext-all', '4.4', f'{EXT} in all: 4 closed, 2 open')(tally(EXT, 'in all:', '', 4, 2))
+claim('3.3-ext-asked', '3.3', 'every external-change case met "has been modified outside the app" with OK alone, '
+      'then pressed Merge data')(
+    lambda x: check(all(any(d.get('message', '').startswith('The information contained in your database has been '
+                                                             'modified outside the app.') and d.get('button1') == 'OK'
+                            and 'button2' not in d for d in x.log('bn-dxext', t).dialogs())
+                        and any(y.endswith('tapped text:Merge data') for y in x.log('bn-dxext', t).lines)
+                        for t, *_r in MERGES if t.startswith('bn-dxext-')), 'the 6 cases of kpdx-bins-ext.txt'))
 claim('4.4-ext-as-mf', '4.4', 'the external-change path, OK then Merge data, leaves what Merge from leaves in every '
       'cell both ran')(
     lambda x: check(all(x.reading.merged(t) == x.reading.merged(t.replace('dxext', 'dxmf'))
