@@ -305,6 +305,12 @@ def read_design(host, run, bases):
         marks = [('copy 0\'s', cs[0]), ('copy 1\'s', cs[1])] if cs[0] != cs[1] else [('both copies\'', cs[0])]
         print(f'   the bases: copy 0 {fs.state(0)[0]} | copy 1 {fs.state(1)[0]}')
         print('   the merged file: {}{}'.format(bins.describe(info, fs.known, marks), '; ' + note if note else ''))
+        # where the operator's two entries are: a bin's label, another group's name, or no group
+        where = []
+        for title in ('NA', 'NB'):
+            at = sorted(fs.known.get(u, f'"{g[1]}"') for u, g in info['groups'].items() if title in g[3])
+            where.append(f'{title} in {", ".join(at) or "no group"}')
+        print('   the operator\'s entries: ' + '; '.join(where))
         for i in written:
             kp.copy(merged, fs.b.files[i])
             fs.b.sync_file(i)

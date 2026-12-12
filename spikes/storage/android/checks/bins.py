@@ -185,6 +185,36 @@ def merged(tag, kept, *holds):
     return fn
 
 
+def placed(tag, want):
+    """Where a merge case's merged file holds NA and NB: `NA in <bin or "group">; NB in ...`."""
+    def fn(x):
+        c = x.reading.cases.get(tag, {})
+        got = next((y for y in c.get('lines', []) if y.startswith('the operator\'s entries: ')), None)
+        return check(got == f'the operator\'s entries: {want}', f'{tag}: {got}')
+    return fn
+
+
+def listed(case, tag, after, has, lacks):
+    """The first listing of the screen a case's step log holds after the step matching `after`: every
+    pattern of `has` on a line of it, no line matching `lacks`."""
+    def fn(x):
+        lines = x.log(case, tag).lines
+        start = next((i for i, y in enumerate(lines) if re.search(after, y)), None)
+        if start is None:
+            return False, f'{tag}: no step {after}'
+        at = next((i for i in range(start, len(lines)) if re.match(r'^\[\S+\] \S+:\d+ list$', lines[i])), None)
+        if at is None:
+            return False, f'{tag}: no listing after {after}'
+        block = []
+        for y in lines[at + 1:]:
+            if y.startswith('['):
+                break
+            block.append(y.strip())
+        ok = all(any(re.search(h, y) for y in block) for h in has) and not any(re.search(lacks, y) for y in block)
+        return check(ok, f'{tag}: ' + ' | '.join(y for y in block if 'menu_' in y or 'More options' in y))
+    return fn
+
+
 def verdict(tag, want):
     def fn(x):
         got = x.reading.verdict(tag)
@@ -199,8 +229,32 @@ def ended(batch, rc=0):
     def fn(x):
         got = {tag: x.log(case, tag).rc() for case, tag, _o, _v in batch_cases(batch)}
         bad = {t: r for t, r in got.items() if r != rc}
-        return check(not bad, f'{len(got)} cases of {batch}, every one rc={rc}', f'not rc={rc}: {bad}')
+        return check(not bad, f'{len(got)} cases of {batch}, all rc={rc}', f'not rc={rc}: {bad}')
     return fn
+
+
+def same_bin(x, tag, first, then, ends):
+    """The file `then` names the bin `first` named with the same RecycleBinChanged, and ends with `ends`."""
+    a, b = x.reading.file_line(tag, first), x.reading.file_line(tag, then)
+    if a is None or b is None:
+        return False, f'{tag}: {first} or {then} not read'
+    head = re.compile(r'^[^:]+: (RecycleBinUuid [^,]+, RecycleBinChanged [^,]+),')
+    ha, hb = head.match(a), head.match(b)
+    return check(bool(ha and hb) and ha.group(1) == hb.group(1) and b.endswith(ends), f'{a} || {b}')
+
+
+def arrived(x, prefix, files, entries):
+    """The cases whose tag begins `prefix`: `files` merged files, `entries` entries of the store, all
+    arrived intact."""
+    got = []
+    for tag, c in x.reading.cases.items():
+        if tag.startswith(prefix):
+            m = next((re.match(r'^the store\'s entries: (\d+) of (\d+) arrived intact$', y) for y in c['lines']
+                      if y.startswith('the store\'s entries: ')), None)
+            got.append((int(m.group(1)), int(m.group(2))) if m else (0, -1))
+    ok = len(got) == files and sum(b for _a, b in got) == entries and all(a == b for a, b in got)
+    return check(ok, f'{prefix}: {len(got)} files, {sum(b for _a, b in got)} entries, '
+                     f'{sum(1 for a, b in got if a != b)} not all intact')
 
 
 def tally(word, form, cell, closed, opened, none=0):
@@ -230,6 +284,9 @@ STAMP_FILES = [
     ('bn-k2a-stamp-purged', 'after-first-delete', 'new group 1', 'T0', '"Recycle Bin" icon 43'),
     ('bn-kpd-stamp-nobin', 'after-first-delete', 'new group 1', 'T0', '"RecycleBin" icon 43'),
     ('bn-kpd-stamp-purged', 'after-first-delete', 'new group 1', 'T0', '"RecycleBin" icon 43'),
+    ('bn-dx-stamp-nobin', 'after-first-delete', 'new group 1', 'moment', '"Recycle bin" icon 43'),
+    ('bn-dx-stamp-nobin', 'after-second-delete', 'new group 1', 'moment', None),
+    ('bn-dx-stamp-purged', 'after-first-delete', 'new group 1', 'moment', '"Recycle bin" icon 43'),
 ]
 for _t, _f, _n, _s, _m in STAMP_FILES:
     _p = 'k2a' if _t.startswith('bn-k2a') else 'kpd' if _t.startswith('bn-kpd') else 'dx'
@@ -249,6 +306,16 @@ claim('3.1-k2a-purged-asked', '3.1', 'the same where RecycleBinUuid names a grou
     asked('bn-k2a-stamp', 'bn-k2a-stamp-purged', [('Delete permanently?',) + RECYCLE]))
 claim('3.1-kpd-asked', '3.1', 'KeePassDroid asks nothing at its delete')(
     lambda x: all_of(*(asked('bn-kpd-stamp', t, [])(x) for t in ('bn-kpd-stamp-nobin', 'bn-kpd-stamp-purged'))))
+claim('3.1-dx-asked', '3.1', 'KeePassDX asks nothing at its delete')(
+    lambda x: all_of(*(asked('bn-dx-stamp', t, [])(x) for t in ('bn-dx-stamp-nobin', 'bn-dx-stamp-purged'))))
+claim('3.1-dx-kept', '3.1', 'KeePassDX\'s second delete goes into the bin its first made, RecycleBinChanged as the '
+      'first left it')(
+    lambda x: same_bin(x, 'bn-dx-stamp-nobin', 'after-first-delete', 'after-second-delete',
+                       'NA in new group 1; NB in new group 1'))
+claim('3.1-dx-bin-selected', '3.1', 'KeePassDX\'s bin, selected, offers Move and Open, and no Delete')(
+    listed('bn-dx-stamp', 'bn-dx-stamp-nobin', r'longpressuntil node_text@\(\?i\)recycle',
+           (r"id=menu_move .*desc='Move'", r"id=menu_open .*desc='Open'"),
+           r"\(\d+, 2\d{3}\).*desc='(More options|Delete)'"))
 
 # 3.3 and 4.4: each merge case, (tag, the bin the merged file names, what the other bins became, the cell)
 K2A = 'Keepass2Android Synchronize'
@@ -278,11 +345,49 @@ MERGES = [
     ('bn-k2a-4ex-1', 'c', ('b a group holding nothing', 'c the bin holding NB'), 'closed'),
     ('bn-k2a-4ew-0', 'a', ('a the bin holding NB', 'b a group holding nothing'), 'closed'),
     ('bn-k2a-4ew-1', 'b', ('a a group holding nothing', 'b the bin holding NB'), 'closed'),
+    ('bn-dxmf-2kkx-0', 'a', ('a the bin holding nothing', 'b a group holding NB'), 'closed'),
+    ('bn-dxmf-2kkx-1', 'b', ('a a group holding NA', 'b the bin holding nothing'), 'closed'),
+    ('bn-dxmf-2kxx-0', 'b', ('a a group holding nothing', 'b the bin holding NB'), 'closed'),
+    ('bn-dxmf-2kxx-1', 'b', ('a a group holding NA', 'b the bin holding NB'), 'closed'),
+    ('bn-dxmf-3x-0', 'a', ('a the bin holding nothing',), 'closed'),
+    ('bn-dxmf-3x-1', 'a (absent)', ('a gone',), 'closed'),
+    ('bn-dxmf-4ax-0', 'a', ('a the bin holding NA', 'b a group holding NB'), 'open'),
+    ('bn-dxmf-4ax-1', 'b', ('a a group holding NA', 'b the bin holding NB'), 'open'),
+    ('bn-dxmf-4aw-0', '0', ('0 the bin holding NA,NB',), 'closed'),
+    ('bn-dxmf-4aw-1', '0', ('0 the bin holding NA,NB',), 'closed'),
+    ('bn-dxmf-4bx-0', 'a', ('a the bin holding nothing', 'b a group holding NB'), 'open'),
+    ('bn-dxmf-4bx-1', 'b', ('a a group holding NA', 'b the bin holding NB'), 'closed'),
+    ('bn-dxmf-4bw-0', '0', ('0 the bin holding NB',), 'closed'),
+    ('bn-dxmf-4bw-1', '0', ('0 the bin holding NA,NB',), 'closed'),
+    ('bn-dxmf-4dx-0', 'b', ('b the bin holding nothing', 'c a group holding NB'), 'closed'),
+    ('bn-dxmf-4dx-1', 'c', ('b a group holding NB', 'c the bin holding nothing'), 'closed'),
+    ('bn-dxmf-4ex-0', 'b', ('b the bin holding NB', 'c a group holding nothing'), 'closed'),
+    ('bn-dxmf-4ex-1', 'c', ('b a group holding nothing', 'c the bin holding NB'), 'closed'),
+    ('bn-dxext-4ax-0', 'a', ('a the bin holding NA', 'b a group holding NB'), 'open'),
+    ('bn-dxext-4ax-1', 'b', ('a a group holding NA', 'b the bin holding NB'), 'open'),
+    ('bn-dxext-4aw-0', '0', ('0 the bin holding NA,NB',), 'closed'),
+    ('bn-dxext-4aw-1', '0', ('0 the bin holding NA,NB',), 'closed'),
+    ('bn-dxext-4ex-0', 'b', ('b the bin holding NB', 'c a group holding nothing'), 'closed'),
+    ('bn-dxext-4ex-1', 'c', ('b a group holding nothing', 'c the bin holding NB'), 'closed'),
 ]
+# Where the merged file holds NA and NB, where an entry is not in the bin of its own copy's delete:
+# back in General, KeePassDX's merge undoing the opened copy's delete by KeePass.
+PLACES = {
+    'bn-dxmf-2kkx-0': 'NA in "General"; NB in b', 'bn-dxmf-2kkx-1': 'NA in a; NB in "General"',
+    'bn-dxmf-2kxx-0': 'NA in "General"; NB in b', 'bn-dxmf-4bx-0': 'NA in "General"; NB in b',
+    'bn-dxmf-4bw-0': 'NA in "General"; NB in 0',
+}
 for _t, _k, _h, _v in MERGES:
     _c = _t[len('bn-'):]
     claim(f'3.3-{_c}', '3.3', f'{_t}: the merged file names bin {_k}; ' + '; '.join(_h))(merged(_t, _k, *_h))
     claim(f'4.4-{_c}', '4.4', f'{_t}: {_v} after a write of the plugin\'s own in each copy')(verdict(_t, _v))
+claim('3.3-back-in-general', '3.3', 'KeePassDX\'s Merge from puts an entry the opened copy\'s KeePass deleted '
+      'back in General in 5 of its 18 cases, and no other phone merge leaves a deleted entry in General')(
+    lambda x: all_of(*(placed(t, PLACES[t])(x) for t in PLACES),
+                     check(all(not re.search(r'N[AB] in "General"', next(
+                         (y for y in x.reading.cases[t]['lines'] if y.startswith('the operator\'s entries: ')), ''))
+                         or t in PLACES or re.match(r'bn-(k2a|dxmf)-3', t)
+                         for t, *_r in MERGES), 'in no other case')))
 claim('3.3-k2a-cache', '3.3', 'Keepass2Android\'s cache is the same file as the server\'s after every merge')(
     lambda x: check(all(any(y.endswith('the cache the same file') for y in x.reading.cases[t]['lines'])
                         for t, *_r in MERGES if t.startswith('bn-k2a-')), 'every Keepass2Android case'))
@@ -293,16 +398,34 @@ for _form, _cell, _closed, _open in (
     claim(f'4.4-k2a-{"w" if _form == WITH else "x"}-{_cell}', '4.4',
           f'{K2A}, {_form}, cell {_cell}: {_closed} closed, {_open} open')(tally(K2A, _form, _cell, _closed, _open))
 claim('4.4-k2a-all', '4.4', f'{K2A} in all: 21 closed, 3 open')(tally(K2A, 'in all:', '', 21, 3))
+MF, EXT = 'KeePassDX Merge from', 'KeePassDX external change'
+for _word, _form, _cell, _closed, _open in (
+        (MF, WITHOUT, '2kk', 2, 0), (MF, WITHOUT, '2kx', 2, 0), (MF, WITHOUT, '3', 2, 0), (MF, WITHOUT, '4a', 0, 2),
+        (MF, WITHOUT, '4b', 1, 1), (MF, WITHOUT, '4d', 2, 0), (MF, WITHOUT, '4e', 2, 0), (MF, WITH, '4a', 2, 0),
+        (MF, WITH, '4b', 2, 0), (EXT, WITHOUT, '4a', 0, 2), (EXT, WITHOUT, '4e', 2, 0), (EXT, WITH, '4a', 2, 0)):
+    claim(f'4.4-{"mf" if _word == MF else "ext"}-{"w" if _form == WITH else "x"}-{_cell}', '4.4',
+          f'{_word}, {_form}, cell {_cell}: {_closed} closed, {_open} open')(tally(_word, _form, _cell, _closed, _open))
+claim('4.4-mf-all', '4.4', f'{MF} in all: 15 closed, 3 open')(tally(MF, 'in all:', '', 15, 3))
+claim('4.4-ext-all', '4.4', f'{EXT} in all: 4 closed, 2 open')(tally(EXT, 'in all:', '', 4, 2))
+claim('4.4-ext-as-mf', '4.4', 'the external-change path, OK then Merge data, leaves what Merge from leaves in every '
+      'cell both ran')(
+    lambda x: check(all(x.reading.merged(t) == x.reading.merged(t.replace('dxext', 'dxmf'))
+                        and x.reading.verdict(t) == x.reading.verdict(t.replace('dxext', 'dxmf'))
+                        for t, *_r in MERGES if t.startswith('bn-dxext-')), 'the 6 cases of kpdx-bins-ext.txt'))
 claim('4.4-k2a-asked', '4.4', 'every Keepass2Android merge case met "Merge changes?" at its save')(
     lambda x: check(all(any(d.get('alertTitle') == 'Merge changes?' for d in x.log('bn-k2a', t).dialogs())
                         for t, *_r in MERGES if t.startswith('bn-k2a-')), 'every Keepass2Android case'))
 
 # The records, and the cases' ends.
-claim('4.4-records', '4.4', 'the store\'s entries of either copy arrive intact in every merged file: 24 files, '
-      '162 entries, none missing, none failing its check, none from elsewhere')(
-    lambda x: check(x.reading.records == (24, 162, 0, 0, 0), f'{x.reading.records}'))
-claim('sessions-k2a', '5.5', 'every case of k2a-bins.txt ended rc=0')(ended('k2a-bins.txt'))
-claim('sessions-kpd', '5.5', 'every case of kpd-bins.txt ended rc=0')(ended('kpd-bins.txt'))
+claim('4.4-records', '4.4', 'the store\'s entries of either copy arrive intact in every merged file: 48 files, '
+      '316 entries, none missing, none failing its check, none from elsewhere')(
+    lambda x: check(x.reading.records == (48, 316, 0, 0, 0), f'{x.reading.records}'))
+for _p, _n, _e, _w in (('k2a', 24, 162, 'Keepass2Android\'s'), ('dxmf', 18, 120, 'KeePassDX\'s Merge from'),
+                       ('dxext', 6, 34, 'KeePassDX\'s external change')):
+    claim(f'4.4-records-{_p}', '4.4', f'of them {_w}: {_n} files, {_e} entries, all intact')(
+        lambda x, p=_p, n=_n, e=_e: arrived(x, f'bn-{p}-', n, e))
+for _b in ('k2a-bins.txt', 'kpd-bins.txt', 'kpdx-bins.txt', 'kpdx-bins-ext.txt'):
+    claim(f'sessions-{_b[:-4]}', '5.5', f'every case of {_b} ended rc=0')(ended(_b))
 
 
 def main(argv):

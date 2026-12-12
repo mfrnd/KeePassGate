@@ -30,8 +30,9 @@ The ground ran on 2026-12-08: 226 cases in six sessions on the emulator, and in 
 cases more and one case again (5.5); on 2026-12-11 an eighth, g7, ran a case eight times more, and
 on 2026-12-12 a ninth, g9, the same case sixteen times more and the race's eight cases again, and
 a tenth, g10, two of those sixteen again; and the same day, for the recycle bin, an eleventh, g11,
-Keepass2Android's and KeePassDroid's bins cases; all laid out into `ground\`, where every claim of
-the six checks holds (section 3).
+Keepass2Android's and KeePassDroid's bins cases, a twelfth, g12, KeePassDX's, and a thirteenth,
+g13, KeePassDX's external change; all laid out into `ground\`, where every claim of the six checks
+holds (section 3).
 
 ## 1. Where the papers' evidence is
 
@@ -62,7 +63,7 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 | Run | Command, from the branch root | Writes | Takes |
 | --- | --- | --- | --- |
 | R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 60 s |
-| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's ten sessions, 15.9 hours (5.5) |
+| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's thirteen sessions, 17.4 hours (5.5) |
 | R3, a run laid out | section 5.4 | a record of the ground's layout | the ground's, 33 minutes |
 | R4, a record held to the ground | section 5.6 | `<out>\`, and prints | the ground against itself, 90 s |
 
@@ -87,7 +88,7 @@ exits 0 when exactly the claims its list in `scripts\expect\` names do not hold,
 | synchronize | `checks\k2a_synchronize.py` | 209 | 209 | `expect\k2a-synchronize.txt`: none |
 | keepassdx | `checks\keepassdx.py` | 276 | 276 | `expect\keepassdx.txt`: none |
 | background | `checks\k2a_background.py` | 164 | 164 | `expect\k2a-background.txt`: none |
-| bins | `checks\bins.py` | 75 | 75 | `expect\bins.txt`: none |
+| bins | `checks\bins.py` | 150 | 150 | `expect\bins.txt`: none |
 
 `checks\tables.py --bases` holds measured 1.3's three base claims on the bases `run.ps1` makes
 again, and `scripts\compare_times.py` the background paper's 16 times on the ground. k2a-store's
@@ -447,14 +448,15 @@ throwaway files' password `<the password>`.
 
 ### 5.5 The ground
 
-<!-- cspell:ignore bgmon bginst idlerace -->
+<!-- cspell:ignore bgmon bginst idlerace dxmf -->
 
 Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, and its
 four lines the six did not run in a seventh, g6, `k2a-bg-off-cause.txt` on 2026-12-11 in an
-eighth, g7, the three batches after it on 2026-12-12 in a ninth, g9, and the last in a tenth, g10
-(below), WSL's page cache dropped before and after each (5.7), the programs, the emulator and the
-tools the pinned ones of 5.1, each held to its pin at the start of each session, the bases
-`run.ps1`'s of that day. The
+eighth, g7, the three batches after it on 2026-12-12 in a ninth, g9, the batch after those in a
+tenth, g10, and the four bins batches in an eleventh to a thirteenth, g11 to g13 (below), WSL's
+page cache dropped before and after each (5.7), the programs, the emulator and the tools the pinned
+ones of 5.1, each held to its pin at the start of each session, the bases `run.ps1`'s of that day
+and the bins cases' those `bins_phone.py make` wrote that day (5.4). The
 harness ran as it stands but for one guard: sessions g1 to g3 ran without `guarded` in `run.py`,
 which fails a case under which the device leaves an adb call unanswered past its bound, where
 without it the session ended (g2, below). Each session's run log is `ground\sessions\<session>.log`.
@@ -471,6 +473,9 @@ without it the session ended (g2, below). Each session's run log is `ground\sess
 | g7 | 2026-12-11, 20:35 to 21:40 | `k2a-bg-off-cause` | 8 | none |
 | g9 | 2026-12-12, 09:15 to 12:31 | `k2a-bg-off-silent`, `k2a-race-again`, `k2a-bg-off-silent-more` | 24 | none |
 | g10 | 2026-12-12, 12:32 to 12:50 | `k2a-bg-off-pass-again` | 2 | none |
+| g11 | 2026-12-12, 15:20 to 15:59 | `k2a-bins`, `kpd-bins` | 28 | none |
+| g12 | 2026-12-12, 16:00 to 16:40 | `kpdx-bins` | 20 | none |
+| g13 | 2026-12-12, 16:41 to 16:57 | `kpdx-bins-ext` | 6 | none |
 
 **What ran again**, in the session `again`, each ending without a failure but the deliberate
 `ro-r1-a1`: KeePassDX's `edit-carriers`; `kpdx-merge.txt` from `extmPD-r3` on (14 cases),
@@ -516,11 +521,21 @@ g10**, the same day, ran them again, `k2a-bg-off-pass-again.txt`, watched, each 
 failure; the watch marked a pass during its `r20` too. The ground holds g10's run of each in the
 place of g9's, whose step log and cut it keeps beside, `<tag>.log.g9` and `<tag>.inst.txt.g9`.
 What the watched runs decide is background 2, what the race's runs count 5.8; their loads are in
-5.7. In all, 264 cases, 267 with the cases run again, in 15.9 hours of sessions.
+5.7.
+
+**The sessions g11 to g13**, the same day, ran the bins batches, `k2a-bins.txt` and
+`kpd-bins.txt` in g11, `kpdx-bins.txt` in g12 and `kpdx-bins-ext.txt` in g13, each case ending
+without a failure. What they decide is `measured-bins.md` 3.1, 3.3 and 4.4. The watch marked two
+passes in g12, at 16:01:52, as the state `dx` was prepared, and at 16:11:12 in `bn-dxmf-2kxx-0`'s
+steps; no bins case times anything, so none was run again. Windows' page combining was not read
+for these sessions, the reading being elevated. Their loads, by the `CASE` line's "snapshot load",
+took 2.8 to 7.1 s. In all, 318 cases, 321 with the cases run again, in 17.4 hours of sessions.
 
 **Laid out** (5.4) into `ground\`: the source harness's cells first, then each session's cases in
 turn, a later session's tag over an earlier one's; `ground\sessions\layout.txt` and `console.txt`
-are the layout's and the console steps' output.
+are the layout's and the console steps' output. The bins family was laid out apart, g11 to g13 in
+turn into a record of its own, read over the bases those sessions were given, and its `bins\`
+copied into `ground\` without its databases.
 
 ### 5.6 Holding a run to the ground
 

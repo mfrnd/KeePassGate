@@ -7,8 +7,11 @@
    after-second-delete: RecycleBinUuid new group 2, RecycleBinChanged T0, RecycleBinEnabled yes; new group 2 "Recycle Bin" icon 43 under the root; NA in no group; NB in new group 2
 -- bn-k2a-stamp-purged (case rc=0); the base: RecycleBinUuid bin 0, which the file does not hold, RecycleBinChanged T0
    after-first-delete: RecycleBinUuid new group 1, RecycleBinChanged T0, RecycleBinEnabled yes; new group 1 "Recycle Bin" icon 43 under the root; NA in no group; NB in new group 1
--- bn-dx-stamp-nobin: not run
--- bn-dx-stamp-purged: not run
+-- bn-dx-stamp-nobin (case rc=0); the base: RecycleBinUuid none, RecycleBinChanged T0
+   after-first-delete: RecycleBinUuid new group 1, RecycleBinChanged 16:03:45 (during the case), RecycleBinEnabled yes; new group 1 "Recycle bin" icon 43 under the root; NA in new group 1; NB in "General"
+   after-second-delete: RecycleBinUuid new group 1, RecycleBinChanged 16:03:45 (during the case), RecycleBinEnabled yes; new group 1 "Recycle bin" icon 43 under the root; NA in new group 1; NB in new group 1
+-- bn-dx-stamp-purged (case rc=0); the base: RecycleBinUuid bin 0, which the file does not hold, RecycleBinChanged T0
+   after-first-delete: RecycleBinUuid new group 1, RecycleBinChanged 16:06:07 (during the case), RecycleBinEnabled yes; new group 1 "Recycle bin" icon 43 under the root; NA in no group; NB in new group 1
 -- bn-kpd-stamp-nobin (case rc=0); the base: RecycleBinUuid none, RecycleBinChanged T0
    after-first-delete: RecycleBinUuid new group 1, RecycleBinChanged T0, RecycleBinEnabled yes; new group 1 "RecycleBin" icon 43 under the root; NA in new group 1; NB in "General"
 -- bn-kpd-stamp-purged (case rc=0); the base: RecycleBinUuid bin 0, which the file does not hold, RecycleBinChanged T0
@@ -20,121 +23,289 @@
 -- bn-k2a-2kkx-0 (case rc=0): cell 2kk without the second item, the program opening copy 0: copy 0 deletes NA by KeePass, copy 1 NB by KeePass, each copy then writes
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin a changed both copies'; a the bin holding NA; b a group holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 8 of 8 arrived intact
    after a write in each copy: closed: copy 0 store ok; a the bin [NA]; b out of reach [NB] | copy 1 store ok; a the bin [NA]; b out of reach [NB]
+-- bn-dxmf-2kkx-0 (case rc=0): cell 2kk without the second item, the program opening copy 0: copy 0 deletes NA by KeePass, copy 1 NB by KeePass, each copy then writes
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin a changed both copies'; a the bin holding nothing; b a group holding NB
+   the operator's entries: NA in "General"; NB in b
+   the store's entries: 8 of 8 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a the bin []; b out of reach [NB]
 -- bn-k2a-2kkx-1 (case rc=0): cell 2kk without the second item, the program opening copy 1: copy 0 deletes NA by KeePass, copy 1 NB by KeePass, each copy then writes
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin b changed both copies'; a a group holding NA; b the bin holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 8 of 8 arrived intact
    after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin [NB] | copy 0 store ok; a out of reach [NA]; b the bin [NB]
+-- bn-dxmf-2kkx-1 (case rc=0): cell 2kk without the second item, the program opening copy 1: copy 0 deletes NA by KeePass, copy 1 NB by KeePass, each copy then writes
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin b changed both copies'; a a group holding NA; b the bin holding nothing
+   the operator's entries: NA in a; NB in "General"
+   the store's entries: 8 of 8 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin []
 -- bn-k2a-2kxx-0 (case rc=0): cell 2kx without the second item, the program opening copy 0: copy 0 deletes NA by KeePass, copy 1 NB by KeePassXC 2.8.0, each copy then writes
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin b changed copy 1's; a a group holding NA; b the bin holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 8 of 8 arrived intact
    after a write in each copy: closed: copy 0 store ok; a out of reach [NA]; b the bin [NB] | copy 1 store ok; a out of reach [NA]; b the bin [NB]
+-- bn-dxmf-2kxx-0 (case rc=0): cell 2kx without the second item, the program opening copy 0: copy 0 deletes NA by KeePass, copy 1 NB by KeePassXC 2.8.0, each copy then writes
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin b changed copy 1's; a a group holding nothing; b the bin holding NB
+   the operator's entries: NA in "General"; NB in b
+   the store's entries: 8 of 8 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a out of reach []; b the bin [NB]
 -- bn-k2a-2kxx-1 (case rc=0): cell 2kx without the second item, the program opening copy 1: copy 0 deletes NA by KeePass, copy 1 NB by KeePassXC 2.8.0, each copy then writes
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin b changed copy 1's; a a group holding NA; b the bin holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 8 of 8 arrived intact
    after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin [NB] | copy 0 store ok; a out of reach [NA]; b the bin [NB]
+-- bn-dxmf-2kxx-1 (case rc=0): cell 2kx without the second item, the program opening copy 1: copy 0 deletes NA by KeePass, copy 1 NB by KeePassXC 2.8.0, each copy then writes
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin b changed copy 1's; a a group holding NA; b the bin holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 8 of 8 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin [NB]
 -- bn-k2a-3x-0 (case rc=0): cell 3 without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
    the bases: copy 0 store ok; a gone (recorded); bin a absent | copy 1 store ok; a the bin [NA]
    the merged file: bin - changed both copies'; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in "General"
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; a gone (recorded) | copy 1 store ok; a gone (recorded)
+-- bn-dxmf-3x-0 (case rc=0): cell 3 without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
+   the bases: copy 0 store ok; a gone (recorded); bin a absent | copy 1 store ok; a the bin [NA]
+   the merged file: bin a changed both copies'; a the bin holding nothing
+   the operator's entries: NA in no group; NB in "General"
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a the bin []
 -- bn-k2a-3x-1 (case rc=0): cell 3 without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
    the bases: copy 0 store ok; a gone (recorded); bin a absent | copy 1 store ok; a the bin [NA]
    the merged file: bin - changed both copies'; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in "General"
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; a gone (recorded) | copy 0 store ok; a gone (recorded)
+-- bn-dxmf-3x-1 (case rc=0): cell 3 without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
+   the bases: copy 0 store ok; a gone (recorded); bin a absent | copy 1 store ok; a the bin [NA]
+   the merged file: bin a (absent) changed both copies'; a gone
+   the operator's entries: NA in no group; NB in "General"
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a gone (recorded); bin a absent
 -- bn-k2a-3w-0 (case rc=0): cell 3 with the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
    the bases: copy 0 store ok; 0 gone (recorded); bin 0 absent | copy 1 store ok; 0 the bin [NA]
    the merged file: bin - changed both copies'; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in "General"
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; 0 gone (recorded) | copy 1 store ok; 0 gone (recorded)
 -- bn-k2a-3w-1 (case rc=0): cell 3 with the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized both ways; copy 0 deletes its bin for good
    the bases: copy 0 store ok; 0 gone (recorded); bin 0 absent | copy 1 store ok; 0 the bin [NA]
    the merged file: bin - changed both copies'; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in "General"
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; 0 gone (recorded) | copy 0 store ok; 0 gone (recorded)
 -- bn-k2a-4ax-0 (case rc=0): cell 4a without the second item, the program opening copy 0: the first deletes of each copy, merged before any write
    the bases: copy 0 store ok; a gone; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin a changed both copies'; a the bin holding NA; b a group holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 5 of 5 arrived intact
    after a write in each copy: open: copy 0 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB | copy 1 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB
+-- bn-dxmf-4ax-0 (case rc=0): cell 4a without the second item, the program opening copy 0: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; a gone; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin a changed later; a the bin holding NA; b a group holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 5 of 5 arrived intact
+   after a write in each copy: open: copy 0 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB
+-- bn-dxext-4ax-0 (case rc=0): cell 4a without the second item, the program opening copy 0: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; a gone; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin a changed later; a the bin holding NA; b a group holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 5 of 5 arrived intact
+   after a write in each copy: open: copy 0 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB
 -- bn-k2a-4ax-1 (case rc=0): cell 4a without the second item, the program opening copy 1: the first deletes of each copy, merged before any write
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b gone
    the merged file: bin b changed both copies'; a a group holding NA; b the bin holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 5 of 5 arrived intact
    after a write in each copy: open: copy 1 store ok; a unrecorded [NA] REACHABLE NA; b the bin [NB] | copy 0 store ok; a unrecorded [NA] REACHABLE NA; b the bin [NB]
+-- bn-dxmf-4ax-1 (case rc=0): cell 4a without the second item, the program opening copy 1: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b gone
+   the merged file: bin b changed later; a a group holding NA; b the bin holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 5 of 5 arrived intact
+   after a write in each copy: open: copy 1 store ok; a unrecorded [NA] REACHABLE NA; b the bin [NB]
+-- bn-dxext-4ax-1 (case rc=0): cell 4a without the second item, the program opening copy 1: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b gone
+   the merged file: bin b changed later; a a group holding NA; b the bin holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 5 of 5 arrived intact
+   after a write in each copy: open: copy 1 store ok; a unrecorded [NA] REACHABLE NA; b the bin [NB]
 -- bn-k2a-4aw-0 (case rc=0): cell 4a with the second item, the program opening copy 0: the first deletes of each copy, merged before any write
    the bases: copy 0 store ok; 0 the bin [] | copy 1 store ok; 0 the bin [NB]
    the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB; the cache the same file
+   the operator's entries: NA in 0; NB in 0
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; 0 the bin [NA,NB] | copy 1 store ok; 0 the bin [NA,NB]
+-- bn-dxmf-4aw-0 (case rc=0): cell 4a with the second item, the program opening copy 0: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; 0 the bin [] | copy 1 store ok; 0 the bin [NB]
+   the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB
+   the operator's entries: NA in 0; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; 0 the bin [NA,NB]
+-- bn-dxext-4aw-0 (case rc=0): cell 4a with the second item, the program opening copy 0: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; 0 the bin [] | copy 1 store ok; 0 the bin [NB]
+   the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB
+   the operator's entries: NA in 0; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; 0 the bin [NA,NB]
 -- bn-k2a-4aw-1 (case rc=0): cell 4a with the second item, the program opening copy 1: the first deletes of each copy, merged before any write
    the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin []
    the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB; the cache the same file
+   the operator's entries: NA in 0; NB in 0
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; 0 the bin [NA,NB] | copy 0 store ok; 0 the bin [NA,NB]
+-- bn-dxmf-4aw-1 (case rc=0): cell 4a with the second item, the program opening copy 1: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin []
+   the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB
+   the operator's entries: NA in 0; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; 0 the bin [NA,NB]
+-- bn-dxext-4aw-1 (case rc=0): cell 4a with the second item, the program opening copy 1: the first deletes of each copy, merged before any write
+   the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin []
+   the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB
+   the operator's entries: NA in 0; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; 0 the bin [NA,NB]
 -- bn-k2a-4bx-0 (case rc=0): cell 4b without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
    the merged file: bin a changed both copies'; a the bin holding NA; b a group holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: open: copy 0 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB | copy 1 store ok; a the bin [NA]; b unrecorded [NB] REACHABLE NB
+-- bn-dxmf-4bx-0 (case rc=0): cell 4b without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b the bin [NB]
+   the merged file: bin a changed both copies'; a the bin holding nothing; b a group holding NB
+   the operator's entries: NA in "General"; NB in b
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: open: copy 0 store ok; a the bin []; b unrecorded [NB] REACHABLE NB
 -- bn-k2a-4bx-1 (case rc=0): cell 4b without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
    the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b gone
    the merged file: bin b changed both copies'; a a group holding NA; b the bin holding NB; the cache the same file
+   the operator's entries: NA in a; NB in b
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin [NB] | copy 0 store ok; a out of reach [NA]; b the bin [NB]
+-- bn-dxmf-4bx-1 (case rc=0): cell 4b without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
+   the bases: copy 0 store ok; a the bin [NA]; b gone | copy 1 store ok; a gone; b gone
+   the merged file: bin b changed later; a a group holding NA; b the bin holding NB
+   the operator's entries: NA in a; NB in b
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a out of reach [NA]; b the bin [NB]
 -- bn-k2a-4bw-0 (case rc=0): cell 4b with the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
    the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin [NB]
    the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB; the cache the same file
+   the operator's entries: NA in 0; NB in 0
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; 0 the bin [NA,NB] | copy 1 store ok; 0 the bin [NA,NB]
+-- bn-dxmf-4bw-0 (case rc=0): cell 4b with the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
+   the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin [NB]
+   the merged file: bin 0 changed both copies'; 0 the bin holding NB
+   the operator's entries: NA in "General"; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; 0 the bin [NB]
 -- bn-k2a-4bw-1 (case rc=0): cell 4b with the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
    the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin []
    the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB; the cache the same file
+   the operator's entries: NA in 0; NB in 0
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; 0 the bin [NA,NB] | copy 0 store ok; 0 the bin [NA,NB]
+-- bn-dxmf-4bw-1 (case rc=0): cell 4b with the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes; copy 1 deletes NB
+   the bases: copy 0 store ok; 0 the bin [NA] | copy 1 store ok; 0 the bin []
+   the merged file: bin 0 changed both copies'; 0 the bin holding NA,NB
+   the operator's entries: NA in 0; NB in 0
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; 0 the bin [NA,NB]
 -- bn-k2a-4dx-0 (case rc=0): cell 4d without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
    the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
    the merged file: bin b changed both copies'; b the bin holding nothing; c a group holding NB; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in c
    the store's entries: 9 of 9 arrived intact
    after a write in each copy: closed: copy 0 store ok; a gone (recorded); b the bin []; c out of reach [NB] | copy 1 store ok; a gone (recorded); b the bin []; c out of reach [NB]
+-- bn-dxmf-4dx-0 (case rc=0): cell 4d without the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
+   the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
+   the merged file: bin b changed both copies'; b the bin holding nothing; c a group holding NB; a gone
+   the operator's entries: NA in no group; NB in c
+   the store's entries: 9 of 9 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a gone (recorded); b the bin []; c out of reach [NB]
 -- bn-k2a-4dx-1 (case rc=0): cell 4d without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
    the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
    the merged file: bin c changed both copies'; b a group holding nothing; c the bin holding NB; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in c
    the store's entries: 9 of 9 arrived intact
    after a write in each copy: closed: copy 1 store ok; a gone (recorded); b out of reach []; c the bin [NB] | copy 0 store ok; a gone (recorded); b out of reach []; c the bin [NB]
+-- bn-dxmf-4dx-1 (case rc=0): cell 4d without the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
+   the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
+   the merged file: bin c changed both copies'; b a group holding NB; c the bin holding nothing; a gone
+   the operator's entries: NA in no group; NB in b
+   the store's entries: 9 of 9 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a gone (recorded); b out of reach [NB]; c the bin []
 -- bn-k2a-4dw-0 (case rc=0): cell 4d with the second item, the program opening copy 0: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
    the bases: copy 0 store ok; 0 gone (recorded); a the bin [NB]; b gone | copy 1 store ok; 0 gone (recorded); a gone; b the bin [NB]
    the merged file: bin a changed both copies'; a the bin holding nothing; b a group holding NB; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in b
    the store's entries: 9 of 9 arrived intact
    after a write in each copy: closed: copy 0 store ok; 0 gone (recorded); a the bin []; b out of reach [NB] | copy 1 store ok; 0 gone (recorded); a the bin []; b out of reach [NB]
 -- bn-k2a-4dw-1 (case rc=0): cell 4d with the second item, the program opening copy 1: copy 0 deletes NA by KeePass and writes, synchronized; both delete the bin for good, then each deletes NB by KeePass into a new bin and writes
    the bases: copy 0 store ok; 0 gone (recorded); a the bin [NB]; b gone | copy 1 store ok; 0 gone (recorded); a gone; b the bin [NB]
    the merged file: bin b changed both copies'; a a group holding nothing; b the bin holding NB; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in b
    the store's entries: 9 of 9 arrived intact
    after a write in each copy: closed: copy 1 store ok; 0 gone (recorded); a out of reach []; b the bin [NB] | copy 0 store ok; 0 gone (recorded); a out of reach []; b the bin [NB]
 -- bn-k2a-4ex-0 (case rc=0): cell 4e without the second item, the program opening copy 0: 4d with no write between the new bins and the merge, each copy deleting NB
    the bases: copy 0 store ok; a gone (recorded); b gone; c gone; bin a absent | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
    the merged file: bin b changed both copies'; b the bin holding NB; c a group holding nothing; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in b
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; a gone (recorded); b the bin [NB]; c unrecorded [] | copy 1 store ok; a gone (recorded); b the bin [NB]; c unrecorded []
+-- bn-dxmf-4ex-0 (case rc=0): cell 4e without the second item, the program opening copy 0: 4d with no write between the new bins and the merge, each copy deleting NB
+   the bases: copy 0 store ok; a gone (recorded); b gone; c gone; bin a absent | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
+   the merged file: bin b changed later; b the bin holding NB; c a group holding nothing; a gone
+   the operator's entries: NA in no group; NB in b
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a gone (recorded); b the bin [NB]; c unrecorded []
+-- bn-dxext-4ex-0 (case rc=0): cell 4e without the second item, the program opening copy 0: 4d with no write between the new bins and the merge, each copy deleting NB
+   the bases: copy 0 store ok; a gone (recorded); b gone; c gone; bin a absent | copy 1 store ok; a gone (recorded); b gone; c the bin [NB]
+   the merged file: bin b changed later; b the bin holding NB; c a group holding nothing; a gone
+   the operator's entries: NA in no group; NB in b
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 0 store ok; a gone (recorded); b the bin [NB]; c unrecorded []
 -- bn-k2a-4ex-1 (case rc=0): cell 4e without the second item, the program opening copy 1: 4d with no write between the new bins and the merge, each copy deleting NB
    the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c gone; bin a absent
    the merged file: bin c changed both copies'; b a group holding nothing; c the bin holding NB; a gone; the cache the same file
+   the operator's entries: NA in no group; NB in c
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; a gone (recorded); b unrecorded []; c the bin [NB] | copy 0 store ok; a gone (recorded); b unrecorded []; c the bin [NB]
+-- bn-dxmf-4ex-1 (case rc=0): cell 4e without the second item, the program opening copy 1: 4d with no write between the new bins and the merge, each copy deleting NB
+   the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c gone; bin a absent
+   the merged file: bin c changed later; b a group holding nothing; c the bin holding NB; a gone
+   the operator's entries: NA in no group; NB in c
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a gone (recorded); b unrecorded []; c the bin [NB]
+-- bn-dxext-4ex-1 (case rc=0): cell 4e without the second item, the program opening copy 1: 4d with no write between the new bins and the merge, each copy deleting NB
+   the bases: copy 0 store ok; a gone (recorded); b the bin [NB]; c gone | copy 1 store ok; a gone (recorded); b gone; c gone; bin a absent
+   the merged file: bin c changed later; b a group holding nothing; c the bin holding NB; a gone
+   the operator's entries: NA in no group; NB in c
+   the store's entries: 6 of 6 arrived intact
+   after a write in each copy: closed: copy 1 store ok; a gone (recorded); b unrecorded []; c the bin [NB]
 -- bn-k2a-4ew-0 (case rc=0): cell 4e with the second item, the program opening copy 0: 4d with no write between the new bins and the merge, each copy deleting NB
    the bases: copy 0 store ok; 0 gone (recorded); a gone; b gone; bin 0 absent | copy 1 store ok; 0 gone (recorded); a gone; b the bin [NB]
    the merged file: bin a changed both copies'; a the bin holding NB; b a group holding nothing; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in a
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 0 store ok; 0 gone (recorded); a the bin [NB]; b unrecorded [] | copy 1 store ok; 0 gone (recorded); a the bin [NB]; b unrecorded []
 -- bn-k2a-4ew-1 (case rc=0): cell 4e with the second item, the program opening copy 1: 4d with no write between the new bins and the merge, each copy deleting NB
    the bases: copy 0 store ok; 0 gone (recorded); a the bin [NB]; b gone | copy 1 store ok; 0 gone (recorded); a gone; b gone; bin 0 absent
    the merged file: bin b changed both copies'; a a group holding nothing; b the bin holding NB; 0 gone; the cache the same file
+   the operator's entries: NA in no group; NB in b
    the store's entries: 6 of 6 arrived intact
    after a write in each copy: closed: copy 1 store ok; 0 gone (recorded); a unrecorded []; b the bin [NB] | copy 0 store ok; 0 gone (recorded); a unrecorded []; b the bin [NB]
 
@@ -152,6 +323,20 @@
    Keepass2Android Synchronize  with the second item    4d   2 closed, 0 open
    Keepass2Android Synchronize  with the second item    4e   2 closed, 0 open
    Keepass2Android Synchronize  in all: 21 closed, 3 open
+   KeePassDX Merge from         without the second item 2kk  2 closed, 0 open
+   KeePassDX Merge from         without the second item 2kx  2 closed, 0 open
+   KeePassDX Merge from         without the second item 3    2 closed, 0 open
+   KeePassDX Merge from         without the second item 4a   0 closed, 2 open
+   KeePassDX Merge from         without the second item 4b   1 closed, 1 open
+   KeePassDX Merge from         without the second item 4d   2 closed, 0 open
+   KeePassDX Merge from         without the second item 4e   2 closed, 0 open
+   KeePassDX Merge from         with the second item    4a   2 closed, 0 open
+   KeePassDX Merge from         with the second item    4b   2 closed, 0 open
+   KeePassDX Merge from         in all: 15 closed, 3 open
+   KeePassDX external change    without the second item 4a   0 closed, 2 open
+   KeePassDX external change    without the second item 4e   2 closed, 0 open
+   KeePassDX external change    with the second item    4a   2 closed, 0 open
+   KeePassDX external change    in all: 4 closed, 2 open
 
 == the records through each merge: entries of the store either copy held, and how many arrived intact
-   24 merged files, 162 entries in all: 0 missing, 0 failing the check, 0 that neither copy held or that a deletion record names
+   48 merged files, 316 entries in all: 0 missing, 0 failing the check, 0 that neither copy held or that a deletion record names

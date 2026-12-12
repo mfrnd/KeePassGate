@@ -1,0 +1,267 @@
+### 2026-12-12T16:16:21.832Z bn-dxmf kpdx bn-dxmf-4ax-0 target=BN-4ax-0o source=BN-4ax-0a reset=snapshot state=dx PHONE=NA SRCNAME=kpdx-bn-dxmf-4ax-0-src TYPED=typepwdx WATCH=150
+OK
+load: ram.bin 100% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 0 MB read from the disk, console 1.5 s, adb 0.3 s
+device clock 2026-12-12T16:02:08, host 2026-12-12T16:16:24.946Z
+device clock set: Sat Dec 12 16:16:24 UTC 2026
+new session after the load (7.9 s)
+state dx as its preparation left it: all-files access No operations. Default mode: default, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/BN-4ax-0o.kdbx: 1 file pushed, 0 skipped. 4.4 MB/s (2791 bytes in 0.001s)
+target sha256 34de08efc851fa24cc72cc8bd0104c88750ba05b0a6eb4657448f1eda44e9816
+arriving sha256 7c531f3c3c8ff8a7c5827e5db456b61b1e92939d23d68c6078f1890ddb46b5c7
+[2026-12-12T16:16:33.208Z] kpdx-bn-from:2 include kpdx-open
+[2026-12-12T16:16:33.208Z] kpdx-open:4 sh monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1
+  bash arg: -p
+  bash arg: com.kunzisoft.keepass.libre
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+Events injected: 1
+## Network stats: elapsed time=110ms (0ms mobile, 0ms wifi, 110ms not connected)
+args: [-p, com.kunzisoft.keepass.libre, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kunzisoft.keepass.libre"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kunzisoft.keepass.libre"
+data="android.intent.category.LAUNCHER"
+[2026-12-12T16:16:33.796Z]   (0.59 s: raw shell monkey -p com.kunzisoft.keepass.libre -c android.intent.category.LAUNCHER 1)
+[2026-12-12T16:16:33.796Z] kpdx-open:5 waitfor open_database_button 30
+[2026-12-12T16:16:36.239Z]   (2.44 s: waitfor rid:open_database_button 30)
+[2026-12-12T16:16:36.239Z] kpdx-open:6 tapuntil open_database_button Show.roots 40
+[2026-12-12T16:16:36.927Z]   tapped rid:open_database_button
+[2026-12-12T16:16:42.211Z]   tapped rid:open_database_button
+[2026-12-12T16:16:43.655Z]   desc:Show roots after 2 press(es)
+[2026-12-12T16:16:43.655Z]   (7.42 s: tapuntil rid:open_database_button desc:Show roots 40)
+[2026-12-12T16:16:43.655Z] kpdx-open:7 include picker
+[2026-12-12T16:16:43.655Z] picker:4 pick kpdx-bn-dxmf-4ax-0.kdbx
+[2026-12-12T16:16:44.326Z]   tapped text:kpdx-bn-dxmf-4ax-0.kdbx
+[2026-12-12T16:16:44.326Z]   (0.67 s: pick kpdx-bn-dxmf-4ax-0.kdbx)
+[2026-12-12T16:16:44.326Z] kpdx-open:8 waitfor password_text_view 40
+[2026-12-12T16:16:48.435Z]   (4.11 s: waitfor rid:password_text_view 40)
+[2026-12-12T16:16:48.435Z] kpdx-open:9 typepwdx <the password>
+[2026-12-12T16:16:51.407Z]   typed 35 characters
+[2026-12-12T16:16:51.407Z]   (2.97 s: typepw rid:password_text_view <the password>)
+[2026-12-12T16:16:51.407Z] kpdx-open:10 tapuntil activity_password_open_button add_button 60
+[2026-12-12T16:16:51.675Z]   tapped rid:activity_password_open_button
+[2026-12-12T16:16:57.068Z]   tapped rid:activity_password_open_button
+[2026-12-12T16:17:02.674Z]   tapped rid:activity_password_open_button
+[2026-12-12T16:17:07.660Z]   rid:add_button after 3 press(es)
+[2026-12-12T16:17:07.661Z]   (16.25 s: tapuntil rid:activity_password_open_button rid:add_button 60)
+[2026-12-12T16:17:07.661Z] kpdx-bn-from:3 tapuntil node_text@^General$ node_text@^NA$ 40
+[2026-12-12T16:17:07.888Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("General")
+[2026-12-12T16:17:14.566Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("General")
+[2026-12-12T16:17:15.501Z]   ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("NA") after 2 press(es)
+[2026-12-12T16:17:15.502Z]   (7.84 s: tapuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("General") ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("NA") 40)
+[2026-12-12T16:17:15.502Z] kpdx-bn-from:4 sleep 3
+[2026-12-12T16:17:18.502Z]   (3.00 s: sleep 3)
+[2026-12-12T16:17:18.502Z] kpdx-bn-from:5 mark /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx
+[2026-12-12T16:17:18.609Z]   marked /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx sha256 34de08efc851fa24
+[2026-12-12T16:17:18.610Z]   (0.11 s: mark /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx)
+[2026-12-12T16:17:18.610Z] kpdx-bn-from:6 longpressuntil node_text@^NA$ menu_move 60 2000 600
+[2026-12-12T16:17:22.471Z]   long-pressed (600, 739) for 2000 ms on the line of 'NA'
+[2026-12-12T16:17:30.700Z]   long-pressed (600, 739) for 2000 ms on the line of 'NA'
+[2026-12-12T16:17:38.863Z]   long-pressed (600, 739) for 2000 ms on the line of 'NA'
+[2026-12-12T16:17:47.213Z]   long-pressed (600, 739) for 2000 ms on the line of 'NA'
+[2026-12-12T16:17:47.313Z]   rid:menu_move after 4 press(es)
+[2026-12-12T16:17:47.313Z]   (28.70 s: longpressuntil ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("NA") rid:menu_move 60 2000 600)
+[2026-12-12T16:17:47.313Z] kpdx-bn-from:7 tapuntil More.options#2 ^Delete$ 30
+[2026-12-12T16:17:47.576Z]   tapped ui:new UiSelector().description("More options").instance(1)
+[2026-12-12T16:17:48.596Z]   text:Delete || desc:Delete after 1 press(es)
+[2026-12-12T16:17:48.596Z]   (1.28 s: tapuntil ui:new UiSelector().description("More options").instance(1) text:Delete || desc:Delete 30)
+[2026-12-12T16:17:48.597Z] kpdx-bn-from:8 tap ^Delete$
+[2026-12-12T16:17:50.141Z]   tapped text:Delete || desc:Delete
+[2026-12-12T16:17:50.141Z]   (1.54 s: tap text:Delete || desc:Delete)
+[2026-12-12T16:17:50.141Z] kpdx-bn-from:9 sleep 2
+[2026-12-12T16:17:52.141Z]   (2.00 s: sleep 2)
+[2026-12-12T16:17:52.141Z] kpdx-bn-from:10 dialog
+[2026-12-12T16:17:52.943Z]   (0.80 s: dialog)
+[2026-12-12T16:17:52.943Z] kpdx-bn-from:11 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (303, 233)   id=database_name                text='Database' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (186, 409)   id=breadcrumb_group             text='' desc=''
+  ImageView           (86, 409)    id=group_icon                   text='' desc='Icon name'
+  TextView            (206, 408)   id=group_name                   text='Root' desc=''
+  ImageView           (307, 409)   id=group_separator              text='' desc=''
+  CardView       c    (512, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (374, 389)   id=group_numbers                text='2' desc=''
+  ImageView           (420, 409)   id=group_icon                   text='' desc=''
+  TextView            (578, 408)   id=group_name                   text='General' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  ViewGroup      c    (534, 585)   id=node_container               text='' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  LinearLayout        (606, 585)   id=node_container_info          text='' desc=''
+  TextView            (247, 585)   id=node_text                    text='N' desc=''
+  ViewGroup      c    (534, 739)   id=node_container               text='' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  LinearLayout        (606, 739)   id=node_container_info          text='' desc=''
+  TextView            (261, 739)   id=node_text                    text='NB' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+  Toast               None         id=                             text='Save successfully completed' desc=''
+[2026-12-12T16:17:53.104Z]   (0.16 s: list)
+[2026-12-12T16:17:53.104Z] kpdx-bn-from:12 maybe ^OK$ 4
+[2026-12-12T16:17:57.410Z]   maybe: absent
+[2026-12-12T16:17:57.410Z]   (4.31 s: maybe text:OK 4)
+[2026-12-12T16:17:57.410Z] kpdx-bn-from:13 gone node_text@^NA$ 30
+[2026-12-12T16:17:57.442Z]   (0.03 s: gone ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("NA") 30)
+[2026-12-12T16:17:57.442Z] kpdx-bn-from:14 waitchange /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx 45
+[2026-12-12T16:18:00.615Z]   waitchange: /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx changed after 0.0 s, stable, sha256 5fbbfe83a720e260
+[2026-12-12T16:18:00.615Z]   (3.17 s: waitchange /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx 45)
+[2026-12-12T16:18:00.615Z] kpdx-bn-from:15 pull <home>/kpg-emulator/work/runs/kpdx/bn-dxmf-4ax-0/after-delete.kdbx /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx
+2622 bytes, mtime 2026-12-12 17:17:48.724000000 +0100
+5fbbfe83a720e260d5f9d02352abd4b00e9e27237cf736ed6d790d3ceb8943b2  /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx
+/sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (2622 bytes in 0.045s)
+[2026-12-12T16:18:00.744Z]   pulled /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx to <home>/kpg-emulator/work/runs/kpdx/bn-dxmf-4ax-0/after-delete.kdbx
+[2026-12-12T16:18:00.744Z]   (0.13 s: pull <home>/kpg-emulator/work/runs/kpdx/bn-dxmf-4ax-0/after-delete.kdbx /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx)
+[2026-12-12T16:18:00.744Z] kpdx-bn-from:16 key BACK
+[2026-12-12T16:18:01.762Z]   (1.02 s: key BACK)
+[2026-12-12T16:18:01.762Z] kpdx-bn-from:17 waitfor node_text@^General$ 20
+[2026-12-12T16:18:02.804Z]   (1.04 s: waitfor ui:new UiSelector().resourceIdMatches(".*:id/node_text").text("General") 20)
+[2026-12-12T16:18:02.804Z] kpdx-bn-from:18 sleep 2
+[2026-12-12T16:18:04.805Z]   (2.00 s: sleep 2)
+[2026-12-12T16:18:04.805Z] kpdx-bn-from:20 adb push <home>/kpg-emulator/files/bases/BN-4ax-0a.kdbx /sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx
+<home>/kpg-emulator/files/bases/BN-4ax-0a.kdbx: 1 file pushed, 0 skipped. 18.1 MB/s (2887 bytes in 0.000s)
+[2026-12-12T16:18:04.905Z]   (0.10 s: raw push <home>/kpg-emulator/files/bases/BN-4ax-0a.kdbx /sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx)
+[2026-12-12T16:18:04.905Z] kpdx-bn-from:21 sh sha256sum /sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx
+7c531f3c3c8ff8a7c5827e5db456b61b1e92939d23d68c6078f1890ddb46b5c7  /sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx
+[2026-12-12T16:18:04.963Z]   (0.06 s: raw shell sha256sum /sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx)
+[2026-12-12T16:18:04.963Z] kpdx-bn-from:22 sleep 4
+[2026-12-12T16:18:08.963Z]   (4.00 s: sleep 4)
+[2026-12-12T16:18:08.963Z] kpdx-bn-from:23 drawer menu_merge_from
+[2026-12-12T16:18:10.724Z]   drawer open after 1 attempt(s)
+[2026-12-12T16:18:10.724Z]   (1.76 s: drawer rid:menu_merge_from)
+[2026-12-12T16:18:10.724Z] kpdx-bn-from:24 tap menu_merge_from
+[2026-12-12T16:18:10.979Z]   tapped rid:menu_merge_from
+[2026-12-12T16:18:10.979Z]   (0.26 s: tap rid:menu_merge_from)
+[2026-12-12T16:18:10.980Z] kpdx-bn-from:25 waitfor setup_check_password_edit_text 20
+[2026-12-12T16:18:12.354Z]   (1.37 s: waitfor rid:setup_check_password_edit_text 20)
+[2026-12-12T16:18:12.354Z] kpdx-bn-from:26 type setup_check_password_edit_text dumm
+[2026-12-12T16:18:15.524Z]   typed 'dumm'
+[2026-12-12T16:18:15.524Z]   (3.17 s: type rid:setup_check_password_edit_text dumm)
+[2026-12-12T16:18:15.524Z] kpdx-bn-from:27 tapuntil ^Check$ Show.roots 30
+[2026-12-12T16:18:16.513Z]   tapped text:Check
+[2026-12-12T16:18:18.940Z]   desc:Show roots after 1 press(es)
+[2026-12-12T16:18:18.940Z]   (3.42 s: tapuntil text:Check desc:Show roots 30)
+[2026-12-12T16:18:18.940Z] kpdx-bn-from:28 include picker-src
+[2026-12-12T16:18:18.941Z] picker-src:2 pick kpdx-bn-dxmf-4ax-0-src.kdbx
+[2026-12-12T16:18:19.285Z]   tapped text:kpdx-bn-dxmf-4ax-0-src.kdbx
+[2026-12-12T16:18:19.285Z]   (0.34 s: pick kpdx-bn-dxmf-4ax-0-src.kdbx)
+[2026-12-12T16:18:19.286Z] kpdx-bn-from:29 waitfor title_database 30
+[2026-12-12T16:18:21.889Z]   (2.60 s: waitfor rid:title_database 30)
+[2026-12-12T16:18:21.889Z] kpdx-bn-from:30 typepw password_text_view <the password>
+[2026-12-12T16:18:24.727Z]   typed 35 characters
+[2026-12-12T16:18:24.727Z]   (2.84 s: typepw rid:password_text_view <the password>)
+[2026-12-12T16:18:24.727Z] kpdx-bn-from:31 mark /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx
+[2026-12-12T16:18:24.787Z]   marked /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx sha256 5fbbfe83a720e260
+[2026-12-12T16:18:24.787Z]   (0.06 s: mark /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx)
+[2026-12-12T16:18:24.787Z] kpdx-bn-from:32 tap ^OK$
+[2026-12-12T16:18:25.039Z]   tapped text:OK
+[2026-12-12T16:18:25.039Z]   (0.25 s: tap text:OK)
+[2026-12-12T16:18:25.039Z] kpdx-bn-from:33 waitchange /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx 90
+[2026-12-12T16:18:29.618Z]   waitchange: /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx changed after 1.3 s, stable, sha256 af302f425f273c59
+[2026-12-12T16:18:29.618Z]   (4.58 s: waitchange /sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx 90 150.0)
+[2026-12-12T16:18:29.618Z] kpdx-bn-from:34 sleep 2
+[2026-12-12T16:18:31.618Z]   (2.00 s: sleep 2)
+[2026-12-12T16:18:31.618Z] kpdx-bn-from:35 dialog
+[2026-12-12T16:18:31.866Z]   (0.25 s: dialog)
+[2026-12-12T16:18:31.866Z] kpdx-bn-from:36 list
+  LinearLayout        (540, 1170)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1170)  id=content                      text='' desc=''
+  DrawerLayout        (540, 1170)  id=drawer_layout                text='' desc=''
+  FrameLayout         (452, 1170)  id=database_nav_view            text='' desc=''
+  RecyclerView        (452, 1176)  id=design_navigation_view       text='' desc=''
+  LinearLayout        (452, 409)   id=navigation_header_container  text='' desc=''
+  TextView       c    (747, 215)   id=nav_database_version         text='V2 - KDBX4.0' desc=''
+  ImageView      c    (149, 318)   id=nav_database_icon            text='' desc='Navigation header'
+  ImageView           (248, 318)   id=nav_database_modified        text='' desc='Save'
+  TextView       c    (452, 471)   id=nav_database_name            text='Database' desc=''
+  TextView       c    (452, 563)   id=nav_database_path            text='content://com.android.externalstorage.documents/document/primary%3ADownload%2Fkpdx-bn-dxmf-4ax-0.kdbx' desc=''
+  LinearLayoutCompat c    (452, 739)   id=menu_app_settings            text='' desc=''
+  CheckedTextView      (452, 739)   id=design_menu_item_text        text='Settings' desc=''
+  LinearLayoutCompat c    (452, 918)   id=menu_merge_from              text='' desc=''
+  CheckedTextView      (452, 918)   id=design_menu_item_text        text='Merge from …' desc=''
+  LinearLayoutCompat c    (452, 1050)  id=menu_save_copy_to            text='' desc=''
+  CheckedTextView      (452, 1050)  id=design_menu_item_text        text='Save a copy to …' desc=''
+  LinearLayoutCompat c    (452, 1182)  id=menu_lock_all                text='' desc=''
+  CheckedTextView      (452, 1182)  id=design_menu_item_text        text='Lock' desc=''
+  LinearLayoutCompat c    (452, 1361)  id=menu_about                   text='' desc=''
+  CheckedTextView      (452, 1361)  id=design_menu_item_text        text='About' desc=''
+  LinearLayoutCompat c    (452, 1493)  id=menu_contribute              text='' desc=''
+  CheckedTextView      (452, 1493)  id=design_menu_item_text        text='Contribute' desc=''
+  ViewGroup           (540, 1176)  id=activity_group_container_view text='' desc=''
+  FrameLayout         (540, 1176)  id=search_content_view          text='' desc=''
+  ViewGroup           (540, 1176)  id=error_coordinator            text='' desc=''
+  ViewGroup           (540, 233)   id=activity_group_header        text='' desc=''
+  ViewGroup           (540, 233)   id=toolbar                      text='' desc=''
+  ImageButton    c    (77, 233)    id=                             text='' desc='Navigation drawer open'
+  TextView            (303, 233)   id=database_name                text='Database' desc=''
+  Button         c    (771, 233)   id=menu_search                  text='' desc='Search'
+  Button         c    (903, 233)   id=menu_sort                    text='' desc='Sort'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+  ImageView           (148, 233)   id=database_modified            text='' desc='Save'
+  ScrollView          (540, 1264)  id=group_coordinator            text='' desc=''
+  RelativeLayout      (540, 1264)  id=add_node_button              text='' desc=''
+  ImageButton    c    (970, 2081)  id=add_button                   text='' desc='Add node'
+  LinearLayout        (540, 409)   id=app_bar                      text='' desc=''
+  RecyclerView   f    (540, 409)   id=breadcrumb_list              text='' desc=''
+  CardView       c    (175, 409)   id=breadcrumb_group             text='' desc=''
+  TextView            (67, 389)    id=group_numbers                text='8' desc=''
+  ImageView           (113, 409)   id=group_icon                   text='' desc=''
+  TextView            (241, 408)   id=group_name                   text='Root' desc=''
+  FrameLayout         (540, 1352)  id=nodes_list_fragment_container text='' desc=''
+  RecyclerView        (540, 1352)  id=nodes_list                   text='' desc='Node children'
+  RelativeLayout c    (534, 585)   id=node_container               text='' desc=''
+  TextView            (64, 565)    id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 585)   id=node_icon                    text='' desc=''
+  TextView            (307, 584)   id=node_text                    text='General' desc=''
+  ImageView           (981, 585)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 739)   id=node_container               text='' desc=''
+  TextView            (64, 719)    id=node_child_numbers           text='0' desc=''
+  ImageView           (127, 739)   id=node_icon                    text='' desc=''
+  TextView            (285, 738)   id=node_text                    text='Other' desc=''
+  ImageView           (981, 739)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 893)   id=node_container               text='' desc=''
+  TextView            (64, 873)    id=node_child_numbers           text='5' desc=''
+  ImageView           (127, 893)   id=node_icon                    text='' desc=''
+  TextView            (363, 892)   id=node_text                    text='KeePassGate' desc=''
+  ImageView           (981, 893)   id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1047)  id=node_container               text='' desc=''
+  TextView            (64, 1027)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1047)  id=node_icon                    text='' desc=''
+  TextView            (344, 1046)  id=node_text                    text='Recycle Bin' desc=''
+  ImageView           (981, 1047)  id=node_image_identifier        text='' desc=''
+  RelativeLayout c    (534, 1201)  id=node_container               text='' desc=''
+  TextView            (64, 1181)   id=node_child_numbers           text='1' desc=''
+  ImageView           (127, 1201)  id=node_icon                    text='' desc=''
+  TextView            (343, 1200)  id=node_text                    text='Recycle bin' desc=''
+  ImageView           (981, 1201)  id=node_image_identifier        text='' desc=''
+  ViewGroup           (540, 2101)  id=activity_group_footer        text='' desc=''
+  ImageButton    c    (90, 2101)   id=lock_button                  text='' desc='Lock'
+[2026-12-12T16:18:31.932Z]   (0.07 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 2887 2026-12-12 16:17:54.000000000 +0100 kpdx-bn-dxmf-4ax-0-src.kdbx
+-rw------- 1 u0_a159 u0_a159 2734 2026-12-12 17:18:24.660000000 +0100 kpdx-bn-dxmf-4ax-0.kdbx
+
+device kpdx-bn-dxmf-4ax-0-src.kdbx sha256 7c531f3c3c8ff8a7c5827e5db456b61b1e92939d23d68c6078f1890ddb46b5c7 2887 bytes, mtime 2026-12-12 16:17:54.000000000 +0100
+/sdcard/Download/kpdx-bn-dxmf-4ax-0-src.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (2887 bytes in 0.044s)
+device kpdx-bn-dxmf-4ax-0.kdbx sha256 af302f425f273c5907cb61d28d69290342adcaa7cf5c0bff579097cd0c8f0c60 2734 bytes, mtime 2026-12-12 17:18:24.660000000 +0100
+/sdcard/Download/kpdx-bn-dxmf-4ax-0.kdbx: 1 file pulled, 0 skipped. 0.1 MB/s (2734 bytes in 0.045s)
+### case rc=0 2026-12-12T16:18:34.218Z
