@@ -472,11 +472,157 @@ public static class Store
         return sb.ToString().TrimEnd('\n');
     }
 
+    // ADDED (bins): nobin <path>: the recycle bin `new` makes taken out with no deletion record, and
+    // RecycleBinUuid set to none; RecycleBinChanged and RecycleBinEnabled left as they are. What a
+    // database that never had a bin holds.
+    static string NoBin(string path)
+    {
+        var db = Open(path);
+        var b = Bin(db);
+        if (b != null) b.ParentGroup.Groups.Remove(b);
+        db.RecycleBinUuid = PwUuid.Zero;
+        SaveClose(db);
+        return "ok";
+    }
+
+    // ADDED (bins): adduser <path> <uuid> <title> <group name> <t>: an operator's entry in a group.
+    static string AddUser(string path, string uuid, string title, string group, long t)
+    {
+        var db = Open(path);
+        var g = group == "Root" ? db.RootGroup : Named(db, group);
+        if (g == null) { db.Close(); return "absent"; }
+        var e = new PwEntry(false, false); e.Uuid = new PwUuid(Unhex(uuid));
+        e.Strings.Set(PwDefs.TitleField, new ProtectedString(false, title));
+        e.Strings.Set(PwDefs.PasswordField, new ProtectedString(true, "invented-password"));
+        Stamp(e, At(t)); g.AddEntry(e, true);
+        SaveClose(db);
+        return "ok";
+    }
+
+    // ADDED (bins): kpdel <path> <uuid> <t> <stamp 0|1>: a delete of an entry or a group outside the
+    // bin as KeePass's main window makes it (MainForm's delete: EnsureRecycleBin, then the move): where
+    // the database keeps a bin and has none, a group "Recycle Bin" with the trash icon, searching and
+    // auto-type off, appended to the root, RecycleBinUuid naming it; RecycleBinChanged set to <t> only
+    // with stamp 1, which KeePass's own EnsureRecycleBin never does (`kpensure`); then the node moved
+    // into the bin as BinIt moves it. Prints the bin's identifier, and "made" where this delete made it.
+    static string KpDel(string path, string uuid, long t, string stamp)
+    {
+        var db = Open(path);
+        var u = new PwUuid(Unhex(uuid));
+        var e = db.RootGroup.FindEntry(u, true);
+        var g = e == null ? db.RootGroup.FindGroup(u, true) : null;
+        if ((e == null && g == null) || !db.RecycleBinEnabled) { db.Close(); return "absent"; }
+        var b = Bin(db);
+        bool made = false;
+        if (b == null)
+        {
+            b = new PwGroup(true, true, "Recycle Bin", PwIcon.TrashBin);
+            b.EnableAutoType = false; b.EnableSearching = false; b.IsExpanded = false; Stamp(b, At(t));
+            db.RootGroup.AddGroup(b, true);
+            db.RecycleBinUuid = b.Uuid;
+            if (stamp == "1") db.RecycleBinChanged = At(t);
+            made = true;
+        }
+        if (e != null)
+        {
+            var from = e.ParentGroup; from.Entries.Remove(e); b.AddEntry(e, true, true);
+            e.PreviousParentGroup = from.Uuid; e.LocationChanged = At(t);
+        }
+        else
+        {
+            var from = g.ParentGroup; from.Groups.Remove(g); b.AddGroup(g, true, true);
+            g.PreviousParentGroup = from.Uuid; g.LocationChanged = At(t);
+        }
+        SaveClose(db);
+        return Hex(b.Uuid.UuidBytes) + (made ? " made" : "");
+    }
+
+    // ADDED (bins): kpensure <path>: KeePass 2.62's own MainForm.EnsureRecycleBin, the step of the main
+    // window's delete that makes the bin, called by reflection with no window over the database's
+    // current bin (null where it has none), then saved. Prints the group it answered, whether it made
+    // it, and RecycleBinChanged before and after in seconds from T0, so that the stamp is KeePass's
+    // own rather than this probe's.
+    static string Secs(DateTime t) { return ((long)(t.ToUniversalTime() - T0).TotalSeconds).ToString(); }
+    static string KpEnsure(string path)
+    {
+        var db = Open(path);
+        var asm = typeof(KeePass.Program).Assembly;
+        var m = asm.GetType("KeePass.Forms.MainForm").GetMethod("EnsureRecycleBin",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        if (m == null) { db.Close(); return "ERROR no EnsureRecycleBin"; }
+        var before = db.RecycleBinChanged;
+        var pg = Bin(db);
+        bool made = pg == null;
+        var args = new object[] { pg, db, false };
+        m.Invoke(null, args);
+        pg = (PwGroup)args[0];
+        var after = db.RecycleBinChanged;
+        string r = (pg == null ? "-" : Hex(pg.Uuid.UuidBytes)) + (made && pg != null ? " made" : "") +
+            " named " + (db.RecycleBinUuid.Equals(PwUuid.Zero) ? "-" : Hex(db.RecycleBinUuid.UuidBytes)) +
+            " icon " + (pg == null ? "-" : ((int)pg.IconId).ToString()) +
+            " changed " + Secs(before) + " -> " + Secs(after);
+        SaveClose(db);
+        return r;
+    }
+
+    // ADDED (bins): kppurge <path> <t>: the current bin deleted for good, as KeePass's delete of the bin
+    // itself does: a deletion record dated <t> for every entry and group in it and for the bin, and the
+    // bin taken out of the tree; RecycleBinUuid left naming it, as KeePass leaves it.
+    static string KpPurge(string path, long t)
+    {
+        var db = Open(path);
+        var b = Bin(db);
+        if (b == null) { db.Close(); return "absent"; }
+        foreach (var e in b.GetEntries(true)) db.DeletedObjects.Add(new PwDeletedObject(e.Uuid, At(t)));
+        foreach (var g in b.GetGroups(true)) db.DeletedObjects.Add(new PwDeletedObject(g.Uuid, At(t)));
+        db.DeletedObjects.Add(new PwDeletedObject(b.Uuid, At(t)));
+        b.ParentGroup.Groups.Remove(b);
+        SaveClose(db);
+        return Hex(b.Uuid.UuidBytes);
+    }
+
+    // ADDED (bins): setbin <path> <uuid or -> <t>: Database Settings, Security tab, the recycle bin
+    // chosen: RecycleBinUuid set and RecycleBinChanged moved to <t>, as the dialog's OK does.
+    static string SetBin(string path, string uuid, long t)
+    {
+        var db = Open(path);
+        db.RecycleBinUuid = uuid == "-" ? PwUuid.Zero : new PwUuid(Unhex(uuid));
+        db.RecycleBinChanged = At(t);
+        SaveClose(db);
+        return "ok";
+    }
+
+    // ADDED (bins): bins <path>: "B enabled uuid|- changed", the time as seconds from T0, then for each
+    // group "G uuid parent name icon" and the titles of the entries directly in it, each in base64.
+    static string Bins(string path)
+    {
+        var db = Open(path);
+        var sb = new StringBuilder();
+        sb.Append("B\t" + (db.RecycleBinEnabled ? "1" : "0") + "\t"
+            + (db.RecycleBinUuid.Equals(PwUuid.Zero) ? "-" : Hex(db.RecycleBinUuid.UuidBytes)) + "\t" + Sec(db.RecycleBinChanged) + "\n");
+        foreach (var g in db.RootGroup.GetGroups(true))
+        {
+            var line = new StringBuilder();
+            line.Append("G\t" + Hex(g.Uuid.UuidBytes) + "\t" + Hex(g.ParentGroup.Uuid.UuidBytes) + "\t" + B64(g.Name) + "\t" + (int)g.IconId);
+            foreach (var e in g.Entries) line.Append("\t" + B64(e.Strings.ReadSafe(PwDefs.TitleField)));
+            sb.Append(line.ToString() + "\n");
+        }
+        db.Close();
+        return sb.ToString().TrimEnd('\n');
+    }
+
     public static string Run(string line)
     {
         var p = line.Split('\t');
         switch (p[0])
         {
+            case "nobin": return NoBin(p[1]);                                                      // ADDED (bins)
+            case "adduser": return AddUser(p[1], p[2], p[3], p[4], long.Parse(p[5]));             // ADDED (bins)
+            case "kpdel": return KpDel(p[1], p[2], long.Parse(p[3]), p[4]);                        // ADDED (bins)
+            case "kpensure": return KpEnsure(p[1]);                                                  // ADDED (bins)
+            case "setbin": return SetBin(p[1], p[2], long.Parse(p[3]));                            // ADDED (bins)
+            case "kppurge": return KpPurge(p[1], long.Parse(p[2]));                                // ADDED (bins)
+            case "bins": return Bins(p[1]);                                                         // ADDED (bins)
             case "new": return New(p[1], p[2], p[3], p[4]);
             case "kdf": return SetKdf(p[1], p[2]);
             case "patch": return Patch(p[1], p[2]);

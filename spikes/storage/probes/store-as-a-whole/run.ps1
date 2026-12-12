@@ -441,6 +441,20 @@
       big                  probe\prune.py big: the shapes of STORE.md 643 in real files, pruned and kept
       earlier-<part>       parts of -TrimRefuse and -Trim run again with PRUNE unset
 
+    With -Bins (ADDED, bins), the recycle bin as a record of the store, review 4's T049: a version of the
+    object bin:<group> out of reach, written at the plugin's writes for the current bin, and a bin made
+    with the store at Create (probe\bins.py, model\bin_runs.py, read.BINS). Output in `out\bins\`,
+    compared with `recorded-bins\`; databases in `work\bn-*`:
+
+      stamps               probe\bins.py stamps: whether KeePass's own EnsureRecycleBin and keepassxc-cli rm
+                           in four releases stamp RecycleBinChanged when they make a first bin
+      programs             probe\bins.py programs: which bin each merge keeps, in both files, four series
+      design               probe\bins.py design: the design on real files, every merge both ways
+      parts                probe\bins.py parts: the summary entry, Seal again, the history rule, Compact
+                           store, a release met by a version out of reach, an older plugin's reading
+      model-hand           model\bin_runs.py hand: the cells of `design` in the model
+      search-2, search-3   model\bin_runs.py search: 20,000 histories over 2 and 3 copies for each form
+
 .PARAMETER Parts
     Which parts to run; every part by default.
 
@@ -485,9 +499,10 @@ param([string[]] $Parts = @(), [int] $Parallel = 6, [switch] $Decided, [switch] 
     [switch] $TrimRefuse,   # ADDED (refusing seal)
     [switch] $Prune,        # ADDED (pruned deletions)
     [switch] $Keeps,        # ADDED (kept store)
-    [switch] $KeepStops)    # ADDED (kept store, stop)
-if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent, $TrimRefuse.IsPresent, $Prune.IsPresent, $Keeps.IsPresent, $KeepStops.IsPresent | Where-Object { $_ }).Count -gt 1) {
-    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim, -TrimRefuse, -Prune, -Keeps, -KeepStops.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction); -Keeps (kept store); -KeepStops (kept store, stop)
+    [switch] $KeepStops,    # ADDED (kept store, stop)
+    [switch] $Bins)         # ADDED (bins)
+if (@($Decided.IsPresent, $Rewrite.IsPresent, $Copies.IsPresent, ($Reading -ne ''), $Rows.IsPresent, $Owed.IsPresent, $S34.IsPresent, $Answers.IsPresent, $Seal.IsPresent, $Starts.IsPresent, $Restates.IsPresent, $Compaction.IsPresent, $SealLedger.IsPresent, $Drop.IsPresent, $Auto.IsPresent, $Carry.IsPresent, $Items.IsPresent, $Trim.IsPresent, $TrimRefuse.IsPresent, $Prune.IsPresent, $Keeps.IsPresent, $KeepStops.IsPresent, $Bins.IsPresent | Where-Object { $_ }).Count -gt 1) {
+    throw 'One of -Decided, -Rewrite, -Copies, -Reading, -Rows, -Owed, -S34, -Answers, -Seal, -Starts, -Restates, -Compaction, -SealLedger, -Drop, -Auto, -Carry, -Items, -Trim, -TrimRefuse, -Prune, -Keeps, -KeepStops, -Bins.'     # ADDED (two readings); -Reading (copies extended); -Rows (rules per profile); -Owed (owed forms); -S34 (S34 forms); -Answers (renewal answers); -Seal (seal again); -Starts (started again); -SealLedger (seal's ledger); -Drop (drop); -Auto (auto compaction); -Keeps (kept store); -KeepStops (kept store, stop); -Bins (bins)
 }
 
 $ErrorActionPreference = 'Stop'
@@ -1219,6 +1234,20 @@ if ($KeepStops) {
         'earlier-keeps-laws'        = @("$model\keep_runs.py", 'laws', '20000', '7')
     }
 }
+# ADDED (bins): the recycle bin as a record of the store; the parts on files first, each model search on four
+# processes of its own
+if ($Bins) {
+    $config = 'bins'
+    $all = [ordered]@{
+        'design'     = @("$probe\bins.py", 'design')
+        'programs'   = @("$probe\bins.py", 'programs')
+        'search-3'   = @("$model\bin_runs.py", 'search', '3', '20000', '8', '4')
+        'search-2'   = @("$model\bin_runs.py", 'search', '2', '20000', '7', '4')
+        'parts'      = @("$probe\bins.py", 'parts')
+        'stamps'     = @("$probe\bins.py", 'stamps')
+        'model-hand' = @("$model\bin_runs.py", 'hand')
+    }
+}
 # Through -File a list arrives as one string, so commas are split here.
 $Parts = @($Parts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Parts.Count -eq 0) { $Parts = @($all.Keys) }
@@ -1232,7 +1261,7 @@ if ($Parts.Count -eq $all.Count) {
     if ($config) {
         # ADDED (two readings): the configuration's own output and databases only
         if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } elseif ($TrimRefuse) { 'trr-*' } elseif ($Prune) { 'pr-*', 'trr-*' } elseif ($Keeps) { 'kp-*', 'kc-*', 'sa-*' } elseif ($KeepStops) { 'ks-*', 'kcs-*', 'kp-*', 'kc-*' } else {     # ADDED (kept store, stop): ks-*, kcs-*; (pruned deletions): pr-*; (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
+        $prefixes = if ($Rewrite) { 'wb-*', 'wc-*', 'wn-*' } elseif ($Copies) { 'ch-*', 'ce-*' } elseif ($Rows) { 'pe-*', 'po-*' } elseif ($Owed) { 'qo-*' } elseif ($S34) { 'qss-*', 'qsa-*' } elseif ($Answers) { 'an-*' } elseif ($Seal) { 'se-*' } elseif ($Starts) { 'sa-*' } elseif ($Restates) { 'rs-*', 'se-named-*', 'se-ids-*', 'se-hashes-*', 'sa-ids-*', 'sa-hashes-*' } elseif ($Compaction) { 'cp-*', 'se-c*', 'sa-c*' } elseif ($SealLedger) { 'sl-*' } elseif ($Drop) { 'dr-*' } elseif ($Auto) { 'au-*' } elseif ($Carry) { 'ca-*' } elseif ($Items) { 'it-*' } elseif ($Trim) { 'tr-*' } elseif ($TrimRefuse) { 'trr-*' } elseif ($Prune) { 'pr-*', 'trr-*' } elseif ($Keeps) { 'kp-*', 'kc-*', 'sa-*' } elseif ($KeepStops) { 'ks-*', 'kcs-*', 'kp-*', 'kc-*' } elseif ($Bins) { 'bn-*' } else {     # ADDED (bins): bn-*; ADDED (kept store, stop): ks-*, kcs-*; (pruned deletions): pr-*; (auto compaction): au-*; (owed forms): qo-*; (S34 forms): qss-* and qsa-*; (renewal answers): an-*; (seal again): se-*; (started again): sa-*; (drop): dr-*, which no part makes
             $letter = if ($Reading -eq 'cap-items') { 'i' } else { $Reading[0] }     # ADDED (copies extended)
             "x${letter}h-*", "x${letter}e-*"
         }

@@ -165,6 +165,16 @@ PRUNE = False
 # `chain`: how many statements each carrier gives.
 CHAIN = False
 HEXCHARS = set('0123456789abcdef')
+# ADDED (bins): the recycle bin as a record of the store, review 4's T049. A version of the object
+# `bin:<group identifier>` holds `const:` for a group out of reach and `const:rw` for a group the
+# operator released; concurrent versions meet narrower, so a bin and a release that neither saw meet as
+# out of reach, and a lost version refuses, which for a bin is out of reach. With BINS every group of
+# the file is an object `bin:` the subject hashes are computed over, and the answer holds `bins`: the
+# value of every such object the file holds or restates, 'hidden', 'released' or 'lost'. TYPES, where
+# set, is every type of object the reading knows, as a plugin before the new kind knows them: a version
+# or an item of a version whose object is of another type makes the store `outdated`.
+BINS = False
+TYPES = None
 
 
 def ledger_carried(c):
@@ -835,6 +845,9 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
     objects.add('rule:' + dump['root'])
     for u, e in dump['entries'].items():
         objects.add('rule:' + u)
+    if BINS:        # ADDED (bins): every group may be the object of a bin's version
+        for g in dump['groups']:
+            objects.add('bin:' + g)
     # ADDED (rules per profile): every node's switch and, in the form 'pair', every node's row for
     # each profile name the file knows: the names of the list's records and items, and the profile
     # of every row object a version or an item names
@@ -1186,6 +1199,11 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
             status = 'split'
         elif held and max(fmts + items_fmt + [0]) > 1:
             status = 'outdated'
+    # ADDED (bins): a version whose object is of a type the reading does not know stops the store as a store
+    # raised above the plugin does (STORE.md 621 and 658)
+    if TYPES is not None and status == 'ok' and any(o.split(':', 1)[0] not in TYPES for o in set(vers) | supers):
+        status = 'outdated'
+
     # ADDED (retirement under its own key): with several keys standing, a retirement retires the authority, and the
     # admissions it issued, under its own key alone (STORE.md 614); with a single key every retirement is under it
     def retired(authority, key):
@@ -1355,6 +1373,13 @@ def read(dump, history=False, copies=None, ext=None, only=None):     # ADDED (tw
         extra['known_names'] = sorted(names)
     if ANSWERS:     # ADDED (renewal answers)
         extra['renew_detail'] = renew_detail
+    if BINS:        # ADDED (bins): every object of type bin with a value, by its group
+        extra['bins'] = {}
+        for o in sorted(set(vers) | set(lost) | supers):
+            if o.startswith('bin:'):
+                f = freg(o)
+                extra['bins'][o[4:]] = ('lost' if o in lost else 'hidden' if f is None or not app(f, ALL)
+                                        else 'released')
     if SEAL:        # ADDED (seal again): what a stopped store lost, and what the seal writes
         reasons = []
         told_heads = []

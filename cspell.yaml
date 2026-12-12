@@ -577,6 +577,24 @@ words:
   - lrestates
   - ROWV
   - LEDGERING
+  # The recycle bin's configuration of the store-as-a-whole probes and model, kept as it was
+  # recorded: the commands `nobin`, `adduser`, `kpdel`, `kpensure`, `kppurge` and `setbin` of
+  # `Store.cs`; the model's acts `kdel`, `xdel`, `adel` and `gpurge`, its constant `NOWRITE`, the
+  # member `copyof` and the locals `nbin` and `mlabel` of `bin_runs.py`.
+  - nobin
+  - adduser
+  - kpdel
+  - kpensure
+  - kppurge
+  - setbin
+  - kdel
+  - xdel
+  - adel
+  - gpurge
+  - NOWRITE
+  - copyof
+  - nbin
+  - mlabel
   # Git's setting for paths past Windows' limit, which the README names for a checkout.
   - longpaths
   # What the kdbx-places probes name, kept as they were recorded: the cipher ChaCha20 as

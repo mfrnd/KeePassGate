@@ -32,6 +32,7 @@ ADDED (pruned deletions): with --prune, `out/prune` to `recorded-prune`; a file'
 separated are masked as well.
 ADDED (kept store): with --keeps, `out/keeps` to `recorded-keeps`, the vectors as for --answers.
 ADDED (kept store, stop): with --keeps-stop, `out/keeps-stop` to `recorded-keeps-stop`, the vectors as for --answers.
+ADDED (bins): with --bins, `out/bins` to `recorded-bins`.
 """
 import os
 import re
@@ -124,7 +125,7 @@ def main():
             ['--reading-cap-items'], ['--rows'], ['--owed'], ['--s34'],
             ['--answers'], ['--seal'], ['--starts'], ['--restates'], ['--compaction'], ['--seal-ledger'], ['--drop'],
             ['--auto'], ['--carry'], ['--items'], ['--trim'], ['--trim-refuse'],
-            ['--prune'], ['--keeps'], ['--keeps-stop']):     # ADDED (kept store, stop): --keeps-stop     # ADDED (kept store): --keeps     # ADDED (pruned deletions): --prune     # ADDED (refusing seal): --trim-refuse     # ADDED (trimmed lists): --trim; (items trigger): --items; ADDED (carry): --carry; ADDED (auto compaction): --auto; ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
+            ['--prune'], ['--keeps'], ['--keeps-stop'], ['--bins']):     # ADDED (bins): --bins     # ADDED (kept store, stop): --keeps-stop     # ADDED (kept store): --keeps     # ADDED (pruned deletions): --prune     # ADDED (refusing seal): --trim-refuse     # ADDED (trimmed lists): --trim; (items trigger): --items; ADDED (carry): --carry; ADDED (auto compaction): --auto; ADDED (rules per profile): --rows; (owed forms): --owed; (S34 forms): --s34; (renewal answers): --answers; (seal again): --seal; (started again): --starts; (seal restates): --restates; (compaction): --compaction; (seal's ledger): --seal-ledger; (drop): --drop
         name = sys.argv[1][2:]
         OUT, REC = os.path.join(OUT, name), os.path.join(FAMILY, 'recorded-' + name)
     bad = 0
