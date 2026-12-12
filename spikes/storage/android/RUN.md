@@ -26,8 +26,10 @@ full run of every batch of the harness, laid out as the papers name their eviden
 paper cites and every check of `checks\` reads. A later run is held to the ground (5.6).
 
 The ground ran on 2026-12-08: 226 cases in six sessions on the emulator, and in a seventh, g6, four
-cases more and one case again (5.5); on 2026-12-11 an eighth, g7, ran a case eight times more; all
-laid out into `ground\`, where every claim of the five checks holds (section 3).
+cases more and one case again (5.5); on 2026-12-11 an eighth, g7, ran a case eight times more, and
+on 2026-12-12 a ninth, g9, the same case sixteen times more and the race's eight cases again, and
+a tenth, g10, two of those sixteen again; all laid out into `ground\`, where every claim of the
+five checks holds (section 3).
 
 ## 1. Where the papers' evidence is
 
@@ -56,10 +58,10 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 
 | Run | Command, from the branch root | Writes | Takes |
 | --- | --- | --- | --- |
-| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 59 s |
-| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's seven sessions, 11.3 hours (5.5) |
+| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 60 s |
+| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's ten sessions, 15.9 hours (5.5) |
 | R3, a run laid out | section 5.4 | a record of the ground's layout | the ground's, 33 minutes |
-| R4, a record held to the ground | section 5.6 | `<out>\`, and prints | the ground against itself, 60 s |
+| R4, a record held to the ground | section 5.6 | `<out>\`, and prints | the ground against itself, 90 s |
 
 `run.ps1` builds the probe, makes and dumps the bases, runs the MD5 probe, runs `checks\tables.py`
 twice (on the ground, and its base claims on the fresh bases), builds the overwrite and synchronize
@@ -408,10 +410,14 @@ measurement's way back (`item7.sh`, `sync.sh`) and item 8 (`item8.sh`), the part
 verdicts about the two overwrite runs it read back, and KeePass 2.62's own Synchronize of the
 synchronize and background runs that changed both sides (`expect.sh`).
 
-The runs beyond a measurement's batches (`k2a-race.txt`, `k2a-bg-restart.txt`, `k2a-bg-off.txt`)
-are laid out alone, as the background family, into a record of their own (`repeats\`), so that the
-checks count the measurement's runs and nothing else; each repeat is read in the place of its case's
-run (5.6). The
+The runs beyond a measurement's batches (`k2a-race.txt`, `k2a-race-again.txt`, `k2a-bg-restart.txt`
+and the `k2a-bg-off` batches) are laid out alone, as the background family, into a record of their
+own (`repeats\`), so that the checks count the measurement's runs and nothing else; each repeat but
+the watched runs of state b is read in the place of its case's run (5.6), and the background check
+reads those where they lie. A session whose cases were given the ground's `SOLD` and `SNEW-fixed`
+is laid out with their dumps in `sync\base\`, and its diffs are made again over the record's dumps,
+LF, as `sverdict.sh`'s `diff` makes them: the probe writes a dump CRLF, and a diff between the two
+endings changes every line. The
 k2a-store measurement's files (`files/pulled/`) are read by the product's reader,
 `run-test.ps1 -Test Read_the_runs -Files <files>` in a product tree at `master` `7a728d2d`, into
 `read.txt`; its step logs are kept as they are. The source harness's cells of the first measurement
@@ -428,10 +434,11 @@ throwaway files' password `<the password>`.
 <!-- cspell:ignore bgmon bginst idlerace -->
 
 Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, and its
-four lines the six did not run in a seventh, g6, and `k2a-bg-off-cause.txt` on 2026-12-11 in an
-eighth, g7 (below), WSL's page cache dropped before and after
-each (5.7), the programs, the emulator and the tools the pinned ones
-of 5.1, each held to its pin at the start of each session, the bases `run.ps1`'s of that day. The
+four lines the six did not run in a seventh, g6, `k2a-bg-off-cause.txt` on 2026-12-11 in an
+eighth, g7, the three batches after it on 2026-12-12 in a ninth, g9, and the last in a tenth, g10
+(below), WSL's page cache dropped before and after each (5.7), the programs, the emulator and the
+tools the pinned ones of 5.1, each held to its pin at the start of each session, the bases
+`run.ps1`'s of that day. The
 harness ran as it stands but for one guard: sessions g1 to g3 ran without `guarded` in `run.py`,
 which fails a case under which the device leaves an adb call unanswered past its bound, where
 without it the session ended (g2, below). Each session's run log is `ground\sessions\<session>.log`.
@@ -446,6 +453,8 @@ without it the session ended (g2, below). Each session's run log is `ground\sess
 | again | 10:56 to 11:46 | the cases run again, in their batches' order | 22 | `ro-r1-a1`, the write-protected opening, which offers no add button (keepassdx 5) |
 | g6 | 14:51 to 15:14 | `kpd`'s two saves with nothing changed, `k2a-device`'s case 3b again, `k2a-bg-off` | 5 | none |
 | g7 | 2026-12-11, 20:35 to 21:40 | `k2a-bg-off-cause` | 8 | none |
+| g9 | 2026-12-12, 09:15 to 12:31 | `k2a-bg-off-silent`, `k2a-race-again`, `k2a-bg-off-silent-more` | 24 | none |
+| g10 | 2026-12-12, 12:32 to 12:50 | `k2a-bg-off-pass-again` | 2 | none |
 
 **What ran again**, in the session `again`, each ending without a failure but the deliberate
 `ro-r1-a1`: KeePassDX's `edit-carriers`; `kpdx-merge.txt` from `extmPD-r3` on (14 cases),
@@ -479,7 +488,19 @@ device's network, jobs, alarms and policy at the save and the thaw; `scripts\pro
 them to each case, `<tag>.inst.txt` beside its step log. `scripts\probe\idlerace.py` holds the
 server as those cases hold it, without the emulator (`recorded\idlerace.txt`). What they decide is
 background 2. Its 8 loads took 1.9 to 2.9 s at the console and 0.2 to 0.7 s for adb, none after a
-pass. In all, 238 cases, 241 with the cases run again, in 12.4 hours of sessions.
+pass.
+
+**The session g9**, on 2026-12-12, ran `k2a-bg-off-silent.txt`, `k2a-race-again.txt` and
+`k2a-bg-off-silent-more.txt`: state b of the background measurement with the merge setting off
+sixteen times more (`bg-b-amcoff-r12` to `r27`), watched as in g7, and `k2a-race.txt`'s eight
+cases again (`adv-r5` to `r7`, `bg-d-amcon-r9` to `r13`), each ending without a failure, laid out
+as repeats, with Windows' page combining off; its bases the ground's `SOLD` and `SNEW-fixed`. The
+watch marked a pass during two of its cases, `bg-b-amcoff-r20` and `r26` (5.7), and **the session
+g10**, the same day, ran them again, `k2a-bg-off-pass-again.txt`, watched, each ending without a
+failure; the watch marked a pass during its `r20` too. The ground holds g10's run of each in the
+place of g9's, whose step log and cut it keeps beside, `<tag>.log.g9` and `<tag>.inst.txt.g9`.
+What the watched runs decide is background 2, what the race's runs count 5.8; their loads are in
+5.7. In all, 264 cases, 267 with the cases run again, in 15.9 hours of sessions.
 
 **Laid out** (5.4) into `ground\`: the source harness's cells first, then each session's cases in
 turn, a later session's tag over an earlier one's; `ground\sessions\layout.txt` and `console.txt`
@@ -710,10 +731,20 @@ run inside WSL beside a running emulator, root where they read another user's pr
    (`snapload-gap.txt`), where with page combining on the loads after a pass took 17.8 to 24.8 s.
    The states `sa` and `b`, whose cases run 7 to 12 minutes, met it off on 2026-12-11 in g7
    (5.5) and in a session after it, g8, `k2a-background.txt` again with the watch and `bgmon.sh`
-   beside it, its runs not laid out: 15 loads of `b` took 1.8 to 4.1 s and 8 of `sa` 1.7 to 7.0 s,
-   the console's and adb's waits together, none after a pass, and neither session's log holds a
-   `PASS`. That is 23 loads of the 120 proposed, 60 of each state: `k2a-race.txt`, 8 loads of `sa`
-   more, was left for a later session, the stage's emulator time spent.
+   beside it, its runs not laid out, and on 2026-12-12 in g9 and g10 (5.5), g9 with
+   `k2a-race.txt`'s cases again: over the four, 33 loads of `b` took 1.8 to 8.4 s and 16 of `sa`
+   1.7 to 7.0 s, the console's and adb's waits together, none over 15 s. That is 49 loads of the
+   120 proposed, 60 of each state. Neither g7's nor g8's log holds a `PASS`; g9's holds four `PASS`
+   lines and g10's a single line, page combining off (the main session's `Get-MMAgent` after g10:
+   `PageCombining` false, `MemoryCompression` true, the machine up since 00:44:21 UTC that day): at
+   09:16:20, as state b's snapshot was saved, at 11:27:56 in the load of `bg-b-amcoff-r20`, the
+   first load of state b after the race's eight cases, 3172 MB of its snapshot read from the disk,
+   at 11:31:20 in that case's steps, at 12:17:01 in `r26`'s and at 12:34:26 in g10's `r20`'s, the
+   canary's zeros read in 20 to 79 ms each time. The closest two passes came 3.4 minutes apart,
+   where page combining's came 15.1 to 15.3 minutes apart (item 1); what took the canary's pages is
+   not measured. The two loads over 8 s were g9's `r20`, 8.4 s, the load the pass came during, and
+   `r21`, 8.2 s, the first load after it, warmed; the four loads after a pass, warmed, took 3.2 to
+   8.2 s.
    The warming and the watch stay in `run.py`: should page combining come back on, as an update or
    another machine may have it, the watch marks the passes, the loads after them are warmed, and a
    case a pass came during is named.
@@ -760,11 +791,11 @@ processor context, hr=c0350015` is in the logs of the three cold boots that load
 times against their 0, 1 and 3 loads left unanswered, and in none of the three first boots, which
 load nothing. When it was written the logs do not show: piped, the emulator writes through a
 buffer, whose lines arrived 67 at a time while the loads ran (`win-3-emulator.txt`). **So the
-harness stays in WSL.** Of the 11.8 h the 241 `CASE` lines of `ground\sessions\` account for,
-10.5 h are the cases' steps, and most of the longest batches' time goes to the pace and the
+harness stays in WSL.** Of the 15.3 h the 267 `CASE` lines of `ground\sessions\` account for,
+13.9 h are the cases' steps, and most of the longest batches' time goes to the pace and the
 program's own timers, which no hypervisor shortens; each load would take about 1.2 s more; and a
 device left unanswered after a load is a case run again after a cold start with every state
-prepared again (5.2), at the rate measured about 19 of those 241 loads. Windows Defender's
+prepared again (5.2), at the rate measured about 21 of those 267 loads. Windows Defender's
 real-time scanning was on for the emulator's files on Windows, and nothing was measured without
 it. `HypervisorPlatform` stays on: the WSL rounds above ran with it.
 
@@ -784,8 +815,8 @@ answered after 1.7 to 3.4 s and the kept connection was gone, with D of 145, 200
 no answer in 12 s, and with D of 290 s it was answered after 3.2 s. So a case failed when its
 connection came, by the device's clock, in the second half of a turn after the connection of the
 WebDAV case before it. **`run.py` stops the program before every load**, which closes its
-connections while the device still knows them. On the ground no case met it: no step log of the 69
-loads of a case on a server, over WebDAV or SFTP, holds "The server could not be reached".
+connections while the device still knows them. On the ground no case met it: no step log of the
+101 loads of a case on a server, over WebDAV or SFTP, holds "The server could not be reached".
 
 **A load that ends or hangs the emulator.** `run.py` starts the emulator again, cold, up to three
 times, prepares and saves every state again, and runs the stopped case again;
@@ -795,7 +826,7 @@ once before a load, g5's first: the emulator started again, the states saved aga
 case run, its load 146.3 s. And the emulator hung once inside a case, under g2's `extmPD-r3`, an adb
 call of the case unanswered: `guarded` fails such a case and, the emulator found hung, the case
 runs again on the emulator started again (5.2); g2 ran without it and ended there (5.5). The ending
-in a load does not share the slow load's cause. No load ended the emulator in the ground's 233, nor
+in a load does not share the slow load's cause. No load ended the emulator in the ground's 267, nor
 in the 113 of `snapload-gap.sh`, `snapload-trim.sh` and the gates of 5.9, 9 of them after a
 pass; the endings in a load came on 2026-12-06, five in one run within 15 minutes, each in the
 second or third load after the emulator started, where the passes come once in 15 minutes and slow
@@ -854,18 +885,18 @@ reach the synchronization and 2 crash there, with the same exception from the sa
 set after a merge, throws "Same UUID for entries ... and ..." from `Database.PopulateGlobals` when
 it meets an identifier twice; in `SynchronizeCachedDatabase.Run()` the program catches and logs it.
 Every case of the synchronize and background measurements keeps its device log's exceptions
-(`<tag>.logcat.txt` beside its step log), 52 runs on the ground: the exception came in 1,
+(`<tag>.logcat.txt` beside its step log), 84 runs on the ground: the exception came in 1,
 `bg-b-amcon-r2` ("Same UUID for entries 'Q3' and 'Q3'", in `SynchronizeCachedDatabase.Run()`, caught
-and not fatal), and no run crashed. The two cases the race's batch repeats met neither: state d with
-the merge setting on in its eight runs (`bg-d-amcon-r1` to `r8`) and the six alternating turns in
-their four (`adv-r1` to `r4`).
+and not fatal), and no run crashed. The two cases the race's batches repeat met neither: state d
+with the merge setting on in its thirteen runs (`bg-d-amcon-r1` to `r13`) and the six alternating
+turns in their seven (`adv-r1` to `r7`), 0 of 20.
 
 ### 5.9 What holds as the branch stands
 
 - `ruff` passes over every Python file of this directory
   (`uv run --no-project --with ruff ruff check --no-cache spikes\storage\android`, ruff 0.17.6 with
   its defaults).
-- `run.ps1` ends green on the ground, in 59 s: the bases made again are the ground's line for line
+- `run.ps1` ends green on the ground, in 60 s: the bases made again are the ground's line for line
   but the first, every check holds every claim, and `compare.py` finds nothing that differs.
 - The tools' own tests, `scripts\proofs.py`: 48 of 48 as they must (5.6).
 - The ground read against itself, `reread.py <out> ground`: every part and every check as 5.6 has

@@ -38,10 +38,10 @@ FAMILIES = [
     ('keepassdx', r'^(ro-|mf|ext|save-(B4|HATT)|ch-|ow-|k2a-)'),
     ('background', r'^(bg-[a-d]-(amcon|amcoff)-r1|bg-b-amcon-r2|bg-d-amcon-r[23]|cancel-[AB]-r1|adv-r1|sftp-.*)$'),
 ]
-# The runs beyond the measurement's batches (k2a-race.txt, k2a-bg-restart.txt, k2a-bg-off.txt),
-# laid out alone in `repeats\\`, and the run of their case each is read in the place of: the run
-# whose pace it keeps.
-REPEATS = r'^(bg-b-amcoff-r[23]|bg-c-amcon-r[23]|bg-d-amcon-r[4-8]|adv-r[2-4])$'
+# The runs beyond the measurement's batches (k2a-race.txt, k2a-race-again.txt, k2a-bg-restart.txt,
+# k2a-bg-off.txt), laid out alone in `repeats\\`, and the run of their case each is read in the
+# place of: the run whose pace it keeps.
+REPEATS = r'^(bg-b-amcoff-r[23]|bg-c-amcon-r[23]|bg-d-amcon-r([4-9]|1[0-3])|adv-r[2-7])$'
 CASE_RUN = ((r'^adv-r\d+$', 'adv-r1'), (r'^bg-b-amcoff-r\d+$', 'bg-b-amcoff-r1'), (r'^bg-c-amcon-r\d+$', 'bg-c-amcon-r1'),
             (r'^bg-d-amcon-r\d+$', 'bg-d-amcon-r2'))
 # Each part: its name, its directory below the record (the first measurement's part is the record
