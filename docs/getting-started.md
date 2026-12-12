@@ -486,6 +486,15 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 ![The Store page of a store at 50%](images/store-page.png)
 
+**Former bins**, beside **Compact store**, appears only where the store records a group that was
+this database's recycle bin and is no longer: a merge that kept another copy's bin leaves such a
+group behind. Every such group stays out of every program's reach, with what it holds, until it is
+released. The button opens a window listing each such group by its name and the first characters of
+its identifier, and a group the database no longer holds as **Not in this database**; **Release**
+holds the release of each group ticked for the settings dialog's **OK**, and **Cancel** on either
+takes it away. The group the database names as its bin now is not listed:
+[`access-control.md`](access-control.md) has the rest.
+
 **Entries passed over are counted under the entries**, in a row **Passed over** that appears only
 where there are any: entries that carry the plugin's strings and are not the store's, such as a
 stranger's entry an import brought in, a copy of a record made by a duplicate or by an import that

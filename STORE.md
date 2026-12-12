@@ -2914,7 +2914,10 @@ reads every version (§622).
 
 **Released by the operator alone**, on the Store page (§636): a version `released` that names every
 version of the object the page was shown and the lost versions it settles, written at the settings
-dialog's OK and dropped at its Cancel. The current bin is not offered.
+dialog's OK and dropped at its Cancel. The current bin is not offered, and is not released at OK
+either: the same dialog's General tab can name the group offered as the bin, and KeePass's OK
+writes that choice before the tab's buffer is written, so each composition of a release refuses the
+current bin and the bin a start makes, and the log gives that as the reason nothing was written.
 
 **What stays open** (`measured-bins` 5), stated for the operator in `docs/access-control.md`:
 
@@ -6004,6 +6007,17 @@ edit does, and in KeePass 2.62, as measured:
   stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
   and names the entries under them among every entry passed over (above). What the tab shows
   past the ceiling on keys stays owed (§644 item 27).
+- **The Store page offers Former bins** where the store stands whole or full and records a group
+  out of reach that is not the database's bin now, nor the bin a start makes (§619): a dialog
+  over every such group, by its name and the first eight characters of its identifier, or
+  `Not in this database` where no group of the tree has it, each with a box, and **Release** off
+  until a box is ticked, with no accept button, so Enter releases nothing. Each group ticked is a
+  press held for OK, a version `released` naming every version of the group it was shown, written
+  at OK over the store as it stands then, as a press about a name is: a version of the group
+  written apart since stands beside it, and the group stays out of reach (§619); a release all of
+  whose versions were replaced since is left out and named in the log, as is a release of a group
+  that is the bin by OK (§619). The button is hidden while the release waits, as the page reads the
+  store as OK leaves it, and Cancel drops the press (`BinReleaseTests`, `GateTabFitsTests`).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
   the plugin is held back by a store raised above it or written before its format (§652).
 - **It is the only place that takes anything away.** Deleting an entry of the store by hand

@@ -289,6 +289,15 @@ recorded still.
   former bins among them. After starting it again, empty or delete every group that was a bin and
   is no longer.
 
+**A former bin is released on the Store page** of the database's **KPG** tab: **Former bins**, there
+only where the store records such a group, lists every recorded group that is no longer the bin, by
+its name and the first characters of its identifier, and a group the database no longer holds as
+**Not in this database**. **Release** serves each group ticked again under the rules that reach it
+where it sits, once the settings dialog's **OK** writes the release; **Cancel** on either writes
+nothing. The group the database names as its bin now is not listed: it stays out of reach as long as
+it is the bin. A group chosen as the recycle bin on the same dialog's **General** tab is not released
+at **OK** either, and the log gives the reason.
+
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such
 a field nor change or remove it. A field meant for programs needs another name.

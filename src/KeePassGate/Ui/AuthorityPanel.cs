@@ -241,6 +241,7 @@ namespace KeePassGate.Ui
             AskWhichStoreToKeep = ShowStoreChooser;
             AskToSeal = ShowSealForm;
             AskToCompact = ShowCompactForm;
+            AskWhichBinsToRelease = ShowReleaseBinsForm;
             _prompt = prompt ?? new MessageBoxPrompt();
             _log = log ?? NullGateLog.Instance;
             _invitations = invitations;
@@ -459,7 +460,7 @@ namespace KeePassGate.Ui
 
             // The store the other three pages are records of, `STORE.md` §636: its room, what it
             // holds, and Compact store.
-            _store = new StorePanel(CompactStore, ChooseStore);
+            _store = new StorePanel(CompactStore, ChooseStore, ReleaseBins);
             _tabs.TabPages[3].Controls.Add(_store);
             _wrapping.AddRange(_store.Wrapping);
 
@@ -680,6 +681,75 @@ namespace KeePassGate.Ui
         /// the reason <see cref="AskWhichToKeep"/> is.
         /// </summary>
         internal Func<StoreChoice, string, string> AskWhichStoreToKeep { get; set; }
+
+        /// <summary>
+        /// Former bins on the Store page, `STORE.md` §619 and §636: every group the store holds out
+        /// of reach but the current bin is listed, each by its name as the tree holds it, and a
+        /// release of each the operator ticks is held for the dialog's OK as every press on the
+        /// tab is, a version `released` naming each version of the group the page shows,
+        /// `BinActs.Release`, composed again at OK.
+        /// </summary>
+        public void ReleaseBins()
+        {
+            Act(() =>
+            {
+                IReadOnlyList<ReleaseBinRow> rows;
+                using (var reading = _database.Store.Read())
+                {
+                    var names = (_database.Nodes == null ? Enumerable.Empty<IRuledNode>() : _database.Nodes.Held(reading))
+                        .GroupBy(node => node.Id, StringComparer.Ordinal)
+                        .ToDictionary(found => found.Key, found => found.First(), StringComparer.Ordinal);
+                    rows = BinActs.Releasable(reading)
+                        .Select(bin =>
+                        {
+                            IRuledNode node;
+                            return new ReleaseBinRow(bin.Group, names.TryGetValue(bin.Group, out node) ? node.Title : null);
+                        })
+                        .ToList();
+                }
+
+                if (rows.Count == 0)
+                {
+                    return AuthorityChange.Refused("This database's store holds no former recycle bin to release.");
+                }
+
+                var chosen = AskWhichBinsToRelease(rows);
+                if (chosen == null || chosen.Count == 0)
+                {
+                    return null;
+                }
+
+                foreach (var group in chosen)
+                {
+                    var refused = Hold("a release of a former recycle bin", reading =>
+                    {
+                        var bin = BinActs.Releasable(reading).FirstOrDefault(found => string.Equals(found.Group, group, StringComparison.Ordinal));
+                        return bin == null ? null : BinActs.Release(reading, group, bin.Standing, bin.Lost);
+                    });
+                    if (refused != null)
+                    {
+                        return AuthorityChange.Refused("That recycle bin is still out of reach: " + refused + ".");
+                    }
+                }
+
+                return AuthorityChange.Done();
+            });
+        }
+
+        /// <summary>
+        /// Shows the former recycle bins and answers with the groups the operator chose to
+        /// release, none for Cancel. Settable for the reason <see cref="AskWhichToKeep"/> is.
+        /// </summary>
+        internal Func<IReadOnlyList<ReleaseBinRow>, IReadOnlyList<string>> AskWhichBinsToRelease { get; set; }
+
+        private IReadOnlyList<string> ShowReleaseBinsForm(IReadOnlyList<ReleaseBinRow> rows)
+        {
+            using (var form = new ReleaseBinsForm(rows))
+            {
+                form.ShowDialog(FindForm());
+                return form.Chosen;
+            }
+        }
 
         private string ShowStoreChooser(StoreChoice choice, string databaseName)
         {

@@ -104,8 +104,12 @@ namespace KeePassGate.Ui
                 var after = Kept(live).After;
                 if (after != null)
                 {
-                    // A reading of its own, which the caller lets go: what is kept stays.
-                    return StoreReading.Afresh(after.Candidates, after.Deletions);
+                    // A reading of its own, which the caller lets go: what is kept stays. With the
+                    // recycle bin the live reading found, which the Store page leaves out of the
+                    // bins it offers to release, `STORE.md` §619.
+                    var fresh = StoreReading.Afresh(after.Candidates, after.Deletions);
+                    fresh.RecycleBin = live.RecycleBin;
+                    return fresh;
                 }
             }
 
@@ -538,6 +542,7 @@ namespace KeePassGate.Ui
         {
             private readonly IReadOnlyList<StoreCandidate> _candidates;
             private readonly IReadOnlyList<byte[]> _deletions;
+            private readonly string _bin;
             private readonly List<StoreAct> _acts;
 
             private Composition(
@@ -545,6 +550,7 @@ namespace KeePassGate.Ui
             {
                 _candidates = live.Candidates;
                 _deletions = live.Deletions;
+                _bin = CurrentBin(live);
                 _acts = acts;
                 Composed = composed;
                 After = after;
@@ -563,7 +569,7 @@ namespace KeePassGate.Ui
 
             /// <summary>
             /// Whether this was composed for these acts held, over a reading of these very entries
-            /// and deletion records.
+            /// and deletion records, with the same current recycle bin.
             /// </summary>
             public bool For(StoreReading live, IReadOnlyList<StoreAct> acts)
             {
@@ -678,6 +684,9 @@ namespace KeePassGate.Ui
             /// <summary>
             /// Whether this was composed over a reading of these very entries, version for version,
             /// and these deletion records: the same objects are the same text, `StoreVersion.Same`.
+            /// And with the same current recycle bin, which a release of a group is refused for,
+            /// `BinActs.Release`: KeePass's OK writes the General tab's choice of bin before the
+            /// buffer is written, with no entry of the store changed.
             /// </summary>
             /// <remarks>
             /// **It rests on a reading's lists not changing once they are handed out**: a store
@@ -690,7 +699,8 @@ namespace KeePassGate.Ui
             {
                 var candidates = live.Candidates;
                 var deletions = live.Deletions;
-                if (candidates.Count != _candidates.Count || deletions.Count != _deletions.Count)
+                if (candidates.Count != _candidates.Count || deletions.Count != _deletions.Count
+                    || !string.Equals(CurrentBin(live), _bin, StringComparison.Ordinal))
                 {
                     return false;
                 }
@@ -724,6 +734,12 @@ namespace KeePassGate.Ui
                 return true;
             }
 
+            /// <summary>The identifier of the reading's current recycle bin, or null.</summary>
+            private static string CurrentBin(StoreReading reading)
+            {
+                return reading.RecycleBin == null ? null : reading.RecycleBin.Current;
+            }
+
             /// <summary>
             /// The live reading with these acts, those not null, planned together in a single
             /// write and written over it in memory, as OK writes them, or null where that write
@@ -738,7 +754,12 @@ namespace KeePassGate.Ui
                 }
 
                 var applied = write.Applied(live.Candidates, live.Deletions);
-                return StoreReading.Afresh(applied.Key, applied.Value);
+                var fresh = StoreReading.Afresh(applied.Key, applied.Value);
+
+                // With the recycle bin the live reading found, which an act composed over it
+                // asks, `BinActs.Release`.
+                fresh.RecycleBin = live.RecycleBin;
+                return fresh;
             }
 
             /// <summary>

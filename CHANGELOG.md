@@ -50,6 +50,14 @@ on each database:
   would.
 - **A store of format 1 is not read**, above.
 
+### New
+
+- **Former bins, on the Store page**, appears where the store records a group that is no longer
+  the bin, and lists each by its name and the first characters of its identifier. **Release**
+  serves each group ticked again at the settings dialog's OK. What the record covers and the three
+  cases it leaves open, each after a merge, are in
+  [`docs/access-control.md`](docs/access-control.md).
+
 ## 0.3.0, 2026-12-05
 
 0.3 keeps everything the plugin knows about a database in entries of a group of its own, the
