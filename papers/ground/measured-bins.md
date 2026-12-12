@@ -415,8 +415,10 @@ still tell of it (`STORE.md` §621 and §658). The format number itself was not 
   before that write can serve what was deleted into the bin that loses (5.2). A store started again
   passes over the records of bins under the lost key, as decision 19 passes over every record
   (5.3).
-- **The write at KeePass's delete**, if it is ever taken up, closes 4e and nothing that a program
-  other than KeePass with the plugin makes (5.2).
+- **No write at KeePass's delete** (the operator, 2026-12-12). Such a write, taken from the event
+  KeePass raises at the end of every redraw of its main window, would close 4e and nothing that a
+  program other than KeePass with the plugin makes (5.2). It is not taken up: the classes of
+  section 5 stay open and the documents state them, as the three statements above have it.
 
 ## 9. What was not run, and why
 
