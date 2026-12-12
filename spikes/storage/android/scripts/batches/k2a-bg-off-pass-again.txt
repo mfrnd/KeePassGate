@@ -1,0 +1,7 @@
+# cspell:ignore amcoff
+# The two runs of k2a-bg-off-silent-more.txt a pass of the watch came during, again under their own
+# tags: bg-b-amcoff-r20, the pass in its load and before its thaw, and r26, before its thaw. A
+# background case a pass came during is run again (RUN.md 5.7). Laid out apart and read in its
+# place, over the run the pass came during.
+bg-off SOLD - bg-b-amcoff-r20 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r26 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
