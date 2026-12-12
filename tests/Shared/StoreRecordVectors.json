@@ -1,5 +1,17 @@
 {
-  "about": "Records in the forms STORE.md 614, 615 and 648 fix, and summary entries in the form of 611, composed by dumps, mac and ident of probe/store.py of spikes/storage/probes/store-as-a-whole on spikes/storage-survival, as rec of vectors.py beside the probe composes them, and never from this side. Each record holds the store key, its kind, the members it was composed from, its content text, its check, the subject and the number in bytes 9 and 10 its identifier was made of, its identifier, and every string of its entry. A summary entry also holds its items in the order they were given; its strings number them in ordinal order of their text, as the probe's Encoder numbers them. The store key is keybytes('one') of store.py. The values are invented. In an authority, ca and host are 96 invented bytes each in base64 and no PKCS#12, sniKey is 32 invented bytes in base64, and id is 32 invented bytes in hexadecimal and the digest of nothing in ca: the core reads such a record as an authority, and the reading of STORE.md 614 finds the authority not whole. Every der is a certificate in DER made here that decodes, with the base point of P-256 as its key and a signature nobody checks, and every admission key is the SHA-256 of a der, so an admission reads as STORE.md 615 has it. The client paired with the first certificate, renewed it to the second, and renewed the second to the third and the fourth. Every list, in profiles, renewed and after, is sorted, as the probe writes every list. No record holds v, as STORE.md 607 has it. An item withdrawn is in the form that S29 settles for STORE.md 611, 648 and 658: it restates a single withdrawn record of this file, holding that record's identifier as id and its certificate, renewed and from text for text, and no from where the record holds none. The second summary entry of height 2 restates both withdrawn records of this file. An addition and a removal of a profile name are in the form STORE.md 616 fixes, each naming reader: the addition holds name and after, and the removal name alone. The second addition names the removal of this file in after, and the summary entry that restates a removal holds the item removed of STORE.md 611, with the removal's name and its identifier as id. A version of a profile's row at a node and a version of a node's switch are records of kind version, with the store's rows switched on and the identifier in the form split of store.py, in the form by what arrived (the form seen of S34-DESIGN.md) with a removed row taken off for real. The object of a row is rule:, the node's identifier in 32 lowercase hexadecimal characters, a slash and the profile's name; the object of a switch is switch: and the node's identifier. Each text is store.py's doc over the model's value, configured for the full mask, with the model's letters written as the product writes them: row: and the letters granted, row: alone for an empty rule; off: and the letters that arrived for the profile when the rule was taken off, off: alone where nothing arrived; off:deny for a rule taken off while the node's own switch refused; sw:deny; and sw:inherit followed, for each profile at least a letter arrived for, by a space, the name, = and its letters, sw:inherit alone where nothing arrived for any profile. The model writes every mask in lower case and in alphabetical order (off:alr, sw:inherit pf=alr); the texts here write it in capitals in the order of CRUSDLAP (off:RLA, sw:inherit pf=RLA), each letter at most once. Both write a switch's items with the names in ascending ordinal order, which puts Zeta before p-b and p-b before pa. The identifier of a row's version holds the subject hash over the object before the slash and, in bytes 9 and 10, the profile's tag, the first two bytes of HMAC-SHA256 under the store key over name, a line feed and the profile's name; its subject and its number are those, the number the tag read as a big-endian number, and profileTags holds each tag. The label name is that of no kind and of nothing else keyed under a store key: the check is keyed under the kind's name, a kind's tag under tag, a subject's hash under subject and a key's name under key. The identifier of a switch's version holds the subject hash over its object and zero. The node is bb repeated 16 times and the rows are of the model's pf and pg. The versions of a row and of the switch here are composed apart and name nothing, but for three: the rule taken off renewed by a write above names the version taken off with RLA and records CRUDLA, what arrives after that write; the switch renewed by a write above names the switch inheriting with a mask for each profile and changes the letters of pf alone; and a version of pf that grants R names in after the version that grants RU and the version taken off with RLA, which it replaces. The summary entry of height 1 that restates rules holds the item format and an item version for each of those versions, each with the version's identifier as id and its object, after and text. texts holds texts of a row and of a switch, each with the model's own text where the script's reader takes it and null where it refuses it: a mask in capitals of the letters of CRUSDLAP in that order, each at most once; off:deny exactly; sw:deny exactly; sw:inherit and items, each a single space, a name of 1 to 64 ASCII letters, digits, - and _ other than default, = and a mask of at least a letter, the names in ascending ordinal order and so each once, and nothing after the last item. That reader is the script's own, before store.py's undoc, which takes some of the texts refused here; read.py raises on every text the reader refuses, so no store of these vectors holds such a text and no reading answers for it. The model holds a switch under an object of its own name, sw: and the node, which store.py writes as switch: and the node's identifier, and its acts compose a version at the write, with no buffer between a press and the write; the records here are composed by rec and by no act. The records whose names hold settle, lost or carrying it on are in the form of the refinement of measured-lost-settled: a version of a row or of a switch holds, beside after, a member lost, the identifiers of the lost versions at its place that the write settles for its own object and every identifier the versions it replaces hold in lost, sorted and separated by a single space as after is, and absent where there is none, so every other record of this file is as it was. after names only the versions of its own object it replaces and what those name in after. The three versions named lost are composed here so that their identifiers are of the place of the row of pf at N, of the same row, and of N's switch; no store of the meanings or the writes holds their content, which is what makes them lost. The summary entry that restates versions that settle lost versions holds an item for each, the item holding lost as the version does, and no lost where the version holds none. The records whose names hold an answer, a lift or a refusal are the standing answers to a renewal of measured-renewal-answers: a version of the object renew: and the client key of this file's admissions, the key of the client's first certificate in 64 lowercase hexadecimal characters, its subject that object and its number 0. Its doc is refuse:forever, refuse:until: and a moment, RFC 3339 in UTC to the second in 20 characters, or ask, the lift. The moments are 2026-12-14T23:00:00Z and 2027-03-31T22:00:00Z, the first midnight of two days where the operator is, written in UTC; the clock the meanings and the writes read them at is 2026-11-22T12:00:00Z, before both, 2027-01-15T12:00:00Z, between them, and 2027-06-01T12:00:00Z, after both. A refusal names nothing or the versions it replaces; a lift names in after the versions it replaces and in lost the lost versions it settles, and carries on what the versions it replaces name in lost. The version refusing forever whose content no store holds is composed so that its identifier is lost wherever a store holds its deletion record and nothing names it. The answer whose text is out of form holds a day with no time. The summary entry restating answers holds an item for four of them, the item holding lost as the version does. renewalTexts holds texts of an answer, each with what read.py's reader makes of it, the answer and, for until, the moment, and null for a text out of form: a text is in form only where composing what was read gives the same bytes, so a fraction of a second, an offset, lower case, a space, a day with no time, a moment that is no date and anything after the text are out of form. The texts of rules are under texts, as before. The records whose names hold the seal's are the versions granting nothing that Seal again writes, measured in measured-seal, each composed from the plan read.py's listing makes over the store of the meanings file named stopped: a lost version of a row, of the switch, and a lost answer: an empty rule, row:, for a row, the switch refusing, sw:deny, for a switch, and refuse:forever for an answer; after names every version of the object in force and what those name in after, and lost the lost versions the store's deletion records tell of and what the versions in force name in lost. The summary entry restating the seal's versions holds an item for each. The records whose names begin with kept and format are the records of a store started again, measured in measured-started-again: the stop a start writes under the key one, which it sets aside, naming the key two, the new key, with an empty after, which no summary entry under one restates; the keep record it writes under two naming one, which names the stop in after so that the stop counts for nothing while two is found; the keep record Seal again writes under one over a store the start stopped, once two is found no more, naming two and the stop in after; the version record under two; and the summary entry under two restating the start's keep record and the format. A key is named by the HMAC-SHA256 under that key over key, the key-names of the full file. The records whose names begin with replaced are the ledgers of replaced entries of measured-compaction: kind replaced, about store, with 0 in bytes 9 and 10, its content holding nonce alone, and its names, given beside it, in strings KPG.S.0001 onward, each a list of identifiers ascending by ordinal across the whole record, separated by single spaces, at most 262,144 characters a string, so that a string holds 7,943 names and the next string the rest. The summary entry of the compaction names nothing in after. The three further records whose names begin with kept are those the choice of a store among several writes (STORE.md 649, measured in measured-kept-store with the stop): under the key two, which it sets aside, a stop, a keep record naming the key kept, one, with nothing in after, which no summary entry under two restates; and under the key one, kept, keep records each naming the key two and in after every keep record its writer read under any key found, as a record, an item or a deletion record, and the stop its write makes: the stop alone, over two stores whose first authorities were made apart; and the start's stop, the start's keep record, the keep record of Seal again and its own stop, over the circle those leave once the key of the store started again comes back beside the store sealed again.",
+  "about": "Records in the forms STORE.md 614, 615 and 648 fix, and summary entries in the form of 611, composed by dumps, mac and ident of probe/store.py of spikes/storage/probes/store-as-a-whole on spikes/storage-survival, as rec of vectors.py beside the probe composes them, and never from this side. Each record holds the store key, its kind, the members it was composed from, its content text, its check, the subject and the number in bytes 9 and 10 its identifier was made of, its identifier, and every string of its entry. A summary entry also holds its items in the order they were given; its strings number them in ordinal order of their text, as the probe's Encoder numbers them. The store key is keybytes('one') of store.py. The values are invented. In an authority, ca and host are 96 invented bytes each in base64 and no PKCS#12, sniKey is 32 invented bytes in base64, and id is 32 invented bytes in hexadecimal and the digest of nothing in ca: the core reads such a record as an authority, and the reading of STORE.md 614 finds the authority not whole. Every der is a certificate in DER made here that decodes, with the base point of P-256 as its key and a signature nobody checks, and every admission key is the SHA-256 of a der, so an admission reads as STORE.md 615 has it. The client paired with the first certificate, renewed it to the second, and renewed the second to the third and the fourth. Every list, in profiles, renewed and after, is sorted, as the probe writes every list. No record holds v, as STORE.md 607 has it. An item withdrawn is in the form that S29 settles for STORE.md 611, 648 and 658: it restates a single withdrawn record of this file, holding that record's identifier as id and its certificate, renewed and from text for text, and no from where the record holds none. The second summary entry of height 2 restates both withdrawn records of this file. An addition and a removal of a profile name are in the form STORE.md 616 fixes, each naming reader: the addition holds name and after, and the removal name alone. The second addition names the removal of this file in after, and the summary entry that restates a removal holds the item removed of STORE.md 611, with the removal's name and its identifier as id. A version of a profile's row at a node and a version of a node's switch are records of kind version, with the store's rows switched on and the identifier in the form split of store.py, in the form by what arrived (the form seen of S34-DESIGN.md) with a removed row taken off for real. The object of a row is rule:, the node's identifier in 32 lowercase hexadecimal characters, a slash and the profile's name; the object of a switch is switch: and the node's identifier. Each text is store.py's doc over the model's value, configured for the full mask, with the model's letters written as the product writes them: row: and the letters granted, row: alone for an empty rule; off: and the letters that arrived for the profile when the rule was taken off, off: alone where nothing arrived; off:deny for a rule taken off while the node's own switch refused; sw:deny; and sw:inherit followed, for each profile at least a letter arrived for, by a space, the name, = and its letters, sw:inherit alone where nothing arrived for any profile. The model writes every mask in lower case and in alphabetical order (off:alr, sw:inherit pf=alr); the texts here write it in capitals in the order of CRUSDLAP (off:RLA, sw:inherit pf=RLA), each letter at most once. Both write a switch's items with the names in ascending ordinal order, which puts Zeta before p-b and p-b before pa. The identifier of a row's version holds the subject hash over the object before the slash and, in bytes 9 and 10, the profile's tag, the first two bytes of HMAC-SHA256 under the store key over name, a line feed and the profile's name; its subject and its number are those, the number the tag read as a big-endian number, and profileTags holds each tag. The label name is that of no kind and of nothing else keyed under a store key: the check is keyed under the kind's name, a kind's tag under tag, a subject's hash under subject and a key's name under key. The identifier of a switch's version holds the subject hash over its object and zero. The node is bb repeated 16 times and the rows are of the model's pf and pg. The versions of a row and of the switch here are composed apart and name nothing, but for three: the rule taken off renewed by a write above names the version taken off with RLA and records CRUDLA, what arrives after that write; the switch renewed by a write above names the switch inheriting with a mask for each profile and changes the letters of pf alone; and a version of pf that grants R names in after the version that grants RU and the version taken off with RLA, which it replaces. The summary entry of height 1 that restates rules holds the item format and an item version for each of those versions, each with the version's identifier as id and its object, after and text. texts holds texts of a row and of a switch, each with the model's own text where the script's reader takes it and null where it refuses it: a mask in capitals of the letters of CRUSDLAP in that order, each at most once; off:deny exactly; sw:deny exactly; sw:inherit and items, each a single space, a name of 1 to 64 ASCII letters, digits, - and _ other than default, = and a mask of at least a letter, the names in ascending ordinal order and so each once, and nothing after the last item. That reader is the script's own, before store.py's undoc, which takes some of the texts refused here; read.py raises on every text the reader refuses, so no store of these vectors holds such a text and no reading answers for it. The model holds a switch under an object of its own name, sw: and the node, which store.py writes as switch: and the node's identifier, and its acts compose a version at the write, with no buffer between a press and the write; the records here are composed by rec and by no act. The records whose names hold settle, lost or carrying it on are in the form of the refinement of measured-lost-settled: a version of a row or of a switch holds, beside after, a member lost, the identifiers of the lost versions at its place that the write settles for its own object and every identifier the versions it replaces hold in lost, sorted and separated by a single space as after is, and absent where there is none, so every other record of this file is as it was. after names only the versions of its own object it replaces and what those name in after. The three versions named lost are composed here so that their identifiers are of the place of the row of pf at N, of the same row, and of N's switch; no store of the meanings or the writes holds their content, which is what makes them lost. The summary entry that restates versions that settle lost versions holds an item for each, the item holding lost as the version does, and no lost where the version holds none. The records whose names hold an answer, a lift or a refusal are the standing answers to a renewal of measured-renewal-answers: a version of the object renew: and the client key of this file's admissions, the key of the client's first certificate in 64 lowercase hexadecimal characters, its subject that object and its number 0. Its doc is refuse:forever, refuse:until: and a moment, RFC 3339 in UTC to the second in 20 characters, or ask, the lift. The moments are 2026-12-14T23:00:00Z and 2027-03-31T22:00:00Z, the first midnight of two days where the operator is, written in UTC; the clock the meanings and the writes read them at is 2026-11-22T12:00:00Z, before both, 2027-01-15T12:00:00Z, between them, and 2027-06-01T12:00:00Z, after both. A refusal names nothing or the versions it replaces; a lift names in after the versions it replaces and in lost the lost versions it settles, and carries on what the versions it replaces name in lost. The version refusing forever whose content no store holds is composed so that its identifier is lost wherever a store holds its deletion record and nothing names it. The answer whose text is out of form holds a day with no time. The summary entry restating answers holds an item for four of them, the item holding lost as the version does. renewalTexts holds texts of an answer, each with what read.py's reader makes of it, the answer and, for until, the moment, and null for a text out of form: a text is in form only where composing what was read gives the same bytes, so a fraction of a second, an offset, lower case, a space, a day with no time, a moment that is no date and anything after the text are out of form. The texts of rules are under texts, as before. The records whose names hold the seal's are the versions granting nothing that Seal again writes, measured in measured-seal, each composed from the plan read.py's listing makes over the store of the meanings file named stopped: a lost version of a row, of the switch, and a lost answer: an empty rule, row:, for a row, the switch refusing, sw:deny, for a switch, and refuse:forever for an answer; after names every version of the object in force and what those name in after, and lost the lost versions the store's deletion records tell of and what the versions in force name in lost. The summary entry restating the seal's versions holds an item for each. The records whose names begin with kept and format are the records of a store started again, measured in measured-started-again: the stop a start writes under the key one, which it sets aside, naming the key two, the new key, with an empty after, which no summary entry under one restates; the keep record it writes under two naming one, which names the stop in after so that the stop counts for nothing while two is found; the keep record Seal again writes under one over a store the start stopped, once two is found no more, naming two and the stop in after; the version record under two; and the summary entry under two restating the start's keep record and the format. A key is named by the HMAC-SHA256 under that key over key, the key-names of the full file. The records whose names begin with replaced are the ledgers of replaced entries of measured-compaction: kind replaced, about store, with 0 in bytes 9 and 10, its content holding nonce alone, and its names, given beside it, in strings KPG.S.0001 onward, each a list of identifiers ascending by ordinal across the whole record, separated by single spaces, at most 262,144 characters a string, so that a string holds 7,943 names and the next string the rest. The summary entry of the compaction names nothing in after. The three further records whose names begin with kept are those the choice of a store among several writes (STORE.md 649, measured in measured-kept-store with the stop): under the key two, which it sets aside, a stop, a keep record naming the key kept, one, with nothing in after, which no summary entry under two restates; and under the key one, kept, keep records each naming the key two and in after every keep record its writer read under any key found, as a record, an item or a deletion record, and the stop its write makes: the stop alone, over two stores whose first authorities were made apart; and the start's stop, the start's keep record, the keep record of Seal again and its own stop, over the circle those leave once the key of the store started again comes back beside the store sealed again. The records whose names hold a bin or a release are the recycle bin as a record of the store of measured-bins, review 4's T049: a version of the object bin: and a group's identifier in 32 lowercase hexadecimal characters, its subject that object and its number 0. Its doc is bin, which holds the group out of the API's reach, or released, by which the operator serves the group again; any other text is out of form and holds the group out of reach, as bin does. A release names in after the versions it replaces and in lost the lost versions it settles. The version whose content no store holds is composed so that its identifier is lost wherever a store holds its deletion record and nothing names it. The summary entry restating a bin and a release holds an item for a bin of the group below N and for the release. binTexts holds texts of a bin's version, each with whether read.py reads it as a release; every other text holds the group.",
+  "binTexts": {
+    "": false,
+    "Bin": false,
+    "Released": false,
+    "bin": false,
+    "bin:": false,
+    "const:": false,
+    "const:rw": false,
+    "refuse:forever": false,
+    "released": true,
+    "released ": false
+  },
   "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
   "profileTags": {
     "pf": "bf7f",
@@ -79,33 +91,33 @@
       "subject": "client:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840"
     },
     "format, the version record a start writes under the new key": {
-      "check": "812869d2fa1dc18c3a686b2bdb3d90307d5184c85a70ef0d912881b3095a0628",
-      "content": "{\"format\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"plugin\":\"0.3.0\"}",
-      "id": "d99f4a83ddc672e00001812869d2fa1d",
+      "check": "196c7762bea274d17c9c8a03512b917be11ab5c4adb8c039bae1b1778f83701d",
+      "content": "{\"format\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"plugin\":\"0.4.0\"}",
+      "id": "d99f4aa9115a7e140002196c7762bea2",
       "key": "2f5c61cb7e569ec41c22b06f8d0431df0d67cb4d21034bde1fdeb601f38482ab",
       "kind": "format",
       "members": {
-        "format": "1",
+        "format": "2",
         "nonce": "00112233445566778899aabbccddeeff",
-        "plugin": "0.3.0"
+        "plugin": "0.4.0"
       },
-      "number": 1,
+      "number": 2,
       "strings": {
-        "KPG.Data": "{\"format\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"plugin\":\"0.3.0\"}",
+        "KPG.Data": "{\"format\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"plugin\":\"0.4.0\"}",
         "KPG.Kind": "format",
-        "KPG.Mac": "812869d2fa1dc18c3a686b2bdb3d90307d5184c85a70ef0d912881b3095a0628"
+        "KPG.Mac": "196c7762bea274d17c9c8a03512b917be11ab5c4adb8c039bae1b1778f83701d"
       },
-      "subject": "format:1"
+      "subject": "format:2"
     },
     "head of height 1": {
-      "check": "93e143624c3aa814fb10eecde57aa3f9158118670455fc322b6792324530e082",
+      "check": "9551ea9e2efcdf580dec77d5e430d8af498ab1afc62735a711a15c828c27d15a",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de78000193e143624c3a",
+      "id": "e34b4d9d4d36de7800019551ea9e2efc",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         }
       ],
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
@@ -119,20 +131,20 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "93e143624c3aa814fb10eecde57aa3f9158118670455fc322b6792324530e082",
-        "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.Mac": "9551ea9e2efcdf580dec77d5e430d8af498ab1afc62735a711a15c828c27d15a",
+        "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1 under the new key, restating the keep record of the start": {
-      "check": "0011be6c5c39b9606d1a728ea477a131cc98eeb534fa026082c0cf1abedc5142",
+      "check": "9f22a28a47f906bdc7717c67be75b152c8456f43b942703ac2392a14c3fff599",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "36b46993427b157000010011be6c5c39",
+      "id": "36b46993427b157000019f22a28a47f9",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "67c05e9cb0a5176b0000cb609c4becbe",
@@ -152,21 +164,21 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "0011be6c5c39b9606d1a728ea477a131cc98eeb534fa026082c0cf1abedc5142",
+        "KPG.Mac": "9f22a28a47f906bdc7717c67be75b152c8456f43b942703ac2392a14c3fff599",
         "KPG.S.0001": "{\"after\":\"67c05e9cb0a5176b0000cb609c4becbe\",\"id\":\"a532628c59496104000043a3a6d394b1\",\"key\":\"97ab9bba10be467b10a746654fe243cf965681999a80b3c4056ef2e1c62fd113\",\"kind\":\"kept\"}",
-        "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1, made apart": {
-      "check": "c78dbdfcf14303584772522c41610a15598a394e95e6c132b2d62ff1ec5b8dd0",
+      "check": "25e7dbc6b54136e21e4f2d52b09f81ad861e38ac2848b114e49cb96c3b4a5d48",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
-      "id": "e34b4d9d4d36de780001c78dbdfcf143",
+      "id": "e34b4d9d4d36de78000125e7dbc6b541",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         }
       ],
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
@@ -180,20 +192,63 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "c78dbdfcf14303584772522c41610a15598a394e95e6c132b2d62ff1ec5b8dd0",
-        "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.Mac": "25e7dbc6b54136e21e4f2d52b09f81ad861e38ac2848b114e49cb96c3b4a5d48",
+        "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
+      },
+      "subject": "store"
+    },
+    "head of height 1, restating a bin and a release": {
+      "check": "906b1e0fb1357b98e655a8f59cc2c7f35a7d4050f8839dc520c07f0b4aba8395",
+      "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
+      "id": "e34b4d9d4d36de780001906b1e0fb135",
+      "items": [
+        {
+          "format": "2",
+          "kind": "format",
+          "plugin": "0.4.0"
+        },
+        {
+          "after": "",
+          "doc": "bin",
+          "id": "d19b34d137eb064e0000b812e82a2d7a",
+          "kind": "version",
+          "object": "bin:cccccccccccccccccccccccccccccccc"
+        },
+        {
+          "after": "d19b34113e49313a0000e74dc5a97044",
+          "doc": "released",
+          "id": "d19b34113e49313a000086f31a0eab25",
+          "kind": "version",
+          "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "head",
+      "members": {
+        "after": "",
+        "height": "1",
+        "nonce": "00112233445566778899aabbccddeeff"
+      },
+      "number": 1,
+      "strings": {
+        "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
+        "KPG.Kind": "head",
+        "KPG.Mac": "906b1e0fb1357b98e655a8f59cc2c7f35a7d4050f8839dc520c07f0b4aba8395",
+        "KPG.S.0001": "{\"after\":\"\",\"doc\":\"bin\",\"id\":\"d19b34d137eb064e0000b812e82a2d7a\",\"kind\":\"version\",\"object\":\"bin:cccccccccccccccccccccccccccccccc\"}",
+        "KPG.S.0002": "{\"after\":\"d19b34113e49313a0000e74dc5a97044\",\"doc\":\"released\",\"id\":\"d19b34113e49313a000086f31a0eab25\",\"kind\":\"version\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.S.0003": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1, restating a removal": {
-      "check": "38b1edb1f975299b399bc8de0373b37622a8153c46a067872699e3c0d0f3a809",
+      "check": "1763e1cacfd10a1f041761a3b3bf14eb3809d3fb3e01cd422a95ce0cedd3e3c0",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de78000138b1edb1f975",
+      "id": "e34b4d9d4d36de7800011763e1cacfd1",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "id": "3f3cb0f2b5a1afa0000077b5cbd11779",
@@ -212,21 +267,21 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "38b1edb1f975299b399bc8de0373b37622a8153c46a067872699e3c0d0f3a809",
-        "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+        "KPG.Mac": "1763e1cacfd10a1f041761a3b3bf14eb3809d3fb3e01cd422a95ce0cedd3e3c0",
+        "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
         "KPG.S.0002": "{\"id\":\"3f3cb0f2b5a1afa0000077b5cbd11779\",\"kind\":\"removed\",\"name\":\"reader\"}"
       },
       "subject": "store"
     },
     "head of height 1, restating answers": {
-      "check": "6a07d2eef60ec9b18a4b67533ef3179bd280f3a76d239698bf582b77566f655e",
+      "check": "59f7c47f8a90d93301382c5c3d987449fbc34645c79013a163a2dbea4535a1a0",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de7800016a07d2eef60e",
+      "id": "e34b4d9d4d36de78000159f7c47f8a90",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "",
@@ -269,24 +324,24 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "6a07d2eef60ec9b18a4b67533ef3179bd280f3a76d239698bf582b77566f655e",
+        "KPG.Mac": "59f7c47f8a90d93301382c5c3d987449fbc34645c79013a163a2dbea4535a1a0",
         "KPG.S.0001": "{\"after\":\"\",\"doc\":\"ask\",\"id\":\"d19b3466bee95a160000f0bbcdae2e75\",\"kind\":\"version\",\"lost\":\"d19b3466bee95a16000018e8a052f3b3\",\"object\":\"renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"}",
         "KPG.S.0002": "{\"after\":\"\",\"doc\":\"refuse:until:2026-12-14T23:00:00Z\",\"id\":\"d19b3466bee95a1600001562e03c089e\",\"kind\":\"version\",\"object\":\"renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"}",
         "KPG.S.0003": "{\"after\":\"\",\"doc\":\"refuse:until:2027-03-31T22:00:00Z\",\"id\":\"d19b3466bee95a1600004a0c0fc533fb\",\"kind\":\"version\",\"object\":\"renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"}",
         "KPG.S.0004": "{\"after\":\"d19b3466bee95a160000e445ac4e0427 d19b3466bee95a160000f623fd7aca9c\",\"doc\":\"refuse:until:2027-03-31T22:00:00Z\",\"id\":\"d19b3466bee95a1600005dc67464cbd8\",\"kind\":\"version\",\"object\":\"renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"}",
-        "KPG.S.0005": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0005": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1, restating rules": {
-      "check": "f7cb7bffa0b2b5d7c05ce12dd26f968b89aa0e5eb7c13820bc78383bee84fe47",
+      "check": "6ba8bd0083ac6a4dc9ebd6bd545b83a551932ac635ace05c322a3c69a63f4594",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de780001f7cb7bffa0b2",
+      "id": "e34b4d9d4d36de7800016ba8bd0083ac",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "",
@@ -377,7 +432,7 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "f7cb7bffa0b2b5d7c05ce12dd26f968b89aa0e5eb7c13820bc78383bee84fe47",
+        "KPG.Mac": "6ba8bd0083ac6a4dc9ebd6bd545b83a551932ac635ace05c322a3c69a63f4594",
         "KPG.S.0001": "{\"after\":\"\",\"doc\":\"off:\",\"id\":\"d19b349eecd02b8ebf7fbb626f3d126d\",\"kind\":\"version\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0002": "{\"after\":\"\",\"doc\":\"off:RLA\",\"id\":\"d19b349eecd02b8ebf7ffb4f223af7c6\",\"kind\":\"version\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0003": "{\"after\":\"\",\"doc\":\"off:deny\",\"id\":\"d19b349eecd02b8ebf7f787cb91ceff4\",\"kind\":\"version\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
@@ -389,19 +444,19 @@
         "KPG.S.0009": "{\"after\":\"d19b349eecd02b8ebf7f9349081d494a d19b349eecd02b8ebf7ffb4f223af7c6\",\"doc\":\"row:R\",\"id\":\"d19b349eecd02b8ebf7fbb981776e184\",\"kind\":\"version\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0010": "{\"after\":\"d19b349eecd02b8ebf7ffb4f223af7c6\",\"doc\":\"off:CRUDLA\",\"id\":\"d19b349eecd02b8ebf7fd6862c2b9137\",\"kind\":\"version\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0011": "{\"after\":\"d19b34e20b58655d00005221af506e91\",\"doc\":\"sw:inherit Zeta=C p-b=U pa=RL pf=CRUDLA pg=R\",\"id\":\"d19b34e20b58655d0000d83f0dbda6a1\",\"kind\":\"version\",\"object\":\"switch:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
-        "KPG.S.0012": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0012": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1, restating the seal's versions": {
-      "check": "8cbaa7d5431031b3661066b22c2fcd0f72f684d32cc6b56e0b27d0b8dcf7dced",
+      "check": "b146e5429e252cc733bd98612ce471a148e59a7cfbd4591acf088f25c53d0ac4",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de7800018cbaa7d54310",
+      "id": "e34b4d9d4d36de780001b146e5429e25",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "d19b349eecd02b8ebf7fa820043278a0",
@@ -439,23 +494,23 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "8cbaa7d5431031b3661066b22c2fcd0f72f684d32cc6b56e0b27d0b8dcf7dced",
+        "KPG.Mac": "b146e5429e252cc733bd98612ce471a148e59a7cfbd4591acf088f25c53d0ac4",
         "KPG.S.0001": "{\"after\":\"\",\"doc\":\"sw:deny\",\"id\":\"d19b34e20b58655d00006c6368985edb\",\"kind\":\"version\",\"lost\":\"d19b34e20b58655d00000a6daa1c9f61\",\"object\":\"switch:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
         "KPG.S.0002": "{\"after\":\"d19b3466bee95a1600008d35726fb827\",\"doc\":\"refuse:forever\",\"id\":\"d19b3466bee95a1600004116685d4359\",\"kind\":\"version\",\"lost\":\"d19b3466bee95a160000e445ac4e0427\",\"object\":\"renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\"}",
         "KPG.S.0003": "{\"after\":\"d19b349eecd02b8ebf7fa820043278a0\",\"doc\":\"row:\",\"id\":\"d19b349eecd02b8ebf7ffa579371e52d\",\"kind\":\"version\",\"lost\":\"d19b349eecd02b8ebf7fa66dcb602d83\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
-        "KPG.S.0004": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0004": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 1, restating versions that settle lost versions": {
-      "check": "b58d1ef91ff813fe6dfdead9bb53a72c8dbc265a539c28217a3e1b7bb06614e5",
+      "check": "18d1111a375010ce5526244fd75aa78757b7f975a20d2d9960a00f8074e5e756",
       "content": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de780001b58d1ef91ff8",
+      "id": "e34b4d9d4d36de78000118d1111a3750",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "",
@@ -493,23 +548,23 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "b58d1ef91ff813fe6dfdead9bb53a72c8dbc265a539c28217a3e1b7bb06614e5",
+        "KPG.Mac": "18d1111a375010ce5526244fd75aa78757b7f975a20d2d9960a00f8074e5e756",
         "KPG.S.0001": "{\"after\":\"\",\"doc\":\"row:RU\",\"id\":\"d19b349eecd02b8ebf7f4a6a8b854cbc\",\"kind\":\"version\",\"lost\":\"d19b349eecd02b8ebf7fd1c13c057d76 d19b349eecd02b8ebf7ffa9ab5ff041c\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0002": "{\"after\":\"d19b349eecd02b8ebf7f9349081d494a d19b349eecd02b8ebf7ffbfc0407557d\",\"doc\":\"row:RU\",\"id\":\"d19b349eecd02b8ebf7f7260d9ef9bf9\",\"kind\":\"version\",\"lost\":\"d19b349eecd02b8ebf7ffa9ab5ff041c\",\"object\":\"rule:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/pf\"}",
         "KPG.S.0003": "{\"after\":\"d19b34e20b58655d00000a6daa1c9f61\",\"doc\":\"sw:deny\",\"id\":\"d19b34e20b58655d00002512bcf647b9\",\"kind\":\"version\",\"lost\":\"d19b34e20b58655d0000ab5033930aed\",\"object\":\"switch:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
-        "KPG.S.0004": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0004": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 2": {
-      "check": "853edf0b9c7bc3fd862b3ebae3ee980e591569705eb4b704aa62811fd1cbe7b8",
-      "content": "{\"after\":\"e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143\",\"height\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de780002853edf0b9c7b",
+      "check": "d478bf68142c8c9704c18874b3b9b4a60b044be9d1373249ee4a105cf70f476b",
+      "content": "{\"after\":\"e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc\",\"height\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
+      "id": "e34b4d9d4d36de780002d478bf68142c",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "authority": "4cbc721e473acb0959938023e56a98247578ab54269ffbecb73a8f2a907747b4",
@@ -530,31 +585,31 @@
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
       "kind": "head",
       "members": {
-        "after": "e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143",
+        "after": "e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc",
         "height": "2",
         "nonce": "00112233445566778899aabbccddeeff"
       },
       "number": 2,
       "strings": {
-        "KPG.Data": "{\"after\":\"e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143\",\"height\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
+        "KPG.Data": "{\"after\":\"e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc\",\"height\":\"2\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "853edf0b9c7bc3fd862b3ebae3ee980e591569705eb4b704aa62811fd1cbe7b8",
+        "KPG.Mac": "d478bf68142c8c9704c18874b3b9b4a60b044be9d1373249ee4a105cf70f476b",
         "KPG.S.0001": "{\"authority\":\"4cbc721e473acb0959938023e56a98247578ab54269ffbecb73a8f2a907747b4\",\"kind\":\"retired\"}",
         "KPG.S.0002": "{\"certificate\":\"cbeb1b2e5e943a9f5fbee268808ea4352f99a4bfbd4fd3f2a94d18a6e9dd2c5d\",\"from\":\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\",\"id\":\"e3e857884569126f0000757d9fc339d8\",\"kind\":\"withdrawn\",\"renewed\":\"45c258b369ba672883e307000d57ecbb8026f18d2f1120feb9832e5237434d58 cd0f5b36fc5627ce71842b25ddb40178d7a57d9ae53521ba6305827639a60f6a\"}",
         "KPG.S.0003": "{\"client\":\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\",\"kind\":\"revoked\"}",
-        "KPG.S.0004": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0004": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head of height 2, restating both withdrawn records": {
-      "check": "2873511b600fcda45cac6a74566a273ec7a86da6ac2f05e5c25524746f5db4af",
-      "content": "{\"after\":\"e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143\",\"height\":\"2\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
-      "id": "e34b4d9d4d36de7800022873511b600f",
+      "check": "d6b36c57d1b7d36705d784e58eaa02f353561caef269b2a76efb60044fe957d7",
+      "content": "{\"after\":\"e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc\",\"height\":\"2\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
+      "id": "e34b4d9d4d36de780002d6b36c57d1b7",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "certificate": "cbeb1b2e5e943a9f5fbee268808ea4352f99a4bfbd4fd3f2a94d18a6e9dd2c5d",
@@ -573,30 +628,30 @@
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
       "kind": "head",
       "members": {
-        "after": "e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143",
+        "after": "e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc",
         "height": "2",
         "nonce": "ffeeddccbbaa99887766554433221100"
       },
       "number": 2,
       "strings": {
-        "KPG.Data": "{\"after\":\"e34b4d9d4d36de78000193e143624c3a e34b4d9d4d36de780001c78dbdfcf143\",\"height\":\"2\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
+        "KPG.Data": "{\"after\":\"e34b4d9d4d36de78000125e7dbc6b541 e34b4d9d4d36de7800019551ea9e2efc\",\"height\":\"2\",\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "2873511b600fcda45cac6a74566a273ec7a86da6ac2f05e5c25524746f5db4af",
+        "KPG.Mac": "d6b36c57d1b7d36705d784e58eaa02f353561caef269b2a76efb60044fe957d7",
         "KPG.S.0001": "{\"certificate\":\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\",\"id\":\"e3e857dda31bc16100001b33c924d874\",\"kind\":\"withdrawn\",\"renewed\":\"\"}",
         "KPG.S.0002": "{\"certificate\":\"cbeb1b2e5e943a9f5fbee268808ea4352f99a4bfbd4fd3f2a94d18a6e9dd2c5d\",\"from\":\"1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840\",\"id\":\"e3e857884569126f0000757d9fc339d8\",\"kind\":\"withdrawn\",\"renewed\":\"45c258b369ba672883e307000d57ecbb8026f18d2f1120feb9832e5237434d58 cd0f5b36fc5627ce71842b25ddb40178d7a57d9ae53521ba6305827639a60f6a\"}",
-        "KPG.S.0003": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0003": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
     "head, the summary entry a compaction writes, its after empty": {
-      "check": "8a064df9e1275686cb19dbcb26b6cc882428fe94a72bd5dc976673b8b86745fd",
+      "check": "a2acf194c656f922d2ece2f9fc06b4bbf2aa52787e65ed8969e6e60c95a013de",
       "content": "{\"after\":\"\",\"height\":\"3\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "e34b4d9d4d36de7800038a064df9e127",
+      "id": "e34b4d9d4d36de780003a2acf194c656",
       "items": [
         {
-          "format": "1",
+          "format": "2",
           "kind": "format",
-          "plugin": "0.3.0"
+          "plugin": "0.4.0"
         },
         {
           "after": "",
@@ -624,10 +679,10 @@
       "strings": {
         "KPG.Data": "{\"after\":\"\",\"height\":\"3\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "head",
-        "KPG.Mac": "8a064df9e1275686cb19dbcb26b6cc882428fe94a72bd5dc976673b8b86745fd",
+        "KPG.Mac": "a2acf194c656f922d2ece2f9fc06b4bbf2aa52787e65ed8969e6e60c95a013de",
         "KPG.S.0001": "{\"after\":\"\",\"doc\":\"row:RU\",\"id\":\"d19b346723e1a6a9bf7feb7b06ef0820\",\"kind\":\"version\",\"object\":\"rule:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pf\"}",
         "KPG.S.0002": "{\"after\":\"\",\"doc\":\"row:RU\",\"id\":\"d19b346723e1a6a9c5f423f336ab1fdc\",\"kind\":\"version\",\"object\":\"rule:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pg\"}",
-        "KPG.S.0003": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+        "KPG.S.0003": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
       },
       "subject": "store"
     },
@@ -8768,9 +8823,9 @@
       "subject": "store"
     },
     "replaced, the ledger Seal again writes, naming as well a summary entry deleted by hand that nothing answered": {
-      "check": "2b6d790c444ae505abcc22606aa4869fb7fbb42b27325445571ed4339591ae93",
+      "check": "ed0a19cbbf1b7d9f2d0b7a4e2d96189d947c1a5bea9fef05736d32dd7799b222",
       "content": "{\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
-      "id": "d1ae7b9d4d36de7800002b6d790c444a",
+      "id": "d1ae7b9d4d36de780000ed0a19cbbf1b",
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
       "kind": "replaced",
       "members": {
@@ -8778,37 +8833,37 @@
       },
       "names": [
         "1292d488e4d118631ef26acb27f9f678",
-        "e34b4d9d4d36de78000103e800918b15",
-        "e34b4d9d4d36de7800021c956690707b"
+        "e34b4d9d4d36de7800010194ceda25c4",
+        "e34b4d9d4d36de7800026e0a4dfa944d"
       ],
       "number": 0,
       "strings": {
         "KPG.Data": "{\"nonce\":\"ffeeddccbbaa99887766554433221100\"}",
         "KPG.Kind": "replaced",
-        "KPG.Mac": "2b6d790c444ae505abcc22606aa4869fb7fbb42b27325445571ed4339591ae93",
-        "KPG.S.0001": "1292d488e4d118631ef26acb27f9f678 e34b4d9d4d36de78000103e800918b15 e34b4d9d4d36de7800021c956690707b"
+        "KPG.Mac": "ed0a19cbbf1b7d9f2d0b7a4e2d96189d947c1a5bea9fef05736d32dd7799b222",
+        "KPG.S.0001": "1292d488e4d118631ef26acb27f9f678 e34b4d9d4d36de7800010194ceda25c4 e34b4d9d4d36de7800026e0a4dfa944d"
       },
       "subject": "store"
     },
     "replaced, the ledger a compaction writes, naming the summary entries it replaces": {
-      "check": "aa93fe9de5e7f96b411d9fc5585ba8ecbccb4784d5b24137dfe2f16d5e13c150",
+      "check": "eb7c990bbaf641cbb19e199224cdaeae00040307605af9072c79fde90c7f9cd2",
       "content": "{\"nonce\":\"00112233445566778899aabbccddeeff\"}",
-      "id": "d1ae7b9d4d36de780000aa93fe9de5e7",
+      "id": "d1ae7b9d4d36de780000eb7c990bbaf6",
       "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
       "kind": "replaced",
       "members": {
         "nonce": "00112233445566778899aabbccddeeff"
       },
       "names": [
-        "e34b4d9d4d36de78000103e800918b15",
-        "e34b4d9d4d36de7800021c956690707b"
+        "e34b4d9d4d36de7800010194ceda25c4",
+        "e34b4d9d4d36de7800026e0a4dfa944d"
       ],
       "number": 0,
       "strings": {
         "KPG.Data": "{\"nonce\":\"00112233445566778899aabbccddeeff\"}",
         "KPG.Kind": "replaced",
-        "KPG.Mac": "aa93fe9de5e7f96b411d9fc5585ba8ecbccb4784d5b24137dfe2f16d5e13c150",
-        "KPG.S.0001": "e34b4d9d4d36de78000103e800918b15 e34b4d9d4d36de7800021c956690707b"
+        "KPG.Mac": "eb7c990bbaf641cbb19e199224cdaeae00040307605af9072c79fde90c7f9cd2",
+        "KPG.S.0001": "e34b4d9d4d36de7800010194ceda25c4 e34b4d9d4d36de7800026e0a4dfa944d"
       },
       "subject": "store"
     },
@@ -8866,6 +8921,66 @@
         "KPG.Mac": "565a34549bda07a5927f4547b56f57a2530818812c0ff7faefa7e3b874fd7221"
       },
       "subject": "client:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840"
+    },
+    "version, a bin held out of reach": {
+      "check": "e74dc5a97044f533c197d561011ab3630147432c1e888aa385d0219e06cbcab4",
+      "content": "{\"after\":\"\",\"doc\":\"bin\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "id": "d19b34113e49313a0000e74dc5a97044",
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "version",
+      "members": {
+        "after": "",
+        "doc": "bin",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "number": 0,
+      "strings": {
+        "KPG.Data": "{\"after\":\"\",\"doc\":\"bin\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.Kind": "version",
+        "KPG.Mac": "e74dc5a97044f533c197d561011ab3630147432c1e888aa385d0219e06cbcab4"
+      },
+      "subject": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "version, a bin whose content no store holds, lost": {
+      "check": "bd0919bc1cdd97b44324f063d4773614f3798d78b3132160ca988d561341c66b",
+      "content": "{\"after\":\"\",\"doc\":\"bin\",\"nonce\":\"42c998517c0370cd0384bb6cda44c939\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "id": "d19b34113e49313a0000bd0919bc1cdd",
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "version",
+      "members": {
+        "after": "",
+        "doc": "bin",
+        "nonce": "42c998517c0370cd0384bb6cda44c939",
+        "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "number": 0,
+      "strings": {
+        "KPG.Data": "{\"after\":\"\",\"doc\":\"bin\",\"nonce\":\"42c998517c0370cd0384bb6cda44c939\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.Kind": "version",
+        "KPG.Mac": "bd0919bc1cdd97b44324f063d4773614f3798d78b3132160ca988d561341c66b"
+      },
+      "subject": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "version, a bin whose text is out of form": {
+      "check": "aa868f1a01d15d9d2e4ee6118b8fa166f11771e47889e2ea895ba95bae07fe38",
+      "content": "{\"after\":\"\",\"doc\":\"Bin\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "id": "d19b34113e49313a0000aa868f1a01d1",
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "version",
+      "members": {
+        "after": "",
+        "doc": "Bin",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "number": 0,
+      "strings": {
+        "KPG.Data": "{\"after\":\"\",\"doc\":\"Bin\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.Kind": "version",
+        "KPG.Mac": "aa868f1a01d15d9d2e4ee6118b8fa166f11771e47889e2ea895ba95bae07fe38"
+      },
+      "subject": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     "version, a lift naming the refusal it replaces": {
       "check": "f623fd7aca9c3a20d74273b0e7ed36472e3ae58cf9660d72e1b2f240f0586d84",
@@ -8968,6 +9083,47 @@
         "KPG.Mac": "5dc67464cbd8a6bfcfe7881fd54fd4d843eec1bb1e6e8ccbd38f4bf13f21ce4f"
       },
       "subject": "renew:1a9bd859c58e662a169cfafcbc5b4d0bdb6eaeb54802d57f609cf055fb627840"
+    },
+    "version, a release naming the version it replaces": {
+      "check": "86f31a0eab2530d8ab47d861b9181bd619d40bb3c7816af7fb0d04adc613d768",
+      "content": "{\"after\":\"d19b34113e49313a0000e74dc5a97044\",\"doc\":\"released\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "id": "d19b34113e49313a000086f31a0eab25",
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "version",
+      "members": {
+        "after": "d19b34113e49313a0000e74dc5a97044",
+        "doc": "released",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "number": 0,
+      "strings": {
+        "KPG.Data": "{\"after\":\"d19b34113e49313a0000e74dc5a97044\",\"doc\":\"released\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.Kind": "version",
+        "KPG.Mac": "86f31a0eab2530d8ab47d861b9181bd619d40bb3c7816af7fb0d04adc613d768"
+      },
+      "subject": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "version, a release settling a lost version": {
+      "check": "979c2547860ce947c62ef8e5ded340b3e26ac943c968ad9de399d549f25d3068",
+      "content": "{\"after\":\"\",\"doc\":\"released\",\"lost\":\"d19b34113e49313a0000bd0919bc1cdd\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+      "id": "d19b34113e49313a0000979c2547860c",
+      "key": "849b00c169130b902e318a8e483f0a4c4f1ad84821891f7f6d836b863bb9c6a8",
+      "kind": "version",
+      "members": {
+        "after": "",
+        "doc": "released",
+        "lost": "d19b34113e49313a0000bd0919bc1cdd",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "object": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "number": 0,
+      "strings": {
+        "KPG.Data": "{\"after\":\"\",\"doc\":\"released\",\"lost\":\"d19b34113e49313a0000bd0919bc1cdd\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"object\":\"bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "KPG.Kind": "version",
+        "KPG.Mac": "979c2547860ce947c62ef8e5ded340b3e26ac943c968ad9de399d549f25d3068"
+      },
+      "subject": "bin:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     "version, a row naming the versions it replaces": {
       "check": "bb981776e184d95f588808e88b6af7977e9d3a1e68aabfbd9e0d4f960e2df669",

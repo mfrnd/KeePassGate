@@ -730,7 +730,7 @@ namespace KeePassGate.Tests
         }
 
         [TestCase(StoreWords.Split, "The store holds records under more than one store key. Nothing is served for this database.")]
-        [TestCase(StoreWords.Outdated, "A later plugin wrote the store, or the store holds a record this plugin does not know. Nothing is served for this database.")]
+        [TestCase(StoreWords.Outdated, "An earlier or a later plugin wrote the store, or the store holds a record this plugin does not know. Nothing is served for this database.")]
         public void A_store_held_back_by_another_word_is_headed_with_its_word_and_offers_no_command(string word, string help)
         {
             _database = HeldBack.Database(word);

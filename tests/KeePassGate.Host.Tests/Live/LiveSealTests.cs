@@ -69,15 +69,26 @@ namespace KeePassGate.Host.Tests.Live
             {
                 // Admitted and granted while the store still reads, since both are records of the
                 // store. The entries deleted afterwards are the summary entry the grant's write
-                // left and the version it wrote.
+                // left and the version it wrote, and not the version recording the recycle bin
+                // Create made, `STORE.md` §619, which would be lost beside the rule.
                 keePass.Admit(admitted, Profile);
                 keePass.Grant((Profile, "RL"));
                 keePass.ChangeTheStore(database =>
                 {
+                    HashSet<string> bins;
+                    using (var reading = new KeePassGate.Bridge.KdbxStore(database, GateVersion.Current, KeePassGate.Diagnostics.NullGateLog.Instance).Read())
+                    {
+                        bins = new HashSet<string>(
+                            reading.InForce.Restated()
+                                .Where(item => item.Kind == StoreKinds.Version && StoreBins.GroupOf(item.Member(StoreKinds.ObjectMember)) != null)
+                                .Select(item => item.Member(StoreKinds.Id)),
+                            StringComparer.OrdinalIgnoreCase);
+                    }
+
                     foreach (var kind in new[] { StoreKinds.Version, StoreKinds.Head })
                     {
                         var entry = database.RootGroup.GetEntries(true)
-                            .Single(found => found.Strings.ReadSafe(StoreFormat.KindField) == kind);
+                            .Single(found => found.Strings.ReadSafe(StoreFormat.KindField) == kind && !bins.Contains(found.Uuid.ToHexString()));
                         entry.ParentGroup.Entries.Remove(entry);
                         database.DeletedObjects.Add(new PwDeletedObject(entry.Uuid, DateTime.UtcNow));
                     }

@@ -238,6 +238,15 @@ namespace KeePassGate.Host.Tests
             AnswersAsAbsent(operationId, AddMergedRules);
         }
 
+        [TestCaseSource(nameof(Declared))]
+        public void Every_declared_operation_answers_a_recorded_former_bin_as_an_absent_node(string operationId)
+        {
+            // `STORE.md` §619: a group the store records as a bin and the database no longer
+            // names as its bin, as a merge that keeps the other copy's bin leaves it, is absent on
+            // every route with what it holds, as the bin is.
+            AnswersAsAbsent(operationId, AddAFormerBin);
+        }
+
         /// <summary>
         /// An operation held to the store that <paramref name="add"/> puts into the database: each
         /// ordinary answer as it was, each request naming a node of the store answered as a node
@@ -545,6 +554,25 @@ namespace KeePassGate.Host.Tests
         }
 
         /// <summary>
+        /// A group recorded as the bin by a write of the plugin's own and then no longer the
+        /// database's bin, holding a group and an entry: each a node no route answers for.
+        /// </summary>
+        private void AddAFormerBin()
+        {
+            var former = Group(_database.RootGroup, "Former Recycle Bin");
+            var inside = Group(former, "Inside a former bin");
+            var deleted = Entry(former, "something deleted into a former bin");
+            var named = _database.Database.RecycleBinUuid;
+            _database.Database.RecycleBinUuid = former.Uuid;
+            StoreSeeds.Name(DatabaseRules.Keyed(_database.Database), "auditor");
+            _database.Database.RecycleBinUuid = named;
+
+            _storeGroups.Add(former);
+            _storeGroups.Add(inside);
+            _storeEntries.Add(deleted);
+        }
+
+        /// <summary>
         /// Puts a store into the database the way a later part of the plugin, a merge or a person
         /// leaves a store, touching no time of any node already there.
         /// </summary>
@@ -605,7 +633,8 @@ namespace KeePassGate.Host.Tests
             Record(
                 _holder, one, "kept", "key:" + StoreComposer.KeyName(two),
                 Data(("after", string.Empty), ("key", StoreComposer.KeyName(two))));
-            Record(group, one, "format", "format:1", Data(("format", "1"), ("plugin", "0.3.0")), 1);
+            var number = StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Record(group, one, "format", "format:" + number, Data(("format", number), ("plugin", "0.3.0")), StoreFormat.Number);
 
             // Damaged: an identifier of the store, and a check nobody computed, for a kind the
             // measured code wrote and for a kind it did not.

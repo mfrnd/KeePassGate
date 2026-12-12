@@ -24,6 +24,7 @@ namespace KeePassGate.Tests
             { "incomplete", StoreState.Stopped },
             { "nostore", StoreState.None },
             { "split", StoreState.Split },
+            { "outdated", StoreState.Outdated },
         };
 
         private static IEnumerable<TestCaseData> Measured()
@@ -55,11 +56,11 @@ namespace KeePassGate.Tests
                 Is.EqualTo(((JArray)store["auths"]).Select(id => (string)id)),
                 "the authorities that stand");
 
-            // A split store has nothing in force, `STORE.md` §649: only its authorities are
-            // answered under.
-            if (reading.State == StoreState.Split)
+            // A split store has nothing in force, `STORE.md` §649, and nor has a store of another
+            // format, §651: only their authorities are answered under.
+            if (reading.State == StoreState.Split || reading.State == StoreState.Outdated)
             {
-                Assert.That(reading.InForce, Is.Null, "nothing in force under several keys");
+                Assert.That(reading.InForce, Is.Null, "nothing in force under several keys or in another format");
                 return;
             }
 
@@ -893,11 +894,11 @@ namespace KeePassGate.Tests
         public void The_highest_format_number_and_the_highest_plugin_version_are_each_the_greatest_stated()
         {
             var records = new ComposedStore(One);
-            records.Add(Format(One, 1, "0.9.9"));
-            records.Add(Format(One, 1, "0.3.12"));
+            records.Add(Format(One, StoreFormat.Number, "0.9.9"));
+            records.Add(Format(One, StoreFormat.Number, "0.3.12"));
             var reading = records.Read();
             Assert.That(reading.State, Is.EqualTo(StoreState.Whole), reading.Reason);
-            Assert.That(reading.InForce.Format, Is.EqualTo(1));
+            Assert.That(reading.InForce.Format, Is.EqualTo(StoreFormat.Number));
             Assert.That(reading.InForce.Plugin, Is.EqualTo("0.9.9"), "a record above the summary entry's 0.3.0");
 
             var item = new ComposedStore(One);
@@ -906,8 +907,8 @@ namespace KeePassGate.Tests
                 One, "head", "store",
                 StoreComposer.Content(("after", string.Empty), ("height", "1")),
                 1,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.10.0")) }));
-            item.Add(Format(One, 1, "0.9.9"));
+                new[] { StoreComposer.Item(("format", Number), ("kind", "format"), ("plugin", "0.10.0")) }));
+            item.Add(Format(One, StoreFormat.Number, "0.9.9"));
             Assert.That(item.Read().InForce.Plugin, Is.EqualTo("0.10.0"), "compared as numbers, and not as text");
         }
 
@@ -917,12 +918,12 @@ namespace KeePassGate.Tests
             // No summary entry and no version record: the deletion record alone states a format.
             var store = new ComposedStore(One);
             store.Drop(store.Head);
-            store.Deleted.Add(Told(One, "format", "format:1", 1));
+            store.Deleted.Add(Told(One, "format", "format:" + Number, StoreFormat.Number));
 
             var reading = store.Read();
 
             Assert.That(reading.State, Is.EqualTo(StoreState.Stopped));
-            Assert.That(reading.InForce.Format, Is.EqualTo(1));
+            Assert.That(reading.InForce.Format, Is.EqualTo(StoreFormat.Number));
             Assert.That(reading.InForce.Plugin, Is.Null);
         }
 
@@ -1102,6 +1103,9 @@ namespace KeePassGate.Tests
         {
             return StoreComposer.Item(("authority", Hex(authority)), ("kind", "retired"));
         }
+
+        /// <summary>The plugin's format number as a store writes it.</summary>
+        private static readonly string Number = StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         private static StoreComposer.Composed Format(byte[] key, int number, string plugin)
         {

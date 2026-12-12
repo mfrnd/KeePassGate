@@ -452,7 +452,7 @@ namespace KeePassGate.Host.Tests
                     key ?? _key, "head", "store",
                     StoreComposer.Content(("after", after), ("height", _height.ToString(CultureInfo.InvariantCulture))),
                     _height,
-                    new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }.Concat(_items));
+                    new[] { StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) }.Concat(_items));
             }
 
             private PwEntry AddEntry(StoreComposer.Composed record)

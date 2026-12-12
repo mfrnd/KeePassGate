@@ -314,11 +314,15 @@ namespace KeePassGate.Store
         /// <summary>The type of the object of the standing answers to a client's renewals, `STORE.md` §618.</summary>
         public const string RenewType = "renew";
 
+        /// <summary>The type of the object of a group that was the database's recycle bin, `STORE.md` §619.</summary>
+        public const string BinType = "bin";
+
         /// <summary>
-        /// The types of object a version is of: a profile's rule at a node, a node's switch, and
-        /// an answer to a renewal. A version of another type is of a kind the plugin does not know.
+        /// The types of object a version is of: a profile's rule at a node, a node's switch, an
+        /// answer to a renewal, and a recycle bin. A version of another type is of a kind the
+        /// plugin does not know.
         /// </summary>
-        public static readonly IReadOnlyList<string> ObjectTypes = Array.AsReadOnly(new[] { RuleType, SwitchType, RenewType });
+        public static readonly IReadOnlyList<string> ObjectTypes = Array.AsReadOnly(new[] { RuleType, SwitchType, RenewType, BinType });
 
         /// <summary>The rows of `STORE.md` §658, in its order.</summary>
         public static readonly IReadOnlyList<StoreKind> All = Array.AsReadOnly(new[]

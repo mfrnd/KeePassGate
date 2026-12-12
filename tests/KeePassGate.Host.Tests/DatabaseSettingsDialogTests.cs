@@ -11,6 +11,7 @@ using KeePassGate.Pipeline;
 using KeePassGate.Store;
 using KeePassGate.Testing;
 using KeePassGate.Ui;
+using KeePassLib;
 using NUnit.Framework;
 
 namespace KeePassGate.Host.Tests
@@ -109,6 +110,32 @@ namespace KeePassGate.Host.Tests
             KeePassDialogs.Accept(_form);
 
             Assert.That(HoldsAnAuthority(), Is.True);
+        }
+
+        [Test]
+        public void A_store_created_at_the_dialog_s_OK_makes_the_bin_and_KeePass_s_own_OK_leaves_it()
+        {
+            // `STORE.md` §619: the Create that starts a store makes the bin where the database
+            // keeps one and has none. KeePass's own OK writes the recycle bin choice the page
+            // loaded, which names no group here, in its button's handler, and the tab applies as
+            // `FormClosed` is raised after it, so nothing of the dialog comes back over the bin.
+            _database.Database.RecycleBinEnabled = true;
+            _database.Database.RecycleBinUuid = PwUuid.Zero;
+            KeePassDialogs.LoadRecycleBinPage(_form);
+            _injector.Attach(_form);
+
+            Panel().CreateAuthority();
+            KeePassDialogs.PressOk(_form);
+            Assume.That(_database.Database.RecycleBinUuid.Equals(PwUuid.Zero), Is.True, "KeePass's OK wrote its choice of no bin");
+            KeePassDialogs.Accept(_form);
+
+            var bin = KdbxVault.Bin(_database.Database, _database.RootGroup);
+            Assert.That(bin, Is.Not.Null, "the Create made the bin, and nothing took it back");
+            Assert.That(bin.ParentGroup, Is.SameAs(_database.RootGroup));
+            using (var reading = DatabaseAuthority.Store(_database.Database).Read())
+            {
+                Assert.That(reading.InForce.BinsOutOfReach, Does.Contain(KeePassGate.Hex.Of(bin.Uuid.UuidBytes)), "and recorded it");
+            }
         }
 
         [Test]

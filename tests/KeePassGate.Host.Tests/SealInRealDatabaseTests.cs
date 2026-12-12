@@ -32,7 +32,10 @@ namespace KeePassGate.Host.Tests
         [SetUp]
         public void SetUp()
         {
+            // No recycle bin, so that the store holds no version but the ones a test writes: a
+            // Create makes the bin and records it, `STORE.md` §619.
             _database = TemporaryDatabase.New();
+            _database.Database.RecycleBinEnabled = false;
             var created = DatabaseAuthority.Of(_database.Database, null).Create();
             Assume.That(created.Succeeded, Is.True, created.Message);
         }

@@ -912,7 +912,7 @@ namespace KeePassGate.Host.Tests.Live
                     1,
                     new[]
                     {
-                        KeePassGate.Testing.StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                        KeePassGate.Testing.StoreComposer.Item(("format", KeePassGate.Store.StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")),
                         KeePassGate.Testing.StoreComposer.Item(("authority", retired), ("kind", "retired")),
                         KeePassGate.Testing.StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", row)),
                     }),

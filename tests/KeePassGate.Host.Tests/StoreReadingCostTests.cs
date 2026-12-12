@@ -1376,7 +1376,7 @@ namespace KeePassGate.Host.Tests
 
             var items = new List<string>
             {
-                StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")),
                 StoreComposer.RuleVersionItem(granting, rule, "row:CRUSDLAP"),
             };
             items.AddRange(Revocations(group, key));
@@ -1592,7 +1592,7 @@ namespace KeePassGate.Host.Tests
                 after.Add(StoreComposer.HexOf(replaced));
             }
 
-            var items = new List<string> { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) };
+            var items = new List<string> { StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) };
             for (var index = 0; index < revoked; index++)
             {
                 var client = index.ToString("x64", CultureInfo.InvariantCulture);
@@ -1635,7 +1635,7 @@ namespace KeePassGate.Host.Tests
                 key, "head", "store",
                 StoreComposer.Content(("after", string.Empty), ("height", "2")),
                 2,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }
+                new[] { StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) }
                     .Concat(Enumerable.Range(carried, items).Select(index => StoreComposer.Item(
                         ("certificate", index.ToString("x64", CultureInfo.InvariantCulture)),
                         ("id", index.ToString("x32", CultureInfo.InvariantCulture)),
@@ -1670,7 +1670,7 @@ namespace KeePassGate.Host.Tests
                 key, "head", "store",
                 StoreComposer.Content(("after", string.Empty), ("height", StoreFormat.MaxNumber.ToString(CultureInfo.InvariantCulture))),
                 StoreFormat.MaxNumber,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) })), true);
+                new[] { StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) })), true);
         }
 
         /// <summary>
@@ -1703,7 +1703,7 @@ namespace KeePassGate.Host.Tests
                 key, "head", "store",
                 StoreComposer.Content(("after", string.Join(" ", after)), ("height", named.ToString(CultureInfo.InvariantCulture))),
                 named,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }));
+                new[] { StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) }));
             group.AddEntry(head, true);
             using (var reading = store.Read())
             {

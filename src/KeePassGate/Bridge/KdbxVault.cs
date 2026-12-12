@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KeePassGate.Diagnostics;
+using KeePassGate.Store;
 using KeePassGate.Ui;
 using KeePassGate.Vault;
 using KeePassLib;
@@ -172,11 +173,11 @@ namespace KeePassGate.Bridge
                 return null;
             }
 
-            var bin = Bin(root);
+            var discards = OutOfReach(root);
 
             foreach (var child in group.Groups)
             {
-                if (Discarded(child, bin) || StoreNodes.Holds(child))
+                if (discards.Holds(child) || StoreNodes.Holds(child))
                 {
                     continue;
                 }
@@ -198,7 +199,7 @@ namespace KeePassGate.Bridge
             }
 
             found.Add(Describe(root));
-            var bin = Bin(root);
+            var discards = OutOfReach(root);
 
             // Depth first, as KeePass's tree shows the groups and as `GetEntries(true)` walks them
             // for the entries: each group, then everything inside it, then the next. The groups
@@ -207,7 +208,7 @@ namespace KeePassGate.Bridge
             // group and its children.
             root.TraverseTree(TraversalMethod.PreOrder, group =>
             {
-                if (!Discarded(group, bin) && !StoreNodes.Holds(group))
+                if (!discards.Holds(group) && !StoreNodes.Holds(group))
                 {
                     found.Add(Describe(group));
                 }
@@ -375,12 +376,13 @@ namespace KeePassGate.Bridge
                 return null;
             }
 
-            var bin = Bin(root);
-            var store = StoreNodes.Of(_store.Now(_database, root));
+            var reading = _store.Now(_database, root);
+            var discards = KeePassGate.Bridge.Discards.Of(_database, root, reading);
+            var store = StoreNodes.Of(reading);
 
             foreach (var entry in root.GetEntries(true))
             {
-                if (Discarded(entry, bin) || store.Holds(entry))
+                if (discards.Holds(entry) || store.Holds(entry))
                 {
                     continue;
                 }
@@ -528,8 +530,8 @@ namespace KeePassGate.Bridge
                     // or recorded, on the strength of one grant on a parent. A group whose one child
                     // is the recycle bin is refused for its own reason, since every listing leaves
                     // the bin out and the group reads as empty to the client refused.
-                    return HoldsOnlyTheBin(group)
-                        ? VaultWrite.Conflict("the group holds the recycle bin, which a removal would take with it")
+                    return HoldsOnlyBins(group)
+                        ? VaultWrite.Conflict("the group holds a recycle bin, which a removal would take with it")
                         : VaultWrite.Conflict("the group still holds something");
                 }
 
@@ -1433,9 +1435,41 @@ namespace KeePassGate.Bridge
         private VaultWrite Change(Func<VaultChange> change)
         {
             var blocked = WriteBlocked;
-            return Logged(blocked != null
-                ? VaultWrite.Failed(blocked)
-                : _writer.Change(_database, () => _store.InTurn(change)));
+            if (blocked != null)
+            {
+                return Logged(VaultWrite.Failed(blocked));
+            }
+
+            // Whether the change leaves a bin no version holds, `STORE.md` §619, asked in the
+            // change's own turn of the reading it was judged on: what is in force is no different
+            // for a change of the operator's entries.
+            var unrecorded = false;
+            return Logged(_writer.ChangeRecordingBin(
+                _database,
+                () => _store.InTurn(() =>
+                {
+                    var made = change();
+                    unrecorded = made != null && made.Changed && made.Outcome != null && made.Outcome.Ok && Unrecorded();
+                    return made;
+                }),
+                () => unrecorded));
+        }
+
+        /// <summary>
+        /// Whether the database keeps a bin a write records and holds it, and no version in force
+        /// holds it out of reach, `STORE.md` §619.
+        /// </summary>
+        private bool Unrecorded()
+        {
+            var root = _database.RootGroup;
+            var bin = _database.RecycleBinEnabled ? Bin(root) : null;
+            if (!RecycleBins.Recordable(bin))
+            {
+                return false;
+            }
+
+            var inForce = _store.Now(_database, root).InForce;
+            return !StoreBins.HoldsOutOfReach(inForce, Hex.Of(bin.Uuid.UuidBytes));
         }
 
         /// <summary>
@@ -1805,11 +1839,12 @@ namespace KeePassGate.Bridge
         /// **Only the branch that makes one.** KeePass's database settings dialog fills its recycle
         /// bin combo from `RecycleBinUuid` when it loads and writes the choice back on OK, so a
         /// database that had no bin when that dialog opened has the dialog holding "none": a bin
-        /// made underneath it is undone by its OK, and everything the removal moved into it becomes
-        /// an ordinary group under the root that `Discarded` no longer recognizes. `DESIGN.md` §138
-        /// closes that relocation by putting the bin out of reach, and this is the one way it was
-        /// still reachable. A bin that already existed when the dialog opened is what the dialog
-        /// puts back, so nothing is refused for it.
+        /// made underneath it is undone by its OK, and the group the removal moved things into is
+        /// no longer the bin. The removal recorded it in the plugin's store, `STORE.md` §619, so
+        /// what it holds stays out of reach, but the operator is left a former bin to release on
+        /// the Store page for a dialog nobody touched, and the next removal makes another. A bin
+        /// that already existed when the dialog opened is what the dialog puts back, so nothing is
+        /// refused for it.
         ///
         /// **Refused rather than made permanent.** The alternative to making a bin is destroying
         /// what was removed outright, which is a worse answer to a dialog being open than telling
@@ -2102,23 +2137,7 @@ namespace KeePassGate.Bridge
                 return existing;
             }
 
-            var wasUuid = _database.RecycleBinUuid;
-
-            // `RecycleBinChanged` is left alone, as KeePass's own first delete leaves it. A merge
-            // reads it as the moment somebody decided about the bin, so a stamp here made an
-            // agent's first removal outrank, at the next synchronize, an operator turning the bin
-            // off on another copy.
-            var bin = new PwGroup(true, true, "Recycle Bin", PwIcon.TrashBin) { EnableAutoType = false, EnableSearching = false };
-            root.AddGroup(bin, true);
-            _database.RecycleBinUuid = bin.Uuid;
-
-            unmake = () =>
-            {
-                root.Groups.Remove(bin);
-                _database.RecycleBinUuid = wasUuid;
-            };
-
-            return bin;
+            return RecycleBins.Make(_database, new PwUuid(true), out unmake);
         }
 
         /// <summary>
@@ -2129,7 +2148,7 @@ namespace KeePassGate.Bridge
         /// Separate from `RecycleBin`, which makes one when the database wants one and has not got
         /// one. Asking whether something is in the bin must never be the thing that creates it.
         ///
-        /// **Asked once per read, and handed to <see cref="Discarded(PwGroup, PwGroup)"/>.**
+        /// **Asked once per read, and handed to <see cref="KeePassGate.Bridge.Discards"/>.**
         /// Finding the bin is a search of the whole tree, and KeePass appends a bin it makes as
         /// the root's last child, so the search visits every other group first. Asked once per
         /// item, a listing of the database cost its entries times its groups: measured at 20,000
@@ -2166,54 +2185,40 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Whether this group is the recycle bin or sits inside it.
+        /// The groups out of the API's reach under this root: the recycle bin and every group the
+        /// plugin's store holds out of reach, each with everything inside it.
         /// </summary>
         /// <remarks>
-        /// **The bin is out of reach of this API**, which `DESIGN.md` §138 argues. A removal is
+        /// **A bin is out of reach of this API**, which `DESIGN.md` §138 argues. A removal is
         /// usually a move rather than a destruction, so without this a client that may remove an
         /// entry it may not read could relocate that entry into a group a rule at the root lets it
         /// read. Making the destination unreachable closes that without asking anybody to write a
         /// rule for it, and it is right on its own account: the bin holds what the operator decided
         /// they were finished with.
         ///
-        /// **The bin is the group `RecycleBinUuid` names when this is asked, and no other group.**
-        /// A synchronize or an import keeps one copy's choice of bin and leaves a group that was a
-        /// bin, in either copy, as an ordinary group. Nothing here remembers that it was a bin, so
-        /// what was removed into it is reached under the rules where it sits, and `DESIGN.md` §138
-        /// leaves closing that to the operator, in KeePass.
+        /// **The bin is the group `RecycleBinUuid` names when this is asked, and every group the
+        /// store records as a bin**, `STORE.md` §619. A synchronize or an import keeps one copy's
+        /// choice of bin and leaves a group that was a bin, in either copy, as an ordinary group,
+        /// and the store remembers it: every write of the plugin's own records the bin it finds,
+        /// and a group recorded stays out of reach until the operator releases it on the Store
+        /// page. What a write never saw, a bin made and merged away before the plugin wrote, is
+        /// reached under the rules where it sits, which `DESIGN.md` §138 names.
         /// </remarks>
-        internal static bool Discarded(PwGroup group, PwGroup bin)
+        private Discards OutOfReach(PwGroup root)
         {
-            if (bin == null || group == null)
+            return KeePassGate.Bridge.Discards.Of(_database, root, _store.Now(_database, root));
+        }
+
+        /// <summary>Whether everything in this group is a group out of reach, a bin among them.</summary>
+        private bool HoldsOnlyBins(PwGroup group)
+        {
+            if (group.Entries.UCount != 0 || group.Groups.UCount == 0)
             {
                 return false;
             }
 
-            for (var current = group; current != null; current = current.ParentGroup)
-            {
-                if (ReferenceEquals(current, bin))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary>Whether the recycle bin is the one thing in this group.</summary>
-        private bool HoldsOnlyTheBin(PwGroup group)
-        {
-            var bin = Bin(_database.RootGroup);
-            return bin != null
-                   && group.Entries.UCount == 0
-                   && group.Groups.UCount == 1
-                   && ReferenceEquals(group.Groups.GetAt(0), bin);
-        }
-
-        /// <summary>Whether this entry sits in the recycle bin.</summary>
-        internal static bool Discarded(PwEntry entry, PwGroup bin)
-        {
-            return entry != null && Discarded(entry.ParentGroup, bin);
+            var discards = OutOfReach(_database.RootGroup);
+            return group.Groups.All(discards.Holds);
         }
 
         private PwGroup FindGroup(string uuid)
@@ -2246,7 +2251,7 @@ namespace KeePassGate.Bridge
 
             var id = Identifier(uuid);
             var group = id == null ? null : root.FindGroup(id, true);
-            return Discarded(group, Bin(root)) || StoreNodes.Holds(group) ? null : group;
+            return group == null || OutOfReach(root).Holds(group) || StoreNodes.Holds(group) ? null : group;
         }
 
         /// <summary>An entry by identifier, reading the root once for the reason `FindGroup` gives.</summary>
@@ -2265,12 +2270,13 @@ namespace KeePassGate.Bridge
 
             var id = Identifier(uuid);
             var entry = id == null ? null : root.FindEntry(id, true);
-            if (entry == null || Discarded(entry, Bin(root)))
+            if (entry == null)
             {
                 return null;
             }
 
-            return StoreNodes.Of(_store.Now(_database, root)).Holds(entry) ? null : entry;
+            var reading = _store.Now(_database, root);
+            return KeePassGate.Bridge.Discards.Of(_database, root, reading).Holds(entry) || StoreNodes.Of(reading).Holds(entry) ? null : entry;
         }
 
         /// <summary>

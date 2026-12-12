@@ -8,8 +8,8 @@ using static KeePassGate.Tests.StoreRecords;
 namespace KeePassGate.Tests
 {
     /// <summary>
-    /// The format, `STORE.md` §650 and §651: the number a store is raised to, and the kinds the
-    /// plugin does not know.
+    /// The format, `STORE.md` §650 and §651: the number a store states, read only where it is the
+    /// plugin's own, and the kinds the plugin does not know.
     /// </summary>
     [TestFixture]
     public sealed class StoreReadingFormatTests
@@ -42,6 +42,26 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_store_of_a_format_below_the_plugin_s_is_outdated_by_each_carrier_of_the_number()
+        {
+            // `STORE.md` §651 and §652: a store written before this plugin's format is read by no
+            // plugin of this format, and is started again.
+            var below = StoreFormat.Number - 1;
+
+            var item = new ComposedStore(One, below);
+            var read = item.Read();
+            Assert.That(read.State, Is.EqualTo(StoreState.Outdated), "the item of a summary entry");
+            Assert.That(
+                read.Reason,
+                Is.EqualTo("the store is of format " + below.ToString(CultureInfo.InvariantCulture)
+                           + ", and this plugin reads format " + StoreFormat.Number.ToString(CultureInfo.InvariantCulture)));
+
+            var record = new ComposedStore(One, below);
+            record.Add(Format(One, below));
+            Assert.That(record.Read().State, Is.EqualTo(StoreState.Outdated), "a version record");
+        }
+
+        [Test]
         public void A_deletion_record_with_the_tag_of_a_version_record_and_another_subject_tells_nothing()
         {
             var store = new ComposedStore(One);
@@ -68,8 +88,8 @@ namespace KeePassGate.Tests
 
             var objectType = new ComposedStore(One);
             objectType.Add(StoreComposer.Record(
-                One, "version", "bin:" + new string('0', 32),
-                StoreComposer.Content(("after", string.Empty), ("doc", "x"), ("object", "bin:" + new string('0', 32)))));
+                One, "version", "future:" + new string('0', 32),
+                StoreComposer.Content(("after", string.Empty), ("doc", "x"), ("object", "future:" + new string('0', 32)))));
             Assert.That(objectType.Read().State, Is.EqualTo(StoreState.Outdated), "a version of an object of another type");
         }
     }

@@ -763,7 +763,7 @@ namespace KeePassGate.Ui
                 case StoreWords.Split:
                     return "The store holds records under more than one store key. Nothing is served for this database.";
                 case StoreWords.Outdated:
-                    return "A later plugin wrote the store, or the store holds a record this plugin does not know. "
+                    return "An earlier or a later plugin wrote the store, or the store holds a record this plugin does not know. "
                            + "Nothing is served for this database.";
                 default:
                     return "The store is not whole. Nothing is served for this database.";

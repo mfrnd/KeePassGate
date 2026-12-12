@@ -324,9 +324,10 @@ namespace KeePassGate.Tests
         }
 
         /// <summary>
-        /// A later plugin's write raising the store's format: a version record of format 2 and a
-        /// summary entry restating what is in force with the item `format` of 2, replacing every
-        /// summary entry present with a deletion record, as the model's `newer` writes it.
+        /// A later plugin's write raising the store's format: a version record of the format after
+        /// the plugin's and a summary entry restating what is in force with the item `format` of
+        /// that number, replacing every summary entry present with a deletion record, as the
+        /// model's `newer` writes it.
         /// </summary>
         private static void Raised(MemoryStore store)
         {
@@ -336,7 +337,7 @@ namespace KeePassGate.Tests
                 var key = (byte[])inForce.Key.Bytes.Clone();
                 try
                 {
-                    var format = new Dictionary<string, string>(StringComparer.Ordinal) { { "format", "2" }, { "plugin", "0.4.0" } };
+                    var format = new Dictionary<string, string>(StringComparer.Ordinal) { { "format", (StoreFormat.Number + 1).ToString(CultureInfo.InvariantCulture) }, { "plugin", "0.5.0" } };
                     var items = inForce.Restated()
                         .Where(item => item.Kind != StoreKinds.Format)
                         .Select(item => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>(item.Members.ToDictionary(member => member.Key, member => member.Value), StringComparer.Ordinal) { { "kind", item.Kind } })

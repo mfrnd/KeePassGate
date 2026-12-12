@@ -20,7 +20,8 @@ namespace KeePassGate.Bridge
     /// reverse, and goes on to the caller: an entry added is removed with no deletion record, an
     /// entry deleted is put back where it was and its deletion record taken away, a deletion record
     /// added is taken away, an entry set back is given its strings, its history and its times back,
-    /// a group made is removed, and the database's mark is put back as it was. Each step is a part
+    /// a group made is removed, the recycle bin a start made is removed and the database names the
+    /// bin it named before, and the database's mark is put back as it was. Each step is a part
     /// of its own that pushes its undo, in the order the application takes them.
     ///
     /// **Every step finds its entries in the same map**, `TreeEntries`, made from the walk of the
@@ -36,6 +37,21 @@ namespace KeePassGate.Bridge
     /// </remarks>
     internal static class StoreEntries
     {
+        /// <summary>
+        /// Makes the recycle bin a start records, `STORE.md` §619, where the write makes one.
+        /// </summary>
+        private static void MakeBin(PwDatabase database, byte[] made, Stack<Action> undo)
+        {
+            if (made == null)
+            {
+                return;
+            }
+
+            Action unmake;
+            RecycleBins.Make(database, new PwUuid(made), out unmake);
+            undo.Push(unmake);
+        }
+
         /// <summary>
         /// Applies a write to a database, whole or not at all, answering the undo of everything it
         /// did but the database's mark, which runs once.
@@ -70,6 +86,7 @@ namespace KeePassGate.Bridge
                 Mark(database, marked);
                 var group = Group(database, write.Starts ? null : reading, undo);
                 Add(group, write.Add, undo);
+                MakeBin(database, write.MadeBin, undo);
                 var held = DeletionsHeld(database);
                 Delete(database, tree, write.Delete, held, undo);
                 Record(database, write.Deletions, held, undo);

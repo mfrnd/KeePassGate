@@ -62,7 +62,11 @@ namespace KeePassGate.Host.Tests
                 using (var reading = store.Read())
                 {
                     var newest = reading.InForce.Heads.OrderByDescending(head => head.Form.Number).First();
-                    var restated = newest.Form.Items.Where(item => item.Kind == StoreKinds.Version).Select(item => item.Member(StoreKinds.Doc));
+
+                    // The version of the bin Create recorded left out, `STORE.md` §619.
+                    var restated = newest.Form.Items
+                        .Where(item => item.Kind == StoreKinds.Version && StoreBins.GroupOf(item.Member(StoreKinds.ObjectMember)) == null)
+                        .Select(item => item.Member(StoreKinds.Doc));
                     Assert.That(restated, Is.EquivalentTo(new[] { "row:R", "off:R" }), "the summary entry written restates what its reading held and the act");
                     Assert.That(
                         newest.Form.Items.Select(item => item.Member(StoreKinds.Id)),

@@ -705,6 +705,19 @@ namespace KeePassGate.Host.Tests.Live
             PwDatabase database, string seeded, Func<byte[], StoreReading, IReadOnlyList<StoreRecord>> records)
         {
             var store = new KdbxStore(database, GateVersion.Current, null);
+
+            // A store started makes the recycle bin where the database keeps a bin and has none,
+            // `STORE.md` §619, under an identifier drawn at random: made here first, as Create
+            // makes it, under a fixed identifier, so that the plan records this bin.
+            using (var before = store.Read())
+            {
+                if (before.InForce == null && database.RecycleBinEnabled && KeePassGate.Bridge.KdbxVault.Bin(database, database.RootGroup) == null)
+                {
+                    Action unmake;
+                    KeePassGate.Bridge.RecycleBins.Make(database, new PwUuid(Digest("KeePassGate seeded recycle bin").Take(16).ToArray()), out unmake);
+                }
+            }
+
             using (var reading = store.Read())
             {
                 var key = reading.InForce == null ? (byte[])SeededStoreKey.Clone() : (byte[])reading.InForce.Key.Bytes.Clone();
@@ -728,9 +741,22 @@ namespace KeePassGate.Host.Tests.Live
                     database.DeletedObjects.Add(new PwDeletedObject(uuid, SeededAuthority.During.UtcDateTime));
                 }
 
-                foreach (var record in write.Add)
+                // A summary entry names a version by its identifier, which a new nonce changes, so
+                // every other record is composed again first and the summary entry after them,
+                // naming each by its new identifier.
+                var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+                var seededRecords = new List<StoreRecord>();
+                foreach (var record in write.Add.Where(record => record.Kind != StoreKinds.Head))
                 {
-                    group.AddEntry(KeePassGate.Bridge.StoreEntries.Of(Seeded(key, seeded, record)), true);
+                    var again = Seeded(key, seeded, record, renamed);
+                    renamed[record.Hex] = again.Hex;
+                    seededRecords.Add(again);
+                }
+
+                seededRecords.AddRange(write.Add.Where(record => record.Kind == StoreKinds.Head).Select(record => Seeded(key, seeded, record, renamed)));
+                foreach (var record in seededRecords)
+                {
+                    group.AddEntry(KeePassGate.Bridge.StoreEntries.Of(record), true);
                 }
             }
 
@@ -743,22 +769,27 @@ namespace KeePassGate.Host.Tests.Live
             }
         }
 
-        /// <summary>A record composed again under a nonce fixed by what it holds and by the authority seeded.</summary>
-        private static StoreRecord Seeded(byte[] key, string seeded, StoreRecord record)
+        /// <summary>
+        /// A record composed again under a nonce fixed by what it holds and by the authority seeded,
+        /// each item naming a record composed again by that record's new identifier.
+        /// </summary>
+        private static StoreRecord Seeded(byte[] key, string seeded, StoreRecord record, IReadOnlyDictionary<string, string> renamed)
         {
             var members = record.Members
                 .Where(pair => pair.Key != StoreKinds.Nonce)
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
-            var items = record.Strings
+            var itemTexts = record.Strings
                 .Where(pair => pair.Key.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal))
                 .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-                .Select(pair => (IReadOnlyDictionary<string, string>)Newtonsoft.Json.Linq.JObject.Parse(pair.Value).Properties()
+                .Select(pair => renamed.Aggregate(pair.Value, (text, name) => text.Replace(name.Key, name.Value)))
+                .ToList();
+            var items = itemTexts
+                .Select(text => (IReadOnlyDictionary<string, string>)Newtonsoft.Json.Linq.JObject.Parse(text).Properties()
                     .ToDictionary(property => property.Name, property => (string)property.Value, StringComparer.Ordinal))
                 .ToList();
 
             var held = seeded + " " + record.Kind + " " + string.Join(" ", members.OrderBy(pair => pair.Key, StringComparer.Ordinal)
-                .Select(pair => pair.Key + "=" + pair.Value)) + " " + string.Join(" ", record.Strings
-                .Where(pair => pair.Key.StartsWith(StoreFormat.ItemPrefix, StringComparison.Ordinal)).Select(pair => pair.Value));
+                .Select(pair => pair.Key + "=" + pair.Value)) + " " + string.Join(" ", itemTexts);
             members[StoreKinds.Nonce] = KeePassGate.Hex.Of(Digest(held).Take(StoreFormat.NonceLength).ToArray());
 
             return StoreRecord.Compose(key, record.Kind, members, items.Count == 0 ? null : items);

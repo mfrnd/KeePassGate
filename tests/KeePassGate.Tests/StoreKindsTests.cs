@@ -16,14 +16,14 @@ namespace KeePassGate.Tests
     /// of <see cref="StoreFormat"/>. A change to a row, a member, a form, a ceiling, the check or
     /// the layout of an identifier fails this test until the text below is changed with it, and
     /// the text is changed together with <see cref="StoreFormat.Number"/>, or with a stated reason
-    /// why the form is the same. Until release 0.3.0 the number stays 1 while the first form is
-    /// built, `STORE.md` §658. A pull request that brings a kind's meaning adds that kind's
+    /// why the form is the same. Release 0.3.0 states 1, and the object of a recycle bin moved it
+    /// to 2, `STORE.md` §619. A pull request that brings a kind's meaning adds that kind's
     /// further members to its line.
     /// </remarks>
     [TestFixture]
     public sealed class StoreKindsTests
     {
-        private const int Number = 1;
+        private const int Number = 2;
 
         private static readonly string[] Described =
         {
@@ -44,7 +44,7 @@ namespace KeePassGate.Tests
             "kind withdrawn: subject certificate: and certificate; number none; members certificate hex, renewed text where present, from text where present; beside a deletion record counts; restated by an item whose id is its identifier, with the same certificate, renewed and from; item id text, certificate hex, renewed text where present, from text where present",
             "kind profile: subject profile: and name; number none; members name text, after identifiers; beside a deletion record out of force; restated not",
             "kind removed: subject profile: and name; number none; members name text; beside a deletion record counts; restated by an item with the same name; item name text, id text; item with no subject id identifier",
-            "kind version: subject the object, before its first / where it is of the type rule and holds /; number the tag of the name after that /, none for an object not so split; members object text, after identifiers, doc text, lost identifiers where present; beside a deletion record out of force; restated by an item whose id is its identifier; item id text, object text, after identifiers, doc text, lost identifiers where present; objects of the types rule, switch, renew",
+            "kind version: subject the object, before its first / where it is of the type rule and holds /; number the tag of the name after that /, none for an object not so split; members object text, after identifiers, doc text, lost identifiers where present; beside a deletion record out of force; restated by an item whose id is its identifier; item id text, object text, after identifiers, doc text, lost identifiers where present; objects of the types rule, switch, renew, bin",
             "kind kept: subject key: and key; number none; members key key name, after identifiers; beside a deletion record counts; restated by an item whose id is its identifier; item id text, key key name, after identifiers",
             "kind format: subject format: and format; number format; members format number, plugin version; beside a deletion record counts; restated by the item format of a summary entry stating a number at least its own; item format number, plugin version",
             "kind head: subject store; number height; members height number, after identifiers, and every item; beside a deletion record out of force; restated not",

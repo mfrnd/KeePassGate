@@ -242,7 +242,7 @@ namespace KeePassGate.Host.Tests
                     1,
                     new[]
                     {
-                        StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")),
+                        StoreComposer.Item(("format", StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")),
                         StoreComposer.Item(("authority", retired), ("kind", "retired")),
                         StoreComposer.Item(("after", string.Empty), ("doc", "row:RU"), ("id", version.Hex), ("kind", "version"), ("object", StoreComposer.RowObject(node, "pf"))),
                     }),

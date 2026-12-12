@@ -309,7 +309,10 @@ namespace KeePassGate.Store
                         "the store holds a record of a kind this plugin does not know: " + Short(unknown.Hex), inForce);
                 }
 
-                if (inForce.Format > StoreFormat.Number)
+                // A store of another format, above the plugin's or below it: the plugin reads the
+                // form of its own format alone, and a store written before it is started again,
+                // `STORE.md` §651 and §652. A store that states no format is judged as it is.
+                if (inForce.Format > StoreFormat.Number || (inForce.Format > 0 && inForce.Format < StoreFormat.Number))
                 {
                     return Outdated(
                         "the store is of format " + inForce.Format.ToString(CultureInfo.InvariantCulture)

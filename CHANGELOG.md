@@ -9,6 +9,47 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
+## 0.4.0, unreleased
+
+0.4 records the database's recycle bin in the store, so that a group that was the bin stays out of
+every program's reach when a merge keeps another copy's bin. The record is an object of a new type,
+which moves the store's format to 2, and 0.4 reads no store that 0.3 wrote.
+
+### Upgrading from 0.3
+
+No code in 0.4 reads or converts a store of format 1. For such a database the gate answers
+`503 outdated` to every request, and the KPG tab states the store's format and that this plugin
+does not read it. A 0.3 plugin answers a store of format 2 the same way. The move is made by hand,
+on each database:
+
+1. **Install 0.4 on every machine that serves the database**, before the store is started again.
+2. **Start store again** on the Certificate Authority page, then OK and save. The store 0.3 wrote
+   is set aside, its entries stay in the database, passed over, and the new store records the
+   recycle bin, making the bin where the database uses a recycle bin and has no bin yet.
+3. **Pair every client again**, each on an invitation and an approval.
+4. **Enter every rule again**: add the profile names on the Profiles page, then set each rule on
+   the group or entry that carried it, a rule that narrowed a wider rule above it together with
+   that wider rule. Revocations, certificates taken away and standing answers to a renewal need no
+   carrying over: every certificate the earlier store admitted is refused under the new store.
+
+### Breaking for programs and client authors
+
+- **A group that was the database's recycle bin is out of every route, with what it holds**,
+  wherever it sits, until the operator releases it: answered `404` as a node that is not there, in
+  no listing and no sweep, and a group holding such a group cannot be removed. Under 0.3 a group
+  that stopped being the bin at a merge was served under the rules that reach it.
+- **`503 outdated` answers a store written before this release** as well as a store a later release
+  raised, and `StoreOutdated` is raised for both.
+- **`503 frozen` also answers a change to the operator's entries** where the store has no room
+  for the record of the bin that change leaves: the change is taken back, and nothing is written.
+
+### Breaking for operators
+
+- **Create authority and Start store again make a recycle bin** where the database uses a recycle
+  bin and has no bin yet, a group named Recycle Bin under the root, as KeePass's own first delete
+  would.
+- **A store of format 1 is not read**, above.
+
 ## 0.3.0, 2026-12-05
 
 0.3 keeps everything the plugin knows about a database in entries of a group of its own, the

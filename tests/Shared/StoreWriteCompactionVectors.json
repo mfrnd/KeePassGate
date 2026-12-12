@@ -267122,14 +267122,14 @@
                   "KPG.S.0006": "{\"id\":\"f2296caaca4b17300000fd17efff5f79\",\"kind\":\"removed\",\"name\":\"ph\"}"
                 }
               },
-              "6662ce0eb5c8c663000181b52bc4f10d": {
+              "6662ce0eb5c8c663000102e2171fce84": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"85599d82b8fe51f12abd895b710173e9\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "81b52bc4f10d1c99f7a9070df2c310a82a57351cce1b48a190effa6cfdf26872",
+                  "KPG.Mac": "02e2171fce84407883a12227958605cb2cfc8f76ebe877f49ed79b9a6268ce46",
                   "KPG.S.0001": "{\"after\":\"a2ba26264e66edd80000c3a7fabab0c4\",\"id\":\"9cbacba9980454380000f0cdea19f4aa\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "77b410449dc56a4000008cb5c12a7609": {
@@ -267189,12 +267189,12 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "c07a05e610447ece00012aa7125bc161": {
+              "c07a05ed9b0f81440002fe2433788bd5": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "2aa7125bc161b64f2b6bc629923a8c75231441925f9435e69115d2038b19f2ff"
+                  "KPG.Mac": "fe2433788bd55eb0ecc6a13681646834989f83c34321886ed9de5e0c8180e6c8"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -267211,7 +267211,7 @@
             {
               "after": 0,
               "height": 1,
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "items": [
                 {
                   "after": "a2ba26264e66edd80000c3a7fabab0c4",
@@ -267220,9 +267220,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -267344,13 +267344,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "c07a05e610447ece00012aa7125bc161",
+              "id": "c07a05ed9b0f81440002fe2433788bd5",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -267485,7 +267485,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -267499,7 +267499,7 @@
               "subject": "store"
             },
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -267556,7 +267556,7 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "5e657a449dc56a40000723ea1472a2dc",
-              "6662ce0eb5c8c663000181b52bc4f10d",
+              "6662ce0eb5c8c663000102e2171fce84",
               "a806c9aaca4b173000006396b76b752b"
             ],
             "entries": {
@@ -267630,14 +267630,14 @@
                   "KPG.S.0006": "{\"id\":\"f2296caaca4b17300000fd17efff5f79\",\"kind\":\"removed\",\"name\":\"ph\"}"
                 }
               },
-              "6662ce0eb5c8c66300022576b10bde15": {
+              "6662ce0eb5c8c663000238a431e975ee": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000181b52bc4f10d\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000102e2171fce84\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "2576b10bde15296a61de27409a21fd15a2501f06e5f789fb835d670e8777deaa",
+                  "KPG.Mac": "38a431e975ee14f9e878252c398221bc09f4cbac7acc40cbef0a5dc611ec6369",
                   "KPG.S.0001": "{\"after\":\"a2ba26264e66edd80000c3a7fabab0c4\",\"id\":\"9cbacba9980454380000f0cdea19f4aa\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "77b410449dc56a4000008cb5c12a7609": {
@@ -267697,12 +267697,12 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "c07a05e610447ece00012aa7125bc161": {
+              "c07a05ed9b0f81440002fe2433788bd5": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "2aa7125bc161b64f2b6bc629923a8c75231441925f9435e69115d2038b19f2ff"
+                  "KPG.Mac": "fe2433788bd55eb0ecc6a13681646834989f83c34321886ed9de5e0c8180e6c8"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -267727,7 +267727,7 @@
             {
               "after": 1,
               "height": 2,
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "items": [
                 {
                   "after": "a2ba26264e66edd80000c3a7fabab0c4",
@@ -267736,9 +267736,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -267860,13 +267860,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "c07a05e610447ece00012aa7125bc161",
+              "id": "c07a05ed9b0f81440002fe2433788bd5",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -268016,7 +268016,7 @@
               "subject": "store"
             },
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -268073,7 +268073,7 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "5e657a449dc56a40000723ea1472a2dc",
-              "6662ce0eb5c8c663000181b52bc4f10d",
+              "6662ce0eb5c8c663000102e2171fce84",
               "a806c9aaca4b173000006396b76b752b"
             ],
             "entries": {
@@ -268147,14 +268147,14 @@
                   "KPG.S.0006": "{\"id\":\"f2296caaca4b17300000fd17efff5f79\",\"kind\":\"removed\",\"name\":\"ph\"}"
                 }
               },
-              "6662ce0eb5c8c66300022576b10bde15": {
+              "6662ce0eb5c8c663000238a431e975ee": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000181b52bc4f10d\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000102e2171fce84\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "2576b10bde15296a61de27409a21fd15a2501f06e5f789fb835d670e8777deaa",
+                  "KPG.Mac": "38a431e975ee14f9e878252c398221bc09f4cbac7acc40cbef0a5dc611ec6369",
                   "KPG.S.0001": "{\"after\":\"a2ba26264e66edd80000c3a7fabab0c4\",\"id\":\"9cbacba9980454380000f0cdea19f4aa\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "77b410449dc56a4000008cb5c12a7609": {
@@ -268214,12 +268214,12 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "c07a05e610447ece00012aa7125bc161": {
+              "c07a05ed9b0f81440002fe2433788bd5": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "2aa7125bc161b64f2b6bc629923a8c75231441925f9435e69115d2038b19f2ff"
+                  "KPG.Mac": "fe2433788bd55eb0ecc6a13681646834989f83c34321886ed9de5e0c8180e6c8"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -268244,7 +268244,7 @@
             {
               "after": 1,
               "height": 2,
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "items": [
                 {
                   "after": "a2ba26264e66edd80000c3a7fabab0c4",
@@ -268253,9 +268253,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -268377,13 +268377,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "c07a05e610447ece00012aa7125bc161",
+              "id": "c07a05ed9b0f81440002fe2433788bd5",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -268527,7 +268527,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -268565,7 +268565,7 @@
               "subject": "store"
             },
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -268622,7 +268622,7 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "5e657a449dc56a40000723ea1472a2dc",
-              "6662ce0eb5c8c663000181b52bc4f10d",
+              "6662ce0eb5c8c663000102e2171fce84",
               "a806c9aaca4b173000006396b76b752b"
             ],
             "entries": {
@@ -268696,14 +268696,14 @@
                   "KPG.S.0006": "{\"id\":\"f2296caaca4b17300000fd17efff5f79\",\"kind\":\"removed\",\"name\":\"ph\"}"
                 }
               },
-              "6662ce0eb5c8c66300022576b10bde15": {
+              "6662ce0eb5c8c663000238a431e975ee": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000181b52bc4f10d\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000102e2171fce84\",\"height\":\"2\",\"nonce\":\"7463b51020cbf5f8da22e779cd4ccbc7\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "2576b10bde15296a61de27409a21fd15a2501f06e5f789fb835d670e8777deaa",
+                  "KPG.Mac": "38a431e975ee14f9e878252c398221bc09f4cbac7acc40cbef0a5dc611ec6369",
                   "KPG.S.0001": "{\"after\":\"a2ba26264e66edd80000c3a7fabab0c4\",\"id\":\"9cbacba9980454380000f0cdea19f4aa\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "77b410449dc56a4000008cb5c12a7609": {
@@ -268763,12 +268763,12 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "c07a05e610447ece00012aa7125bc161": {
+              "c07a05ed9b0f81440002fe2433788bd5": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "2aa7125bc161b64f2b6bc629923a8c75231441925f9435e69115d2038b19f2ff"
+                  "KPG.Mac": "fe2433788bd55eb0ecc6a13681646834989f83c34321886ed9de5e0c8180e6c8"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -268793,7 +268793,7 @@
             {
               "after": 1,
               "height": 2,
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "items": [
                 {
                   "after": "a2ba26264e66edd80000c3a7fabab0c4",
@@ -268802,9 +268802,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -268926,13 +268926,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "c07a05e610447ece00012aa7125bc161",
+              "id": "c07a05ed9b0f81440002fe2433788bd5",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -269075,7 +269075,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -269089,7 +269089,7 @@
               "subject": "store"
             },
             {
-              "id": "6662ce0eb5c8c663000181b52bc4f10d",
+              "id": "6662ce0eb5c8c663000102e2171fce84",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -269101,7 +269101,7 @@
               "subject": "store"
             },
             {
-              "id": "6662ce0eb5c8c66300022576b10bde15",
+              "id": "6662ce0eb5c8c663000238a431e975ee",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -269152,8 +269152,8 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "5e657a449dc56a40000723ea1472a2dc",
-              "6662ce0eb5c8c663000181b52bc4f10d",
-              "6662ce0eb5c8c66300022576b10bde15",
+              "6662ce0eb5c8c663000102e2171fce84",
+              "6662ce0eb5c8c663000238a431e975ee",
               "a806c9aaca4b173000006396b76b752b"
             ],
             "entries": {
@@ -269227,14 +269227,14 @@
                   "KPG.S.0006": "{\"id\":\"f2296caaca4b17300000fd17efff5f79\",\"kind\":\"removed\",\"name\":\"ph\"}"
                 }
               },
-              "6662ce0eb5c8c66300034a728b4c0d44": {
+              "6662ce0eb5c8c66300030dd6c14b6c06": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000181b52bc4f10d 6662ce0eb5c8c66300022576b10bde15\",\"height\":\"3\",\"nonce\":\"a103a9af8d89042d82300ac694752f46\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"6662ce0eb5c8c663000102e2171fce84 6662ce0eb5c8c663000238a431e975ee\",\"height\":\"3\",\"nonce\":\"a103a9af8d89042d82300ac694752f46\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "4a728b4c0d4433f9a6d44c8900be64c2c650f72ee6c7263553124a6f6e3fcd1f",
+                  "KPG.Mac": "0dd6c14b6c06ec6af83d632354d12bb5b88a22e3550b8c78072b1992e8b56aa3",
                   "KPG.S.0001": "{\"after\":\"a2ba26264e66edd80000c3a7fabab0c4\",\"id\":\"9cbacba9980454380000f0cdea19f4aa\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "77b410449dc56a4000008cb5c12a7609": {
@@ -269294,12 +269294,12 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "c07a05e610447ece00012aa7125bc161": {
+              "c07a05ed9b0f81440002fe2433788bd5": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"f37d38f6bc63da0726d5f814b232a551\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "2aa7125bc161b64f2b6bc629923a8c75231441925f9435e69115d2038b19f2ff"
+                  "KPG.Mac": "fe2433788bd55eb0ecc6a13681646834989f83c34321886ed9de5e0c8180e6c8"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -269332,7 +269332,7 @@
             {
               "after": 2,
               "height": 3,
-              "id": "6662ce0eb5c8c66300034a728b4c0d44",
+              "id": "6662ce0eb5c8c66300030dd6c14b6c06",
               "items": [
                 {
                   "after": "a2ba26264e66edd80000c3a7fabab0c4",
@@ -269341,9 +269341,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -269465,13 +269465,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "c07a05e610447ece00012aa7125bc161",
+              "id": "c07a05ed9b0f81440002fe2433788bd5",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "6662ce0eb5c8c66300034a728b4c0d44",
+              "id": "6662ce0eb5c8c66300030dd6c14b6c06",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -272871,12 +272871,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -272941,14 +272941,14 @@
                   "KPG.Mac": "ba0aa6f61f34c60803b9bf5d77d1621addaa1a8ef75e3af76736b21c2673e263"
                 }
               },
-              "eaf7262cef123ce50001e3dad02a037b": {
+              "eaf7262cef123ce50001cce555135f71": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"c86e5dffcc79048d6d9d72be6149b55d\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "e3dad02a037b31d6a9b060e8a916142afc3cf24e5176bf97b7ae98ab13b166a8",
+                  "KPG.Mac": "cce555135f71ba56280b700849fad57b0396076e82bee554a6397213fda5d6cd",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -272965,7 +272965,7 @@
             {
               "after": 0,
               "height": 1,
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -272974,9 +272974,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -273098,13 +273098,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -273233,7 +273233,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -273247,7 +273247,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -273298,7 +273298,7 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b"
+              "eaf7262cef123ce50001cce555135f71"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -273357,12 +273357,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -273435,14 +273435,14 @@
                   "KPG.Mac": "3a5b907a416cffeb0acab466fe0da181e65049bc4c96092061052b6a6e110584"
                 }
               },
-              "eaf7262cef123ce50002bfb8f058b23c": {
+              "eaf7262cef123ce50002035309fa4c07": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"eaf7262cef123ce50001e3dad02a037b\",\"height\":\"2\",\"nonce\":\"74ac10222619fc3829f68851f5736b5d\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"eaf7262cef123ce50001cce555135f71\",\"height\":\"2\",\"nonce\":\"74ac10222619fc3829f68851f5736b5d\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "bfb8f058b23c4c6b782ac7480302e9f7b4d264120ab1f9bb310891edcc5e92be",
+                  "KPG.Mac": "035309fa4c07d5b5c7a3ee74c648ccb326b9537e4f4a1498a51a5c1931ea7c96",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -273459,7 +273459,7 @@
             {
               "after": 1,
               "height": 2,
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -273468,9 +273468,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -273592,13 +273592,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -273734,7 +273734,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -273748,7 +273748,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -273760,7 +273760,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -273805,8 +273805,8 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b",
-              "eaf7262cef123ce50002bfb8f058b23c"
+              "eaf7262cef123ce50001cce555135f71",
+              "eaf7262cef123ce50002035309fa4c07"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -273865,12 +273865,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -273951,14 +273951,14 @@
                   "KPG.Mac": "cbe4e85e9c58cd7070e80beb09952021efa7048d51259202b5a16707451f0b83"
                 }
               },
-              "eaf7262cef123ce500039d6f4debe518": {
+              "eaf7262cef123ce500039e0de481905d": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"eaf7262cef123ce50001e3dad02a037b eaf7262cef123ce50002bfb8f058b23c\",\"height\":\"3\",\"nonce\":\"76741fb29faa432c59f9126ae4bbeadb\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"eaf7262cef123ce50001cce555135f71 eaf7262cef123ce50002035309fa4c07\",\"height\":\"3\",\"nonce\":\"76741fb29faa432c59f9126ae4bbeadb\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "9d6f4debe5180b00fc9ed1414a36e9c5fa815d8226e44777a2973b696360abc6",
+                  "KPG.Mac": "9e0de481905d2f05746b8c452578aeb8f9c571a462b30d8fe018d68be00b4ffe",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -273975,7 +273975,7 @@
             {
               "after": 2,
               "height": 3,
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -273984,9 +273984,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -274108,13 +274108,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -274255,7 +274255,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -274269,7 +274269,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -274281,7 +274281,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -274293,7 +274293,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -274332,9 +274332,9 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b",
-              "eaf7262cef123ce50002bfb8f058b23c",
-              "eaf7262cef123ce500039d6f4debe518"
+              "eaf7262cef123ce50001cce555135f71",
+              "eaf7262cef123ce50002035309fa4c07",
+              "eaf7262cef123ce500039e0de481905d"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -274393,12 +274393,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -274479,14 +274479,14 @@
                   "KPG.Mac": "cbe4e85e9c58cd7070e80beb09952021efa7048d51259202b5a16707451f0b83"
                 }
               },
-              "eaf7262cef123ce500040078046f71eb": {
+              "eaf7262cef123ce50004d8b4d8f2806d": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"after\":\"\",\"height\":\"4\",\"nonce\":\"76649ec7359148679a3fbece9a692cf3\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "0078046f71ebbd2b0cd0c0697982fd24cc1f861670f8442895665b3a4d7d69cf",
+                  "KPG.Mac": "d8b4d8f2806dc2f926112e40611fcb70a52c4062854d2c5709d6622e5930ee30",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -274497,13 +274497,13 @@
                   "KPG.Mac": "fd17efff5f79db500cebc08e5a3a7dfd62a1b55567e2d099fae2a7f20b08f4f1"
                 }
               },
-              "f8a8972cef123ce5000051298ea00f2d": {
+              "f8a8972cef123ce500005166aac70471": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"nonce\":\"f0ff908478e15df1698693dd3ea19198\",\"v\":\"2\"}",
                   "KPG.Kind": "replaced",
-                  "KPG.Mac": "51298ea00f2d8b6f6896f143cafb9b6fd7da78b073ab7cfe84753ad7a0e10770",
-                  "KPG.S.0001": "eaf7262cef123ce50001e3dad02a037b eaf7262cef123ce50002bfb8f058b23c eaf7262cef123ce500039d6f4debe518"
+                  "KPG.Mac": "5166aac704719eeec8c1f86d3fa0eb5981c6344a468de00979154a2913223a5b",
+                  "KPG.S.0001": "eaf7262cef123ce50001cce555135f71 eaf7262cef123ce50002035309fa4c07 eaf7262cef123ce500039e0de481905d"
                 }
               }
             }
@@ -274512,7 +274512,7 @@
             {
               "after": 0,
               "height": 4,
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -274521,9 +274521,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -274645,13 +274645,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "kind": "head",
               "number": 4,
               "subject": "store"
@@ -274705,7 +274705,7 @@
               "subject": "profile:ph"
             },
             {
-              "id": "f8a8972cef123ce5000051298ea00f2d",
+              "id": "f8a8972cef123ce500005166aac70471",
               "kind": "replaced",
               "number": 0,
               "subject": "store"
@@ -274808,7 +274808,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -274820,7 +274820,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -274832,7 +274832,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -274871,9 +274871,9 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b",
-              "eaf7262cef123ce50002bfb8f058b23c",
-              "eaf7262cef123ce500039d6f4debe518"
+              "eaf7262cef123ce50001cce555135f71",
+              "eaf7262cef123ce50002035309fa4c07",
+              "eaf7262cef123ce500039e0de481905d"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -274932,12 +274932,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -275018,14 +275018,14 @@
                   "KPG.Mac": "cbe4e85e9c58cd7070e80beb09952021efa7048d51259202b5a16707451f0b83"
                 }
               },
-              "eaf7262cef123ce500040078046f71eb": {
+              "eaf7262cef123ce50004d8b4d8f2806d": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"after\":\"\",\"height\":\"4\",\"nonce\":\"76649ec7359148679a3fbece9a692cf3\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "0078046f71ebbd2b0cd0c0697982fd24cc1f861670f8442895665b3a4d7d69cf",
+                  "KPG.Mac": "d8b4d8f2806dc2f926112e40611fcb70a52c4062854d2c5709d6622e5930ee30",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -275036,13 +275036,13 @@
                   "KPG.Mac": "fd17efff5f79db500cebc08e5a3a7dfd62a1b55567e2d099fae2a7f20b08f4f1"
                 }
               },
-              "f8a8972cef123ce5000051298ea00f2d": {
+              "f8a8972cef123ce500005166aac70471": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"nonce\":\"f0ff908478e15df1698693dd3ea19198\",\"v\":\"2\"}",
                   "KPG.Kind": "replaced",
-                  "KPG.Mac": "51298ea00f2d8b6f6896f143cafb9b6fd7da78b073ab7cfe84753ad7a0e10770",
-                  "KPG.S.0001": "eaf7262cef123ce50001e3dad02a037b eaf7262cef123ce50002bfb8f058b23c eaf7262cef123ce500039d6f4debe518"
+                  "KPG.Mac": "5166aac704719eeec8c1f86d3fa0eb5981c6344a468de00979154a2913223a5b",
+                  "KPG.S.0001": "eaf7262cef123ce50001cce555135f71 eaf7262cef123ce50002035309fa4c07 eaf7262cef123ce500039e0de481905d"
                 }
               }
             }
@@ -275051,7 +275051,7 @@
             {
               "after": 0,
               "height": 4,
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -275060,9 +275060,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -275184,13 +275184,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "kind": "head",
               "number": 4,
               "subject": "store"
@@ -275244,7 +275244,7 @@
               "subject": "profile:ph"
             },
             {
-              "id": "f8a8972cef123ce5000051298ea00f2d",
+              "id": "f8a8972cef123ce500005166aac70471",
               "kind": "replaced",
               "number": 0,
               "subject": "store"
@@ -275341,19 +275341,19 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -275385,7 +275385,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -275397,7 +275397,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -275409,7 +275409,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -275448,9 +275448,9 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b",
-              "eaf7262cef123ce50002bfb8f058b23c",
-              "eaf7262cef123ce500039d6f4debe518"
+              "eaf7262cef123ce50001cce555135f71",
+              "eaf7262cef123ce50002035309fa4c07",
+              "eaf7262cef123ce500039e0de481905d"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -275509,12 +275509,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -275595,14 +275595,14 @@
                   "KPG.Mac": "cbe4e85e9c58cd7070e80beb09952021efa7048d51259202b5a16707451f0b83"
                 }
               },
-              "eaf7262cef123ce500040078046f71eb": {
+              "eaf7262cef123ce50004d8b4d8f2806d": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"after\":\"\",\"height\":\"4\",\"nonce\":\"76649ec7359148679a3fbece9a692cf3\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "0078046f71ebbd2b0cd0c0697982fd24cc1f861670f8442895665b3a4d7d69cf",
+                  "KPG.Mac": "d8b4d8f2806dc2f926112e40611fcb70a52c4062854d2c5709d6622e5930ee30",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -275613,13 +275613,13 @@
                   "KPG.Mac": "fd17efff5f79db500cebc08e5a3a7dfd62a1b55567e2d099fae2a7f20b08f4f1"
                 }
               },
-              "f8a8972cef123ce5000051298ea00f2d": {
+              "f8a8972cef123ce500005166aac70471": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"nonce\":\"f0ff908478e15df1698693dd3ea19198\",\"v\":\"2\"}",
                   "KPG.Kind": "replaced",
-                  "KPG.Mac": "51298ea00f2d8b6f6896f143cafb9b6fd7da78b073ab7cfe84753ad7a0e10770",
-                  "KPG.S.0001": "eaf7262cef123ce50001e3dad02a037b eaf7262cef123ce50002bfb8f058b23c eaf7262cef123ce500039d6f4debe518"
+                  "KPG.Mac": "5166aac704719eeec8c1f86d3fa0eb5981c6344a468de00979154a2913223a5b",
+                  "KPG.S.0001": "eaf7262cef123ce50001cce555135f71 eaf7262cef123ce50002035309fa4c07 eaf7262cef123ce500039e0de481905d"
                 }
               }
             }
@@ -275628,7 +275628,7 @@
             {
               "after": 0,
               "height": 4,
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -275637,9 +275637,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -275761,13 +275761,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "kind": "head",
               "number": 4,
               "subject": "store"
@@ -275821,7 +275821,7 @@
               "subject": "profile:ph"
             },
             {
-              "id": "f8a8972cef123ce5000051298ea00f2d",
+              "id": "f8a8972cef123ce500005166aac70471",
               "kind": "replaced",
               "number": 0,
               "subject": "store"
@@ -275917,7 +275917,7 @@
           "damaged": [],
           "deleted": [
             {
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "kind": "head",
               "number": 4,
               "subject": "store"
@@ -275931,7 +275931,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50001e3dad02a037b",
+              "id": "eaf7262cef123ce50001cce555135f71",
               "kind": "head",
               "number": 1,
               "subject": "store"
@@ -275943,7 +275943,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce50002bfb8f058b23c",
+              "id": "eaf7262cef123ce50002035309fa4c07",
               "kind": "head",
               "number": 2,
               "subject": "store"
@@ -275955,7 +275955,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500039d6f4debe518",
+              "id": "eaf7262cef123ce500039e0de481905d",
               "kind": "head",
               "number": 3,
               "subject": "store"
@@ -275967,7 +275967,7 @@
               "subject": "store"
             },
             {
-              "id": "eaf7262cef123ce500040078046f71eb",
+              "id": "eaf7262cef123ce50004d8b4d8f2806d",
               "kind": "head",
               "number": 4,
               "subject": "store"
@@ -276000,10 +276000,10 @@
               "5e657a449dc56a4000052ea2edc5d1d3",
               "5e657a449dc56a4000067ad4d508e1fe",
               "a806c9aaca4b173000006396b76b752b",
-              "eaf7262cef123ce50001e3dad02a037b",
-              "eaf7262cef123ce50002bfb8f058b23c",
-              "eaf7262cef123ce500039d6f4debe518",
-              "eaf7262cef123ce500040078046f71eb"
+              "eaf7262cef123ce50001cce555135f71",
+              "eaf7262cef123ce50002035309fa4c07",
+              "eaf7262cef123ce500039e0de481905d",
+              "eaf7262cef123ce50004d8b4d8f2806d"
             ],
             "entries": {
               "0c4cd67cc1f630640000176ccc6c8d54": {
@@ -276062,12 +276062,12 @@
                   "KPG.Mac": "f071c7eb58dfecd8bce367ab0f05c4494ea0ede3cadc3a32e0df726399924211"
                 }
               },
-              "2518f2999a5276d900016ca7090091db": {
+              "2518f2f91e4911320002d880f3507484": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"format\":\"1\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.3.0\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"format\":\"2\",\"nonce\":\"8436d631b691f39187c8286b99cee1f9\",\"plugin\":\"0.4.0\",\"v\":\"2\"}",
                   "KPG.Kind": "format",
-                  "KPG.Mac": "6ca7090091dbb68f07886b5afd836dc27353525c066fb003bf0a08643d25e0cb"
+                  "KPG.Mac": "d880f3507484161d33bacf00f52e460f4397705c0eea0481ef2669a3ddad8219"
                 }
               },
               "527df9907073ca4c000098523a7b5022": {
@@ -276156,14 +276156,14 @@
                   "KPG.Mac": "cbe4e85e9c58cd7070e80beb09952021efa7048d51259202b5a16707451f0b83"
                 }
               },
-              "eaf7262cef123ce50005c89983f2a7d4": {
+              "eaf7262cef123ce5000544b8d90647ad": {
                 "history": [],
                 "strings": {
-                  "KPG.Data": "{\"after\":\"eaf7262cef123ce500040078046f71eb\",\"height\":\"5\",\"nonce\":\"e3cb63bb18f6ad28e1198b16ee358602\",\"v\":\"2\"}",
+                  "KPG.Data": "{\"after\":\"eaf7262cef123ce50004d8b4d8f2806d\",\"height\":\"5\",\"nonce\":\"e3cb63bb18f6ad28e1198b16ee358602\",\"v\":\"2\"}",
                   "KPG.Kind": "head",
-                  "KPG.Mac": "c89983f2a7d4e0d514c9c280a8b874f768e84001283e44c1c316e6735c34808a",
+                  "KPG.Mac": "44b8d90647ad11ea99d803b164b6390bcd9bd9009689d691b020a61902e924e6",
                   "KPG.S.0001": "{\"after\":\"a2ba266ec95bb57400002816ca29103e\",\"id\":\"527df9907073ca4c000098523a7b5022\",\"key\":\"7d1a8398ae8842a7857b85a51eab909a57d754ff1c6a2f29dbc6a7984dfb83c5\",\"kind\":\"kept\"}",
-                  "KPG.S.0002": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+                  "KPG.S.0002": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
                 }
               },
               "f2296caaca4b17300000fd17efff5f79": {
@@ -276174,13 +276174,13 @@
                   "KPG.Mac": "fd17efff5f79db500cebc08e5a3a7dfd62a1b55567e2d099fae2a7f20b08f4f1"
                 }
               },
-              "f8a8972cef123ce5000051298ea00f2d": {
+              "f8a8972cef123ce500005166aac70471": {
                 "history": [],
                 "strings": {
                   "KPG.Data": "{\"nonce\":\"f0ff908478e15df1698693dd3ea19198\",\"v\":\"2\"}",
                   "KPG.Kind": "replaced",
-                  "KPG.Mac": "51298ea00f2d8b6f6896f143cafb9b6fd7da78b073ab7cfe84753ad7a0e10770",
-                  "KPG.S.0001": "eaf7262cef123ce50001e3dad02a037b eaf7262cef123ce50002bfb8f058b23c eaf7262cef123ce500039d6f4debe518"
+                  "KPG.Mac": "5166aac704719eeec8c1f86d3fa0eb5981c6344a468de00979154a2913223a5b",
+                  "KPG.S.0001": "eaf7262cef123ce50001cce555135f71 eaf7262cef123ce50002035309fa4c07 eaf7262cef123ce500039e0de481905d"
                 }
               }
             }
@@ -276189,7 +276189,7 @@
             {
               "after": 1,
               "height": 5,
-              "id": "eaf7262cef123ce50005c89983f2a7d4",
+              "id": "eaf7262cef123ce5000544b8d90647ad",
               "items": [
                 {
                   "after": "a2ba266ec95bb57400002816ca29103e",
@@ -276198,9 +276198,9 @@
                   "kind": "kept"
                 },
                 {
-                  "format": "1",
+                  "format": "2",
                   "kind": "format",
-                  "plugin": "0.3.0"
+                  "plugin": "0.4.0"
                 }
               ]
             },
@@ -276322,13 +276322,13 @@
               "subject": "client:ff4a5edf6f12d7f4c3e2a97cf602313d450b9675e7b3e288a7b84dfd525fa45d"
             },
             {
-              "id": "2518f2999a5276d900016ca7090091db",
+              "id": "2518f2f91e4911320002d880f3507484",
               "kind": "format",
               "number": 0,
-              "subject": "format:1"
+              "subject": "format:2"
             },
             {
-              "id": "eaf7262cef123ce50005c89983f2a7d4",
+              "id": "eaf7262cef123ce5000544b8d90647ad",
               "kind": "head",
               "number": 5,
               "subject": "store"
@@ -276388,7 +276388,7 @@
               "subject": "profile:ph"
             },
             {
-              "id": "f8a8972cef123ce5000051298ea00f2d",
+              "id": "f8a8972cef123ce500005166aac70471",
               "kind": "replaced",
               "number": 0,
               "subject": "store"

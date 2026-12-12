@@ -33,7 +33,7 @@ namespace KeePassGate.Tests
             var head = SummaryOf(write);
             Assert.That(head.Member("height"), Is.EqualTo("1"));
             Assert.That(head.Member("after"), Is.Empty);
-            Assert.That(Items(head), Is.EqualTo(new[] { "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}" }));
+            Assert.That(Items(head), Is.EqualTo(new[] { "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}" }));
             Assert.That(write.Delete, Is.Empty);
             Assert.That(write.Deletions, Is.Empty);
         }
@@ -282,11 +282,11 @@ namespace KeePassGate.Tests
 
             var lower = StoreWrite.Plan(store.Read(), new[] { Retire(key, 'a') }, "0.2.9");
             Assert.That(lower.Add.Select(record => record.Kind), Does.Not.Contain("format"));
-            Assert.That(Items(SummaryOf(lower)), Does.Contain("{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"), "the highest stated");
+            Assert.That(Items(SummaryOf(lower)), Does.Contain("{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"), "the highest stated");
 
             var higher = StoreWrite.Plan(store.Read(), new[] { Retire(key, 'a') }, "0.10.0");
             Assert.That(higher.Add.Count(record => record.Kind == "format"), Is.EqualTo(1));
-            Assert.That(Items(SummaryOf(higher)), Does.Contain("{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.10.0\"}"));
+            Assert.That(Items(SummaryOf(higher)), Does.Contain("{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.10.0\"}"));
 
             Assert.That(StoreWrite.Plan(store.Read(), new[] { Retire(key, 'a') }, "unknown").Refused, Does.Contain("cannot state its version"));
         }
@@ -1999,7 +1999,7 @@ namespace KeePassGate.Tests
         private static MemoryStore Started(out byte[] key, char authority)
         {
             key = StoreFormat.NewKey();
-            var store = new MemoryStore();
+            var store = new MemoryStore { Plugin = Plugin };
             Assert.That(store.Write(new[] { Create(key, authority) }).Taken, Is.True);
             return store;
         }
