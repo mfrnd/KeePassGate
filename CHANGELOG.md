@@ -9,7 +9,7 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
-## 0.4.0, unreleased
+## 0.4.0, 2026-12-13
 
 0.4 records the database's recycle bin in the store, so that a group that was the bin stays out of
 every program's reach when a merge keeps another copy's bin. The record is an object of a new type,
