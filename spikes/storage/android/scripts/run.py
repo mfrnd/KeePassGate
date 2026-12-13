@@ -57,8 +57,9 @@ pass, as the runs before warm.py loaded theirs; the watch marks the passes all t
    kind reaches started and the other stopped), runs the case's steps, and pulls every file left
    in Download, or the server's file and the cache, into work/runs/<program>/<tag>/, with the
    opened file copied to files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt
-   when the case ended without a failure; a case that failed with the emulator ended or hung under
-   it is run again, once;
+   when the case ended without a failure; a case under which the device, adb or the Appium session
+   stopped answering fails, whatever form that took (`guarded`), and with the emulator found ended
+   or hung under it is run again, once;
 6. takes the PIN away if a state set it, deletes the snapshots, uninstalls the driver's server,
    stops the emulator, the servers and adb.
 
@@ -82,6 +83,7 @@ marks each part of the run in out/run-<utc>.log, and a line per case gives its p
 """
 import ctypes
 import hashlib
+import http.client
 import mmap
 import os
 import re
@@ -89,6 +91,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -1048,16 +1051,52 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
     return rc
 
 
+# What a request to the Appium session raises where the session stopped answering, by its type:
+# wd.py's urlopen raises URLError for a connection refused or a request it could not send,
+# TimeoutError for an answer not begun within the request's bound, and ConnectionError or
+# HTTPException for an answer broken off. Nothing else in a case reaches a server over the network.
+SILENT = (TimeoutError, ConnectionError, urllib.error.URLError, http.client.HTTPException)
+# What a case raises by an answer, not by a silence, where the emulator ended under it: the
+# driver's error, as Appium answers a new session for a device that has gone, and adb's error read
+# where a number was asked for (the device's clock of the kind `ow`). A defect of the harness's own
+# raises the same, so these fail the case only with the emulator found ended or hung.
+ANSWERED = (wd.WebDriverError, ValueError)
+
+
+def request_of(e):
+    """The request to the session that `e` came out of, as `POST /session`, read from wd.py's frame
+    in its traceback."""
+    tb = e.__traceback__
+    while tb is not None:
+        if tb.tb_frame.f_code is wd.Session._call.__code__:
+            return f"{tb.tb_frame.f_locals['method']} {tb.tb_frame.f_locals['path']}"
+        tb = tb.tb_next
+    return 'a request'
+
+
 def guarded(state, reset, c):
-    """A case, as `one_case` runs it; where the device leaves an adb call of the case unanswered past
-    its bound, the emulator hung under the case: the case failed, which the run's loop answers as for
-    any case the emulator ended or hung under (RUN.md 5.7)."""
+    """A case, as `one_case` runs it, failed where the device, adb or the Appium session stopped
+    answering under it, whatever form that took: an adb call left unanswered past its bound, a
+    request to the session left unanswered or its connection refused or broken (`SILENT`), or an
+    error answer (`ANSWERED`) with the emulator found ended or hung (`gone`). The run's loop answers
+    such a case as any case the emulator ended or hung under (RUN.md 5.7). Anything else is a defect
+    of the harness's own and ends the run."""
     try:
         return one_case(state, reset, *c)
     except subprocess.TimeoutExpired as e:
-        say(f'CASE {utc()} {c[3]}: rc=1, the device left `adb {" ".join(e.cmd[1:3])}` unanswered for '
-            f'{e.timeout:.0f} s')
-        return 1
+        what = (f'the device left `{" ".join([os.path.basename(e.cmd[0]), *e.cmd[1:3]])}` unanswered for '
+                f'{e.timeout:.0f} s')
+    except TimeoutError as e:
+        what = f'the Appium session left `{request_of(e)}` unanswered past its bound ({str(e) or "timed out"})'
+    except SILENT as e:
+        what = f'the connection to the Appium session failed at `{request_of(e)}` ({type(e).__name__}: {e})'
+    except ANSWERED as e:
+        why = gone(state)
+        if not why:
+            raise
+        what = f'the emulator {why}, the case ending in {type(e).__name__}: {str(e)[:200]}'
+    say(f'CASE {utc()} {c[3]}: rc=1, {what}')
+    return 1
 
 
 def main(argv):
