@@ -522,3 +522,15 @@ to have no room by the time of their write, and `undecided` where a second autho
 stand by then beside the request's own, `STORE.md` §627. Each is a
 `503`, so a 0.2 client takes each for the gate being unavailable and works on, and the 0.3
 client raises a class of its own for each.
+
+**0.4 takes every former recycle bin out of the routes, and stays 0.4.** From 0.4.0 on a group
+that was the database's recycle bin and that the store records is out of reach as the bin is,
+with everything in it, until the operator releases it, `STORE.md` §619. A program that reached
+such a group under 0.3, where a merge kept another copy's bin, is answered `404` for it, finds it
+in no listing and no sweep, and cannot remove a group holding it, and the release notes mark that
+as breaking. The store moves to format 2 and 0.4 reads no store 0.3 wrote, `STORE.md` §645:
+every route answers `503 outdated` until the operator starts the store again, and every program
+then pairs again, as from 0.2 to 0.3. A change to the operator's entries is answered
+`503 frozen` where the store has no room for the record of the bin the change leaves. The
+client changes only in what its errors describe, so a 0.3 client works with a 0.4 gate as the
+rule above has it. It stays in 0.4 by the rule for 0.x.
