@@ -1,0 +1,7 @@
+# cspell:ignore amcoff
+# The two cases of k2a-bg-off-combining.txt its session did not run: bg-b-amcoff-r34, whose new
+# driver session after the snapshot load went unanswered (UiAutomator2's instrumentation not started
+# within its 30 s, twice), which ended the run before the case's steps, and r35 after it. As that
+# batch runs them, Windows' page combining on. Laid out apart and read in its place.
+bg-off SOLD - bg-b-amcoff-r34 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r35 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1

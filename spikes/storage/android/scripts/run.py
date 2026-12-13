@@ -22,7 +22,8 @@ KeePassDX measurement made its DX* bases of its own runs' files (only when the p
 and only once a run); and the cases opening a base no case made are not run. PACE=<name> holds the
 case to its pace, `pace\\<name>.txt` (pace.py, steps.py). LOGCAT=<file> keeps the program's
 process's lines of the device log after the case's steps, whatever their outcome, as the KeePassDX
-measurement kept the refusal's. The run:
+measurement kept the refusal's. WARM=off loads the case's snapshot without warming it after a
+pass, as the runs before warm.py loaded theirs; the watch marks the passes all the same. The run:
 
 1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
    family's wait-boot.sh: root, animations off, the screen kept on), and holds each program the
@@ -809,9 +810,10 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 # touches about 1 GB of them one page at a time, 15 to 22 s after a pass (RUN.md
                 # 5.7). After a pass, which the watch's canary tells, the emulator's memory and
                 # the snapshot's device state in the page cache are read first by eight threads
-                # together (warm.py).
+                # together (warm.py), unless the batch line has WARM=off.
                 passed = state['watch'].since(state['loaded'])
-                warmed, warmed_mb = (warm(state['emu'], f'{avd}/cache.img.qcow2', snap) if passed
+                cold = given.get('WARM') == 'off'
+                warmed, warmed_mb = (warm(state['emu'], f'{avd}/cache.img.qcow2', snap) if passed and not cold
                                      else (0, 0))
                 state['loaded'] = time.time()
                 t1 = time.monotonic()
@@ -836,7 +838,8 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                     restart(state, out, f'{"hung" if hung else "ended"} in the load of {tag}')
                     save_again(state, out)
             out(f'load: ram.bin {cached}% in the page cache before, '
-                f'{"a pass" if passed else "no pass"} since the load before, {warmed_mb} MB warmed in {warmed:.1f} s, '
+                f'{"a pass" if passed else "no pass"} since the load before, {warmed_mb} MB warmed in {warmed:.1f} s'
+                f'{" (WARM=off)" if cold else ""}, '
                 f'{(read_bytes(state["emu"]) - disk0) // 2**20} MB read from the disk, '
                 f'console {t2 - t1:.1f} s, adb {time.monotonic() - t2:.1f} s')
             # A load brings back the clock of the moment the snapshot was saved, and the device
