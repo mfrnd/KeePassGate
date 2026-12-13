@@ -70,14 +70,14 @@ flowchart LR
 ```
 
 The authority, with the host certificate and the gate key, is an entry in a group of the plugin's
-own, named `KeePassGate`, under a check keyed by a secret the database holds, and a retirement
-beside it is a further entry. Each admission record is an entry of that group as well, and so is
-each revocation of a client and each certificate that a program gave up or the operator took
-away. A profile name is added by an entry of that group and taken off the list by a further
+own, named `KeePassGate (internal state)`, under a check keyed by a secret the database holds, and a
+retirement beside it is a further entry. Each admission record is an entry of that group as well,
+and so is each revocation of a client and each certificate that a program gave up or the operator
+took away. A profile name is added by an entry of that group and taken off the list by a further
 entry. Each version of a rule is an entry of that group too, under the identifier of the group or
 entry it is about, and so is each standing answer to a renewal, under the program it is about. All
-of it is inside the database, covered by the database's own encryption, and none of it is
-anywhere else on the machine.
+of it is inside the database, covered by the database's own encryption, and none of it is anywhere
+else on the machine.
 
 **Nothing of a rule is written on the group or entry it is about**, so a rule stays with its
 group or entry wherever that is moved, and a copy of either carries none. A rule changed in two

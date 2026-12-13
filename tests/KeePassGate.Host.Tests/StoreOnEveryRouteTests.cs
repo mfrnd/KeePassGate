@@ -715,10 +715,10 @@ namespace KeePassGate.Host.Tests
         private PwGroup StoreGroup(PwGroup parent)
         {
             var identifier = Encoding.ASCII.GetBytes("KPG/STOR").Concat(new PwUuid(true).UuidBytes.Take(8)).ToArray();
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted)
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted)
             {
                 Uuid = new PwUuid(identifier),
-                Notes = "KeePassGate data.",
+                Notes = StoreFormat.GroupNotes,
                 EnableSearching = false,
                 EnableAutoType = false,
             };

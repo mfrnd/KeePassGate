@@ -290,9 +290,9 @@ design paper 3.1).
 | | As measured |
 | --- | --- |
 | Identifier | 16 bytes: the eight bytes `4B 50 47 2F 53 54 4F 52`, the ASCII of `KPG/STOR`, then eight random bytes drawn when the group is made |
-| Name | `KeePassGate` |
+| Name | `KeePassGate (internal state)` |
 | Icon | KeePass's icon 29, `TerminalEncrypted`, the plugin's own |
-| Notes | `KeePassGate data.` |
+| Notes | `KeePassGate's internal state. Do not add, edit or delete anything in this group: manage it on the KPG tab of the database settings. Deleting the entries that hold the store key means every client has to pair again and every rule has to be entered again.` |
 | Searching and auto-type | both off |
 
 **It is found by the prefix of its identifier**, among the groups of the whole tree, wherever it
@@ -347,10 +347,10 @@ entry and in a retirement that holds the store key, and in no other record.
 **The texts a person reads** (S14) are the measured texts, with a mark on each entry that
 carries the store key. A record's title is `KPG`, the kind and the first eight hexadecimal
 characters of its identifier, separated by spaces, and its notes are the notes of the table.
-The group's name and notes are those of §606. An entry whose content holds the store key, which
-is every authority's entry and every retirement that holds the key (§632), carries the mark in
-its title and in its notes: the title ends with a space and `(do not delete)`, and the notes
-begin with a line of their own:
+The group's name and notes are those of §606, and they are where a person is told that nothing in
+the group is to be changed by hand, so no title in it carries a mark. An entry whose content holds
+the store key, which is every authority's entry and every retirement that holds the key (§632),
+carries the mark in its notes, which begin with a line of their own:
 
 ```text
 Do not delete this entry. It holds the key of this database's KeePassGate store.
@@ -360,10 +360,11 @@ The texts are written with the entry and never changed by the plugin, so the mar
 on a retirement that holds the key from the write that made it. No text is covered by the
 check or read by the plugin, so a later release may word them otherwise without a new format
 number (§650). *Held by* `StoreRecordTests`: a record whose content holds the key carries the
-mark in the title and in the notes, and a record without the key carries neither; and by
-`StoreWritesInRealDatabaseTests`: an authority's entry, and the retirements of Delete and of
-keeping an authority, which hold the key, carry the mark with their content protected, and a
-record whose title and notes were changed reads as it did.
+mark in the notes and a title as plain as any other, and a record without the key carries no
+mark; and by `StoreWritesInRealDatabaseTests`: the group carries its name and notes, an
+authority's entry, and the retirements of Delete and of keeping an authority, which hold the
+key, carry the mark with their content protected, and a record whose title and notes were
+changed reads as it did.
 
 **`KPG.Data` is read strictly**: an object, every value a string, and nothing else. The measured
 code wrote it with its members sorted by name and no white space. Nothing reads that order: the
