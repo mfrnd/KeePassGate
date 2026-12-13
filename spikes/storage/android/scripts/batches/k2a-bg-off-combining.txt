@@ -1,0 +1,15 @@
+# cspell:ignore amcoff bgmon
+# State b with the merge setting off eight times more, at the pace of bg-b-amcoff-r1, watched as
+# k2a-bg-off-cause.txt is (probe\bgmon.sh, bgmon.py), with Windows' page combining on, as it was
+# for bg-b-amcoff-r1 to r3: for whether the synchronization the save starts ends with nothing at
+# the server, as in r1 and r3, and what the server and the device did at its thaw. A pass of the
+# watch during a case is the condition under test, and the case is not run again. Laid out apart
+# and read in its place.
+bg-off SOLD - bg-b-amcoff-r28 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r29 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r30 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r31 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r32 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r33 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r34 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
+bg-off SOLD - bg-b-amcoff-r35 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1
