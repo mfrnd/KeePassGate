@@ -786,9 +786,9 @@ namespace KeePassGate.Host.Tests.Live
                 var renewal = driver.WaitForWindow("asking to renew", DialogTimeout);
                 Assert.That(renewal, Is.Not.Null, "The renewal dialog never appeared. " + driver.Diagnostics);
 
-                // Ten seconds in rather than the pairing picture's five, because opening the menu
-                // inside the wait for the shutter costs a second and more of its own.
-                var second = (int)new PairingOptions().ApprovalTimeout.TotalSeconds - 10;
+                // Twenty seconds in rather than the pairing picture's fifteen, because opening the
+                // menu inside the wait for the shutter costs a second and more of its own.
+                var second = (int)new PairingOptions().ApprovalTimeout.TotalSeconds - 20;
                 Shoot(
                     renewal,
                     DocumentationImages.RenewalApproval,
@@ -1035,11 +1035,15 @@ namespace KeePassGate.Host.Tests.Live
             var approval = driver.WaitForWindow("asking to pair", DialogTimeout);
             Assert.That(approval, Is.Not.Null, "The approval dialog never appeared. " + driver.Diagnostics);
 
-            // Five seconds in. The number in the picture is a real one and it is the same number
-            // every run, because the wait is for the tick into that second rather than for the
-            // value: see `Countdown`. Read off the options the plugin itself uses, so the total is
-            // not a number written down in two places.
-            var second = (int)new PairingOptions().ApprovalTimeout.TotalSeconds - 5;
+            // Fifteen seconds in. Everything between the dialog appearing and the shutter has to
+            // fit before that second: finding the countdown, bringing the dialog forward, letting
+            // it settle, steadying its text and putting the backdrop behind it. Measured on
+            // 2026-12-12 at six to eight seconds, which a margin of five no longer covered. The
+            // number in the picture is a real one and it is the same number every run, because
+            // the wait is for the tick into that second rather than for the value: see
+            // `Countdown`. Read off the options the plugin itself uses, so the total is not a
+            // number written down in two places.
+            var second = (int)new PairingOptions().ApprovalTimeout.TotalSeconds - 15;
             Shoot(approval, DocumentationImages.PairingApproval, null, new Countdown(approval, second));
 
             // Refused, not approved. The dialog is what this picture is of; the client in the list
