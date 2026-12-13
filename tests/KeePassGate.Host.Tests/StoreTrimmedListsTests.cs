@@ -157,6 +157,9 @@ namespace KeePassGate.Host.Tests
         /// <summary>Entries under the root, the root and each entry given an identifier counted out, the same in every database.</summary>
         private static List<PwEntry> Filled(PwDatabase database)
         {
+            // No recycle bin, which the store's Create would make under an identifier of its own
+            // drawing, `STORE.md` §619.
+            database.RecycleBinEnabled = false;
             var root = new byte[16];
             root[0] = 0x6b;
             root[1] = 0x70;

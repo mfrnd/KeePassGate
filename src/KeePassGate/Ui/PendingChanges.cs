@@ -362,8 +362,10 @@ namespace KeePassGate.Ui
                     // copy merged in, or with no record left in force under a client the store
                     // does not take away, as after a revocation held before it or a record deleted
                     // by hand; a name already where the press would put it; an Add that a
-                    // removal of its name the press did not see overtook; and a lift every
-                    // version of whose press was replaced since.
+                    // removal of its name the press did not see overtook; a lift or a release
+                    // every version of whose press was replaced since; and a release of a group
+                    // the database names as its recycle bin by then, as the General tab's choice
+                    // of bin, which KeePass's OK writes first, leaves it.
                     var held = _records.Acts;
                     var composed = _records.Composed();
                     if (composed.Contains(null))
@@ -399,6 +401,13 @@ namespace KeePassGate.Ui
                                 {
                                     _log.Warn(Described(held[at]) + ": not written at OK, since every answer to the "
                                               + "client's renewals that the press was shown was replaced since");
+                                }
+                                else if (BinActs.Released(held[at]) != null)
+                                {
+                                    _log.Warn(Described(held[at]) + ": not written at OK, since "
+                                              + (BinActs.IsTheBin(live, BinActs.Released(held[at]))
+                                                  ? "that group is the database's recycle bin now"
+                                                  : "every version of the bin that the press was shown was replaced since"));
                                 }
                                 else
                                 {
@@ -642,6 +651,12 @@ namespace KeePassGate.Ui
             if (lifted != null)
             {
                 return act.Name + " " + CertificateDigest.Shorten(lifted);
+            }
+
+            var released = BinActs.Released(act);
+            if (released != null)
+            {
+                return act.Name + " " + released;
             }
 
             var about = act.Records

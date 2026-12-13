@@ -689,5 +689,32 @@ namespace KeePassGate.Ui
         public const string CompactCancelButtonName = "KpgCompactCancelButton";
 
         public const string CompactCancelButtonText = "Cancel";
+
+        /// <summary>
+        /// The Store page's button that opens the list of former recycle bins, `STORE.md` §619 and
+        /// §636, shown only where the store holds a former bin out of reach.
+        /// </summary>
+        public const string ReleaseBinsButtonName = "KpgReleaseBinsButton";
+
+        public const string ReleaseBinsButtonText = "Former bins";
+
+        /// <summary>What the button does, in its tooltip.</summary>
+        public const string ReleaseBinsButtonHelp =
+            "Lists the groups that were this database's recycle bin, each out of every program's reach with what it "
+            + "holds. A group released is served again, under the rules, at OK.";
+
+        /// <summary>The dialog listing the former recycle bins a release is offered for.</summary>
+        public const string ReleaseBinsFormName = "KpgReleaseBinsForm";
+
+        /// <summary>The list of former bins on that dialog, each with a box to tick.</summary>
+        public const string ReleaseBinsListName = "KpgReleaseBinsList";
+
+        public const string ReleaseBinsConfirmButtonName = "KpgReleaseBinsConfirmButton";
+
+        public const string ReleaseBinsConfirmButtonText = "Release";
+
+        public const string ReleaseBinsCancelButtonName = "KpgReleaseBinsCancelButton";
+
+        public const string ReleaseBinsCancelButtonText = "Cancel";
     }
 }

@@ -13,8 +13,9 @@ namespace KeePassGate.Store
         Split,
 
         /// <summary>
-        /// The store states a format above the plugin's, or holds a record, an item or an object
-        /// of a kind the plugin does not know, `STORE.md` §651 and §621.
+        /// The store states a format other than the plugin's, above it or below it, or holds a
+        /// record, an item or an object of a kind the plugin does not know, `STORE.md` §651 and
+        /// §621.
         /// </summary>
         Outdated,
 
@@ -52,8 +53,8 @@ namespace KeePassGate.Store
         public const string Split = "split";
 
         /// <summary>
-        /// The store was raised above the plugin, or holds a record of a kind it does not know,
-        /// until the plugin is updated or the store is started again.
+        /// The store states a format other than the plugin's, or holds a record of a kind it does
+        /// not know, until a plugin of the store's format reads it or the store is started again.
         /// </summary>
         public const string Outdated = "outdated";
 

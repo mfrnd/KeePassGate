@@ -317,9 +317,10 @@ class StoreSplit(GateUnavailable):
 class StoreOutdated(GateUnavailable):
     """`503 outdated`: the database's store is of a form the plugin on that machine does not read.
 
-    A later release of the plugin raised the store, or wrote a record of a kind this release
-    does not know. Every route answers this until the plugin on that machine is updated, or the
-    operator starts the store again. Nothing waits it out: what ends it is an install.
+    A later release of the plugin raised the store or wrote a record of a kind this release
+    does not know, or the store was written before this release's format. Every route answers
+    this until the plugin on that machine is updated, or the operator starts the store again.
+    Nothing waits it out: what ends it is an install or a store started again.
     """
 
     #: The word the gate sends with this refusal.
@@ -361,8 +362,10 @@ class StoreStopped(GateUnavailable):
 class StoreFrozen(GateUnavailable):
     """`503 frozen`: the database's store has no room for its next write, so nothing is written.
 
-    Answered to pairing, to a renewal and to giving a certificate up, and to nothing else: every
-    other route is served as before. Sent only where a compaction would give the store no room,
+    Answered to pairing, to a renewal and to giving a certificate up, and to a change to the
+    operator's entries only where the change leaves the database's recycle bin with no record
+    and the store has no room for that record, the change taken back: every other route is
+    served as before. Sent only where a compaction would give the store no room,
     as where it has no item left for a further record: a store full for want of the names of its
     summary entry is compacted first by the request's own write, which is written. A certificate
     given up meeting it stays admitted, and the certificate a renewal meets it with still works.

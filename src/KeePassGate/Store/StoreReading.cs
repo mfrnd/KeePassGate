@@ -120,6 +120,13 @@ namespace KeePassGate.Store
         public StoreState State { get; private set; }
 
         /// <summary>
+        /// The database's recycle bin as the reading found it, `STORE.md` §619, which every write
+        /// planned over this reading records, or null where the reading was made of entries alone
+        /// and no write records a bin.
+        /// </summary>
+        internal StoreRecycleBin RecycleBin { get; set; }
+
+        /// <summary>
         /// Whether the store is whole, `STORE.md` §624, with room for its next write or frozen for
         /// want of it, §643: what is in force is read, served and written into alike, and a write
         /// that does not fit is refused by the ceilings, `StoreWrite`.
@@ -335,7 +342,9 @@ namespace KeePassGate.Store
                 return null;
             }
 
-            return Owned(Candidates, Deletions, _presentEntries, _nodes, keyName, _owned);
+            var asIf = Owned(Candidates, Deletions, _presentEntries, _nodes, keyName, _owned);
+            asIf.RecycleBin = RecycleBin;
+            return asIf;
         }
 
         /// <summary>
@@ -346,7 +355,9 @@ namespace KeePassGate.Store
         /// </summary>
         internal StoreReading AsApplied(IReadOnlyList<StoreCandidate> candidates, IReadOnlyList<byte[]> deletions)
         {
-            return Owned(candidates, deletions, null, null, null, _owned);
+            var applied = Owned(candidates, deletions, null, null, null, _owned);
+            applied.RecycleBin = RecycleBin;
+            return applied;
         }
 
         /// <summary>

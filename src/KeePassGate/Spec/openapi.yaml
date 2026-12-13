@@ -751,8 +751,8 @@ paths:
         Anchored at the root, so a client that may not list there is told nothing. The root is the
         one group whose parent is null, which is how a client that was given no identifiers finds
         the top of the tree. The recycle bin and every group inside it are left out, as they are
-        out of reach on every route, and so is the plugin's own group with everything inside it,
-        as `Unreachable` describes.
+        out of reach on every route, and so are every group that was the bin and the plugin's own
+        group, each with everything inside it, as `Unreachable` describes.
       x-kpg-verb: list
       responses:
         "200":
@@ -896,9 +896,10 @@ paths:
         an entry: to the recycle bin, or written down as deleted where there is none. The root group
         cannot be removed, and asking answers the same `404` as any node the rules do not reach
         rather than a conflict: a removal is asked of the group a node is leaving, and the root is
-        leaving nothing. A group holding the recycle bin cannot be removed either, although no
-        listing shows the bin in it, since removing the group would take the bin with it, and
-        neither can a group holding anything of the plugin's own store, for the same reason.
+        leaving nothing. A group holding the recycle bin, or a group that was the bin, cannot be
+        removed either, although no listing shows it there, since removing the group would take
+        the bin with it, and neither can a group holding anything of the plugin's own store, for
+        the same reason.
       x-kpg-verb: delete
       parameters:
         - $ref: "#/components/parameters/GroupUuid"
@@ -2427,9 +2428,10 @@ components:
         `split` is records of the store under more than one store key, as a synchronize with a
         copy that made a store of its own leaves them, and it lasts until the operator keeps
         one store at KeePass. `outdated` is a store that a later release of the plugin raised
-        above the release this gate runs, or that holds a record of a kind this release does not
-        know, and it lasts until the plugin on this machine is updated or the operator starts the
-        store again. `stopped` is a store that is not whole, as a record edited or deleted
+        above the release this gate runs, a store written before this release's format, or a
+        store that holds a record of a kind this release does not know, and it lasts until the
+        plugin on this machine is updated or the operator starts the store again. `stopped` is a
+        store that is not whole, as a record edited or deleted
         by hand leaves it, and it lasts until the operator seals the store again at KeePass.
 
         `frozen` is a store with no room for its next write that a compaction would give it, as a
@@ -2445,9 +2447,12 @@ components:
         connection was made meets it rather than `401 unpaired`; a pairing, a renewal and a
         certificate given up whose write finds the store frozen, or that the store has no room
         left to record, are answered it as well, with nothing issued or written. A certificate
-        given up meeting it stays admitted. It lasts until the operator gives the store room at
-        KeePass, by starting it again, and a client waits for the operator as for `split`,
-        `outdated` and `stopped`.
+        given up meeting it stays admitted. A change to the operator's own entries meets it in a
+        single case, from its own write, with the change taken back: where the change leaves the
+        database's recycle bin with no record in the store and the store has no room for that
+        record, as a removal that makes the first bin can. It lasts until the operator gives the
+        store room at KeePass, by starting it again, and a client waits for the operator as for
+        `split`, `outdated` and `stopped`.
 
         `busy` is five things: a read meets the first, and a write meets the first as readily as
         the others. KeePass's own thread could not be held still for a read, or for the asking a
@@ -2709,7 +2714,9 @@ components:
         recycle bin is: its own group with everything inside it, every entry of its store wherever
         it sits, and on any other entry each string whose name begins `KPG.`. None is in a listing,
         a sweep, an answer or a tag, and a request naming any of them, to read it, change it, add
-        to it or remove it, is this answer.
+        to it or remove it, is this answer. **So is every group that was the recycle bin** and that
+        the store records, wherever it sits and with everything inside it, until the operator
+        releases it, `STORE.md` §619: a merge that keeps another copy's bin leaves such a group.
       content:
         application/json:
           schema:

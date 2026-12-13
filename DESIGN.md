@@ -1258,11 +1258,12 @@ happening and is not. So a route that reads or changes the database arrives with
 its own: a verb in the document, a node beside the handler, and the router does the rest.
 
 **What no route serves is left out before the router asks anything.** The node a route names is
-found by the vault, and its lookups and listings leave out the recycle bin, §138, and the plugin's
-own store, `STORE.md` §633, as nodes that are not there. So the router's first question about either
-is the question about an absent node, the rules are never asked about them, and no handler is
-handed either: a route added later reaches neither without code of its own, which
-`StoreOnEveryRouteTests` holds for every route the document declares.
+found by the vault, and its lookups and listings leave out the recycle bin and every group the store
+records as a bin, §138, and the plugin's own store, `STORE.md` §633, as nodes that are not there. So
+the router's first question about any of them is the question about an absent node, the rules are
+never asked about them, and no handler is handed such a node: a route added later reaches none of
+them without code of its own, which `StoreOnEveryRouteTests` holds for every route the document
+declares.
 
 **It asks where the database stands still**, §119, which reverses asking once before any handler
 ran: a rule taken away between that answer and the handler's read was served regardless. A
@@ -2724,8 +2725,8 @@ may not read into a group where a rule at the root may well let it read what it 
 **The recycle bin is therefore off limits to this API.** It is not listed, not readable, not
 writable and not addressable: a request naming it is answered the way any other node the rules
 refuse is answered, with the 404 that tells a client nothing about what is there. That closes the
-relocation path, because what a removal moves an entry into is somewhere no client can reach, for
-as long as that group is the bin, which a merge can end, below.
+relocation path, because what a removal moves an entry into is somewhere no client can reach,
+while that group is the bin and after, since the plugin's store records it, below.
 
 It is the right answer for a second reason, which would hold even without the escalation. The bin is
 where the operator's own deletions land, and it is the one place in the database whose contents are
@@ -2744,32 +2745,39 @@ operator makes agent removals final.
 Two consequences to keep in mind rather than to fix. A removal through the API is not destruction
 while the database keeps a bin, so an operator who wants agent removals to be final turns the bin off
 in KeePass's own settings, which is a KeePass decision rather than one this plugin should make for
-them. And an entry that goes into the bin leaves the reach of every rule while that group stays the
-bin, so its rule is no longer consulted for anything: recovering it is the operator's job, in
-KeePass, where they can see it.
+them. And an entry that goes into the bin leaves the reach of every rule, so its rule is no longer
+consulted for anything: recovering it is the operator's job, in KeePass, where they can see it.
 
 **A dialog reopens the question, and that is refused rather than repaired.** A database that has
 never had a bin gets a bin the first time something is removed, and the database settings dialog
 holds a copy of that choice from the moment it opens: a bin made underneath it is undone by its OK,
-which would leave the entry sitting in a group that is no longer the bin. So a removal that would
-make the first bin is refused with `503 busy` while that dialog is open, the way every other write
-a dialog would take back is refused. A database that already has a bin is unaffected, because the
-dialog is putting back the same answer it copied.
+which would leave the entry sitting in a group that is no longer the bin, out of reach by its
+record and left for the operator to release. So a removal that would make the first bin is refused
+with `503 busy` while that dialog is open, the way every other write a dialog would take back is
+refused. A database that already has a bin is unaffected, because the dialog is putting back the
+same answer it copied.
 
-**A merge reopens it as well, and nothing refuses or repairs that.** The bin is the group
-`RecycleBinUuid` names in the database the plugin holds, read when a request is served, and nothing
-else marks a group as the bin. A synchronize or an import keeps a single `RecycleBinUuid`: it takes
-the other copy's only when that copy's `RecycleBinChanged` is later, or under an import that
-overwrites existing data, and it never brings two bins together. KeePass stamps `RecycleBinChanged`
-when the operator changes the bin in Database Settings and not when it makes a bin, so two copies
-that each made a bin tie, and the copy synchronized into keeps its own. Either way the group that
-loses, the other copy's bin or this copy's own, stays in the tree as an ordinary group, and
-everything removed into it, the operator's deletions as much as a client's, is reached under
-whatever rule reaches it where it sits. An import that gives what it brings new identifiers brings
-the other database's bin in the same way. The plugin remembers no group as having been a bin, so it
-cannot tell such a group from any other, and the operator closes the path in KeePass: after a
-synchronize or an import, the operator checks which group Database Settings names as the bin and
-empties or deletes every other group that was a bin, as `docs/access-control.md` asks.
+**A merge reopens it as well, and the plugin's store closes that.** A synchronize or an import keeps
+a single `RecycleBinUuid`: it takes the other copy's only when that copy's `RecycleBinChanged` is
+later, or under an import that overwrites existing data, and it never brings two bins together.
+KeePass stamps `RecycleBinChanged` when the operator changes the bin in Database Settings and not
+when it makes a bin, so two copies that each made a bin tie, and the copy synchronized into keeps
+its own. Either way the group that loses stays in the tree as an ordinary group, holding everything
+removed into it, the operator's deletions as much as a client's. **So the store records every bin**,
+`STORE.md` §619: every write of the plugin's own records the group `RecycleBinUuid` names where no
+record holds it yet, a client's removal that made the bin among them, Create and Start store again
+make the bin where the database uses a recycle bin and has no bin yet, and record it, and every
+group a record holds is out of reach, wherever it sits, with everything in it, as the bin is. A
+record is kept for good, survives the group being deleted and brought back by a merge, and only the
+operator takes it away, by releasing the group on the Store page.
+
+**What the record does not reach is stated rather than closed**, because each would take what the
+operator ruled out: recognizing a bin by how it was built, writing at KeePass's own delete, or
+repairing after a merge. An import with Create new IDs brings a copy of a bin under a new
+identifier that no record names. A bin made after the recorded bin was deleted for good is recorded
+only at the plugin's next write, and a merge before it can leave it an ordinary group. And a store
+started again passes over every record under the key it sets aside. `docs/access-control.md` names
+the merges and what the operator checks after them.
 
 ## What would falsify the design §131
 

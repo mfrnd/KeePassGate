@@ -706,7 +706,8 @@ namespace KeePassGate.Host.Tests
 
         /// <summary>
         /// The identifiers of the versions that stand in a copy, as the summary entry a write
-        /// makes now restates them, in ordinal order; null where the store is not whole.
+        /// makes now restates them, in ordinal order, but the versions of the recycle bin a Create
+        /// records, `STORE.md` §619; null where the store is not whole.
         /// </summary>
         private static string[] Standing(TemporaryDatabase database)
         {
@@ -715,7 +716,7 @@ namespace KeePassGate.Host.Tests
                 return reading.State != StoreState.Whole
                     ? null
                     : reading.InForce.Restated()
-                        .Where(item => item.Kind == StoreKinds.Version)
+                        .Where(item => item.Kind == StoreKinds.Version && StoreBins.GroupOf(item.Member(StoreKinds.ObjectMember)) == null)
                         .Select(item => item.Member(StoreKinds.Id))
                         .OrderBy(id => id, StringComparer.Ordinal)
                         .ToArray();

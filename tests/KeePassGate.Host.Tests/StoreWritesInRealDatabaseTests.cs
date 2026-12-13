@@ -492,6 +492,7 @@ namespace KeePassGate.Host.Tests
             // already are each refused before anything is planned.
             var database = Database();
             StoreSeeds.Authority(Store(database));
+            var versions = Versions(database);
             var store = Store(database);
             using (var plain = store.Read())
             using (var another = Store(database).ForWrite())
@@ -516,7 +517,12 @@ namespace KeePassGate.Host.Tests
                 staged.Apply();
             }
 
-            Assert.That(database.RootGroup.GetEntries(true).Count(entry => entry.Strings.ReadSafe("KPG.Kind") == "version"), Is.EqualTo(1));
+            Assert.That(Versions(database), Is.EqualTo(versions + 1), "the switch's, beside the version of the bin Create recorded");
+        }
+
+        private static int Versions(TemporaryDatabase database)
+        {
+            return database.RootGroup.GetEntries(true).Count(entry => entry.Strings.ReadSafe("KPG.Kind") == "version");
         }
 
         [TestCase("the mark")]

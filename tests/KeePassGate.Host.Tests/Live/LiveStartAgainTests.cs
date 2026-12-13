@@ -97,7 +97,9 @@ namespace KeePassGate.Host.Tests.Live
 
                     try
                     {
-                        var later = StoreComposer.Record(key, StoreKinds.Format, "format:2", StoreComposer.Content(("format", "2"), ("plugin", "9.0.0")), 2);
+                        var number = StoreFormat.Number + 1;
+                        var text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        var later = StoreComposer.Record(key, StoreKinds.Format, "format:" + text, StoreComposer.Content(("format", text), ("plugin", "9.0.0")), number);
                         database.RootGroup.AddEntry(StoreEntries.Of(later), true);
                     }
                     finally

@@ -124,7 +124,9 @@ readable, in no tag, not offered by the routes that answer what a client may do 
 answered like a node that is not there, §401. Creating, changing or stripping such a string is
 answered the same way. A group that holds an entry of the store is refused its removal as any group
 that holds something is, which tells a client that something it cannot see is there, as the bin
-does. Which nodes those are, and why no route may serve such a node, is `STORE.md` §633.
+does. Which nodes those are, and why no route may serve such a node, is `STORE.md` §633. Every
+group that was the recycle bin and that the store records is out of reach as the bin is, until the
+operator releases it, `STORE.md` §619.
 
 **Tags are not here yet, and nothing refuses them.** An entry's tags and a group's are neither
 served nor accepted, and nothing in the rules stands against serving them, or filtering a listing on

@@ -145,7 +145,7 @@ namespace KeePassGate.Host.Tests
 
             Add(_group, StoreComposer.Record(
                 One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", "1")), 1,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }));
+                new[] { StoreComposer.Item(("format", KeePassGate.Store.StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) }));
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
             Assert.That(readings.WordFor(Hex('a')), Is.Null);
 
@@ -479,7 +479,10 @@ namespace KeePassGate.Host.Tests
         {
             // A change's turn on KeePass's thread, where every question used to read afresh: the
             // lookup of its node, and the client read again inside the rules, `ClientCredentials`,
-            // which asks whether the store holds the gate back.
+            // which asks whether the store holds the gate back. A database that keeps no recycle
+            // bin, since a change that leaves a bin no version holds is taken back under a store
+            // that holds the gate back, `STORE.md` §619, and what this counts is the turn's readings.
+            _database.Database.RecycleBinEnabled = false;
             var entry = new PwEntry(true, true);
             entry.Strings.Set(PwDefs.TitleField, new ProtectedString(false, "an invented service"));
             _database.RootGroup.AddEntry(entry, true);
@@ -572,13 +575,13 @@ namespace KeePassGate.Host.Tests
                 Enumerable.Range(0, count).Select(index => index.ToString("x32", System.Globalization.CultureInfo.InvariantCulture)));
             return StoreComposer.Record(
                 One, "head", "store", StoreComposer.Content(("after", after), ("height", "1")), 1,
-                new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) });
+                new[] { StoreComposer.Item(("format", KeePassGate.Store.StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) });
         }
 
         /// <summary>A summary entry naming nothing and holding this many items, the retirements of authorities no store holds.</summary>
         private static StoreComposer.Composed HeadHolding(int items)
         {
-            var held = new[] { StoreComposer.Item(("format", "1"), ("kind", "format"), ("plugin", "0.3.0")) }
+            var held = new[] { StoreComposer.Item(("format", KeePassGate.Store.StoreFormat.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("kind", "format"), ("plugin", "0.3.0")) }
                 .Concat(Enumerable.Range(1, items - 1).Select(index => StoreComposer.Item(
                     ("authority", index.ToString("x64", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "retired"))));
             return StoreComposer.Record(One, "head", "store", StoreComposer.Content(("after", string.Empty), ("height", "1")), 1, held);

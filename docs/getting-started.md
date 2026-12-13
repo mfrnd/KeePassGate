@@ -209,6 +209,12 @@ for a hundred years, so there is nothing to count down to: see [`clients.md`](cl
 Anything wrong or about to be wrong appears as a sentence under the table: a client in the last
 third of its certificate's life, which is thirty days at most, and anything unreadable.
 
+**Where the database keeps a recycle bin and has none yet, Create makes it**, a group named
+Recycle Bin under the root, as KeePass's own first delete would, and the plugin records it, so
+that every copy of the database deletes into the same bin from the start and a merge keeps a
+former bin out of every program's reach: [`access-control.md`](access-control.md) states what that
+covers and what it leaves open.
+
 **A paired database is a KDBX 4.0 file.** The authority, the programs let in, the profile names,
 the rules and the standing answers to a renewal are entries of the plugin's group, which need
 nothing above 4.0. Other programs open the file all the same, and
@@ -366,15 +372,16 @@ no room left is not stopped but [full](#when-the-store-is-full).
 listing what the deletion records show as deleted, a row for each: what kind of thing it was, what
 it was about, and what sealing makes of it. A rule, a switch or an answer to a renewal whose version
 was lost is written again as granting nothing, so that nothing arrives that the lost version held
-back; a revocation, a retirement, a removal of a name or a certificate taken away known by its
-deletion record alone stays in force and is restated; an entry that no longer passes is deleted;
-and a summary entry deleted is named as replaced. A revocation, a retirement or a removal whose
-client, authority or name the database names nowhere any more reads **a client named nowhere**,
-**an authority named nowhere** or **a name held nowhere**, with its deletion records in the row's
-tooltip, and is restated all the same: a copy from before the decision that brings the client,
-the authority or the name back finds it refused. A rule or an answer that refuses until set again
-is set again in the grant editor or lifted on the Clients page. The window counts what the seal
-keeps: the authorities, the clients, the profile names, the ruled nodes and the standing answers.
+back; a group that was a recycle bin stays out of reach until it is released on the Store page; a
+revocation, a retirement, a removal of a name or a certificate taken away known by its deletion
+record alone stays in force and is restated; an entry that no longer passes is deleted; and a
+summary entry deleted is named as replaced. A revocation, a retirement or a removal whose client,
+authority or name the database names nowhere any more reads **a client named nowhere**, **an
+authority named nowhere** or **a name held nowhere**, with its deletion records in the row's
+tooltip, and is restated all the same: a copy from before the decision that brings the client, the
+authority or the name back finds it refused. A rule or an answer that refuses until set again is set
+again in the grant editor or lifted on the Clients page. The window counts what the seal keeps: the
+authorities, the clients, the profile names, the ruled nodes and the standing answers.
 
 ![The window Seal store again opens](images/seal-again.png)
 
@@ -479,6 +486,15 @@ whole, and that its next change compacts it first where it does, on a row what i
 
 ![The Store page of a store at 50%](images/store-page.png)
 
+**Former bins**, beside **Compact store**, appears only where the store records a group that was
+this database's recycle bin and is no longer: a merge that kept another copy's bin leaves such a
+group behind. Every such group stays out of every program's reach, with what it holds, until it is
+released. The button opens a window listing each such group by its name and the first characters of
+its identifier, and a group the database no longer holds as **Not in this database**; **Release**
+holds the release of each group ticked for the settings dialog's **OK**, and **Cancel** on either
+takes it away. The group the database names as its bin now is not listed:
+[`access-control.md`](access-control.md) has the rest.
+
 **Entries passed over are counted under the entries**, in a row **Passed over** that appears only
 where there are any: entries that carry the plugin's strings and are not the store's, such as a
 stranger's entry an import brought in, a copy of a record made by a duplicate or by an import that
@@ -576,12 +592,15 @@ only **Start store again** gives back.
 **Start store again** makes a new store under a new key and sets every earlier store of the database
 aside. It takes the place of **Create authority** wherever the database holds a store key and an
 authority stands, whole or damaged, the store full or not, and wherever the store holds the gate
-back: stopped, held by more than one store key, or written by a later plugin. It
-asks first, with **No** as the default, and names the cost: every client has to be paired again, and
+back: stopped, held by more than one store key, or written by an earlier or a later plugin. It asks
+first, with **No** as the default, and names the cost: every client has to be paired again, and
 every profile name, every rule, every revocation, every certificate taken away and every standing
 answer to a renewal has to be entered again, the rules that narrow among them. Nothing is carried
 over, and no command takes it back. The entries of the earlier store stay in the database, passed
-over, and the new store goes into a group of its own beside them.
+over, and the new store goes into a group of its own beside them. The new store records the
+database's recycle bin, and makes the bin where the database uses a recycle bin and has no bin yet,
+as Create does; a group that the earlier store recorded as a former bin is served again, so empty or
+delete it.
 
 **Yes** holds the start, like every other press on the tab: the pages read the new store from the
 press on, its authority and no client, and no invitation is handed out until **OK**. Whatever else
@@ -620,8 +639,8 @@ clients follow below. A file from outside shows no authority or an authority nob
 client and no name. **Keep this store** keeps the selected store: every other store is set aside,
 its clients stop working and pair again, and its rules, names and revocations count for nothing; its
 entries stay in the database, passed over. The answer is written into the open database and marks
-it, and the next save puts it in the file. A store stopped for damage, written by a later plugin or
-with no room is listed and cannot be kept; **Start store again** is the way out there.
+it, and the next save puts it in the file. A store stopped for damage, written by an earlier or a
+later plugin or with no room is listed and cannot be kept; **Start store again** is the way out there.
 
 **Answer on a single copy**, and synchronize before answering on another: copies that keep different
 stores are asked again once the copies meet. **Cancel** serves nothing, and the question comes back

@@ -109,14 +109,22 @@ desktop, ran 2,100 saves and 2,400 merges with no difference from KeePass's (`me
 time, losing nothing measured, but it belongs to the installation: a phone set up again, or
 another phone, starts with it off and asks again. A change saved while the server is out of reach
 waits in the phone's cache with no message, and nothing sends it by itself once the server is back
-(`measured-k2a-background`).
+(`measured-k2a-background`). Its Synchronize keeps a single recycle bin, chosen as KeePass's own
+Synchronize chooses it, and in the 24 files it wrote every entry of the plugin's group that either
+copy held and no deletion record names arrived intact, the records of bins among them
+(`measured-bins`).
 
 **KeePassDX 4.5.8.** It wrote its older copy over a replaced file at its next save in 22 runs of
 22, its warning, where it appeared at all, offering OK alone. Its merge applies a deletion from the
 other copy and keeps no record of it, so a third copy brings the entry back: entries of the
 plugin's group deleted in a copy came back in 691 of 1,000 histories of three copies, run in its
 own code. A merge can also never end. A save in it keeps every entry of the plugin's group
-(`measured-keepassdx`, `measured-source-harness`).
+(`measured-keepassdx`, `measured-source-harness`). Its "Merge from", and its merge after a change
+made outside it, keep a single recycle bin, chosen as KeePass's own Synchronize chooses it, and in
+the 24 files they wrote every entry of the plugin's group that either copy held and no deletion
+record names arrived intact, the records of bins among them. In 5 of its 18 merges by "Merge from"
+an entry KeePass had deleted in the copy KeePassDX opened came back to its group, where the gate
+serves it as any other entry (`measured-bins`).
 
 **KeePassDroid 2.7.** It saved its older copy over a changed file without a question in 3 runs of
 3, and it has no merge. A save in it keeps every entry of the plugin's group. Run on an Android 11

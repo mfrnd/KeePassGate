@@ -62,8 +62,9 @@ reader cannot be added to the store as it stands now, so OK will not add it."
 
 **Where the plugin cannot write into its own group in this session, the page shows neither the row
 that adds a name nor the X**, and neither while the gate answers `503 split` or `503 outdated` for
-the database: the plugin's group then holds the records of more than a single store, or records
-that only a later release of the plugin reads. The Certificate Authority page states why.
+the database: the plugin's group then holds the records of more than a single store, records
+that only a later release of the plugin reads, or a store written before this release. The
+Certificate Authority page states why.
 
 **Removing a profile takes it off this list and touches nothing else**, and from then on it grants
 nothing. A program is given only the profiles its record holds that this list still names, so a
@@ -255,20 +256,47 @@ though never what.
 
 **Where a removed entry goes is out of the program's reach.** KeePass moves it to the recycle bin
 when the database keeps one, and this API cannot see the bin at all: it is not listed, not
-readable, and not addressable. So a program cannot read something by removing it first, unless a
-merge later leaves that bin an ordinary group, and getting a removed entry back is done in KeePass,
-where it is visible.
+readable, and not addressable. So a program cannot read something by removing it first, and
+getting a removed entry back is done in KeePass, where it is visible.
 
-**The bin is the group the database names as its recycle bin when a request is served, and no
-other group.** A synchronize or an import can change which group that is. When two copies of the
-database each made a recycle bin, the merge keeps the choice of one copy, and the group the other
-copy used, or this copy's own bin when the other copy's choice is taken, stays in the tree as an
-ordinary group. An import can bring another database's bin in as an ordinary group as well. Nothing
-remembers that such a group was a bin, so a program reaches it, and everything deleted into it,
-the operator's own deletions included, under the rules that reach it where it sits: for a bin
-KeePass made under the root, the root's. After a synchronize or an import, check which group
-**File**, **Database Settings**, **Recycle Bin** names as the recycle bin, and empty or delete every
-other group that was a bin.
+**Every group that was the recycle bin stays out of reach, wherever it ends up.** A database names a
+single recycle bin, so when two copies of it each made a bin, a synchronize keeps one copy's choice
+and the other bin stays in the tree as an ordinary group, holding what was deleted into it. The
+plugin records the bin so that such a group stays out of reach: every write of its own records the
+group the database names as its bin, a program's removal that made the bin among them, and creating
+the authority, or starting the store again, makes the bin where the database uses a recycle bin and
+has no bin yet, so that every copy deletes into the same recorded bin from the start. A recorded
+group stays out of reach, with everything in it, until it is released on the Store page, and its
+record is kept when the group is deleted for good, so a merge that brings the group back finds it
+recorded still.
+
+**Three cases stay open, each after a merge**, and the plugin does not close them:
+
+- **File**, **Import** with **Create new IDs** makes a copy of every group it brings in under a new
+  identifier, a bin among them, and no record names the copy. A program reaches it, and everything
+  deleted into it, under the rules that reach it where it sits: for a bin under the root, the
+  root's. A copy of the same database is brought in with **Synchronize** for this reason among
+  others; after such an import, empty or delete the copy of every bin.
+- **A bin made since the recorded bin was deleted for good** is recorded only at the plugin's next
+  write. A merge before that write, by KeePass's **Synchronize** or by an import with **Overwrite
+  existing**, by a merge in KeePassXC, by Keepass2Android's **Synchronize** or by KeePassDX's
+  merges, can keep the other copy's bin and leave this bin an ordinary group serving what was
+  deleted into it. Keepass2Android deletes its bin for good when the bin itself is deleted, and
+  makes a new bin at its next delete; KeePassDX offers no way to delete its bin. After such a
+  merge, check which group **File**, **Database Settings**, **Recycle Bin** names as the recycle
+  bin, and empty or delete every other group that was a bin.
+- **Starting the store again** passes over every record of the store it sets aside, the records of
+  former bins among them. After starting it again, empty or delete every group that was a bin and
+  is no longer.
+
+**A former bin is released on the Store page** of the database's **KPG** tab: **Former bins**, there
+only where the store records such a group, lists every recorded group that is no longer the bin, by
+its name and the first characters of its identifier, and a group the database no longer holds as
+**Not in this database**. **Release** serves each group ticked again under the rules that reach it
+where it sits, once the settings dialog's **OK** writes the release; **Cancel** on either writes
+nothing. The group the database names as its bin now is not listed: it stays out of reach as long as
+it is the bin. A group chosen as the recycle bin on the same dialog's **General** tab is not released
+at **OK** either, and the log gives the reason.
 
 **A field whose name begins `KPG.` is the plugin's own**, on whichever entry it is, and is out of a
 program's reach as the bin is: no read and no listing shows it, and a program can neither add such

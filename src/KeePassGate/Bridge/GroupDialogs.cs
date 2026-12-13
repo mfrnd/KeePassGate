@@ -498,10 +498,10 @@ namespace KeePassGate.Bridge
         /// fills its recycle bin combo from `RecycleBinUuid` when it loads and writes the choice
         /// back on OK, so a database that had no bin when the dialog opened has that dialog holding
         /// "none": a removal that makes the first bin underneath it is undone the moment the
-        /// operator presses OK, and the group the removal moved things into stays under the root as
-        /// an ordinary group that `Discarded` no longer recognizes. That is the relocation
-        /// `DESIGN.md` §138 closes by putting the bin out of the API's reach, reopened by a dialog
-        /// nobody had to touch.
+        /// operator presses OK, and the group the removal moved things into stays under the root,
+        /// no longer the bin. The removal recorded it in the plugin's store, `STORE.md` §619, so
+        /// it stays out of the API's reach, and the operator is left a former bin to release for
+        /// a dialog nobody had to touch.
         ///
         /// **A bin that was already there is safe**, because the dialog copied it and puts the same
         /// answer back, which is why the vault asks this only on the branch that would create one.

@@ -274,6 +274,47 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_lost_version_of_a_recycle_bin_is_neither_written_nor_left_out_and_its_group_stays_out_of_reach()
+        {
+            // `STORE.md` §619 and §625: only a release settles a bin's lost version, so the seal
+            // writes nothing for it and names nothing left out, and the store it seals, whole,
+            // still holds the group out of reach.
+            var key = StoreComposer.MeasuredKey("K");
+            var group = new string('b', 32);
+            var objectText = StoreBins.ObjectOf(group);
+            var store = new ComposedStore(key);
+            store.Tree.Add(StoreComposer.BytesOf(group));
+            store.Deleted.Add(StoreComposer.RuleVersion(key, objectText, StoreBins.Held).Identifier);
+            store.Deleted.Add(StoreComposer.IdentifierOf(key, "head", "store", 9, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                Assume.That(reading.State, Is.EqualTo(StoreState.Stopped), reading.Reason);
+                Assume.That(reading.InForce.LostOf(objectText), Has.Count.EqualTo(1));
+                string refused;
+                var act = SealActs.Seal(reading, out refused);
+                Assert.That(act, Is.Not.Null, refused);
+                Assert.That(act.Records.Where(record => record.Kind != StoreKinds.Replaced), Is.Empty, "no version of the bin");
+                Assert.That(act.LeftOut, Is.Empty, "nothing left out");
+
+                var write = StoreWrite.Plan(reading, new[] { act }, Plugin);
+                Assert.That(write.Refused, Is.Null);
+                var applied = write.Applied(reading.Candidates, reading.Deletions);
+
+                // Read over the same tree, which is what places a deletion record of a bin's
+                // version at its group.
+                using (var sealedStore = StoreReading.AfreshInTree(applied.Key, applied.Value, null, () => store.Tree.ToList()))
+                {
+                    Assert.That(sealedStore.State, Is.EqualTo(StoreState.Whole), sealedStore.Reason);
+                    Assert.That(sealedStore.InForce.LostOf(objectText), Has.Count.EqualTo(1), "the version stays lost");
+                    Assert.That(sealedStore.InForce.BinsOutOfReach, Is.EquivalentTo(new[] { group }), "the group stays out of reach");
+                }
+
+                act.Forget();
+            }
+        }
+
+        [Test]
         public void The_seal_is_composed_again_over_a_later_reading_and_comes_to_nothing_where_the_store_is_whole()
         {
             // Composed over the store shown, then again over the store a merge left: a version

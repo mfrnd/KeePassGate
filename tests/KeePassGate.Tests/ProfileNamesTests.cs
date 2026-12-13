@@ -46,12 +46,12 @@ namespace KeePassGate.Tests
             var deletions = ((JArray)store["deletions"]).Select(identifier => StoreComposer.BytesOf((string)identifier)).ToList();
             using (var reading = StoreReading.Of(candidates, deletions, null, new StoreKept()))
             {
-                // A split store has nothing in force and serves nothing, `STORE.md` §649, so no
-                // list is read from it, where the measured reading names what its records under
-                // every key hold.
-                if ((string)store["status"] == "split")
+                // A split store has nothing in force and serves nothing, `STORE.md` §649, and nor
+                // has a store of another format, §651, so no list is read from either, where the
+                // measured reading names what its records hold.
+                if ((string)store["status"] == "split" || (string)store["status"] == "outdated")
                 {
-                    Assert.That(ProfileNames.Of(reading).Names, Is.Empty, "a split store names nothing");
+                    Assert.That(ProfileNames.Of(reading).Names, Is.Empty, "a split or an outdated store names nothing");
                     return;
                 }
 

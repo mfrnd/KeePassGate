@@ -28,6 +28,9 @@ namespace KeePassGate.Store
         /// <summary>Why a write is refused that would take the store key out of the file, `STORE.md` §632.</summary>
         public const string LeavesNoKey = "the write would leave no entry holding the store key";
 
+        // The identifier of the bin a start makes, or null.
+        private byte[] _madeBin;
+
         private StoreWrite()
         {
             Add = Array.Empty<StoreRecord>();
@@ -70,6 +73,16 @@ namespace KeePassGate.Store
 
         /// <summary>The acts taken.</summary>
         public IReadOnlyList<StoreAct> Taken { get; private set; }
+
+        /// <summary>
+        /// The identifier of the recycle bin the write makes, where it starts a store in a
+        /// database that keeps a bin and has none, `STORE.md` §619, or null: the write records it
+        /// as the database's bin, and whoever applies the write makes the group.
+        /// </summary>
+        public byte[] MadeBin
+        {
+            get { return _madeBin == null ? null : (byte[])_madeBin.Clone(); }
+        }
 
         /// <summary>Each act left out, by its name and why its ground went.</summary>
         public IReadOnlyList<string> LeftOut { get; private set; }
@@ -131,6 +144,13 @@ namespace KeePassGate.Store
         /// `StoreReading.AsIf`, which the caller holds and lets go; null for a reading of its own
         /// made here, and for any other write.
         /// </param>
+        /// <remarks>
+        /// **A write records the database's recycle bin where the store does not hold it out of
+        /// reach**, `STORE.md` §619, and a start makes the bin where the database keeps a bin and
+        /// has none, as the reading found the bin, `StoreReading.RecycleBin`. The version is part
+        /// of the write, and a write it leaves no room for is refused as every write that does not
+        /// fit is, §643: a write of the plugin's own is never made without it.
+        /// </remarks>
         public static StoreWrite Plan(StoreReading reading, IReadOnlyList<StoreAct> acts, string plugin, StoreReading kept = null)
         {
             if (reading == null)
@@ -248,6 +268,7 @@ namespace KeePassGate.Store
                     : compactsLate ? "a compaction is written first, before every other act"
                     : act.Compacts && startsAgain ? "the store is started again, which sets aside the store it would compact"
                     : act.Compacts && starts ? "no store key stands, so there is no store to compact"
+
                     : !act.Seals ? act.Why(ground)
                     : starts ? "the store is started again, which sets the store sealed aside"
                     : !ReferenceEquals(act, acts[0]) ? "a seal is written first, before every other act"
@@ -301,6 +322,7 @@ namespace KeePassGate.Store
             {
                 return Refusal(leftOut.FirstOrDefault() ?? "a store kept is written first", leftOut);
             }
+
 
             var key = starts ? taken[0].Key() : (byte[])inForce.Key.Bytes.Clone();
             try
@@ -427,6 +449,13 @@ namespace KeePassGate.Store
             {
                 return new StoreWrite { Empty = true, Taken = taken, LeftOut = leftOut };
             }
+
+            // The database's recycle bin, `STORE.md` §619: a version holding it out of reach where
+            // no version in force holds it, and a start makes it where the database keeps a bin
+            // and has none.
+            // The version is part of the write, and the ceilings below refuse the write it does
+            // not fit, `STORE.md` §643.
+            var madeBin = Binned(reading.RecycleBin, starts ? null : inForce, starts, key, added);
 
             // A decision the store holds with no subject is carried as it is, a record of this
             // write naming its subject among them, `STORE.md` §611: the write after it reads the
@@ -644,6 +673,7 @@ namespace KeePassGate.Store
                 SetBack = setBack,
                 Taken = taken,
                 LeftOut = leftOut,
+                _madeBin = madeBin,
                 Sealed = seals
                     ? new StoreSealed(reading.Reason, reading.Damaged.Select(damaged => damaged.Hex).ToList(), inForce.RefusesAfter)
                     : null,
@@ -660,6 +690,46 @@ namespace KeePassGate.Store
                         compaction.Automatic)
                     : null,
             };
+        }
+
+
+        /// <summary>
+        /// Adds to these records a version holding the database's recycle bin out of reach, where
+        /// the database keeps a bin, no version in force holds it, and no record added is of its
+        /// object, `STORE.md` §619; answering the identifier of the bin a start makes where the
+        /// database has none, or null.
+        /// </summary>
+        /// <param name="inForce">What is in force in the store written into, or null for a store a start makes.</param>
+        private static byte[] Binned(StoreRecycleBin bin, StoreInForce inForce, bool starts, byte[] key, List<StoreRecord> added)
+        {
+            if (bin == null)
+            {
+                return null;
+            }
+
+            var making = bin.Current == null && starts ? bin.ToMake : null;
+            var group = making != null ? Hex.Of(making) : bin.Current;
+            if (group == null || StoreBins.HoldsOutOfReach(inForce, group))
+            {
+                return null;
+            }
+
+            var objectText = StoreBins.ObjectOf(group);
+            if (added.Any(record => record.Kind == StoreKinds.Version
+                                    && string.Equals(record.Member(StoreKinds.ObjectMember), objectText, StringComparison.Ordinal)))
+            {
+                return null;
+            }
+
+            // A version of the object that stands, a release, is replaced by the bin's.
+            added.Add(StoreBins.Compose(
+                key,
+                inForce,
+                group,
+                StoreBins.Held,
+                inForce == null ? null : inForce.VersionsOf(objectText).Select(standing => standing.Id),
+                null));
+            return making;
         }
 
         /// <summary>The identifiers a ledger this write adds names, from the strings it was composed with.</summary>

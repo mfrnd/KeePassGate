@@ -792,6 +792,105 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
+        /// <see cref="Change(PwDatabase, Func{VaultChange})"/>, a change of the operator's entries
+        /// through the API, with the database's recycle bin recorded in the plugin's store in the
+        /// same turn and the same save, where the change leaves a bin that no version in force
+        /// holds out of reach, `STORE.md` §619.
+        /// </summary>
+        /// <remarks>
+        /// **A change is never made without the bin it leaves recorded.** Where the store refuses
+        /// the version, the change is taken back and refused as a write into the store is: with the
+        /// store's word where it holds the gate back, `503 frozen` where the store has no room for
+        /// the version, `503 busy` where an entry dialog holds an entry the write touches. A
+        /// compaction the write makes first is logged and audited as every automatic compaction
+        /// is. A database with no store has nothing to record the bin in, and the change is made.
+        /// </remarks>
+        /// <param name="unrecorded">
+        /// Asked on KeePass's thread once the change was made: whether the change leaves a bin no
+        /// version in force holds, from the reading the change itself was judged on, so that a
+        /// change that leaves the bin as recorded reads the store no further.
+        /// </param>
+        public VaultWrite ChangeRecordingBin(PwDatabase database, Func<VaultChange> change, Func<bool> unrecorded)
+        {
+            if (change == null)
+            {
+                throw new ArgumentNullException(nameof(change));
+            }
+
+            if (unrecorded == null)
+            {
+                throw new ArgumentNullException(nameof(unrecorded));
+            }
+
+            StoreCompacted compacted = null;
+            return Change(
+                database,
+                () => Binned(database, change(), unrecorded, made => compacted = made),
+                () => Compacted(database, compacted, true));
+        }
+
+        /// <summary>
+        /// The change made, with the act of `BinActs.Record` staged and applied after it where it
+        /// changed something and leaves a bin unrecorded; or the change taken back and refused
+        /// where the store does not take the act.
+        /// </summary>
+        private VaultChange Binned(PwDatabase database, VaultChange made, Func<bool> unrecorded, Action<StoreCompacted> compacted)
+        {
+            if (made == null || !made.Changed || made.Undo == null || made.Outcome == null || !made.Outcome.Ok || !unrecorded())
+            {
+                return made;
+            }
+
+            var kdbx = new KdbxStore(database, GateVersion.Current, _log, Holding);
+            using (var reading = kdbx.ForWrite())
+            {
+                var word = StoreWords.Of(reading.State);
+                if (word != null)
+                {
+                    made.Undo();
+                    _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded: "
+                              + HeldBack(word, reading));
+                    return VaultWrite.Unavailable(word);
+                }
+
+                var act = BinActs.Record(reading);
+                if (act == null)
+                {
+                    return made;
+                }
+
+                try
+                {
+                    var staged = kdbx.Stage(reading, new[] { act });
+                    if (staged.Refused != null || staged.Held != null)
+                    {
+                        made.Undo();
+                        _log.Warn("a change was not made, since the recycle bin it leaves could not be recorded in the plugin's store: "
+                                  + (staged.Refused ?? staged.Held));
+                        return staged.Held != null ? VaultWrite.Busy(staged.Held)
+                            : staged.Write.NoRoom ? VaultWrite.Unavailable(StoreWords.Frozen)
+                            : VaultWrite.Failed(staged.Refused);
+                    }
+
+                    compacted(staged.Write.Compacted);
+                    var modified = database.Modified;
+                    var undo = staged.Apply();
+                    database.Modified = modified;
+                    var vault = made.Undo;
+                    return new VaultChange(made.Outcome, () =>
+                    {
+                        undo();
+                        vault();
+                    });
+                }
+                finally
+                {
+                    act.Forget();
+                }
+            }
+        }
+
+        /// <summary>
         /// Takes a single certificate away at its own client's request, `STORE.md` §648: a record
         /// of kind `withdrawn` written into the plugin's store, saved and verified like every other
         /// change.

@@ -161,12 +161,14 @@ namespace KeePassGate.Ui
         private readonly Label _line;
         private readonly Button _compact;
         private readonly Button _choose;
+        private readonly Button _release;
 
         /// <summary>
-        /// A page that runs <paramref name="compact"/> when Compact store is pressed, and
-        /// <paramref name="choose"/> when Choose store is.
+        /// A page that runs <paramref name="compact"/> when Compact store is pressed,
+        /// <paramref name="choose"/> when Choose store is, and <paramref name="release"/> when
+        /// Former bins is.
         /// </summary>
-        public StorePanel(Action compact, Action choose)
+        public StorePanel(Action compact, Action choose, Action release = null)
         {
             Name = "KpgStoreColumn";
             Dock = DockStyle.Fill;
@@ -240,6 +242,28 @@ namespace KeePassGate.Ui
                 });
             Tooltips.Set(_tips, _choose, GateTab.ChooseStoreButtonHelp);
 
+            // Beside the others, wherever the store holds a former recycle bin out of reach,
+            // `STORE.md` §619: the bins listed, and a release held for OK.
+            _release = new Button
+            {
+                Name = GateTab.ReleaseBinsButtonName,
+                Text = GateTab.ReleaseBinsButtonText,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(Spacing.Gap, 0, 0, 0),
+                Visible = false
+            };
+
+            _release.Click += (sender, e) => WindowHandlers.Run(
+                "\"" + GateTab.ReleaseBinsButtonText + "\" on the KPG tab could not be carried out", () =>
+                {
+                    if (release != null)
+                    {
+                        release();
+                    }
+                });
+            Tooltips.Set(_tips, _release, GateTab.ReleaseBinsButtonHelp);
+
             var buttons = new FlowLayoutPanel
             {
                 Name = GateTab.StoreButtonRowName,
@@ -251,6 +275,7 @@ namespace KeePassGate.Ui
             };
             buttons.Controls.Add(_compact);
             buttons.Controls.Add(_choose);
+            buttons.Controls.Add(_release);
 
             _facts = new FlowLayoutPanel
             {
@@ -667,13 +692,20 @@ namespace KeePassGate.Ui
             // A line only where the press is off, since a button that is off shows no tooltip.
             var withheld = ground == null ? CompactActs.Nothing : CompactActs.Withheld(ground);
             var off = withheld == null ? string.Empty : OffLine(withheld);
+
+            // The former recycle bins, where the store holds any out of reach, `STORE.md` §619.
+            var releasing = BinActs.Releasable(stored).Count > 0;
             if (CompactActs.Frozen(stored))
             {
-                return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp) { CanChoose = choosing };
+                return new StorePage(FullHeadline, rows, off, true, withheld == null, FullHelp) { CanChoose = choosing, CanRelease = releasing };
             }
 
             var help = !room.ItemsPast && room.CompactsFirst ? CompactsHelp : WholeHelp;
-            return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help) { CanChoose = choosing };
+            return new StorePage(AuthorityDescription.Fullness(room), rows, off, true, withheld == null, help)
+            {
+                CanChoose = choosing,
+                CanRelease = releasing,
+            };
         }
 
         /// <summary>
@@ -763,7 +795,7 @@ namespace KeePassGate.Ui
                 case StoreWords.Split:
                     return "The store holds records under more than one store key. Nothing is served for this database.";
                 case StoreWords.Outdated:
-                    return "A later plugin wrote the store, or the store holds a record this plugin does not know. "
+                    return "An earlier or a later plugin wrote the store, or the store holds a record this plugin does not know. "
                            + "Nothing is served for this database.";
                 default:
                     return "The store is not whole. Nothing is served for this database.";
@@ -799,6 +831,7 @@ namespace KeePassGate.Ui
                 _compact.Visible = page.ShowsButton;
                 _compact.Enabled = page.CanCompact;
                 _choose.Visible = page.CanChoose;
+                _release.Visible = page.CanRelease;
             }
             finally
             {
@@ -855,6 +888,7 @@ namespace KeePassGate.Ui
                 true)
             {
                 CanChoose = true,
+                CanRelease = true,
                 History = history.OrderByDescending(text => text.Length).First(),
             };
         }
@@ -996,5 +1030,8 @@ namespace KeePassGate.Ui
 
         /// <summary>Whether the page shows Choose store: more than one store key found over a whole store.</summary>
         public bool CanChoose { get; set; }
+
+        /// <summary>Whether Former bins is offered: the store holds a former recycle bin out of reach, `STORE.md` §619.</summary>
+        public bool CanRelease { get; set; }
     }
 }

@@ -16,7 +16,9 @@ namespace KeePassGate.Authority
     /// **What grants nothing is the type's own text**, so that the seal spells nothing a second
     /// way: an empty rule for a profile's row and the switch refusing for a switch, `RuleText`
     /// and `STORE.md` §617, and `refuse:forever` for an answer to a renewal, `RenewalText` and
-    /// §618. An object of no type the plugin writes gets no version, and goes on refusing.
+    /// §618. An object of no type the plugin writes gets no version, and goes on refusing. Nor
+    /// does a recycle bin's, and that is no refusal left over: only a release settles a bin's lost
+    /// version, and the group stays out of reach until then, §619.
     ///
     /// **What each version names is the store's at the write**, `StoreLosses`: in `after` every
     /// version of its object in force and what those name there, less what a ledger in force
@@ -90,6 +92,13 @@ namespace KeePassGate.Authority
                 var left = new List<string>();
                 foreach (var loss in losses.Lost)
                 {
+                    // A lost version of a recycle bin holds its group out of reach, and only a
+                    // release settles it, `STORE.md` §619: nothing to write and nothing left out.
+                    if (StoreBins.GroupOf(loss.Object) != null)
+                    {
+                        continue;
+                    }
+
                     var doc = Granting(loss.Object);
                     if (doc == null)
                     {

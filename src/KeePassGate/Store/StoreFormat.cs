@@ -113,10 +113,10 @@ namespace KeePassGate.Store
         /// carries a number of its own, and that is what tells its store apart from the release's.
         /// It moves in the very change that alters the form, and `StoreKindsTests` holds it beside
         /// a description of that form, so the change cannot be made without the description and
-        /// the number being looked at together. Until release 0.3.0 every build states 1 while the
-        /// form is still being built, `STORE.md` §658. A patch release never moves it.
+        /// the number being looked at together. Release 0.3.0 states 1, and the object of a
+        /// recycle bin, `STORE.md` §619, moved it to 2. A patch release never moves it.
         /// </remarks>
-        public const int Number = 1;
+        public const int Number = 2;
 
         /// <summary>A store key, written as 64 hexadecimal characters in the content that holds it.</summary>
         public const int KeyLength = 32;

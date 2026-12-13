@@ -313,11 +313,16 @@ namespace KeePassGate.Host.Tests
             }
         }
 
-        /// <summary>A new database holding an authority and the profile name, the root's rule given to it.</summary>
+        /// <summary>
+        /// A new database holding an authority and the profile name, the root's rule given to it,
+        /// and no recycle bin, so that the store holds no version but the ones a test writes: a
+        /// Create makes the bin and records it, `STORE.md` §619.
+        /// </summary>
         private TemporaryDatabase Seeded()
         {
             var database = TemporaryDatabase.New();
             _databases.Add(database);
+            database.Database.RecycleBinEnabled = false;
             var created = DatabaseAuthority.Of(database.Database, null).Create();
             Assume.That(created.Succeeded, Is.True, created.Message);
             StoreSeeds.Name(Store(database), Profile);

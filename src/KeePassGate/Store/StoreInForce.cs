@@ -416,6 +416,18 @@ namespace KeePassGate.Store
         /// </summary>
         public int Format { get; private set; }
 
+
+        /// <summary>
+        /// The identifier of every group the store holds out of the API's reach as a recycle bin
+        /// it records, `STORE.md` §619, worked out the first time it is asked for.
+        /// </summary>
+        public ISet<string> BinsOutOfReach
+        {
+            get { return _binsOutOfReach ?? (_binsOutOfReach = StoreBins.OutOfReach(this)); }
+        }
+
+        private ISet<string> _binsOutOfReach;
+
         /// <summary>
         /// The highest plugin version the store states, as three whole numbers joined by periods,
         /// or null where it states none: a deletion record states no plugin version.
@@ -1573,6 +1585,7 @@ namespace KeePassGate.Store
             private static readonly string Rules = StoreKinds.RuleType + StoreKinds.ObjectTypeEnd;
             private static readonly string Switches = StoreKinds.SwitchType + StoreKinds.ObjectTypeEnd;
             private static readonly string Renewals = StoreKinds.RenewType + StoreKinds.ObjectTypeEnd;
+            private static readonly string Bins = StoreKinds.BinType + StoreKinds.ObjectTypeEnd;
             private static readonly IReadOnlyList<StoreNames> NoLists = Array.Empty<StoreNames>();
 
             private readonly StoreInForce _inForce;
@@ -1715,16 +1728,21 @@ namespace KeePassGate.Store
                         return;
                     }
 
-                    var turned = _key.SubjectHash(Switches + node);
-                    if (bySubject.TryGetValue(turned, out telling))
+                    // A node's switch, and a group's bin, `STORE.md` §619: each object's subject is
+                    // the whole object, and only a deletion record that holds 0 tells of either.
+                    foreach (var whole in new[] { Switches + node, Bins + node })
                     {
-                        var told = new[] { Of(Switches + node) };
-                        foreach (var identifier in telling.Where(identifier => identifier.Number == 0))
+                        var hash = _key.SubjectHash(whole);
+                        if (bySubject.TryGetValue(hash, out telling))
                         {
-                            TellAt(told, identifier, losing);
-                        }
+                            var told = new[] { Of(whole) };
+                            foreach (var identifier in telling.Where(identifier => identifier.Number == 0))
+                            {
+                                TellAt(told, identifier, losing);
+                            }
 
-                        unmatched.Remove(turned);
+                            unmatched.Remove(hash);
+                        }
                     }
                 }
 
@@ -1737,6 +1755,10 @@ namespace KeePassGate.Store
                     else if (objectText.StartsWith(Switches, StringComparison.Ordinal))
                     {
                         Try(objectText.Substring(Switches.Length));
+                    }
+                    else if (objectText.StartsWith(Bins, StringComparison.Ordinal))
+                    {
+                        Try(objectText.Substring(Bins.Length));
                     }
                 }
 
@@ -1776,8 +1798,8 @@ namespace KeePassGate.Store
 
             /// <summary>
             /// What a deletion record at the place of a version of this object tells of: at a
-            /// rule's place the rows of its node, and at a switch's or an answer's that object,
-            /// whose subject is the whole object.
+            /// rule's place the rows of its node, and at a switch's, an answer's or a bin's that
+            /// object, whose subject is the whole object.
             /// </summary>
             private IReadOnlyList<ObjectTold> ToldAt(string objectText, int number)
             {
@@ -1786,7 +1808,9 @@ namespace KeePassGate.Store
                     return AtRows(NodeOf(objectText, Rules), number);
                 }
 
-                return objectText.StartsWith(Switches, StringComparison.Ordinal) || objectText.StartsWith(Renewals, StringComparison.Ordinal)
+                return objectText.StartsWith(Switches, StringComparison.Ordinal)
+                       || objectText.StartsWith(Renewals, StringComparison.Ordinal)
+                       || objectText.StartsWith(Bins, StringComparison.Ordinal)
                     ? new[] { Of(objectText) }
                     : Array.Empty<ObjectTold>();
             }

@@ -234,6 +234,35 @@ namespace KeePassGate.Tests
         }
 
         [Test]
+        public void A_lost_version_of_a_recycle_bin_is_a_row_of_its_group_that_stays_out_of_reach()
+        {
+            // `STORE.md` §619 and §625: the group named by its title, as a rule's row names its
+            // node, or as a node the database does not hold; never as a rule, since the seal
+            // writes nothing for it.
+            var group = new string('b', 32);
+            var store = new ComposedStore(One);
+            store.Tree.Add(StoreComposer.BytesOf(group));
+            store.Deleted.Add(StoreComposer.RuleVersion(One, StoreBins.ObjectOf(group), StoreBins.Held).Identifier);
+            store.Deleted.Add(StoreComposer.IdentifierOf(One, "head", "store", 9, new string('5', 64)));
+
+            using (var reading = store.Read())
+            {
+                var losses = StoreLosses.Of(reading);
+                Assume.That(losses, Is.Not.Null, "the store is stopped");
+                var named = SealRows.Of(losses, Array.Empty<string>(), node => node == group ? "Recycle Bin (2)" : null, client => null);
+                var unnamed = SealRows.Of(losses, Array.Empty<string>(), node => null, client => null);
+
+                Assert.That(
+                    named.Where(row => row.Kind != SealRows.SummaryEntry).Select(row => row.Kind + " | " + row.Of + " | " + row.After),
+                    Is.EqualTo(new[] { "Recycle bin | Recycle Bin (2) | stays out of reach" }));
+                Assert.That(
+                    unnamed.Where(row => row.Kind != SealRows.SummaryEntry).Select(row => row.Kind + " | " + row.Of + " | " + row.After),
+                    Is.EqualTo(new[] { "Recycle bin | a node this database does not hold | stays out of reach" }));
+                Assert.That(named.Single(row => row.Kind == SealRows.RecycleBin).Tip, Does.Contain("released on the Store page"));
+            }
+        }
+
+        [Test]
         public void A_store_a_start_set_aside_is_a_row_naming_the_key_found_nowhere_and_the_store_kept()
         {
             // The stop a start wrote under the store key, whose new key is found nowhere: listed

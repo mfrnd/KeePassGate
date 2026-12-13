@@ -22,8 +22,11 @@ namespace KeePassGate.Tests.Fakes
         private List<StoreCandidate> _candidates = new List<StoreCandidate>();
         private List<byte[]> _deletions = new List<byte[]>();
 
-        /// <summary>The plugin's version a write states.</summary>
-        public string Plugin { get; set; } = "0.3.0";
+        /// <summary>
+        /// The plugin's version a write states: by default the plugin of the store's format as the
+        /// measured code names it, `probe/store.py` on `spikes/storage-survival`.
+        /// </summary>
+        public string Plugin { get; set; } = "0.4.0";
 
         /// <summary>
         /// How many summary entries the next summary entry names at which a write compacts first,
@@ -98,6 +101,13 @@ namespace KeePassGate.Tests.Fakes
         /// </summary>
         public List<byte[]> Tree { get; private set; } = new List<byte[]>();
 
+        /// <summary>
+        /// The database's recycle bin as every reading finds it, `STORE.md` §619, or null for a
+        /// reading that carries none, which no write records a bin over. A start that makes a bin
+        /// leaves it the current bin, in the tree.
+        /// </summary>
+        public StoreRecycleBin RecycleBin { get; set; }
+
         /// <summary>A record composed by the test, put into the store as it is.</summary>
         public void Put(StoreComposer.Composed record)
         {
@@ -159,6 +169,7 @@ namespace KeePassGate.Tests.Fakes
                 _candidates = new List<StoreCandidate>(_candidates),
                 _deletions = new List<byte[]>(_deletions),
                 Tree = Tree,
+                RecycleBin = RecycleBin,
             };
         }
 
@@ -255,11 +266,15 @@ namespace KeePassGate.Tests.Fakes
 
             if (Tree.Count == 0)
             {
-                return StoreReading.Afresh(_candidates.ToList(), _deletions.ToList());
+                var alone = StoreReading.Afresh(_candidates.ToList(), _deletions.ToList());
+                alone.RecycleBin = RecycleBin;
+                return alone;
             }
 
             var nodes = Tree.ToList();
-            return StoreReading.AfreshInTree(_candidates.ToList(), _deletions.ToList(), null, () => nodes);
+            var reading = StoreReading.AfreshInTree(_candidates.ToList(), _deletions.ToList(), null, () => nodes);
+            reading.RecycleBin = RecycleBin;
+            return reading;
         }
 
         public StoreWritten Write(IReadOnlyList<StoreAct> acts)
@@ -299,6 +314,12 @@ namespace KeePassGate.Tests.Fakes
             var applied = plan.Applied(_candidates, _deletions);
             _candidates = applied.Key.ToList();
             _deletions = applied.Value.ToList();
+            var made = plan.MadeBin;
+            if (made != null)
+            {
+                Tree.Add(made);
+                RecycleBin = StoreRecycleBin.Of(made);
+            }
 
             return StoreWritten.Done(plan.Taken, plan.LeftOut, !plan.Empty, plan.Sealed, plan.Started, plan.Compacted, plan.Kept);
         }

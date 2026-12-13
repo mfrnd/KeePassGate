@@ -24,6 +24,9 @@ namespace KeePassGate.Bridge
     /// there, `TreeEntries`, and a reading staged against once stages nothing more, nor does a
     /// reading that a later reading for a write replaced.
     ///
+    /// **Every reading carries the database's recycle bin**, `RecycleBins.Of`, so that every write
+    /// planned over it records the bin, and a start makes it, `STORE.md` §619.
+    ///
     /// **It saves nothing.** A write of the operator's is in force in the database from the
     /// moment it is applied, the database is marked, and the operator's save writes it, as every
     /// change on the KPG tab is written, `STORE.md` §627.
@@ -81,7 +84,9 @@ namespace KeePassGate.Bridge
         public StoreReading Read()
         {
             var walk = Walked(false);
-            return StoreReading.AfreshInTree(walk.Candidates, walk.Deletions, null, walk.Nodes);
+            var reading = StoreReading.AfreshInTree(walk.Candidates, walk.Deletions, null, walk.Nodes);
+            reading.RecycleBin = RecycleBins.Of(_database);
+            return reading;
         }
 
         /// <summary>
@@ -97,6 +102,7 @@ namespace KeePassGate.Bridge
             _walked = null;
             var walk = Walked(true);
             var reading = StoreReading.AfreshInTree(walk.Candidates, walk.Deletions, walk.Present, walk.Nodes);
+            reading.RecycleBin = RecycleBins.Of(_database);
             _forWrite = reading;
             _walked = walk.Entries;
             return reading;

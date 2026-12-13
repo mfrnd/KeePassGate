@@ -665,9 +665,9 @@ namespace KeePassGate.Tests
                 ("object", (string)content["object"]));
         }
 
-        private static string Format(string number = "1")
+        private static string Format()
         {
-            return StoreComposer.Item(("format", number), ("kind", "format"), ("plugin", "0.3.0"));
+            return StoreRecords.FormatItem(StoreFormat.Number);
         }
 
         private static string Hex(char digit)

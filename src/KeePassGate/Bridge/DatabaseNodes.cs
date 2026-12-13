@@ -19,12 +19,13 @@ namespace KeePassGate.Bridge
     /// **Not an entry's history.** Every item in `PwEntry.History` shares the entry's identifier
     /// and is no node of its own: the resolver walks the live tree.
     ///
-    /// **The count leaves the recycle bin out.** The vault reaches nothing in it, `DESIGN.md`
-    /// §138, so a rule for the bin or for anything removed into it decides nothing until the
-    /// operator moves the node back out. Counted, the Profiles page offered to put such rules back
-    /// in force by adding a name again, and counted them among the rules a removal leaves inert,
-    /// which they were already. The bin is the bin the vault hides, through the same two questions
-    /// it asks. **The tree a write above is carried down holds it**, since a node restored from it
+    /// **The count leaves the recycle bin out**, and every group the store holds out of reach as
+    /// a bin, `STORE.md` §619. The vault reaches nothing in them, `DESIGN.md` §138, so a rule for
+    /// a bin or for anything removed into one decides nothing until the operator moves the node
+    /// back out. Counted, the Profiles page offered to put such rules back in force by adding a
+    /// name again, and counted them among the rules a removal leaves inert, which they were
+    /// already. The bins are the bins the vault hides, through the same questions it asks.
+    /// **The tree a write above is carried down holds them**, since a node restored from one
     /// takes its rules along, and `IRuledTree` has what that costs.
     ///
     /// **Neither holds the plugin's store**, which the vault hides as it hides the bin, `STORE.md`
@@ -47,16 +48,16 @@ namespace KeePassGate.Bridge
         }
 
         /// <summary>
-        /// Every group and entry the tree holds, the recycle bin and what is in it among them, and
-        /// no node of the plugin's store: what the seal's dialog names a rule's node by, since a
-        /// rule a store lost may be about a node removed into the bin, `STORE.md` §625.
+        /// Every group and entry the tree holds, the bins and what is in them among them, and no
+        /// node of the plugin's store: what the seal's dialog names a rule's node by, since a rule
+        /// a store lost may be about a node removed into a bin, `STORE.md` §625.
         /// </summary>
         public IEnumerable<IRuledNode> Held(StoreReading reading)
         {
             return Walk(reading, false);
         }
 
-        /// <summary>The nodes of the tree, the recycle bin and what is in it left out where asked.</summary>
+        /// <summary>The nodes of the tree, the bins and what is in them left out where asked.</summary>
         private IEnumerable<IRuledNode> Walk(StoreReading reading, bool leaveBinOut)
         {
             var root = _database == null ? null : _database.RootGroup;
@@ -65,20 +66,20 @@ namespace KeePassGate.Bridge
                 yield break;
             }
 
-            var bin = leaveBinOut ? KdbxVault.Bin(_database, root) : null;
+            var bins = leaveBinOut ? Discards.Of(_database, root, reading) : null;
             var store = reading == null ? null : StoreNodes.Of(reading);
 
-            if (!Left(root, bin))
+            if (!Left(root, bins))
             {
                 yield return new Node(root.Uuid, () => root.Name);
             }
 
-            foreach (var group in root.GetGroups(true).Where(group => !Left(group, bin)))
+            foreach (var group in root.GetGroups(true).Where(group => !Left(group, bins)))
             {
                 yield return new Node(group.Uuid, () => group.Name);
             }
 
-            foreach (var entry in root.GetEntries(true).Where(entry => !Left(entry.ParentGroup, bin)
+            foreach (var entry in root.GetEntries(true).Where(entry => !Left(entry.ParentGroup, bins)
                                                                        && (store == null || !store.Holds(entry))))
             {
                 yield return new Node(entry.Uuid, () => entry.Strings.ReadSafe(PwDefs.TitleField));
@@ -113,10 +114,10 @@ namespace KeePassGate.Bridge
             return new Walked(_database, reading, rules, top);
         }
 
-        /// <summary>Whether a group is the recycle bin, a group of the store, or inside either.</summary>
-        private static bool Left(PwGroup group, PwGroup bin)
+        /// <summary>Whether a group is a bin left out, a group of the store, or inside either.</summary>
+        private static bool Left(PwGroup group, Discards bins)
         {
-            return KdbxVault.Discarded(group, bin) || StoreNodes.Holds(group);
+            return (bins != null && bins.Holds(group)) || StoreNodes.Holds(group);
         }
 
         /// <summary>

@@ -50,13 +50,18 @@ takes access away is a further entry, never an entry deleted or changed.
 > And keeping a store among several of §649: the question over KeePass's main window wherever the
 > store is split, its keep written with a stop under each key it sets aside. And the Store page's
 > two notices of §636: the entries the reading passes over, and a database whose history limits,
-> as the open dialog shows them, keep too little for the history rule (§622).
-> §611, §614, §615, §616, §617, §618, §620, §625, §626, §627, §628, §629, §632, §633, §636,
-> §641, §643, §648, §656 and §657 state which parts those are, and nothing else below describes
-> what the plugin does today. Nothing of the plugin's is in the custom data, and no guard over
-> KeePass's own window is built, by a later decision (§635). **Not built**: the raising of the
-> format, with `frozen` for a store that waits to be raised (§647, §652, §656), which the release
-> that first moves the format number builds. Records under several store keys stop the gate until
+> as the open dialog shows them, keep too little for the history rule (§622). And the recycle
+> bin of §619: every group that was the database's bin, recorded by the plugin's own writes and
+> made with the store where the database keeps a bin and has none, out of the API's reach until
+> the operator releases it on the Store page; with it the format number 2, under which the plugin
+> refuses every store written before it (§652).
+> §611, §614, §615, §616, §617, §618, §619, §620, §625, §626, §627, §628, §629, §632, §633,
+> §636, §641, §643, §648, §652, §656 and §657 state which parts those are, and nothing else below
+> describes what the plugin does today. Nothing of the plugin's is in the custom data, and no
+> guard over KeePass's own window is built, by a later decision (§635). **Not built**: the
+> raising of the format, with `frozen` for a store that waits to be raised (§647, §652, §656),
+> which the release that moved the format number to 2 does not build, since it refuses every
+> store written before it (§652). Records under several store keys stop the gate until
 > the operator keeps a store in the dialog over KeePass's main window (§649).
 > §644 lists what is not measured, with what each pull request ran of it.
 > Each pull request that builds a part of this store brings `CA.md`, `DESIGN.md`, `PAIRING.md`,
@@ -92,7 +97,10 @@ takes access away is a further entry, never an entry deleted or changed.
   arrives at the node in the write's own reading (§617); a state has a column of its own in
   the grant editor's table, with a tooltip for each word; and every text above that table
   takes at most two lines (§657). A decision of 2026-12-04 reversed the guard of decision 16
-  with its switch: no guard over KeePass's window is built (§635).
+  with its switch: no guard over KeePass's window is built (§635). A decision of 2026-12-12
+  reversed the recycle bin's: every group that was the bin is recorded (§619), and with the
+  format number it moves, the plugin refuses every store written before it rather than raising
+  it (§652).
 - **Measured** names a fact that was run, with where: a report is named by its file name under
   `papers/ground/` on that branch, without `.md`, and its section, as `measured-decided-store` 3.5.
   The reports hold the counts and the reproduction of each run; this document quotes a count only
@@ -308,8 +316,8 @@ the group of an earlier store is still in the tree (§632). A group that a file 
 brings holds no record under the database's key, so it is never written into for carrying the
 prefix. It rules out writing into the first group found, which a merged file could supply, and
 into a group in the recycle bin, where Empty Recycle Bin would delete what the plugin had just
-written. This is the single place where the plugin looks at which group is the recycle bin: it
-decides where an entry is put, and nothing about what is read. *Held by*
+written. Here and in the version of the bin every write adds (§619) the plugin looks at which group
+is the recycle bin, and neither decides anything about what the store reads. *Held by*
 `StoreWritesInRealDatabaseTests`: a second group with the prefix that holds no record is not
 written into; a group in the recycle bin is not written into; and a store whose group was
 deleted into the bin gets a new group at its next write, with every record in the bin still
@@ -798,7 +806,7 @@ is left to the pull request that brings its meaning, under the item the last col
 | `withdrawn` | `certificate:` and `certificate` | `certificate`, and `renewed` and `from` where it holds them | counts | an item `withdrawn` whose `id` is the record's identifier, with the same `certificate`, `renewed` and `from`, or a ledger present carrying the same under that identifier (§611) | nothing: §648 |
 | `profile` | `profile:` and `name` | `name`, `after` | out of force | nothing | nothing: §616 |
 | `removed` | `profile:` and `name` | `name` | counts | an item `removed` with the same `name`, whose `id` is the record's identifier, or an item `removed` with no subject whose `id` is the record's identifier (§611) | nothing |
-| `version` | the `object`; for an object of type `rule`, its text before the first `/`, with the tag of the text after it in bytes 9 and 10 (§609) | `object`, `after`, `doc`, and `lost` where it holds it | out of force | an item `version` whose `id` is the record's identifier, with `lost` where the record holds it, where no version in force names the record in `after` and no ledger in force names it | nothing: §617 for a rule and a switch, §618 for an answer to a renewal |
+| `version` | the `object`; for an object of type `rule`, its text before the first `/`, with the tag of the text after it in bytes 9 and 10 (§609) | `object`, `after`, `doc`, and `lost` where it holds it | out of force | an item `version` whose `id` is the record's identifier, with `lost` where the record holds it, where no version in force names the record in `after` and no ledger in force names it | nothing: §617 for a rule and a switch, §618 for an answer to a renewal, §619 for a recycle bin |
 | `kept` | `key:` and `key` | `key`, `after` | counts | an item `kept` whose `id` is the record's identifier | nothing |
 | `format` | `format:` and `format` | `format`, `plugin` | counts | the item `format` of a summary entry that states a format number at least the record's | nothing |
 | `head` | `store` | `height`, `after`, and every item | out of force | nothing | nothing |
@@ -853,12 +861,14 @@ history rule and then damage (§622). A summary entry reads as its kind only wit
 single item `format`.
 
 **The object of a `version` has a type**, which is the text before its first colon: `rule` for a
-profile's rule at a node, `switch` for a node's switch, and `renew` for an answer to a renewal.
-The measured code wrote `rule` and `renew`. **A version, or an item `version`, whose object is of
-another type is of a kind the plugin does not know**, and stops the gate as §621 has it (this
-document's own). Without that, a later release could add a kind of object, as a record of the
-recycle bin would be (§619), that an earlier plugin read as a rule about nothing wherever the
-format number was lost.
+profile's rule at a node, `switch` for a node's switch, `renew` for an answer to a renewal, and
+`bin` for a group that was the recycle bin (§619). The measured code wrote `rule` and `renew`,
+and the measured code of `measured-bins` wrote `bin`. **A version, or an item `version`, whose
+object is of another type is of a kind the plugin does not know**, and stops the gate as §621 has
+it (this document's own). Without that, a later release could add a kind of object, as the
+record of the recycle bin is (§619), that an earlier plugin read as a rule about nothing wherever
+the format number was lost; the plugin of release 0.3.0 reads a store holding a `bin` as
+`outdated` (`measured-bins` 7).
 
 **The versions of an object are worked out by the object's text, whatever its type** (this
 document's own): which versions of it stand, and whether a version of it is present beside a
@@ -2839,19 +2849,103 @@ store at its write (§625).
 
 ### The recycle bin §619
 
-**Release 0.3.0 keeps no record of the recycle bin** (a later decision). The evaluation's design
-has a version that names the group that is or was the recycle bin, written when the plugin sees
-a recycle bin at a write of its own (evaluation 4.2), for a former bin that a merge turns into
-an ordinary group. That kind is not part of 0.3.0: the measured code holds no such record, and
-nothing of it was run on the store.
+**Every group that was the database's recycle bin is recorded, and stays out of the API's reach** (a
+decision of 2026-12-12; measured, `measured-bins`). A database names a single recycle bin,
+`RecycleBinUuid`, so where two copies each had a bin before a merge, the merge keeps one copy's bin,
+and the other bin is an ordinary group from then on, holding what was deleted into it
+(`measured-bins` 3.2). The store remembers such a group, so what the operator deleted stays deleted
+for the API whichever bin a merge keeps.
 
-**So a former recycle bin that becomes an ordinary group stays as it is today** (§639, row 14):
-the plugin remembers no group as having been a bin, and after a synchronize or an import the
-operator checks which group Database Settings names as the bin, `DESIGN.md` §138.
+**A version of an object of its own type**, `bin:` and the group's identifier as 32 lowercase
+hexadecimal characters, with the whole object as its subject and 0 in bytes 9 and 10, as for a
+switch (§609). Its texts are `bin`, the group out of reach, and `released`, the group served
+again; any other text is out of form, and holds the group out of reach as `bin` does. A version
+names in `after` every version of the object that stands, and nothing in `lost` but the lost
+versions a release settles. An object whose text after `bin:` is no identifier in that form is the
+object of nothing (§617).
 
-**The store makes such a record possible later.** It would be a version of an object of its
-own, as a rule is, restated by the summary entry, and as a new kind of record it would move the
-format number (§650).
+**Written at every write of the plugin's own** where the database keeps a bin, the group
+`RecycleBinUuid` names is in the tree, and no version in force holds it out of reach: a version
+`bin`, under the key the write writes under, in the same write, restated by the summary entry the
+write writes. That is a pairing, a renewal, a certificate given up, the KPG tab's OK, a rule set at
+a node dialog's OK, Seal store again, Compact store and the compaction a write makes first, and a
+change to the operator's own entries through the API, whose removal may have made the bin: there
+the version is staged after the change, in the change's own turn of the writer, and saved with it.
+**A write is never made without it.** A write that fits the store and leaves no room for the
+version is refused as every write that does not fit is (§643): a client's write into the store and
+a client's change to the operator's entries are answered `frozen` (§656), and the tab states the
+reason. Over a store that holds the gate back such a change is taken back and answered with the
+store's word, and a database with no store has nothing to record a bin in. A bin that is the
+plugin's own group, or inside it, an arrangement §637 names as unsupported, is out of reach as the
+store is and is not recorded.
+
+**Made with the store.** Create where it starts a store, and Start store again, in a database
+that keeps a bin and has none, make the bin as KeePass makes it, a group named Recycle Bin under
+the root with the trash icon, auto-type and searching off and `RecycleBinChanged` as it was, and
+record it in the same write. So every copy of the database shares a recorded bin from the start,
+and the operator's first deletes in any program go into it (`measured-bins` 3.2, 4.3). A write
+taken back takes the bin with it.
+
+**On the phones** (`measured-bins` 3.1, 3.3 and 4.4). Keepass2Android 1.15-r6, KeePassDroid 2.7 and
+KeePassDX 4.5.8 each make a bin at their delete where the database has none, and of the three
+KeePassDX alone stamps `RecycleBinChanged`, as KeePassXC does. Keepass2Android's Synchronize, and
+KeePassDX's Merge from and its merge after a change outside it, keep a single bin and choose it as
+KeePass's Synchronize does, and every entry of the store either copy held that no deletion record
+names, the versions of bins among them, arrived intact in the 48 files they wrote. Every cell they
+left open is a first delete merged before any write of the plugin's own, and with the bin made with
+the store all 16 such cells are closed. Keepass2Android deletes its bin for good when the bin itself
+is deleted, and makes a new bin at its next delete; KeePassDX offers no delete of its bin. In 5 of
+KeePassDX's 18 merges by Merge from an entry KeePass had deleted in the copy it opened came back to
+its group, an ordinary entry again, which no record of a bin reaches (§639 row 9). KeePassDroid has
+no merge.
+
+**Read.** Every group a version in force holds out of reach, wherever it sits, is out of the API's
+reach with everything in it, as the current bin is: in no listing and no sweep, and answered on
+every route as a node that is not there (§633, `DESIGN.md` §138). A version holds the group out of
+reach where it stands with a text other than `released`, and where it is lost (§623), read as the
+narrower as a lost rule is. A `bin` and a `released` made apart, neither naming the other, both
+stand and hold the group out of reach. The current bin is out of reach recorded or not, and a group
+released and named as the bin again is recorded again at the next write.
+
+**Kept for good.** No write retires or deletes a version of a bin, and a group deleted for good
+keeps its record, so a merge that brings the group back meets it out of reach (`measured-bins`
+4.2). The summary entry restates it, a compaction keeps it, and the history rule reads it as it
+reads every version (§622).
+
+**Released by the operator alone**, on the Store page (§636): a version `released` that names every
+version of the object the page was shown and the lost versions it settles, written at the settings
+dialog's OK and dropped at its Cancel. The current bin is not offered, and is not released at OK
+either: the same dialog's General tab can name the group offered as the bin, and KeePass's OK
+writes that choice before the tab's buffer is written, so each composition of a release refuses the
+current bin and the bin a start makes, and the log gives that as the reason nothing was written.
+
+**What stays open** (`measured-bins` 5), stated for the operator in `docs/access-control.md`:
+
+- **An import with Create new IDs** makes a copy of a bin under a new identifier, which no record
+  names: an ordinary group the gate serves, as it serves every copy that import makes (§640).
+- **A bin no write recorded before a merge.** A bin made by a delete after the recorded bin was
+  deleted for good is recorded at the plugin's next write. A merge before that write by KeePass's
+  Synchronize or Overwrite existing, by KeePassXC, by Keepass2Android's Synchronize or by
+  KeePassDX's merges can keep the other bin and leave this bin an ordinary group, serving what was
+  deleted into it.
+- **A store started again** passes over every record under the key it sets aside, the records of
+  bins among them (§632).
+
+**Nothing else is done**, by the operator's rulings: nothing is written at KeePass's delete or at
+any other event of KeePass's window; no bin is recognized by how it was built, by its name, its
+icon or its settings; nothing is written at an open or a read, and nothing repaired after a
+synchronize; nothing is decided by a time or by the place of a record; and nothing is put on the
+operator's own entries or groups.
+
+*Held by* `StoreBinsTests`, the versions read, restated, lost, released and met apart;
+`StoreWriteBinTests`, the version every write adds, the bin a start makes, a write refused for want
+of room for the version, and a store of an earlier format refused and started again; and over real
+databases by `RecycleBinRecordTests`, the bin made at Create and at Start store again, a removal
+that makes the first bin recording it in its own save, a former bin out of the vault's reach
+wherever it sits, and a change taken back over a stopped store and over a store with no room for
+the record, answered `frozen`; by `StoreOnEveryRouteTests`, every
+route answering a recorded former bin and what it holds as absent; and by
+`DatabaseSettingsDialogTests`, the bin a Create at the real settings dialog's OK makes and keeps.
 
 ---
 
@@ -3802,8 +3896,10 @@ each composed by its type's own text, an empty rule for a profile's row, the swi
 switch and `refuse:forever` for an answer, naming in `after` every version of its object in force
 and what those name there and in `lost` what was lost and what those name there, no identifier in
 both; a version whose content or item does not fit the ceiling of a string is left out and named,
-and its object goes on refusing; an object of no type the plugin writes gets none. Nothing is
-written for what a deletion record alone keeps in force: the write's summary entry restates it.
+and its object goes on refusing; an object of no type the plugin writes gets none. Nor does a
+recycle bin's lost version, and none is left out for it: only a release settles it (§619), so the
+group stays out of reach, listed as a recycle bin that stays out of reach. Nothing is written for
+what a deletion record alone keeps in force: the write's summary entry restates it.
 **Its write** deletes every entry that is damage, whatever its tag, each with a deletion record, and
 names in its summary entry's `after` every damaged summary entry it deletes, beside everything a
 summary entry names (§611), above whose heights it stands; without that name its own deletion record
@@ -3980,7 +4076,9 @@ approved; at an answer to a renewal that the operator gave to stand, saved as th
 the operator approved is (below); when a certificate is
 taken away (§648); when the operator keeps a store (§649); and when the operator raises the
 store (§652). A rule set in a node's dialog is added at that dialog's OK, in memory, and the
-operator's next save writes it (§629). The plugin writes at no other moment.
+operator's next save writes it (§629). And at a client's change to the operator's own entries
+that leaves the database's recycle bin with no record in force, the record of the bin alone,
+in the change's own turn and save (§619). The plugin writes at no other moment.
 
 **The steps**, in a single turn of the writer, as measured in `model/crdt_model.py` but where a
 step names another source:
@@ -4969,7 +5067,9 @@ records; no identifier and no reading depends on the order of a write's records.
 over a store in which keys are found and judged, whatever its state: whole, stopped, with or without
 room (§643), split within `StoreFormat.MaxKeys` and outdated; it is refused where no key is found,
 which Create starts, and past the ceiling on keys, where no key can be named. It goes into a group
-of the plugin's own made for it (§606). **Held at the write to the keys found then**: a key found
+of the plugin's own made for it (§606). Where the database keeps a recycle bin, the write records it
+under the new key in a version of its own, and makes it first where the database has none (§619).
+**Held at the write to the keys found then**: a key found
 that it names no keep record for would stand beside the new key, so the act is left out and named.
 Every act composed under the earlier key and held beside it is left out and named, as for a key that
 went, while an act composed over the store as the start leaves it is written after it. After the
@@ -5110,7 +5210,7 @@ else a later format changes, the check and the identifier of other records among
 | `KPG.Data` | `format`, the format number, a whole number from 1 to 65,535 in decimal with no sign and no leading zero; `plugin`, the plugin's version as three whole numbers in decimal joined by periods, as `0.3.0`; and `nonce` |
 | `KPG.Mac` | the check of §608 |
 | Identifier | as §609, with the subject `format:` and the format number in decimal, and the format number in bytes 9 and 10 |
-| Its item in a summary entry | `{"format":"1","kind":"format","plugin":"0.3.0"}`: the highest of each that the store states |
+| Its item in a summary entry | `{"format":"2","kind":"format","plugin":"0.4.0"}`: the highest of each that the store states |
 
 It is not protected. A reader passes over a further member (§607), which is how a later format
 adds to it. The number is in the identifier twice, in clear and under the key, so that a
@@ -5119,8 +5219,8 @@ of that format (§623). **A later format that changes how a store key is found**
 earlier plugin with no key: it then reads no version record, finds no store and serves nothing
 (§632), which is the same refusal by another road.
 
-**The first format number is 1**, and it is the form release 0.3.0 writes. Until that release,
-every build states 1 while the form is still being built, as §658 has it for the kinds.
+**The first format number is 1**, and it is the form release 0.3.0 writes. **Format 2** adds the
+object of a recycle bin (§619), and a plugin of format 2 refuses every store of format 1 (§652).
 
 **What alters the store's form**, and so moves the number (proposed):
 
@@ -5271,7 +5371,8 @@ the rule of §645.
   node's dialog (§629). A pairing, a renewal, a certificate given up or taken away, a
   revocation, a profile name, a rule and every command for the authority are refused, to a
   client with a word of its own (§656) and on the tab with the reason. A client's change to the
-  operator's own entries is served, since it writes nothing into the store (reasoning).
+  operator's own entries is served, since it writes nothing into the store but the record of a
+  recycle bin (§619), which waits as every write does (reasoning).
 - **The operator raises the store with a button on the KPG tab.** Like everything on that tab it
   is applied at the settings dialog's OK. Before it, a warning names what stops: every KeePass
   that serves this database with an earlier KeePassGate serves nothing for it once the change
@@ -5282,13 +5383,17 @@ the rule of §645.
 - **What the button writes.** A single write through the writer: a version record that states
   the plugin's version and its format number, and a summary entry that restates both. From then
   on the plugin writes in its own form.
-- **Release 0.3.0 has no older store**, since the store begins with it. No store states a
-  format number below 1, so no state of a 0.3.0 plugin offers the button or refuses a write for
-  it, and code that nothing can reach is not built. **The release that first moves the format
-  number builds the button, its warning and the refusal** (S26, S16): it writes the caption
-  and the words of the warning, held to what the warning has to name above, and it refuses the
-  requests §656 lists. What 0.3.0 fixes is what a client has to know by then: the word and the
-  requests it answers.
+- **Release 0.3.0 has no older store**, since the store begins with it.
+- **The release that moved the format number to 2 refuses every store written before it**, by the
+  second branch above (the operator, 2026-12-12). No release had been made that wrote format 1 for
+  anybody to keep, and a raise would have been built, warned about and tested for stores that no
+  operator holds. A store of format 1 is `outdated`: the plugin serves nothing for that database and
+  writes nothing into it, the tab states the store's format and that this plugin reads format 2, and
+  the operator starts the store again (§632), which makes the recycle bin where the database uses a
+  recycle bin and has no bin yet, and records it (§619). So no button, no warning and no `frozen`
+  for a store that waits to be raised is built. A release that moves the number again chooses
+  between the two branches again, and the branch that reads the earlier form builds the button, its
+  warning and the refusal (S26, S16).
 
 ### What the version record can do to access §653
 
@@ -5350,7 +5455,8 @@ and write throughout the week, the upgraded machine and the other alike.
 **A release that does not read the earlier form.** After the install the plugin serves nothing
 for the database, and the tab states that the store has to be started again. The operator
 starts it again with the command on the tab, past its warning (§632), pairs every client again
-and enters every rule again.
+and enters every rule again. The release that moved the format number to 2 is such a release,
+and `CHANGELOG.md` has its steps.
 
 **A plugin put back to an earlier release.** Where the store was not raised, the earlier plugin
 works as it did. Where it was raised, the earlier plugin serves nothing, and nothing brings it
@@ -5490,9 +5596,9 @@ decision), and they are part of the contract.
 | --- | --- | --- |
 | The store is stopped (§624) | `stopped` | every request, until the store is sealed again or started again |
 | Several store keys stand (§649) | `split` | every request, until the operator keeps a store |
-| The store was raised above the plugin, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
+| The store was raised above the plugin, was written before the plugin's format, or holds a record of a kind the plugin does not know (§652, §621) | `outdated` | every request, until the plugin is updated or the store is started again |
 | The file holds no store key (§632) | `lost` | every request that the gate can still answer (below) |
-| The store has no room for its next write that a compaction would give it (§643), or waits to be raised (§652) | `frozen` | a request that needs a write into the store, and no other |
+| The store has no room for its next write that a compaction would give it (§643), or for the record of the recycle bin a change to the operator's entries leaves (§619) | `frozen` | a request that needs a write into the store, and no other |
 
 **They are made as today's are.** `locked`, `undecided` and `busy` each name, in a single word,
 the state that refuses. Like those, each is sent under `503`, in the body's `error` and in
@@ -5507,9 +5613,10 @@ number covers (§621). The tab and the log tell the two apart for the operator, 
 who can act on the difference.
 
 **`frozen` is the only word that not every request gets.** A store with no room for its next write
-that a compaction would give it (§643), and a store a gate with a newer plugin serves that was not
-raised (§652), are served, and refuse what needs a write into the store: a pairing, a renewal and a
-certificate given up. A read is served, and so is a change to the operator's own entries. **A store
+that a compaction would give it (§643) is served, and refuses what needs a write into the store: a
+pairing, a renewal and a certificate given up. A read is served, and so is a change to the
+operator's own entries, but for a change that leaves the database's recycle bin with no record in a
+store that has no room for it, which is taken back and answered `frozen` (§619). **A store
 full for want of the names of its summary entry is not answered `frozen`** (a later decision,
 measured in `measured-auto-compaction`): it is past every line, so the client's write compacts it
 first, `CompactActs.Planned`, and is written, as every write of the plugin's own is (§643). The word
@@ -5521,16 +5628,19 @@ client's write (measured, `FINDINGS.md` section 22).
 **The requests `frozen` is answered to** (S16) are those of the operations `pairHello`,
 `pairRequest`, `renewCertificate` and `revokeCertificate` of the routing document, and of no
 other operation. Those are the requests through which a client writes into the store (§627):
-no other route writes a record, since a client's change to a group or an entry adds nothing to
-the store, sets no edited record back, and deletes no rule with the node it removes. A pairing
+no other route writes a record of the client's: a client's change to a group or an entry adds
+nothing to the store but the record of a recycle bin its removal leaves (§619), sets no edited
+record back, and deletes no rule with the node it removes. A pairing
 is answered at its hello and at its request alike, before the operator is asked and before the
 invitation is spent, as every `503` of a pairing is today, `PAIRING.md` §311, and a renewal
 before its dialog. It rules out answering `frozen` to every route that changes something,
 which would refuse a change to the operator's own entries, and it rules out leaving the hello
 served, which would have a client ask the operator for a pairing that cannot be written. A
 route added later that writes into the store joins the list in the change that adds it. **A
-gate of release 0.3.0 answers it for a store with no room** and for no store waiting to be
-raised (§652), which no release of the plugin writes yet. *Held by*
+change to the operator's entries is answered it only by its own write**, where the change leaves
+a recycle bin that the store has no room to record (§619), and never by the guard the route is
+reached through. **The gate answers it for a store with no room** and for no store waiting to be
+raised, which this release refuses rather than raising (§652). *Held by*
 `RouterAuthorizationTests`, over every operation the routing document declares: the listed
 operations answer `frozen` over a frozen store, and every other operation has no guard of the
 store's and answers what it answers over a store with room.
@@ -5640,7 +5750,7 @@ served again, the warning from half the room, the warning, once, that the store 
 next write of the plugin's own compacts it first where a compaction gives it room and that a write
 needing room is answered `frozen` where a compaction gives it none, and a line, once, that it has
 room again, are logged only where the reading serves, so not while several authorities stand.
-`frozen` for a store waiting to be raised comes with the release that first moves the format number
+No store waits to be raised, since this release refuses every store written before its format
 (§652). *Held by*
 `LockInRealDatabaseTests.A_candidate_whose_own_authority_went_while_several_others_stand_is_answered_busy`,
 `HeldBackGateTests.A_candidate_whose_own_authority_no_longer_stands_among_several_is_answered_busy`,
@@ -5897,9 +6007,19 @@ edit does, and in KeePass 2.62, as measured:
   stands (`ChooseStoreTests`). It counts the keys set aside, and the row **Passed over** counts
   and names the entries under them among every entry passed over (above). What the tab shows
   past the ceiling on keys stays owed (§644 item 27).
+- **The Store page offers Former bins** where the store stands whole or full and records a group
+  out of reach that is not the database's bin now, nor the bin a start makes (§619): a dialog
+  over every such group, by its name and the first eight characters of its identifier, or
+  `Not in this database` where no group of the tree has it, each with a box, and **Release** off
+  until a box is ticked, with no accept button, so Enter releases nothing. Each group ticked is a
+  press held for OK, a version `released` naming every version of the group it was shown, written
+  at OK over the store as it stands then, as a press about a name is: a version of the group
+  written apart since stands beside it, and the group stays out of reach (§619); a release all of
+  whose versions were replaced since is left out and named in the log, as is a release of a group
+  that is the bin by OK (§619). The button is hidden while the release waits, as the page reads the
+  store as OK leaves it, and Cancel drops the press (`BinReleaseTests`, `GateTabFitsTests`).
 - **It states the store's format and the version that wrote it beside the plugin's own**, where
-  the plugin is held back or the store waits to be raised, and it holds the button that raises
-  a store (§652).
+  the plugin is held back by a store raised above it or written before its format (§652).
 - **It is the only place that takes anything away.** Deleting an entry of the store by hand
   revokes nothing, which the notes of every record state (§607).
 - **It offers no command on the store where nothing is written into it in the session**, as
@@ -6540,11 +6660,19 @@ against a composed store, in process and not over TLS; a route added later is co
 its case, which the test refuses to run without.
 
 **A former recycle bin becomes an ordinary group** (row 14). *Who:* KeePass's Synchronize deciding
-the bin by a time, or a KeePassXC merge bringing the source's bin in as a group. *What happens:*
-clients reach what was deleted. *What covers it:* in 0.3.0 nothing in the store, which keeps no
-record of the bin (§619). The cover is today's: after a synchronize or an import the operator
-checks which group Database Settings names as the bin, `DESIGN.md` §138. *Measured:* on another
-option's records and on generic carriers. On the store it was not measured.
+the bin by a time, a KeePassXC merge bringing the source's bin in as a group, or Keepass2Android's
+Synchronize or KeePassDX's merges, which choose the bin as KeePass's Synchronize does.
+*What happens:* clients reach what was deleted, where no write of the plugin's own recorded the bin
+before the merge. *What covers it:* the version every write of the plugin's own adds for the bin,
+kept for good, and the bin made with the store, so every copy shares a recorded bin from the start
+(§619). Open: a copy that Create new IDs makes of a bin; a bin made after the recorded bin was
+deleted for good and merged away before the plugin's next write; and a store started again, which
+passes over the records under the key set aside (§619). After a synchronize or an import the
+operator checks the Store page's former bins, `docs/access-control.md`. *Measured:* `measured-bins`:
+64 of 64 cells closed where both copies' bins were recorded, under every method of KeePassLib but
+Create new IDs and every `keepassxc-cli` release, in both directions; and over the phones' merges,
+16 of 16 cells closed with the bin made with the store, and without it 8 of 32 open, each a first
+delete merged before any write of the plugin's own (`measured-bins` 4.4).
 
 **A rule is narrowed while a save runs** (row 15). *Who:* KeePass, where the plugin's group is
 written before the node in the file. *What happens:* the file holds the older rule while memory
@@ -6766,8 +6894,8 @@ changed nothing but what a kind it knows holds or means, and where that change t
 away, it ends wider. *What covers it:* the two carriers of the number, the deletion record that
 tells, and the rule on a kind the plugin does not know, which needs none of them. What is left
 takes a release that changes a kind and adds none, and the removal of every carrier with no
-trace. Release 0.3.0 writes the first format, so no store has such a form yet. *Measured:* not
-run.
+trace. Format 2 adds a type of object and changes no kind, so a store of format 2 that lost every
+carrier still stops a plugin of format 1 at its first `bin` (§621). *Measured:* not run.
 
 ### A stale copy that stays stale §640
 
@@ -7674,8 +7802,9 @@ that finds a measurement against a decision reports it and does not design aroun
     not know with no version record present; and over composed stores, the item, the deletion record
     that tells a number and one that does not. The pull request that keeps the authority in the
     store writes the version record at a store's first write and at a write by a later plugin, and
-    at no other (`StoreWriteTests`). The rest is owed by the pull request that builds the operator's
-    raising of the format (§647).
+    at no other (`StoreWriteTests`). The pull request that moved the format number to 2 refuses a
+    store of format 1, over composed stores (`StoreReadingFormatTests`, `StoreWriteBinTests`), and
+    builds no raising of the format (§652). The rest is owed by a release that raises the format.
 20. **No item.** The number is kept so that the items after it keep theirs.
 21. **The command that starts the store again** (§632). *Run before it was built*
     (`papers/ground/measured-started-again.md`), in the model and on real files: pressed on a
@@ -8084,7 +8213,9 @@ for the rules**, which was left to the pull request that keeps the rules in the 
   ticked, §657. Every row has an X that takes the rule off, so how the table shows a row that
   cannot be taken off is an open point no more, §617 and §657; and a profile that a node cuts
   shows a limit row whose X settles it, §657. What is left is below.
-- **S10. A record of the recycle bin.** Not in 0.3.0, §619.
+- **S10. A record of the recycle bin.** A version of the object `bin:` and the group, written at
+  every write of the plugin's own and kept for good, the bin made with the store, released on the
+  Store page, §619.
 - **S11. Several groups, and keeping an authority.** Fixed for the first writes: a retirement
   for each authority not kept, each holding the store key, §614; and the group, outside the
   recycle bin, that holds the most records under the store key, or else a group of the
@@ -8138,8 +8269,9 @@ for the rules**, which was left to the pull request that keeps the rules in the 
 - **S26, in part. What is left of the version record.** Fixed for the core: a version record is
   written where the plugin's version rises, §650; the form of the description the test holds,
   §650; a reader passes over a member it does not know, §607. The caption of the button that
-  raises a store and the words of its warning are left to the release that first moves the
-  format number, since no state of 0.3.0 offers the button, §652.
+  raises a store and the words of its warning are left to a release that moves the format number
+  and reads the earlier form, since the release that moved it to 2 refuses every earlier store,
+  §652.
 - **S28, in part. A command that starts the store again.** A command on the tab, §632. Fixed
   for the first writes: a store that Create starts gets a group of the plugin's own, also
   where the group of an earlier store is still in the tree, §606 and §632. What is left is

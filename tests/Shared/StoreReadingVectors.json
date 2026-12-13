@@ -27,12 +27,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []
@@ -62,12 +62,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de78000193e143624c3a": {
+        "e34b4d9d4d36de7800019551ea9e2efc": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "93e143624c3aa814fb10eecde57aa3f9158118670455fc322b6792324530e082",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}"
+            "KPG.Mac": "9551ea9e2efcdf580dec77d5e430d8af498ab1afc62735a711a15c828c27d15a",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}"
           },
           "history": []
         }
@@ -104,12 +104,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []
@@ -139,12 +139,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []
@@ -180,12 +180,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []
@@ -207,12 +207,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []
@@ -267,12 +267,12 @@
           },
           "history": []
         },
-        "e34b4d9d4d36de780001310b9e458c29": {
+        "e34b4d9d4d36de780001aefa7c35b423": {
           "strings": {
             "KPG.Data": "{\"after\":\"\",\"height\":\"1\",\"nonce\":\"00112233445566778899aabbccddeeff\"}",
             "KPG.Kind": "head",
-            "KPG.Mac": "310b9e458c29c37610e69a5fc65bfdb3c5d969c8a878c0fe3ff0346ac273da2c",
-            "KPG.S.0001": "{\"format\":\"1\",\"kind\":\"format\",\"plugin\":\"0.3.0\"}",
+            "KPG.Mac": "aefa7c35b423497844121132845f041de1e1ca94a77e1e23262900176e406151",
+            "KPG.S.0001": "{\"format\":\"2\",\"kind\":\"format\",\"plugin\":\"0.4.0\"}",
             "KPG.S.0002": "{\"client\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"kind\":\"revoked\"}"
           },
           "history": []

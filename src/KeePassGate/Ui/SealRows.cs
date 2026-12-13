@@ -76,6 +76,7 @@ namespace KeePassGate.Ui
         public const string Damaged = "Damaged entry";
         public const string SetAside = "Set aside by a start";
         public const string Ledger = "Ledger of replaced entries";
+        public const string RecycleBin = "Recycle bin";
 
         public const string Replaced = "named as replaced";
         public const string EmptyRule = "an empty rule";
@@ -86,6 +87,7 @@ namespace KeePassGate.Ui
         public const string RefusesUntilSet = "refuses until set again";
         public const string StoreKept = "this store kept";
         public const string TakenAsOwn = "taken as the plugin's own";
+        public const string OutOfReach = "stays out of reach";
 
         /// <summary>The words the row of the versions a ledger lost may have named stands for.</summary>
         public const string GrantNothing = "grant nothing until set again";
@@ -238,6 +240,8 @@ namespace KeePassGate.Ui
                     return "It stays in force, and the new summary entry restates it.";
                 case DeletedWithRecord:
                     return "The entry is deleted with a deletion record.";
+                case OutOfReach:
+                    return "The group stays out of the API's reach with everything in it until it is released on the Store page. Only a release settles a recycle bin's lost version, so the seal writes nothing for it.";
                 case StoreKept:
                     return "A keep record keeps this store over the key the start made. Should that key come back, both stores stand and nothing is served until the store is started again.";
                 default:
@@ -296,6 +300,15 @@ namespace KeePassGate.Ui
                 return profile == null
                     ? new SealRow(Switch, at, SwitchRefusing, identifiers)
                     : new SealRow(RuleOfAProfile, at + ", " + profile, EmptyRule, identifiers);
+            }
+
+            // A group that was the recycle bin, named as the rows of rules name their nodes,
+            // `STORE.md` §619 and §625: its lost version holds it out of reach until a release.
+            var group = StoreBins.GroupOf(objectText);
+            if (group != null)
+            {
+                var title = nodeTitle == null ? null : nodeTitle(group);
+                return new SealRow(RecycleBin, string.IsNullOrEmpty(title) ? NodeNotHeld : title, OutOfReach, identifiers);
             }
 
             string client;

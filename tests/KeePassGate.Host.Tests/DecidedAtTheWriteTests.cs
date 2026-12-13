@@ -180,7 +180,10 @@ namespace KeePassGate.Host.Tests
             // The real vault's removals: an entry's or a group's to the recycle bin, which the
             // first removal makes. Each asks both of its sides before its turn, and all of that
             // is of a single hold of KeePass's thread, as every change's first asking is.
+            // The bin switched on once the store is made, so that the store's Create makes none,
+            // `STORE.md` §619, and the first removal does.
             var database = _database.Database;
+            database.RecycleBinEnabled = false;
             DatabaseRules.Rule(database, _database.RootGroup, ("agent", "RDL"));
             database.RecycleBinEnabled = true;
 
