@@ -9,6 +9,18 @@ Newest first. A version is written here before it is released, under its own hea
 it releases, as `0.1.1, the plugin and the client, unreleased` would, and a minor version names
 none, since it releases both.
 
+## 0.4.1, the plugin, unreleased
+
+### Changed
+
+- **The plugin's group is named `KeePassGate (internal state)`**, and its notes ask that nothing
+  in it be added, edited or deleted by hand, name the KPG tab as where it is managed, and give
+  what deleting the entries that hold the store key costs. The entries that hold the key keep the
+  line at the head of their notes and no longer end their titles in `(do not delete)`, so no
+  title in the group carries a mark. A group made by an earlier release keeps the name and notes
+  it was given, since the plugin never changes them, and nothing reads either, so renaming that
+  group by hand changes nothing.
+
 ## 0.4.0, 2026-12-13
 
 0.4 records the database's recycle bin in the store, so that a group that was the bin stays out of

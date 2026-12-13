@@ -105,7 +105,7 @@ namespace KeePassGate.Tests
             foreach (var marked in new[] { authority, holding })
             {
                 Assert.That(marked.Protected, Is.True, marked.Kind);
-                Assert.That(marked.Title, Is.EqualTo("KPG " + marked.Kind + " " + marked.Hex.Substring(0, 8) + " (do not delete)"));
+                Assert.That(marked.Title, Is.EqualTo("KPG " + marked.Kind + " " + marked.Hex.Substring(0, 8)));
                 Assert.That(marked.Notes, Does.StartWith(
                     "Do not delete this entry. It holds the key of this database's KeePassGate store.\r\n"));
                 Assert.That(marked.Notes, Does.EndWith(StoreFormat.RecordNotes));

@@ -162,13 +162,13 @@ record is what grants it anything.
 A revocation survives a synchronize and an import, including one from a copy of the file taken while
 the client was still admitted. An overwrite is the exception: a program that writes its own older
 copy over the file takes the revocation out with everything else written since, as
-[Other programs](other-programs.md#what-an-incompatible-program-costs) describes. Revoking writes
-an entry of its own into the plugin's group, `KeePassGate`, which is never changed afterwards, and
-every later change the plugin makes in that group states the revocation again in a second entry.
-KeePass merges by adding what the other copy has, so the client stays refused whatever the other
-copy holds and whatever the clocks of the computers involved show. **It refuses every certificate
-of that client**, a certificate the client renewed to on a copy of the database that had not
-learned of the revocation among them.
+[Other programs](other-programs.md#what-an-incompatible-program-costs) describes. Revoking writes an
+entry of its own into the plugin's group, `KeePassGate (internal state)`, which is never changed
+afterwards, and every later change the plugin makes in that group states the revocation again in a
+second entry. KeePass merges by adding what the other copy has, so the client stays refused whatever
+the other copy holds and whatever the clocks of the computers involved show. **It refuses every
+certificate of that client**, a certificate the client renewed to on a copy of the database that had
+not learned of the revocation among them.
 
 **A certificate taken away stays refused the same way**, whether its program gave it up or it was
 taken away on this page, and so does a certificate renewed from it on a copy that had not

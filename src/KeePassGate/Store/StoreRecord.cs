@@ -299,7 +299,7 @@ namespace KeePassGate.Store
                 Protected = sorted.ContainsKey(StoreKinds.StoreKey),
             };
 
-            record.Title = "KPG " + kind + " " + record.Hex.Substring(0, 8) + (record.Protected ? StoreFormat.KeyTitleEnd : string.Empty);
+            record.Title = "KPG " + kind + " " + record.Hex.Substring(0, 8);
             record.Notes = record.Protected ? StoreFormat.KeyNotes + "\r\n" + StoreFormat.RecordNotes : StoreFormat.RecordNotes;
 
             unread = ReadBack(key, record);

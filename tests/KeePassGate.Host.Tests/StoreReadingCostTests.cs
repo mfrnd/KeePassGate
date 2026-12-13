@@ -1364,7 +1364,7 @@ namespace KeePassGate.Host.Tests
         private static void Store(PwDatabase database)
         {
             var key = StoreComposer.Key("cost");
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "authority", "authority:" + Authority,
@@ -1578,7 +1578,7 @@ namespace KeePassGate.Host.Tests
         private static void AtTheCeilings(PwDatabase database, int revoked = 9000, int named = 7900)
         {
             var key = StoreComposer.Key("ceilings");
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "authority", "authority:" + new string('a', 64),
@@ -1621,7 +1621,7 @@ namespace KeePassGate.Host.Tests
         private static void WithACarryingLedger(PwDatabase database, int carried, int items)
         {
             var key = StoreComposer.Key("ceilings");
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "authority", "authority:" + new string('a', 64),
@@ -1651,7 +1651,7 @@ namespace KeePassGate.Host.Tests
         private static void WithALedger(PwDatabase database, int count)
         {
             var key = StoreComposer.Key("ceilings");
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "authority", "authority:" + new string('a', 64),
@@ -1681,7 +1681,7 @@ namespace KeePassGate.Host.Tests
         private static int Fullest(PwDatabase database, IGateStore store)
         {
             var key = StoreComposer.Key("ceilings");
-            var group = new PwGroup(true, true, "KeePassGate", PwIcon.TerminalEncrypted);
+            var group = new PwGroup(true, true, StoreFormat.GroupName, PwIcon.TerminalEncrypted);
             database.RootGroup.AddGroup(group, true);
             group.AddEntry(StoreEntries.Of(StoreComposer.Record(
                 key, "authority", "authority:" + new string('a', 64),

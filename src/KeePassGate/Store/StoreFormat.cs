@@ -175,10 +175,13 @@ namespace KeePassGate.Store
         public const int MaxNumber = 65535;
 
         /// <summary>The name of the plugin's group, `STORE.md` §606. Nothing reads it.</summary>
-        public const string GroupName = "KeePassGate";
+        public const string GroupName = "KeePassGate (internal state)";
 
         /// <summary>The notes of the plugin's group, `STORE.md` §606. Nothing reads them.</summary>
-        public const string GroupNotes = "KeePassGate data.";
+        public const string GroupNotes =
+            "KeePassGate's internal state. Do not add, edit or delete anything in this group: manage it on the "
+            + "KPG tab of the database settings. Deleting the entries that hold the store key means every client "
+            + "has to pair again and every rule has to be entered again.";
 
         /// <summary>The notes of every record's entry, `STORE.md` §607 (S14). Nothing reads them.</summary>
         public const string RecordNotes =
@@ -189,9 +192,6 @@ namespace KeePassGate.Store
         /// own, `STORE.md` §607 (S14).
         /// </summary>
         public const string KeyNotes = "Do not delete this entry. It holds the key of this database's KeePassGate store.";
-
-        /// <summary>What the title of an entry that carries the store key ends with, `STORE.md` §607 (S14).</summary>
-        public const string KeyTitleEnd = " (do not delete)";
 
         /// <summary>The random bytes of the second half of the plugin's group's identifier, `STORE.md` §606.</summary>
         private const int GroupRandomLength = 8;

@@ -290,14 +290,14 @@ full](#when-the-store-is-full).
 
 ## The plugin's group
 
-The authority is an entry of the database, in a group of the plugin's own named `KeePassGate`,
-beside an entry for each certificate admitted, for each client revoked, for each profile name
-added or removed and for each version of a rule set for a group or an entry, and the entries
-that keep the group's own account of what is in it. They are
-there to be seen and left alone. **An edit to what the plugin wrote in an entry of that group is
-undone at the plugin's next write into the group**, with the edit kept in the entry's history; in
-a database that keeps no history, such an edit ends the serving of the database. A title or notes
-changed on such an entry are not put back.
+The authority is an entry of the database, in a group of the plugin's own named
+`KeePassGate (internal state)`, beside an entry for each certificate admitted, for each client
+revoked, for each profile name added or removed and for each version of a rule set for a group or an
+entry, and the entries that keep the group's own account of what is in it. They are there to be seen
+and left alone. **An edit to what the plugin wrote in an entry of that group is undone at the
+plugin's next write into the group**, with the edit kept in the entry's history; in a database that
+keeps no history, such an edit ends the serving of the database. A title or notes changed on such an
+entry are not put back.
 
 **Deleting entries of that group is no way to stop a program or the gate.** Some deletions change
 nothing that is served, and some end the serving of the database. To stop a program, revoke it on
@@ -697,7 +697,7 @@ remove it once the plugin is gone:
 
 | | |
 | --- | --- |
-| **The plugin's group** | `KeePassGate`, holding a retirement for each authority the database has held, which Delete authority writes on purpose, a revocation for each client that was revoked and a record for each certificate a program gave up, an entry for each profile name added and for each removed, the versions of the rules written on the **KPG** tabs of groups and entries, and the entries that keep the group's own account of what is in it. The retirements are what keeps a copy of the file from before, synchronized in later, from putting the old authority back into service, so delete the group only once the plugin is not coming back. The profile names and the rules go with the group. |
+| **The plugin's group** | `KeePassGate (internal state)`, holding a retirement for each authority the database has held, which Delete authority writes on purpose, a revocation for each client that was revoked and a record for each certificate a program gave up, an entry for each profile name added and for each removed, the versions of the rules written on the **KPG** tabs of groups and entries, and the entries that keep the group's own account of what is in it. The retirements are what keeps a copy of the file from before, synchronized in later, from putting the old authority back into service, so delete the group only once the plugin is not coming back. The profile names and the rules go with the group. |
 
 The group is deleted as any group is, into the recycle bin where the database keeps a recycle bin
 enabled, to be emptied from there. Then save the database.

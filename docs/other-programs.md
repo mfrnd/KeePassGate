@@ -4,11 +4,11 @@
 
 A KeePassGate database is a single file, and everything the plugin knows about it is inside that
 file: the authority, every program let in, every revocation, the profile names, the rules and the
-answers to a renewal, each an entry of the plugin's own group, `KeePassGate`, which is the
-**store**. KeePass with the plugin is not the only program that writes the file. A second
-computer, a phone or another password manager can save it and merge it too, and each save and
-each merge either carries the plugin's entries through or loses some of them. This page lists
-what was measured of each program.
+answers to a renewal, each an entry of the plugin's own group, `KeePassGate (internal state)`, which
+is the **store**. KeePass with the plugin is not the only program that writes the file. A second
+computer, a phone or another password manager can save it and merge it too, and each save and each
+merge either carries the plugin's entries through or loses some of them. This page lists what was
+measured of each program.
 
 ## When a program is compatible
 

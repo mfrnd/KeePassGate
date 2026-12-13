@@ -87,9 +87,9 @@ Adding the name again after the synchronize puts it back, and the clients page s
 on every client holding it until then. After synchronizing copies that each changed their
 profiles, check this page.
 
-**The names are entries of the plugin's own group**, `KeePassGate`, and this page is where they
-are added and removed: [The plugin's group](getting-started.md#the-plugins-group) covers what
-editing or deleting an entry there by hand does.
+**The names are entries of the plugin's own group**, `KeePassGate (internal state)`, and this page
+is where they are added and removed: [The plugin's group](getting-started.md#the-plugins-group)
+covers what editing or deleting an entry there by hand does.
 
 **Adding a profile back is a full undo.** Every rule still naming it applies again, and every client
 still holding it regains it, so the page asks first: it states how many rules come back into force
@@ -645,9 +645,10 @@ until OK, and OK and Cancel do what they promise.
 
 ## Where a rule is stored
 
-In the plugin's own group in the database, `KeePassGate`, beside the certificate authority and the
-clients, under the identifier of the group or entry it is about. It travels with the database, it
-is covered by the database's encryption, and nothing is written on the group or entry itself.
+In the plugin's own group in the database, `KeePassGate (internal state)`, beside the certificate
+authority and the clients, under the identifier of the group or entry it is about. It travels with
+the database, it is covered by the database's encryption, and nothing is written on the group or
+entry itself.
 
 **A rule stays with its group or entry and with nothing else.** A group or an entry moved elsewhere
 keeps its rule. A copy is a group or an entry of its own, with an identifier of its own, so

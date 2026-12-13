@@ -28,7 +28,7 @@ namespace KeePassGate.Host.Tests
         public void SetUp()
         {
             _database = TemporaryDatabase.New();
-            _group = Group(_database.RootGroup, "KeePassGate");
+            _group = Group(_database.RootGroup, KeePassGate.Store.StoreFormat.GroupName);
             _bin = Group(_database.RootGroup, "Recycle Bin");
             _database.Database.RecycleBinUuid = _bin.Uuid;
         }

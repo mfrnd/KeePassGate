@@ -41,8 +41,8 @@ namespace KeePassGate.Host.Tests
             var id = StoreSeeds.Authority(Store(database));
 
             var group = database.RootGroup.Groups.Single(found => StoreFormat.IsGroupIdentifier(found.Uuid.UuidBytes));
-            Assert.That(group.Name, Is.EqualTo("KeePassGate"));
-            Assert.That(group.Notes, Is.EqualTo("KeePassGate data."));
+            Assert.That(group.Name, Is.EqualTo("KeePassGate (internal state)"));
+            Assert.That(group.Notes, Does.StartWith("KeePassGate's internal state. Do not add, edit or delete anything in this group"));
             Assert.That(group.IconId, Is.EqualTo(PwIcon.TerminalEncrypted));
             Assert.That(group.EnableSearching, Is.False);
             Assert.That(group.EnableAutoType, Is.False);
@@ -50,7 +50,7 @@ namespace KeePassGate.Host.Tests
             var authority = group.Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "authority");
             Assert.That(authority.Strings.Get("KPG.Data").IsProtected, Is.True);
             Assert.That(authority.Strings.Get("KPG.Data").ReadString(), Does.Contain(id));
-            Assert.That(authority.Strings.ReadSafe(PwDefs.TitleField), Does.EndWith(" (do not delete)"));
+            Assert.That(authority.Strings.ReadSafe(PwDefs.TitleField), Does.Not.Contain("("));
             Assert.That(authority.Strings.ReadSafe(PwDefs.NotesField), Does.StartWith("Do not delete this entry."));
             Assert.That(authority.Strings.Get(PwDefs.PasswordField).IsProtected, Is.True);
             Assert.That(authority.Strings.ReadSafe(PwDefs.UserNameField), Is.Empty);
@@ -168,7 +168,7 @@ namespace KeePassGate.Host.Tests
             var retirement = PluginGroup(database).Entries.Single(entry => entry.Strings.ReadSafe("KPG.Kind") == "retired");
             Assert.That(retirement.Strings.ReadSafe("KPG.Data"), Does.Contain("\"storeKey\""));
             Assert.That(retirement.Strings.Get("KPG.Data").IsProtected, Is.True);
-            Assert.That(retirement.Strings.ReadSafe(PwDefs.TitleField), Does.EndWith(" (do not delete)"));
+            Assert.That(retirement.Strings.ReadSafe(PwDefs.TitleField), Does.Not.Contain("("));
             Assert.That(retirement.Strings.ReadSafe(PwDefs.NotesField), Does.StartWith("Do not delete this entry."));
         }
 
