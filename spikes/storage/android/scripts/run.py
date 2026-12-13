@@ -25,9 +25,11 @@ process's lines of the device log after the case's steps, whatever their outcome
 measurement kept the refusal's. WARM=off loads the case's snapshot without warming it after a
 pass, as the runs before warm.py loaded theirs; the watch marks the passes all the same. The run:
 
-1. starts kpg30 headless, without wiping, able to take snapshots, and waits for its boot (the
-   family's wait-boot.sh: root, animations off, the screen kept on), and holds each program the
-   cases drive to its pin (`programs_in_place`);
+1. starts kpg30 headless, without wiping, able to take snapshots, the locks an emulator of it that
+   has gone left taken away first (`stale_locks`), and waits for its boot (the family's
+   wait-boot.sh, each of its waits bounded: root, animations off, the screen kept on), a run whose
+   emulator does not boot ending there, and holds each program the cases drive to its pin
+   (`programs_in_place`);
 2. starts the Appium server and a session, which installs its driver's server on the device;
 3. brings the program to each state the batch's cases start from (`STATES`, `HOW`): KeePassDX's
    (`dx`, `prep_dx`) cleared, started and its picker left in Download; KeePassDroid's (`kpd`,
@@ -84,6 +86,7 @@ marks each part of the run in out/run-<utc>.log, and a line per case gives its p
 import ctypes
 import hashlib
 import http.client
+import itertools
 import mmap
 import os
 import re
@@ -176,7 +179,9 @@ CAPS = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'app
         'appium:skipUnlock': True}
 AGAIN = dict(CAPS, **{'appium:skipServerInstallation': True, 'appium:skipDeviceInitialization': True})
 DRIVER_PACKAGES = ('io.appium.uiautomator2.server', 'io.appium.uiautomator2.server.test', 'io.appium.settings')
-EMULATOR = ['-avd', 'kpg30', '-port', '5554', '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot-load',
+AVD = 'kpg30'
+AVD_DIR = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/{AVD}.avd"
+EMULATOR = ['-avd', AVD, '-port', '5554', '-no-window', '-no-audio', '-no-boot-anim', '-no-snapshot-load',
             '-no-snapshot-save', '-gpu', 'swiftshader_indirect', '-accel', 'on', '-netdelay', 'none', '-netspeed', 'full']
 LOG = None
 
@@ -267,9 +272,59 @@ def read_bytes(pid):
         return 0
 
 
-def emulator(state):
+def avd_emulator(pid, proc='/proc'):
+    """Whether a process runs an emulator of the run's AVD: a qemu-system process, which the
+    launcher replaces itself with, whose command line names the AVD. A process that has ended and
+    not been waited for keeps an empty command line."""
+    try:
+        comm = Path(f'{proc}/{pid}/comm').read_text(errors='replace').strip()
+        args = Path(f'{proc}/{pid}/cmdline').read_bytes().decode(errors='replace').split('\0')
+    except OSError:
+        return False
+    return comm.startswith(('qemu-system', 'emulator')) and (
+        f'@{AVD}' in args or any(a == '-avd' and b == AVD for a, b in itertools.pairwise(args)))
+
+
+def stale_locks(avd_dir=AVD_DIR, proc='/proc'):
+    """The AVD's locks taken away before a start where no emulator of the AVD runs, a line for each.
+    The emulator writes its process number into each lock it takes and refuses to start on a lock
+    whose process is alive, which a number given to another process defeats: WSL started again
+    gives its low numbers out again, and the locks of g14's emulator, which had ended, named pid
+    510, another process's when g15 began, whose start the emulator refused. Where an emulator of
+    the AVD runs, every lock is left, and the emulator refuses the start."""
+    locks = sorted(p for p in Path(avd_dir).glob('*.lock') if p.is_file())
+    if not locks:
+        return []
+    running = sorted(int(p.name) for p in Path(proc).iterdir() if p.name.isdigit() and avd_emulator(p.name, proc))
+    lines = []
+    for lock in locks:
+        try:
+            named = re.match(rb'\s*(\d+)', lock.read_bytes())
+        except FileNotFoundError:
+            continue
+        pid = named.group(1).decode() if named else None
+        if running:
+            lines.append(f'the lock {AVD}.avd/{lock.name} left, naming pid {pid or "none"}: an emulator of {AVD} '
+                         f'runs as pid {" ".join(map(str, running))}, and the emulator refuses the start')
+            continue
+        try:
+            whose = (f'its pid {pid} is a process of `{Path(f"{proc}/{pid}/comm").read_text(errors="replace").strip()}`, '
+                     f'not an emulator of {AVD}') if pid else 'it names no process'
+        except OSError:
+            whose = f'its pid {pid} has ended'
+        lock.unlink(missing_ok=True)
+        lines.append(f'the stale lock {AVD}.avd/{lock.name} taken away: {whose}')
+    return lines
+
+
+def emulator(state, out=None):
     """The emulator started, as step 1 of the module's comment has it, into the run's log of it
-    (a second start after an end appends to that log)."""
+    (a second start after an end appends to that log), the AVD's stale locks taken away first
+    (`stale_locks`), each in the run's log and in `out`."""
+    for line in stale_locks():
+        say(line)
+        if out is not None:
+            out(line)
     # ANDROID_SNAPSHOT_COMPRESS=0: the snapshot's memory is saved uncompressed. The emulator
     # compresses it where the disk reports itself as rotational, as WSL's virtual disks do, and a
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
@@ -303,6 +358,15 @@ def wait_adb(proc=None, secs=240):
         time.sleep(0.2)
 
 
+def wait_boot(secs):
+    """wait-boot.sh's lines, and whether it ended booted. Every wait of the script is bounded, and
+    a wait that runs out ends it with exit 1 and a line naming what it waited for; the bound here,
+    past all of them, is for the script itself."""
+    r = subprocess.run(['sh', K + '/wait-boot.sh', str(secs)], capture_output=True, text=True, errors='replace',
+                       check=False, timeout=secs + 180)
+    return (r.stdout + r.stderr).strip(), r.returncode == 0
+
+
 def gone(state):
     """Whether the emulator has ended, or runs with adb not answering for 30 s (a hang)."""
     if state['proc'].poll() is not None:
@@ -330,14 +394,12 @@ def restart(state, out, why):
                 pass
         say(f'the emulator {why}: started again ({attempt} of 3)')
         out(f'the emulator {why}: started again ({attempt} of 3)')
-        emulator(state)
+        emulator(state, out)
         try:
-            # wait-boot.sh's `adb wait-for-device` waits for ever for an emulator that ended
-            # before adb saw it.
-            booted = sh(K + '/wait-boot.sh', '300', timeout=360)
+            booted, ok = wait_boot(300)
             out(booted)
-            wait_adb(state['proc'], 120)
-            if 'booted after' in booted:
+            if ok:
+                wait_adb(state['proc'], 120)
                 return
         except (RuntimeError, subprocess.TimeoutExpired) as e:
             out(f'the start failed: {e}')
@@ -803,7 +865,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             # the disk, the console's wait and adb's. The file is read whole at every load
             # (RUN.md 5.7).
             snap = SNAPS[start]
-            avd = f"{os.environ.get('ANDROID_AVD_HOME', HOME + '/.android/avd')}/kpg30.avd"
+            avd = AVD_DIR
             ram = f'{avd}/snapshots/{snap}/ram.bin'
             for attempt in (1, 2, 3):
                 cached = cached_share(ram)
@@ -1144,7 +1206,10 @@ def run_cases(argv, reset, stamp):
     appium = None
     failed = 0
     try:
-        say(sh(K + '/wait-boot.sh', '600'))
+        booted, ok = wait_boot(600)
+        say(booted)
+        if not ok:
+            raise RuntimeError('the emulator did not boot at the start of the run')
         with open(f"/proc/{state['emu']}/comm") as f:
             say(f"emulator process {state['emu']}: {f.read().strip()}")
         # The emulator's version, logged so that every run names the emulator it ran on.
