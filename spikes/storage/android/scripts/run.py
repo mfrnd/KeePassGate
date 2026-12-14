@@ -37,7 +37,8 @@ pass, as the runs before warm.py loaded theirs; the watch marks the passes all t
    for the k2a-store measurement's state `a` preferences A (the family's setprefs.sh: only "Allow cleartext HTTP"
    stored), for state `none` nothing stored, as the first and overwrite measurements' runs had it,
    with the screen lock PIN of the QuickUnlock runs for `none-pin`; for those, all-files access
-   allowed, started, the first-start notices answered, back at its start screen, and the system
+   allowed, started, the first-start notices answered and Android's dialog for a program not
+   responding answered with Wait (`not_responding`), back at its start screen, and the system
    file picker opened once from it and left showing the device's Download folder (by the device's
    root and Download, if it did not open there), then closed with nothing picked, so that the
    program knows no file and holds no cache. Every state but `a` then has the program cleared again
@@ -53,9 +54,10 @@ pass, as the runs before warm.py loaded theirs; the watch marks the passes all t
    that came during the case),
    the emulator started again, cold, where it ended or hung before the load or in it (`restart`,
    up to three starts, and the load made up to three times), every state then prepared and saved
-   again by the emulator started again (`save_again`), makes a new session when the load ended
-   the earlier session's instrumentation, puts the opened base in place as the case's kind has
-   it (Download, or the WebDAV server's directory, the server the
+   again by the emulator started again (`save_again`), a start that does not bring a state about
+   counting as one of the three and the run ending after them, makes a new session when the load
+   ended the earlier session's instrumentation, puts the opened base in place as the case's kind
+   has it (Download, or the WebDAV server's directory, the server the
    kind reaches started and the other stopped), runs the case's steps, and pulls every file left
    in Download, or the server's file and the cache, into work/runs/<program>/<tag>/, with the
    opened file copied to files/pulled/<program>/<tag>.kdbx and a line in files/pulled/manifest.txt
@@ -382,9 +384,13 @@ def gone(state):
 
 def restart(state, out, why):
     """The emulator started again, cold, after it ended or hung (RUN.md 5.7): stopped if
-    it still runs, started, and its boot waited for, as at the start of the run; a start that does
-    not boot or whose adb does not answer is made again, up to three starts. Started cold, it finds
-    the snapshots where the run saved them. Logged in the case's log and the run's."""
+    it still runs, started, its boot waited for, as at the start of the run, and every state of the
+    run prepared and saved again (`save_again`). A start that does not boot, whose adb does not
+    answer or that does not bring a state about is made again, up to three starts, and the run ends
+    after the third. A state not brought about is a preparation that met the device not answering
+    or not showing what it waits for (`NotPrepared`, `steps.Failed`, `SILENT`): an emulator started
+    again after a crash booted in 117 s and left the program's start screen unseen for 90 s. Started
+    cold, it finds the snapshots where the run saved them. Logged in the case's log and the run's."""
     for attempt in (1, 2, 3):
         if state['proc'].poll() is None:
             state['proc'].kill()
@@ -395,15 +401,25 @@ def restart(state, out, why):
         say(f'the emulator {why}: started again ({attempt} of 3)')
         out(f'the emulator {why}: started again ({attempt} of 3)')
         emulator(state, out)
+        why = 'did not start'
         try:
             booted, ok = wait_boot(300)
             out(booted)
-            if ok:
-                wait_adb(state['proc'], 120)
-                return
+            if not ok:
+                continue
+            wait_adb(state['proc'], 120)
         except (RuntimeError, subprocess.TimeoutExpired) as e:
             out(f'the start failed: {e}')
-        why = 'did not start'
+            continue
+        try:
+            save_again(state, out)
+            return
+        except (NotPrepared, steps.Failed, subprocess.TimeoutExpired, *SILENT) as e:
+            failed = f'the start failed: the states not prepared again ({type(e).__name__}: {e})'
+            say(failed)
+            out(failed)
+            why = 'started without its states'
+    say('the emulator did not start again in three starts, and the run ends')
     raise RuntimeError('the emulator did not start again in three starts')
 
 
@@ -537,6 +553,30 @@ def not_started(out, pkg, access=None):
     out(f'  not started: process {adb("shell", "pidof", pkg).strip() or "none"}')
 
 
+class NotPrepared(RuntimeError):
+    """A state the device did not bring about in its preparation (step 3 of the module's comment):
+    the program's start screen not shown, or not shown again."""
+
+
+# Android's dialog for a program not answering in time, as the emulator shows it: its title
+# `<program> isn't responding` (`android:id/alertTitle`) over Close app (`android:id/aerr_close`)
+# and Wait, the button pressed here, which leaves the program running.
+ANR_WAIT = 'id:android:id/aerr_wait'
+
+
+def not_responding(session, out):
+    """Android's dialog for a program not answering in time, answered with Wait where it shows, a
+    line naming the program it was about. While the dialog shows, UI automation sees its window
+    alone: an emulator started again after a crash booted in 117 s, left System UI not answering a
+    service for its bound, and the program's start screen was not found for 90 s (RUN.md 5.7)."""
+    wait = session.find(*session.by(ANR_WAIT))
+    if wait is None:
+        return
+    title = session.find(*session.by('rid:alertTitle'))
+    out(f'  answered {session.text_of(title) if title else "a program not responding"!r} with Wait')
+    session.click(wait)
+
+
 def prep_dx(session, out, state):
     """A KeePassDX state (step 3 of the module's comment, for KeePassDX): its data cleared,
     all-files access allowed or left as clearing leaves it, started, at its start screen with "Open
@@ -556,8 +596,11 @@ def prep_dx(session, out, state):
     out(f'state {state}: ' + PREPARED[state])
     adb('shell', 'rm -f /sdcard/Download/*')
     adb('shell', 'monkey', '-p', DX, '-c', 'android.intent.category.LAUNCHER', '1')
-    if session.wait('rid:open_database_button', 60) is None:
-        raise RuntimeError('no start screen')
+    t0 = time.monotonic()
+    while session.wait('rid:open_database_button', 1) is None:
+        not_responding(session, out)
+        if time.monotonic() - t0 > 60:
+            raise NotPrepared('no start screen')
     r = steps.Runner(session, adb, out)
     r.run([('tapuntil', 'rid:open_database_button', 'desc:Show roots', 40)], {})
     picker_in_download(session, r, out)
@@ -566,7 +609,7 @@ def prep_dx(session, out, state):
             break
         session.key(4)
     if session.wait('rid:open_database_button', 5) is None:
-        raise RuntimeError('not back at the start screen')
+        raise NotPrepared('not back at the start screen')
     out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{DX} && ls -R files shared_prefs 2>&1').split()))
     stored = adb('shell', f'cat /data/data/{DX}/shared_prefs/{DX}_preferences.xml 2>/dev/null')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
@@ -597,13 +640,14 @@ def prep_kpd(session, out, state):
         adb('shell', 'monkey', '-p', KPD, '-c', 'android.intent.category.LAUNCHER', '1')
         t0 = time.monotonic()
         while session.wait(opened, 1) is None:
+            not_responding(session, out)
             ok = session.wait('textre:^(OK|Accept|Allow)$', 2)
             if ok is not None:
                 title = session.find(*session.by('rid:alertTitle'))
                 out(f'  answered {session.text_of(title) if title else "a notice"!r} with {session.text_of(ok)}')
                 session.click(ok)
             if time.monotonic() - t0 > 90:
-                raise RuntimeError('no start screen')
+                raise NotPrepared('no start screen')
         r.run([('tapuntil', opened, 'desc:Show roots', 40)], {})
 
     pin(out, False)
@@ -627,7 +671,7 @@ def prep_kpd(session, out, state):
             break
         session.key(4)
     if session.wait(opened, 5) is None:
-        raise RuntimeError('not back at the start screen')
+        raise NotPrepared('not back at the start screen')
     out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{KPD} && ls -R files shared_prefs 2>&1').split()))
     stored = adb('shell', f'cat /data/data/{KPD}/shared_prefs/{KPD}_preferences.xml 2>/dev/null')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
@@ -663,13 +707,14 @@ def prep(session, out, state='a'):
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
     t0 = time.monotonic()
     while session.wait('rid:start_open_file', 1) is None:
+        not_responding(session, out)
         ok = session.wait('text:OK', 2)
         if ok is not None:
             title = session.find(*session.by('rid:alertTitle'))
             out(f'  answered {session.text_of(title) if title else "a notice"!r} with OK')
             session.click(ok)
         if time.monotonic() - t0 > 90:
-            raise RuntimeError('no start screen')
+            raise NotPrepared('no start screen')
     r = steps.Runner(session, adb, out)
     r.run([('tap', 'rid:start_open_file'), ('tap', 'text:System file picker'), ('waitfor', 'desc:Show roots', 30)], {})
     picker_in_download(session, r, out)
@@ -678,7 +723,7 @@ def prep(session, out, state='a'):
             break
         session.key(4)
     if session.wait('rid:start_open_file', 5) is None:
-        raise RuntimeError('not back at the start screen')
+        raise NotPrepared('not back at the start screen')
     out('  app data: ' + ' '.join(adb('shell', f'cd /data/data/{PKG} && ls -R no_backup files shared_prefs 2>&1').split()))
     stored = adb('shell', f'cat /data/data/{PKG}/shared_prefs/{PKG}_preferences.xml')
     out('  preferences stored: ' + ' '.join(f'{k}={v or t.strip()}' for k, v, t in re.findall(
@@ -856,7 +901,6 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             why = gone(state)
             if why:
                 restart(state, out, why + ' before the load of ' + tag)
-                save_again(state, out)
             for p in (PKG, DX, KPD):
                 adb('shell', 'am', 'force-stop', p)
             time.sleep(0.5)
@@ -901,7 +945,6 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                     hung = state['proc'].poll() is None
                     out(f'the load failed: {e}')
                     restart(state, out, f'{"hung" if hung else "ended"} in the load of {tag}')
-                    save_again(state, out)
             out(f'load: ram.bin {cached}% in the page cache before, '
                 f'{"a pass" if passed else "no pass"} since the load before, {warmed_mb} MB warmed in {warmed:.1f} s'
                 f'{" (WARM=off)" if cold else ""}, '
