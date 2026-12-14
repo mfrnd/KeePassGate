@@ -1,0 +1,157 @@
+### 2026-12-14T14:46:52.798Z merge-first k2a merge-CP-r2 opened=C arriving=P reset=snapshot state=none ENTRY=droid-merge
+OK
+load: ram.bin 100% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 0 MB read from the disk, console 1.4 s, adb 0.2 s
+device clock 2026-12-14T14:30:40, host 2026-12-14T14:46:55.930Z
+device clock set: Mon Dec 14 14:46:55 UTC 2026
+new session after the load (8.0 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/C.kdbx: 1 file pushed, 0 skipped. 149.7 MB/s (9829 bytes in 0.000s)
+pushed sha256 1c0c7b763b59e0467bcb5a0616cfa98f9132bf5c8eb9072e6ddba70304a67f43
+arriving sha256 d7e34071abd049190ab1d66ce0115f011513f67908fa66872a6acdb909ce4f4b
+[2026-12-14T14:47:04.203Z] k2a-merge:4 include k2a-open
+[2026-12-14T14:47:04.203Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-14T14:47:04.949Z]   |   bash arg: -p
+[2026-12-14T14:47:04.949Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-14T14:47:04.949Z]   |   bash arg: -c
+[2026-12-14T14:47:04.949Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-14T14:47:04.949Z]   |   bash arg: 1
+[2026-12-14T14:47:04.949Z]   | Events injected: 1
+[2026-12-14T14:47:04.950Z]   | ## Network stats: elapsed time=143ms (0ms mobile, 0ms wifi, 143ms not connected)
+[2026-12-14T14:47:04.950Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-14T14:47:04.950Z]   |  arg: "-p"
+[2026-12-14T14:47:04.950Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-14T14:47:04.950Z]   |  arg: "-c"
+[2026-12-14T14:47:04.950Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-14T14:47:04.950Z]   |  arg: "1"
+[2026-12-14T14:47:04.950Z]   | data="keepass2android.keepass2android"
+[2026-12-14T14:47:04.950Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-14T14:47:04.950Z]   (0.75 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-14T14:47:04.950Z] k2a-open:5 clear ^OK$ start_open_file 40
+[2026-12-14T14:47:09.733Z]   tapped text:OK
+[2026-12-14T14:47:12.882Z]   (7.93 s: clear text:OK rid:start_open_file 40)
+[2026-12-14T14:47:12.882Z] k2a-open:6 tap start_open_file
+[2026-12-14T14:47:13.160Z]   tapped rid:start_open_file
+[2026-12-14T14:47:13.160Z]   (0.28 s: tap rid:start_open_file)
+[2026-12-14T14:47:13.161Z] k2a-open:7 tap ^System.file.picker$
+[2026-12-14T14:47:15.334Z]   tapped text:System file picker
+[2026-12-14T14:47:15.334Z]   (2.17 s: tap text:System file picker)
+[2026-12-14T14:47:15.334Z] k2a-open:8 waitfor Show.roots 20
+[2026-12-14T14:47:18.461Z]   (3.13 s: waitfor desc:Show roots 20)
+[2026-12-14T14:47:18.461Z] k2a-open:9 include picker
+[2026-12-14T14:47:18.461Z] picker:4 pick k2a-merge-CP-r2.kdbx
+[2026-12-14T14:47:18.693Z]   tapped text:k2a-merge-CP-r2.kdbx
+[2026-12-14T14:47:18.693Z]   (0.23 s: pick k2a-merge-CP-r2.kdbx)
+[2026-12-14T14:47:18.693Z] k2a-open:10 waitfor password_edit 30
+[2026-12-14T14:47:21.955Z]   (3.26 s: waitfor rid:password_edit 30)
+[2026-12-14T14:47:21.955Z] k2a-open:11 typepwck password_edit <the password>
+[2026-12-14T14:47:24.984Z]   typed 35 characters
+[2026-12-14T14:47:24.984Z]   (3.03 s: typepw rid:password_edit <the password>)
+[2026-12-14T14:47:24.984Z] k2a-open:12 tap pass_ok
+[2026-12-14T14:47:25.284Z]   tapped rid:pass_ok
+[2026-12-14T14:47:25.284Z]   (0.30 s: tap rid:pass_ok)
+[2026-12-14T14:47:25.284Z] k2a-open:13 waitfor fabAddNew 60
+[2026-12-14T14:47:31.248Z]   (5.96 s: waitfor rid:fabAddNew 60)
+[2026-12-14T14:47:31.248Z] k2a-merge:5 adb push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/k2a-merge-CP-r2.kdbx
+[2026-12-14T14:47:31.276Z]   | <home>/kpg-emulator/files/bases/P.kdbx: 1 file pushed, 0 skipped. 167.2 MB/s (8309 bytes in 0.000s)
+[2026-12-14T14:47:31.276Z]   (0.03 s: adb push <home>/kpg-emulator/files/bases/P.kdbx /sdcard/Download/k2a-merge-CP-r2.kdbx)
+[2026-12-14T14:47:31.276Z] k2a-merge:6 sh sha256sum /sdcard/Download/k2a-merge-CP-r2.kdbx
+[2026-12-14T14:47:31.310Z]   | d7e34071abd049190ab1d66ce0115f011513f67908fa66872a6acdb909ce4f4b  /sdcard/Download/k2a-merge-CP-r2.kdbx
+[2026-12-14T14:47:31.310Z]   (0.03 s: adb shell sha256sum /sdcard/Download/k2a-merge-CP-r2.kdbx)
+[2026-12-14T14:47:31.310Z] k2a-merge:7 sleep 3
+[2026-12-14T14:47:34.310Z]   (3.00 s: sleep 3)
+[2026-12-14T14:47:34.310Z] k2a-merge:8 tap fabAddNew
+[2026-12-14T14:47:34.625Z]   tapped rid:fabAddNew
+[2026-12-14T14:47:34.625Z]   (0.31 s: tap rid:fabAddNew)
+[2026-12-14T14:47:34.625Z] k2a-merge:9 tap fabAddNewEntry
+[2026-12-14T14:47:35.524Z]   tapped text:Add entry
+[2026-12-14T14:47:35.524Z]   (0.90 s: tap text:Add entry)
+[2026-12-14T14:47:35.524Z] k2a-merge:10 maybe ^No$ 4
+[2026-12-14T14:47:37.011Z]   maybe tapped text:No
+[2026-12-14T14:47:37.011Z]   (1.49 s: maybe text:No 4)
+[2026-12-14T14:47:37.012Z] k2a-merge:11 waitfor entry_title 20
+[2026-12-14T14:47:39.323Z]   (2.31 s: waitfor rid:entry_title 20)
+[2026-12-14T14:47:39.323Z] k2a-merge:12 tap entry_title
+[2026-12-14T14:47:39.323Z] k2a-merge:13 text droid-merge
+[2026-12-14T14:47:43.242Z]   typed 'droid-merge'
+[2026-12-14T14:47:43.242Z]   (3.92 s: type rid:entry_title droid-merge)
+[2026-12-14T14:47:43.242Z] k2a-merge:14 tap menu_save
+[2026-12-14T14:47:43.434Z]   tapped rid:menu_save
+[2026-12-14T14:47:43.434Z]   (0.19 s: tap rid:menu_save)
+[2026-12-14T14:47:43.434Z] k2a-merge:15 waitfor Merge.changes 60
+[2026-12-14T14:47:44.997Z]   (1.56 s: waitfor text:Merge changes? 60)
+[2026-12-14T14:47:44.997Z] k2a-merge:16 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 830)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 808)   id=title_template               text='' desc=''
+  TextView            (401, 833)   id=alertTitle                   text='Merge changes?' desc=''
+  View                (540, 899)   id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1030)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1030)  id=scrollView                   text='' desc=''
+  TextView            (540, 1030)  id=message                      text='The database file was modified externally. Do you want to load and merge the changes before saving? Select No if you want to overwrite the external changes.' desc=''
+  ScrollView          (540, 1376)  id=buttonPanel                  text='' desc=''
+  Button         c    (253, 1244)  id=button3                      text='Cancel' desc=''
+  Button         c    (333, 1376)  id=button2                      text='No, overwrite' desc=''
+  Button         c    (314, 1508)  id=button1                      text='Yes, merge' desc=''
+[2026-12-14T14:47:45.108Z]   (0.11 s: list)
+[2026-12-14T14:47:45.108Z] k2a-merge:17 tap ^Yes,.merge$
+[2026-12-14T14:47:45.340Z]   tapped text:Yes, merge
+[2026-12-14T14:47:45.340Z]   (0.23 s: tap text:Yes, merge)
+[2026-12-14T14:47:45.340Z] k2a-merge:18 waitfor fabAddNew 60
+[2026-12-14T14:47:48.984Z]   (3.64 s: waitfor rid:fabAddNew 60)
+[2026-12-14T14:47:48.984Z] k2a-merge:19 sleep 5
+[2026-12-14T14:47:50.102Z]   /sdcard/Download/k2a-merge-CP-r2.kdbx written and steady after 1.1 s: 53102e1ff0daff1cc77a46babdb6fbb0ae6e45881a86fa351035153514cce1bf
+[2026-12-14T14:47:50.102Z]   (1.12 s: devsaved /sdcard/Download/k2a-merge-CP-r2.kdbx d7e34071abd049190ab1d66ce0115f011513f67908fa66872a6acdb909ce4f4b 60)
+[2026-12-14T14:47:50.102Z] k2a-merge:20 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (216, 386)   id=group_text                   text='G' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 8 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 6 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 920)    id=entry_icon_bkg               text='' desc=''
+  ImageView           (99, 920)    id=icon                         text='' desc=''
+  TextView            (345, 920)   id=entry_text                   text='droid-merge' desc=''
+  ImageView           (992, 920)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc='TOTP'
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc='Search'
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc='Create'
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-14T14:47:50.393Z]   (0.29 s: list)
+total 16
+-rw------- 1 u0_a159 u0_a159 10149 2026-12-14 15:47:45.496000000 +0100 k2a-merge-CP-r2.kdbx
+
+device k2a-merge-CP-r2.kdbx sha256 53102e1ff0daff1cc77a46babdb6fbb0ae6e45881a86fa351035153514cce1bf 10149 bytes, mtime 2026-12-14 15:47:45.496000000 +0100
+/sdcard/Download/k2a-merge-CP-r2.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (10149 bytes in 0.047s)
+### case rc=0 2026-12-14T14:47:52.601Z

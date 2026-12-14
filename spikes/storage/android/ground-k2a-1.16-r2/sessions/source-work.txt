@@ -1,0 +1,16 @@
+k2a save-argon: 1 files of first-save-argon, opened S-argon
+k2a save-aes: 1 files of first-save-aes, opened S-aes
+k2a save-aes-nocd: 1 files of first-save-aes-nocd, opened S-aes-nocd
+k2a save-aes-plain: 1 files of first-save-aes-plain, opened S-aes-plain
+k2a edit-e1: 1 files of first-edit-e1, opened S-argon
+k2a edit-carriers: 1 files of first-edit-carriers, opened S-argon
+k2a rename-g: 1 files of first-rename-g, opened S-argon
+k2a delete: 2 files of first-delete, opened S-argon
+k2a move: 2 files of first-move, opened S-argon
+k2a merge-CP-r1: 1 files of first-merge-CP-r1, opened C, arriving P
+k2a merge-CP-r2: 1 files of first-merge-CP-r2, opened C, arriving P
+k2a merge-CP-r3: 1 files of first-merge-CP-r3, opened C, arriving P
+k2a merge-PC-r1: 1 files of first-merge-PC-r1, opened P, arriving C
+k2a merge-PC-r2: 1 files of first-merge-PC-r2, opened P, arriving C
+k2a merge-PC-r3: 1 files of first-merge-PC-r3, opened P, arriving C
+15 cells laid out; the bases held to run.ps1's: C, P, S-aes, S-aes-nocd, S-aes-plain, S-argon

@@ -1,0 +1,34 @@
+1c1
+< # file S-aes.kdbx size=7895 sha256=cc442683dbfbfe692673b8ad9d8375daf8d518a323e6eca277a09e7480f949b3
+---
+> # file k2a-save-aes.kdbx size=8007 sha256=068c101a6b2ec7cdaa9919f39167325334a21bae6f9625b161569e73dffaaa9d
+340a341,357
+> E ~4475c090 S Notes p=0 ""
+> E ~4475c090 S Password p=1 ""
+> E ~4475c090 S Title p=0 "droid-added"
+> E ~4475c090 S URL p=0 ""
+> E ~4475c090 S UserName p=0 ""
+> E ~4475c090 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~4475c090 history.count 0
+> E ~4475c090 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~4475c090 parent Root (Storage probe)
+> E ~4475c090 prev -
+> E ~4475c090 t.accessed 2026-12-14T14:18:33Z
+> E ~4475c090 t.created 2026-12-14T14:18:33Z
+> E ~4475c090 t.expires 0 2026-12-14T14:18:33Z
+> E ~4475c090 t.location 2026-12-14T14:18:33Z
+> E ~4475c090 t.modified 2026-12-14T14:18:33Z
+> E ~4475c090 tags []
+> E ~4475c090 usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+412c429
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

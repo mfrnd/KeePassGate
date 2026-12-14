@@ -1,0 +1,82 @@
+### 2026-12-14T16:37:13.331Z k2a-on-dx k2a k2a-DXMFPD routine=k2a-A opened=DXMFPD arriving=- reset=snapshot state=none ROUTINE=k2a-A ENTRY=k2a-added (versionName=1.16-r2)
+OK
+load: ram.bin 0% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 3027 MB read from the disk, console 2.7 s, adb 0.3 s
+device clock 2026-12-14T14:30:40, host 2026-12-14T16:37:17.720Z
+device clock set: Mon Dec 14 16:37:17 UTC 2026
+new session after the load (7.9 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/DXMFPD.kdbx: 1 file pushed, 0 skipped. 316.4 MB/s (16025 bytes in 0.000s)
+given 16025 bytes, mtime 2026-12-14 17:27:25.000000000 +0100 sha256 6fe0504a39a8a7a6e6058e220a59f04bfc7b91a7d81963796c549b5364904ae7
+[2026-12-14T16:37:25.977Z] k2a-A:2 include k2a-open
+[2026-12-14T16:37:25.977Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-14T16:37:26.694Z]   |   bash arg: -p
+[2026-12-14T16:37:26.694Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-14T16:37:26.694Z]   |   bash arg: -c
+[2026-12-14T16:37:26.694Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-14T16:37:26.694Z]   |   bash arg: 1
+[2026-12-14T16:37:26.694Z]   | Events injected: 1
+[2026-12-14T16:37:26.694Z]   | ## Network stats: elapsed time=146ms (0ms mobile, 0ms wifi, 146ms not connected)
+[2026-12-14T16:37:26.694Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-14T16:37:26.694Z]   |  arg: "-p"
+[2026-12-14T16:37:26.694Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-14T16:37:26.694Z]   |  arg: "-c"
+[2026-12-14T16:37:26.694Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-14T16:37:26.694Z]   |  arg: "1"
+[2026-12-14T16:37:26.694Z]   | data="keepass2android.keepass2android"
+[2026-12-14T16:37:26.694Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-14T16:37:26.694Z]   (0.72 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-14T16:37:26.694Z] k2a-open:5 clear ^OK$ start_open_file 40
+[2026-12-14T16:37:31.729Z]   tapped (859, 1883) 'OK'
+[2026-12-14T16:37:34.773Z]   (8.08 s: clear text:OK rid:start_open_file 40)
+[2026-12-14T16:37:34.773Z] k2a-open:6 tap start_open_file
+[2026-12-14T16:37:35.046Z]   tapped (540, 1025) 'Open file...'
+[2026-12-14T16:37:35.046Z]   (0.27 s: tap rid:start_open_file)
+[2026-12-14T16:37:35.047Z] k2a-open:7 tap ^System.file.picker$
+[2026-12-14T16:37:37.555Z]   tapped (229, 516) 'System file picker'
+[2026-12-14T16:37:37.555Z]   (2.51 s: tap text:System file picker)
+[2026-12-14T16:37:37.555Z] k2a-open:8 waitfor Show.roots 20
+[2026-12-14T16:37:39.977Z]   (2.42 s: waitfor desc:Show roots 20)
+[2026-12-14T16:37:39.977Z] k2a-open:9 include picker
+[2026-12-14T16:37:39.977Z] picker:4 pick k2a-k2a-DXMFPD.kdbx
+[2026-12-14T16:37:40.779Z]   tapped (350, 1271) 'k2a-k2a-DXMFPD.kdbx'
+[2026-12-14T16:37:40.779Z]   (0.80 s: pick k2a-k2a-DXMFPD.kdbx)
+[2026-12-14T16:37:40.779Z] k2a-open:10 waitfor password_edit 30
+[2026-12-14T16:37:44.466Z]   (3.69 s: waitfor rid:password_edit 30)
+[2026-12-14T16:37:44.466Z] k2a-open:11 typepwck password_edit <the password>
+[2026-12-14T16:37:47.305Z]   typed 35 characters
+[2026-12-14T16:37:47.305Z]   (2.84 s: typepw rid:password_edit <the password>)
+[2026-12-14T16:37:47.305Z] k2a-open:12 tap pass_ok
+[2026-12-14T16:37:47.615Z]   tapped (942, 1437) 'Unlock'
+[2026-12-14T16:37:47.615Z]   (0.31 s: tap rid:pass_ok)
+[2026-12-14T16:37:47.615Z] k2a-open:13 waitfor fabAddNew 60
+[2026-12-14T16:37:53.689Z]   (6.07 s: waitfor rid:fabAddNew 60)
+[2026-12-14T16:37:53.689Z] k2a-A:3 include k2a-add
+[2026-12-14T16:37:53.689Z] k2a-add:3 tap fabAddNew
+[2026-12-14T16:37:55.173Z]   tapped (959, 1607) 'Create'
+[2026-12-14T16:37:55.173Z]   (1.48 s: tap rid:fabAddNew)
+[2026-12-14T16:37:55.173Z] k2a-add:4 tap fabAddNewEntry
+[2026-12-14T16:37:55.465Z]   tapped (871, 1211) 'Add entry'
+[2026-12-14T16:37:55.465Z]   (0.29 s: tap text:Add entry)
+[2026-12-14T16:37:55.465Z] k2a-add:5 maybe ^No$ 4
+[2026-12-14T16:37:56.891Z]   maybe tapped (634, 1431) 'No'
+[2026-12-14T16:37:56.891Z]   (1.43 s: maybe text:No 4)
+[2026-12-14T16:37:56.891Z] k2a-add:6 waitfor entry_title 20
+[2026-12-14T16:37:58.695Z]   (1.80 s: waitfor rid:entry_title 20)
+[2026-12-14T16:37:58.695Z] k2a-add:7 tap entry_title
+[2026-12-14T16:37:58.695Z] k2a-add:8 text k2a-added
+[2026-12-14T16:38:02.751Z]   typed 'k2a-added'
+[2026-12-14T16:38:02.751Z]   (4.06 s: type rid:entry_title k2a-added)
+[2026-12-14T16:38:02.751Z] k2a-add:9 tap menu_save
+[2026-12-14T16:38:03.446Z]   tapped (882, 233) 'Save'
+[2026-12-14T16:38:03.446Z]   (0.69 s: tap rid:menu_save)
+[2026-12-14T16:38:03.446Z] k2a-add:10 waitfor fabAddNew 60
+[2026-12-14T16:38:06.386Z]   (2.94 s: waitfor rid:fabAddNew 60)
+[2026-12-14T16:38:06.386Z] k2a-add:11 sleep 4
+[2026-12-14T16:38:07.552Z]   /sdcard/Download/k2a-k2a-DXMFPD.kdbx written and steady after 1.2 s: 41a7dfad8ab5f0f68c065e3a17f1da08a2bbcca91bd9938197b36adab242baaa
+[2026-12-14T16:38:07.552Z]   (1.17 s: devsaved /sdcard/Download/k2a-k2a-DXMFPD.kdbx 6fe0504a39a8a7a6e6058e220a59f04bfc7b91a7d81963796c549b5364904ae7 60)
+total 24
+-rw------- 1 u0_a159 u0_a159 17269 2026-12-14 17:38:03.244000000 +0100 k2a-k2a-DXMFPD.kdbx
+
+device k2a-k2a-DXMFPD.kdbx sha256 41a7dfad8ab5f0f68c065e3a17f1da08a2bbcca91bd9938197b36adab242baaa 17269 bytes, mtime 2026-12-14 17:38:03.244000000 +0100
+/sdcard/Download/k2a-k2a-DXMFPD.kdbx: 1 file pulled, 0 skipped. 3.8 MB/s (17269 bytes in 0.004s)
+### case rc=0 2026-12-14T16:38:09.702Z

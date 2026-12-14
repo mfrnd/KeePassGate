@@ -1,0 +1,1207 @@
+2026/12/14 17:44:20 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 17:44:20 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 17:44:20 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 17:44:22 INFO  : //: PROPFIND from 127.0.0.1:50522
+2026/12/14 17:44:22 INFO  : /: 127.0.0.1:50526: Unauthorized request from 
+2026/12/14 17:46:39 INFO  : /: 127.0.0.1:37468: Unauthorized request from 
+2026/12/14 17:46:40 INFO  : //: PROPFIND from 127.0.0.1:37468
+2026/12/14 17:46:40 INFO  : /: 127.0.0.1:37468: Unauthorized request from 
+2026/12/14 17:46:40 INFO  : //: PROPFIND from 127.0.0.1:37468
+2026/12/14 17:46:41 INFO  : /: 127.0.0.1:37468: Unauthorized request from 
+2026/12/14 17:46:41 INFO  : //: PROPFIND from 127.0.0.1:37468
+2026/12/14 17:46:53 INFO  : /kpg-bg-b-amcoff-r1.kdbx: 127.0.0.1:37468: Unauthorized request from 
+2026/12/14 17:46:53 INFO  : //kpg-bg-b-amcoff-r1.kdbx: GET from 127.0.0.1:37468
+2026/12/14 17:48:30 INFO  : /kpg-bg-b-amcoff-r1.kdbx: 127.0.0.1:60836: Unauthorized request from 
+2026/12/14 17:48:31 INFO  : //kpg-bg-b-amcoff-r1.kdbx: GET from 127.0.0.1:60836
+2026/12/14 17:51:00 INFO  : /kpg-bg-b-amcoff-r1.kdbx: 127.0.0.1:51372: Unauthorized request from 
+2026/12/14 17:51:01 INFO  : //kpg-bg-b-amcoff-r1.kdbx: GET from 127.0.0.1:51372
+2026/12/14 17:52:11 INFO  : /: 127.0.0.1:50824: Unauthorized request from 
+2026/12/14 17:53:34 INFO  : /: 127.0.0.1:60970: Unauthorized request from 
+2026/12/14 17:53:34 INFO  : //: PROPFIND from 127.0.0.1:60970
+2026/12/14 17:53:35 INFO  : /: 127.0.0.1:60970: Unauthorized request from 
+2026/12/14 17:53:35 INFO  : //: PROPFIND from 127.0.0.1:60970
+2026/12/14 17:53:35 INFO  : /: 127.0.0.1:60970: Unauthorized request from 
+2026/12/14 17:53:35 INFO  : //: PROPFIND from 127.0.0.1:60970
+2026/12/14 17:53:47 INFO  : /kpg-bg-b-amcon-r1.kdbx: 127.0.0.1:60970: Unauthorized request from 
+2026/12/14 17:53:47 INFO  : //kpg-bg-b-amcon-r1.kdbx: GET from 127.0.0.1:60970
+2026/12/14 17:56:39 INFO  : /kpg-bg-b-amcon-r1.kdbx: 127.0.0.1:57282: Unauthorized request from 
+2026/12/14 17:56:39 INFO  : //kpg-bg-b-amcon-r1.kdbx: GET from 127.0.0.1:57282
+2026/12/14 17:56:39 INFO  : /kpg-bg-b-amcon-r1_tmp_38916750.kdbx: 127.0.0.1:57282: Unauthorized request from 
+2026/12/14 17:56:39 INFO  : //kpg-bg-b-amcon-r1_tmp_38916750.kdbx: PUT from 127.0.0.1:57282
+2026/12/14 17:56:39 INFO  : /kpg-bg-b-amcon-r1_tmp_38916750.kdbx: 127.0.0.1:57708: Unauthorized request from 
+2026/12/14 17:56:40 INFO  : kpg-bg-b-amcon-r1_tmp_38916750.kdbx: Moved (server-side) to: kpg-bg-b-amcon-r1.kdbx
+2026/12/14 17:56:40 INFO  : //kpg-bg-b-amcon-r1_tmp_38916750.kdbx: MOVE from 127.0.0.1:57708
+2026/12/14 17:56:40 ERROR : Failed to stat node: file does not exist
+2026/12/14 17:58:43 INFO  : /kpg-bg-b-amcon-r1.kdbx: 127.0.0.1:38380: Unauthorized request from 
+2026/12/14 17:58:44 INFO  : //kpg-bg-b-amcon-r1.kdbx: GET from 127.0.0.1:38380
+2026/12/14 17:58:44 INFO  : /kpg-bg-b-amcon-r1_tmp_40373431.kdbx: 127.0.0.1:38380: Unauthorized request from 
+2026/12/14 17:58:44 INFO  : //kpg-bg-b-amcon-r1_tmp_40373431.kdbx: PUT from 127.0.0.1:38380
+2026/12/14 17:58:44 INFO  : /kpg-bg-b-amcon-r1_tmp_40373431.kdbx: 127.0.0.1:38382: Unauthorized request from 
+2026/12/14 17:58:45 INFO  : kpg-bg-b-amcon-r1_tmp_40373431.kdbx: Moved (server-side) to: kpg-bg-b-amcon-r1.kdbx
+2026/12/14 17:58:45 INFO  : //kpg-bg-b-amcon-r1_tmp_40373431.kdbx: MOVE from 127.0.0.1:38382
+2026/12/14 17:58:45 ERROR : Failed to stat node: file does not exist
+2026/12/14 17:59:35 INFO  : /: 127.0.0.1:36384: Unauthorized request from 
+2026/12/14 18:00:50 INFO  : /: 127.0.0.1:34110: Unauthorized request from 
+2026/12/14 18:00:50 INFO  : //: PROPFIND from 127.0.0.1:34110
+2026/12/14 18:00:51 INFO  : /: 127.0.0.1:34110: Unauthorized request from 
+2026/12/14 18:00:51 INFO  : //: PROPFIND from 127.0.0.1:34110
+2026/12/14 18:00:51 INFO  : /: 127.0.0.1:34110: Unauthorized request from 
+2026/12/14 18:00:51 INFO  : //: PROPFIND from 127.0.0.1:34110
+2026/12/14 18:01:03 INFO  : /kpg-bg-a-amcoff-r1.kdbx: 127.0.0.1:34110: Unauthorized request from 
+2026/12/14 18:01:03 INFO  : //kpg-bg-a-amcoff-r1.kdbx: GET from 127.0.0.1:34110
+2026/12/14 18:02:40 INFO  : /kpg-bg-a-amcoff-r1.kdbx: 127.0.0.1:42736: Unauthorized request from 
+2026/12/14 18:02:41 INFO  : //kpg-bg-a-amcoff-r1.kdbx: GET from 127.0.0.1:42736
+2026/12/14 18:04:59 INFO  : /kpg-bg-a-amcoff-r1.kdbx: 127.0.0.1:45120: Unauthorized request from 
+2026/12/14 18:04:59 INFO  : //kpg-bg-a-amcoff-r1.kdbx: GET from 127.0.0.1:45120
+2026/12/14 18:06:15 INFO  : /: 127.0.0.1:45852: Unauthorized request from 
+2026/12/14 18:07:26 INFO  : /: 127.0.0.1:38282: Unauthorized request from 
+2026/12/14 18:07:27 INFO  : //: PROPFIND from 127.0.0.1:38282
+2026/12/14 18:07:27 INFO  : /: 127.0.0.1:38282: Unauthorized request from 
+2026/12/14 18:07:27 INFO  : //: PROPFIND from 127.0.0.1:38282
+2026/12/14 18:07:28 INFO  : /: 127.0.0.1:38282: Unauthorized request from 
+2026/12/14 18:07:28 INFO  : //: PROPFIND from 127.0.0.1:38282
+2026/12/14 18:07:40 INFO  : /kpg-bg-a-amcon-r1.kdbx: 127.0.0.1:38282: Unauthorized request from 
+2026/12/14 18:07:40 INFO  : //kpg-bg-a-amcon-r1.kdbx: GET from 127.0.0.1:38282
+2026/12/14 18:10:38 INFO  : /kpg-bg-a-amcon-r1.kdbx: 127.0.0.1:49468: Unauthorized request from 
+2026/12/14 18:10:38 INFO  : //kpg-bg-a-amcon-r1.kdbx: GET from 127.0.0.1:49468
+2026/12/14 18:10:38 INFO  : /kpg-bg-a-amcon-r1_tmp_30438603.kdbx: 127.0.0.1:49468: Unauthorized request from 
+2026/12/14 18:10:38 INFO  : //kpg-bg-a-amcon-r1_tmp_30438603.kdbx: PUT from 127.0.0.1:49468
+2026/12/14 18:10:38 INFO  : /kpg-bg-a-amcon-r1_tmp_30438603.kdbx: 127.0.0.1:48928: Unauthorized request from 
+2026/12/14 18:10:39 INFO  : kpg-bg-a-amcon-r1_tmp_30438603.kdbx: Moved (server-side) to: kpg-bg-a-amcon-r1.kdbx
+2026/12/14 18:10:39 INFO  : //kpg-bg-a-amcon-r1_tmp_30438603.kdbx: MOVE from 127.0.0.1:48928
+2026/12/14 18:10:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:12:44 INFO  : /kpg-bg-a-amcon-r1.kdbx: 127.0.0.1:45020: Unauthorized request from 
+2026/12/14 18:12:44 INFO  : //kpg-bg-a-amcon-r1.kdbx: GET from 127.0.0.1:45020
+2026/12/14 18:12:44 INFO  : /kpg-bg-a-amcon-r1_tmp_36814760.kdbx: 127.0.0.1:45020: Unauthorized request from 
+2026/12/14 18:12:44 INFO  : //kpg-bg-a-amcon-r1_tmp_36814760.kdbx: PUT from 127.0.0.1:45020
+2026/12/14 18:12:44 INFO  : /kpg-bg-a-amcon-r1_tmp_36814760.kdbx: 127.0.0.1:45036: Unauthorized request from 
+2026/12/14 18:12:45 INFO  : kpg-bg-a-amcon-r1_tmp_36814760.kdbx: Moved (server-side) to: kpg-bg-a-amcon-r1.kdbx
+2026/12/14 18:12:45 INFO  : //kpg-bg-a-amcon-r1_tmp_36814760.kdbx: MOVE from 127.0.0.1:45036
+2026/12/14 18:12:45 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:13:48 INFO  : /: 127.0.0.1:36270: Unauthorized request from 
+2026/12/14 18:15:12 INFO  : /: 127.0.0.1:54850: Unauthorized request from 
+2026/12/14 18:15:12 INFO  : //: PROPFIND from 127.0.0.1:54850
+2026/12/14 18:15:13 INFO  : /: 127.0.0.1:54850: Unauthorized request from 
+2026/12/14 18:15:13 INFO  : //: PROPFIND from 127.0.0.1:54850
+2026/12/14 18:15:13 INFO  : /: 127.0.0.1:54850: Unauthorized request from 
+2026/12/14 18:15:13 INFO  : //: PROPFIND from 127.0.0.1:54850
+2026/12/14 18:15:28 INFO  : /kpg-bg-c-amcoff-r1.kdbx: 127.0.0.1:54850: Unauthorized request from 
+2026/12/14 18:15:28 INFO  : //kpg-bg-c-amcoff-r1.kdbx: GET from 127.0.0.1:54850
+2026/12/14 18:16:54 INFO  : /kpg-bg-c-amcoff-r1.kdbx: 127.0.0.1:54850: Unauthorized request from 
+2026/12/14 18:18:30 INFO  : /kpg-bg-c-amcoff-r1.kdbx: 127.0.0.1:50320: Unauthorized request from 
+2026/12/14 18:18:31 INFO  : //kpg-bg-c-amcoff-r1.kdbx: GET from 127.0.0.1:50320
+2026/12/14 18:20:16 INFO  : /kpg-bg-c-amcoff-r1.kdbx: 127.0.0.1:53402: Unauthorized request from 
+2026/12/14 18:20:17 INFO  : //kpg-bg-c-amcoff-r1.kdbx: GET from 127.0.0.1:53402
+2026/12/14 18:21:25 INFO  : /: 127.0.0.1:51944: Unauthorized request from 
+2026/12/14 18:22:31 INFO  : /: 127.0.0.1:42716: Unauthorized request from 
+2026/12/14 18:22:32 INFO  : //: PROPFIND from 127.0.0.1:42716
+2026/12/14 18:22:32 INFO  : /: 127.0.0.1:42716: Unauthorized request from 
+2026/12/14 18:22:32 INFO  : //: PROPFIND from 127.0.0.1:42716
+2026/12/14 18:22:32 INFO  : /: 127.0.0.1:42716: Unauthorized request from 
+2026/12/14 18:22:32 INFO  : //: PROPFIND from 127.0.0.1:42716
+2026/12/14 18:22:45 INFO  : /kpg-bg-c-amcon-r1.kdbx: 127.0.0.1:42716: Unauthorized request from 
+2026/12/14 18:22:45 INFO  : //kpg-bg-c-amcon-r1.kdbx: GET from 127.0.0.1:42716
+2026/12/14 18:25:12 INFO  : /kpg-bg-c-amcon-r1.kdbx: 127.0.0.1:41064: Unauthorized request from 
+2026/12/14 18:26:35 INFO  : /kpg-bg-c-amcon-r1.kdbx: 127.0.0.1:49008: Unauthorized request from 
+2026/12/14 18:26:36 INFO  : //kpg-bg-c-amcon-r1.kdbx: GET from 127.0.0.1:49008
+2026/12/14 18:26:36 INFO  : /kpg-bg-c-amcon-r1_tmp_80728784.kdbx: 127.0.0.1:49008: Unauthorized request from 
+2026/12/14 18:26:36 INFO  : //kpg-bg-c-amcon-r1_tmp_80728784.kdbx: PUT from 127.0.0.1:49008
+2026/12/14 18:26:36 INFO  : /kpg-bg-c-amcon-r1_tmp_80728784.kdbx: 127.0.0.1:49016: Unauthorized request from 
+2026/12/14 18:26:37 INFO  : kpg-bg-c-amcon-r1_tmp_80728784.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r1.kdbx
+2026/12/14 18:26:37 INFO  : //kpg-bg-c-amcon-r1_tmp_80728784.kdbx: MOVE from 127.0.0.1:49016
+2026/12/14 18:26:37 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:28:03 INFO  : /kpg-bg-c-amcon-r1.kdbx: 127.0.0.1:46342: Unauthorized request from 
+2026/12/14 18:28:03 INFO  : //kpg-bg-c-amcon-r1.kdbx: GET from 127.0.0.1:46342
+2026/12/14 18:28:03 INFO  : /kpg-bg-c-amcon-r1_tmp_34647412.kdbx: 127.0.0.1:46342: Unauthorized request from 
+2026/12/14 18:28:03 INFO  : //kpg-bg-c-amcon-r1_tmp_34647412.kdbx: PUT from 127.0.0.1:46342
+2026/12/14 18:28:04 INFO  : /kpg-bg-c-amcon-r1_tmp_34647412.kdbx: 127.0.0.1:46352: Unauthorized request from 
+2026/12/14 18:28:04 INFO  : kpg-bg-c-amcon-r1_tmp_34647412.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r1.kdbx
+2026/12/14 18:28:04 INFO  : //kpg-bg-c-amcon-r1_tmp_34647412.kdbx: MOVE from 127.0.0.1:46352
+2026/12/14 18:28:04 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:28:59 INFO  : /: 127.0.0.1:46004: Unauthorized request from 
+2026/12/14 18:30:06 INFO  : /: 127.0.0.1:52520: Unauthorized request from 
+2026/12/14 18:30:06 INFO  : //: PROPFIND from 127.0.0.1:52520
+2026/12/14 18:30:06 INFO  : /: 127.0.0.1:52520: Unauthorized request from 
+2026/12/14 18:30:06 INFO  : //: PROPFIND from 127.0.0.1:52520
+2026/12/14 18:30:07 INFO  : /: 127.0.0.1:52520: Unauthorized request from 
+2026/12/14 18:30:07 INFO  : //: PROPFIND from 127.0.0.1:52520
+2026/12/14 18:30:19 INFO  : /kpg-bg-d-amcoff-r1.kdbx: 127.0.0.1:52520: Unauthorized request from 
+2026/12/14 18:30:19 INFO  : //kpg-bg-d-amcoff-r1.kdbx: GET from 127.0.0.1:52520
+2026/12/14 18:31:42 INFO  : /kpg-bg-d-amcoff-r1.kdbx: 127.0.0.1:52520: Unauthorized request from 
+2026/12/14 18:31:42 INFO  : //kpg-bg-d-amcoff-r1.kdbx: GET from 127.0.0.1:52520
+2026/12/14 18:34:36 INFO  : /kpg-bg-d-amcoff-r1.kdbx: 127.0.0.1:52360: Unauthorized request from 
+2026/12/14 18:34:37 INFO  : //kpg-bg-d-amcoff-r1.kdbx: GET from 127.0.0.1:52360
+2026/12/14 18:35:46 INFO  : /: 127.0.0.1:34304: Unauthorized request from 
+2026/12/14 18:37:19 INFO  : /: 127.0.0.1:60402: Unauthorized request from 
+2026/12/14 18:37:20 INFO  : //: PROPFIND from 127.0.0.1:60402
+2026/12/14 18:37:20 INFO  : /: 127.0.0.1:60402: Unauthorized request from 
+2026/12/14 18:37:20 INFO  : //: PROPFIND from 127.0.0.1:60402
+2026/12/14 18:37:20 INFO  : /: 127.0.0.1:60402: Unauthorized request from 
+2026/12/14 18:37:20 INFO  : //: PROPFIND from 127.0.0.1:60402
+2026/12/14 18:37:33 INFO  : /kpg-bg-d-amcon-r1.kdbx: 127.0.0.1:60402: Unauthorized request from 
+2026/12/14 18:37:33 INFO  : //kpg-bg-d-amcon-r1.kdbx: GET from 127.0.0.1:60402
+2026/12/14 18:40:38 INFO  : /kpg-bg-d-amcon-r1.kdbx: 127.0.0.1:54548: Unauthorized request from 
+2026/12/14 18:40:38 INFO  : //kpg-bg-d-amcon-r1.kdbx: GET from 127.0.0.1:54548
+2026/12/14 18:40:38 INFO  : /kpg-bg-d-amcon-r1_tmp_62339660.kdbx: 127.0.0.1:54548: Unauthorized request from 
+2026/12/14 18:40:38 INFO  : //kpg-bg-d-amcon-r1_tmp_62339660.kdbx: PUT from 127.0.0.1:54548
+2026/12/14 18:40:38 INFO  : /kpg-bg-d-amcon-r1_tmp_62339660.kdbx: 127.0.0.1:50866: Unauthorized request from 
+2026/12/14 18:40:39 INFO  : kpg-bg-d-amcon-r1_tmp_62339660.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r1.kdbx
+2026/12/14 18:40:39 INFO  : //kpg-bg-d-amcon-r1_tmp_62339660.kdbx: MOVE from 127.0.0.1:50866
+2026/12/14 18:40:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:42:28 INFO  : /kpg-bg-d-amcon-r1.kdbx: 127.0.0.1:38106: Unauthorized request from 
+2026/12/14 18:42:28 INFO  : //kpg-bg-d-amcon-r1.kdbx: GET from 127.0.0.1:38106
+2026/12/14 18:42:29 INFO  : /kpg-bg-d-amcon-r1_tmp_27387450.kdbx: 127.0.0.1:38106: Unauthorized request from 
+2026/12/14 18:42:29 INFO  : //kpg-bg-d-amcon-r1_tmp_27387450.kdbx: PUT from 127.0.0.1:38106
+2026/12/14 18:42:29 INFO  : /kpg-bg-d-amcon-r1_tmp_27387450.kdbx: 127.0.0.1:38110: Unauthorized request from 
+2026/12/14 18:42:29 INFO  : kpg-bg-d-amcon-r1_tmp_27387450.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r1.kdbx
+2026/12/14 18:42:29 INFO  : //kpg-bg-d-amcon-r1_tmp_27387450.kdbx: MOVE from 127.0.0.1:38110
+2026/12/14 18:42:29 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:43:17 INFO  : /: 127.0.0.1:50656: Unauthorized request from 
+2026/12/14 18:44:30 INFO  : /: 127.0.0.1:53888: Unauthorized request from 
+2026/12/14 18:44:30 INFO  : //: PROPFIND from 127.0.0.1:53888
+2026/12/14 18:44:30 INFO  : /: 127.0.0.1:53888: Unauthorized request from 
+2026/12/14 18:44:30 INFO  : //: PROPFIND from 127.0.0.1:53888
+2026/12/14 18:44:31 INFO  : /: 127.0.0.1:53888: Unauthorized request from 
+2026/12/14 18:44:31 INFO  : //: PROPFIND from 127.0.0.1:53888
+2026/12/14 18:44:43 INFO  : /kpg-cancel-A-r1.kdbx: 127.0.0.1:53888: Unauthorized request from 
+2026/12/14 18:44:43 INFO  : //kpg-cancel-A-r1.kdbx: GET from 127.0.0.1:53888
+2026/12/14 18:45:17 INFO  : Signal received: terminated
+2026/12/14 18:45:17 INFO  : Exiting...
+2026/12/14 18:46:20 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 18:46:20 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 18:46:20 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 18:46:22 INFO  : //: PROPFIND from 127.0.0.1:41248
+2026/12/14 18:46:29 INFO  : /kpg-cancel-A-r1.kdbx: 127.0.0.1:41254: Unauthorized request from 
+2026/12/14 18:46:30 INFO  : //kpg-cancel-A-r1.kdbx: GET from 127.0.0.1:41254
+2026/12/14 18:47:08 INFO  : /kpg-cancel-A-r1.kdbx: 127.0.0.1:41254: Unauthorized request from 
+2026/12/14 18:47:08 INFO  : //kpg-cancel-A-r1.kdbx: GET from 127.0.0.1:41254
+2026/12/14 18:47:17 INFO  : /kpg-cancel-A-r1_tmp_39938648.kdbx: 127.0.0.1:41254: Unauthorized request from 
+2026/12/14 18:47:17 INFO  : //kpg-cancel-A-r1_tmp_39938648.kdbx: PUT from 127.0.0.1:41254
+2026/12/14 18:47:17 INFO  : /kpg-cancel-A-r1_tmp_39938648.kdbx: 127.0.0.1:36562: Unauthorized request from 
+2026/12/14 18:47:17 INFO  : kpg-cancel-A-r1_tmp_39938648.kdbx: Moved (server-side) to: kpg-cancel-A-r1.kdbx
+2026/12/14 18:47:17 INFO  : //kpg-cancel-A-r1_tmp_39938648.kdbx: MOVE from 127.0.0.1:36562
+2026/12/14 18:47:17 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:48:14 INFO  : /: 127.0.0.1:54654: Unauthorized request from 
+2026/12/14 18:49:22 INFO  : /: 127.0.0.1:57746: Unauthorized request from 
+2026/12/14 18:49:23 INFO  : //: PROPFIND from 127.0.0.1:57746
+2026/12/14 18:49:23 INFO  : /: 127.0.0.1:57746: Unauthorized request from 
+2026/12/14 18:49:23 INFO  : //: PROPFIND from 127.0.0.1:57746
+2026/12/14 18:49:23 INFO  : /: 127.0.0.1:57746: Unauthorized request from 
+2026/12/14 18:49:24 INFO  : //: PROPFIND from 127.0.0.1:57746
+2026/12/14 18:49:35 INFO  : /kpg-cancel-B-r1.kdbx: 127.0.0.1:57746: Unauthorized request from 
+2026/12/14 18:49:35 INFO  : //kpg-cancel-B-r1.kdbx: GET from 127.0.0.1:57746
+2026/12/14 18:50:37 INFO  : /kpg-cancel-B-r1.kdbx: 127.0.0.1:41470: Unauthorized request from 
+2026/12/14 18:50:38 INFO  : //kpg-cancel-B-r1.kdbx: GET from 127.0.0.1:41470
+2026/12/14 18:51:33 INFO  : /kpg-cancel-B-r1.kdbx: 127.0.0.1:41470: Unauthorized request from 
+2026/12/14 18:51:33 INFO  : //kpg-cancel-B-r1.kdbx: GET from 127.0.0.1:41470
+2026/12/14 18:51:42 INFO  : /kpg-cancel-B-r1_tmp_96524883.kdbx: 127.0.0.1:41470: Unauthorized request from 
+2026/12/14 18:51:42 INFO  : //kpg-cancel-B-r1_tmp_96524883.kdbx: PUT from 127.0.0.1:41470
+2026/12/14 18:51:42 INFO  : /kpg-cancel-B-r1_tmp_96524883.kdbx: 127.0.0.1:46386: Unauthorized request from 
+2026/12/14 18:51:43 INFO  : kpg-cancel-B-r1_tmp_96524883.kdbx: Moved (server-side) to: kpg-cancel-B-r1.kdbx
+2026/12/14 18:51:43 INFO  : //kpg-cancel-B-r1_tmp_96524883.kdbx: MOVE from 127.0.0.1:46386
+2026/12/14 18:51:43 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:52:39 INFO  : /: 127.0.0.1:54350: Unauthorized request from 
+2026/12/14 18:53:49 INFO  : /: 127.0.0.1:33540: Unauthorized request from 
+2026/12/14 18:53:49 INFO  : //: PROPFIND from 127.0.0.1:33540
+2026/12/14 18:53:50 INFO  : /: 127.0.0.1:33540: Unauthorized request from 
+2026/12/14 18:53:50 INFO  : //: PROPFIND from 127.0.0.1:33540
+2026/12/14 18:53:50 INFO  : /: 127.0.0.1:33540: Unauthorized request from 
+2026/12/14 18:53:50 INFO  : //: PROPFIND from 127.0.0.1:33540
+2026/12/14 18:54:02 INFO  : /kpg-bg-d-amcon-r2.kdbx: 127.0.0.1:33540: Unauthorized request from 
+2026/12/14 18:54:02 INFO  : //kpg-bg-d-amcon-r2.kdbx: GET from 127.0.0.1:33540
+2026/12/14 18:56:36 INFO  : /kpg-bg-d-amcon-r2.kdbx: 127.0.0.1:56318: Unauthorized request from 
+2026/12/14 18:56:36 INFO  : //kpg-bg-d-amcon-r2.kdbx: GET from 127.0.0.1:56318
+2026/12/14 18:56:36 INFO  : /kpg-bg-d-amcon-r2_tmp_36048640.kdbx: 127.0.0.1:56318: Unauthorized request from 
+2026/12/14 18:56:36 INFO  : //kpg-bg-d-amcon-r2_tmp_36048640.kdbx: PUT from 127.0.0.1:56318
+2026/12/14 18:56:36 INFO  : /kpg-bg-d-amcon-r2_tmp_36048640.kdbx: 127.0.0.1:50538: Unauthorized request from 
+2026/12/14 18:56:36 INFO  : kpg-bg-d-amcon-r2_tmp_36048640.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r2.kdbx
+2026/12/14 18:56:36 INFO  : //kpg-bg-d-amcon-r2_tmp_36048640.kdbx: MOVE from 127.0.0.1:50538
+2026/12/14 18:56:36 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:58:36 INFO  : /kpg-bg-d-amcon-r2.kdbx: 127.0.0.1:40950: Unauthorized request from 
+2026/12/14 18:58:37 INFO  : //kpg-bg-d-amcon-r2.kdbx: GET from 127.0.0.1:40950
+2026/12/14 18:58:37 INFO  : /kpg-bg-d-amcon-r2_tmp_14809110.kdbx: 127.0.0.1:40950: Unauthorized request from 
+2026/12/14 18:58:37 INFO  : //kpg-bg-d-amcon-r2_tmp_14809110.kdbx: PUT from 127.0.0.1:40950
+2026/12/14 18:58:37 INFO  : /kpg-bg-d-amcon-r2_tmp_14809110.kdbx: 127.0.0.1:40964: Unauthorized request from 
+2026/12/14 18:58:37 INFO  : kpg-bg-d-amcon-r2_tmp_14809110.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r2.kdbx
+2026/12/14 18:58:37 INFO  : //kpg-bg-d-amcon-r2_tmp_14809110.kdbx: MOVE from 127.0.0.1:40964
+2026/12/14 18:58:37 ERROR : Failed to stat node: file does not exist
+2026/12/14 18:59:26 INFO  : /: 127.0.0.1:36652: Unauthorized request from 
+2026/12/14 19:00:46 INFO  : /: 127.0.0.1:40044: Unauthorized request from 
+2026/12/14 19:00:47 INFO  : //: PROPFIND from 127.0.0.1:40044
+2026/12/14 19:00:47 INFO  : /: 127.0.0.1:40044: Unauthorized request from 
+2026/12/14 19:00:47 INFO  : //: PROPFIND from 127.0.0.1:40044
+2026/12/14 19:00:48 INFO  : /: 127.0.0.1:40044: Unauthorized request from 
+2026/12/14 19:00:48 INFO  : //: PROPFIND from 127.0.0.1:40044
+2026/12/14 19:01:00 INFO  : /kpg-bg-d-amcon-r3.kdbx: 127.0.0.1:40044: Unauthorized request from 
+2026/12/14 19:01:00 INFO  : //kpg-bg-d-amcon-r3.kdbx: GET from 127.0.0.1:40044
+2026/12/14 19:03:42 INFO  : /kpg-bg-d-amcon-r3.kdbx: 127.0.0.1:46252: Unauthorized request from 
+2026/12/14 19:03:42 INFO  : //kpg-bg-d-amcon-r3.kdbx: GET from 127.0.0.1:46252
+2026/12/14 19:03:42 INFO  : /kpg-bg-d-amcon-r3_tmp_16961154.kdbx: 127.0.0.1:46252: Unauthorized request from 
+2026/12/14 19:03:42 INFO  : //kpg-bg-d-amcon-r3_tmp_16961154.kdbx: PUT from 127.0.0.1:46252
+2026/12/14 19:03:43 INFO  : /kpg-bg-d-amcon-r3_tmp_16961154.kdbx: 127.0.0.1:50006: Unauthorized request from 
+2026/12/14 19:03:43 INFO  : kpg-bg-d-amcon-r3_tmp_16961154.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r3.kdbx
+2026/12/14 19:03:43 INFO  : //kpg-bg-d-amcon-r3_tmp_16961154.kdbx: MOVE from 127.0.0.1:50006
+2026/12/14 19:03:43 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:05:43 INFO  : /kpg-bg-d-amcon-r3.kdbx: 127.0.0.1:55732: Unauthorized request from 
+2026/12/14 19:05:44 INFO  : //kpg-bg-d-amcon-r3.kdbx: GET from 127.0.0.1:55732
+2026/12/14 19:05:44 INFO  : /kpg-bg-d-amcon-r3_tmp_33377669.kdbx: 127.0.0.1:55732: Unauthorized request from 
+2026/12/14 19:05:44 INFO  : //kpg-bg-d-amcon-r3_tmp_33377669.kdbx: PUT from 127.0.0.1:55732
+2026/12/14 19:05:44 INFO  : /kpg-bg-d-amcon-r3_tmp_33377669.kdbx: 127.0.0.1:55748: Unauthorized request from 
+2026/12/14 19:05:44 INFO  : kpg-bg-d-amcon-r3_tmp_33377669.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r3.kdbx
+2026/12/14 19:05:44 INFO  : //kpg-bg-d-amcon-r3_tmp_33377669.kdbx: MOVE from 127.0.0.1:55748
+2026/12/14 19:05:44 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:06:33 INFO  : /: 127.0.0.1:34304: Unauthorized request from 
+2026/12/14 19:07:40 INFO  : /: 127.0.0.1:48334: Unauthorized request from 
+2026/12/14 19:07:40 INFO  : //: PROPFIND from 127.0.0.1:48334
+2026/12/14 19:07:40 INFO  : /: 127.0.0.1:48334: Unauthorized request from 
+2026/12/14 19:07:40 INFO  : //: PROPFIND from 127.0.0.1:48334
+2026/12/14 19:07:41 INFO  : /: 127.0.0.1:48334: Unauthorized request from 
+2026/12/14 19:07:41 INFO  : //: PROPFIND from 127.0.0.1:48334
+2026/12/14 19:07:53 INFO  : /kpg-bg-b-amcon-r2.kdbx: 127.0.0.1:48334: Unauthorized request from 
+2026/12/14 19:07:53 INFO  : //kpg-bg-b-amcon-r2.kdbx: GET from 127.0.0.1:48334
+2026/12/14 19:10:37 INFO  : /kpg-bg-b-amcon-r2.kdbx: 127.0.0.1:54302: Unauthorized request from 
+2026/12/14 19:10:38 INFO  : //kpg-bg-b-amcon-r2.kdbx: GET from 127.0.0.1:54302
+2026/12/14 19:10:38 INFO  : /kpg-bg-b-amcon-r2_tmp_37334164.kdbx: 127.0.0.1:54302: Unauthorized request from 
+2026/12/14 19:10:38 INFO  : //kpg-bg-b-amcon-r2_tmp_37334164.kdbx: PUT from 127.0.0.1:54302
+2026/12/14 19:10:38 INFO  : /kpg-bg-b-amcon-r2_tmp_37334164.kdbx: 127.0.0.1:46644: Unauthorized request from 
+2026/12/14 19:10:38 INFO  : kpg-bg-b-amcon-r2_tmp_37334164.kdbx: Moved (server-side) to: kpg-bg-b-amcon-r2.kdbx
+2026/12/14 19:10:38 INFO  : //kpg-bg-b-amcon-r2_tmp_37334164.kdbx: MOVE from 127.0.0.1:46644
+2026/12/14 19:10:38 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:12:37 INFO  : /kpg-bg-b-amcon-r2.kdbx: 127.0.0.1:35454: Unauthorized request from 
+2026/12/14 19:12:38 INFO  : //kpg-bg-b-amcon-r2.kdbx: GET from 127.0.0.1:35454
+2026/12/14 19:12:38 INFO  : /kpg-bg-b-amcon-r2_tmp_10378505.kdbx: 127.0.0.1:35454: Unauthorized request from 
+2026/12/14 19:12:38 INFO  : //kpg-bg-b-amcon-r2_tmp_10378505.kdbx: PUT from 127.0.0.1:35454
+2026/12/14 19:12:38 INFO  : /kpg-bg-b-amcon-r2_tmp_10378505.kdbx: 127.0.0.1:35458: Unauthorized request from 
+2026/12/14 19:12:39 INFO  : kpg-bg-b-amcon-r2_tmp_10378505.kdbx: Moved (server-side) to: kpg-bg-b-amcon-r2.kdbx
+2026/12/14 19:12:39 INFO  : //kpg-bg-b-amcon-r2_tmp_10378505.kdbx: MOVE from 127.0.0.1:35458
+2026/12/14 19:12:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:13:29 INFO  : /: 127.0.0.1:57600: Unauthorized request from 
+2026/12/14 19:14:45 INFO  : /: 127.0.0.1:45178: Unauthorized request from 
+2026/12/14 19:14:46 INFO  : //: PROPFIND from 127.0.0.1:45178
+2026/12/14 19:14:46 INFO  : /: 127.0.0.1:45178: Unauthorized request from 
+2026/12/14 19:14:46 INFO  : //: PROPFIND from 127.0.0.1:45178
+2026/12/14 19:14:47 INFO  : /: 127.0.0.1:45178: Unauthorized request from 
+2026/12/14 19:14:47 INFO  : //: PROPFIND from 127.0.0.1:45178
+2026/12/14 19:14:58 INFO  : /kpg-s5B-save-bgsync-r1.kdbx: 127.0.0.1:45178: Unauthorized request from 
+2026/12/14 19:14:58 INFO  : //kpg-s5B-save-bgsync-r1.kdbx: GET from 127.0.0.1:45178
+2026/12/14 19:16:00 INFO  : /kpg-s5B-save-bgsync-r1.kdbx: 127.0.0.1:48176: Unauthorized request from 
+2026/12/14 19:16:01 INFO  : //kpg-s5B-save-bgsync-r1.kdbx: GET from 127.0.0.1:48176
+2026/12/14 19:16:27 INFO  : /: 127.0.0.1:45744: Unauthorized request from 
+2026/12/14 19:17:42 INFO  : /: 127.0.0.1:57110: Unauthorized request from 
+2026/12/14 19:17:43 INFO  : //: PROPFIND from 127.0.0.1:57110
+2026/12/14 19:17:43 INFO  : /: 127.0.0.1:57110: Unauthorized request from 
+2026/12/14 19:17:43 INFO  : //: PROPFIND from 127.0.0.1:57110
+2026/12/14 19:17:44 INFO  : /: 127.0.0.1:57110: Unauthorized request from 
+2026/12/14 19:17:44 INFO  : //: PROPFIND from 127.0.0.1:57110
+2026/12/14 19:17:56 INFO  : /kpg-s5B-save-bgsync-merge-r1.kdbx: 127.0.0.1:57110: Unauthorized request from 
+2026/12/14 19:17:56 INFO  : //kpg-s5B-save-bgsync-merge-r1.kdbx: GET from 127.0.0.1:57110
+2026/12/14 19:19:09 INFO  : /kpg-s5B-save-bgsync-merge-r1.kdbx: 127.0.0.1:53944: Unauthorized request from 
+2026/12/14 19:19:10 INFO  : //kpg-s5B-save-bgsync-merge-r1.kdbx: GET from 127.0.0.1:53944
+2026/12/14 19:19:22 INFO  : /kpg-s5B-save-bgsync-merge-r1_tmp_43484706.kdbx: 127.0.0.1:53944: Unauthorized request from 
+2026/12/14 19:19:22 INFO  : //kpg-s5B-save-bgsync-merge-r1_tmp_43484706.kdbx: PUT from 127.0.0.1:53944
+2026/12/14 19:19:22 INFO  : /kpg-s5B-save-bgsync-merge-r1_tmp_43484706.kdbx: 127.0.0.1:55268: Unauthorized request from 
+2026/12/14 19:19:22 INFO  : kpg-s5B-save-bgsync-merge-r1_tmp_43484706.kdbx: Moved (server-side) to: kpg-s5B-save-bgsync-merge-r1.kdbx
+2026/12/14 19:19:22 INFO  : //kpg-s5B-save-bgsync-merge-r1_tmp_43484706.kdbx: MOVE from 127.0.0.1:55268
+2026/12/14 19:19:22 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:20:00 INFO  : /: 127.0.0.1:39870: Unauthorized request from 
+2026/12/14 19:21:11 INFO  : /: 127.0.0.1:39116: Unauthorized request from 
+2026/12/14 19:21:12 INFO  : //: PROPFIND from 127.0.0.1:39116
+2026/12/14 19:21:13 INFO  : /: 127.0.0.1:39116: Unauthorized request from 
+2026/12/14 19:21:13 INFO  : //: PROPFIND from 127.0.0.1:39116
+2026/12/14 19:21:15 INFO  : /: 127.0.0.1:39116: Unauthorized request from 
+2026/12/14 19:21:15 INFO  : //: PROPFIND from 127.0.0.1:39116
+2026/12/14 19:21:34 INFO  : /kpg-bg-c-amcon-r2.kdbx: 127.0.0.1:39116: Unauthorized request from 
+2026/12/14 19:21:34 INFO  : //kpg-bg-c-amcon-r2.kdbx: GET from 127.0.0.1:39116
+2026/12/14 19:24:40 INFO  : /kpg-bg-c-amcon-r2.kdbx: 127.0.0.1:57854: Unauthorized request from 
+2026/12/14 19:26:03 INFO  : /kpg-bg-c-amcon-r2.kdbx: 127.0.0.1:53020: Unauthorized request from 
+2026/12/14 19:26:03 INFO  : //kpg-bg-c-amcon-r2.kdbx: GET from 127.0.0.1:53020
+2026/12/14 19:26:04 INFO  : /kpg-bg-c-amcon-r2_tmp_41179325.kdbx: 127.0.0.1:53020: Unauthorized request from 
+2026/12/14 19:26:04 INFO  : //kpg-bg-c-amcon-r2_tmp_41179325.kdbx: PUT from 127.0.0.1:53020
+2026/12/14 19:26:04 INFO  : /kpg-bg-c-amcon-r2_tmp_41179325.kdbx: 127.0.0.1:53024: Unauthorized request from 
+2026/12/14 19:26:04 INFO  : kpg-bg-c-amcon-r2_tmp_41179325.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r2.kdbx
+2026/12/14 19:26:04 INFO  : //kpg-bg-c-amcon-r2_tmp_41179325.kdbx: MOVE from 127.0.0.1:53024
+2026/12/14 19:26:04 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:27:31 INFO  : /kpg-bg-c-amcon-r2.kdbx: 127.0.0.1:35364: Unauthorized request from 
+2026/12/14 19:27:32 INFO  : //kpg-bg-c-amcon-r2.kdbx: GET from 127.0.0.1:35364
+2026/12/14 19:27:32 INFO  : /kpg-bg-c-amcon-r2_tmp_33975129.kdbx: 127.0.0.1:35364: Unauthorized request from 
+2026/12/14 19:27:32 INFO  : //kpg-bg-c-amcon-r2_tmp_33975129.kdbx: PUT from 127.0.0.1:35364
+2026/12/14 19:27:32 INFO  : /kpg-bg-c-amcon-r2_tmp_33975129.kdbx: 127.0.0.1:35366: Unauthorized request from 
+2026/12/14 19:27:33 INFO  : kpg-bg-c-amcon-r2_tmp_33975129.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r2.kdbx
+2026/12/14 19:27:33 INFO  : //kpg-bg-c-amcon-r2_tmp_33975129.kdbx: MOVE from 127.0.0.1:35366
+2026/12/14 19:27:33 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:28:28 INFO  : /: 127.0.0.1:56358: Unauthorized request from 
+2026/12/14 19:29:34 INFO  : /: 127.0.0.1:45788: Unauthorized request from 
+2026/12/14 19:29:34 INFO  : //: PROPFIND from 127.0.0.1:45788
+2026/12/14 19:29:34 INFO  : /: 127.0.0.1:45788: Unauthorized request from 
+2026/12/14 19:29:34 INFO  : //: PROPFIND from 127.0.0.1:45788
+2026/12/14 19:29:35 INFO  : /: 127.0.0.1:45788: Unauthorized request from 
+2026/12/14 19:29:35 INFO  : //: PROPFIND from 127.0.0.1:45788
+2026/12/14 19:29:47 INFO  : /kpg-bg-c-amcon-r3.kdbx: 127.0.0.1:45788: Unauthorized request from 
+2026/12/14 19:29:47 INFO  : //kpg-bg-c-amcon-r3.kdbx: GET from 127.0.0.1:45788
+2026/12/14 19:32:15 INFO  : /kpg-bg-c-amcon-r3.kdbx: 127.0.0.1:50562: Unauthorized request from 
+2026/12/14 19:33:38 INFO  : /kpg-bg-c-amcon-r3.kdbx: 127.0.0.1:37168: Unauthorized request from 
+2026/12/14 19:33:38 INFO  : //kpg-bg-c-amcon-r3.kdbx: GET from 127.0.0.1:37168
+2026/12/14 19:33:39 INFO  : /kpg-bg-c-amcon-r3_tmp_47536061.kdbx: 127.0.0.1:37168: Unauthorized request from 
+2026/12/14 19:33:39 INFO  : //kpg-bg-c-amcon-r3_tmp_47536061.kdbx: PUT from 127.0.0.1:37168
+2026/12/14 19:33:39 INFO  : /kpg-bg-c-amcon-r3_tmp_47536061.kdbx: 127.0.0.1:37170: Unauthorized request from 
+2026/12/14 19:33:39 INFO  : kpg-bg-c-amcon-r3_tmp_47536061.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r3.kdbx
+2026/12/14 19:33:39 INFO  : //kpg-bg-c-amcon-r3_tmp_47536061.kdbx: MOVE from 127.0.0.1:37170
+2026/12/14 19:33:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:35:06 INFO  : /kpg-bg-c-amcon-r3.kdbx: 127.0.0.1:38248: Unauthorized request from 
+2026/12/14 19:35:07 INFO  : //kpg-bg-c-amcon-r3.kdbx: GET from 127.0.0.1:38248
+2026/12/14 19:35:07 INFO  : /kpg-bg-c-amcon-r3_tmp_11439995.kdbx: 127.0.0.1:38248: Unauthorized request from 
+2026/12/14 19:35:07 INFO  : //kpg-bg-c-amcon-r3_tmp_11439995.kdbx: PUT from 127.0.0.1:38248
+2026/12/14 19:35:07 INFO  : /kpg-bg-c-amcon-r3_tmp_11439995.kdbx: 127.0.0.1:38262: Unauthorized request from 
+2026/12/14 19:35:08 INFO  : kpg-bg-c-amcon-r3_tmp_11439995.kdbx: Moved (server-side) to: kpg-bg-c-amcon-r3.kdbx
+2026/12/14 19:35:08 INFO  : //kpg-bg-c-amcon-r3_tmp_11439995.kdbx: MOVE from 127.0.0.1:38262
+2026/12/14 19:35:08 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:35:55 INFO  : /: 127.0.0.1:35710: Unauthorized request from 
+2026/12/14 19:35:55 INFO  : Signal received: terminated
+2026/12/14 19:35:55 INFO  : Exiting...
+2026/12/14 19:40:21 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 19:40:21 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 19:40:21 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 19:40:23 INFO  : //: PROPFIND from 127.0.0.1:59508
+2026/12/14 19:40:23 INFO  : /: 127.0.0.1:59510: Unauthorized request from 
+2026/12/14 19:41:45 INFO  : /: 127.0.0.1:44294: Unauthorized request from 
+2026/12/14 19:41:45 INFO  : //: PROPFIND from 127.0.0.1:44294
+2026/12/14 19:41:46 INFO  : /: 127.0.0.1:44294: Unauthorized request from 
+2026/12/14 19:41:46 INFO  : //: PROPFIND from 127.0.0.1:44294
+2026/12/14 19:41:47 INFO  : /: 127.0.0.1:44294: Unauthorized request from 
+2026/12/14 19:41:47 INFO  : //: PROPFIND from 127.0.0.1:44294
+2026/12/14 19:41:58 INFO  : /kpg-s4-both-cacheonly-merge-r1.kdbx: 127.0.0.1:44294: Unauthorized request from 
+2026/12/14 19:41:58 INFO  : //kpg-s4-both-cacheonly-merge-r1.kdbx: GET from 127.0.0.1:44294
+2026/12/14 19:48:10 INFO  : /kpg-s4-both-cacheonly-merge-r1.kdbx: 127.0.0.1:60272: Unauthorized request from 
+2026/12/14 19:48:11 INFO  : //kpg-s4-both-cacheonly-merge-r1.kdbx: GET from 127.0.0.1:60272
+2026/12/14 19:48:19 INFO  : /kpg-s4-both-cacheonly-merge-r1_tmp_15443588.kdbx: 127.0.0.1:60272: Unauthorized request from 
+2026/12/14 19:48:19 INFO  : //kpg-s4-both-cacheonly-merge-r1_tmp_15443588.kdbx: PUT from 127.0.0.1:60272
+2026/12/14 19:48:19 INFO  : /kpg-s4-both-cacheonly-merge-r1_tmp_15443588.kdbx: 127.0.0.1:47998: Unauthorized request from 
+2026/12/14 19:48:20 INFO  : kpg-s4-both-cacheonly-merge-r1_tmp_15443588.kdbx: Moved (server-side) to: kpg-s4-both-cacheonly-merge-r1.kdbx
+2026/12/14 19:48:20 INFO  : //kpg-s4-both-cacheonly-merge-r1_tmp_15443588.kdbx: MOVE from 127.0.0.1:47998
+2026/12/14 19:48:20 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:48:46 INFO  : /kpg-s4-both-cacheonly-merge-r1.kdbx: 127.0.0.1:47998: Unauthorized request from 
+2026/12/14 19:48:46 INFO  : //kpg-s4-both-cacheonly-merge-r1.kdbx: GET from 127.0.0.1:47998
+2026/12/14 19:50:12 INFO  : /: 127.0.0.1:48076: Unauthorized request from 
+2026/12/14 19:51:22 INFO  : /: 127.0.0.1:47426: Unauthorized request from 
+2026/12/14 19:51:22 INFO  : //: PROPFIND from 127.0.0.1:47426
+2026/12/14 19:51:22 INFO  : /: 127.0.0.1:47426: Unauthorized request from 
+2026/12/14 19:51:22 INFO  : //: PROPFIND from 127.0.0.1:47426
+2026/12/14 19:51:23 INFO  : /: 127.0.0.1:47426: Unauthorized request from 
+2026/12/14 19:51:23 INFO  : //: PROPFIND from 127.0.0.1:47426
+2026/12/14 19:51:35 INFO  : /kpg-s4-both-cacheonly-merge-r2.kdbx: 127.0.0.1:47426: Unauthorized request from 
+2026/12/14 19:51:35 INFO  : //kpg-s4-both-cacheonly-merge-r2.kdbx: GET from 127.0.0.1:47426
+2026/12/14 19:57:52 INFO  : /kpg-s4-both-cacheonly-merge-r2.kdbx: 127.0.0.1:32860: Unauthorized request from 
+2026/12/14 19:57:53 INFO  : //kpg-s4-both-cacheonly-merge-r2.kdbx: GET from 127.0.0.1:32860
+2026/12/14 19:58:02 INFO  : /kpg-s4-both-cacheonly-merge-r2_tmp_12024928.kdbx: 127.0.0.1:32860: Unauthorized request from 
+2026/12/14 19:58:02 INFO  : //kpg-s4-both-cacheonly-merge-r2_tmp_12024928.kdbx: PUT from 127.0.0.1:32860
+2026/12/14 19:58:02 INFO  : /kpg-s4-both-cacheonly-merge-r2_tmp_12024928.kdbx: 127.0.0.1:40428: Unauthorized request from 
+2026/12/14 19:58:02 INFO  : kpg-s4-both-cacheonly-merge-r2_tmp_12024928.kdbx: Moved (server-side) to: kpg-s4-both-cacheonly-merge-r2.kdbx
+2026/12/14 19:58:02 INFO  : //kpg-s4-both-cacheonly-merge-r2_tmp_12024928.kdbx: MOVE from 127.0.0.1:40428
+2026/12/14 19:58:02 ERROR : Failed to stat node: file does not exist
+2026/12/14 19:58:28 INFO  : /kpg-s4-both-cacheonly-merge-r2.kdbx: 127.0.0.1:40428: Unauthorized request from 
+2026/12/14 19:58:28 INFO  : //kpg-s4-both-cacheonly-merge-r2.kdbx: GET from 127.0.0.1:40428
+2026/12/14 19:59:54 INFO  : /: 127.0.0.1:47956: Unauthorized request from 
+2026/12/14 20:01:03 INFO  : /: 127.0.0.1:54724: Unauthorized request from 
+2026/12/14 20:01:04 INFO  : //: PROPFIND from 127.0.0.1:54724
+2026/12/14 20:01:04 INFO  : /: 127.0.0.1:54724: Unauthorized request from 
+2026/12/14 20:01:04 INFO  : //: PROPFIND from 127.0.0.1:54724
+2026/12/14 20:01:05 INFO  : /: 127.0.0.1:54724: Unauthorized request from 
+2026/12/14 20:01:05 INFO  : //: PROPFIND from 127.0.0.1:54724
+2026/12/14 20:01:16 INFO  : /kpg-s4-both-cacheonly-overwrite-r1.kdbx: 127.0.0.1:54724: Unauthorized request from 
+2026/12/14 20:01:16 INFO  : //kpg-s4-both-cacheonly-overwrite-r1.kdbx: GET from 127.0.0.1:54724
+2026/12/14 20:07:30 INFO  : /kpg-s4-both-cacheonly-overwrite-r1.kdbx: 127.0.0.1:34820: Unauthorized request from 
+2026/12/14 20:07:30 INFO  : //kpg-s4-both-cacheonly-overwrite-r1.kdbx: GET from 127.0.0.1:34820
+2026/12/14 20:07:39 INFO  : /kpg-s4-both-cacheonly-overwrite-r1_tmp_24929173.kdbx: 127.0.0.1:34820: Unauthorized request from 
+2026/12/14 20:07:39 INFO  : //kpg-s4-both-cacheonly-overwrite-r1_tmp_24929173.kdbx: PUT from 127.0.0.1:34820
+2026/12/14 20:07:39 INFO  : /kpg-s4-both-cacheonly-overwrite-r1_tmp_24929173.kdbx: 127.0.0.1:56774: Unauthorized request from 
+2026/12/14 20:07:39 INFO  : kpg-s4-both-cacheonly-overwrite-r1_tmp_24929173.kdbx: Moved (server-side) to: kpg-s4-both-cacheonly-overwrite-r1.kdbx
+2026/12/14 20:07:39 INFO  : //kpg-s4-both-cacheonly-overwrite-r1_tmp_24929173.kdbx: MOVE from 127.0.0.1:56774
+2026/12/14 20:07:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 20:08:05 INFO  : /kpg-s4-both-cacheonly-overwrite-r1.kdbx: 127.0.0.1:56774: Unauthorized request from 
+2026/12/14 20:08:05 INFO  : //kpg-s4-both-cacheonly-overwrite-r1.kdbx: GET from 127.0.0.1:56774
+2026/12/14 20:09:30 INFO  : /: 127.0.0.1:44456: Unauthorized request from 
+2026/12/14 20:10:41 INFO  : /: 127.0.0.1:40930: Unauthorized request from 
+2026/12/14 20:10:41 INFO  : //: PROPFIND from 127.0.0.1:40930
+2026/12/14 20:10:41 INFO  : /: 127.0.0.1:40930: Unauthorized request from 
+2026/12/14 20:10:41 INFO  : //: PROPFIND from 127.0.0.1:40930
+2026/12/14 20:10:42 INFO  : /: 127.0.0.1:40930: Unauthorized request from 
+2026/12/14 20:10:42 INFO  : //: PROPFIND from 127.0.0.1:40930
+2026/12/14 20:10:54 INFO  : /kpg-s4b-both-serverstopped-merge-r1.kdbx: 127.0.0.1:40930: Unauthorized request from 
+2026/12/14 20:10:54 INFO  : //kpg-s4b-both-serverstopped-merge-r1.kdbx: GET from 127.0.0.1:40930
+2026/12/14 20:11:30 INFO  : Signal received: terminated
+2026/12/14 20:11:30 INFO  : Exiting...
+2026/12/14 20:16:39 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 20:16:39 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 20:16:39 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 20:16:41 INFO  : //: PROPFIND from 127.0.0.1:37868
+2026/12/14 20:16:47 INFO  : /kpg-s4b-both-serverstopped-merge-r1.kdbx: 127.0.0.1:54916: Unauthorized request from 
+2026/12/14 20:16:47 INFO  : //kpg-s4b-both-serverstopped-merge-r1.kdbx: GET from 127.0.0.1:54916
+2026/12/14 20:16:56 INFO  : /kpg-s4b-both-serverstopped-merge-r1_tmp_19228386.kdbx: 127.0.0.1:54916: Unauthorized request from 
+2026/12/14 20:16:56 INFO  : //kpg-s4b-both-serverstopped-merge-r1_tmp_19228386.kdbx: PUT from 127.0.0.1:54916
+2026/12/14 20:16:56 INFO  : /kpg-s4b-both-serverstopped-merge-r1_tmp_19228386.kdbx: 127.0.0.1:34314: Unauthorized request from 
+2026/12/14 20:16:57 INFO  : kpg-s4b-both-serverstopped-merge-r1_tmp_19228386.kdbx: Moved (server-side) to: kpg-s4b-both-serverstopped-merge-r1.kdbx
+2026/12/14 20:16:57 INFO  : //kpg-s4b-both-serverstopped-merge-r1_tmp_19228386.kdbx: MOVE from 127.0.0.1:34314
+2026/12/14 20:16:57 ERROR : Failed to stat node: file does not exist
+2026/12/14 20:17:56 INFO  : /: 127.0.0.1:39992: Unauthorized request from 
+2026/12/14 20:19:14 INFO  : /: 127.0.0.1:46624: Unauthorized request from 
+2026/12/14 20:19:14 INFO  : //: PROPFIND from 127.0.0.1:46624
+2026/12/14 20:19:15 INFO  : /: 127.0.0.1:46624: Unauthorized request from 
+2026/12/14 20:19:15 INFO  : //: PROPFIND from 127.0.0.1:46624
+2026/12/14 20:19:15 INFO  : /: 127.0.0.1:46624: Unauthorized request from 
+2026/12/14 20:19:15 INFO  : //: PROPFIND from 127.0.0.1:46624
+2026/12/14 20:19:28 INFO  : /kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: 127.0.0.1:46624: Unauthorized request from 
+2026/12/14 20:19:28 INFO  : //kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: GET from 127.0.0.1:46624
+2026/12/14 20:25:45 INFO  : /kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: 127.0.0.1:39352: Unauthorized request from 
+2026/12/14 20:25:46 INFO  : //kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: GET from 127.0.0.1:39352
+2026/12/14 20:25:55 INFO  : /kpg-s4B-both-cacheonly-bgsync-merge-r1_tmp_28686396.kdbx: 127.0.0.1:39352: Unauthorized request from 
+2026/12/14 20:25:55 INFO  : //kpg-s4B-both-cacheonly-bgsync-merge-r1_tmp_28686396.kdbx: PUT from 127.0.0.1:39352
+2026/12/14 20:25:55 INFO  : /kpg-s4B-both-cacheonly-bgsync-merge-r1_tmp_28686396.kdbx: 127.0.0.1:55464: Unauthorized request from 
+2026/12/14 20:25:55 INFO  : kpg-s4B-both-cacheonly-bgsync-merge-r1_tmp_28686396.kdbx: Moved (server-side) to: kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx
+2026/12/14 20:25:55 INFO  : //kpg-s4B-both-cacheonly-bgsync-merge-r1_tmp_28686396.kdbx: MOVE from 127.0.0.1:55464
+2026/12/14 20:25:55 ERROR : Failed to stat node: file does not exist
+2026/12/14 20:26:23 INFO  : /kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: 127.0.0.1:55464: Unauthorized request from 
+2026/12/14 20:26:23 INFO  : //kpg-s4B-both-cacheonly-bgsync-merge-r1.kdbx: GET from 127.0.0.1:55464
+2026/12/14 20:27:49 INFO  : /: 127.0.0.1:44014: Unauthorized request from 
+2026/12/14 20:28:54 INFO  : /: 127.0.0.1:44010: Unauthorized request from 
+2026/12/14 20:28:55 INFO  : //: PROPFIND from 127.0.0.1:44010
+2026/12/14 20:28:55 INFO  : /: 127.0.0.1:44010: Unauthorized request from 
+2026/12/14 20:28:55 INFO  : //: PROPFIND from 127.0.0.1:44010
+2026/12/14 20:28:56 INFO  : /: 127.0.0.1:44010: Unauthorized request from 
+2026/12/14 20:28:56 INFO  : //: PROPFIND from 127.0.0.1:44010
+2026/12/14 20:29:08 INFO  : /kpg-adv-r1.kdbx: 127.0.0.1:44010: Unauthorized request from 
+2026/12/14 20:29:08 INFO  : //kpg-adv-r1.kdbx: GET from 127.0.0.1:44010
+2026/12/14 20:31:20 INFO  : /kpg-adv-r1.kdbx: 127.0.0.1:32904: Unauthorized request from 
+2026/12/14 20:31:21 INFO  : //kpg-adv-r1.kdbx: GET from 127.0.0.1:32904
+2026/12/14 20:31:22 INFO  : /kpg-adv-r1_tmp_36982568.kdbx: 127.0.0.1:32904: Unauthorized request from 
+2026/12/14 20:31:22 INFO  : //kpg-adv-r1_tmp_36982568.kdbx: PUT from 127.0.0.1:32904
+2026/12/14 20:31:22 INFO  : /kpg-adv-r1_tmp_36982568.kdbx: 127.0.0.1:39016: Unauthorized request from 
+2026/12/14 20:31:23 INFO  : kpg-adv-r1_tmp_36982568.kdbx: Moved (server-side) to: kpg-adv-r1.kdbx
+2026/12/14 20:31:23 INFO  : //kpg-adv-r1_tmp_36982568.kdbx: MOVE from 127.0.0.1:39016
+2026/12/14 20:31:23 ERROR : Failed to stat node: file does not exist
+2026/12/14 20:32:12 INFO  : Signal received: terminated
+2026/12/14 20:32:12 INFO  : Exiting...
+2026/12/14 20:36:14 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 20:36:14 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 20:36:14 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 20:36:16 INFO  : //: PROPFIND from 127.0.0.1:42542
+2026/12/14 20:37:22 INFO  : /kpg-adv-r1.kdbx: 127.0.0.1:49670: Unauthorized request from 
+2026/12/14 20:37:22 INFO  : //kpg-adv-r1.kdbx: GET from 127.0.0.1:49670
+2026/12/14 20:37:23 INFO  : /kpg-adv-r1_tmp_32604373.kdbx: 127.0.0.1:49670: Unauthorized request from 
+2026/12/14 20:37:23 INFO  : //kpg-adv-r1_tmp_32604373.kdbx: PUT from 127.0.0.1:49670
+2026/12/14 20:37:23 INFO  : /kpg-adv-r1_tmp_32604373.kdbx: 127.0.0.1:49678: Unauthorized request from 
+2026/12/14 20:37:23 INFO  : kpg-adv-r1_tmp_32604373.kdbx: Moved (server-side) to: kpg-adv-r1.kdbx
+2026/12/14 20:37:23 INFO  : //kpg-adv-r1_tmp_32604373.kdbx: MOVE from 127.0.0.1:49678
+2026/12/14 20:37:23 ERROR : Failed to stat node: file does not exist
+2026/12/14 20:39:05 INFO  : /: 127.0.0.1:35078: Unauthorized request from 
+2026/12/14 20:41:29 INFO  : /: 127.0.0.1:50552: Unauthorized request from 
+2026/12/14 20:43:55 INFO  : /: 127.0.0.1:57506: Unauthorized request from 
+2026/12/14 20:48:14 INFO  : /: 127.0.0.1:60976: Unauthorized request from 
+2026/12/14 20:58:36 INFO  : /: 127.0.0.1:39978: Unauthorized request from 
+2026/12/14 20:59:41 INFO  : /: 127.0.0.1:34476: Unauthorized request from 
+2026/12/14 20:59:42 INFO  : //: PROPFIND from 127.0.0.1:34476
+2026/12/14 20:59:42 INFO  : /: 127.0.0.1:34476: Unauthorized request from 
+2026/12/14 20:59:42 INFO  : //: PROPFIND from 127.0.0.1:34476
+2026/12/14 20:59:42 INFO  : /: 127.0.0.1:34476: Unauthorized request from 
+2026/12/14 20:59:42 INFO  : //: PROPFIND from 127.0.0.1:34476
+2026/12/14 20:59:54 INFO  : /kpg-adv-r2.kdbx: 127.0.0.1:34476: Unauthorized request from 
+2026/12/14 20:59:54 INFO  : //kpg-adv-r2.kdbx: GET from 127.0.0.1:34476
+2026/12/14 21:02:07 INFO  : /kpg-adv-r2.kdbx: 127.0.0.1:45254: Unauthorized request from 
+2026/12/14 21:02:07 INFO  : //kpg-adv-r2.kdbx: GET from 127.0.0.1:45254
+2026/12/14 21:02:09 INFO  : /kpg-adv-r2_tmp_16222348.kdbx: 127.0.0.1:45254: Unauthorized request from 
+2026/12/14 21:02:09 INFO  : //kpg-adv-r2_tmp_16222348.kdbx: PUT from 127.0.0.1:45254
+2026/12/14 21:02:09 INFO  : /kpg-adv-r2_tmp_16222348.kdbx: 127.0.0.1:45256: Unauthorized request from 
+2026/12/14 21:02:09 INFO  : kpg-adv-r2_tmp_16222348.kdbx: Moved (server-side) to: kpg-adv-r2.kdbx
+2026/12/14 21:02:09 INFO  : //kpg-adv-r2_tmp_16222348.kdbx: MOVE from 127.0.0.1:45256
+2026/12/14 21:02:09 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:02:59 INFO  : Signal received: terminated
+2026/12/14 21:02:59 INFO  : Exiting...
+2026/12/14 21:07:01 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 21:07:01 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 21:07:01 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 21:07:03 INFO  : //: PROPFIND from 127.0.0.1:47112
+2026/12/14 21:08:09 INFO  : /kpg-adv-r2.kdbx: 127.0.0.1:52074: Unauthorized request from 
+2026/12/14 21:08:10 INFO  : //kpg-adv-r2.kdbx: GET from 127.0.0.1:52074
+2026/12/14 21:08:10 INFO  : /kpg-adv-r2_tmp_27139501.kdbx: 127.0.0.1:52074: Unauthorized request from 
+2026/12/14 21:08:10 INFO  : //kpg-adv-r2_tmp_27139501.kdbx: PUT from 127.0.0.1:52074
+2026/12/14 21:08:10 INFO  : /kpg-adv-r2_tmp_27139501.kdbx: 127.0.0.1:52078: Unauthorized request from 
+2026/12/14 21:08:10 INFO  : kpg-adv-r2_tmp_27139501.kdbx: Moved (server-side) to: kpg-adv-r2.kdbx
+2026/12/14 21:08:10 INFO  : //kpg-adv-r2_tmp_27139501.kdbx: MOVE from 127.0.0.1:52078
+2026/12/14 21:08:10 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:09:50 INFO  : /: 127.0.0.1:60344: Unauthorized request from 
+2026/12/14 21:10:55 INFO  : /: 127.0.0.1:34602: Unauthorized request from 
+2026/12/14 21:10:55 INFO  : //: PROPFIND from 127.0.0.1:34602
+2026/12/14 21:10:56 INFO  : /: 127.0.0.1:34602: Unauthorized request from 
+2026/12/14 21:10:56 INFO  : //: PROPFIND from 127.0.0.1:34602
+2026/12/14 21:10:56 INFO  : /: 127.0.0.1:34602: Unauthorized request from 
+2026/12/14 21:10:56 INFO  : //: PROPFIND from 127.0.0.1:34602
+2026/12/14 21:11:08 INFO  : /kpg-adv-r3.kdbx: 127.0.0.1:34602: Unauthorized request from 
+2026/12/14 21:11:08 INFO  : //kpg-adv-r3.kdbx: GET from 127.0.0.1:34602
+2026/12/14 21:13:20 INFO  : /kpg-adv-r3.kdbx: 127.0.0.1:55572: Unauthorized request from 
+2026/12/14 21:13:20 INFO  : //kpg-adv-r3.kdbx: GET from 127.0.0.1:55572
+2026/12/14 21:13:21 INFO  : /kpg-adv-r3_tmp_28606668.kdbx: 127.0.0.1:55572: Unauthorized request from 
+2026/12/14 21:13:21 INFO  : //kpg-adv-r3_tmp_28606668.kdbx: PUT from 127.0.0.1:55572
+2026/12/14 21:13:22 INFO  : /kpg-adv-r3_tmp_28606668.kdbx: 127.0.0.1:40412: Unauthorized request from 
+2026/12/14 21:13:22 INFO  : kpg-adv-r3_tmp_28606668.kdbx: Moved (server-side) to: kpg-adv-r3.kdbx
+2026/12/14 21:13:22 INFO  : //kpg-adv-r3_tmp_28606668.kdbx: MOVE from 127.0.0.1:40412
+2026/12/14 21:13:22 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:14:20 INFO  : Signal received: terminated
+2026/12/14 21:14:20 INFO  : Exiting...
+2026/12/14 21:18:21 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 21:18:21 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 21:18:21 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 21:18:23 INFO  : //: PROPFIND from 127.0.0.1:43526
+2026/12/14 21:19:29 INFO  : /kpg-adv-r3.kdbx: 127.0.0.1:33238: Unauthorized request from 
+2026/12/14 21:19:30 INFO  : //kpg-adv-r3.kdbx: GET from 127.0.0.1:33238
+2026/12/14 21:19:30 INFO  : /kpg-adv-r3_tmp_12444924.kdbx: 127.0.0.1:33238: Unauthorized request from 
+2026/12/14 21:19:30 INFO  : //kpg-adv-r3_tmp_12444924.kdbx: PUT from 127.0.0.1:33238
+2026/12/14 21:19:30 INFO  : /kpg-adv-r3_tmp_12444924.kdbx: 127.0.0.1:33252: Unauthorized request from 
+2026/12/14 21:19:31 INFO  : kpg-adv-r3_tmp_12444924.kdbx: Moved (server-side) to: kpg-adv-r3.kdbx
+2026/12/14 21:19:31 INFO  : //kpg-adv-r3_tmp_12444924.kdbx: MOVE from 127.0.0.1:33252
+2026/12/14 21:19:31 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:21:10 INFO  : /: 127.0.0.1:55206: Unauthorized request from 
+2026/12/14 21:22:15 INFO  : /: 127.0.0.1:59648: Unauthorized request from 
+2026/12/14 21:22:16 INFO  : //: PROPFIND from 127.0.0.1:59648
+2026/12/14 21:22:16 INFO  : /: 127.0.0.1:59648: Unauthorized request from 
+2026/12/14 21:22:16 INFO  : //: PROPFIND from 127.0.0.1:59648
+2026/12/14 21:22:17 INFO  : /: 127.0.0.1:59648: Unauthorized request from 
+2026/12/14 21:22:17 INFO  : //: PROPFIND from 127.0.0.1:59648
+2026/12/14 21:22:28 INFO  : /kpg-adv-r4.kdbx: 127.0.0.1:59648: Unauthorized request from 
+2026/12/14 21:22:28 INFO  : //kpg-adv-r4.kdbx: GET from 127.0.0.1:59648
+2026/12/14 21:24:40 INFO  : /kpg-adv-r4.kdbx: 127.0.0.1:50250: Unauthorized request from 
+2026/12/14 21:24:41 INFO  : //kpg-adv-r4.kdbx: GET from 127.0.0.1:50250
+2026/12/14 21:24:42 INFO  : /kpg-adv-r4_tmp_90400557.kdbx: 127.0.0.1:50250: Unauthorized request from 
+2026/12/14 21:24:42 INFO  : //kpg-adv-r4_tmp_90400557.kdbx: PUT from 127.0.0.1:50250
+2026/12/14 21:24:42 INFO  : /kpg-adv-r4_tmp_90400557.kdbx: 127.0.0.1:47408: Unauthorized request from 
+2026/12/14 21:24:43 INFO  : kpg-adv-r4_tmp_90400557.kdbx: Moved (server-side) to: kpg-adv-r4.kdbx
+2026/12/14 21:24:43 INFO  : //kpg-adv-r4_tmp_90400557.kdbx: MOVE from 127.0.0.1:47408
+2026/12/14 21:24:43 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:25:33 INFO  : Signal received: terminated
+2026/12/14 21:25:33 INFO  : Exiting...
+2026/12/14 21:29:35 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 21:29:35 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 21:29:35 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 21:29:37 INFO  : //: PROPFIND from 127.0.0.1:35450
+2026/12/14 21:30:43 INFO  : /kpg-adv-r4.kdbx: 127.0.0.1:60728: Unauthorized request from 
+2026/12/14 21:30:44 INFO  : //kpg-adv-r4.kdbx: GET from 127.0.0.1:60728
+2026/12/14 21:30:44 INFO  : /kpg-adv-r4_tmp_21723441.kdbx: 127.0.0.1:60728: Unauthorized request from 
+2026/12/14 21:30:44 INFO  : //kpg-adv-r4_tmp_21723441.kdbx: PUT from 127.0.0.1:60728
+2026/12/14 21:30:44 INFO  : /kpg-adv-r4_tmp_21723441.kdbx: 127.0.0.1:60742: Unauthorized request from 
+2026/12/14 21:30:44 INFO  : kpg-adv-r4_tmp_21723441.kdbx: Moved (server-side) to: kpg-adv-r4.kdbx
+2026/12/14 21:30:44 INFO  : //kpg-adv-r4_tmp_21723441.kdbx: MOVE from 127.0.0.1:60742
+2026/12/14 21:30:44 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:32:24 INFO  : /: 127.0.0.1:58824: Unauthorized request from 
+2026/12/14 21:33:33 INFO  : /: 127.0.0.1:50124: Unauthorized request from 
+2026/12/14 21:33:34 INFO  : //: PROPFIND from 127.0.0.1:50124
+2026/12/14 21:33:34 INFO  : /: 127.0.0.1:50124: Unauthorized request from 
+2026/12/14 21:33:34 INFO  : //: PROPFIND from 127.0.0.1:50124
+2026/12/14 21:33:35 INFO  : /: 127.0.0.1:50124: Unauthorized request from 
+2026/12/14 21:33:35 INFO  : //: PROPFIND from 127.0.0.1:50124
+2026/12/14 21:33:47 INFO  : /kpg-bg-d-amcon-r4.kdbx: 127.0.0.1:50124: Unauthorized request from 
+2026/12/14 21:33:47 INFO  : //kpg-bg-d-amcon-r4.kdbx: GET from 127.0.0.1:50124
+2026/12/14 21:36:20 INFO  : /kpg-bg-d-amcon-r4.kdbx: 127.0.0.1:42606: Unauthorized request from 
+2026/12/14 21:36:20 INFO  : //kpg-bg-d-amcon-r4.kdbx: GET from 127.0.0.1:42606
+2026/12/14 21:36:21 INFO  : /kpg-bg-d-amcon-r4_tmp_16102753.kdbx: 127.0.0.1:42606: Unauthorized request from 
+2026/12/14 21:36:21 INFO  : //kpg-bg-d-amcon-r4_tmp_16102753.kdbx: PUT from 127.0.0.1:42606
+2026/12/14 21:36:21 INFO  : /kpg-bg-d-amcon-r4_tmp_16102753.kdbx: 127.0.0.1:34038: Unauthorized request from 
+2026/12/14 21:36:21 INFO  : kpg-bg-d-amcon-r4_tmp_16102753.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r4.kdbx
+2026/12/14 21:36:21 INFO  : //kpg-bg-d-amcon-r4_tmp_16102753.kdbx: MOVE from 127.0.0.1:34038
+2026/12/14 21:36:21 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:38:22 INFO  : /kpg-bg-d-amcon-r4.kdbx: 127.0.0.1:43040: Unauthorized request from 
+2026/12/14 21:38:22 INFO  : //kpg-bg-d-amcon-r4.kdbx: GET from 127.0.0.1:43040
+2026/12/14 21:38:22 INFO  : /kpg-bg-d-amcon-r4_tmp_28217721.kdbx: 127.0.0.1:43040: Unauthorized request from 
+2026/12/14 21:38:22 INFO  : //kpg-bg-d-amcon-r4_tmp_28217721.kdbx: PUT from 127.0.0.1:43040
+2026/12/14 21:38:22 INFO  : /kpg-bg-d-amcon-r4_tmp_28217721.kdbx: 127.0.0.1:43046: Unauthorized request from 
+2026/12/14 21:38:23 INFO  : kpg-bg-d-amcon-r4_tmp_28217721.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r4.kdbx
+2026/12/14 21:38:23 INFO  : //kpg-bg-d-amcon-r4_tmp_28217721.kdbx: MOVE from 127.0.0.1:43046
+2026/12/14 21:38:23 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:39:11 INFO  : /: 127.0.0.1:40954: Unauthorized request from 
+2026/12/14 21:40:21 INFO  : /: 127.0.0.1:50332: Unauthorized request from 
+2026/12/14 21:40:22 INFO  : //: PROPFIND from 127.0.0.1:50332
+2026/12/14 21:40:22 INFO  : /: 127.0.0.1:50332: Unauthorized request from 
+2026/12/14 21:40:22 INFO  : //: PROPFIND from 127.0.0.1:50332
+2026/12/14 21:40:22 INFO  : /: 127.0.0.1:50332: Unauthorized request from 
+2026/12/14 21:40:22 INFO  : //: PROPFIND from 127.0.0.1:50332
+2026/12/14 21:40:34 INFO  : /kpg-bg-d-amcon-r5.kdbx: 127.0.0.1:50332: Unauthorized request from 
+2026/12/14 21:40:34 INFO  : //kpg-bg-d-amcon-r5.kdbx: GET from 127.0.0.1:50332
+2026/12/14 21:43:09 INFO  : /kpg-bg-d-amcon-r5.kdbx: 127.0.0.1:46448: Unauthorized request from 
+2026/12/14 21:43:09 INFO  : //kpg-bg-d-amcon-r5.kdbx: GET from 127.0.0.1:46448
+2026/12/14 21:43:09 INFO  : /kpg-bg-d-amcon-r5_tmp_88449152.kdbx: 127.0.0.1:46448: Unauthorized request from 
+2026/12/14 21:43:09 INFO  : //kpg-bg-d-amcon-r5_tmp_88449152.kdbx: PUT from 127.0.0.1:46448
+2026/12/14 21:43:09 INFO  : /kpg-bg-d-amcon-r5_tmp_88449152.kdbx: 127.0.0.1:53964: Unauthorized request from 
+2026/12/14 21:43:10 INFO  : kpg-bg-d-amcon-r5_tmp_88449152.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r5.kdbx
+2026/12/14 21:43:10 INFO  : //kpg-bg-d-amcon-r5_tmp_88449152.kdbx: MOVE from 127.0.0.1:53964
+2026/12/14 21:43:10 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:45:11 INFO  : /kpg-bg-d-amcon-r5.kdbx: 127.0.0.1:47620: Unauthorized request from 
+2026/12/14 21:45:11 INFO  : //kpg-bg-d-amcon-r5.kdbx: GET from 127.0.0.1:47620
+2026/12/14 21:45:11 INFO  : /kpg-bg-d-amcon-r5_tmp_25093953.kdbx: 127.0.0.1:47620: Unauthorized request from 
+2026/12/14 21:45:11 INFO  : //kpg-bg-d-amcon-r5_tmp_25093953.kdbx: PUT from 127.0.0.1:47620
+2026/12/14 21:45:11 INFO  : /kpg-bg-d-amcon-r5_tmp_25093953.kdbx: 127.0.0.1:53532: Unauthorized request from 
+2026/12/14 21:45:12 INFO  : kpg-bg-d-amcon-r5_tmp_25093953.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r5.kdbx
+2026/12/14 21:45:12 INFO  : //kpg-bg-d-amcon-r5_tmp_25093953.kdbx: MOVE from 127.0.0.1:53532
+2026/12/14 21:45:12 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:46:01 INFO  : /: 127.0.0.1:54708: Unauthorized request from 
+2026/12/14 21:47:11 INFO  : /: 127.0.0.1:53442: Unauthorized request from 
+2026/12/14 21:47:12 INFO  : //: PROPFIND from 127.0.0.1:53442
+2026/12/14 21:47:12 INFO  : /: 127.0.0.1:53442: Unauthorized request from 
+2026/12/14 21:47:12 INFO  : //: PROPFIND from 127.0.0.1:53442
+2026/12/14 21:47:13 INFO  : /: 127.0.0.1:53442: Unauthorized request from 
+2026/12/14 21:47:13 INFO  : //: PROPFIND from 127.0.0.1:53442
+2026/12/14 21:47:24 INFO  : /kpg-bg-d-amcon-r6.kdbx: 127.0.0.1:53442: Unauthorized request from 
+2026/12/14 21:47:24 INFO  : //kpg-bg-d-amcon-r6.kdbx: GET from 127.0.0.1:53442
+2026/12/14 21:49:58 INFO  : /kpg-bg-d-amcon-r6.kdbx: 127.0.0.1:60478: Unauthorized request from 
+2026/12/14 21:49:58 INFO  : //kpg-bg-d-amcon-r6.kdbx: GET from 127.0.0.1:60478
+2026/12/14 21:49:58 INFO  : /kpg-bg-d-amcon-r6_tmp_74736794.kdbx: 127.0.0.1:60478: Unauthorized request from 
+2026/12/14 21:49:58 INFO  : //kpg-bg-d-amcon-r6_tmp_74736794.kdbx: PUT from 127.0.0.1:60478
+2026/12/14 21:49:58 INFO  : /kpg-bg-d-amcon-r6_tmp_74736794.kdbx: 127.0.0.1:54776: Unauthorized request from 
+2026/12/14 21:49:59 INFO  : kpg-bg-d-amcon-r6_tmp_74736794.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r6.kdbx
+2026/12/14 21:49:59 INFO  : //kpg-bg-d-amcon-r6_tmp_74736794.kdbx: MOVE from 127.0.0.1:54776
+2026/12/14 21:49:59 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:51:59 INFO  : /kpg-bg-d-amcon-r6.kdbx: 127.0.0.1:56540: Unauthorized request from 
+2026/12/14 21:52:00 INFO  : //kpg-bg-d-amcon-r6.kdbx: GET from 127.0.0.1:56540
+2026/12/14 21:52:00 INFO  : /kpg-bg-d-amcon-r6_tmp_13155808.kdbx: 127.0.0.1:56540: Unauthorized request from 
+2026/12/14 21:52:00 INFO  : //kpg-bg-d-amcon-r6_tmp_13155808.kdbx: PUT from 127.0.0.1:56540
+2026/12/14 21:52:00 INFO  : /kpg-bg-d-amcon-r6_tmp_13155808.kdbx: 127.0.0.1:56556: Unauthorized request from 
+2026/12/14 21:52:00 INFO  : kpg-bg-d-amcon-r6_tmp_13155808.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r6.kdbx
+2026/12/14 21:52:00 INFO  : //kpg-bg-d-amcon-r6_tmp_13155808.kdbx: MOVE from 127.0.0.1:56556
+2026/12/14 21:52:00 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:52:49 INFO  : /: 127.0.0.1:53934: Unauthorized request from 
+2026/12/14 21:53:58 INFO  : /: 127.0.0.1:37810: Unauthorized request from 
+2026/12/14 21:53:59 INFO  : //: PROPFIND from 127.0.0.1:37810
+2026/12/14 21:53:59 INFO  : /: 127.0.0.1:37810: Unauthorized request from 
+2026/12/14 21:53:59 INFO  : //: PROPFIND from 127.0.0.1:37810
+2026/12/14 21:53:59 INFO  : /: 127.0.0.1:37810: Unauthorized request from 
+2026/12/14 21:53:59 INFO  : //: PROPFIND from 127.0.0.1:37810
+2026/12/14 21:54:11 INFO  : /kpg-bg-d-amcon-r7.kdbx: 127.0.0.1:37810: Unauthorized request from 
+2026/12/14 21:54:11 INFO  : //kpg-bg-d-amcon-r7.kdbx: GET from 127.0.0.1:37810
+2026/12/14 21:56:45 INFO  : /kpg-bg-d-amcon-r7.kdbx: 127.0.0.1:44152: Unauthorized request from 
+2026/12/14 21:56:45 INFO  : //kpg-bg-d-amcon-r7.kdbx: GET from 127.0.0.1:44152
+2026/12/14 21:56:45 INFO  : /kpg-bg-d-amcon-r7_tmp_39626993.kdbx: 127.0.0.1:44152: Unauthorized request from 
+2026/12/14 21:56:45 INFO  : //kpg-bg-d-amcon-r7_tmp_39626993.kdbx: PUT from 127.0.0.1:44152
+2026/12/14 21:56:45 INFO  : /kpg-bg-d-amcon-r7_tmp_39626993.kdbx: 127.0.0.1:45968: Unauthorized request from 
+2026/12/14 21:56:46 INFO  : kpg-bg-d-amcon-r7_tmp_39626993.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r7.kdbx
+2026/12/14 21:56:46 INFO  : //kpg-bg-d-amcon-r7_tmp_39626993.kdbx: MOVE from 127.0.0.1:45968
+2026/12/14 21:56:46 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:58:47 INFO  : /kpg-bg-d-amcon-r7.kdbx: 127.0.0.1:49668: Unauthorized request from 
+2026/12/14 21:58:48 INFO  : //kpg-bg-d-amcon-r7.kdbx: GET from 127.0.0.1:49668
+2026/12/14 21:58:48 INFO  : /kpg-bg-d-amcon-r7_tmp_35238546.kdbx: 127.0.0.1:49668: Unauthorized request from 
+2026/12/14 21:58:48 INFO  : //kpg-bg-d-amcon-r7_tmp_35238546.kdbx: PUT from 127.0.0.1:49668
+2026/12/14 21:58:48 INFO  : /kpg-bg-d-amcon-r7_tmp_35238546.kdbx: 127.0.0.1:49680: Unauthorized request from 
+2026/12/14 21:58:49 INFO  : kpg-bg-d-amcon-r7_tmp_35238546.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r7.kdbx
+2026/12/14 21:58:49 INFO  : //kpg-bg-d-amcon-r7_tmp_35238546.kdbx: MOVE from 127.0.0.1:49680
+2026/12/14 21:58:49 ERROR : Failed to stat node: file does not exist
+2026/12/14 21:59:37 INFO  : /: 127.0.0.1:53562: Unauthorized request from 
+2026/12/14 22:00:47 INFO  : /: 127.0.0.1:54958: Unauthorized request from 
+2026/12/14 22:00:47 INFO  : //: PROPFIND from 127.0.0.1:54958
+2026/12/14 22:00:47 INFO  : /: 127.0.0.1:54958: Unauthorized request from 
+2026/12/14 22:00:47 INFO  : //: PROPFIND from 127.0.0.1:54958
+2026/12/14 22:00:48 INFO  : /: 127.0.0.1:54958: Unauthorized request from 
+2026/12/14 22:00:48 INFO  : //: PROPFIND from 127.0.0.1:54958
+2026/12/14 22:01:00 INFO  : /kpg-bg-d-amcon-r8.kdbx: 127.0.0.1:54958: Unauthorized request from 
+2026/12/14 22:01:00 INFO  : //kpg-bg-d-amcon-r8.kdbx: GET from 127.0.0.1:54958
+2026/12/14 22:03:34 INFO  : /kpg-bg-d-amcon-r8.kdbx: 127.0.0.1:43490: Unauthorized request from 
+2026/12/14 22:03:34 INFO  : //kpg-bg-d-amcon-r8.kdbx: GET from 127.0.0.1:43490
+2026/12/14 22:03:34 INFO  : /kpg-bg-d-amcon-r8_tmp_21294282.kdbx: 127.0.0.1:43490: Unauthorized request from 
+2026/12/14 22:03:34 INFO  : //kpg-bg-d-amcon-r8_tmp_21294282.kdbx: PUT from 127.0.0.1:43490
+2026/12/14 22:03:35 INFO  : /kpg-bg-d-amcon-r8_tmp_21294282.kdbx: 127.0.0.1:33814: Unauthorized request from 
+2026/12/14 22:03:35 INFO  : kpg-bg-d-amcon-r8_tmp_21294282.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r8.kdbx
+2026/12/14 22:03:35 INFO  : //kpg-bg-d-amcon-r8_tmp_21294282.kdbx: MOVE from 127.0.0.1:33814
+2026/12/14 22:03:35 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:05:36 INFO  : /kpg-bg-d-amcon-r8.kdbx: 127.0.0.1:37120: Unauthorized request from 
+2026/12/14 22:05:36 INFO  : //kpg-bg-d-amcon-r8.kdbx: GET from 127.0.0.1:37120
+2026/12/14 22:05:36 INFO  : /kpg-bg-d-amcon-r8_tmp_23128732.kdbx: 127.0.0.1:37120: Unauthorized request from 
+2026/12/14 22:05:36 INFO  : //kpg-bg-d-amcon-r8_tmp_23128732.kdbx: PUT from 127.0.0.1:37120
+2026/12/14 22:05:36 INFO  : /kpg-bg-d-amcon-r8_tmp_23128732.kdbx: 127.0.0.1:37134: Unauthorized request from 
+2026/12/14 22:05:37 INFO  : kpg-bg-d-amcon-r8_tmp_23128732.kdbx: Moved (server-side) to: kpg-bg-d-amcon-r8.kdbx
+2026/12/14 22:05:37 INFO  : //kpg-bg-d-amcon-r8_tmp_23128732.kdbx: MOVE from 127.0.0.1:37134
+2026/12/14 22:05:37 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:06:17 INFO  : /: 127.0.0.1:51906: Unauthorized request from 
+2026/12/14 22:06:17 INFO  : Signal received: terminated
+2026/12/14 22:06:17 INFO  : Exiting...
+2026/12/14 22:10:01 NOTICE: Config file "<home>/.config/rclone/rclone.conf" not found - using defaults
+2026/12/14 22:10:01 INFO  : Using --user kpg --pass XXXX as authenticated user
+2026/12/14 22:10:01 NOTICE: Local file system at <home>/kpg-emulator/server/root: WebDav Server started on [http://[::]:8080/]
+2026/12/14 22:10:03 INFO  : //: PROPFIND from 127.0.0.1:38016
+2026/12/14 22:10:03 INFO  : /: 127.0.0.1:38020: Unauthorized request from 
+2026/12/14 22:12:18 INFO  : /: 127.0.0.1:56888: Unauthorized request from 
+2026/12/14 22:12:18 INFO  : //: PROPFIND from 127.0.0.1:56888
+2026/12/14 22:12:19 INFO  : /: 127.0.0.1:56888: Unauthorized request from 
+2026/12/14 22:12:19 INFO  : //: PROPFIND from 127.0.0.1:56888
+2026/12/14 22:12:19 INFO  : /: 127.0.0.1:56888: Unauthorized request from 
+2026/12/14 22:12:19 INFO  : //: PROPFIND from 127.0.0.1:56888
+2026/12/14 22:12:31 INFO  : /kpg-bg-b-amcoff-r2.kdbx: 127.0.0.1:56888: Unauthorized request from 
+2026/12/14 22:12:31 INFO  : //kpg-bg-b-amcoff-r2.kdbx: GET from 127.0.0.1:56888
+2026/12/14 22:14:08 INFO  : /kpg-bg-b-amcoff-r2.kdbx: 127.0.0.1:39112: Unauthorized request from 
+2026/12/14 22:14:08 INFO  : //kpg-bg-b-amcoff-r2.kdbx: GET from 127.0.0.1:39112
+2026/12/14 22:16:39 INFO  : /kpg-bg-b-amcoff-r2.kdbx: 127.0.0.1:35032: Unauthorized request from 
+2026/12/14 22:16:40 INFO  : //kpg-bg-b-amcoff-r2.kdbx: GET from 127.0.0.1:35032
+2026/12/14 22:17:49 INFO  : /: 127.0.0.1:56870: Unauthorized request from 
+2026/12/14 22:20:03 INFO  : /: 127.0.0.1:38788: Unauthorized request from 
+2026/12/14 22:20:04 INFO  : //: PROPFIND from 127.0.0.1:38788
+2026/12/14 22:20:04 INFO  : /: 127.0.0.1:38788: Unauthorized request from 
+2026/12/14 22:20:04 INFO  : //: PROPFIND from 127.0.0.1:38788
+2026/12/14 22:20:05 INFO  : /: 127.0.0.1:38788: Unauthorized request from 
+2026/12/14 22:20:05 INFO  : //: PROPFIND from 127.0.0.1:38788
+2026/12/14 22:20:17 INFO  : /kpg-bg-b-amcoff-r3.kdbx: 127.0.0.1:38788: Unauthorized request from 
+2026/12/14 22:20:17 INFO  : //kpg-bg-b-amcoff-r3.kdbx: GET from 127.0.0.1:38788
+2026/12/14 22:21:54 INFO  : /kpg-bg-b-amcoff-r3.kdbx: 127.0.0.1:38788: Unauthorized request from 
+2026/12/14 22:21:54 INFO  : //kpg-bg-b-amcoff-r3.kdbx: GET from 127.0.0.1:38788
+2026/12/14 22:24:23 INFO  : /kpg-bg-b-amcoff-r3.kdbx: 127.0.0.1:33536: Unauthorized request from 
+2026/12/14 22:24:24 INFO  : //kpg-bg-b-amcoff-r3.kdbx: GET from 127.0.0.1:33536
+2026/12/14 22:28:08 INFO  : /: 127.0.0.1:51000: Unauthorized request from 
+2026/12/14 22:28:38 INFO  : /: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:28:38 INFO  : //: PROPFIND from 127.0.0.1:58422
+2026/12/14 22:28:38 INFO  : /: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:28:39 INFO  : //: PROPFIND from 127.0.0.1:58422
+2026/12/14 22:28:39 INFO  : /: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:28:39 INFO  : //: PROPFIND from 127.0.0.1:58422
+2026/12/14 22:28:46 INFO  : /kpg-bn-k2a-2kkx-0.kdbx: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:28:46 INFO  : //kpg-bn-k2a-2kkx-0.kdbx: GET from 127.0.0.1:58422
+2026/12/14 22:29:14 INFO  : /kpg-bn-k2a-2kkx-0.kdbx: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:29:14 INFO  : //kpg-bn-k2a-2kkx-0.kdbx: GET from 127.0.0.1:58422
+2026/12/14 22:29:17 INFO  : /kpg-bn-k2a-2kkx-0.kdbx: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:29:17 INFO  : //kpg-bn-k2a-2kkx-0.kdbx: GET from 127.0.0.1:58422
+2026/12/14 22:29:18 INFO  : /kpg-bn-k2a-2kkx-0_tmp_13541461.kdbx: 127.0.0.1:58422: Unauthorized request from 
+2026/12/14 22:29:18 INFO  : //kpg-bn-k2a-2kkx-0_tmp_13541461.kdbx: PUT from 127.0.0.1:58422
+2026/12/14 22:29:18 INFO  : /kpg-bn-k2a-2kkx-0_tmp_13541461.kdbx: 127.0.0.1:53532: Unauthorized request from 
+2026/12/14 22:29:19 INFO  : kpg-bn-k2a-2kkx-0_tmp_13541461.kdbx: Moved (server-side) to: kpg-bn-k2a-2kkx-0.kdbx
+2026/12/14 22:29:19 INFO  : //kpg-bn-k2a-2kkx-0_tmp_13541461.kdbx: MOVE from 127.0.0.1:53532
+2026/12/14 22:29:19 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:29:42 INFO  : /: 127.0.0.1:52804: Unauthorized request from 
+2026/12/14 22:30:12 INFO  : /: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:12 INFO  : //: PROPFIND from 127.0.0.1:52374
+2026/12/14 22:30:13 INFO  : /: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:13 INFO  : //: PROPFIND from 127.0.0.1:52374
+2026/12/14 22:30:13 INFO  : /: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:14 INFO  : //: PROPFIND from 127.0.0.1:52374
+2026/12/14 22:30:21 INFO  : /kpg-bn-k2a-2kkx-1.kdbx: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:21 INFO  : //kpg-bn-k2a-2kkx-1.kdbx: GET from 127.0.0.1:52374
+2026/12/14 22:30:47 INFO  : /kpg-bn-k2a-2kkx-1.kdbx: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:47 INFO  : //kpg-bn-k2a-2kkx-1.kdbx: GET from 127.0.0.1:52374
+2026/12/14 22:30:50 INFO  : /kpg-bn-k2a-2kkx-1.kdbx: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:50 INFO  : //kpg-bn-k2a-2kkx-1.kdbx: GET from 127.0.0.1:52374
+2026/12/14 22:30:51 INFO  : /kpg-bn-k2a-2kkx-1_tmp_17394924.kdbx: 127.0.0.1:52374: Unauthorized request from 
+2026/12/14 22:30:51 INFO  : //kpg-bn-k2a-2kkx-1_tmp_17394924.kdbx: PUT from 127.0.0.1:52374
+2026/12/14 22:30:51 INFO  : /kpg-bn-k2a-2kkx-1_tmp_17394924.kdbx: 127.0.0.1:34104: Unauthorized request from 
+2026/12/14 22:30:52 INFO  : kpg-bn-k2a-2kkx-1_tmp_17394924.kdbx: Moved (server-side) to: kpg-bn-k2a-2kkx-1.kdbx
+2026/12/14 22:30:52 INFO  : //kpg-bn-k2a-2kkx-1_tmp_17394924.kdbx: MOVE from 127.0.0.1:34104
+2026/12/14 22:30:52 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:31:13 INFO  : /: 127.0.0.1:55312: Unauthorized request from 
+2026/12/14 22:31:40 INFO  : /: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:31:41 INFO  : //: PROPFIND from 127.0.0.1:46168
+2026/12/14 22:31:41 INFO  : /: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:31:41 INFO  : //: PROPFIND from 127.0.0.1:46168
+2026/12/14 22:31:42 INFO  : /: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:31:42 INFO  : //: PROPFIND from 127.0.0.1:46168
+2026/12/14 22:31:49 INFO  : /kpg-bn-k2a-2kxx-0.kdbx: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:31:49 INFO  : //kpg-bn-k2a-2kxx-0.kdbx: GET from 127.0.0.1:46168
+2026/12/14 22:32:15 INFO  : /kpg-bn-k2a-2kxx-0.kdbx: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:32:15 INFO  : //kpg-bn-k2a-2kxx-0.kdbx: GET from 127.0.0.1:46168
+2026/12/14 22:32:19 INFO  : /kpg-bn-k2a-2kxx-0.kdbx: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:32:19 INFO  : //kpg-bn-k2a-2kxx-0.kdbx: GET from 127.0.0.1:46168
+2026/12/14 22:32:20 INFO  : /kpg-bn-k2a-2kxx-0_tmp_15361313.kdbx: 127.0.0.1:46168: Unauthorized request from 
+2026/12/14 22:32:20 INFO  : //kpg-bn-k2a-2kxx-0_tmp_15361313.kdbx: PUT from 127.0.0.1:46168
+2026/12/14 22:32:20 INFO  : /kpg-bn-k2a-2kxx-0_tmp_15361313.kdbx: 127.0.0.1:39216: Unauthorized request from 
+2026/12/14 22:32:20 INFO  : kpg-bn-k2a-2kxx-0_tmp_15361313.kdbx: Moved (server-side) to: kpg-bn-k2a-2kxx-0.kdbx
+2026/12/14 22:32:20 INFO  : //kpg-bn-k2a-2kxx-0_tmp_15361313.kdbx: MOVE from 127.0.0.1:39216
+2026/12/14 22:32:20 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:32:40 INFO  : /: 127.0.0.1:38532: Unauthorized request from 
+2026/12/14 22:33:07 INFO  : /: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:07 INFO  : //: PROPFIND from 127.0.0.1:59986
+2026/12/14 22:33:08 INFO  : /: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:08 INFO  : //: PROPFIND from 127.0.0.1:59986
+2026/12/14 22:33:08 INFO  : /: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:08 INFO  : //: PROPFIND from 127.0.0.1:59986
+2026/12/14 22:33:16 INFO  : /kpg-bn-k2a-2kxx-1.kdbx: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:16 INFO  : //kpg-bn-k2a-2kxx-1.kdbx: GET from 127.0.0.1:59986
+2026/12/14 22:33:41 INFO  : /kpg-bn-k2a-2kxx-1.kdbx: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:41 INFO  : //kpg-bn-k2a-2kxx-1.kdbx: GET from 127.0.0.1:59986
+2026/12/14 22:33:44 INFO  : /kpg-bn-k2a-2kxx-1.kdbx: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:44 INFO  : //kpg-bn-k2a-2kxx-1.kdbx: GET from 127.0.0.1:59986
+2026/12/14 22:33:45 INFO  : /kpg-bn-k2a-2kxx-1_tmp_28597282.kdbx: 127.0.0.1:59986: Unauthorized request from 
+2026/12/14 22:33:45 INFO  : //kpg-bn-k2a-2kxx-1_tmp_28597282.kdbx: PUT from 127.0.0.1:59986
+2026/12/14 22:33:45 INFO  : /kpg-bn-k2a-2kxx-1_tmp_28597282.kdbx: 127.0.0.1:41796: Unauthorized request from 
+2026/12/14 22:33:45 INFO  : kpg-bn-k2a-2kxx-1_tmp_28597282.kdbx: Moved (server-side) to: kpg-bn-k2a-2kxx-1.kdbx
+2026/12/14 22:33:45 INFO  : //kpg-bn-k2a-2kxx-1_tmp_28597282.kdbx: MOVE from 127.0.0.1:41796
+2026/12/14 22:33:45 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:34:05 INFO  : /: 127.0.0.1:35022: Unauthorized request from 
+2026/12/14 22:34:32 INFO  : /: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:34:32 INFO  : //: PROPFIND from 127.0.0.1:36094
+2026/12/14 22:34:32 INFO  : /: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:34:33 INFO  : //: PROPFIND from 127.0.0.1:36094
+2026/12/14 22:34:33 INFO  : /: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:34:33 INFO  : //: PROPFIND from 127.0.0.1:36094
+2026/12/14 22:34:41 INFO  : /kpg-bn-k2a-3x-0.kdbx: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:34:41 INFO  : //kpg-bn-k2a-3x-0.kdbx: GET from 127.0.0.1:36094
+2026/12/14 22:35:08 INFO  : /kpg-bn-k2a-3x-0.kdbx: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:35:08 INFO  : //kpg-bn-k2a-3x-0.kdbx: GET from 127.0.0.1:36094
+2026/12/14 22:35:11 INFO  : /kpg-bn-k2a-3x-0.kdbx: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:35:11 INFO  : //kpg-bn-k2a-3x-0.kdbx: GET from 127.0.0.1:36094
+2026/12/14 22:35:12 INFO  : /kpg-bn-k2a-3x-0_tmp_18802703.kdbx: 127.0.0.1:36094: Unauthorized request from 
+2026/12/14 22:35:12 INFO  : //kpg-bn-k2a-3x-0_tmp_18802703.kdbx: PUT from 127.0.0.1:36094
+2026/12/14 22:35:12 INFO  : /kpg-bn-k2a-3x-0_tmp_18802703.kdbx: 127.0.0.1:60214: Unauthorized request from 
+2026/12/14 22:35:13 INFO  : kpg-bn-k2a-3x-0_tmp_18802703.kdbx: Moved (server-side) to: kpg-bn-k2a-3x-0.kdbx
+2026/12/14 22:35:13 INFO  : //kpg-bn-k2a-3x-0_tmp_18802703.kdbx: MOVE from 127.0.0.1:60214
+2026/12/14 22:35:13 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:35:32 INFO  : /: 127.0.0.1:41306: Unauthorized request from 
+2026/12/14 22:35:57 INFO  : /: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:35:58 INFO  : //: PROPFIND from 127.0.0.1:51946
+2026/12/14 22:35:58 INFO  : /: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:35:58 INFO  : //: PROPFIND from 127.0.0.1:51946
+2026/12/14 22:35:59 INFO  : /: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:35:59 INFO  : //: PROPFIND from 127.0.0.1:51946
+2026/12/14 22:36:06 INFO  : /kpg-bn-k2a-3x-1.kdbx: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:36:07 INFO  : //kpg-bn-k2a-3x-1.kdbx: GET from 127.0.0.1:51946
+2026/12/14 22:36:30 INFO  : /kpg-bn-k2a-3x-1.kdbx: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:36:30 INFO  : //kpg-bn-k2a-3x-1.kdbx: GET from 127.0.0.1:51946
+2026/12/14 22:36:33 INFO  : /kpg-bn-k2a-3x-1.kdbx: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:36:34 INFO  : //kpg-bn-k2a-3x-1.kdbx: GET from 127.0.0.1:51946
+2026/12/14 22:36:34 INFO  : /kpg-bn-k2a-3x-1_tmp_17827196.kdbx: 127.0.0.1:51946: Unauthorized request from 
+2026/12/14 22:36:34 INFO  : //kpg-bn-k2a-3x-1_tmp_17827196.kdbx: PUT from 127.0.0.1:51946
+2026/12/14 22:36:35 INFO  : /kpg-bn-k2a-3x-1_tmp_17827196.kdbx: 127.0.0.1:32790: Unauthorized request from 
+2026/12/14 22:36:35 INFO  : kpg-bn-k2a-3x-1_tmp_17827196.kdbx: Moved (server-side) to: kpg-bn-k2a-3x-1.kdbx
+2026/12/14 22:36:35 INFO  : //kpg-bn-k2a-3x-1_tmp_17827196.kdbx: MOVE from 127.0.0.1:32790
+2026/12/14 22:36:35 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:36:56 INFO  : /: 127.0.0.1:49418: Unauthorized request from 
+2026/12/14 22:37:25 INFO  : /: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:37:25 INFO  : //: PROPFIND from 127.0.0.1:40436
+2026/12/14 22:37:25 INFO  : /: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:37:25 INFO  : //: PROPFIND from 127.0.0.1:40436
+2026/12/14 22:37:26 INFO  : /: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:37:26 INFO  : //: PROPFIND from 127.0.0.1:40436
+2026/12/14 22:37:34 INFO  : /kpg-bn-k2a-3w-0.kdbx: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:37:34 INFO  : //kpg-bn-k2a-3w-0.kdbx: GET from 127.0.0.1:40436
+2026/12/14 22:37:57 INFO  : /kpg-bn-k2a-3w-0.kdbx: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:37:58 INFO  : //kpg-bn-k2a-3w-0.kdbx: GET from 127.0.0.1:40436
+2026/12/14 22:38:01 INFO  : /kpg-bn-k2a-3w-0.kdbx: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:38:01 INFO  : //kpg-bn-k2a-3w-0.kdbx: GET from 127.0.0.1:40436
+2026/12/14 22:38:02 INFO  : /kpg-bn-k2a-3w-0_tmp_56826807.kdbx: 127.0.0.1:40436: Unauthorized request from 
+2026/12/14 22:38:02 INFO  : //kpg-bn-k2a-3w-0_tmp_56826807.kdbx: PUT from 127.0.0.1:40436
+2026/12/14 22:38:02 INFO  : /kpg-bn-k2a-3w-0_tmp_56826807.kdbx: 127.0.0.1:42600: Unauthorized request from 
+2026/12/14 22:38:02 INFO  : kpg-bn-k2a-3w-0_tmp_56826807.kdbx: Moved (server-side) to: kpg-bn-k2a-3w-0.kdbx
+2026/12/14 22:38:02 INFO  : //kpg-bn-k2a-3w-0_tmp_56826807.kdbx: MOVE from 127.0.0.1:42600
+2026/12/14 22:38:02 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:38:21 INFO  : /: 127.0.0.1:43144: Unauthorized request from 
+2026/12/14 22:38:46 INFO  : /: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:38:47 INFO  : //: PROPFIND from 127.0.0.1:51886
+2026/12/14 22:38:47 INFO  : /: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:38:47 INFO  : //: PROPFIND from 127.0.0.1:51886
+2026/12/14 22:38:47 INFO  : /: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:38:47 INFO  : //: PROPFIND from 127.0.0.1:51886
+2026/12/14 22:38:55 INFO  : /kpg-bn-k2a-3w-1.kdbx: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:38:55 INFO  : //kpg-bn-k2a-3w-1.kdbx: GET from 127.0.0.1:51886
+2026/12/14 22:39:17 INFO  : /kpg-bn-k2a-3w-1.kdbx: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:39:17 INFO  : //kpg-bn-k2a-3w-1.kdbx: GET from 127.0.0.1:51886
+2026/12/14 22:39:20 INFO  : /kpg-bn-k2a-3w-1.kdbx: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:39:20 INFO  : //kpg-bn-k2a-3w-1.kdbx: GET from 127.0.0.1:51886
+2026/12/14 22:39:21 INFO  : /kpg-bn-k2a-3w-1_tmp_27626112.kdbx: 127.0.0.1:51886: Unauthorized request from 
+2026/12/14 22:39:21 INFO  : //kpg-bn-k2a-3w-1_tmp_27626112.kdbx: PUT from 127.0.0.1:51886
+2026/12/14 22:39:21 INFO  : /kpg-bn-k2a-3w-1_tmp_27626112.kdbx: 127.0.0.1:36510: Unauthorized request from 
+2026/12/14 22:39:21 INFO  : kpg-bn-k2a-3w-1_tmp_27626112.kdbx: Moved (server-side) to: kpg-bn-k2a-3w-1.kdbx
+2026/12/14 22:39:21 INFO  : //kpg-bn-k2a-3w-1_tmp_27626112.kdbx: MOVE from 127.0.0.1:36510
+2026/12/14 22:39:21 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:39:40 INFO  : /: 127.0.0.1:53734: Unauthorized request from 
+2026/12/14 22:40:04 INFO  : /: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:05 INFO  : //: PROPFIND from 127.0.0.1:42448
+2026/12/14 22:40:05 INFO  : /: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:05 INFO  : //: PROPFIND from 127.0.0.1:42448
+2026/12/14 22:40:06 INFO  : /: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:06 INFO  : //: PROPFIND from 127.0.0.1:42448
+2026/12/14 22:40:13 INFO  : /kpg-bn-k2a-4ax-0.kdbx: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:13 INFO  : //kpg-bn-k2a-4ax-0.kdbx: GET from 127.0.0.1:42448
+2026/12/14 22:40:34 INFO  : /kpg-bn-k2a-4ax-0.kdbx: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:34 INFO  : //kpg-bn-k2a-4ax-0.kdbx: GET from 127.0.0.1:42448
+2026/12/14 22:40:38 INFO  : /kpg-bn-k2a-4ax-0.kdbx: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:38 INFO  : //kpg-bn-k2a-4ax-0.kdbx: GET from 127.0.0.1:42448
+2026/12/14 22:40:39 INFO  : /kpg-bn-k2a-4ax-0_tmp_35064173.kdbx: 127.0.0.1:42448: Unauthorized request from 
+2026/12/14 22:40:39 INFO  : //kpg-bn-k2a-4ax-0_tmp_35064173.kdbx: PUT from 127.0.0.1:42448
+2026/12/14 22:40:39 INFO  : /kpg-bn-k2a-4ax-0_tmp_35064173.kdbx: 127.0.0.1:50602: Unauthorized request from 
+2026/12/14 22:40:40 INFO  : kpg-bn-k2a-4ax-0_tmp_35064173.kdbx: Moved (server-side) to: kpg-bn-k2a-4ax-0.kdbx
+2026/12/14 22:40:40 INFO  : //kpg-bn-k2a-4ax-0_tmp_35064173.kdbx: MOVE from 127.0.0.1:50602
+2026/12/14 22:40:40 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:40:58 INFO  : /: 127.0.0.1:39124: Unauthorized request from 
+2026/12/14 22:41:22 INFO  : /: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:23 INFO  : //: PROPFIND from 127.0.0.1:54940
+2026/12/14 22:41:23 INFO  : /: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:23 INFO  : //: PROPFIND from 127.0.0.1:54940
+2026/12/14 22:41:24 INFO  : /: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:24 INFO  : //: PROPFIND from 127.0.0.1:54940
+2026/12/14 22:41:31 INFO  : /kpg-bn-k2a-4ax-1.kdbx: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:31 INFO  : //kpg-bn-k2a-4ax-1.kdbx: GET from 127.0.0.1:54940
+2026/12/14 22:41:53 INFO  : /kpg-bn-k2a-4ax-1.kdbx: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:53 INFO  : //kpg-bn-k2a-4ax-1.kdbx: GET from 127.0.0.1:54940
+2026/12/14 22:41:57 INFO  : /kpg-bn-k2a-4ax-1.kdbx: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:57 INFO  : //kpg-bn-k2a-4ax-1.kdbx: GET from 127.0.0.1:54940
+2026/12/14 22:41:58 INFO  : /kpg-bn-k2a-4ax-1_tmp_30923967.kdbx: 127.0.0.1:54940: Unauthorized request from 
+2026/12/14 22:41:58 INFO  : //kpg-bn-k2a-4ax-1_tmp_30923967.kdbx: PUT from 127.0.0.1:54940
+2026/12/14 22:41:58 INFO  : /kpg-bn-k2a-4ax-1_tmp_30923967.kdbx: 127.0.0.1:35832: Unauthorized request from 
+2026/12/14 22:41:58 INFO  : kpg-bn-k2a-4ax-1_tmp_30923967.kdbx: Moved (server-side) to: kpg-bn-k2a-4ax-1.kdbx
+2026/12/14 22:41:58 INFO  : //kpg-bn-k2a-4ax-1_tmp_30923967.kdbx: MOVE from 127.0.0.1:35832
+2026/12/14 22:41:58 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:42:18 INFO  : /: 127.0.0.1:53012: Unauthorized request from 
+2026/12/14 22:42:40 INFO  : /: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:42:41 INFO  : //: PROPFIND from 127.0.0.1:53974
+2026/12/14 22:42:41 INFO  : /: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:42:41 INFO  : //: PROPFIND from 127.0.0.1:53974
+2026/12/14 22:42:42 INFO  : /: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:42:42 INFO  : //: PROPFIND from 127.0.0.1:53974
+2026/12/14 22:42:49 INFO  : /kpg-bn-k2a-4aw-0.kdbx: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:42:49 INFO  : //kpg-bn-k2a-4aw-0.kdbx: GET from 127.0.0.1:53974
+2026/12/14 22:43:10 INFO  : /kpg-bn-k2a-4aw-0.kdbx: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:43:10 INFO  : //kpg-bn-k2a-4aw-0.kdbx: GET from 127.0.0.1:53974
+2026/12/14 22:43:14 INFO  : /kpg-bn-k2a-4aw-0.kdbx: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:43:14 INFO  : //kpg-bn-k2a-4aw-0.kdbx: GET from 127.0.0.1:53974
+2026/12/14 22:43:14 INFO  : /kpg-bn-k2a-4aw-0_tmp_13586471.kdbx: 127.0.0.1:53974: Unauthorized request from 
+2026/12/14 22:43:14 INFO  : //kpg-bn-k2a-4aw-0_tmp_13586471.kdbx: PUT from 127.0.0.1:53974
+2026/12/14 22:43:15 INFO  : /kpg-bn-k2a-4aw-0_tmp_13586471.kdbx: 127.0.0.1:42254: Unauthorized request from 
+2026/12/14 22:43:15 INFO  : kpg-bn-k2a-4aw-0_tmp_13586471.kdbx: Moved (server-side) to: kpg-bn-k2a-4aw-0.kdbx
+2026/12/14 22:43:15 INFO  : //kpg-bn-k2a-4aw-0_tmp_13586471.kdbx: MOVE from 127.0.0.1:42254
+2026/12/14 22:43:15 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:43:33 INFO  : /: 127.0.0.1:34354: Unauthorized request from 
+2026/12/14 22:43:57 INFO  : /: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:43:57 INFO  : //: PROPFIND from 127.0.0.1:48796
+2026/12/14 22:43:58 INFO  : /: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:43:58 INFO  : //: PROPFIND from 127.0.0.1:48796
+2026/12/14 22:43:58 INFO  : /: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:43:58 INFO  : //: PROPFIND from 127.0.0.1:48796
+2026/12/14 22:44:06 INFO  : /kpg-bn-k2a-4aw-1.kdbx: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:44:06 INFO  : //kpg-bn-k2a-4aw-1.kdbx: GET from 127.0.0.1:48796
+2026/12/14 22:44:28 INFO  : /kpg-bn-k2a-4aw-1.kdbx: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:44:28 INFO  : //kpg-bn-k2a-4aw-1.kdbx: GET from 127.0.0.1:48796
+2026/12/14 22:44:31 INFO  : /kpg-bn-k2a-4aw-1.kdbx: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:44:31 INFO  : //kpg-bn-k2a-4aw-1.kdbx: GET from 127.0.0.1:48796
+2026/12/14 22:44:32 INFO  : /kpg-bn-k2a-4aw-1_tmp_14703137.kdbx: 127.0.0.1:48796: Unauthorized request from 
+2026/12/14 22:44:32 INFO  : //kpg-bn-k2a-4aw-1_tmp_14703137.kdbx: PUT from 127.0.0.1:48796
+2026/12/14 22:44:32 INFO  : /kpg-bn-k2a-4aw-1_tmp_14703137.kdbx: 127.0.0.1:34324: Unauthorized request from 
+2026/12/14 22:44:33 INFO  : kpg-bn-k2a-4aw-1_tmp_14703137.kdbx: Moved (server-side) to: kpg-bn-k2a-4aw-1.kdbx
+2026/12/14 22:44:33 INFO  : //kpg-bn-k2a-4aw-1_tmp_14703137.kdbx: MOVE from 127.0.0.1:34324
+2026/12/14 22:44:33 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:44:51 INFO  : /: 127.0.0.1:52932: Unauthorized request from 
+2026/12/14 22:45:14 INFO  : /: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:14 INFO  : //: PROPFIND from 127.0.0.1:52996
+2026/12/14 22:45:14 INFO  : /: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:14 INFO  : //: PROPFIND from 127.0.0.1:52996
+2026/12/14 22:45:15 INFO  : /: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:15 INFO  : //: PROPFIND from 127.0.0.1:52996
+2026/12/14 22:45:23 INFO  : /kpg-bn-k2a-4bx-0.kdbx: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:23 INFO  : //kpg-bn-k2a-4bx-0.kdbx: GET from 127.0.0.1:52996
+2026/12/14 22:45:46 INFO  : /kpg-bn-k2a-4bx-0.kdbx: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:46 INFO  : //kpg-bn-k2a-4bx-0.kdbx: GET from 127.0.0.1:52996
+2026/12/14 22:45:49 INFO  : /kpg-bn-k2a-4bx-0.kdbx: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:49 INFO  : //kpg-bn-k2a-4bx-0.kdbx: GET from 127.0.0.1:52996
+2026/12/14 22:45:50 INFO  : /kpg-bn-k2a-4bx-0_tmp_25864708.kdbx: 127.0.0.1:52996: Unauthorized request from 
+2026/12/14 22:45:50 INFO  : //kpg-bn-k2a-4bx-0_tmp_25864708.kdbx: PUT from 127.0.0.1:52996
+2026/12/14 22:45:50 INFO  : /kpg-bn-k2a-4bx-0_tmp_25864708.kdbx: 127.0.0.1:56104: Unauthorized request from 
+2026/12/14 22:45:50 INFO  : kpg-bn-k2a-4bx-0_tmp_25864708.kdbx: Moved (server-side) to: kpg-bn-k2a-4bx-0.kdbx
+2026/12/14 22:45:50 INFO  : //kpg-bn-k2a-4bx-0_tmp_25864708.kdbx: MOVE from 127.0.0.1:56104
+2026/12/14 22:45:50 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:46:09 INFO  : /: 127.0.0.1:46932: Unauthorized request from 
+2026/12/14 22:46:32 INFO  : /: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:46:33 INFO  : //: PROPFIND from 127.0.0.1:39334
+2026/12/14 22:46:33 INFO  : /: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:46:33 INFO  : //: PROPFIND from 127.0.0.1:39334
+2026/12/14 22:46:34 INFO  : /: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:46:34 INFO  : //: PROPFIND from 127.0.0.1:39334
+2026/12/14 22:46:41 INFO  : /kpg-bn-k2a-4bx-1.kdbx: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:46:41 INFO  : //kpg-bn-k2a-4bx-1.kdbx: GET from 127.0.0.1:39334
+2026/12/14 22:47:02 INFO  : /kpg-bn-k2a-4bx-1.kdbx: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:47:03 INFO  : //kpg-bn-k2a-4bx-1.kdbx: GET from 127.0.0.1:39334
+2026/12/14 22:47:06 INFO  : /kpg-bn-k2a-4bx-1.kdbx: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:47:06 INFO  : //kpg-bn-k2a-4bx-1.kdbx: GET from 127.0.0.1:39334
+2026/12/14 22:47:07 INFO  : /kpg-bn-k2a-4bx-1_tmp_21409231.kdbx: 127.0.0.1:39334: Unauthorized request from 
+2026/12/14 22:47:07 INFO  : //kpg-bn-k2a-4bx-1_tmp_21409231.kdbx: PUT from 127.0.0.1:39334
+2026/12/14 22:47:07 INFO  : /kpg-bn-k2a-4bx-1_tmp_21409231.kdbx: 127.0.0.1:58646: Unauthorized request from 
+2026/12/14 22:47:07 INFO  : kpg-bn-k2a-4bx-1_tmp_21409231.kdbx: Moved (server-side) to: kpg-bn-k2a-4bx-1.kdbx
+2026/12/14 22:47:07 INFO  : //kpg-bn-k2a-4bx-1_tmp_21409231.kdbx: MOVE from 127.0.0.1:58646
+2026/12/14 22:47:07 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:47:26 INFO  : /: 127.0.0.1:49244: Unauthorized request from 
+2026/12/14 22:47:48 INFO  : /: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:47:49 INFO  : //: PROPFIND from 127.0.0.1:37664
+2026/12/14 22:47:49 INFO  : /: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:47:49 INFO  : //: PROPFIND from 127.0.0.1:37664
+2026/12/14 22:47:50 INFO  : /: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:47:50 INFO  : //: PROPFIND from 127.0.0.1:37664
+2026/12/14 22:47:57 INFO  : /kpg-bn-k2a-4bw-0.kdbx: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:47:57 INFO  : //kpg-bn-k2a-4bw-0.kdbx: GET from 127.0.0.1:37664
+2026/12/14 22:48:21 INFO  : /kpg-bn-k2a-4bw-0.kdbx: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:48:21 INFO  : //kpg-bn-k2a-4bw-0.kdbx: GET from 127.0.0.1:37664
+2026/12/14 22:48:24 INFO  : /kpg-bn-k2a-4bw-0.kdbx: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:48:24 INFO  : //kpg-bn-k2a-4bw-0.kdbx: GET from 127.0.0.1:37664
+2026/12/14 22:48:25 INFO  : /kpg-bn-k2a-4bw-0_tmp_84911677.kdbx: 127.0.0.1:37664: Unauthorized request from 
+2026/12/14 22:48:25 INFO  : //kpg-bn-k2a-4bw-0_tmp_84911677.kdbx: PUT from 127.0.0.1:37664
+2026/12/14 22:48:25 INFO  : /kpg-bn-k2a-4bw-0_tmp_84911677.kdbx: 127.0.0.1:33450: Unauthorized request from 
+2026/12/14 22:48:25 INFO  : kpg-bn-k2a-4bw-0_tmp_84911677.kdbx: Moved (server-side) to: kpg-bn-k2a-4bw-0.kdbx
+2026/12/14 22:48:25 INFO  : //kpg-bn-k2a-4bw-0_tmp_84911677.kdbx: MOVE from 127.0.0.1:33450
+2026/12/14 22:48:25 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:48:45 INFO  : /: 127.0.0.1:54572: Unauthorized request from 
+2026/12/14 22:49:09 INFO  : /: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:10 INFO  : //: PROPFIND from 127.0.0.1:38720
+2026/12/14 22:49:10 INFO  : /: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:10 INFO  : //: PROPFIND from 127.0.0.1:38720
+2026/12/14 22:49:10 INFO  : /: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:10 INFO  : //: PROPFIND from 127.0.0.1:38720
+2026/12/14 22:49:18 INFO  : /kpg-bn-k2a-4bw-1.kdbx: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:18 INFO  : //kpg-bn-k2a-4bw-1.kdbx: GET from 127.0.0.1:38720
+2026/12/14 22:49:40 INFO  : /kpg-bn-k2a-4bw-1.kdbx: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:40 INFO  : //kpg-bn-k2a-4bw-1.kdbx: GET from 127.0.0.1:38720
+2026/12/14 22:49:43 INFO  : /kpg-bn-k2a-4bw-1.kdbx: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:43 INFO  : //kpg-bn-k2a-4bw-1.kdbx: GET from 127.0.0.1:38720
+2026/12/14 22:49:44 INFO  : /kpg-bn-k2a-4bw-1_tmp_29551876.kdbx: 127.0.0.1:38720: Unauthorized request from 
+2026/12/14 22:49:44 INFO  : //kpg-bn-k2a-4bw-1_tmp_29551876.kdbx: PUT from 127.0.0.1:38720
+2026/12/14 22:49:44 INFO  : /kpg-bn-k2a-4bw-1_tmp_29551876.kdbx: 127.0.0.1:38286: Unauthorized request from 
+2026/12/14 22:49:45 INFO  : kpg-bn-k2a-4bw-1_tmp_29551876.kdbx: Moved (server-side) to: kpg-bn-k2a-4bw-1.kdbx
+2026/12/14 22:49:45 INFO  : //kpg-bn-k2a-4bw-1_tmp_29551876.kdbx: MOVE from 127.0.0.1:38286
+2026/12/14 22:49:45 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:50:04 INFO  : /: 127.0.0.1:43872: Unauthorized request from 
+2026/12/14 22:50:26 INFO  : /: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:50:27 INFO  : //: PROPFIND from 127.0.0.1:34572
+2026/12/14 22:50:27 INFO  : /: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:50:27 INFO  : //: PROPFIND from 127.0.0.1:34572
+2026/12/14 22:50:28 INFO  : /: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:50:28 INFO  : //: PROPFIND from 127.0.0.1:34572
+2026/12/14 22:50:35 INFO  : /kpg-bn-k2a-4dx-0.kdbx: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:50:35 INFO  : //kpg-bn-k2a-4dx-0.kdbx: GET from 127.0.0.1:34572
+2026/12/14 22:50:57 INFO  : /kpg-bn-k2a-4dx-0.kdbx: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:50:57 INFO  : //kpg-bn-k2a-4dx-0.kdbx: GET from 127.0.0.1:34572
+2026/12/14 22:51:00 INFO  : /kpg-bn-k2a-4dx-0.kdbx: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:51:00 INFO  : //kpg-bn-k2a-4dx-0.kdbx: GET from 127.0.0.1:34572
+2026/12/14 22:51:01 INFO  : /kpg-bn-k2a-4dx-0_tmp_22013514.kdbx: 127.0.0.1:34572: Unauthorized request from 
+2026/12/14 22:51:01 INFO  : //kpg-bn-k2a-4dx-0_tmp_22013514.kdbx: PUT from 127.0.0.1:34572
+2026/12/14 22:51:01 INFO  : /kpg-bn-k2a-4dx-0_tmp_22013514.kdbx: 127.0.0.1:36418: Unauthorized request from 
+2026/12/14 22:51:01 INFO  : kpg-bn-k2a-4dx-0_tmp_22013514.kdbx: Moved (server-side) to: kpg-bn-k2a-4dx-0.kdbx
+2026/12/14 22:51:01 INFO  : //kpg-bn-k2a-4dx-0_tmp_22013514.kdbx: MOVE from 127.0.0.1:36418
+2026/12/14 22:51:01 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:51:20 INFO  : /: 127.0.0.1:37600: Unauthorized request from 
+2026/12/14 22:51:44 INFO  : /: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:51:44 INFO  : //: PROPFIND from 127.0.0.1:39120
+2026/12/14 22:51:44 INFO  : /: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:51:44 INFO  : //: PROPFIND from 127.0.0.1:39120
+2026/12/14 22:51:45 INFO  : /: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:51:45 INFO  : //: PROPFIND from 127.0.0.1:39120
+2026/12/14 22:51:52 INFO  : /kpg-bn-k2a-4dx-1.kdbx: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:51:52 INFO  : //kpg-bn-k2a-4dx-1.kdbx: GET from 127.0.0.1:39120
+2026/12/14 22:52:16 INFO  : /kpg-bn-k2a-4dx-1.kdbx: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:52:16 INFO  : //kpg-bn-k2a-4dx-1.kdbx: GET from 127.0.0.1:39120
+2026/12/14 22:52:18 INFO  : /kpg-bn-k2a-4dx-1.kdbx: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:52:19 INFO  : //kpg-bn-k2a-4dx-1.kdbx: GET from 127.0.0.1:39120
+2026/12/14 22:52:19 INFO  : /kpg-bn-k2a-4dx-1_tmp_51690620.kdbx: 127.0.0.1:39120: Unauthorized request from 
+2026/12/14 22:52:19 INFO  : //kpg-bn-k2a-4dx-1_tmp_51690620.kdbx: PUT from 127.0.0.1:39120
+2026/12/14 22:52:19 INFO  : /kpg-bn-k2a-4dx-1_tmp_51690620.kdbx: 127.0.0.1:59828: Unauthorized request from 
+2026/12/14 22:52:20 INFO  : kpg-bn-k2a-4dx-1_tmp_51690620.kdbx: Moved (server-side) to: kpg-bn-k2a-4dx-1.kdbx
+2026/12/14 22:52:20 INFO  : //kpg-bn-k2a-4dx-1_tmp_51690620.kdbx: MOVE from 127.0.0.1:59828
+2026/12/14 22:52:20 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:52:38 INFO  : /: 127.0.0.1:48706: Unauthorized request from 
+2026/12/14 22:53:03 INFO  : /: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:04 INFO  : //: PROPFIND from 127.0.0.1:58722
+2026/12/14 22:53:04 INFO  : /: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:04 INFO  : //: PROPFIND from 127.0.0.1:58722
+2026/12/14 22:53:05 INFO  : /: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:05 INFO  : //: PROPFIND from 127.0.0.1:58722
+2026/12/14 22:53:12 INFO  : /kpg-bn-k2a-4dw-0.kdbx: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:12 INFO  : //kpg-bn-k2a-4dw-0.kdbx: GET from 127.0.0.1:58722
+2026/12/14 22:53:34 INFO  : /kpg-bn-k2a-4dw-0.kdbx: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:34 INFO  : //kpg-bn-k2a-4dw-0.kdbx: GET from 127.0.0.1:58722
+2026/12/14 22:53:37 INFO  : /kpg-bn-k2a-4dw-0.kdbx: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:37 INFO  : //kpg-bn-k2a-4dw-0.kdbx: GET from 127.0.0.1:58722
+2026/12/14 22:53:38 INFO  : /kpg-bn-k2a-4dw-0_tmp_21474196.kdbx: 127.0.0.1:58722: Unauthorized request from 
+2026/12/14 22:53:38 INFO  : //kpg-bn-k2a-4dw-0_tmp_21474196.kdbx: PUT from 127.0.0.1:58722
+2026/12/14 22:53:38 INFO  : /kpg-bn-k2a-4dw-0_tmp_21474196.kdbx: 127.0.0.1:39728: Unauthorized request from 
+2026/12/14 22:53:39 INFO  : kpg-bn-k2a-4dw-0_tmp_21474196.kdbx: Moved (server-side) to: kpg-bn-k2a-4dw-0.kdbx
+2026/12/14 22:53:39 INFO  : //kpg-bn-k2a-4dw-0_tmp_21474196.kdbx: MOVE from 127.0.0.1:39728
+2026/12/14 22:53:39 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:53:57 INFO  : /: 127.0.0.1:49898: Unauthorized request from 
+2026/12/14 22:54:22 INFO  : /: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:22 INFO  : //: PROPFIND from 127.0.0.1:38318
+2026/12/14 22:54:22 INFO  : /: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:23 INFO  : //: PROPFIND from 127.0.0.1:38318
+2026/12/14 22:54:23 INFO  : /: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:23 INFO  : //: PROPFIND from 127.0.0.1:38318
+2026/12/14 22:54:30 INFO  : /kpg-bn-k2a-4dw-1.kdbx: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:30 INFO  : //kpg-bn-k2a-4dw-1.kdbx: GET from 127.0.0.1:38318
+2026/12/14 22:54:53 INFO  : /kpg-bn-k2a-4dw-1.kdbx: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:53 INFO  : //kpg-bn-k2a-4dw-1.kdbx: GET from 127.0.0.1:38318
+2026/12/14 22:54:56 INFO  : /kpg-bn-k2a-4dw-1.kdbx: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:56 INFO  : //kpg-bn-k2a-4dw-1.kdbx: GET from 127.0.0.1:38318
+2026/12/14 22:54:57 INFO  : /kpg-bn-k2a-4dw-1_tmp_23986329.kdbx: 127.0.0.1:38318: Unauthorized request from 
+2026/12/14 22:54:57 INFO  : //kpg-bn-k2a-4dw-1_tmp_23986329.kdbx: PUT from 127.0.0.1:38318
+2026/12/14 22:54:57 INFO  : /kpg-bn-k2a-4dw-1_tmp_23986329.kdbx: 127.0.0.1:38172: Unauthorized request from 
+2026/12/14 22:54:57 INFO  : kpg-bn-k2a-4dw-1_tmp_23986329.kdbx: Moved (server-side) to: kpg-bn-k2a-4dw-1.kdbx
+2026/12/14 22:54:57 INFO  : //kpg-bn-k2a-4dw-1_tmp_23986329.kdbx: MOVE from 127.0.0.1:38172
+2026/12/14 22:54:57 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:55:16 INFO  : /: 127.0.0.1:45824: Unauthorized request from 
+2026/12/14 22:55:39 INFO  : /: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:55:39 INFO  : //: PROPFIND from 127.0.0.1:49702
+2026/12/14 22:55:39 INFO  : /: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:55:40 INFO  : //: PROPFIND from 127.0.0.1:49702
+2026/12/14 22:55:40 INFO  : /: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:55:40 INFO  : //: PROPFIND from 127.0.0.1:49702
+2026/12/14 22:55:48 INFO  : /kpg-bn-k2a-4ex-0.kdbx: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:55:48 INFO  : //kpg-bn-k2a-4ex-0.kdbx: GET from 127.0.0.1:49702
+2026/12/14 22:56:10 INFO  : /kpg-bn-k2a-4ex-0.kdbx: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:56:10 INFO  : //kpg-bn-k2a-4ex-0.kdbx: GET from 127.0.0.1:49702
+2026/12/14 22:56:13 INFO  : /kpg-bn-k2a-4ex-0.kdbx: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:56:13 INFO  : //kpg-bn-k2a-4ex-0.kdbx: GET from 127.0.0.1:49702
+2026/12/14 22:56:14 INFO  : /kpg-bn-k2a-4ex-0_tmp_11525778.kdbx: 127.0.0.1:49702: Unauthorized request from 
+2026/12/14 22:56:14 INFO  : //kpg-bn-k2a-4ex-0_tmp_11525778.kdbx: PUT from 127.0.0.1:49702
+2026/12/14 22:56:14 INFO  : /kpg-bn-k2a-4ex-0_tmp_11525778.kdbx: 127.0.0.1:33734: Unauthorized request from 
+2026/12/14 22:56:15 INFO  : kpg-bn-k2a-4ex-0_tmp_11525778.kdbx: Moved (server-side) to: kpg-bn-k2a-4ex-0.kdbx
+2026/12/14 22:56:15 INFO  : //kpg-bn-k2a-4ex-0_tmp_11525778.kdbx: MOVE from 127.0.0.1:33734
+2026/12/14 22:56:15 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:56:33 INFO  : /: 127.0.0.1:40242: Unauthorized request from 
+2026/12/14 22:56:56 INFO  : /: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:56:57 INFO  : //: PROPFIND from 127.0.0.1:42930
+2026/12/14 22:56:57 INFO  : /: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:56:57 INFO  : //: PROPFIND from 127.0.0.1:42930
+2026/12/14 22:56:57 INFO  : /: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:56:57 INFO  : //: PROPFIND from 127.0.0.1:42930
+2026/12/14 22:57:05 INFO  : /kpg-bn-k2a-4ex-1.kdbx: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:57:05 INFO  : //kpg-bn-k2a-4ex-1.kdbx: GET from 127.0.0.1:42930
+2026/12/14 22:57:26 INFO  : /kpg-bn-k2a-4ex-1.kdbx: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:57:26 INFO  : //kpg-bn-k2a-4ex-1.kdbx: GET from 127.0.0.1:42930
+2026/12/14 22:57:30 INFO  : /kpg-bn-k2a-4ex-1.kdbx: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:57:30 INFO  : //kpg-bn-k2a-4ex-1.kdbx: GET from 127.0.0.1:42930
+2026/12/14 22:57:31 INFO  : /kpg-bn-k2a-4ex-1_tmp_44168074.kdbx: 127.0.0.1:42930: Unauthorized request from 
+2026/12/14 22:57:31 INFO  : //kpg-bn-k2a-4ex-1_tmp_44168074.kdbx: PUT from 127.0.0.1:42930
+2026/12/14 22:57:31 INFO  : /kpg-bn-k2a-4ex-1_tmp_44168074.kdbx: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 22:57:31 INFO  : kpg-bn-k2a-4ex-1_tmp_44168074.kdbx: Moved (server-side) to: kpg-bn-k2a-4ex-1.kdbx
+2026/12/14 22:57:31 INFO  : //kpg-bn-k2a-4ex-1_tmp_44168074.kdbx: MOVE from 127.0.0.1:54376
+2026/12/14 22:57:31 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:57:50 INFO  : /: 127.0.0.1:58068: Unauthorized request from 
+2026/12/14 22:58:14 INFO  : /: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:14 INFO  : //: PROPFIND from 127.0.0.1:60666
+2026/12/14 22:58:15 INFO  : /: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:15 INFO  : //: PROPFIND from 127.0.0.1:60666
+2026/12/14 22:58:15 INFO  : /: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:15 INFO  : //: PROPFIND from 127.0.0.1:60666
+2026/12/14 22:58:23 INFO  : /kpg-bn-k2a-4ew-0.kdbx: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:23 INFO  : //kpg-bn-k2a-4ew-0.kdbx: GET from 127.0.0.1:60666
+2026/12/14 22:58:44 INFO  : /kpg-bn-k2a-4ew-0.kdbx: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:44 INFO  : //kpg-bn-k2a-4ew-0.kdbx: GET from 127.0.0.1:60666
+2026/12/14 22:58:48 INFO  : /kpg-bn-k2a-4ew-0.kdbx: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:48 INFO  : //kpg-bn-k2a-4ew-0.kdbx: GET from 127.0.0.1:60666
+2026/12/14 22:58:49 INFO  : /kpg-bn-k2a-4ew-0_tmp_25081104.kdbx: 127.0.0.1:60666: Unauthorized request from 
+2026/12/14 22:58:49 INFO  : //kpg-bn-k2a-4ew-0_tmp_25081104.kdbx: PUT from 127.0.0.1:60666
+2026/12/14 22:58:49 INFO  : /kpg-bn-k2a-4ew-0_tmp_25081104.kdbx: 127.0.0.1:55788: Unauthorized request from 
+2026/12/14 22:58:49 INFO  : kpg-bn-k2a-4ew-0_tmp_25081104.kdbx: Moved (server-side) to: kpg-bn-k2a-4ew-0.kdbx
+2026/12/14 22:58:49 INFO  : //kpg-bn-k2a-4ew-0_tmp_25081104.kdbx: MOVE from 127.0.0.1:55788
+2026/12/14 22:58:49 ERROR : Failed to stat node: file does not exist
+2026/12/14 22:59:08 INFO  : /: 127.0.0.1:40684: Unauthorized request from 
+2026/12/14 22:59:32 INFO  : /: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 22:59:33 INFO  : //: PROPFIND from 127.0.0.1:54376
+2026/12/14 22:59:33 INFO  : /: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 22:59:33 INFO  : //: PROPFIND from 127.0.0.1:54376
+2026/12/14 22:59:34 INFO  : /: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 22:59:34 INFO  : //: PROPFIND from 127.0.0.1:54376
+2026/12/14 22:59:41 INFO  : /kpg-bn-k2a-4ew-1.kdbx: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 22:59:41 INFO  : //kpg-bn-k2a-4ew-1.kdbx: GET from 127.0.0.1:54376
+2026/12/14 23:00:02 INFO  : /kpg-bn-k2a-4ew-1.kdbx: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 23:00:02 INFO  : //kpg-bn-k2a-4ew-1.kdbx: GET from 127.0.0.1:54376
+2026/12/14 23:00:06 INFO  : /kpg-bn-k2a-4ew-1.kdbx: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 23:00:06 INFO  : //kpg-bn-k2a-4ew-1.kdbx: GET from 127.0.0.1:54376
+2026/12/14 23:00:06 INFO  : /kpg-bn-k2a-4ew-1_tmp_24454024.kdbx: 127.0.0.1:54376: Unauthorized request from 
+2026/12/14 23:00:07 INFO  : //kpg-bn-k2a-4ew-1_tmp_24454024.kdbx: PUT from 127.0.0.1:54376
+2026/12/14 23:00:07 INFO  : /kpg-bn-k2a-4ew-1_tmp_24454024.kdbx: 127.0.0.1:48188: Unauthorized request from 
+2026/12/14 23:00:07 INFO  : kpg-bn-k2a-4ew-1_tmp_24454024.kdbx: Moved (server-side) to: kpg-bn-k2a-4ew-1.kdbx
+2026/12/14 23:00:07 INFO  : //kpg-bn-k2a-4ew-1_tmp_24454024.kdbx: MOVE from 127.0.0.1:48188
+2026/12/14 23:00:07 ERROR : Failed to stat node: file does not exist
+2026/12/14 23:00:27 INFO  : Signal received: terminated
+2026/12/14 23:00:27 INFO  : Exiting...

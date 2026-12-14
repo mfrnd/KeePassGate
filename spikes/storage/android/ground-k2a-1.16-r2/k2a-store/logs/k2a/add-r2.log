@@ -1,0 +1,53 @@
+### 2026-12-14T14:37:56.642Z save k2a add-r2 opened=big-A arriving=- reset=snapshot state=a
+OK
+load: ram.bin 100% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 0 MB read from the disk, console 1.5 s, adb 0.3 s
+device clock 2026-12-14T14:30:12, host 2026-12-14T14:38:00.186Z
+device clock set: Mon Dec 14 14:38:00 UTC 2026
+new session after the load (7.7 s)
+state a as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts, long press after 1500 ms, process 4818
+<home>/kpg-emulator/files/bases/big-A.kdbx: 1 file pushed, 0 skipped. 560.1 MB/s (312133 bytes in 0.001s)
+opened sha256 f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7, given f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7
+[2026-12-14T14:38:08.157Z] tap rid:start_open_file
+[2026-12-14T14:38:08.351Z]   tapped rid:start_open_file
+[2026-12-14T14:38:08.351Z]   (0.19 s)
+[2026-12-14T14:38:08.351Z] tap text:System file picker
+[2026-12-14T14:38:10.742Z]   tapped text:System file picker
+[2026-12-14T14:38:10.742Z]   (2.39 s)
+[2026-12-14T14:38:10.742Z] tap text:k2a-add-r2.kdbx 30
+[2026-12-14T14:38:13.725Z]   tapped text:k2a-add-r2.kdbx
+[2026-12-14T14:38:13.725Z]   (2.98 s)
+[2026-12-14T14:38:13.725Z] typepw rid:password_edit <the password>
+[2026-12-14T14:38:20.488Z]   typed 35 characters
+[2026-12-14T14:38:20.488Z]   (6.76 s)
+[2026-12-14T14:38:20.488Z] tap rid:pass_ok
+[2026-12-14T14:38:20.797Z]   tapped rid:pass_ok
+[2026-12-14T14:38:20.797Z]   (0.31 s)
+[2026-12-14T14:38:20.797Z] waitfor rid:fabAddNew 120
+[2026-12-14T14:38:26.053Z]   (5.26 s)
+[2026-12-14T14:38:26.053Z] tap rid:fabAddNew
+[2026-12-14T14:38:26.299Z]   tapped rid:fabAddNew
+[2026-12-14T14:38:26.299Z]   (0.25 s)
+[2026-12-14T14:38:26.299Z] tap text:Add entry
+[2026-12-14T14:38:27.452Z]   tapped text:Add entry
+[2026-12-14T14:38:27.452Z]   (1.15 s)
+[2026-12-14T14:38:27.452Z] maybe text:No 4
+[2026-12-14T14:38:28.766Z]   maybe tapped text:No
+[2026-12-14T14:38:28.767Z]   (1.31 s)
+[2026-12-14T14:38:28.767Z] type rid:entry_title phone-entry
+[2026-12-14T14:38:34.509Z]   typed 'phone-entry'
+[2026-12-14T14:38:34.510Z]   (5.74 s)
+[2026-12-14T14:38:34.510Z] tap rid:menu_save
+[2026-12-14T14:38:34.864Z]   tapped rid:menu_save
+[2026-12-14T14:38:34.864Z]   (0.35 s)
+[2026-12-14T14:38:34.864Z] waitfor rid:fabAddNew 60
+[2026-12-14T14:38:37.727Z]   (2.86 s)
+[2026-12-14T14:38:37.727Z] devsaved /sdcard/Download/k2a-add-r2.kdbx f1d29d98dae736745b9abe55ff0fee521e9b24b28d6e4fc735a47703ae55f3e7 60
+[2026-12-14T14:38:38.898Z]   /sdcard/Download/k2a-add-r2.kdbx written and steady after 1.2 s: 0f245eb9cce3c9887937bad04953a516db60d32e2d0a5f6cff92e25a8727e1ae
+[2026-12-14T14:38:38.898Z]   (1.17 s)
+total 312
+-rw------- 1 u0_a159 u0_a159 313573 2026-12-14 15:38:35.496000000 +0100 k2a-add-r2.kdbx
+
+device k2a-add-r2.kdbx sha256 0f245eb9cce3c9887937bad04953a516db60d32e2d0a5f6cff92e25a8727e1ae 313573 bytes, mtime 2026-12-14 15:38:35.496000000 +0100
+/sdcard/Download/k2a-add-r2.kdbx: 1 file pulled, 0 skipped. 21.0 MB/s (313573 bytes in 0.014s)
+### case rc=0 2026-12-14T14:38:39.192Z

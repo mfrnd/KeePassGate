@@ -1,0 +1,30 @@
+1c1
+< # file k2a-edit-carriers.kdbx size=8213 sha256=06683f940293e4d1b3f24ae4153f05b4e86da27e70e05ea2db9b85958892597b
+---
+> # file into-phone.kdbx size=8245 sha256=5f8ef7e3c8fe7f91fbeebef0cf706c7688bfe5e83aa87074659704cc9e909ba1
+403c403
+< G G t.accessed 2026-12-14T14:18:33Z
+---
+> G G t.accessed 2026-11-01T10:00:00Z
+409c409
+< G G usage 1
+---
+> G G usage 0
+416c416
+< G GKPG t.accessed 2026-12-14T14:18:33Z
+---
+> G GKPG t.accessed 2026-11-01T10:10:00Z
+422c422
+< G GKPG usage 2
+---
+> G GKPG usage 0
+442c442
+< G Root t.accessed 2026-12-14T14:18:33Z
+---
+> G Root t.accessed 2026-11-01T10:00:00Z
+448,449c448,449
+< G Root usage 3
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> G Root usage 0
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z

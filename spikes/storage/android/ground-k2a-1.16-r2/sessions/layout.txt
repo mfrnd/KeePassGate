@@ -1,0 +1,373 @@
+first: 15 cases laid out below <scratch>\record\
+first: 6 base dumps copied from <worktree>\spikes\storage\android\work\base
+first: reading back 15 runs
+  collect.sh delete S-argon: exit 0
+  collect.sh edit-carriers S-argon: exit 0
+  collect.sh edit-e1 S-argon: exit 0
+  collect.sh merge-CP-r1 C: exit 0
+  collect.sh merge-CP-r2 C: exit 0
+  collect.sh merge-CP-r3 C: exit 0
+  collect.sh merge-PC-r1 P: exit 0
+  collect.sh merge-PC-r2 P: exit 0
+  collect.sh merge-PC-r3 P: exit 0
+  collect.sh move S-argon: exit 0
+  collect.sh rename-g S-argon: exit 0
+  collect.sh save-aes-nocd S-aes-nocd: exit 0
+  collect.sh save-aes-plain S-aes-plain: exit 0
+  collect.sh save-aes S-aes: exit 0
+  collect.sh save-argon S-argon: exit 0
+== the source harness's cells: exit 0
+== session n1
+no family for k2a add-r1: left out
+no family for k2a add-r2: left out
+no family for k2a merge-AB-r1: left out
+no family for k2a merge-AB-r2: left out
+no family for k2a merge-BA-r1: left out
+no family for k2a merge-BA-r2: left out
+no family for k2a-dav crash-AB-01: left out
+no family for k2a-dav crash-AB-03: left out
+no family for k2a-dav crash-AB-05: left out
+no family for k2a-dav crash-AB-07: left out
+no family for k2a-dav crash-AB-09: left out
+no family for k2a-dav crash-AB-11: left out
+no family for k2a-dav crash-BA-02: left out
+no family for k2a-dav crash-BA-04: left out
+no family for k2a-dav crash-BA-06: left out
+no family for k2a-dav crash-BA-08: left out
+no family for k2a-dav crash-BA-10: left out
+no family for k2a-dav crash-BA-12: left out
+no family for k2a-dav dav-AB-r1: left out
+no family for k2a-dav dav-AB-r2: left out
+no family for k2a-dav dav-BA-r1: left out
+no family for k2a-dav dav-BA-r2: left out
+overwrite: 36 cases laid out below <scratch>\record\overwrite
+overwrite: 4 base dumps copied from <worktree>\spikes\storage\android\work\base
+overwrite: reading back 36 runs
+  verdict.sh bg-equal-same-overwrite-r1 bg-later-diff-overwrite-r1 bg-later-diff-overwrite-r2 bg-later-diff-overwrite-r3 close-later-diff-r1 close-later-diff-r2 close-later-diff-r3 fg-earlier-diff-overwrite-r1 fg-earlier-same-overwrite-r1 fg-equal-diff-overwrite-r1 fg-equal-same-overwrite-r1 fg-equal-same-overwrite-r2 fg-equal-same-overwrite-r3 fg-later-diff-cancel-r1 fg-later-diff-merge-r1 fg-later-diff-merge-r2 fg-later-diff-merge-r3 fg-later-diff-overwrite-r1 fg-later-diff-overwrite-r2 fg-later-diff-overwrite-r3 fg-later-ident-r1 fg-later-ident-r2 fg-later-ident-r3 fg-later-same-overwrite-r1 look-later-diff-r1 look-later-diff-r2 nocheck-later-diff-overwrite-r1 nocheck-reopen-later-diff-r1 openclose-later-diff-r1 qu-later-diff-overwrite-r1 qu-later-diff-overwrite-r2 sync-later-diff-r1: exit 0, 32 lines
+  verdict.sh k2a-nocheck-later-diff-r1-attempt1 k2a-nocheck-later-diff-r1-attempt2 k2a-nocheck-later-diff-r2-attempt1 k2a-nocheck-later-diff-r2-attempt2: exit 0, 4 lines
+first: 8 cases laid out below <scratch>\record\
+first: 6 base dumps copied from <worktree>\spikes\storage\android\work\base
+first: reading back 8 runs
+  collect.sh delete S-argon: exit 0
+  collect.sh merge-CP-r1 C: exit 0
+  collect.sh merge-CP-r2 C: exit 0
+  collect.sh merge-CP-r3 C: exit 0
+  collect.sh merge-PC-r1 P: exit 0
+  collect.sh merge-PC-r2 P: exit 0
+  collect.sh merge-PC-r3 P: exit 0
+  collect.sh rename-g S-argon: exit 0
+keepassdx: 5 cases laid out below <scratch>\record\keepassdx
+  StoreProbe dumpdir base: exit 0
+keepassdx: 22 base dumps copied from <worktree>\spikes\storage\android\work\keepassdx\base; made by the run and read back: DXAES, DXEDIT, DXMFPD, DXSAVE
+keepassdx: reading back 5 runs
+  collect.sh DXAES k2a-DXAES: exit 0
+  collect.sh DXEDIT k2a-DXEDIT: exit 0
+  collect.sh DXMFPD k2a-DXMFPD: exit 0
+  collect.sh DXSAVE k2a-DXSAVE: exit 0
+  collect.sh DXEDIT k2a-merge-DXEDIT-DESK: exit 0
+synchronize: 15 cases laid out below <scratch>\record\k2a-synchronize
+synchronize: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+synchronize: reading back 15 runs
+  sverdict.sh s1-nothing-r1 s2-server-r1 s2-server-r2 s3a-phone-reachable-r1 s3b-phone-serverstopped-r1 s3c-phone-cacheonly-r1 s3c-phone-cacheonly-r2 s5-save-merge-r1 s5-save-merge-r2 s5-save-overwrite-r1 s6-alwaysmerge-r1 s7-nocheck-r1 s8-reopen-r1 s8-reopen-r2 s9-quickunlock-merge-r1: exit 0, 53 lines
+== session n1: exit 0
+no family for k2a add-r1: left out
+no family for k2a add-r2: left out
+no family for k2a bg-equal-same-overwrite-r1: left out
+no family for k2a bg-later-diff-overwrite-r1: left out
+no family for k2a bg-later-diff-overwrite-r2: left out
+no family for k2a bg-later-diff-overwrite-r3: left out
+no family for k2a close-later-diff-r1: left out
+no family for k2a close-later-diff-r2: left out
+no family for k2a close-later-diff-r3: left out
+no family for k2a delete: left out
+no family for k2a fg-earlier-diff-overwrite-r1: left out
+no family for k2a fg-earlier-same-overwrite-r1: left out
+no family for k2a fg-equal-diff-overwrite-r1: left out
+no family for k2a fg-equal-same-overwrite-r1: left out
+no family for k2a fg-equal-same-overwrite-r2: left out
+no family for k2a fg-equal-same-overwrite-r3: left out
+no family for k2a fg-later-diff-cancel-r1: left out
+no family for k2a fg-later-diff-merge-r1: left out
+no family for k2a fg-later-diff-merge-r2: left out
+no family for k2a fg-later-diff-merge-r3: left out
+no family for k2a fg-later-diff-overwrite-r1: left out
+no family for k2a fg-later-diff-overwrite-r2: left out
+no family for k2a fg-later-diff-overwrite-r3: left out
+no family for k2a fg-later-ident-r1: left out
+no family for k2a fg-later-ident-r2: left out
+no family for k2a fg-later-ident-r3: left out
+no family for k2a fg-later-same-overwrite-r1: left out
+no family for k2a k2a-DXAES: left out
+no family for k2a k2a-DXEDIT: left out
+no family for k2a k2a-DXMFPD: left out
+no family for k2a k2a-DXSAVE: left out
+no family for k2a k2a-merge-DXEDIT-DESK: left out
+no family for k2a look-later-diff-r1: left out
+no family for k2a look-later-diff-r2: left out
+no family for k2a merge-AB-r1: left out
+no family for k2a merge-AB-r2: left out
+no family for k2a merge-BA-r1: left out
+no family for k2a merge-BA-r2: left out
+no family for k2a merge-CP-r1: left out
+no family for k2a merge-CP-r2: left out
+no family for k2a merge-CP-r3: left out
+no family for k2a merge-PC-r1: left out
+no family for k2a merge-PC-r2: left out
+no family for k2a merge-PC-r3: left out
+no family for k2a nocheck-later-diff-overwrite-r1: left out
+no family for k2a nocheck-later-diff-r1-attempt1: left out
+no family for k2a nocheck-later-diff-r1-attempt2: left out
+no family for k2a nocheck-later-diff-r2-attempt1: left out
+no family for k2a nocheck-later-diff-r2-attempt2: left out
+no family for k2a nocheck-reopen-later-diff-r1: left out
+no family for k2a openclose-later-diff-r1: left out
+no family for k2a qu-later-diff-overwrite-r1: left out
+no family for k2a qu-later-diff-overwrite-r2: left out
+no family for k2a rename-g: left out
+no family for k2a sync-later-diff-r1: left out
+no family for k2a x-menu: left out
+no family for k2a x-storages: left out
+no family for k2a x-webdav: left out
+no family for k2a-dav crash-AB-01: left out
+no family for k2a-dav crash-AB-03: left out
+no family for k2a-dav crash-AB-05: left out
+no family for k2a-dav crash-AB-07: left out
+no family for k2a-dav crash-AB-09: left out
+no family for k2a-dav crash-AB-11: left out
+no family for k2a-dav crash-BA-02: left out
+no family for k2a-dav crash-BA-04: left out
+no family for k2a-dav crash-BA-06: left out
+no family for k2a-dav crash-BA-08: left out
+no family for k2a-dav crash-BA-10: left out
+no family for k2a-dav crash-BA-12: left out
+no family for k2a-dav dav-AB-r1: left out
+no family for k2a-dav dav-AB-r2: left out
+no family for k2a-dav dav-BA-r1: left out
+no family for k2a-dav dav-BA-r2: left out
+no family for k2a-sy s1-nothing-r1: left out
+no family for k2a-sy s2-server-r1: left out
+no family for k2a-sy s2-server-r2: left out
+no family for k2a-sy s3a-phone-reachable-r1: left out
+no family for k2a-sy s3b-phone-serverstopped-r1: left out
+no family for k2a-sy s3c-phone-cacheonly-r1: left out
+no family for k2a-sy s3c-phone-cacheonly-r2: left out
+no family for k2a-sy s5-save-merge-r1: left out
+no family for k2a-sy s5-save-merge-r2: left out
+no family for k2a-sy s5-save-overwrite-r1: left out
+no family for k2a-sy s6-alwaysmerge-r1: left out
+no family for k2a-sy s7-nocheck-r1: left out
+no family for k2a-sy s8-reopen-r1: left out
+no family for k2a-sy s8-reopen-r2: left out
+no family for k2a-sy s9-quickunlock-merge-r1: left out
+== session n1, repeats: exit 1, none of its cases a repeat
+== session n2
+no family for k2a-sy bg-c-amcon-r2: left out
+no family for k2a-sy bg-c-amcon-r3: left out
+background: 13 cases laid out below <scratch>\record\k2a-background
+background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+background: reading back 13 runs
+  sverdict.sh bg-a-amcoff-r1 bg-a-amcon-r1 bg-b-amcoff-r1 bg-b-amcon-r1 bg-b-amcon-r2 bg-c-amcoff-r1 bg-c-amcon-r1 bg-d-amcoff-r1 bg-d-amcon-r1 bg-d-amcon-r2 bg-d-amcon-r3 cancel-A-r1 cancel-B-r1: exit 0, 111 lines
+synchronize: 2 cases laid out below <scratch>\record\k2a-synchronize
+synchronize: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+synchronize: reading back 2 runs
+  sverdict.sh s5B-save-bgsync-merge-r1: exit 0, 3 lines
+  sverdict.sh s5B-save-bgsync-r1-attempt1: exit 0, 3 lines
+== session n2: exit 0
+no family for k2a-sy bg-a-amcoff-r1: left out
+no family for k2a-sy bg-a-amcon-r1: left out
+no family for k2a-sy bg-b-amcoff-r1: left out
+no family for k2a-sy bg-b-amcon-r1: left out
+no family for k2a-sy bg-b-amcon-r2: left out
+no family for k2a-sy bg-c-amcoff-r1: left out
+no family for k2a-sy bg-c-amcon-r1: left out
+no family for k2a-sy bg-d-amcoff-r1: left out
+no family for k2a-sy bg-d-amcon-r1: left out
+no family for k2a-sy bg-d-amcon-r2: left out
+no family for k2a-sy bg-d-amcon-r3: left out
+no family for k2a-sy cancel-A-r1: left out
+no family for k2a-sy cancel-B-r1: left out
+no family for k2a-sy s5B-save-bgsync-merge-r1: left out
+no family for k2a-sy s5B-save-bgsync-r1-attempt1: left out
+background: 2 cases laid out below <scratch>\record\repeats\k2a-background
+background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+background: reading back 2 runs
+  sverdict.sh bg-c-amcon-r2 bg-c-amcon-r3: exit 0, 18 lines
+== session n2, repeats: exit 0
+== session n3
+no family for k2a-sy adv-r2: left out
+no family for k2a-sy adv-r3: left out
+no family for k2a-sy adv-r4: left out
+no family for k2a-sy bg-d-amcon-r4: left out
+no family for k2a-sy bg-d-amcon-r5: left out
+no family for k2a-sy bg-d-amcon-r6: left out
+no family for k2a-sy bg-d-amcon-r7: left out
+no family for k2a-sy bg-d-amcon-r8: left out
+background: 5 cases laid out below <scratch>\record\k2a-background
+background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+background: reading back 5 runs
+  sverdict.sh adv-r1 sftp-s2-r1 sftp-s4-merge-r1: exit 0, 34 lines
+  sverdict.sh sftp-s2-r1-hostkey sftp-s4-merge-r1-hostkey: exit 0, 2 lines
+synchronize: 5 cases laid out below <scratch>\record\k2a-synchronize
+synchronize: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+synchronize: reading back 5 runs
+  sverdict.sh s4-both-cacheonly-merge-r1 s4-both-cacheonly-merge-r2 s4-both-cacheonly-overwrite-r1 s4B-both-cacheonly-bgsync-merge-r1 s4b-both-serverstopped-merge-r1: exit 0, 38 lines
+== session n3: exit 0
+no family for k2a-sy adv-r1: left out
+no family for k2a-sy s4-both-cacheonly-merge-r1: left out
+no family for k2a-sy s4-both-cacheonly-merge-r2: left out
+no family for k2a-sy s4-both-cacheonly-overwrite-r1: left out
+no family for k2a-sy s4B-both-cacheonly-bgsync-merge-r1: left out
+no family for k2a-sy s4b-both-serverstopped-merge-r1: left out
+no family for k2a-sy sftp-s2-r1-hostkey: left out
+no family for k2a-sy sftp-s2-r1: left out
+no family for k2a-sy sftp-s4-merge-r1-hostkey: left out
+no family for k2a-sy sftp-s4-merge-r1: left out
+background: 8 cases laid out below <scratch>\record\repeats\k2a-background
+background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+background: reading back 8 runs
+  sverdict.sh adv-r2 adv-r3 adv-r4 bg-d-amcon-r4 bg-d-amcon-r5 bg-d-amcon-r6 bg-d-amcon-r7 bg-d-amcon-r8: exit 0, 114 lines
+== session n3, repeats: exit 0
+== session n4
+no family for k2a bn-k2a-stamp-nobin: left out
+no family for k2a bn-k2a-stamp-purged: left out
+no family for k2a-dav dav-BA-r1: left out
+no family for k2a-sy bg-b-amcoff-r2: left out
+no family for k2a-sy bg-b-amcoff-r3: left out
+no family for k2a-sy bn-k2a-2kkx-0: left out
+no family for k2a-sy bn-k2a-2kkx-1: left out
+no family for k2a-sy bn-k2a-2kxx-0: left out
+no family for k2a-sy bn-k2a-2kxx-1: left out
+no family for k2a-sy bn-k2a-3w-0: left out
+no family for k2a-sy bn-k2a-3w-1: left out
+no family for k2a-sy bn-k2a-3x-0: left out
+no family for k2a-sy bn-k2a-3x-1: left out
+no family for k2a-sy bn-k2a-4aw-0: left out
+no family for k2a-sy bn-k2a-4aw-1: left out
+no family for k2a-sy bn-k2a-4ax-0: left out
+no family for k2a-sy bn-k2a-4ax-1: left out
+no family for k2a-sy bn-k2a-4bw-0: left out
+no family for k2a-sy bn-k2a-4bw-1: left out
+no family for k2a-sy bn-k2a-4bx-0: left out
+no family for k2a-sy bn-k2a-4bx-1: left out
+no family for k2a-sy bn-k2a-4dw-0: left out
+no family for k2a-sy bn-k2a-4dw-1: left out
+no family for k2a-sy bn-k2a-4dx-0: left out
+no family for k2a-sy bn-k2a-4dx-1: left out
+no family for k2a-sy bn-k2a-4ew-0: left out
+no family for k2a-sy bn-k2a-4ew-1: left out
+no family for k2a-sy bn-k2a-4ex-0: left out
+no family for k2a-sy bn-k2a-4ex-1: left out
+== session n4: exit 1
+no family for k2a bn-k2a-stamp-nobin: left out
+no family for k2a bn-k2a-stamp-purged: left out
+no family for k2a-dav dav-BA-r1: left out
+no family for k2a-sy bn-k2a-2kkx-0: left out
+no family for k2a-sy bn-k2a-2kkx-1: left out
+no family for k2a-sy bn-k2a-2kxx-0: left out
+no family for k2a-sy bn-k2a-2kxx-1: left out
+no family for k2a-sy bn-k2a-3w-0: left out
+no family for k2a-sy bn-k2a-3w-1: left out
+no family for k2a-sy bn-k2a-3x-0: left out
+no family for k2a-sy bn-k2a-3x-1: left out
+no family for k2a-sy bn-k2a-4aw-0: left out
+no family for k2a-sy bn-k2a-4aw-1: left out
+no family for k2a-sy bn-k2a-4ax-0: left out
+no family for k2a-sy bn-k2a-4ax-1: left out
+no family for k2a-sy bn-k2a-4bw-0: left out
+no family for k2a-sy bn-k2a-4bw-1: left out
+no family for k2a-sy bn-k2a-4bx-0: left out
+no family for k2a-sy bn-k2a-4bx-1: left out
+no family for k2a-sy bn-k2a-4dw-0: left out
+no family for k2a-sy bn-k2a-4dw-1: left out
+no family for k2a-sy bn-k2a-4dx-0: left out
+no family for k2a-sy bn-k2a-4dx-1: left out
+no family for k2a-sy bn-k2a-4ew-0: left out
+no family for k2a-sy bn-k2a-4ew-1: left out
+no family for k2a-sy bn-k2a-4ex-0: left out
+no family for k2a-sy bn-k2a-4ex-1: left out
+background: 2 cases laid out below <scratch>\record\repeats\k2a-background
+background: 2 base dumps copied from <worktree>\spikes\storage\android\sync\base
+background: reading back 2 runs
+  sverdict.sh bg-b-amcoff-r2 bg-b-amcoff-r3: exit 0, 18 lines
+== session n4, repeats: exit 0
+no family for k2a-dav dav-BA-r1: left out
+no family for k2a-sy bg-b-amcoff-r2: left out
+no family for k2a-sy bg-b-amcoff-r3: left out
+bins: 26 cases laid out below <scratch>\bins-record\bins
+== session n4, bins: exit 0
+== bins read: exit 0
+== console.sh: exit 0
+== console.sh over repeats: exit 0
+== kp-DXEDIT-open-DESK-arriving.kdbx
+  RV2 revocation entry        in KG
+  RV2 key KPG.Revoked.c3      present
+  RV2 record DRV2             present
+  AD3 admission entry         in KG
+  GR3 grant entry             in KG
+  PR2 removal entry           in KG
+  PR2 key                     present
+  WD2 withdrawal entry        in KG
+  WD2 key                     present
+  NewKey custom data          present
+  DZ record (no entry)        present
+  X1 desk-deleted             absent (record)
+  X2 desk-del, phone-later    absent (record) user=-
+  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop
+  X4 phone-deleted            x4-old in PW
+  P1 desk only                p1-desktop in PW [history: p1-old]
+  P2 phone only               p2-old in PW
+  Q1 desk older               q1-desktop in PW [history: q1-old]
+  Q2 desk newer               q2-desktop in PW [history: q2-old]
+  Q3 equal times              q3-desktop in PW [history: q3-old]
+  ND desk new                 in PW
+  NPh phone new               absent
+  Y3 desk move PW->N          in N prev=PW
+  Y4 desk->N, phone->G        in N
+  Y5 phone ->N, mod time      in PW
+  Y6 phone ->N, no mod        in PW
+  GD group desk-deleted       absent, record
+  GD1 phone-later             absent (record)
+  NA tree desk-deleted        absent, record; NB absent, record; NC absent, record
+  NA1 NB1 NC1                 absent (record); absent (record); absent (record)
+  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y
+  base keys                   16 KPG. keys
+  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2
+  deletion order              D1 D2 DRT1 DRV1 DRV2 DZ X1 X2 GD1 GD NA1 NB1 NC1 NC NB NA
+== kp-DESK-open-DXEDIT-arriving.kdbx
+  RV2 revocation entry        in KG
+  RV2 key KPG.Revoked.c3      present
+  RV2 record DRV2             present
+  AD3 admission entry         in KG
+  GR3 grant entry             in KG
+  PR2 removal entry           in KG
+  PR2 key                     present
+  WD2 withdrawal entry        in KG
+  WD2 key                     present
+  NewKey custom data          present
+  DZ record (no entry)        present
+  X1 desk-deleted             absent (record)
+  X2 desk-del, phone-later    absent (record) user=-
+  X3 phone-del, desk-later    x3-old in PW user=x3-changed-on-desktop
+  X4 phone-deleted            x4-old in PW
+  P1 desk only                p1-desktop in PW [history: p1-old]
+  P2 phone only               p2-old in PW
+  Q1 desk older               q1-desktop in PW [history: q1-old]
+  Q2 desk newer               q2-desktop in PW [history: q2-old]
+  Q3 equal times              q3-desktop in PW [history: q3-old]
+  ND desk new                 in PW
+  NPh phone new               absent
+  Y3 desk move PW->N          in N prev=PW
+  Y4 desk->N, phone->G        in N
+  Y5 phone ->N, mod time      in PW
+  Y6 phone ->N, no mod        in PW
+  GD group desk-deleted       absent, record
+  GD1 phone-later             absent (record)
+  NA tree desk-deleted        absent, record; NB absent, record; NC absent, record
+  NA1 NB1 NC1                 absent (record); absent (record); absent (record)
+  base records                AD1:y AD2:y PA1:y PA2:y GR1:y GR2:y LF1:y RA1:y RT1:y RV1:y PR1:y WD1:y MK1:y MK2:y MR:y
+  base keys                   16 KPG. keys
+  deletion records            16: D1 D2 DRT1 DRV1 DRV2 DZ GD GD1 NA NA1 NB NB1 NC NC1 X1 X2
+  deletion order              D1 D2 DRT1 DRV1 DRV2 DZ X1 X2 GD1 GD NA1 NB1 NC1 NC NB NA
+== mexpect.sh K2AM: exit 0
+3 crashes
+== crashes.py: exit 0

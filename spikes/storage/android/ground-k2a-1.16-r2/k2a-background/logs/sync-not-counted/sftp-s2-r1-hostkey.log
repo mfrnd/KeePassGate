@@ -1,0 +1,249 @@
+### 2026-12-14T19:38:50.091Z sync sftp-s2-r1 routine=k2a-sftp-s2 ANSWER=none SANSWER=none PREFS=A (versionName=1.16-r2) sftp-hostkey k2a-sy opened=SOLD arriving=- reset=snapshot state=sa PACE=k2a-background/sftp-s2-r1-hostkey
+OK
+load: ram.bin 99% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 15 MB read from the disk, console 2.2 s, adb 0.3 s
+device clock 2026-12-14T18:39:40, host 2026-12-14T19:38:53.985Z
+device clock set: Mon Dec 14 19:38:53 UTC 2026
+new session after the load (8.0 s)
+state sa as its preparation left it: prefs set A:  <boolean name="permit_cleartext_traffic" value="true" /> 
+SELinux: Loaded file_contexts, long press after 400 ms, process none
+server already running (101730)
+sftp server started (102950): 1 listener(s) on 2022
+server kpg-sftp-s2-r1.kdbx after:  2165 bytes, mtime 2026-12-14 20:39:05.228065546 +0100 sha256 d5f991e1619756097b3c74f79536652b38b038d6f06348028a08d8b794835856 (from SOLD.kdbx)
+the server reached from the device after 0.1 s: HTTP/1.0 401 Unauthorized
+the way to the server: 10.0.2.2 dev wlan0 table wlan0 src 10.0.2.16 uid 0 cache
+the SFTP server from the device: SSH-2.0-rclone/v1.68.2
+paced to the steps of pace/k2a-background/sftp-s2-r1-hostkey.txt, 25 steps
+[2026-12-14T19:39:05.572Z] k2a-sftp-s2:3 include k2a-sftp-open
+[2026-12-14T19:39:05.572Z] k2a-sftp-open:3 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-14T19:39:05.992Z]   |   bash arg: -p
+[2026-12-14T19:39:05.992Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-14T19:39:05.992Z]   |   bash arg: -c
+[2026-12-14T19:39:05.992Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-14T19:39:05.992Z]   |   bash arg: 1
+[2026-12-14T19:39:05.992Z]   | Events injected: 1
+[2026-12-14T19:39:05.992Z]   | ## Network stats: elapsed time=28ms (0ms mobile, 0ms wifi, 28ms not connected)
+[2026-12-14T19:39:05.992Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-14T19:39:05.992Z]   |  arg: "-p"
+[2026-12-14T19:39:05.992Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-14T19:39:05.992Z]   |  arg: "-c"
+[2026-12-14T19:39:05.992Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-14T19:39:05.992Z]   |  arg: "1"
+[2026-12-14T19:39:05.992Z]   | data="keepass2android.keepass2android"
+[2026-12-14T19:39:05.992Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-14T19:39:05.992Z]   (0.42 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-14T19:39:05.992Z]   paced: 5.52 s waited, the interval 5.94 s
+[2026-12-14T19:39:11.509Z] k2a-sftp-open:4 clear ^OK$ start_open_file 40
+[2026-12-14T19:39:12.778Z]   tapped (859, 1883) 'OK'
+[2026-12-14T19:39:15.501Z]   (3.99 s: clear text:OK rid:start_open_file 40)
+[2026-12-14T19:39:15.501Z]   paced: 1.70 s waited, the interval 5.69 s
+[2026-12-14T19:39:17.199Z] k2a-sftp-open:5 tap start_open_file
+[2026-12-14T19:39:17.428Z]   tapped (540, 1025) 'Open file...'
+[2026-12-14T19:39:17.428Z]   (0.23 s: tap rid:start_open_file)
+[2026-12-14T19:39:17.428Z]   paced: 3.15 s waited, the interval 3.38 s
+[2026-12-14T19:39:20.578Z] k2a-sftp-open:6 tap ^SFTP..SSH.File.Transfer.$
+[2026-12-14T19:39:21.217Z]   tapped (229, 1174) 'SFTP (SSH File Transfer)'
+[2026-12-14T19:39:21.217Z]   (0.64 s: tap text:SFTP (SSH File Transfer))
+[2026-12-14T19:39:21.217Z] k2a-sftp-open:7 waitfor sftp_host 20
+[2026-12-14T19:39:23.440Z]   (2.22 s: waitfor rid:sftp_host 20)
+[2026-12-14T19:39:23.440Z]   paced: 2.69 s waited, the interval 4.91 s
+[2026-12-14T19:39:26.126Z] k2a-sftp-open:8 list
+  FrameLayout         (540, 1176)  id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 443)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 443)   id=title_template               text='' desc=''
+  TextView            (406, 468)   id=alertTitle                   text='Enter SFTP login data:' desc=''
+  FrameLayout         (540, 1130)  id=customPanel                  text='' desc=''
+  FrameLayout         (540, 1130)  id=custom                       text='' desc=''
+  EditText       c    (456, 597)   id=sftp_host                    text='host (ex: 192.168.0.1)' desc=''
+  TextView            (790, 599)   id=portsep                      text=':' desc=''
+  EditText       c    (874, 597)   id=sftp_port                    text='22' desc=''
+  EditText       c    (540, 721)   id=sftp_user                    text='username' desc=''
+  TextView            (308, 817)   id=auth_mode_title              text='Authentication mode' desc=''
+  Spinner        c    (715, 816)   id=sftp_auth_mode_spinner       text='' desc=''
+  TextView            (649, 815)   id=text1                        text='Password' desc=''
+  EditText       c    (540, 911)   id=sftp_password                text='password' desc=''
+  TextView            (354, 1010)  id=initial_dir                  text='Initial directory (optional)' desc=''
+  EditText       c    (540, 1099)  id=sftp_initial_dir             text='/' desc=''
+  TextView            (476, 1198)  id=connect_timeout              text='Connection timeout seconds (optional)' desc=''
+  EditText       c    (540, 1287)  id=sftp_connect_timeout         text='' desc=''
+  TextView            (512, 1386)  id=sftp_kex_title               text='Key Exchange (KEX) Algorithm(s) (optional)' desc=''
+  EditText       c    (540, 1475)  id=sftp_kex                     text='Comma-separated names/spec' desc=''
+  TextView            (477, 1574)  id=sftp_shk_title               text='Server Host Key Algorithm(s) (optional)' desc=''
+  EditText       c    (540, 1663)  id=sftp_shk                     text='Comma-separated names/spec' desc=''
+  ScrollView          (540, 1863)  id=buttonPanel                  text='' desc=''
+  Button         c    (628, 1863)  id=button2                      text='Cancel' desc=''
+  Button         c    (832, 1863)  id=button1                      text='OK' desc=''
+[2026-12-14T19:39:26.230Z]   (0.10 s: list)
+[2026-12-14T19:39:26.230Z]   paced: 21.55 s waited, the interval 21.65 s
+[2026-12-14T19:39:47.779Z] k2a-sftp-open:9 type sftp_host 10.0.2.2
+[2026-12-14T19:39:51.903Z]   typed '10.0.2.2'
+[2026-12-14T19:39:51.903Z]   (4.12 s: type rid:sftp_host 10.0.2.2)
+[2026-12-14T19:39:51.903Z] k2a-sftp-open:10 tap sftp_port
+[2026-12-14T19:39:52.070Z]   tapped (874, 577) '22'
+[2026-12-14T19:39:52.071Z]   (0.17 s: tap rid:sftp_port)
+[2026-12-14T19:39:52.071Z] k2a-sftp-open:11 key MOVE_END
+[2026-12-14T19:39:53.827Z]   (1.76 s: key MOVE_END)
+[2026-12-14T19:39:53.827Z] k2a-sftp-open:12 key DEL
+[2026-12-14T19:39:54.708Z]   (0.88 s: key DEL)
+[2026-12-14T19:39:54.709Z]   paced: 0.07 s waited, the interval 0.95 s
+[2026-12-14T19:39:54.778Z] k2a-sftp-open:13 key DEL
+[2026-12-14T19:39:55.661Z]   (0.88 s: key DEL)
+[2026-12-14T19:39:55.661Z] k2a-sftp-open:14 text 2022
+[2026-12-14T19:39:58.189Z]   typed '2022'
+[2026-12-14T19:39:58.189Z]   (2.53 s: type rid:sftp_port 2022)
+[2026-12-14T19:39:58.189Z]   paced: 8.04 s waited, the interval 10.56 s
+[2026-12-14T19:40:06.225Z] k2a-sftp-open:15 type sftp_user kpg
+[2026-12-14T19:40:08.954Z]   typed 'kpg'
+[2026-12-14T19:40:08.954Z]   (2.73 s: type rid:sftp_user kpg)
+[2026-12-14T19:40:08.954Z]   paced: 4.69 s waited, the interval 7.42 s
+[2026-12-14T19:40:13.642Z] k2a-sftp-open:16 typepw sftp_password <the password>
+[2026-12-14T19:40:16.270Z]   typed 24 characters
+[2026-12-14T19:40:16.270Z]   (2.63 s: typepw rid:sftp_password <the password>)
+[2026-12-14T19:40:16.270Z] k2a-sftp-open:17 list
+  FrameLayout         (540, 834)   id=action_bar_root              text='' desc=''
+  FrameLayout         (540, 834)   id=content                      text='' desc=''
+  LinearLayoutCompat      (540, 834)   id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 423)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 423)   id=title_template               text='' desc=''
+  TextView            (406, 448)   id=alertTitle                   text='Enter SFTP login data:' desc=''
+  FrameLayout         (540, 787)   id=customPanel                  text='' desc=''
+  FrameLayout         (540, 787)   id=custom                       text='' desc=''
+  EditText       c    (456, 577)   id=sftp_host                    text='10.0.2.2' desc=''
+  TextView            (790, 579)   id=portsep                      text=':' desc=''
+  EditText       c    (874, 577)   id=sftp_port                    text='2022' desc=''
+  EditText       c    (540, 701)   id=sftp_user                    text='kpg' desc=''
+  TextView            (308, 797)   id=auth_mode_title              text='Authentication mode' desc=''
+  Spinner        c    (715, 796)   id=sftp_auth_mode_spinner       text='' desc=''
+  TextView            (649, 795)   id=text1                        text='Password' desc=''
+  EditText       cf   (540, 891)   id=sftp_password                text='••••••••••••••••••••••••' desc=''
+  TextView            (354, 990)   id=initial_dir                  text='Initial directory (optional)' desc=''
+  EditText       c    (540, 1055)  id=sftp_initial_dir             text='/' desc=''
+  ScrollView          (540, 1198)  id=buttonPanel                  text='' desc=''
+  Button         c    (628, 1198)  id=button2                      text='Cancel' desc=''
+  Button         c    (832, 1198)  id=button1                      text='OK' desc=''
+[2026-12-14T19:40:16.369Z]   (0.10 s: list)
+[2026-12-14T19:40:16.369Z]   paced: 1.86 s waited, the interval 1.95 s
+[2026-12-14T19:40:18.225Z] k2a-sftp-open:18 dialog
+[2026-12-14T19:40:18.418Z]   dialog alertTitle: 'Enter SFTP login data:'
+[2026-12-14T19:40:18.477Z]   dialog button2: 'Cancel'
+[2026-12-14T19:40:18.620Z]   dialog button1: 'OK'
+[2026-12-14T19:40:18.620Z]   (0.40 s: dialog)
+[2026-12-14T19:40:18.620Z]   paced: 2.48 s waited, the interval 2.87 s
+[2026-12-14T19:40:21.096Z] k2a-sftp-open:19 tap ^OK$
+[2026-12-14T19:40:21.683Z]   tapped (832, 1198) 'OK'
+[2026-12-14T19:40:21.683Z]   (0.59 s: tap text:OK)
+[2026-12-14T19:40:21.683Z] k2a-sftp-open:20 sleep 6
+[2026-12-14T19:40:27.683Z]   (6.00 s: sleep 6)
+[2026-12-14T19:40:27.683Z]   paced: 1.83 s waited, the interval 7.83 s
+[2026-12-14T19:40:29.514Z] k2a-sftp-open:21 dialog
+[2026-12-14T19:40:29.621Z]   dialog alertTitle: 'Keepass2Android'
+[2026-12-14T19:40:29.648Z]   dialog message: "The authenticity of host '[10.0.2.2]:2022' can't be established.\nECDSA key fingerprint is SHA256:QYPiZLAkdtXcJohXgR5zspDFhhO727DTpETuFrNuV4I.\nAre you sure you want to continue connecting?"
+[2026-12-14T19:40:29.726Z]   dialog button2: 'No'
+[2026-12-14T19:40:29.760Z]   dialog button1: 'Yes'
+[2026-12-14T19:40:29.760Z]   (0.25 s: dialog)
+[2026-12-14T19:40:29.760Z] sleep 2.5
+[2026-12-14T19:40:32.260Z]   (2.50 s)
+[2026-12-14T19:40:32.260Z] k2a-sftp-open:22 list
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 902)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 891)   id=title_template               text='' desc=''
+  TextView            (540, 916)   id=alertTitle                   text='Keepass2Android' desc=''
+  View                (540, 964)   id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1164)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1164)  id=scrollView                   text='' desc=''
+  TextView            (540, 1164)  id=message                      text="The authenticity of host '[10.0.2.2]:2022' can't be established.\nECDSA key fingerprint is SHA256:QYPiZLAkdtXcJohXgR5zspDFhhO727DTpETuFrNuV4I.\nAre you sure you want to continue connecting?" desc=''
+  ScrollView          (540, 1438)  id=buttonPanel                  text='' desc=''
+  Button         c    (711, 1438)  id=button2                      text='No' desc=''
+  Button         c    (887, 1438)  id=button1                      text='Yes' desc=''
+[2026-12-14T19:40:32.340Z]   (0.08 s: list)
+[2026-12-14T19:40:32.340Z]   paced: 2.53 s waited, the interval 2.61 s
+[2026-12-14T19:40:34.875Z] k2a-sftp-open:23 maybe ^(Yes|OK|Accept|Trust|Connect)$ 3
+[2026-12-14T19:40:36.276Z]   maybe tapped (887, 1438) 'Yes'
+[2026-12-14T19:40:36.276Z]   (1.40 s: maybe textre:^(Yes|OK|Accept|Trust|Connect)$ 3)
+[2026-12-14T19:40:36.276Z] k2a-sftp-open:24 sleep 3
+[2026-12-14T19:40:39.277Z]   (3.00 s: sleep 3)
+[2026-12-14T19:40:39.277Z]   paced: 1.96 s waited, the interval 4.96 s
+[2026-12-14T19:40:41.238Z] k2a-sftp-open:25 dialog
+[2026-12-14T19:40:41.306Z]   dialog alertTitle: 'Keepass2Android'
+[2026-12-14T19:40:41.413Z]   dialog message: '/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist.\nAre you sure you want to create it?'
+[2026-12-14T19:40:41.537Z]   dialog button2: 'No'
+[2026-12-14T19:40:41.567Z]   dialog button1: 'Yes'
+[2026-12-14T19:40:41.567Z]   (0.33 s: dialog)
+[2026-12-14T19:40:41.567Z] sleep 2.5
+[2026-12-14T19:40:44.067Z]   (2.50 s)
+[2026-12-14T19:40:44.067Z] k2a-sftp-open:26 list
+  FrameLayout         (540, 1176)  id=content                      text='' desc=''
+  LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
+  LinearLayout        (540, 983)   id=topPanel                     text='' desc=''
+  LinearLayout        (540, 972)   id=title_template               text='' desc=''
+  TextView            (540, 997)   id=alertTitle                   text='Keepass2Android' desc=''
+  View                (540, 1045)  id=titleDividerNoCustom         text='' desc=''
+  FrameLayout         (540, 1163)  id=contentPanel                 text='' desc=''
+  ScrollView          (540, 1163)  id=scrollView                   text='' desc=''
+  TextView            (540, 1163)  id=message                      text='/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist.\nAre you sure you want to create it?' desc=''
+  ScrollView          (540, 1356)  id=buttonPanel                  text='' desc=''
+  Button         c    (711, 1356)  id=button2                      text='No' desc=''
+  Button         c    (887, 1356)  id=button1                      text='Yes' desc=''
+[2026-12-14T19:40:44.162Z]   (0.09 s: list)
+[2026-12-14T19:40:44.162Z]   paced: 15.00 s waited, the interval 15.10 s
+[2026-12-14T19:40:59.166Z] k2a-sftp-open:27 tap ^kpg-sftp-s2-r1.kdbx$
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 2274)  id=navigation_bar_frame         text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 2274)  id=navigation_inflater          text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 2274)  id=horizontal                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 2274)  id=nav_buttons                  text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (540, 2274)  id=ends_group                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView      c    (258, 2274)  id=back                         text='' desc='Back'
+[2026-12-14T19:41:14.373Z]   ImageView      c    (820, 2274)  id=recent_apps                  text='' desc='Overview'
+[2026-12-14T19:41:14.373Z]   LinearLayout        (540, 2274)  id=center_group                 text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout    c    (540, 2274)  id=home                         text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView      c    (540, 2274)  id=home_button                  text='' desc='Home'
+[2026-12-14T19:41:14.373Z]   ImageView           (540, 2274)  id=white_cutout                 text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView           (540, 2274)  id=white                        text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 72)    id=status_bar_container         text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 72)    id=status_bar                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (583, 72)    id=status_bar_contents          text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (370, 75)    id=status_bar_left_side         text='' desc=''
+[2026-12-14T19:41:14.373Z]   TextView            (205, 75)    id=clock                        text='8:41' desc='8:41 PM'
+[2026-12-14T19:41:14.373Z]   FrameLayout         (417, 75)    id=notification_icon_area       text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (417, 75)    id=notification_icon_area_inner text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (417, 75)    id=notificationIcons            text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView           (282, 75)    id=                             text='' desc='Appium Settings notification: '
+[2026-12-14T19:41:14.373Z]   ImageView           (343, 75)    id=                             text='' desc='Android System notification: Serial console enabled'
+[2026-12-14T19:41:14.373Z]   LinearLayout        (795, 75)    id=system_icon_area             text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (795, 75)    id=system_icons                 text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (785, 75)    id=statusIcons                  text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (905, 75)    id=wifi_combo                   text='' desc='Wifi signal full.'
+[2026-12-14T19:41:14.373Z]   LinearLayout        (908, 75)    id=wifi_group                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (908, 75)    id=wifi_combo                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView           (908, 75)    id=wifi_signal                  text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (949, 75)    id=mobile_combo                 text='' desc='Phone three bars.'
+[2026-12-14T19:41:14.373Z]   LinearLayout        (949, 75)    id=mobile_group                 text='' desc=''
+[2026-12-14T19:41:14.373Z]   ImageView           (949, 75)    id=mobile_signal                text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (997, 75)    id=battery                      text='' desc='Battery charging, 100 percent.'
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 1176)  id=content                      text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (540, 1176)  id=parentPanel                  text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (540, 983)   id=topPanel                     text='' desc=''
+[2026-12-14T19:41:14.373Z]   LinearLayout        (540, 972)   id=title_template               text='' desc=''
+[2026-12-14T19:41:14.373Z]   TextView            (540, 997)   id=alertTitle                   text='Keepass2Android' desc=''
+[2026-12-14T19:41:14.373Z]   View                (540, 1045)  id=titleDividerNoCustom         text='' desc=''
+[2026-12-14T19:41:14.373Z]   FrameLayout         (540, 1163)  id=contentPanel                 text='' desc=''
+[2026-12-14T19:41:14.373Z]   ScrollView          (540, 1163)  id=scrollView                   text='' desc=''
+[2026-12-14T19:41:14.373Z]   TextView            (540, 1163)  id=message                      text='/data/user/0/keepass2android.keepass2android/files/known_hosts does not exist.\nAre you sure you want to create it?' desc=''
+[2026-12-14T19:41:14.373Z]   ScrollView          (540, 1356)  id=buttonPanel                  text='' desc=''
+[2026-12-14T19:41:14.373Z]   Button         c    (711, 1356)  id=button2                      text='No' desc=''
+[2026-12-14T19:41:14.373Z]   Button         c    (887, 1356)  id=button1                      text='Yes' desc=''
+[2026-12-14T19:41:14.373Z] FAILED: tap: no node matches ^kpg-sftp-s2-r1.kdbx$
+  logcat: 12-14 20:39:06.645 E/chromium( 5156): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/keepass2android.keepass2android/cache/WebView/Crashpad: No such file or directory (2)
+  memory: MemTotal: 3057292 kB MemFree: 237460 kB MemAvailable: 1728384 kB
+server already running (101730)
+sftp server already running (102950)
+server kpg-sftp-s2-r1.kdbx at end: 2165 bytes, mtime 2026-12-14 20:39:05.228065546 +0100 sha256 d5f991e1619756097b3c74f79536652b38b038d6f06348028a08d8b794835856
+no cache file
+total 12
+drwxrwxr-x 2 probe probe 4096 Dec 14 20:39 .
+drwxrwxr-x 4 probe probe 4096 Dec  7 03:25 ..
+-rw-r--r-- 1 probe probe 2165 Dec 14 20:39 kpg-sftp-s2-r1.kdbx
+nothing pulled of cache.kdbx
+### case rc=1 2026-12-14T19:41:17.253Z

@@ -1,0 +1,5 @@
+### 2026-12-14T22:09:31.388Z source harness cell k2a/first-save-aes k2a save-aes opened=S-aes
+  open {base}/S-aes.kdbx
+  add Root droid-added
+  save {out}/k2a-save-aes.kdbx
+### case rc=0 2026-12-14T22:09:31.388Z

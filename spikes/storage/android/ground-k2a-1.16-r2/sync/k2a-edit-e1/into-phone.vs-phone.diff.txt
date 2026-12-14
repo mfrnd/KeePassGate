@@ -1,0 +1,22 @@
+1c1
+< # file k2a-edit-e1.kdbx size=8021 sha256=59c112f81ea0f8ecdc7bfe2dad35a549ce85e5bed5de2d2ccca9aa592d24d60e
+---
+> # file into-phone.kdbx size=8069 sha256=00fb67ed4cc9089c860bed57e9b08ed5ce5756c04d4fb7b5747e5847646558ae
+384c384
+< G G t.accessed 2026-12-14T14:18:33Z
+---
+> G G t.accessed 2026-11-01T10:00:00Z
+390c390
+< G G usage 1
+---
+> G G usage 0
+423c423
+< G Root t.accessed 2026-12-14T14:18:33Z
+---
+> G Root t.accessed 2026-11-01T10:00:00Z
+429,430c429,430
+< G Root usage 1
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> G Root usage 0
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z

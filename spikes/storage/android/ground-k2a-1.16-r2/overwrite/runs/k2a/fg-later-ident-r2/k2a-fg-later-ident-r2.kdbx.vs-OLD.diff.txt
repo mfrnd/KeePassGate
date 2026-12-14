@@ -1,0 +1,34 @@
+1c1
+< # file OLD.kdbx size=9301 sha256=a83e6d0891f6b8d3bd4c3c8f445cae66ffe7791709cebc20c190ba2ec1464e1d
+---
+> # file k2a-fg-later-ident-r2.kdbx size=9445 sha256=55b8b3e34d0d4e2897c6f695a48c0f1e3d8c9ff3fff697f28b2e5d7ba95bff67
+340a341,357
+> E ~a4e7d532 S Notes p=0 ""
+> E ~a4e7d532 S Password p=1 ""
+> E ~a4e7d532 S Title p=0 "phone-fg-later-ident-r2"
+> E ~a4e7d532 S URL p=0 ""
+> E ~a4e7d532 S UserName p=0 ""
+> E ~a4e7d532 autotype enabled=1 obfuscation=0 seq="" assoc=0
+> E ~a4e7d532 history.count 0
+> E ~a4e7d532 misc icon=0 customIcon=- fg=00000000 bg=00000000 overrideUrl="" quality=1
+> E ~a4e7d532 parent Root (Storage probe)
+> E ~a4e7d532 prev -
+> E ~a4e7d532 t.accessed 2026-12-14T15:05:13Z
+> E ~a4e7d532 t.created 2026-12-14T15:05:07Z
+> E ~a4e7d532 t.expires 0 2026-12-14T15:04:53Z
+> E ~a4e7d532 t.location 2026-12-14T15:05:07Z
+> E ~a4e7d532 t.modified 2026-12-14T15:05:13Z
+> E ~a4e7d532 tags []
+> E ~a4e7d532 usage 1
+343c360
+< F groups 5 entries 13
+---
+> F groups 5 entries 14
+399c416
+< G Root children groups=3 entries=0
+---
+> G Root children groups=3 entries=1
+412c429
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none

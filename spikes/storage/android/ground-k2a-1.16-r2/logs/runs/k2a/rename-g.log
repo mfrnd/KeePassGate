@@ -1,0 +1,127 @@
+### 2026-12-14T14:42:56.562Z rename-g k2a rename-g opened=S-argon arriving=- reset=snapshot state=none
+OK
+load: ram.bin 1% in the page cache before, no pass since the load before, 0 MB warmed in 0.0 s, 3054 MB read from the disk, console 2.9 s, adb 0.3 s
+device clock 2026-12-14T14:30:40, host 2026-12-14T14:43:01.112Z
+device clock set: Mon Dec 14 14:43:01 UTC 2026
+new session after the load (8.0 s)
+state none as its preparation left it: no preferences set, long press after 400 ms, process none
+<home>/kpg-emulator/files/bases/S-argon.kdbx: 1 file pushed, 0 skipped. 52.8 MB/s (7941 bytes in 0.000s)
+pushed sha256 901c0a991233112da0df1240a57cfc95e1b62a296d9605c5f9e5a4b184441abd
+[2026-12-14T14:43:09.555Z] k2a-rename-g:3 include k2a-open
+[2026-12-14T14:43:09.555Z] k2a-open:4 sh monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1
+[2026-12-14T14:43:10.095Z]   |   bash arg: -p
+[2026-12-14T14:43:10.095Z]   |   bash arg: keepass2android.keepass2android
+[2026-12-14T14:43:10.095Z]   |   bash arg: -c
+[2026-12-14T14:43:10.095Z]   |   bash arg: android.intent.category.LAUNCHER
+[2026-12-14T14:43:10.095Z]   |   bash arg: 1
+[2026-12-14T14:43:10.095Z]   | Events injected: 1
+[2026-12-14T14:43:10.095Z]   | ## Network stats: elapsed time=63ms (0ms mobile, 0ms wifi, 63ms not connected)
+[2026-12-14T14:43:10.095Z]   | args: [-p, keepass2android.keepass2android, -c, android.intent.category.LAUNCHER, 1]
+[2026-12-14T14:43:10.095Z]   |  arg: "-p"
+[2026-12-14T14:43:10.095Z]   |  arg: "keepass2android.keepass2android"
+[2026-12-14T14:43:10.095Z]   |  arg: "-c"
+[2026-12-14T14:43:10.095Z]   |  arg: "android.intent.category.LAUNCHER"
+[2026-12-14T14:43:10.095Z]   |  arg: "1"
+[2026-12-14T14:43:10.095Z]   | data="keepass2android.keepass2android"
+[2026-12-14T14:43:10.095Z]   | data="android.intent.category.LAUNCHER"
+[2026-12-14T14:43:10.095Z]   (0.54 s: adb shell monkey -p keepass2android.keepass2android -c android.intent.category.LAUNCHER 1)
+[2026-12-14T14:43:10.095Z] k2a-open:5 clear ^OK$ start_open_file 40
+[2026-12-14T14:43:14.828Z]   tapped text:OK
+[2026-12-14T14:43:17.462Z]   (7.37 s: clear text:OK rid:start_open_file 40)
+[2026-12-14T14:43:17.463Z] k2a-open:6 tap start_open_file
+[2026-12-14T14:43:17.789Z]   tapped rid:start_open_file
+[2026-12-14T14:43:17.789Z]   (0.33 s: tap rid:start_open_file)
+[2026-12-14T14:43:17.789Z] k2a-open:7 tap ^System.file.picker$
+[2026-12-14T14:43:20.068Z]   tapped text:System file picker
+[2026-12-14T14:43:20.068Z]   (2.28 s: tap text:System file picker)
+[2026-12-14T14:43:20.068Z] k2a-open:8 waitfor Show.roots 20
+[2026-12-14T14:43:22.290Z]   (2.22 s: waitfor desc:Show roots 20)
+[2026-12-14T14:43:22.290Z] k2a-open:9 include picker
+[2026-12-14T14:43:22.290Z] picker:4 pick k2a-rename-g.kdbx
+[2026-12-14T14:43:22.858Z]   tapped text:k2a-rename-g.kdbx
+[2026-12-14T14:43:22.858Z]   (0.57 s: pick k2a-rename-g.kdbx)
+[2026-12-14T14:43:22.858Z] k2a-open:10 waitfor password_edit 30
+[2026-12-14T14:43:26.965Z]   (4.11 s: waitfor rid:password_edit 30)
+[2026-12-14T14:43:26.965Z] k2a-open:11 typepwck password_edit <the password>
+[2026-12-14T14:43:29.159Z]   typed 35 characters
+[2026-12-14T14:43:29.159Z]   (2.19 s: typepw rid:password_edit <the password>)
+[2026-12-14T14:43:29.159Z] k2a-open:12 tap pass_ok
+[2026-12-14T14:43:29.554Z]   tapped rid:pass_ok
+[2026-12-14T14:43:29.554Z]   (0.40 s: tap rid:pass_ok)
+[2026-12-14T14:43:29.554Z] k2a-open:13 waitfor fabAddNew 60
+[2026-12-14T14:43:35.385Z]   (5.83 s: waitfor rid:fabAddNew 60)
+[2026-12-14T14:43:35.385Z] k2a-rename-g:4 longpress ^G$
+[2026-12-14T14:43:37.858Z]   long-pressed (216, 386) for 1200 ms text:G
+[2026-12-14T14:43:37.858Z]   (2.47 s: longpress text:G)
+[2026-12-14T14:43:37.858Z] k2a-rename-g:5 tap menu_edit
+[2026-12-14T14:43:38.199Z]   tapped rid:menu_edit
+[2026-12-14T14:43:38.199Z]   (0.34 s: tap rid:menu_edit)
+[2026-12-14T14:43:38.199Z] k2a-rename-g:6 waitfor group_name 20
+[2026-12-14T14:43:39.512Z]   (1.31 s: waitfor rid:group_name 20)
+[2026-12-14T14:43:39.512Z] k2a-rename-g:7 list
+  TextView            (540, 982)   id=title                        text='Edit Group' desc=''
+  FrameLayout         (540, 1238)  id=content                      text='' desc=''
+  EditText       c    (457, 1150)  id=group_name                   text='G' desc=''
+  Button         c    (325, 1322)  id=ok                           text='OK' desc=''
+  Button         c    (622, 1322)  id=cancel                       text='Cancel' desc=''
+  ImageButton    c    (804, 1176)  id=icon_button                  text='' desc='Select icon'
+[2026-12-14T14:43:39.636Z]   (0.12 s: list)
+[2026-12-14T14:43:39.636Z] k2a-rename-g:8 append group_name -phone
+[2026-12-14T14:43:43.533Z]   typed 'G-phone'
+[2026-12-14T14:43:43.533Z]   (3.90 s: type rid:group_name G-phone)
+[2026-12-14T14:43:43.533Z] k2a-rename-g:9 tap ok@^OK$
+[2026-12-14T14:43:43.851Z]   tapped ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK")
+[2026-12-14T14:43:43.851Z]   (0.32 s: tap ui:new UiSelector().resourceIdMatches(".*:id/ok").text("OK"))
+[2026-12-14T14:43:43.851Z] k2a-rename-g:10 waitfor ^G-phone$ 60
+[2026-12-14T14:43:45.790Z]   (1.94 s: waitfor text:G-phone 60)
+[2026-12-14T14:43:45.790Z] k2a-rename-g:11 sleep 5
+[2026-12-14T14:43:46.915Z]   /sdcard/Download/k2a-rename-g.kdbx written and steady after 1.1 s: c81c9254ebe94151a261d97a4891c94dcbcfdef4b15aa911425ee4f8ebe63e28
+[2026-12-14T14:43:46.915Z]   (1.13 s: devsaved /sdcard/Download/k2a-rename-g.kdbx 901c0a991233112da0df1240a57cfc95e1b62a296d9605c5f9e5a4b184441abd 60)
+[2026-12-14T14:43:46.915Z] k2a-rename-g:12 list
+  ViewGroup           (540, 1104)  id=decor_content_parent         text='' desc=''
+  FrameLayout         (540, 1104)  id=content                      text='' desc=''
+  ViewGroup           (540, 1024)  id=main_content                 text='' desc=''
+  FrameLayout         (540, 1024)  id=list_fragment                text='' desc=''
+  FrameLayout         (540, 1024)  id=listContainer                text='' desc=''
+  ListView            (540, 1024)  id=list                         text='' desc=''
+  ImageView           (99, 408)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 408)    id=icon                         text='' desc=''
+  TextView            (299, 386)   id=group_text                   text='G-phone' desc=''
+  TextView            (319, 451)   id=group_label                  text='Group - 9 entries' desc=''
+  ImageView           (992, 408)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 582)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 582)    id=icon                         text='' desc=''
+  TextView            (251, 560)   id=group_text                   text='KPG' desc=''
+  TextView            (319, 625)   id=group_label                  text='Group - 4 entries' desc=''
+  ImageView           (992, 582)   id=right_arrow                  text='' desc=''
+  ImageView           (99, 756)    id=group_icon_bkg               text='' desc=''
+  ImageView           (99, 756)    id=icon                         text='' desc=''
+  TextView            (338, 734)   id=group_text                   text='Recycle Bin' desc=''
+  TextView            (319, 799)   id=group_label                  text='Group - 0 entries' desc=''
+  ImageView           (992, 756)   id=right_arrow                  text='' desc=''
+  ImageButton    c    (959, 1211)  id=fabTotpOverview              text='' desc='TOTP'
+  ImageButton    c    (959, 1409)  id=fabSearch                    text='' desc='Search'
+  ImageButton    c    (959, 1607)  id=fabAddNew                    text='' desc='Create'
+  View                (540, 1729)  id=divider2                     text='' desc=''
+  RelativeLayout      (540, 1969)  id=bottom_bar                   text='' desc=''
+  LinearLayout        (540, 1969)  id=autofill_infotext            text='' desc=''
+  TextView            (540, 1803)  id=myinfotext                   text="Keepass2Android supports Android's Autofill feature but it looks like you haven't enabled it yet." desc=''
+  RelativeLayout      (540, 1959)  id=autofill_buttons             text='' desc=''
+  Button         c    (183, 1959)  id=enable_autofill              text='Enable Autofill' desc=''
+  Button         c    (860, 1959)  id=show_autofill_info           text='Show Autofill help' desc=''
+  Button         c    (540, 2125)  id=info_dont_show_autofill_again text='Do not show again' desc=''
+  FrameLayout         (540, 233)   id=action_bar_container         text='' desc=''
+  ViewGroup           (540, 233)   id=action_bar                   text='' desc=''
+  TextView            (234, 233)   id=                             text='Storage probe' desc=''
+  LinearLayoutCompat      (771, 233)   id=menu_search                  text='' desc=''
+  LinearLayout        (771, 233)   id=search_bar                   text='' desc=''
+  ImageView      c    (771, 233)   id=search_button                text='' desc='Search'
+  Button         c    (903, 233)   id=menu_lock                    text='' desc='Lock Database'
+  ImageView      c    (1024, 233)  id=                             text='' desc='More options'
+[2026-12-14T14:43:47.013Z]   (0.10 s: list)
+total 12
+-rw------- 1 u0_a159 u0_a159 7909 2026-12-14 15:43:44.792000000 +0100 k2a-rename-g.kdbx
+
+device k2a-rename-g.kdbx sha256 c81c9254ebe94151a261d97a4891c94dcbcfdef4b15aa911425ee4f8ebe63e28 7909 bytes, mtime 2026-12-14 15:43:44.792000000 +0100
+/sdcard/Download/k2a-rename-g.kdbx: 1 file pulled, 0 skipped. 0.2 MB/s (7909 bytes in 0.045s)
+### case rc=0 2026-12-14T14:43:49.186Z

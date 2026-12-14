@@ -1,0 +1,8 @@
+1c1
+< # file k2a-edit-carriers.kdbx size=8213 sha256=06683f940293e4d1b3f24ae4153f05b4e86da27e70e05ea2db9b85958892597b
+---
+> # file into-kp.kdbx size=8277 sha256=6df06123b0edb307b90c43ecfe54a960df0506dab244c695791a43a95a467197
+449c449
+< M CD KPG.Profiles = "[\"reader\",\"writer\"]" @none
+---
+> M CD KPG.Profiles = "[\"reader\",\"writer\"]" @2026-11-01T10:15:00Z
