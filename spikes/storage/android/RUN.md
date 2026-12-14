@@ -185,14 +185,28 @@ wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/rclone/s
   keyboard covers the screen; emulator 37.2.13.0 from the SDK `kpd\sdk-setup.sh` installs from
   Google's command-line tools, held to their pinned SHA-256. `k2a\root-setup.sh` opens KVM to the
   user and installs the packages a run needs, as root.
-- **The programs.** `kpd\fetch.sh` fetches the three APKs into `~/storage-measure/dl`, and
-  `kpdx\fetch-kpdx.sh` KeePassDX's into `~/kpdx-measure/dl`, Keepass2Android's there a copy of the
+- **The programs.** `kpd\fetch.sh` fetches the APKs into `~/storage-measure/dl`, and
+  `kpdx\fetch-kpdx.sh` KeePassDX's into `~/kpdx-measure/dl`, Keepass2Android's there copies of the
   first's. Each is pinned three times over: its file's SHA-256, the SHA-256 of the one certificate
   that signed it, and where it is downloaded from, in `kpd\android.sha256` (the three programs and
   the SDK) and `kpdx\android.sha256` (KeePassDX, Keepass2Android and the SDK), each line a line of
-  the root `android.sha256`. `run.py` holds every pinned APK to its hash and its signer through
-  `verify-apks.sh` at the start of a run, and installs a program from its pinned file where the
-  device's installed APK is another (`programs_in_place`).
+  the root `android.sha256`. `run.py` holds the APK of every program the run drives to its hash
+  and its signer through `verify-apks.sh` at the start of a run, and installs a program from its
+  pinned file where the device's installed APK is another, the package uninstalled first
+  (`programs_in_place`).
+- **The release of Keepass2Android, a session's choice.** 1.15-r6 is the measurement's release
+  and every run's unless the session names another: `session.sh <user> --k2a 1.16-r2 <batch>...`
+  hands `--k2a` to `run.py`, which then holds `k2a-1.16-r2` to its pin and its signer by the same
+  `verify-apks.sh` and installs it from its pinned file, and changes nothing else a run does. The
+  run log's first line names the release (`..., Keepass2Android 1.16-r2`), and its programs' lines
+  the installed APK's version and hash. 1.16-r2 (2026-11-30), the newest release on 2026-12-06, is
+  pinned as 1.15-r6 is, by the digest GitHub reports for its asset and by the one certificate that
+  signed 1.15-r6: its line is in the root `android.sha256` and beside 1.15-r6's in the copies of the
+  families that drive Keepass2Android without KeePassDroid, `k2a\` and `kpdx\`. `kpd\`'s, whose
+  three programs the first measurement's sessions held together (overwrite 1.1), pins 1.15-r6
+  alone, so a run that drives KeePassDroid is refused at another release. `probe\k2a-release.sh
+  <user> k2a-1.16-r2` fetches it into `~/storage-measure/dl` by the family's pins and puts it on the
+  device outside a run, and the KeePassDX measurement's `dl` keeps a copy of it, as of 1.15-r6.
 - **The driver.** `fetch-tools.sh appium` fetches Node.js 24.22.3 and, through npm, Appium 4.0.0
   and its UiAutomator2 driver 9.2.0 into `~/kpg-emulator/tools/`, each held to `tools.sha256`:
   Node.js to its release's `SHASUMS256.txt`, the two packages to the registry's integrity values.

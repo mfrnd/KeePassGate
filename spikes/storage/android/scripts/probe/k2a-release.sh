@@ -1,18 +1,20 @@
 #!/bin/sh
+# cspell:ignore dumpsys
 # Puts one release of Keepass2Android on kpg30, in place of whichever is there. As root inside WSL
 # (KVM is opened first), the rest as the measuring user: the APK fetched if it is not there, held
 # to its line of pins (the file's SHA-256, and by apksigner the SHA-256 of the one certificate
 # that signed it), the emulator started, the program uninstalled and this APK installed, the
 # device's version and the installed file's hash printed, the emulator stopped. The device keeps
-# what was installed: the measurement's release is put back the same way.
-#   sh k2a-release.sh <user> k2a-1.16-r2    pinned in ../tools.sha256, fetched into the tools' dl
-#   sh k2a-release.sh <user> k2a-1.15-r6    pinned in ../k2a/android.sha256, in the family's dl
+# what was installed: the measurement's release is put back the same way. run.py does the same at
+# the start of a run for the release the session names (RUN.md 5.1).
+#   sh k2a-release.sh <user> k2a-1.16-r2    pinned in ../k2a/android.sha256, in the family's dl
+#   sh k2a-release.sh <user> k2a-1.15-r6    the same
 U=$1; N=$2
 H=$(getent passwd "$U" | cut -d: -f6)
 S=$(cd "$(dirname "$0")/.." && pwd)
 PKG=keepass2android.keepass2android
 sh "$S/k2a/root-setup.sh" "$U" > /dev/null 2>&1
-if [ "$N" = k2a-1.15-r6 ]; then PINS=$S/k2a/android.sha256; DLD=$H/storage-measure/dl; else PINS=$S/tools.sha256; DLD=$H/kpg-emulator/tools/dl; fi
+PINS=$S/k2a/android.sha256; DLD=$H/storage-measure/dl
 LINE=$(awk -v n="$N" '!/^#/ && NF >= 4 { split($2, p, "/"); if (p[1] == n) print }' "$PINS")
 [ -n "$LINE" ] || { echo "$N has no line in ${PINS##*/}; nothing fetched or installed"; exit 1; }
 set -- $LINE

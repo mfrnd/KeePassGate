@@ -5,9 +5,12 @@
 """One run of emulator cases, every case from the same starting state, the program driven over a
 live Appium session.
 
-    python3 run.py [--reset snapshot|app] <batch file> [<batch file> ...]
+    python3 run.py [--reset snapshot|app] [--k2a <release>] <batch file> [<batch file> ...]
 
-As the WSL user, KVM opened to that user first (the family's root-setup.sh, as root). A batch line:
+As the WSL user, KVM opened to that user first (the family's root-setup.sh, as root). --k2a names
+the Keepass2Android release the run drives, `1.15-r6` unless given, the measurement's: the pin
+`k2a-<release>` of the android.sha256 its pins are held by (`PROGRAMS`), which the run's first
+line names. A batch line:
 
     <case> <opened base> <arriving base or -> <tag> [<VAR>=<value> ...]
 
@@ -127,8 +130,10 @@ KPD = 'com.android.keepass'
 # Each program a case may drive: its package, and its pin's name in the android.sha256 its pins are
 # held by: the KeePassDX measurement's (kpdx/) for Keepass2Android and KeePassDX, the first
 # measurement's (kpd/), which pins all three, for a run that drives KeePassDroid. verify-apks.sh
-# and install.sh beside each read it.
-PROGRAMS = {'k2a': (PKG, 'k2a-1.15-r6'), 'kpdx': (DX, 'kpdx-4.5.8'), 'kpd': (KPD, 'kpd-2.7')}
+# and install.sh beside each read it. Keepass2Android's is the release the run drives (--k2a), each
+# release pinned there beside 1.15-r6 (RUN.md 5.1).
+K2A_RELEASE = '1.15-r6'
+PROGRAMS = {'k2a': (PKG, 'k2a-' + K2A_RELEASE), 'kpdx': (DX, 'kpdx-4.5.8'), 'kpd': (KPD, 'kpd-2.7')}
 KPDX = HERE + '/kpdx'
 KPDS = HERE + '/kpd'
 PW = 'dummy-password-for-a-throwaway-file'
@@ -744,27 +749,33 @@ def installed_apk(pkg):
 
 
 def programs_in_place(progs):
-    """Each program the batch drives installed from its pinned file: every pinned APK held first to
-    its hash and to its one pinned signer by the KeePassDX measurement's verify-apks.sh, which fails
-    on any other answer; a program whose installed APK is not that file installed from it by the
-    same measurement's install.sh, which holds the file to its pin once more. Keepass2Android is
-    held so as well in a run that drives it alone. A run that drives KeePassDroid holds the three
-    programs' APKs by the first measurement's own verify-apks.sh and android.sha256, which pin
-    KeePassDroid's beside the two others, and installs from its install.sh."""
-    scripts, signers = (KPDS, 3) if 'kpd' in progs else (KPDX, 2)
-    v = sh(scripts + '/verify-apks.sh')
-    for ln in v.splitlines():
-        say('  ' + ln)
-    if 'MISMATCH' in v or 'NOT FETCHED' in v or v.count('SIGNER MATCH') != signers:
-        raise RuntimeError('verify-apks.sh did not hold the pinned APKs')
+    """Each program the batch drives installed from its pinned file: every pinned APK of the run's
+    programs held first to its hash and to its one pinned signer by the KeePassDX measurement's
+    verify-apks.sh, which fails on any other answer; a program whose installed APK is not that file
+    installed from it by the same measurement's install.sh, which holds the file to its pin once
+    more and uninstalls the package first, so that an older release goes in where a newer one was.
+    Keepass2Android is held so as well in a run that drives it alone. A run that drives KeePassDroid
+    holds the three programs' APKs by the first measurement's own verify-apks.sh and
+    android.sha256, which pin KeePassDroid's beside the two others, and installs from its
+    install.sh. The run's programs are every program the file pins but the Keepass2Android releases
+    the run does not drive (--k2a)."""
+    scripts = KPDS if 'kpd' in progs else KPDX
     pins = {w[1].split('/')[0]: w[0] for w in (x.split() for x in Path(scripts + '/android.sha256').read_text().splitlines()
                                               if x.strip() and not x.startswith('#'))}
+    if PROGRAMS['k2a'][1] not in pins:
+        raise RuntimeError(f'{PROGRAMS["k2a"][1]} is not pinned in {os.path.basename(scripts)}/android.sha256')
+    names = [n for n in pins if n != 'sdk' and not (n.startswith('k2a-') and n != PROGRAMS['k2a'][1])]
+    v = sh(scripts + '/verify-apks.sh', *names)
+    for ln in v.splitlines():
+        say('  ' + ln)
+    if 'MISMATCH' in v or 'NOT FETCHED' in v or 'NOT PINNED' in v or v.count('SIGNER MATCH') != len(names):
+        raise RuntimeError('verify-apks.sh did not hold the pinned APKs')
     for prog in sorted(progs):
         pkg, name = PROGRAMS[prog]
         got = installed_apk(pkg)
         if got != pins[name]:
             say(f'{pkg}: installed apk sha256 {got or "none"}, not the pinned file: installed from it')
-            say(sh(scripts + '/install.sh', name))
+            say(sh(scripts + '/install.sh', name, 'replace'))
             got = installed_apk(pkg)
             if got != pins[name]:
                 raise RuntimeError(f'{pkg}: the installed apk is not the pinned file')
@@ -1208,8 +1219,12 @@ def guarded(state, reset, c):
 def main(argv):
     global LOG
     reset = 'snapshot'
-    if argv[:1] == ['--reset']:
-        reset, argv = argv[1], argv[2:]
+    while argv[:1] in (['--reset'], ['--k2a']):
+        if argv[0] == '--reset':
+            reset = argv[1]
+        else:
+            PROGRAMS['k2a'] = (PKG, 'k2a-' + argv[1])
+        argv = argv[2:]
     os.makedirs(W + '/out', exist_ok=True)
     stamp = datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')
     with open(f'{W}/out/run-{stamp}.log', 'w', encoding='utf-8') as LOG:
@@ -1227,7 +1242,8 @@ def run_cases(argv, reset, stamp):
                 cases.append((*words[:4], given))
     # The starting states the cases name, each prepared once, in the order the batch first needs it.
     starts = list(dict.fromkeys(CASES[c[0]][1] for c in cases))
-    say(f'run {stamp}: {len(cases)} cases, reset by {reset}, states {" ".join(starts)}')
+    say(f'run {stamp}: {len(cases)} cases, reset by {reset}, states {" ".join(starts)}, '
+        f'Keepass2Android {PROGRAMS["k2a"][1][4:]}')
     # A base a case makes (KEEP) is made in this run or not at all: an earlier run's copy is gone.
     for c in cases:
         if 'KEEP' in c[4]:

@@ -1,14 +1,17 @@
 #!/bin/sh
+# cspell:ignore aapt Verifie
 # apksigner verify --print-certs on every pinned APK, plus its package, version and SDK levels, each
 # held to `android.sha256`: the file's hash, that the signature verifies, and that the one
 # certificate it was signed with is the pinned certificate. Any other answer fails the run.
 # Output in out/apksigner.txt.
-#   sh verify-apks.sh
+#   sh verify-apks.sh [name ...]    every pinned APK unless named
 . "$(dirname "$0")/env.sh"
+[ $# -gt 0 ] || set -- $(pins)
 verify() {
   bad=0
   echo "### $(ts) apksigner $(apksigner --version) from build-tools ${BT##*/}"
-  for name in $(pins); do
+  for name in "$@"; do
+    [ -n "$(pin "$name" 1)" ] || { echo "=== $name"; echo "NOT PINNED in android.sha256"; bad=1; continue; }
     file=$(pin "$name" 2); f="$DL/$name/$file"
     echo "=== dl/$name/$file"
     if [ ! -f "$f" ]; then echo "NOT FETCHED"; bad=1; continue; fi
@@ -27,6 +30,6 @@ verify() {
   done
   return $bad
 }
-verify > "$D/out/apksigner.txt" 2>&1; rc=$?
-grep -E '^===|certificate SHA-256|^Verifie[ds]|DOES NOT|MISMATCH|MATCH|NOT FETCHED|^package|sdkVersion|native-code|Number of signers' "$D/out/apksigner.txt"
+verify "$@" > "$D/out/apksigner.txt" 2>&1; rc=$?
+grep -E '^===|certificate SHA-256|^Verifie[ds]|DOES NOT|MISMATCH|MATCH|NOT FETCHED|NOT PINNED|^package|sdkVersion|native-code|Number of signers' "$D/out/apksigner.txt"
 exit $rc
