@@ -1,0 +1,8 @@
+# cspell:ignore amcoff
+# The four cases of k2a-bg-off-combining-plain.txt its session did not run: its run was stopped
+# after bg-b-amcoff-r39 at the main session's request, before r40's load. As that batch runs them,
+# each load plain (WARM=off), Windows' page combining on. Laid out apart and read in its place.
+bg-off SOLD - bg-b-amcoff-r40 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1 WARM=off
+bg-off SOLD - bg-b-amcoff-r41 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1 WARM=off
+bg-off SOLD - bg-b-amcoff-r42 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1 WARM=off
+bg-off SOLD - bg-b-amcoff-r43 ROUTINE=k2a-bg-b-run ALWAYSMERGE=off ANSWER=none SANSWER=none PREFS=B PACE=k2a-background/bg-b-amcoff-r1 WARM=off
