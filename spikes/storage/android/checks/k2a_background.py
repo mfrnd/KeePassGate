@@ -91,21 +91,35 @@ SECTION2 = ALL_OFF + ALL_ON
 # on return; in the other off runs the question stood.
 B_OFF = 'bg-b-amcoff-r1'
 STOOD = [t for t in ALL_OFF if t != B_OFF]
-# State b with the setting off 26 times more: twice in session g6 (k2a-bg-off.txt), eight times in
-# g7 (k2a-bg-off-cause.txt) and sixteen in g9 (k2a-bg-off-silent.txt, k2a-bg-off-silent-more.txt),
-# two of those again in g10, the 24 watched beside the harness. r3 as B_OFF; the other 25 with the
-# synchronization at the server and the question standing, as the other off runs.
-B_WATCHED = [f'bg-b-amcoff-r{n}' for n in range(4, 28)]
+# State b with the setting off 42 times more: twice in session g6 (k2a-bg-off.txt), eight times in
+# g7 (k2a-bg-off-cause.txt), sixteen in g9 (k2a-bg-off-silent.txt, k2a-bg-off-silent-more.txt), two
+# of those again in g10, and sixteen with Windows' page combining on: six in g14
+# (k2a-bg-off-combining.txt), the two it did not run in g15 (k2a-bg-off-combining-again.txt), and
+# eight more with each load plain, four in g15 (k2a-bg-off-combining-plain.txt) and the four it did
+# not run in g16 (k2a-bg-off-combining-plain-again.txt); the 40 watched beside the harness. r3 as
+# B_OFF; the other 41 with the synchronization at the server and the question standing, as the
+# other off runs.
+B_WATCHED = [f'bg-b-amcoff-r{n}' for n in range(4, 44)]
 # The two a pass of the watch came during in g9, run again in g10 (k2a-bg-off-pass-again.txt); the
 # ground keeps g9's step log of each as <tag>.log.g9.
 B_PASS = ['bg-b-amcoff-r20', 'bg-b-amcoff-r26']
+# The sixteen with page combining on, where a pass during a case is the condition under test and
+# not run again: eight with the load after a pass warmed, eight with every load plain (WARM=off).
+# The ground keeps g14's step log of r34, which ended before its steps, as <tag>.log.g14.
+B_COMBINING = B_WATCHED[24:40]
+B_WARMED, B_PLAIN = B_COMBINING[:8], B_COMBINING[8:]
 B_REPEATS = ['bg-b-amcoff-r2', 'bg-b-amcoff-r3', *B_WATCHED]
 B_NO_QUESTION = ['bg-b-amcoff-r3']
 B_STOOD = [t for t in B_REPEATS if t not in B_NO_QUESTION]
 # The watched runs: the server answered the request waiting on the open's connection at the thaw,
 # or reset that connection and the program sent the request again on a new one.
-B_ANSWERED = [f'bg-b-amcoff-r{n}' for n in (5, 6, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 23, 24, 25)]
-B_RESET = [f'bg-b-amcoff-r{n}' for n in (4, 7, 10, 15, 22, 26, 27)]
+B_ANSWERED = [f'bg-b-amcoff-r{n}' for n in (5, 6, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 23, 24, 25,
+                                            29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43)]
+B_RESET = [f'bg-b-amcoff-r{n}' for n in (4, 7, 10, 15, 22, 26, 27, 28, 42)]
+# The watched runs where the server's answer at the thaw reached the device 1.5 s and more after it
+# left the server, all with page combining on; the program's request with its credentials, which
+# the server's log holds, came as late.
+B_LATE = [f'bg-b-amcoff-r{n}' for n in (29, 36, 38, 40, 41)]
 # The run whose device log holds the race's exception.
 CAUGHT = 'bg-b-amcon-r2'
 CANCEL = {'A': 'cancel-A-r1', 'B': 'cancel-B-r1'}
@@ -132,10 +146,14 @@ SESSIONS = [('g4', 'k2a-background', SECTION2 + list(CANCEL.values()), '06:21', 
             ('g7', 'k2a-bg-off-cause', B_WATCHED[:8], '20:37', '21:39', 464.8, 475.3),
             ('g9', 'k2a-bg-off-silent', B_WATCHED[8:16], '09:16', '10:19', 465.5, 475.7),
             ('g9', 'k2a-race-again', ADV_REPEATS[3:] + D_REPEATS[5:], '10:19', '11:27', 409.9, 686.6),
-            ('g9', 'k2a-bg-off-silent-more', B_WATCHED[16:], '11:27', '12:30', 465.9, 474.8),
-            ('g10', 'k2a-bg-off-pass-again', B_PASS, '12:33', '12:49', 469.5, 476.3)]
+            ('g9', 'k2a-bg-off-silent-more', B_WATCHED[16:24], '11:27', '12:30', 465.9, 474.8),
+            ('g10', 'k2a-bg-off-pass-again', B_PASS, '12:33', '12:49', 469.5, 476.3),
+            ('g14', 'k2a-bg-off-combining', B_WARMED[:6], '07:56', '08:44', 471.2, 480.1),
+            ('g15', 'k2a-bg-off-combining-again', B_WARMED[6:], '09:07', '09:23', 472.2, 476.3),
+            ('g15', 'k2a-bg-off-combining-plain', B_PLAIN[:4], '09:23', '09:55', 468.0, 487.9),
+            ('g16', 'k2a-bg-off-combining-plain-again', B_PLAIN[4:], '10:39', '11:11', 467.4, 498.0)]
 # The sessions' run logs, beside the part; a case a later session ran again is read from the later.
-SESSION_LOGS = ('g4', 'g5', 'g6', 'g7', 'g9', 'g10')
+SESSION_LOGS = ('g4', 'g5', 'g6', 'g7', 'g9', 'g10', 'g14', 'g15', 'g16')
 STATE_ROUTINE = {'a': 'k2a-bg-a', 'b': 'k2a-bg-b', 'c': 'k2a-bg-c', 'd': 'k2a-bg-d'}
 ON_POINTS = ['unattended', 'after-return', 'second-save', '']
 STAMP = '%Y-%m-%dT%H:%M:%S.%f'
@@ -156,6 +174,13 @@ def read(path):
 
 def when(text):
     return datetime.fromisoformat(text)
+
+
+def as_watched(sha):
+    """A hash as `watch.sh` logs a cache version file: Keepass2Android writes it in capitals, and the
+    expression that cuts the server's hash to 12 digits cuts a run of more than 12 decimal digits in
+    it to 12 as well (bg-b-amcoff-r32 and r33)."""
+    return re.sub(r'(\d{12})\d+', r'\1', sha.lower())
 
 
 def whole(seconds):
@@ -642,9 +667,9 @@ def apk_block(lines, name):
     return out
 
 
-@claim('1-installed', '1, the program', 'at the start of g4, g5, g6, g7, g9 and g10 the installed package runs from '
-       'the pinned file, 5c446a4f...891d, versionCode 254, versionName 1.15-r6; the pinned APK verifies, its one '
-       'signer matching')
+@claim('1-installed', '1, the program', 'at the start of g4, g5, g6, g7, g9, g10, g14, g15 and g16 the installed '
+       'package runs from the pinned file, 5c446a4f...891d, versionCode 254, versionName 1.15-r6; the pinned APK '
+       'verifies, its one signer matching')
 def _(x):
     out = []
     for g in SESSION_LOGS:
@@ -667,11 +692,12 @@ def _(x):
 
 
 @claim('1-booted', '1, the program', 'the emulator, Android 11 (API 30) on emulator 37.2.13.0, booted in 66 s in g4, '
-       '50 s in g5, 38 s in g6, 45 s in g7, 45 s in g9 and 42 s in g10; before the first case of g5 the harness '
-       'started it again, cold')
+       '50 s in g5, 38 s in g6, 45 s in g7, 45 s in g9, 42 s in g10, 49 s in g14, 45 s in g15 and 46 s in g16; '
+       'before the first case of g5 the harness started it again, cold')
 def _(x):
     out = []
-    for g, secs in (('g4', 66), ('g5', 50), ('g6', 38), ('g7', 45), ('g9', 45), ('g10', 42)):
+    for g, secs in (('g4', 66), ('g5', 50), ('g6', 38), ('g7', 45), ('g9', 45), ('g10', 42), ('g14', 49), ('g15', 45),
+                    ('g16', 46)):
         s = x.session(g)
         got = [int(m.group(1)) for m in (re.search(r'^### \S+ booted after (\d+) s$', y) for y in s) if m]
         out.append(check(got == [secs] and any(y.startswith('android 11 api 30 ') for y in s) and
@@ -689,7 +715,10 @@ def _(x):
        'g6 14:58 to 15:14, k2a-bg-off.txt, 470.6 and 499.3 s; g7 20:37 to 21:39, k2a-bg-off-cause.txt, 464.8 to '
        '475.3 s; g9 09:16 to 10:19, k2a-bg-off-silent.txt, 465.5 to 475.7 s; g9 10:19 to 11:27, '
        'k2a-race-again.txt, 409.9 to 686.6 s; g9 11:27 to 12:30, k2a-bg-off-silent-more.txt, 465.9 to 474.8 s; '
-       'g10 12:33 to 12:49, k2a-bg-off-pass-again.txt, 469.5 and 476.3 s')
+       'g10 12:33 to 12:49, k2a-bg-off-pass-again.txt, 469.5 and 476.3 s; g14 07:56 to 08:44, '
+       'k2a-bg-off-combining.txt, 471.2 to 480.1 s; g15 09:07 to 09:23, k2a-bg-off-combining-again.txt, 472.2 and '
+       '476.3 s; g15 09:23 to 09:55, k2a-bg-off-combining-plain.txt, 468.0 to 487.9 s; g16 10:39 to 11:11, '
+       'k2a-bg-off-combining-plain-again.txt, 467.4 to 498.0 s')
 def _(x):
     out = []
     for g, batch, tags, begin, end, low, high in SESSIONS:
@@ -838,7 +867,7 @@ def _(x):
 
 
 @claim('1-repeats', '1, the repeats', 'state c with the setting on twice more, state d with it on ten times more, the '
-       'six turns six times more, state b with the setting off 26 times more; laid out apart; all 44 ended without a '
+       'six turns six times more, state b with the setting off 42 times more; laid out apart; all 60 ended without a '
        'failure')
 def _(x):
     logs = sorted(f[:-4] for f in os.listdir(os.path.join(x.repeats, 'logs', 'sync')) if f.endswith('.log'))
@@ -1092,8 +1121,8 @@ def quiet_off(x, t, labels=('unattended', 'question-left', 'after-unlock', 'afte
     c = lg.cache_stat('after-save')
     ws = [w for label in labels for w in lg.watch(label)]
     return check(ws and c == x.dump(t, 'cache-unattended').sha and
-                 all(w['server'] == x.snew12() and w['version'] == c.lower() and w['base'] == x.base('SOLD').sha
-                     for w in ws),
+                 all(w['server'] == x.snew12() and w['version'] == as_watched(c) and
+                     w['base'] == as_watched(x.base('SOLD').sha) for w in ws),
                  f'{t}: {len(ws)} watch lines, the server SNEW-fixed, the cache the saved copy on SOLD\'s base',
                  f'{t}: a watch line shows a write, or the log\'s cache is not the run\'s')
 
@@ -1601,12 +1630,13 @@ def b_stood_cell(x, col, t):
     return cell(x, 'a' if col == 'return' else 'd', 'off', col, t)
 
 
-@claim('2-b-off-repeats', '2, each run', 'state b with the setting off 26 times more: bg-b-amcoff-r3 as '
+@claim('2-b-off-repeats', '2, each run', 'state b with the setting off 42 times more: bg-b-amcoff-r3 as '
        'bg-b-amcoff-r1 (the notification "Synchronizing cached database..." / "Loading source file..." at the thaw and '
        'gone 41 s after it, 62 s after the save; no request of the program at the server from the open to the second '
        'save; no question, the group list on return; the second save asked, the dialog 31 s after the press); '
-       'bg-b-amcoff-r2 and r4 to r27 as the off runs where the question stood (the request in the second of the thaw, '
-       '"User interaction required" within 2 s, the dialog on return, BACK, HOME 30 s, force-stopped, started and '
+       'bg-b-amcoff-r2 and r4 to r43 as the off runs where the question stood (the request in the second of the thaw, '
+       'within 2 s of it in the five whose answer at the thaw reached the device late, "User interaction required" '
+       'within 2 s, the dialog on return, BACK, HOME 30 s, force-stopped, started and '
        'unlocked: the dialog again, no second save); in all the server\'s file SNEW-fixed and the cache the phone\'s '
        'copy throughout')
 def _(x):
@@ -1626,9 +1656,10 @@ def _(x):
     for t in B_STOOD:
         sec = x.rep.log(t).thaw()[0].replace(microsecond=0)
         gets = [w for w, m in file_requests(x.rep, t) if m == 'GET']
-        out.append(check(any(sec <= w <= sec + timedelta(seconds=1) for w in gets), '',
+        out.append(check(any(sec <= w <= sec + timedelta(seconds=2 if t in B_LATE else 1) for w in gets), '',
                          f'{t}: requests {gets}'))
-    return all_of(*out, check(True, f'{len(B_STOOD)} runs: the request in the second of the thaw'))
+    return all_of(*out, check(True, f'{len(B_STOOD)} runs: the request in the second of the thaw, '
+                              f'{len(B_LATE)} within 2 s of it'))
 
 
 # ------------------------------------------------------------------ 2 what decides it
@@ -1640,14 +1671,14 @@ def held_runs(x, setting):
     return [(t, x) for t in names if t[3] != 'c'] + [(t, x.rep) for t in reps]
 
 
-def open_and_thaw(part, t):
+def open_and_thaw(part, t, within=1):
     """The open's last GET of the run's file before the freeze, (time, port), and the GETs of it in the
-    second of the thaw."""
+    second of the thaw, or within the seconds given after it."""
     lg = part.log(t)
     fz, th = lg.freeze()[0].replace(microsecond=0), lg.thaw()[0].replace(microsecond=0)
     gets = [(w, port) for w, name, port in part.conns() if name == f'kpg-{t}.kdbx']
     before = [g for g in gets if g[0] <= fz]
-    return (before[-1] if before else None), [g for g in gets if th <= g[0] <= th + timedelta(seconds=1)]
+    return (before[-1] if before else None), [g for g in gets if th <= g[0] <= th + timedelta(seconds=within)]
 
 
 # By the server's log: the request at the thaw on the open's connection, on a new one, or none.
@@ -1656,39 +1687,68 @@ NEW_CONN = ['bg-d-amcoff-r1', *B_RESET]
 NO_REQUEST = [B_OFF, *B_NO_QUESTION]
 
 
+# The watched run whose open a pass of Windows came during: the group list showed 22.9 s after the
+# step waiting for it began, against 7.0 s at most in the other runs of the state.
+SLOW_OPEN = 'bg-b-amcoff-r31'
+
+
+def pass_in_open(lg):
+    """The open's wait for the group list, in seconds, and whether a pass the run's log names came
+    during it."""
+    i = lg.step(r'waitfor fabAddNew 90$')
+    j = lg.find(r'^\[[^]]+\]   \(([\d.]+) s: waitfor rid:fabAddNew 90\)$', i)
+    secs = float(re.search(r'\(([\d.]+) s:', lg.lines[j]).group(1))
+    at = [when(m.group(1)) for m in (re.match(r'^A PASS of Windows at (\S+), in the case\'s steps:', y)
+                                     for y in lg.lines) if m]
+    return secs, any(lg.time(i) <= w <= lg.time(j) for w in at)
+
+
 @claim('2-idle', '2, what decides it', 'in every run of states a, b and d with the setting off the open\'s last request '
-       'of the file came 34 to 40 s before the freeze and 83 to 98 s before the thaw, so that the server\'s 60 s for '
-       'an idle connection ran out while it was stopped; with the setting on, 105 to 128 s before the freeze')
+       'of the file came 34 to 40 s before the freeze, 53 s in bg-b-amcoff-r31, whose open a pass of Windows came '
+       'during, the group list showing after 22.9 s against 7.0 s at most in the other runs of the state, and 83 to '
+       '110 s before the thaw, so that the server\'s 60 s for an idle connection ran out while it was stopped; with '
+       'the setting on, 105 to 128 s before the freeze')
 def _(x):
     out, notes = [], []
     for setting, lo, hi in (('off', 34, 40), ('on', 105, 128)):
-        fs, hs = [], []
+        fs, hs, slow = [], [], []
         for t, part in held_runs(x, setting):
             lg = part.log(t)
             first, _ = open_and_thaw(part, t)
             f, h = after(first[0], lg.freeze()[0]), after(first[0], lg.thaw()[0])
-            fs.append(f)
+            (slow if t == SLOW_OPEN else fs).append(f)
             hs.append(h)
             out.append(check((f < 60 < h) if setting == 'off' else f > 60, '',
                              f'{t}: {f:.1f} s before the freeze, {h:.1f} s before the thaw'))
         ok = lo <= int(min(fs)) and int(max(fs)) <= hi
         if setting == 'off':
-            ok = ok and 83 <= int(min(hs)) and int(max(hs)) <= 98
-        out.append(check(ok, '', f'{setting}: {min(fs):.1f} to {max(fs):.1f} s, {min(hs):.1f} to {max(hs):.1f} s'))
-        notes.append(f'{setting}: {len(fs)} runs, {int(min(fs))} to {int(max(fs))} s before the freeze, '
-                     f'{int(min(hs))} to {int(max(hs))} s before the thaw')
+            ok = ok and [int(f) for f in slow] == [53] and 83 <= int(min(hs)) and int(max(hs)) <= 110
+        out.append(check(ok, '', f'{setting}: {min(fs):.1f} to {max(fs):.1f} s, {slow}, {min(hs):.1f} to '
+                         f'{max(hs):.1f} s'))
+        notes.append(f'{setting}: {len(hs)} runs, {int(min(fs))} to {int(max(fs))} s before the freeze'
+                     f'{f", {int(slow[0])} s in {SLOW_OPEN}" if slow else ""}, {int(min(hs))} to {int(max(hs))} s '
+                     'before the thaw')
+    waits = {t: pass_in_open(x.rep.log(t)) for t in B_REPEATS}
+    others = max(s for t, (s, _) in waits.items() if t != SLOW_OPEN)
+    out.append(check(waits[SLOW_OPEN] == (22.88, True) and round(others, 1) == 7.0 and
+                     not [t for t, (_, p) in waits.items() if p and t != SLOW_OPEN],
+                     f'{SLOW_OPEN}: the group list after {waits[SLOW_OPEN][0]:.1f} s, a pass during it; '
+                     f'{others:.1f} s at most in the other {len(waits) - 1}',
+                     f'{SLOW_OPEN}: {waits[SLOW_OPEN]}, the others at most {others:.2f} s, passes in the open '
+                     f'{[t for t, (_, p) in waits.items() if p]}'))
     return all_of(*out, check(True, '; '.join(notes)))
 
 
 @claim('2-thaw', '2, what decides it', 'the synchronization\'s request at the server, by its log: in the second of the '
-       'thaw on the open\'s connection in bg-a-amcoff-r1, bg-b-amcoff-r2, r5, r6, r8, r9, r11 to r14, r16 to r21 and '
-       'r23 to r25; in the second of the thaw on a new connection in bg-d-amcoff-r1, bg-b-amcoff-r4, r7, r10, r15, '
-       'r22, r26 and r27; none in bg-b-amcoff-r1 and r3; with the setting on, on a new connection in the second of '
-       'the thaw in all 16 runs of states a, b and d')
+       'thaw on the open\'s connection in bg-a-amcoff-r1, bg-b-amcoff-r2, r5, r6, r8, r9, r11 to r14, r16 to r21, '
+       'r23 to r25, r29 to r41 and r43; in the second of the thaw on a new connection in bg-d-amcoff-r1, '
+       'bg-b-amcoff-r4, r7, r10, r15, r22, r26 to r28 and r42; none in bg-b-amcoff-r1 and r3; with the setting on, on '
+       'a new connection in the second of the thaw in all 16 runs of states a, b and d; within 2 s of the thaw in '
+       'r29, r36, r38, r40 and r41, whose answer at the thaw reached the device late (2-watched-delivery)')
 def _(x):
     out = []
     for t, part in held_runs(x, 'off') + held_runs(x, 'on'):
-        first, at = open_and_thaw(part, t)
+        first, at = open_and_thaw(part, t, 2 if t in B_LATE else 1)
         got = 'none' if not at else ('same' if at[0][1] == first[1] else 'new')
         want = 'same' if t in SAME_CONN else 'none' if t in NO_REQUEST else 'new'
         out.append(check(got == want, '', f'{t}: {got}, wanted {want} ({first}, {at})'))
@@ -1726,12 +1786,12 @@ def watched(x, t):
     return opened, sync, first, again
 
 
-@claim('2-watched', '2, what decides it', 'in each watched run (bg-b-amcoff-r4 to r27): the synchronization\'s request '
-       'went out 0.81 to 1.36 s after the step pressing Save began, on the open\'s connection, and waited in the server\'s '
+@claim('2-watched', '2, what decides it', 'in each watched run (bg-b-amcoff-r4 to r43): the synchronization\'s request '
+       'went out 0.65 to 1.36 s after the step pressing Save began, on the open\'s connection, and waited in the server\'s '
        'socket until the thaw; at the thaw the server answered it on that connection in r5, r6, r8, r9, r11 to r14, '
-       'r16 to r21 and r23 to r25, and reset the connection in r4, r7, r10, r15, r22, r26 and r27, each within 0.01 s '
-       'of the thaw, and after the reset the program sent the request again on a new connection within 0.1 s; in '
-       'every run the program logged the conflict within 2 s of the thaw')
+       'r16 to r21, r23 to r25, r29 to r41 and r43, and reset the connection in r4, r7, r10, r15, r22, r26 to r28 and '
+       'r42, each within 0.01 s of the thaw, and after the reset the program sent the request again on a new '
+       'connection within 0.1 s; in every run the program logged the conflict within 2 s of the thaw')
 def _(x):
     out, delays = [], []
     for t in B_WATCHED:
@@ -1743,7 +1803,7 @@ def _(x):
                    if re.search(rf'rq=13[67] sq=0 \S+:8080 > \S+:{sync[1]} rclone$', y)]
         th = lg.thaw()[0]
         want = 'answered' if t in B_ANSWERED else 'reset'
-        ok = sync[1] == opened[1] and 0.81 <= round(delay, 2) <= 1.36 and waiting and what == want and \
+        ok = sync[1] == opened[1] and 0.65 <= round(delay, 2) <= 1.36 and waiting and what == want and \
             abs(after(th, when)) <= 0.01
         if want == 'reset':
             ok = ok and again is not None and 0 <= after(when, again[0]) <= 0.1
@@ -1759,9 +1819,8 @@ def _(x):
 
 
 @claim('2-watched-device', '2, what decides it', 'after the server\'s reset, the device\'s connection tracking closed the '
-       'open\'s connection at the thaw (r4, r7, r10, r15, r22, r26, r27), and on the device\'s wlan0 the reset came '
-       'before the new '
-       'connection\'s first packet (all but r4, whose device was not captured)')
+       'open\'s connection at the thaw (r4, r7, r10, r15, r22, r26 to r28, r42), and on the device\'s wlan0 the reset '
+       'came before the new connection\'s first packet (all but r4, whose device was not captured)')
 def _(x):
     out = []
     for t in B_RESET:
@@ -1775,6 +1834,53 @@ def _(x):
         seen = (t == 'bg-b-amcoff-r4' and not pk) or (resets and any(0 <= after(resets[0], s) <= 0.1 for s in syns))
         out.append(check(bool(closed and seen), '', f'{t}: closed {closed[:1]}, resets {resets}, syns {syns}'))
     return all_of(*out, check(True, f'{len(B_RESET)} runs'))
+
+
+def crossings(x, t):
+    """At the thaw of a watched run, in seconds: the server's first answer on the open's connection
+    from the host's loopback to the device's wlan0, the program's next request after the answer
+    reached it, and that request from the device's wlan0 to the host's loopback; None where the
+    device's packets were not captured. The device's clock is its own, so each crossing is read
+    against the offset of the open's last request, the device's packet of it against the host's."""
+    lg, inst = x.rep.log(t), x.rep.inst(t)
+    fz, th = lg.freeze()[0], lg.thaw()[0]
+    day = th.strftime('%Y-%m-%d')
+    dev = packets(inst["the packets of port 8080 on the device's wlan0"], day)
+    if not dev:
+        return None
+    host = packets(inst["the packets of port 8080 on the host's loopback"], day)
+    get = f'HTTP: GET /kpg-{t}.kdbx '
+    opened, _sync, (answered, _what), _again = watched(x, t)
+    d_gets = [w for w, _s, dst, _f, rest in dev if dst == '10.0.2.2.8080' and get in rest]
+    d_open = [w for w in d_gets if w < fz][-1]
+    offset = after(opened[0], d_open)
+    d_sync = next(w for w in d_gets if w > d_open)
+    d_answer = next(w for w, src, _d, f, rest in dev
+                    if src == '10.0.2.2.8080' and w > d_sync and ('R' in f or 'HTTP/1.1 ' in rest))
+    d_next = next(w for w in d_gets if w > d_answer)
+    h_next = next(w for w, _s, dst, _f, rest in host if dst == '127.0.0.1.8080' and get in rest and w > th)
+    return after(answered, d_answer) - offset, after(d_answer, d_next), after(d_next, h_next) + offset
+
+
+@claim('2-watched-delivery', '2, what decides it', 'at the thaw, each crossing read against the offset of the device\'s '
+       'clock at the open\'s request: the server\'s answer on the open\'s connection reached the device\'s wlan0 within '
+       '0.06 s in every watched run but r4, whose device was not captured, and r29, r36, r38, r40 and r41, all with '
+       'Windows\' page combining on, where it took 1.50 to 1.76 s; the program sent its next request 0.006 to 0.18 s '
+       'after the answer reached it, and the request reached the host within 0.01 s')
+def _(x):
+    got = {t: crossings(x, t) for t in B_WATCHED}
+    seen = {t: c for t, c in got.items() if c}
+    late = sorted((t for t, c in seen.items() if c[0] > 0.06), key=B_WATCHED.index)
+    downs = [seen[t][0] for t in late]
+    turns = [c[1] for c in seen.values()]
+    ups = [c[2] for c in seen.values()]
+    note = (f'{len(seen)} runs captured, late {late}, {min(downs):.3f} to {max(downs):.3f} s; on time at most '
+            f'{max(c[0] for t, c in seen.items() if t not in late):.3f} s; the next request {min(turns):.3f} to '
+            f'{max(turns):.3f} s; back {min(ups):+.3f} to {max(ups):+.3f} s')
+    return check([t for t, c in got.items() if not c] == ['bg-b-amcoff-r4'] and late == B_LATE and
+                 set(late) <= set(B_COMBINING) and round(min(downs), 2) >= 1.50 and round(max(downs), 2) <= 1.76 and
+                 min(c[0] for c in seen.values()) >= 0 and 0.006 <= round(min(turns), 3) and
+                 round(max(turns), 2) <= 0.18 and max(abs(u) for u in ups) <= 0.01, note, note)
 
 
 def snapshot(lines):
@@ -1897,8 +2003,9 @@ def cancel_after(x, case):
     ws = lg.watch('after-cancel')
     c = x.dump(t, 'cache-after-cancel')
     return all_of(check(lg.step(r'host sh \S+/watch\.sh \S+ 15 after-cancel$') > 0 and ws and
-                        all(w['server'] == x.snew12() and w['version'] == c.sha and w['base'] == x.base('SOLD').sha
-                            for w in ws), f'{t}: 15 s watched, nothing written; the base version SOLD\'s hash',
+                        all(w['server'] == x.snew12() and w['version'] == as_watched(c.sha) and
+                            w['base'] == as_watched(x.base('SOLD').sha) for w in ws),
+                        f'{t}: 15 s watched, nothing written; the base version SOLD\'s hash',
                         f'{t}: {ws}'),
                   check(x.dump(t, 'server-after-cancel').sha == x.base('SNEW-fixed').sha, 'the server SNEW-fixed'),
                   phone_copy(c, t))
@@ -2090,7 +2197,7 @@ def turn(x, n, col):
         ws = lg.watch('server-back')
         start = lg.step(r'host sh \S+/rclone\.sh start$')
         ok = (start > 0 and lg.step(r'host sh \S+/watch\.sh \S+ 60 server-back$') > start and len(ws) == 1 and
-              ws[0]['server'] == d('SNEW').sha[:12] and ws[0]['version'] == d('phone-before-sync').sha)
+              ws[0]['server'] == d('SNEW').sha[:12] and ws[0]['version'] == as_watched(d('phone-before-sync').sha))
         return check(ok, 'started; 60 s, one watch line: the server SNEW, the cache the phone\'s copy', f'{ws}')
     if col == 'done':
         o = lg.outcomes('Merge.changes')
@@ -2337,22 +2444,22 @@ def _(x):
 
 # ------------------------------------------------------------------ 7 not run, and why
 
-@claim('7-more-repeats', '7, more repeats', 'with the setting off, state b 27 times (26 repeats) and every other '
+@claim('7-more-repeats', '7, more repeats', 'with the setting off, state b 43 times (42 repeats) and every other '
        'state once; with it on, state a once, state b twice, state c three times (two repeats), state d thirteen times '
        '(ten repeats)')
 def _(x):
     runs = {(s, 'off'): len(OFF[s]) + sum(1 for t in REPEATS if t.startswith(f'bg-{s}-amcoff-')) for s in 'abcd'}
     runs.update({(s, 'on'): len(ON[s]) + sum(1 for t in REPEATS if t.startswith(f'bg-{s}-amcon-')) for s in 'abcd'})
-    want = {('a', 'off'): 1, ('b', 'off'): 27, ('c', 'off'): 1, ('d', 'off'): 1, ('a', 'on'): 1, ('b', 'on'): 2,
+    want = {('a', 'off'): 1, ('b', 'off'): 43, ('c', 'off'): 1, ('d', 'off'): 1, ('a', 'on'): 1, ('b', 'on'): 2,
             ('c', 'on'): 3, ('d', 'on'): 13}
     logs = {f[:-4] for f in os.listdir(os.path.join(x.repeats, 'logs', 'sync')) if f.endswith('.log')}
     return check(runs == want and set(C_REPEATS + D_REPEATS + B_REPEATS) <= logs, f'{runs}',
                  f'runs {runs}, repeats {sorted(logs)}')
 
 
-@claim('7-question-stands', '7, a second save while the question stands', 'BACK left the dialog in all 28 off '
-       'runs where it stood, bg-b-amcoff-r2 and r4 to r27 among them, and after a restart the open raised it again '
-       'before the group list could be reached, 28 runs of 28; in bg-b-amcoff-r1 and r3 no question stood on return, '
+@claim('7-question-stands', '7, a second save while the question stands', 'BACK left the dialog in all 44 off '
+       'runs where it stood, bg-b-amcoff-r2 and r4 to r43 among them, and after a restart the open raised it again '
+       'before the group list could be reached, 44 runs of 44; in bg-b-amcoff-r1 and r3 no question stood on return, '
        'and the second save asked it itself')
 def _(x):
     return all_of(each(STOOD, lambda t: off_question_left(x, t), '3 of 3'),
