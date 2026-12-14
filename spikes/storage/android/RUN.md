@@ -4,8 +4,9 @@
 
 Keepass2Android 1.15-r6, KeePassDroid 2.7 and KeePassDX 4.5.8 against databases holding every
 candidate carrier for KPG data and the store as `master` writes it, on an emulated Android 11
-device, every file they leave read back with KeePassLib 2.62 and synchronized into KeePass again.
-Seven papers report it, each named after its question:
+device, every file they leave read back with KeePassLib 2.62 and synchronized into KeePass again;
+and Keepass2Android 1.16-r2 through the same cases (5.10). These papers report it, each named after
+its question:
 
 | Paper | What it asks | Short name here |
 | --- | --- | --- |
@@ -16,6 +17,7 @@ Seven papers report it, each named after its question:
 | `papers\ground\measured-k2a-background.md` | Keepass2Android's background synchronization with nobody to answer | background |
 | `papers\ground\measured-k2a-store.md` | Keepass2Android over two files the product at `master` `7a728d2d` wrote | k2a-store |
 | `papers\ground\measured-bins.md`, its phone sections 3.1, 3.3 and 4.4 | which recycle bin each phone program makes and keeps, and the record of the bin over their merges | bins |
+| `papers\ground\measured-k2a-1.16-r2.md` | whether what the others report of Keepass2Android 1.15-r6 holds on its release 1.16-r2 | 1.16-r2 |
 
 "measured 2.1" means section 2.1 of the first, and so on. `papers\ground\ground-android.md` read
 the same programs' source and measured the MD5 pair of its section 5.1 on the console; "ground
@@ -51,6 +53,7 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 | the k2a-store measurement's | `ground\k2a-store\`: `read.txt` (the emulator's files), `source\read.txt` (the source harness's), `logs\k2a\`, `logs\k2a-dav\`, `made.txt` (the two files as the product read them) |
 | the crash batch's, and every crash | `ground\k2a-crash\logs\k2a-dav\`, `ground\crashes.txt` |
 | the bins measurement's, `measured-bins.md` 3.1, 3.3 and 4.4 | `ground\bins\`: `read.txt` (the reading of every file its cases pulled), `logs\runs\<program>\` |
+| Keepass2Android 1.16-r2's, `measured-k2a-1.16-r2.md` | `ground-k2a-1.16-r2\`: the parts above of the batches it ran, laid out as the ground's, with its own `sessions\` and `crashes.txt` (5.10) |
 | the sessions | `ground\sessions\<session>.log` (each session's run log: the emulator, the pins, every load and case), `layout.txt`, `console.txt` |
 | the bases' making, the side fact of measured 1.3 | `probe\` (section 4), `probe\recorded\base-memprot\`, `probe\recorded\keepasslib-memprot-reset.txt` |
 | `logs\md5pair.log` and `out\md5pair\` in ground 5.1 | `md5pair\recorded\md5pair.log` and `md5pair\recorded\md5pair\` |
@@ -410,6 +413,13 @@ second question, the write-protected mode's missing add button).
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.
+
+**The release.** A batch drives the release of Keepass2Android its session names (5.1), 1.15-r6
+unless the session names another, and the batch files' comments name 1.15-r6, the ground's. Every
+batch above that drives Keepass2Android ran once more on 1.16-r2, `kpdx-k2a.txt` over the ground's
+DX bases staged in WSL in the place of a session that makes them, and was laid out apart and held
+to the ground (5.10); the watched batches of state b, `k2a-race-again.txt` and the kpd and KeePassDX
+batches did not.
 
 **What the emulator does not run.** The files a save, an edit or a move leaves, where the screen
 shows nothing a paper reports, come from the program's own database code run on Windows by the
@@ -1106,10 +1116,11 @@ question on the screen and returns; and then, still on its own thread, it calls
 only, posts the same call to the main thread. The main thread is laying out the group list at that
 moment, the menu having just closed, and looks each group up in that set
 (`Kp2aApp.TryFindDatabaseForElement`, from `PwGroupView.PopulateView` under
-`PwGroupListAdapter.GetView`). 10 to 20 ms after the "Conflict" line the lookup finds nothing, on
-1.15-r6 after an `InvalidOperationException` of the set's enumerator that it logs and swallows, and
-`FindDatabaseForElement` throws "Database element KeePassLib.PwUuid not found in any of 1
-databases!" out of the layout pass, which ends the process. The program's issue 1936,
+`PwGroupListAdapter.GetView`). 8 to 124 ms after the "Conflict" line (32 to 124 ms in the ground's
+three crashes, 8 to 54 ms in 1.16-r2's five) the lookup finds nothing, in 4 of the eight after an
+`InvalidOperationException` of the set's enumerator that it logs and swallows (2 of each
+release's), and `FindDatabaseForElement` throws "Database element KeePassLib.PwUuid not found in
+any of 1 databases!" out of the layout pass, which ends the process. The program's issue 1936,
 "Synchronizing/reloading database causes a crash", opened 2022-02-21 with this stack and closed
 2026-11-18 as "should be fixed", is this crash.
 
@@ -1122,7 +1133,13 @@ whose `SynchronizeCachedDatabase.cs` is 1.15-r6's line for line and whose lookup
 same code: installed for this question alone by `scripts\probe\k2a-release.sh`, with 1.15-r6 put
 back after (`scripts\probe\recorded\k2a-release.txt`), the twelve cases of `k2a-crash.txt` had 11
 reach the synchronization and 2 crash there, with the same exception from the same place
-(`scripts\probe\recorded\crash-1.16-r2\`).
+(`scripts\probe\recorded\crash-1.16-r2\`). Run through every batch of 5.3 that drives
+Keepass2Android (5.10, `ground-k2a-1.16-r2\crashes.txt`), 1.16-r2 crashed there in 2 of the crash
+batch's 12, which all reached it, `crash-BA-06` and `crash-AB-07`, and in 1 of the k2a-store
+measurement's four WebDAV cases, `dav-BA-r1`, which ran again and ended without it; no case of the
+synchronize and background measurements crashed. Over the runs of the crash batch and of those
+four cases that reached it, the case run again counted: 1.15-r6 crashed there in 3 of 17, 1.16-r2
+in 5 of 28 with the probe's 11.
 
 **The `DuplicateUuidsException` in the background merges.** The same `UpdateGlobals`, refilling the
 set after a merge, throws "Same UUID for entries ... and ..." from `Database.PopulateGlobals` when
@@ -1132,7 +1149,8 @@ Every case of the synchronize and background measurements keeps its device log's
 `bg-b-amcon-r2` ("Same UUID for entries 'Q3' and 'Q3'", in `SynchronizeCachedDatabase.Run()`, caught
 and not fatal), and no run crashed. The two cases the race's batches repeat met neither: state d
 with the merge setting on in its thirteen runs (`bg-d-amcon-r1` to `r13`) and the six alternating
-turns in their seven (`adv-r1` to `r7`), 0 of 20.
+turns in their seven (`adv-r1` to `r7`), 0 of 20. On 1.16-r2 (5.10) the same cases kept 52 device
+logs, `bg-b-amcon-r2`'s among them, and none holds an exception.
 
 ### 5.9 What holds as the branch stands
 
@@ -1152,7 +1170,62 @@ turns in their seven (`adv-r1` to `r7`), 0 of 20.
   of 14 the same and its questions 10 logs of 10. Run again on 2026-12-14 from 13:03 to 13:15 UTC
   with the watch reading its random bytes first (5.7 item 6), page combining off: 10 of 10 cases
   ended, no pass came, and its loads took 1.4 to 2.9 s, the console's and adb's waits together;
-  its run not laid out.
+  its run not laid out. Run again the same day from 14:14 to 14:26 UTC, with the release a
+  session's choice (5.1) and the session naming none: the run log's first line naming
+  Keepass2Android 1.15-r6, 10 of 10 cases ended, no pass came, its loads took 1.4 to 2.5 s, and
+  held to the ground its reading was 14 blocks of 14 the same both ways and its questions 10 logs
+  of 10; its run not laid out.
+
+### 5.10 Keepass2Android 1.16-r2
+
+Every batch of 5.3 that drives Keepass2Android ran once more on 2026-12-14 with the program at its
+release 1.16-r2 (5.1), case for case in the ground's order, in four sessions back to back as 5.2
+has them, each naming the release (`session.sh <user> --k2a 1.16-r2 <batch>...`), WSL's page cache
+dropped before and after each (5.7) and Windows' page combining off throughout (5.1). The harness
+ran as it stands, the emulator, the tools and KeePassDX the pinned ones of 5.1, each held to its pin
+at the start of each session. The cases were given the ground's own bases where a session of the
+ground made them (`DX*`, staged in WSL, 5.3), the ground's bins bases, `big-A` and `big-B`, and
+`run.ps1`'s of that day for the others, whose dumps are the ground's but the first line and the
+length of `NEW-same`'s notes, 1316 characters against the ground's 1313, which follows the file's
+compressed size and which `run.ps1` masks. Every step found its control on 1.16-r2's screens, and
+no routine changed. Each session's run log is `ground-k2a-1.16-r2\sessions\<session>.log`.
+
+| Session | UTC | Batches | Cases | Failed, and why |
+| --- | --- | --- | ---: | --- |
+| n1 | 14:28 to 16:42 | `k2a-store`, `k2a-device`, `k2a-settings`, `k2a-webdav`, `k2a-crash`, `kpdx-k2a` | 89 | `dav-BA-r1`, the crash of 5.8, run again in n4; the four attempts at the setting of overwrite 2.5 and `x-webdav`, as on the ground; `crash-BA-06` and `crash-AB-07`, the crash of 5.8 |
+| n2 | 16:42 to 18:36 | `k2a-background`, `k2a-bg-restart` | 17 | 5 B's attempt, as on the ground |
+| n3 | 18:38 to 21:06 | `k2a-desk`, `k2a-sftp`, `k2a-race` | 18 | the two first runs of the SFTP cases, as on the ground |
+| n4 | 21:07 to 22:05 | `k2a-bg-off`, `k2a-bins`, and `k2a-store.txt`'s line of `dav-BA-r1` again | 29 | none |
+
+In all, 152 cases, 153 with the case run again, in 7.6 hours of sessions, 7.8 with the gate of 5.9
+before them. Loads of a state's snapshot: 153, 2.5 to 9.5 s; the emulator booted cold once a
+session, in 41 or 42 s, and never needed starting again. The watch (5.7 item 6) marked a slow read
+once, during `s4-both-cacheonly-merge-r2` in n3. After n4, `scripts\probe\k2a-release.sh` put
+1.15-r6 back on the device.
+
+**Laid out** as the ground is (5.4), into `ground-k2a-1.16-r2\`: `layout.py` over each session's
+work directory, the case run again in the place of its first run, whose step log is kept beside it
+(`k2a-store\logs\k2a-dav\dav-BA-r1.log.n1`); the runs of `k2a-race.txt`, `k2a-bg-restart.txt` and
+`k2a-bg-off.txt` into `repeats\`; the bins cases into `bins\`, read over the ground's bins bases;
+`console.sh` over the record, `K2AM` by `mexpect.sh` from the ground's DXEDIT, the k2a-store
+measurement's files by the product's reader at `7a728d2d`, and the source harness's cells by
+`source_work.py <work> --k2a 1.16-r2`, the cells `calibrate.py --k2a 1.16-r2 k2a` made with the
+program's code at `v1.16-r2` (`probes\source-harness\RUN.md` 7.4). `crashes.txt` holds every line
+of every crash from the device log each failed case kept, as the ground's. `sessions\` holds the
+four run logs, the layout's and the console steps' output and `source-work.txt`.
+
+**Held to the ground** with the tools of 5.6, both ways: `reread.py <out> ground-k2a-1.16-r2` with
+each of the thirteen batches named by `--batch`, the bins reading block by block and its step logs
+by `compare_dialogs.py --all`, and the crash batch's step logs by `compare_dialogs.py`. Every dump
+of every part is the ground's, 1,218 of them, but those of state b with the setting off: its three
+runs (`bg-b-amcoff-r1` to `r3`) went the way 41 of the ground's 43 runs of the state went and its
+`r1` and `r3` did not (background 2), and each, held to the ground's `bg-b-amcoff-r2`, has that
+run's files and questions both ways. Every question is the ground's but those of the crash and of
+state b; the k2a-store reading 14 blocks of 14, its source jobs 18 of 18, the bins reading 26 of 26,
+the times of the background measurement 16 of 16. What differs on the screens is the descriptions
+of seven views and a group menu's item that the source at `v1.16-r2` adds, and what varies from
+run to run on the ground as well. `measured-k2a-1.16-r2.md` holds the record case by case and
+traces every difference.
 
 ## 6. `md5pair\`: KeePassDX's 32-bit attachment identity
 
@@ -1250,7 +1323,7 @@ a shallow clone of each, at its tag, reproduces every citation.
 | Program | Repository | Tag | Commit |
 | --- | --- | --- | --- |
 | Keepass2Android | `https://github.com/PhilippC/keepass2android` | `v1.15-r6` | `bbcf3787c75bd5b8a9769576191129b5dd9e8bc0` |
-| Keepass2Android | `https://github.com/PhilippC/keepass2android` | `v1.16-r2` | read for 5.8 alone |
+| Keepass2Android | `https://github.com/PhilippC/keepass2android` | `v1.16-r2` | `0130bb8207e6d95aa65d08331ee105351f2f450c` |
 | KeePassDX | `https://github.com/Kunzisoft/KeePassDX` | `4.5.8` | `77ecfa8654a5bd0d79d512f8fa71c0af8a29b554` |
 | KeePassDX | `https://github.com/Kunzisoft/KeePassDX` | `3.2.0` | `5baf91dc779dfafc7936e78d69c29ef09e968c3e` |
 | KeePassDroid | `https://github.com/bpellin/keepassdroid` | `v2.7` | `f4212ee4cd08704b94c0004254e54ad5bffa45e0` |

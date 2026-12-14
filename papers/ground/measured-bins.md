@@ -43,6 +43,8 @@ password; the files they left were read at `62fa57ad` by `probe\bins_phone.py re
 family's `ground\bins\read.txt`, and its `checks\bins.py` holds every claim of those three
 sections about them to that ground.
 
+Keepass2Android 1.16-r2 through its cases here, held to these: `measured-k2a-1.16-r2.md`.
+
 **How to read it.** On files, `NA` and `NB` are the operator's entries that copy 0 (file A) and
 copy 1 (file B) delete; in the model they are `x1` and `x2`. `a` is the first bin a sequence makes
 in either copy, `b` the second and `c` the third; `0` is a bin made with the store. A label with a

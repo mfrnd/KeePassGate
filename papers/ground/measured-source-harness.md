@@ -27,6 +27,8 @@ Source: `https://github.com/PhilippC/keepass2android`, tag `v1.15-r6`, commit
 Beside it the app's `Kp2aBusinessLogic\database\KdbxDatabaseFormat.cs`, unchanged, which is the
 format object the app's loader and its save use. No edit to any file of the app.
 
+At `v1.16-r2` the same files, the cells held to these: `measured-k2a-1.16-r2.md` 2.8.
+
 Stand-ins, all written for the harness:
 
 | Original | Stand-in | What it can change |

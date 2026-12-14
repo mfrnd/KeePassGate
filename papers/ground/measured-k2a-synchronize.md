@@ -23,6 +23,8 @@ to the pinned file, `5c446a4f...891d` (versionCode 254; each session's run log).
 is set to the host's after each load; the logs print the server's file times at +0100 and the
 steps' times in UTC.
 
+Keepass2Android 1.16-r2 through the same cases, held to these: `measured-k2a-1.16-r2.md`.
+
 The server is **WebDAV over HTTP**: rclone v1.68.2 for linux-amd64, fetched from
 `downloads.rclone.org` by `spikes\storage\android\server\fetch-rclone.sh` and held to the
 `SHA256SUMS` published beside it and to the root `android.sha256`

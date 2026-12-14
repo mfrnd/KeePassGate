@@ -32,6 +32,8 @@ KeePassDroid in session g1, KeePassDroid again in session g6, KeePassDX in sessi
 | KeePassDroid | 2.7 (versionCode 223) | `app-general-release.apk` | `513b2555dbebf8324d81455642f1b709c3692e7558110b576f90f715035ca762` | `692ed2f00824264edf569615b448a96f0220fd57137e03e146df3647ef6e4cf5` |
 | KeePassDX | 4.5.8 libre (versionCode 45800) | `KeePassDX-4.5.8-libre.apk` | `8aaac6a0c55a9de760147990856726e197efbbcdc5ce2f6bfb4d4ab2a3d65f74` | `7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04` |
 
+Keepass2Android 1.16-r2 through the same cases, held to these: `measured-k2a-1.16-r2.md`.
+
 ### 1.2 The emulator
 
 Android 11, API 30, the `google_apis` x86_64 system image, device `kpg30` (pixel_5, 4 cores, 3072

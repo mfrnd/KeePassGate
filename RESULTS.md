@@ -39,13 +39,13 @@ section 6 lists every sentence of a paper that came out wider than the output it
 | the product | commit `a42e38aa` |
 | KeePass | 2.62, as KeePassLib inside `KeePass.exe` with SHA-256 `AFB89B74AE1B8519F483D600095F4DF8D86628178AF6ACDC5F2B23888C89C3F3`; 2.47 in the probes that name it |
 | KeePassXC | 2.4.2, 2.6.6, 2.7.12 and 2.8.0, through `keepassxc-cli`, and 2.8.0 in its window as well; 2.4.1 and 2.7.0 in the earlier spike's record only |
-| Keepass2Android | 1.15-r6, version code 254; 1.08d-r5 in the earlier spike's record only |
+| Keepass2Android | 1.15-r6, version code 254; 1.16-r2, version code 257, through the same cases (`measured-k2a-1.16-r2.md`); 1.08d-r5 in the earlier spike's record only |
 | KeePassDroid | 2.7, version code 223 |
 | KeePassDX | 4.5.8 libre, version code 45800, still the newest release on 2026-11-16; 3.2.0 and 3.3.0 in the earlier spike's record only |
 | kdbxweb, pykeepass | 2.1.1 and 4.2.0 |
 | the phone programs' device | an emulator of Android 11, API 30, x86_64 |
 | the windows | KeePass 2.62 and KeePassXC 2.8.0 on a Windows desktop, driven through UI automation, the keyboard and the mouse (`desktop-windows`, `desktop-hide-and-lock`) |
-| the phone programs' own code | Keepass2Android at tag `v1.15-r6` and KeePassDX at tag `4.5.8`, compiled for a desktop runtime (`source-harness`) |
+| the phone programs' own code | Keepass2Android at tag `v1.15-r6`, and at `v1.16-r2` the same files, and KeePassDX at tag `4.5.8`, compiled for a desktop runtime (`source-harness`) |
 
 - **Every figure names the family whose `RUN.md` has it.** A family is a directory under
   [`spikes/storage/probes`](spikes/storage/probes/README.md), named in backticks, as

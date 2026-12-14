@@ -29,6 +29,7 @@ measurement's probe.
   emulator boots cold and without wiping (RUN.md 5.2): in 66 s in session g4, in 50 s in g5, in
   38 s in g6, in 45 s in g7, in 45 s in g9, in 42 s in g10, in 49 s in g14, in 45 s in g15 and
   in 46 s in g16.
+  Keepass2Android 1.16-r2 through the same cases, held to these: `measured-k2a-1.16-r2.md`.
 - **The sessions**, their run logs `spikes\storage\android\ground\sessions\g4.log`, `g5.log`,
   `g6.log`, `g7.log`, `g9.log`, `g10.log`, `g14.log`, `g15.log` and `g16.log`, each case from its
   state's snapshot (`sa` for preferences A, `b` for B):

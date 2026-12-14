@@ -262,7 +262,12 @@ that of `calibrate-k2a.txt` but the jobs' time, 2082 ms against 2070 (`--ground`
 cells to another record, with that record's name in the output's). The k2a-store measurement's jobs
 (`spikes\storage\android\scripts\source\run-source.ps1 -Release 1.16-r2`), read by the product's
 reader, made 18 blocks, each the ground's `k2a-store\source\read.txt` block (`compare_read.py`
-both ways).
+both ways). `calibrate.py --k2a 1.16-r2 k2a-bg` held the background measurement's 15 cells the same
+way: 14 agree and 1 more as the variant, every line of `recorded\calibrate-k2a-bg-1.16-r2.txt` that
+of `calibrate-k2a-bg.txt` but the jobs' time, 5197 ms against 1756. Held with `--ground` to the
+record of 1.16-r2 (`spikes\storage\android\ground-k2a-1.16-r2\`), both sets agree with it line for
+line as they agree with the ground, the jobs' time aside; the harness's cells are laid out there in
+the place of the 1.15-r6 harness's, and `papers\ground\measured-k2a-1.16-r2.md` reports the record.
 
 ## 8. Measurement 1: the places of the format (`places.py`)
 
@@ -379,7 +384,7 @@ file under the scanner.
 ## 12. What is recorded, and what was replaced
 
 `recorded\` holds this run's output as `out\` had it: `calibrate-k2a.txt`,
-`calibrate-k2a-1.16-r2.txt` (7.4), `calibrate-kpdx.txt`,
+`calibrate-k2a-1.16-r2.txt` and `calibrate-k2a-bg-1.16-r2.txt` (7.4), `calibrate-kpdx.txt`,
 `repeat-kpdx.txt`, `places-table.md`, `places-k2a.txt`, `places-kpdx.txt`, `places-kplib.txt`,
 `places-k2a-harness.txt`, `places-kpdx-harness.txt`, `store-table.md`, `long-<program>-summary.txt`
 and `long-<program>-findings.txt`,

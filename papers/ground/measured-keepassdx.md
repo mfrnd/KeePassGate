@@ -56,6 +56,8 @@ versionName 4.5.8, versionCode 45800, runs from an APK whose SHA-256 is the pinn
 session, Keepass2Android's likewise in the sessions that drive it, and every case's step log names
 the version it ran: 4.5.8, or 1.15-r6 for Keepass2Android.
 
+Keepass2Android 1.16-r2 through the cases of 8.2, held to these: `measured-k2a-1.16-r2.md`.
+
 **Release notes between 4.5.8 and the release measured**: none, the two being the same release.
 **Read** from GitHub's release list on 2026-11-16: the notes of 4.5.8 itself list "Fix KeePro for
 Play Store", "Revert Play Store obfuscation", "Fix Autofill menu presentation" and "Fix extension

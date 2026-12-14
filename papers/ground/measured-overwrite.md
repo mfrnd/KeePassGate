@@ -41,6 +41,8 @@ passed the same way (`sessions\g6.log`). Every case starts from its starting sta
 (1.4), and the device's clock is set to the host's after each load. The device's time zone is an
 hour ahead of UTC, so the logs print file times at +0100 and the steps' times in UTC.
 
+Keepass2Android 1.16-r2 through the same cases, held to these: `measured-k2a-1.16-r2.md`.
+
 ### 1.2 The databases
 
 Made by `run.ps1` with the probe of `measured-android.md` 1.3 over **KeePassLib 2.62**, with one

@@ -61,6 +61,8 @@ headless, started cold and without wiping. Every case starts from its starting s
 hour ahead of UTC, so the logs print file times at +0100 and the steps' times in UTC. No window is
 shown on the desktop and no picture is taken.
 
+Keepass2Android 1.16-r2 through the same cases, held to these: `measured-k2a-1.16-r2.md`.
+
 ### 1.2 The two files
 
 Written by the product's own acts at `7a728d2d` over a real database, by the explicit host-tier

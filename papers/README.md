@@ -80,6 +80,7 @@ evidence to its place here.
 | `ground/measured-carry.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Carry` | `recorded-carry\` there, with its vectors in `recorded-carry\vectors\` |
 | `ground/measured-window-guard.md` | `spikes\storage\probes\desktop-hide-and-lock\`, `RUN.md` section "The window guard" | `recorded\runs\g*\`, `recorded\cost\` and `recorded\logs\guard-*` there |
 | `ground/measured-bins.md` | `spikes\storage\probes\store-as-a-whole\`, run with `-Bins` | `recorded-bins\` there |
+| `ground/measured-k2a-1.16-r2.md` | `spikes\storage\android\`, `RUN.md` section 5.10 | `ground-k2a-1.16-r2\` there |
 
 The two desktop families show windows and the Android records come from an emulator, so neither
 runs again from the branch without those; each `RUN.md` states what did.
