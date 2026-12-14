@@ -62,8 +62,8 @@ emulator left, the probes' and the MD5 probe's outputs for what the console made
 
 | Run | Command, from the branch root | Writes | Takes |
 | --- | --- | --- | --- |
-| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 60 s |
-| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's thirteen sessions, 17.4 hours (5.5) |
+| R1, the console part | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File spikes\storage\android\run.ps1` | `work\base\`, `work\keepassdx\`, `sync\base\`, `md5pair\out\`, `out\*.txt` | 70 s |
+| R2, the emulator | section 5.2 | inside WSL, `~/kpg-emulator/` | the ground's sixteen sessions, 19.7 hours (5.5) |
 | R3, a run laid out | section 5.4 | a record of the ground's layout | the ground's, 33 minutes |
 | R4, a record held to the ground | section 5.6 | `<out>\`, and prints | the ground against itself, 90 s |
 
@@ -224,7 +224,11 @@ wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/rclone/s
   `Enable-MMAgent -PageCombining` undoes. With it on, Windows takes the pages of every process that
   hold one byte value over and over out of memory about every 15 minutes, and the first snapshot
   load after each such pass takes 18 to 25 s (5.7). The setting is the machine's, outside the
-  harness, and made by its owner.
+  harness, and made by its owner. It was on again for the sessions g14 to g16 alone (5.5) and the
+  proofs of 5.7 between them, from 07:49:40 UTC on 2026-12-13, turned on by its owner with
+  `Enable-MMAgent -PageCombining` and no restart, to
+  [TO FILL: the moment it was turned off again, UTC], turned off with `Disable-MMAgent
+  -PageCombining`.
 
 `stage.ps1` copies `scripts\` into `~/kpg-emulator/scripts/` as it stands, the scripts of `k2a\`,
 `kpdx\` and `kpd\` with the work directory written into their `env.sh`, and leaves out what the
@@ -251,9 +255,11 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
 
 1. **The emulator**, `kpg30`, headless and without wiping, able to take snapshots
    (`-no-snapshot-load -no-snapshot-save` keep the boot cold and the quick-boot state unwritten),
-   with `ANDROID_SNAPSHOT_COMPRESS=0` in its environment (5.7); `k2a\wait-boot.sh` waits for the
-   boot and sets root, animations off and the screen kept on. Each program the batches drive is held
-   to its pin, as 5.1 has it.
+   with `ANDROID_SNAPSHOT_COMPRESS=0` in its environment (5.7), every lock of `kpg30` left by an
+   emulator of it that has gone taken away first, a line for each in the run's log (`stale_locks`,
+   5.7); `k2a\wait-boot.sh` waits for the boot and sets root, animations off and the screen kept
+   on, every wait of it bounded, and a first start that does not boot ends the run. Each program
+   the batches drive is held to its pin, as 5.1 has it.
 2. **The Appium server and a session**, which installs its driver's server on the device.
 3. **The starting states** the batches' cases start from, each prepared once and saved as a
    snapshot of its own, `kpg-<state>`:
@@ -268,27 +274,35 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
 
    The case's own steps start the program, as each measurement's runs did. The picker, left in
    Download, opens there at the case's first press; a picker that does not show the file within
-   10 s is taken to Download by the device's root.
+   10 s is taken to Download by the device's root. Where a preparation waits for the program's
+   start screen, Android's dialog for a program not responding is answered with Wait, a line
+   naming the program it was about (`not_responding`, 5.7).
 4. **Each case**: the program stopped, so that it closes its connections while the device still
    knows them (5.7); where Windows has taken WSL's zero-filled pages back since the load before,
-   the emulator's memory read first by eight threads (5.7); its state's snapshot loaded, 1.2 to
-   3.5 s; the device's clock set to the host's, since a load brings back the clock as it was
-   saved; a new session, since a load ends the driver's instrumentation; the opened base put in
-   place as the case's kind has it; the case's steps; and, 2 s after its last step in the
-   measurements' kinds (all but the k2a-store measurement's), as their runs waited, everything it
-   left pulled: every file in Download, or the server's file and the cache, into
-   `work/runs/<program>/<tag>/`, each with a line of its hash, size and time. A case that ended
-   without a failure copies its file to
+   the emulator's memory read first by eight threads (5.7), unless the case's batch line has
+   `WARM=off`, which leaves the load plain and the watch marking the passes all the same; its
+   state's snapshot loaded, 1.2 to 3.5 s; the device's clock set to the host's, since a load
+   brings back the clock as it was saved; a new session, since a load ends the driver's
+   instrumentation; the opened base put in place as the case's kind has it; the case's steps;
+   and, 2 s after its last step in the measurements' kinds (all but the k2a-store measurement's),
+   as their runs waited, everything it left pulled: every file in Download, or the server's file
+   and the cache, into `work/runs/<program>/<tag>/`, each with a line of its hash, size and time.
+   A case that ended without a failure copies its file to
    `files/pulled/<program>/<tag>.kdbx` with a line in `files/pulled/manifest.txt`. A failed case
    keeps the device's whole system log and its network state beside its step log (`<tag>.logcat`,
    `<tag>.net`; they name the device's packages and paths and are not committed). An emulator that
    ended or hung before a load or in it is started again, cold, up to three times, every state
-   prepared and saved again, and the case it stopped runs again, once. A case under which the device
-   leaves an adb call unanswered past its bound fails (`guarded`); with the emulator found ended or
-   hung after a failed case, the case runs again the same way, its first step log kept beside as
-   `<tag>.log.ended`. A case during which Windows took WSL's zero-filled pages back is named so in
-   its step log, on its `CASE` line and in the run's last lines, to be run again where its timing
-   is what it observes (5.7).
+   prepared and saved again, a start whose preparation meets the device not answering or not
+   showing what it waits for counting among the three starts, the run ending after the third,
+   and the case it stopped runs again, once. A case under which the device, adb or the Appium
+   session stops answering fails, whatever form that takes (`guarded`):
+   an adb call or a request to the session left unanswered past its bound, the session's connection
+   refused or broken off, or an error answer of the driver or of adb with the emulator found ended
+   or hung. Anything else a case raises is a defect of the harness and ends the run. With the
+   emulator found ended or hung after a failed case, the case runs again the same way, its first
+   step log kept beside as `<tag>.log.ended`. A case during which Windows took WSL's zero-filled
+   pages back is named so in its step log, on its `CASE` line and in the run's last lines, to be
+   run again where its timing is what it observes (5.7).
 5. **The end**: the PIN taken away if a state set it, the snapshots deleted, the driver's server
    uninstalled, the emulator, the servers and adb stopped.
 
@@ -370,12 +384,16 @@ second question, the write-protected mode's missing add button).
 | `k2a-race-again.txt` | 5.8 | `k2a-race.txt`'s eight cases again under tags of their own, at their cases' pace, for the rate of the race | 8 | `sa` |
 | `k2a-bg-off-silent-more.txt` | background 2 | state b with the merge setting off eight times more after `k2a-bg-off-silent.txt`, as it runs them, for the outcome its eight did not bring | 8 | `b` |
 | `k2a-bg-off-pass-again.txt` | background 2 | the two runs of `k2a-bg-off-silent-more.txt` a pass of the watch came during, again under their own tags (5.7) | 2 | `b` |
+| `k2a-bg-off-combining.txt` | background 2 | state b with the merge setting off eight times more, at its case's pace, watched as `k2a-bg-off-cause.txt` is, with Windows' page combining on (5.1), as it was for `bg-b-amcoff-r1` to `r3`: for whether the synchronization the save starts ends with nothing at the server, as in `r1` and `r3`; a pass during a case is the condition under test and is not run again | 8 | `b` |
+| `k2a-bg-off-combining-again.txt` | background 2 | the two cases of `k2a-bg-off-combining.txt` its session did not run, as it runs them (5.5) | 2 | `b` |
+| `k2a-bg-off-combining-plain.txt` | background 2 | state b with the merge setting off eight times more after `k2a-bg-off-combining.txt`, as it runs them, each load plain (`WARM=off`, 5.2): the snapshot loaded after a pass with nothing read first, as `bg-b-amcoff-r1` to `r3` were loaded, for the outcome the eight warmed did not bring | 8 | `b` |
+| `k2a-bg-off-combining-plain-again.txt` | background 2 | the four cases of `k2a-bg-off-combining-plain.txt` its session did not run, as it runs them (5.5) | 4 | `b` |
 | `k2a-bins.txt` | bins, `measured-bins.md` 3.3, 4.4 | Keepass2Android: its delete in a database that keeps a bin and has none, then the bin deleted for good and a delete again, and a delete where the bin was deleted for good; its Synchronize over WebDAV ("Yes, merge" at a save) of the pairs of copies of the design's cells 2, 3, 4a, 4b, 4d and 4e, both forms, the program opening each copy | 26 | `none`, `sa` |
 | `kpd-bins.txt` | bins 3.3 | KeePassDroid: its delete in the same two databases | 2 | `kpd` |
 | `kpdx-bins.txt` | bins 3.3, 4.4 | KeePassDX: its deletes as Keepass2Android's, its bin selected where Keepass2Android deletes it; its "Merge from ..." of the same pairs, cells 4a and 4b in both forms and the others without the second item | 20 | `dx` |
 | `kpdx-bins-ext.txt` | bins 4.4 | KeePassDX's external-change path, OK and Merge data, over the pairs of 4a in both forms and 4e without the second item | 6 | `dx` |
 
-318 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
+340 cases in all. The bases the KeePassDX measurement made of its own runs' files (DXSAVE, DXAES,
 DXEDIT, DXMFPD) are made by the cases of `kpdx-bases.txt` and `kpdx-hang.txt` (`KEEP`), so those two
 run before `kpdx-merge.txt` and `kpdx-k2a.txt` in the same session; a case whose base no case made
 is not run.
@@ -453,13 +471,20 @@ throwaway files' password `<the password>`.
 Every batch of 5.3 ran once, on 2026-12-08, in six sessions back to back as 5.2 has them, and its
 four lines the six did not run in a seventh, g6, `k2a-bg-off-cause.txt` on 2026-12-11 in an
 eighth, g7, the three batches after it on 2026-12-12 in a ninth, g9, the batch after those in a
-tenth, g10, and the four bins batches in an eleventh to a thirteenth, g11 to g13 (below), WSL's
-page cache dropped before and after each (5.7), the programs, the emulator and the tools the pinned
-ones of 5.1, each held to its pin at the start of each session, the bases `run.ps1`'s of that day
-and the bins cases' those `bins_phone.py make` wrote that day (5.4). The
-harness ran as it stands but for one guard: sessions g1 to g3 ran without `guarded` in `run.py`,
-which fails a case under which the device leaves an adb call unanswered past its bound, where
-without it the session ended (g2, below). Each session's run log is `ground\sessions\<session>.log`.
+tenth, g10, the four bins batches in an eleventh to a thirteenth, g11 to g13, and the four
+batches of page combining on in a fourteenth to a sixteenth, g14 to g16, on 2026-12-13 and
+2026-12-14 (below), WSL's page cache dropped before and after each (5.7), the programs, the
+emulator and the tools the pinned ones of 5.1, each held to its pin at the start of each session,
+the bases `run.ps1`'s of that day and the bins cases' those `bins_phone.py make` wrote that day
+(5.4). The harness ran as it stands
+but for its guards against the emulator's end: sessions g1 to g3 ran without `guarded` in
+`run.py`, which fails a case under which the device leaves an adb call unanswered past its bound,
+where without it the session ended (g2, below), and the sessions after them up to g15 with
+`guarded` taking an adb call past its bound alone for the emulator's failure, no stale lock taken
+away before a start, `wait-boot.sh` waiting without a bound and a preparation that failed after a
+start again ending the run (5.7), which ended g14 at r34 and held g15's first start (below).
+None of these guards changes a case that ran to its end. Each session's run log is
+`ground\sessions\<session>.log`.
 
 | Session | UTC | Batches | Cases | Failed, and why |
 | --- | --- | --- | ---: | --- |
@@ -476,6 +501,9 @@ without it the session ended (g2, below). Each session's run log is `ground\sess
 | g11 | 2026-12-12, 15:20 to 15:59 | `k2a-bins`, `kpd-bins` | 28 | none |
 | g12 | 2026-12-12, 16:00 to 16:40 | `kpdx-bins` | 20 | none |
 | g13 | 2026-12-12, 16:41 to 16:57 | `kpdx-bins-ext` | 6 | none |
+| g14 | 2026-12-13, 07:55 to 08:46 | `k2a-bg-off-combining` to its 7th case | 6 | `bg-b-amcoff-r34`, the emulator's end after its load (5.7), which ended the run: run again in g15 with the case after it |
+| g15 | 2026-12-13, 09:06 to 09:55 | `k2a-bg-off-combining-again`, `k2a-bg-off-combining-plain` to its 4th case | 6 | none; stopped after `bg-b-amcoff-r39` for the proof of 5.7 |
+| g16 | 2026-12-14, 10:38 to 11:12 | `k2a-bg-off-combining-plain-again` | 4 | none |
 
 **What ran again**, in the session `again`, each ending without a failure but the deliberate
 `ro-r1-a1`: KeePassDX's `edit-carriers`; `kpdx-merge.txt` from `extmPD-r3` on (14 cases),
@@ -529,7 +557,21 @@ without a failure. What they decide is `measured-bins.md` 3.1, 3.3 and 4.4. The 
 passes in g12, at 16:01:52, as the state `dx` was prepared, and at 16:11:12 in `bn-dxmf-2kxx-0`'s
 steps; no bins case times anything, so none was run again. Windows' page combining was not read
 for these sessions, the reading being elevated. Their loads, by the `CASE` line's "snapshot load",
-took 2.8 to 7.1 s. In all, 318 cases, 321 with the cases run again, in 17.4 hours of sessions.
+took 2.8 to 7.1 s.
+
+**The sessions g14 to g16**, on 2026-12-13 and 2026-12-14, ran state b of the background
+measurement with the merge setting off sixteen times more (`bg-b-amcoff-r28` to `r43`), watched as
+in g7, with Windows' page combining on (5.1), laid out as repeats: `k2a-bg-off-combining.txt`, the
+loads after a pass warmed, and `k2a-bg-off-combining-plain.txt`, every load plain (`WARM=off`).
+g14 ran the first six; under `r34` the emulator ended after the load (5.7) and the run ended. g15
+ran `r34` and `r35` (`k2a-bg-off-combining-again.txt`) and the plain batch's first four, and was
+stopped after `r39` for the proof of the restart (5.7); g16 ran the plain batch's other four
+(`k2a-bg-off-combining-plain-again.txt`), the first session with the guards of 5.7 that the
+sessions before it lacked. Each case ended without a failure. A pass during a case is the
+condition these cases measure, and none was run again for a pass; the passes and the loads are in
+5.7 item 6. The ground holds g15's `r34`, g14's step log of it beside it as
+`bg-b-amcoff-r34.log.g14`. What they decide is background 2. In all, 334 cases, 337 with the
+cases run again, in 19.7 hours of sessions.
 
 **Laid out** (5.4) into `ground\`: the source harness's cells first, then each session's cases in
 turn, a later session's tag over an earlier one's; `ground\sessions\layout.txt` and `console.txt`
@@ -672,7 +714,8 @@ run inside WSL beside a running emulator, root where they read another user's pr
 `recorded\`):
 
 <!-- cspell:ignore vmmem dupread trimwatch loadwatch vmwatch hostmem slowstack memcpy smaps qcow vmstate -->
-<!-- cspell:ignore leftalone winzero guestbench -->
+<!-- cspell:ignore leftalone winzero guestbench firstpass SIGSEGV gfxstream SIGSTOP aerr -->
+<!-- cspell:ignore adbd multiinstance -->
 
 1. **The passes.** `dupread.py` keeps three files and three buffers of 32 MB beside the emulator,
    one of each holding zeros, one the same 4 KB page over and over and one random bytes, and reads
@@ -779,6 +822,26 @@ run inside WSL beside a running emulator, root where they read another user's pr
    The warming and the watch stay in `run.py`: should page combining come back on, as an update or
    another machine may have it, the watch marks the passes, the loads after them are warmed, and a
    case a pass came during is named.
+7. **Page combining on again.** Its owner turned it on again at 07:49:40 UTC on 2026-12-13, with no
+   restart, for the sessions g14 to g16 (5.1, 5.5), to run state b of background 2 with it on, as
+   `bg-b-amcoff-r1` to `r3` ran. The watch, run alone inside WSL from 07:53:16, marked its first
+   pass at 07:53:42, 4.0 minutes after (`combining-on\firstpass.txt`): the setting took effect with
+   no restart. Through the sessions the working set of `vmmemWSL` fell by 0.5 GB and more within
+   20 s, its private bytes flat, every 15.0 to 15.3 minutes (`combining-on\hostmem.txt`,
+   `hostmem-g16.txt`, sampled as `hostmem.ps1` samples), and the watch's `PASS` lines fell with
+   those falls but three: two in the load of g16's `bg-b-amcoff-r43`, at 11:04:02 and 11:04:06,
+   and the third at 10:39:20 as g16's emulator started, with no such fall at either. A pass came
+   during nine of the sixteen cases, in the steps or the load; none was run again, a pass during a
+   case being what they measure. The loads, the console's and adb's waits together: with no pass
+   since the load before, 2.1 to 4.9 s (8 loads); after a pass, warmed, 2.8 to 4.6 s after 4.5 to
+   5.9 s of warming (`r30`, `r32`, `r35` and g14's `r34`); after a pass, plain, 14.3 to 33.7 s
+   (`r37`, `r39`, `r41`, `r43`); and 2.5 s after the mark at g16's start, where no pass had come
+   (`r40`).
+   In `r31` a pass came during the open, and the group list showed 22.9 s after the step waiting
+   for it began, against 7.0 s at most in the state's other 41 runs; and in five of the sixteen
+   the server's answer at the thaw reached the device 1.50 to 1.76 s after it left the server,
+   against 0.06 s at most in the 23 runs with page combining off whose device was captured
+   (background 2). What held it is not measured.
 
 `run.py` writes a line for each load into the step log: the share of `ram.bin` in the page cache
 before it, whether a pass came since the load before, what was warmed and in how long, what the
@@ -864,6 +927,64 @@ second or third load after the emulator started, where the passes come once in 1
 the memory a load touches without failing it. `warm.py` reads the emulator's memory and writes
 none of it.
 
+**The emulator ending after a load.** Under g14's `bg-b-amcoff-r34` the emulator ended 29 s after
+the load, at 08:45:04 UTC, by a SIGSEGV at address 0x28 in gfxstream's cleanup thread as it
+destroyed a GL context (`scripts\probe\recorded\combining-on\crash-r34.txt`), while the driver made
+the new session the load called for. The request went unanswered for its 120 s, and the
+`TimeoutError` out of `wd.py` ended the run, `guarded` taking an adb call past its bound alone for
+the emulator's failure. `guarded` fails a case on every form the end of the device, adb or the
+session takes (5.2): a request to the session unanswered, refused or broken off, and an error
+answer of the driver or of adb where `gone` then finds the emulator ended or hung, the case's
+`CASE` line naming which and the request or the call left unanswered. The run's loop then finds
+the emulator ended or hung, starts it again, prepares and saves the states again and runs the case
+again (`restart`). A start whose preparation meets the device not answering or not showing what it
+waits for counts among the three starts, a line naming what failed, and the run ends after
+the third. Driven with stand-ins for the device and the driver, the emulator ended under the new
+session after a load as under r34, `run.main` ran the case again on the emulator started again and
+ended with 2 cases, 0 failed.
+
+**The emulator hung by a SIGSEGV, and a dialog over the start screen.** The emulator proof of the
+two guards above, on 2026-12-14, sent a SIGSEGV to the emulator's process, the process `run.py`
+started, once a load's `device clock set` line was written. Unlike r34's emulator it lived on, adb
+unanswered, for 2 min 39 s, until `restart` stopped it, and `gone` answered `adb did not answer`.
+Started again, it booted in 117 s, against 41 to 51 s at the other starts of 2026-12-13 and
+2026-12-14, and Android reported System UI not responding to a service, the load average 26.44.
+Keepass2Android's start screen was displayed 20 s after the boot and not found in 90 s, and the
+preparation's `RuntimeError` ended the run (`scripts\probe\recorded\harness-proof\first\`).
+Android's dialog for a program not responding hides the screen under it from UI automation, which
+sees the dialog's window alone: shown for Keepass2Android stopped by SIGSTOP, its dump holds the
+title `Keepass2Android isn't responding` (`android:id/alertTitle`) over Close app
+(`android:id/aerr_close`) and Wait (`android:id/aerr_wait`) (`harness-proof\anr-dialog.txt`).
+Each wait of a preparation for the program's start screen presses Wait where the dialog shows, a
+line naming its title (`not_responding`), and `restart` counts the start that does not bring the
+states about as a failed start (above). Driven with stand-ins, the dialog over the start screen
+was answered once and the preparation went on; a dialog shown again after each Wait ended the
+preparation at 90 s as a start screen not found; the proof's case, the emulator hung and the first
+start again unable to show the start screen, ran again on a second start again and the run ended
+with 2 cases, 0 failed; three such starts ended the run with its line; and a
+`KeyError` in a preparation after a start again ended the run at once. Run again on the harness so
+fixed, from 10:23 to 10:35 UTC, the proof ended with 2 cases, 0 failed (`harness-proof\second\`):
+the locks it planted, naming pid 1, a process of `init`, taken away before the first start; the
+first load of `proof-r34` left adb unanswered for 240 s, and the emulator was started again and the
+states prepared and saved again in 52.0 s, as for a load that hangs the emulator; the SIGSEGV after
+the next load ended the emulator, exit -11, the driver answering the new session with an error,
+and the case failed and ran again on a start again, the states prepared and saved again in 47.0 s.
+
+**A lock that outlives its emulator.** The emulator writes its process number into each lock of
+the AVD it takes, `hardware-qemu.ini.lock` and `multiinstance.lock`, and refuses to start on a lock
+whose process is alive. g14's emulator left both, naming pid 510; WSL, started again before g15,
+had given 510 to another process, and the emulator refused g15's first start while
+`wait-boot.sh` waited in `adb wait-for-device` without end. The locks were taken away by hand.
+Before every start `run.py` takes away each lock of `kpg30` while no emulator of `kpg30` runs,
+naming the pid it named and what that pid is (`stale_locks`): a process of another program, an
+emulator of another AVD, a process that has ended, or no process. With an emulator of `kpg30`
+running every lock is left, and the emulator refuses the start. An emulator stopped at a run's
+end leaves `multiinstance.lock` empty, taken away at the next start as naming no process. Every
+wait of `wait-boot.sh` is bounded, `adb wait-for-device` by the boot's own bound and each adb call
+after the boot by 30 s, the wait for the device after adbd's restart as root by 60 s; a wait that
+runs out ends it with exit 1 and a `NOT BOOTED` or `NOT READY` line naming what it waited for, and
+`restart` starts the emulator again, up to three starts.
+
 **A press in the picker taken as a long press.** With touch and hold at Android's 0.4 s, which the
 measurements' states keep, a press on the file in the system picker can be taken as a long press:
 the file is marked and not opened. No case of the ground failed at a pick. The k2a-store
@@ -927,7 +1048,7 @@ turns in their seven (`adv-r1` to `r7`), 0 of 20.
 - `ruff` passes over every Python file of this directory
   (`uv run --no-project --with ruff ruff check --no-cache spikes\storage\android`, ruff 0.17.6 with
   its defaults).
-- `run.ps1` ends green on the ground, in 60 s: the bases made again are the ground's line for line
+- `run.ps1` ends green on the ground, in 70 s: the bases made again are the ground's line for line
   but the first, every check holds every claim, and `compare.py` finds nothing that differs.
 - The tools' own tests, `scripts\proofs.py`: 48 of 48 as they must (5.6).
 - The ground read against itself, `reread.py <out> ground`: every part and every check as 5.6 has

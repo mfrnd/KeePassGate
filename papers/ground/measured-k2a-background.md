@@ -1,7 +1,8 @@
 # Measured: Keepass2Android's background synchronization with nobody to answer
 
 Measured on an Android emulator on 2026-12-08, state b with the merge setting off again on
-2026-12-11 and 2026-12-12, and the race's runs again on 2026-12-12, on the setup of
+2026-12-11, 2026-12-12, 2026-12-13 and 2026-12-14, and the race's runs again on 2026-12-12, on the
+setup of
 `measured-k2a-synchronize.md`, to close the questions that report leaves
 open: what "Synchronize in background" does when the program
 is not in front to ask, what "Cancel" at the question during a synchronize leaves, and whether the
@@ -26,10 +27,11 @@ measurement's probe.
   the installed package runs from hashes to the pinned file,
   `5c446a4fff3ac3fe29b07724dff59e756738eb1fd6611281cd594e421817891d` (the session's run log). The
   emulator boots cold and without wiping (RUN.md 5.2): in 66 s in session g4, in 50 s in g5, in
-  38 s in g6, in 45 s in g7, in 45 s in g9 and in 42 s in g10.
+  38 s in g6, in 45 s in g7, in 45 s in g9, in 42 s in g10, in 49 s in g14, in 45 s in g15 and
+  in 46 s in g16.
 - **The sessions**, their run logs `spikes\storage\android\ground\sessions\g4.log`, `g5.log`,
-  `g6.log`, `g7.log`, `g9.log` and `g10.log`, each case from its state's snapshot (`sa` for
-  preferences A, `b` for B):
+  `g6.log`, `g7.log`, `g9.log`, `g10.log`, `g14.log`, `g15.log` and `g16.log`, each case from its
+  state's snapshot (`sa` for preferences A, `b` for B):
 
   | session | UTC | batch | cases | each case |
   | --- | --- | --- | --- | --- |
@@ -44,12 +46,20 @@ measurement's probe.
   | g9 | 10:19 to 11:27 on 2026-12-12 | `k2a-race-again.txt` | the six turns three times more, state d with the setting on five times more | 409.9 to 686.6 s |
   | g9 | 11:27 to 12:30 on 2026-12-12 | `k2a-bg-off-silent-more.txt` | state b with the setting off eight times more, watched | 465.9 to 474.8 s |
   | g10 | 12:33 to 12:49 on 2026-12-12 | `k2a-bg-off-pass-again.txt` | two of those eight again, watched | 476.3 s, 469.5 s |
+  | g14 | 07:56 to 08:44 on 2026-12-13 | `k2a-bg-off-combining.txt` | state b with the setting off six times more of the batch's eight, watched, Windows' page combining on | 471.2 to 480.1 s |
+  | g15 | 09:07 to 09:23 on 2026-12-13 | `k2a-bg-off-combining-again.txt` | the batch's other two, watched, page combining on | 472.2 s, 476.3 s |
+  | g15 | 09:23 to 09:55 on 2026-12-13 | `k2a-bg-off-combining-plain.txt` | state b with the setting off four times more of the batch's eight, watched, page combining on, each load plain | 468.0 to 487.9 s |
+  | g16 | 10:39 to 11:11 on 2026-12-14 | `k2a-bg-off-combining-plain-again.txt` | the batch's other four, watched, page combining on, each load plain | 467.4 to 498.0 s |
 
   Before the first case of g5, a case of the synchronize report, the device left adb unanswered
   before its load, and the harness started the emulator again, cold, and ran the case. In g9 the
   harness's watch marked a pass during `bg-b-amcoff-r20` and `r26`, each before the freeze, and
   g10 ran both again; the ground holds g10's runs, g9's step log and cut of each beside them as
-  `<run>.log.g9` and `<run>.inst.txt.g9` (RUN.md 5.5).
+  `<run>.log.g9` and `<run>.inst.txt.g9` (RUN.md 5.5). In g14 the emulator ended after the load of
+  `bg-b-amcoff-r34`, before its steps, and the run ended; g15 ran it and `r35` again, and was
+  stopped after the plain batch's first four for a proof of the harness's restart (RUN.md 5.7),
+  and g16 ran the other four. The ground holds g15's `r34`, g14's step log of it beside it as
+  `<run>.log.g14` (RUN.md 5.5).
 - **The pace.** Every case runs at its pace (RUN.md 5.2): each step kept at least as far after the
   step before it as `spikes\storage\android\scripts\pace\k2a-background\<case>.txt` has it, a
   repeat at the pace of a counted run of its case (`bg-b-amcoff-r1`, `bg-c-amcon-r1`,
@@ -63,22 +73,25 @@ measurement's probe.
   before the thaw; the program's read timeout for WebDAV is 60 s (read:
   `WebDavStorage.java:233-235`). In every run of states a, b and d the server's log holds the
   synchronization's request in the second of the thaw, except in `bg-b-amcoff-r1`, whose request
-  never reaches it (section 2), and so in its repeat `bg-b-amcoff-r3`; in the other 25 repeats of
-  the state it does.
+  never reaches it (section 2), and so in its repeat `bg-b-amcoff-r3`; in the other 41 repeats of
+  the state it does, within 2 s of the thaw in five whose answer at the thaw reached the device
+  late (section 2).
 - **Watching** (`scripts\k2a\watch.sh`): every 2 s, the server's file hash, the cache's `.version`
   and `.baseversion`, and the title and text of every notification of the program, each change
-  logged with its time. `notif.sh` logs the notifications in full from `dumpsys notification
-  --noredact` (channel, flags, title, text, actions). `devstate.sh` logs the screen's state, the
-  program's process and its foreground service. `snap.sh` keeps the server's file and the cache at
-  a named point; `kill9.sh` kills the process with SIGKILL as root. Each is in `scripts\k2a\`, run
-  on the host by the case's steps (`scripts\k2a_bg_cases.py`).
-- **Watching beside the harness** (sessions g7, g9 and g10): `scripts\probe\bgmon.sh` starts with
-  the session and keeps, apart from the case's steps, which stay those of the other runs: the
-  device log as it comes; the device's packets of port 8080 on its wlan0, by its own tcpdump, the
-  way the program's connections leave it (they reach the host through the emulator's network
-  process, `netsimd`);
-  the host's packets of port 8080 on its loopback; every change of the host's and the device's
-  connections to the server and of the server process's state, each second; and at the press on
+  logged with its time, the server's hash by its first 12 digits; the expression that cuts it also
+  cuts a run of more than 12 decimal digits in a version, which the program writes in capitals, to
+  12 (in `bg-b-amcoff-r32` and `r33`). `notif.sh` logs the notifications in full from `dumpsys
+  notification --noredact` (channel, flags, title, text, actions). `devstate.sh` logs the screen's
+  state, the program's process and its foreground service. `snap.sh` keeps the server's file and
+  the cache at a named point; `kill9.sh` kills the process with SIGKILL as root. Each is in
+  `scripts\k2a\`, run on the host by the case's steps (`scripts\k2a_bg_cases.py`).
+- **Watching beside the harness** (sessions g7, g9, g10 and g14 to g16): `scripts\probe\bgmon.sh`
+  starts with the session and keeps, apart from the case's steps, which stay those of the other
+  runs: the device log as it comes; the device's packets of port 8080 on its wlan0, by its own
+  tcpdump, the way the program's connections leave it (they reach the host through the emulator's
+  network process, `netsimd`); the host's packets of port 8080 on its loopback; every change of
+  the host's and the device's connections to the server and of the server process's state, each
+  second; and at the press on
   Save, at the thaw and 5 s after it the connectivity service, the program's jobs, alarms and
   network policy, the idle state, the screen and the program's services (`bgmon.py`).
   `bginst.py` cuts all of it to each case, `<run>.inst.txt` beside its step log. The device's
@@ -103,9 +116,9 @@ the file list; both left the server's file as put there. **The repeats**, not co
 laid out apart: state c with the merge setting on twice more (`bg-c-amcon-r2`, `r3`), for the
 screen the program shows first after the kill; for the race of section 2, state d with the
 setting on ten times more (`bg-d-amcon-r4` to `r13`) and the six alternating turns of section 4
-six times more (`adv-r2` to `r7`); and state b with the setting off 26 times more
-(`bg-b-amcoff-r2` to `r27`), for whether its synchronization reaches the server and what decides
-it. All 44 end without a failure.
+six times more (`adv-r2` to `r7`); and state b with the setting off 42 times more
+(`bg-b-amcoff-r2` to `r43`), for whether its synchronization reaches the server and what decides
+it. All 60 end without a failure.
 
 **The evidence** is the ground's background part, `spikes\storage\android\ground\k2a-background\`:
 `base\` the dumps of SOLD and SNEW-fixed; `runs\<run>\` the dumps of the server's file and the cache
@@ -230,9 +243,10 @@ Each run, in the order run:
 - `bg-b-amcon-r2`: the merge within 3 s of the thaw; no dialog on return; the second save merged;
   in its device log the race's exception, caught (above).
 
-**State b with the setting off, 26 times more** (`bg-b-amcoff-r2` and `r3` in session g6, `r4`
-to `r11` in g7 and `r12` to `r27` in g9, watched, `r20` and `r26` again in g10; repeats at the
-pace of `bg-b-amcoff-r1`, laid out apart). In all 27 runs the save reached the cache, the program
+**State b with the setting off, 42 times more** (`bg-b-amcoff-r2` and `r3` in session g6, `r4`
+to `r11` in g7 and `r12` to `r27` in g9, watched, `r20` and `r26` again in g10, and `r28` to `r43`
+in g14 to g16, watched, with Windows' page combining on; repeats at the pace of `bg-b-amcoff-r1`,
+laid out apart). In all 43 runs the save reached the cache, the program
 went to the background with `BackgroundSyncService` running, and the server's file stayed
 SNEW-fixed byte for byte and the cache the phone's copy throughout; the synchronization the save
 started ended in two ways:
@@ -240,41 +254,52 @@ started ended in two ways:
 | runs | the synchronization's request at the server | what came | on return | a second save |
 | --- | --- | --- | --- | --- |
 | `bg-b-amcoff-r1`, `r3` | none from the open to the second save | "Synchronizing cached database…" / "Loading source file…" at the thaw, gone 41 s after it, 62 s after the save; no question | the group list | went to the cache, its synchronization read the server's file at once, the dialog 31 s after the press |
-| `bg-b-amcoff-r2`, `r4` to `r27` | in the second of the thaw | within 2 s "Synchronizing cached database…" / "User interaction required. Please open the app.", as in state d | the dialog | none: as state a with the setting off, BACK left the dialog, HOME 30 s wrote nothing and showed the same notification, and after a force-stop, a start and an unlock the dialog came again |
+| `bg-b-amcoff-r2`, `r4` to `r43` | in the second of the thaw, within 2 s of it in `r29`, `r36`, `r38`, `r40` and `r41` (below, item 4) | within 2 s "Synchronizing cached database…" / "User interaction required. Please open the app.", as in state d | the dialog | none: as state a with the setting off, BACK left the dialog, HOME 30 s wrote nothing and showed the same notification, and after a force-stop, a start and an unlock the dialog came again |
 
-**What decides it**, measured in the 29 runs of states a, b and d with the setting off and the 16
-with it on, by the server's log, and in the 24 watched runs of g7, g9 and g10 by what was watched
-beside them; the program's part is read in section 6. The synchronization's request at the
-server, in the second of the thaw:
+**What decides it**, measured in the 45 runs of states a, b and d with the setting off and the 16
+with it on, by the server's log, and in the 40 watched runs of g7, g9, g10 and g14 to g16 by what
+was watched beside them; the program's part is read in section 6. The synchronization's request at
+the server, in the second of the thaw (within 2 s of it in five runs, item 4):
 
 | the request | runs with the setting off |
 | --- | --- |
-| on the open's connection, answered | `bg-a-amcoff-r1`, `bg-b-amcoff-r2`, `r5`, `r6`, `r8`, `r9`, `r11` to `r14`, `r16` to `r21`, `r23` to `r25` |
-| on a new connection, after the server reset the open's | `bg-d-amcoff-r1`, `bg-b-amcoff-r4`, `r7`, `r10`, `r15`, `r22`, `r26`, `r27` |
+| on the open's connection, answered | `bg-a-amcoff-r1`, `bg-b-amcoff-r2`, `r5`, `r6`, `r8`, `r9`, `r11` to `r14`, `r16` to `r21`, `r23` to `r25`, `r29` to `r41`, `r43` |
+| on a new connection, after the server reset the open's | `bg-d-amcoff-r1`, `bg-b-amcoff-r4`, `r7`, `r10`, `r15`, `r22`, `r26` to `r28`, `r42` |
 | none | `bg-b-amcoff-r1`, `r3` |
 
 1. **The request waits on the open's connection.** The synchronization's request goes out about a
-   second after the press on Save (0.81 to 1.36 s after the step pressing Save began, by the host's
+   second after the press on Save (0.65 to 1.36 s after the step pressing Save began, by the host's
    packets), with the server stopped, on the connection the open's last request came on, and waits
-   in the server's socket until the thaw (136 or 137 bytes in rclone's receive queue): 24 runs of
-   24.
+   in the server's socket until the thaw (136 or 137 bytes in rclone's receive queue): 40 runs of
+   40.
 2. **The server's time for an idle connection runs out while it is stopped.** rclone closes a
    connection left idle for 60 s (`idlerace.py`, without the emulator: closed after 60.0 s). In all
-   29 runs with the setting off the open's last request came 34 to 40 s before the freeze and 83
-   to 98 s before the thaw, so the 60 s passed with the server stopped and the request waiting.
+   45 runs with the setting off the open's last request came 34 to 40 s before the freeze, 53 s in
+   `bg-b-amcoff-r31`, and 83 to 110 s before the thaw, so the 60 s passed with the server stopped
+   and the request waiting. In `r31` a pass of Windows (RUN.md 5.7) came during the open: the group
+   list showed 22.9 s after the step waiting for it began, against 7.0 s at most in the state's
+   other runs.
 3. **At the thaw the server answers the request or resets the connection, a race inside the
    server.** Continued (SIGCONT), rclone either reads the waiting request first, or first closes
    the connection whose time ran out, which with the request unread is a reset. Held so without the
    emulator (`idlerace.py`), it answered 10 of 18 connections and reset 8; with the thaw inside the
-   60 s, it answered 6 of 6. In the 24 watched runs it answered on the open's connection in 17
-   and reset it in 7 (`r4`, `r7`, `r10`, `r15`, `r22`, `r26`, `r27`), each within 0.01 s of the
-   thaw.
+   60 s, it answered 6 of 6. In the 40 watched runs it answered on the open's connection in 31
+   and reset it in 9 (`r4`, `r7`, `r10`, `r15`, `r22`, `r26` to `r28`, `r42`), each within 0.01 s
+   of the thaw.
 4. **After a reset the program sends the request again.** The reset reached the device (its
-   connection tracking closed the connection at the thaw in each of those 7; on its wlan0 the reset
+   connection tracking closed the connection at the thaw in each of those 9; on its wlan0 the reset
    came before the new connection's first packet in each of them but `r4`, whose device was not
    captured), and the program sent the request again on a new connection within 0.1 s, which the
    server answered. Either way the program read the server's file and logged the conflict within
-   2 s of the thaw ("Conflict. True True True"), and the question waited: 24 runs of 24.
+   2 s of the thaw ("Conflict. True True True"), and the question waited: 40 runs of 40. The
+   server's answer at the thaw, or its reset, reached the device's wlan0 within 0.06 s of leaving
+   the server in every watched run whose device was captured but five, `r29`, `r36`, `r38`, `r40`
+   and `r41`, all with Windows' page combining on (item 7), where the answer took 1.50 to 1.76 s.
+   The device keeps its own clock: each crossing is read against the offset between its packet of
+   the open's request and the host's, and by that offset the request after the answer reached the
+   host within 0.01 s in every run. What held the answer in the emulator is not measured. The
+   program sent its next request 0.006 to 0.18 s after the answer reached it, so in those five the
+   server's log holds the request with the program's credentials up to 2 s after the thaw.
 5. **With the setting on** the File handling screen comes between the open and the freeze: the
    open's last request came 105 to 128 s before the freeze, the server had closed the connection
    before it stopped, and in all 16 runs of states a, b and d the request came on a new connection
@@ -288,16 +313,36 @@ server, in the second of the thaw:
 7. **Not decided: `bg-b-amcoff-r1` and `r3`** (2026-12-08). Their synchronization ended 62 s after
    the press on Save with nothing at the server: the program waited out its 60 s read timeout on a
    connection that brought neither the answer nor a reset, and gave up without a question (read,
-   section 6), which none of the 24 watched runs did, 8 in g7, 14 in g9 and 2 in g10, all with
-   Windows' page combining off (RUN.md 5.1), nor g9's first runs of `r20` and `r26`, which the
-   watch marked a pass during before the freeze (RUN.md 5.5, 5.7), and which ended as the others:
-   in `r20` the server reset the open's connection, in `r26` it answered on it (`<run>.log.g9`,
-   `<run>.inst.txt.g9`). What the server did at their thaw, and why nothing of it reached the
+   section 6), which none of the 40 watched runs did: the 24 with Windows' page combining off
+   (RUN.md 5.1), 8 in g7, 14 in g9 and 2 in g10, nor g9's first runs of `r20` and `r26`, which
+   the watch marked a pass during before the freeze (RUN.md 5.5, 5.7), and which ended as the
+   others: in `r20` the server reset the open's connection, in `r26` it answered on it
+   (`<run>.log.g9`, `<run>.inst.txt.g9`); and the 16 with page combining on, as it was for `r1` to
+   `r3`: `r28` to `r43` in g14 to g16 on 2026-12-13 and 2026-12-14, the loads after a pass in the
+   first eight warmed as the harness warms them, every load in the last eight plain, as `r1` to
+   `r3` loaded (RUN.md 5.7). Windows' passes came every 15.0 to 15.3 minutes, each a fall of WSL's
+   working set by 0.5 GB and more within 20 s, its private bytes flat
+   (`spikes\storage\android\scripts\probe\recorded\combining-on\hostmem.txt`, `hostmem-g16.txt`),
+   and a pass came in nine of the sixteen cases: `r29` with the server stopped, 25 s before the
+   thaw; `r31` in the open (item 2); `r33`, `r34`, `r36`, `r40` and `r42` 41 to 143 s before the
+   freeze; `r38` in its load; `r39` 174 s after the thaw. The watch's marks in `r43`'s load, in a
+   load of 33.7 s, and at g16's start fell with no such fall. In the sixteen the server answered
+   on the open's connection in 14 and reset it in 2, the program read the server's file, and the
+   question waited, as in the others; in five the answer reached the device late (item 4), which
+   none of the 23 with page combining off whose device was captured did, and which the passes'
+   moments do not set apart:
+   `r41` had none, and `r31`, `r33`, `r34` and `r42` theirs before the freeze as `r36` and `r40`.
+   **So page combining alone does not bring the outcome back at the rate `r1` to `r3` had it**:
+   it ended so in 2 of 3 runs unwatched and in 0 of 16 watched with it on. Were the 2 such runs of
+   the 19 placed at random, both would fall among the 3 with a chance of 3 in 171, 0.018; and 0 of
+   16 puts a chance of more than 17 % per run, under the conditions of the 16, outside a one-sided
+   95 % bound. What the server did at the thaw of `r1` and `r3`, and why nothing of it reached the
    program, is not decided: those runs kept no packets and the device log only for exceptions.
-   The state's three runs before g7, `r1` to `r3`, ran unwatched and with page combining on, the
-   24 after them watched and with it off: 2 of the 3 ended so, none of the 24. Which of the two
-   differences, if either, decides it is not measured; the next measurement is the state watched
-   as in g7, g9 and g10 with page combining on.
+   What still sets them apart from all 40 watched runs is the watch beside the harness
+   (`bgmon.sh`: the packets on the device and on the host's loopback, the connections read every
+   second, the snapshots at the save and the thaw), the harness's own watch for the passes, which
+   reads 8 MB of its own every 2 s and came after them (RUN.md 5.7), and the day; which of these,
+   if any, decides it is not measured.
 
 ## 3. "Cancel" at the question during a synchronize
 
@@ -429,21 +474,22 @@ where the same code and string stand 42 and 14 lines further down (`app/App.cs:1
 
 ## 7. Not run, and why
 
-- **More repeats.** With the merge setting off, state b runs 27 times (26 of them repeats, 24 of
+- **More repeats.** With the merge setting off, state b runs 43 times (42 of them repeats, 40 of
   them watched) and each other state once; with it on, state a runs once, state b twice, state c
   three times (two of them repeats, for the first screen after the kill) and state d thirteen
   times (ten of them repeats, for the race of section 2). The measurement's budget goes to the
-  other items. A synchronization that never reaches the server came in 2 of the 27 runs of state b
-  with the setting off (`bg-b-amcoff-r1`, `r3`, both on 2026-12-08, with Windows' page combining
-  on) and in none of the 24 watched runs; in the other 25 the request reached the server and the
-  question stood as in the other states. What decides between the server's answer and its reset at
-  the thaw is measured (section 2); what kept both from the program in those two runs is not, and
-  whether it comes in the other states with more runs is not measured.
+  other items. A synchronization that never reaches the server came in 2 of the 43 runs of state b
+  with the setting off (`bg-b-amcoff-r1`, `r3`, both on 2026-12-08, unwatched, with Windows' page
+  combining on) and in none of the 40 watched runs, 16 of them with page combining on; in the
+  other 41 the request reached the server and the question stood as in the other states. What
+  decides between the server's answer and its reset at the thaw is measured (section 2); what kept
+  both from the program in those two runs is not, and whether it comes in the other states with
+  more runs is not measured.
 - **A second save while the question stands**: not possible on this release. The dialog is not
-  cancelable (BACK left it in all 28 "off" runs where it stood, the repeats `bg-b-amcoff-r2` and
-  `r4` to `r27` among them), it comes back whenever any of the program's screens resumes, and
+  cancelable (BACK left it in all 44 "off" runs where it stood, the repeats `bg-b-amcoff-r2` and
+  `r4` to `r43` among them), it comes back whenever any of the program's screens resumes, and
   after a restart the open synchronizes and raises it again before the group list can be reached
-  (28 runs of 28).
+  (44 runs of 44).
   So the case "the question never answered, then a second save" has no second save; what is
   measured is the question left standing through HOME, a force-stop and a restart, with nothing
   written to the server or the cache. In `bg-b-amcoff-r1` and `r3` no question stood on return,
@@ -507,7 +553,7 @@ writer's change:
   itself when the server is back** (section 4: 60 s watched; read, section 6: a synchronization
   starts only at a save, an open, the menu, or the periodic synchronization when turned on). A
   synchronization whose request brings nothing back ends after 60 s with nothing sent, no question
-  and no notification about it (section 2, `bg-b-amcoff-r1` and its repeat `r3`, 2 of the 27 runs
+  and no notification about it (section 2, `bg-b-amcoff-r1` and its repeat `r3`, 2 of the 43 runs
   of state b with the setting off; read, section 6: its message waits for the program's next
   screen). Until the next save, open or "Synchronize database...", the desktop does not see that
   change, and a phone lost or cleared in between loses it: its own change, not another writer's.
