@@ -226,9 +226,8 @@ wsl.exe -d Ubuntu-24.04 -u <user> --cd <home> -- sh <home>/kpg-emulator/rclone/s
   load after each such pass takes 18 to 25 s (5.7). The setting is the machine's, outside the
   harness, and made by its owner. It was on again for the sessions g14 to g16 alone (5.5) and the
   proofs of 5.7 between them, from 07:49:40 UTC on 2026-12-13, turned on by its owner with
-  `Enable-MMAgent -PageCombining` and no restart, to
-  [TO FILL: the moment it was turned off again, UTC], turned off with `Disable-MMAgent
-  -PageCombining`.
+  `Enable-MMAgent -PageCombining` and no restart, to 11:51:43 UTC on 2026-12-14, turned off with
+  `Disable-MMAgent -PageCombining`.
 
 `stage.ps1` copies `scripts\` into `~/kpg-emulator/scripts/` as it stands, the scripts of `k2a\`,
 `kpdx\` and `kpd\` with the work directory written into their `env.sh`, and leaves out what the
