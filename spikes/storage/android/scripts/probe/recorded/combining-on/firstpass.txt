@@ -1,0 +1,7 @@
+# The watch of scripts\warm.py (Watch) run alone inside WSL before session g14, bound to 35
+# minutes, after page combining was turned on at 07:49:40 UTC with no restart; it ended at its first
+# pass.
+2026-12-13T07:53:16.800Z watch started, bound 35.0 min
+2026-12-13T07:53:16.801Z look: zeros 0.76 ms, bytes 0.41 ms
+2026-12-13T07:53:44.805Z PASS 2026-12-13T07:53:42.895Z, the canary zeros read in 77 ms
+2026-12-13T07:53:44.805Z watch ended

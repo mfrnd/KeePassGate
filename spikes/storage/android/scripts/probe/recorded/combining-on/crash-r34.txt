@@ -1,0 +1,23 @@
+# cspell:ignore gfxstream EGL Egl qemu SEGV MAPERR rip amcoff minidump SIGSEGV deleter Appium
+# The emulator's end under session g14's bg-b-amcoff-r34, page combining on, read from the minidump
+# its crash handler wrote into emu-crash-37.2.13.db at 2026-12-13T08:45:04.71Z, the database's one
+# dump since it was made on 2026-12-12 (the dump holds the process's memory and is not kept). The
+# stack's return addresses named by the nearest symbol of libgfxstream_backend.so's dynamic table
+# (nm -D); the innermost three fall in code without a symbol of its own.
+08:44:24.779 bg-b-amcoff-r34 begun: a pass since the load before (08:39:17.336), 5931 MB warmed in 5.5 s
+08:44:35.298 the snapshot loaded (console 3.1 s, adb 0.3 s), the device's clock set; the new session asked for
+08:45:04.71  SIGSEGV (signal 11, code 1, SEGV_MAPERR) at address 0x28
+  rip  libgfxstream_backend.so+0x754973  (past gles2_server_context_t::initDispatchByName)
+  ret  libgfxstream_backend.so+0x748eb2  (past gles2_server_context_t::initDispatchByName)
+  ret  libgfxstream_backend.so+0x745915  (past gles2_server_context_t::initDispatchByName)
+  ret  libgfxstream_backend.so+0x545b0d  gfxstream::host::gl::EmulatedEglContext::~EmulatedEglContext()
+  ret  libgfxstream_backend.so+0x552102  std::shared_ptr<gfxstream::host::gl::EmulatedEglContext>, its deleter
+  ret  libgfxstream_backend.so+0x5539e2  std::unordered_map<unsigned int, std::shared_ptr<...>>, an erase
+  ret  libgfxstream_backend.so+0x54e4c3  gfxstream::host::gl::EmulationGl::cleanupProcGLObjects(unsigned long)
+  ret  libgfxstream_backend.so+0x4f73af  gfxstream::host::FrameBuffer::Impl::cleanupProcGLObjects_locked(unsigned long, bool)
+  ret  libgfxstream_backend.so+0x4f6ec3  gfxstream::host::FrameBuffer::Impl::cleanupProcGLObjects(unsigned long)
+  ret  libgfxstream_backend.so+0x519a33  gfxstream::host::RendererImpl::ProcessCleanupThread, its task
+  ret  libgfxstream_backend.so+0x519e5b  gfxstream::base::WorkerThread<...>, its loop
+08:46:53.342 the run ended: Appium's UiAutomator2 instrumentation ended, was started once more and not
+             initialized within its 30 s, and the request for the new session went unanswered for its
+             120 s, a TimeoutError out of run.py's new_session, which ended the run (RUN.md 5.7)
