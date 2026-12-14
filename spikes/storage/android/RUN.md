@@ -277,8 +277,8 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
    start screen, Android's dialog for a program not responding is answered with Wait, a line
    naming the program it was about (`not_responding`, 5.7).
 4. **Each case**: the program stopped, so that it closes its connections while the device still
-   knows them (5.7); where Windows has taken WSL's zero-filled pages back since the load before,
-   the emulator's memory read first by eight threads (5.7), unless the case's batch line has
+   knows them (5.7); where the watch has marked a pass since the load before, the emulator's
+   memory read first by eight threads (5.7), unless the case's batch line has
    `WARM=off`, which leaves the load plain and the watch marking the passes all the same; its
    state's snapshot loaded, 1.2 to 3.5 s; the device's clock set to the host's, since a load
    brings back the clock as it was saved; a new session, since a load ends the driver's
@@ -299,9 +299,9 @@ and the case's variables (`run.py`'s docstring names each). The run, in order:
    refused or broken off, or an error answer of the driver or of adb with the emulator found ended
    or hung. Anything else a case raises is a defect of the harness and ends the run. With the
    emulator found ended or hung after a failed case, the case runs again the same way, its first
-   step log kept beside as `<tag>.log.ended`. A case during which Windows took WSL's zero-filled
-   pages back is named so in its step log, on its `CASE` line and in the run's last lines, to be
-   run again where its timing is what it observes (5.7).
+   step log kept beside as `<tag>.log.ended`. A case during which the watch marked a pass, its
+   zeros read slow against its random bytes, is named so in its step log, on its `CASE` line and
+   in the run's last lines, to be run again where its timing is what it observes (5.7).
 5. **The end**: the PIN taken away if a state set it, the snapshots deleted, the driver's server
    uninstalled, the emulator, the servers and adb stopped.
 
@@ -543,20 +543,20 @@ pass.
 sixteen times more (`bg-b-amcoff-r12` to `r27`), watched as in g7, and `k2a-race.txt`'s eight
 cases again (`adv-r5` to `r7`, `bg-d-amcon-r9` to `r13`), each ending without a failure, laid out
 as repeats, with Windows' page combining off; its bases the ground's `SOLD` and `SNEW-fixed`. The
-watch marked a pass during two of its cases, `bg-b-amcoff-r20` and `r26` (5.7), and **the session
-g10**, the same day, ran them again, `k2a-bg-off-pass-again.txt`, watched, each ending without a
-failure; the watch marked a pass during its `r20` too. The ground holds g10's run of each in the
-place of g9's, whose step log and cut it keeps beside, `<tag>.log.g9` and `<tag>.inst.txt.g9`.
-What the watched runs decide is background 2, what the race's runs count 5.8; their loads are in
-5.7.
+watch marked a pass during two of its cases, `bg-b-amcoff-r20` and `r26`, a read slowed and not a
+pass of page combining (5.7 item 6), and **the session g10**, the same day, ran them again,
+`k2a-bg-off-pass-again.txt`, watched, each ending without a failure; the watch marked a pass
+during its `r20` too. The ground holds g10's run of each in the place of g9's, whose step log and
+cut it keeps beside, `<tag>.log.g9` and `<tag>.inst.txt.g9`. What the watched runs decide is
+background 2, what the race's runs count 5.8; their loads are in 5.7.
 
 **The sessions g11 to g13**, the same day, ran the bins batches, `k2a-bins.txt` and
 `kpd-bins.txt` in g11, `kpdx-bins.txt` in g12 and `kpdx-bins-ext.txt` in g13, each case ending
 without a failure. What they decide is `measured-bins.md` 3.1, 3.3 and 4.4. The watch marked two
 passes in g12, at 16:01:52, as the state `dx` was prepared, and at 16:11:12 in `bn-dxmf-2kxx-0`'s
-steps; no bins case times anything, so none was run again. Windows' page combining was not read
-for these sessions, the reading being elevated. Their loads, by the `CASE` line's "snapshot load",
-took 2.8 to 7.1 s.
+steps, reads slowed and not passes of page combining (5.7 item 6); no bins case times anything,
+so none was run again. Windows' page combining was not read for these sessions, the reading being
+elevated. Their loads, by the `CASE` line's "snapshot load", took 2.8 to 7.1 s.
 
 **The sessions g14 to g16**, on 2026-12-13 and 2026-12-14, ran state b of the background
 measurement with the merge setting off sixteen times more (`bg-b-amcoff-r28` to `r43`), watched as
@@ -759,10 +759,11 @@ run inside WSL beside a running emulator, root where they read another user's pr
    time since the run's load before, 4 of 73 loads under 90 s were slow, and 16 of 31 at 300 s and
    more.
 4. **The change, and the guard.** Eight threads bring the pages back about four times as fast as
-   one. `run.py` keeps a watch through the run (`warm.py`): a thread that reads 4 MB of zeros and
-   4 MB of random bytes of its own every 2 s, each in under 1 ms where no pass has come, and marks
-   a pass where the zeros turn more than 10 ms and eight times as slow as the bytes, since a
-   machine merely busy, or swapping, slows both alike. Before a load that a pass came before,
+   one. `run.py` keeps a watch through the run (`warm.py`): a thread that reads 4 MB of random
+   bytes and then 4 MB of zeros of its own every 2 s, each in under 1 ms where no pass has come,
+   and marks a pass where the zeros turn more than 10 ms and eight times as slow as the bytes,
+   since a machine merely busy, or swapping, slows both alike; a stall of the machine that falls
+   in the zeros' read alone is marked all the same (item 6). Before a load that a pass came before,
    `run.py` reads the emulator's writable memory, every mapping holding 1 MB or more, about 4.9
    GB, through `/proc/<pid>/mem` with eight threads, which Yama's ptrace scope 1 allows the
    emulator's parent, and the snapshot's device state where the page cache holds it, its clusters
@@ -777,10 +778,12 @@ run inside WSL beside a running emulator, root where they read another user's pr
    (`snapload-trim\guestbench.txt`), since the guest's free pages hold old data and not zeros;
    the guest's zero-filled data, a program's cleared buffers among them, was not measured before
    page combining was turned off. So the watch is a guard: each pass is a `PASS` line in the run's
-   log, a case it came during gets a line `A PASS of Windows at <moment>, in the case's <part>` in
-   its step log and `; A PASS at <moment> in its <part>` on its `CASE` line, and the run's last
-   lines name every such case. **A case a pass came during whose timing is what it observes is run
-   again**: the background measurement's, the races of 5.8, the paced cases of 5.2.
+   log with the zeros' milliseconds, a case it came during gets a line `A PASS at <moment>, in the
+   case's <part>: the canary's zeros read slow against its random bytes` in its step log (`A PASS
+   of Windows at <moment>` in the ground's, written before item 6) and `; A PASS at <moment> in its
+   <part>` on its `CASE` line, and the run's last lines name every such case. **A case a pass came
+   during whose timing is what it observes is run again**: the background measurement's, the races
+   of 5.8, the paced cases of 5.2.
 5. **What was not taken.** Reading the snapshot's two files whole before each load
    (`snapload-gap.sh`'s even loads): `ram.bin` holds no page of zeros and was never slow, while
    `cache.img.qcow2` held 1.6 GB of zeros no load reads, 41 and 45 s to one thread after a pass.
@@ -813,14 +816,89 @@ run inside WSL beside a running emulator, root where they read another user's pr
    09:16:20, as state b's snapshot was saved, at 11:27:56 in the load of `bg-b-amcoff-r20`, the
    first load of state b after the race's eight cases, 3172 MB of its snapshot read from the disk,
    at 11:31:20 in that case's steps, at 12:17:01 in `r26`'s and at 12:34:26 in g10's `r20`'s, the
-   canary's zeros read in 20 to 79 ms each time. The closest two passes came 3.4 minutes apart,
-   where page combining's came 15.1 to 15.3 minutes apart (item 1); what took the canary's pages is
-   not measured. The two loads over 8 s were g9's `r20`, 8.4 s, the load the pass came during, and
-   `r21`, 8.2 s, the first load after it, warmed; the four loads after a pass, warmed, took 3.2 to
+   canary's zeros read in 20 to 79 ms each time; g12's log holds two more (5.5), 23 and 16 ms. The
+   closest two came 3.4 minutes apart, where page combining's came 15.1 to 15.3 minutes apart
+   (item 1). The two loads over 8 s were g9's `r20`, 8.4 s, the load the mark came during, and
+   `r21`, 8.2 s, the first load after it, warmed; the four loads after a mark, warmed, took 3.2 to
    8.2 s.
-   The warming and the watch stay in `run.py`: should page combining come back on, as an update or
-   another machine may have it, the watch marks the passes, the loads after them are warmed, and a
-   case a pass came during is named.
+
+   <!-- cspell:ignore passwatch memmoments emumoments winalloc memsettings firstread bykind -->
+   <!-- cspell:ignore pswpout pgmigrate pagecache hostwatch hostinfo zswap madvise NUMA -->
+
+   **None of the seven marks is a pass of page combining: with it off, the watch marks a read
+   slowed by whatever slows a read**, and it was watched doing so on 2026-12-14 from 12:12 to 13:28
+   UTC, page combining off since 11:51:43 (5.1): `canaries.py` inside WSL, beside the harness's own
+   watch run alone (`passwatch.py`, the two started by `canaries.sh`) and `hostwatch.ps1` on the
+   Windows side, the guest's settings read by `memsettings.sh`, through the moments the seven came
+   at, brought about again. Those were the page cache dropped, 3 GB read from the disk into it,
+   memory compacted, and 3 GB of anonymous memory written and let go (`memmoments.sh`); the
+   emulator started, a state prepared and saved, and twelve stretches of steps with a load after
+   each, the page cache dropped before every second load (`emumoments.sh`); 8 and then 15 GB of
+   Windows' memory taken up (`winalloc.ps1`); the gate of 5.9; and WSL's page cache filled from the
+   disk and churned, its free memory about 100 MB (`stalls\`, where `tallies.txt` counts each
+   stretch by `stalls.py`, `firstread.py` and `bykind.py`). Three things slowed the reads, and
+   none of them took the zeros alone:
+
+   - **Stalls while WSL gives memory back.** About 2 s after WSL frees memory at volume, its page
+     cache dropped (by hand, or by WSL itself a minute or two into a quiet spell, vmstat's
+     `drop_pagecache`) or anonymous memory let go, the working set of `vmmemWSL` falls about 300
+     MB/s, the guest reporting its free pages to the host (`page_reporting_order=5` on its command
+     line, `memsettings.txt`). Through those falls the guest's thread that sleeps 5 ms at a time
+     overslept 30 ms to 3.0 s, 33 times in the first 16 minutes, and the Windows side's thread that
+     sleeps 1 ms 40 ms to 5.0 s, 37 times, both together at 12:22:48 for 3.0 s. All but three of
+     the guest's stalls fell in the four falls of those minutes, and the three within 2 s of a drop
+     that found little to free, 46 to 313 ms. A drop by hand, with no compaction, brought the same
+     falls and stalls as WSL's own, which come with a pass of compaction. While the emulator ran,
+     12 of the guest's 26 stalls came with no fall, 30 to 189 ms, as it booted, as a state was
+     prepared and saved and in the cases, none of them in a mark's read. A read in progress through
+     a stall is slow whatever it holds: in those 16 minutes 9 reads over 10 ms were of the seven
+     canaries of zeros and 4 of the three of random bytes, the harness's test marking zeros against
+     random bytes twice and random bytes against zeros twice. Taking memory brought no stall: 3 GB
+     read into the page cache, `vmmemWSL` faulting in about 145,000 pages a second. Which layer
+     holds the stall, Hyper-V taking the pages back or the host below it, the readings do not tell.
+   - **The first read after the watch's sleep, while the emulator runs.** In looks with no stall,
+     zeros read first in the look took over 1 ms in 49 of 516 looks and random bytes read first in
+     71 of 520, against 17 of 520 and 25 of 516 read third (`firstread.py`, the emulator's two
+     stretches); without the emulator 6 of 220 and 5 of 218 read first, 4 of 218 and 4 of 220 read
+     third. The harness's watch read its zeros first. The marks at 12:30:19 (zeros 27.4 ms against
+     0.6, 16 s after a snapshot was saved) and 13:04:23 (32.9 against 0.9) were each the first
+     megabyte of the first read, 26.7 and 32.4 ms, with no stall. The second came as the gate's
+     driver started, 66 s after its emulator: g12's mark at 16:01:52 came 66 s after g12's
+     emulator, and g9's at 09:16:20 74 s after g9's, each between the driver's start and the end
+     of the first state's snapshot save.
+   - **WSL's memory short.** With its page cache churned and its free memory about 100 MB, the
+     guest swapped the canaries' pages out and moved their frames (vmstat's `pswpout` and
+     `pgmigrate_success`), its thread overslept up to 0.47 s and the Windows side's up to 0.71 s
+     with no give-back, and the random bytes came back slower than the zeros: the test the other
+     way marked 22 times and the harness's test none, while the harness's own watch, its zeros
+     read first, marked two passes, 26 and 99 ms (`passwatch.txt`).
+
+   Ruled out by reading: Windows taking WSL's pages, since 15 GB of Windows' memory taken, its
+   available memory falling to 1.4 GB, left the working set of `vmmemWSL` at 805 MB and slowed no
+   read on either side, and 8 GB likewise; memory compression, its store growing from 47 to 100 MB
+   meanwhile; and inside the guest KSM (`run` 0), zswap (not built), huge pages for the canaries
+   (THP `madvise`, shared memory `never`), NUMA balancing (not built), and swap and migration
+   outside the churn, the canaries' frames staying where they were. One moment of the gate fits
+   none of the three: at 13:12:14 and 13:12:16 the zeros of `canaries.py`'s `z2` read 15.9 and
+   8.5 ms and those of `zp` 1.1 and 16.6, neither read first, and those of `z` 6.7 and 3.4, while
+   every canary of random bytes read in 1.0 ms or less and the young zeros and the 0xFF bytes in
+   0.7 or less, with no stall and no frame moved, `vmmemWSL` faulting in at most 48 pages a second
+   meanwhile. And the Windows side's own canary, in the 1,324 lines of the emulator's stretch, each
+   reading an old set and a young set, read its zeros over 1 ms 37 times, its 0xFF bytes 15 times
+   and its random bytes 10, its zeros read first of each set and its process's faults at their
+   usual count. What below the guest could single out zeros, the host the Windows machine runs on
+   among it (QEMU on Proxmox, `hostinfo.txt`), is out of reach of these readings.
+
+   **So the watch reads its random bytes first** (`warm.py`), the first read of a look being slowed
+   most often while the emulator runs: a pass still marks, its zeros slow wherever they are read,
+   and a stall that falls in the zeros' read alone still marks. A mark is named by what the watch
+   measured: the `PASS` line gives the zeros' milliseconds, eight times the bytes' and more, and
+   the step log's line is `A PASS at <moment>, in the case's <part>: the canary's zeros read slow
+   against its random bytes` (item 4). The warming and the watch stay in `run.py`: should page
+   combining come back on, as an update or another machine may have it, the watch marks the
+   passes, the loads after them are warmed, and a case a pass came during is named; with it off,
+   a case a mark came during is named all the same, a stall having held the case as well. The
+   gate of 5.9 ran with the watch so, from 13:03 to 13:15, with no `PASS`.
 7. **Page combining on again.** Its owner turned it on again at 07:49:40 UTC on 2026-12-13, with no
    restart, for the sessions g14 to g16 (5.1, 5.5), to run state b of background 2 with it on, as
    `bg-b-amcoff-r1` to `r3` ran. The watch, run alone inside WSL from 07:53:16, marked its first
@@ -1057,7 +1135,10 @@ turns in their seven (`adv-r1` to `r7`), 0 of 20.
   crash of 5.8 at "Synchronize cache copy with source", and ended when run again from 18:44 to
   18:47; no pass came, Windows' page combining being off (5.1), and its loads took 1.5 to 3.2 s.
   Held to the ground with the case run again in the place of its first run: its reading 14 blocks
-  of 14 the same and its questions 10 logs of 10.
+  of 14 the same and its questions 10 logs of 10. Run again on 2026-12-14 from 13:03 to 13:15 UTC
+  with the watch reading its random bytes first (5.7 item 6), page combining off: 10 of 10 cases
+  ended, no pass came, and its loads took 1.4 to 2.9 s, the console's and adb's waits together;
+  its run not laid out.
 
 ## 6. `md5pair\`: KeePassDX's 32-bit attachment identity
 

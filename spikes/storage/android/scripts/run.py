@@ -49,9 +49,10 @@ pass, as the runs before warm.py loaded theirs; the watch marks the passes all t
 4. with --reset snapshot (the default): saves each state as a snapshot of its own (`SNAPS`);
 5. for each case: loads its state's snapshot (or, with --reset app, does step 3 again for it),
    the emulator's memory and the snapshot's device state read first by eight threads where
-   Windows has taken WSL's zero-filled pages back since the load before (warm.py's watch, which
-   marks each such pass in the run's log, and names in the step log and the case's line a pass
-   that came during the case),
+   warm.py's watch has marked a pass since the load before (its zeros read slow against its
+   random bytes, as after Windows takes WSL's zero-filled pages back or in a stall of the
+   machine; each pass marked in the run's log, and a pass that came during the case named in the
+   step log and the case's line),
    the emulator started again, cold, where it ended or hung before the load or in it (`restart`,
    up to three starts, and the load made up to three times), every state then prepared and saved
    again by the emulator started again (`save_again`), a start that does not bring a state about
@@ -218,11 +219,12 @@ PARTS = {'load': 'load', 'file': 'putting its file in place', 'steps': 'steps', 
 
 
 def passes(state):
-    """Each pass the watch saw since the run's log last named one, named there: a moment Windows
-    took WSL's zero-filled pages back (RUN.md 5.7)."""
+    """Each pass the watch saw since the run's log last named one, named there: a moment its zeros
+    read slow against its random bytes, as after Windows takes WSL's zero-filled pages back, or in
+    a stall of the machine (RUN.md 5.7)."""
     marks = state['watch'].since(0)
     for when, ms in marks[state['logged']:]:
-        say(f"PASS {moment(when)}: Windows took WSL's zero-filled pages back, the canary read in {ms:.0f} ms")
+        say(f"PASS {moment(when)}: the canary's zeros read in {ms:.0f} ms, eight times its random bytes and more")
     state['logged'] = len(marks)
 
 
@@ -917,7 +919,7 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
                 # Windows takes the pages of WSL that hold only zeros back in a pass about every
                 # 15 minutes, and the first touch of each afterwards waits on the host; a load
                 # touches about 1 GB of them one page at a time, 15 to 22 s after a pass (RUN.md
-                # 5.7). After a pass, which the watch's canary tells, the emulator's memory and
+                # 5.7). After a pass the watch's canary marks, the emulator's memory and
                 # the snapshot's device state in the page cache are read first by eight threads
                 # together (warm.py), unless the batch line has WARM=off.
                 passed = state['watch'].since(state['loaded'])
@@ -1125,15 +1127,14 @@ def one_case(state, reset, case, opened, arriving, tag, given=None):
             out(f'nothing pulled of {" ".join(missing)}')
         if rc == 0 and 'KEEP' in given:
             keep_base(state, tag, work, name, ctx['OPENEDSHA'], given['KEEP'], out)
-        # A pass during the case: whatever the case touched of the pages Windows took back waited
-        # on the host, the program's steps among them; a case whose timing is its observation is
-        # run again (RUN.md 5.7).
+        # A pass during the case: whatever the case touched of pages Windows took back waited on
+        # the host, as the case waited through a stall of the machine; a case whose timing is its
+        # observation is run again (RUN.md 5.7).
         overlap = [(when, next(p for p, at in reversed(begun.items()) if at <= when))
                    for when, _ in state['watch'].since(begun['load'])]
         for when, where in overlap:
-            out(f"A PASS of Windows at {moment(when)}, in the case's {PARTS[where]}: WSL's zero-filled "
-                'pages taken back, what the case touched of them after it waited on the host; where the '
-                'timing is what the case observes, run it again')
+            out(f"A PASS at {moment(when)}, in the case's {PARTS[where]}: the canary's zeros read slow "
+                'against its random bytes; where the timing is what the case observes, run it again')
         if overlap:
             state['overlapped'].append(f'{tag} ({", ".join(PARTS[w] for _, w in overlap)})')
         out(f'### case rc={rc} {utc()}')
@@ -1240,8 +1241,9 @@ def run_cases(argv, reset, stamp):
     # compressed snapshot is loaded a page at a time through a thread pool, about 40 s here
     # (RUN.md 5.7).
     # KPG_EMULATOR_FLAGS: flags added for one run, as `-tcpdump <file>` to keep the device's packets.
-    # The watch: a canary of zeros looked at every 2 s, which marks each pass in which Windows takes
-    # WSL's zero-filled pages back (warm.py, RUN.md 5.7); `loaded`, the moment of the last load.
+    # The watch: a canary of random bytes and zeros looked at every 2 s, which marks each look
+    # where its zeros read slow against its bytes, as in a pass in which Windows takes WSL's
+    # zero-filled pages back (warm.py, RUN.md 5.7); `loaded`, the moment of the last load.
     state = {'session': None, 'stamp': stamp, 'starts': 0, 'kept': {},
              'states': starts if reset == 'snapshot' else [], 'watch': Watch(), 'loaded': time.time(),
              'logged': 0, 'overlapped': []}

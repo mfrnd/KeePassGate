@@ -11,8 +11,10 @@ where the device state is read from. Eight threads bring pages back about four t
 one.
 
 `Watch` tells when a pass has come: a thread looks at a `Canary` every 2 s, 4 MB of zeros and 4 MB
-of random bytes of this process, which a pass takes the zeros of and leaves the bytes of. `warm`
-reads the emulator's writable memory, every mapping of it that holds 1 MB or more, through
+of random bytes of this process, which a pass takes the zeros of and leaves the bytes of. Its marks
+are where the zeros read slow against the bytes, whatever slowed them: a stall of the machine that
+falls in the zeros' read, as while WSL gives memory back to Windows, is marked too (RUN.md 5.7).
+`warm` reads the emulator's writable memory, every mapping of it that holds 1 MB or more, through
 /proc/<pid>/mem, and what the page cache holds of the snapshot's device state in the qcow2 image
 the emulator keeps it in (`vmstate`).
 
@@ -48,8 +50,10 @@ RATIO = 8
 class Canary:
     """4 MB written with zeros and 4 MB of random bytes, which a pass leaves; `look` reads both
     again through /proc/self/mem, the kernel touching each page with the interpreter's lock let
-    go, and answers the milliseconds each read took: under 1 each where no pass has come since the
-    last look, and for the zeros tens or hundreds where one has."""
+    go, and answers the milliseconds each read took, the bytes' and then the zeros': under 1 each
+    where no pass has come since the last look, and for the zeros tens or hundreds where one has.
+    The bytes are read first, since the first read after the watch's sleep is slowed most often,
+    whatever it holds, while the emulator runs (RUN.md 5.7)."""
 
     SIZE = 4 << 20
 
@@ -58,7 +62,7 @@ class Canary:
         self.zeros.write(bytes(self.SIZE))
         self.bytes = mmap.mmap(-1, self.SIZE)
         self.bytes.write(os.urandom(self.SIZE))
-        self.at = [ctypes.addressof(ctypes.c_char.from_buffer(m)) for m in (self.zeros, self.bytes)]
+        self.at = [ctypes.addressof(ctypes.c_char.from_buffer(m)) for m in (self.bytes, self.zeros)]
         self.buf = bytearray(CHUNK)
 
     def look(self):
@@ -78,7 +82,8 @@ class Canary:
 class Watch:
     """The canary looked at every 2 s by a thread of its own, a mark made where its zeros turn
     slow (`PASSED`, `RATIO`) after a look where they were not; `since(t)` answers the marks after
-    the moment t (time.time()), each as its moment and the zeros' milliseconds."""
+    the moment t (time.time()), each as its moment and the zeros' milliseconds. A stall of the
+    machine that falls in the zeros' read and not the bytes' is marked as well (RUN.md 5.7)."""
 
     def __init__(self, period=2):
         self.canary = Canary()
@@ -90,7 +95,7 @@ class Watch:
     def run(self):
         slow = False
         while True:
-            zeros, other = self.canary.look()
+            other, zeros = self.canary.look()
             was, slow = slow, zeros > PASSED and zeros > RATIO * other
             if slow and not was:
                 with self.lock:

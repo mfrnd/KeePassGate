@@ -1698,7 +1698,7 @@ def pass_in_open(lg):
     i = lg.step(r'waitfor fabAddNew 90$')
     j = lg.find(r'^\[[^]]+\]   \(([\d.]+) s: waitfor rid:fabAddNew 90\)$', i)
     secs = float(re.search(r'\(([\d.]+) s:', lg.lines[j]).group(1))
-    at = [when(m.group(1)) for m in (re.match(r'^A PASS of Windows at (\S+), in the case\'s steps:', y)
+    at = [when(m.group(1)) for m in (re.match(r'^A PASS (?:of Windows )?at (\S+), in the case\'s steps:', y)
                                      for y in lg.lines) if m]
     return secs, any(lg.time(i) <= w <= lg.time(j) for w in at)
 
