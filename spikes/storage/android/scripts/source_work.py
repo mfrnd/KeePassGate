@@ -7,12 +7,14 @@ KeePassDroid files, which no harness makes. The thirteen cells no emulator case 
 Keepass2Android's four saves, two edits and move, KeePassDX's four saves, delete and move) are
 read over the same files.
 
-    uv run --no-project python -I -X utf8 source_work.py <work> [--kpd <run work>]
+    uv run --no-project python -I -X utf8 source_work.py <work> [--kpd <run work>] [--k2a <release>]
 
-Run `spikes\\storage\\probes\\source-harness\\calibrate.py k2a kpdx` first. <work> is written as
-`run.py` leaves a work directory: each cell `first-<run>` of those two sets has its files in
-`work\\runs\\<program>\\<run>\\` and a step log `out\\runs\\<program>\\<run>.log` of one line,
-naming the cell and the base it opened, which is all `layout.py` reads of a log. A KeePassDX
+Run `spikes\\storage\\probes\\source-harness\\calibrate.py k2a kpdx` first. `--k2a` lays out
+Keepass2Android's cells alone, those of another release's harness, `calibrate.py --k2a <release>
+k2a` (`work\\calibrate-<release>\\k2a\\`), for a record of that release (RUN.md 5.10). <work> is
+written as `run.py` leaves a work directory: each cell `first-<run>` of those two sets has its
+files in `work\\runs\\<program>\\<run>\\` and a step log `out\\runs\\<program>\\<run>.log` of one
+line, naming the cell and the base it opened, which is all `layout.py` reads of a log. A KeePassDX
 merge's run directory gets the arriving base as its `-src` file: the copy the emulator's case pushed
 beside the target, which the program read and did not write. `--kpd` copies KeePassDroid's run
 directories and step logs from an emulator run's work directory as they are. Every base a cell
@@ -51,13 +53,17 @@ def main(argv):
     import common
     work = os.path.abspath(argv[0])
     kpd = os.path.abspath(argv[argv.index('--kpd') + 1]) if '--kpd' in argv else None
+    release = argv[argv.index('--k2a') + 1] if '--k2a' in argv else '1.15-r6'
+    calibrated = 'calibrate' + ('' if release == '1.15-r6' else '-' + release)
     shutil.rmtree(work, ignore_errors=True)
     now = datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
     held = {}
     n = 0
     for prog, cell in first_cells():
+        if '--k2a' in argv and prog != 'k2a':
+            continue
         run = cell.name[len('first-'):]
-        src = os.path.join(str(common.WORK), 'calibrate', prog, cell.name)
+        src = os.path.join(str(common.WORK), calibrated, prog, cell.name)
         files = sorted(f for f in os.listdir(src) if f.endswith('.kdbx')) if os.path.isdir(src) else []
         if not files:
             print(f'{prog} {run}: no file in {src}, not laid out')
